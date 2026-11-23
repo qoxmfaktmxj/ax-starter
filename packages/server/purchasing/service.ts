@@ -1,0 +1,438 @@
+import { and, asc, desc, eq, inArray, notExists } from "drizzle-orm";
+import { db } from "../db";
+import {
+  purchaseItems as items,
+  purchaseDrafts as drafts,
+  purchaseSubmissions as submissions,
+  purchaseLines,
+  approvalRequests,
+  appUsers,
+  purchaseOrders,
+  orderLines,
+  suppliers,
+} from "../db/schema";
+import { ApiError } from "../auth/context";
+import type { ExecutionContext } from "../../core/authz";
+import {
+  approvalActor,
+  approvalWrite,
+  command,
+  conflict,
+  notFound,
+  requireGrant,
+  createApproval,
+  digest,
+  type ApprovalTx,
+} from "../approvals/service";
+import { resolvePolicy } from "../approvals/policies";
+import {
+  purchaseSave,
+  orderCommand,
+  type PurchaseReview,
+  type OrderView,
+  type OrderSource,
+  type PurchaseSnapshot,
+} from "../../contracts/purchasing";
+import { submitCommand } from "../../contracts/approvals";
+
+type Actor = typeof appUsers.$inferSelect;
+const invalid = (s: string) => new ApiError(422, "VALIDATION", s);
+export async function purchaseWorkspace(ctx: ExecutionContext) {
+  return db.transaction(async (tx) => {
+    const actor = await approvalActor(tx, ctx);
+    requireGrant(ctx, actor, "purchase.request");
+    return {
+      items: await tx
+        .select({
+          id: items.id,
+          code: items.code,
+          name: items.name,
+          unit: items.unit,
+        })
+        .from(items)
+        .where(eq(items.active, true))
+        .orderBy(items.code),
+      drafts: await tx
+        .select({
+          id: drafts.id,
+          lines: drafts.lines,
+          rowVersion: drafts.rowVersion,
+        })
+        .from(drafts)
+        .where(
+          and(
+            eq(drafts.ownerId, actor.id),
+            notExists(
+              tx
+                .select({ id: submissions.draftId })
+                .from(submissions)
+                .where(eq(submissions.draftId, drafts.id)),
+            ),
+          ),
+        )
+        .orderBy(desc(drafts.updatedAt), drafts.id),
+    };
+  });
+}
+async function ownedDraft(tx: ApprovalTx, actor: Actor, id: string) {
+  const [d] = await tx
+    .select()
+    .from(drafts)
+    .where(and(eq(drafts.id, id), eq(drafts.ownerId, actor.id)))
+    .for("update");
+  if (!d) throw notFound();
+  return d;
+}
+async function assertOpen(tx: ApprovalTx, id: string) {
+  const [used] = await tx
+    .select()
+    .from(submissions)
+    .where(eq(submissions.draftId, id));
+  if (used)
+    throw new ApiError(
+      409,
+      "ALREADY_SUBMITTED",
+      "이미 상신한 구매요청입니다.",
+      used.approvalId,
+    );
+}
+export async function savePurchaseDraft(ctx: ExecutionContext, body: unknown) {
+  const input = purchaseSave.parse(body);
+  return approvalWrite(ctx, "purchase.save", async (tx, actor) => {
+    requireGrant(ctx, actor, "purchase.request");
+    const d = "id" in input ? await ownedDraft(tx, actor, input.id) : null;
+    if (d) await assertOpen(tx, d.id);
+    return command(
+      tx,
+      ctx,
+      actor,
+      "purchase.save",
+      input.requestId,
+      input,
+      async () => {
+        if (new Set(input.lines.map((l) => l.id)).size !== input.lines.length)
+          throw invalid("중복된 품목 행입니다.");
+        if (d && "rowVersion" in input && d.rowVersion !== input.rowVersion)
+          throw conflict();
+        const fields = { id: drafts.id, rowVersion: drafts.rowVersion };
+        const [saved] = d
+          ? await tx
+              .update(drafts)
+              .set({
+                lines: input.lines,
+                rowVersion: d.rowVersion + 1,
+                updatedAt: new Date(),
+              })
+              .where(eq(drafts.id, d.id))
+              .returning(fields)
+          : await tx
+              .insert(drafts)
+              .values({ ownerId: actor.id, lines: input.lines })
+              .returning(fields);
+        return saved;
+      },
+      ["lines"],
+    );
+  });
+}
+async function validated(
+  tx: ApprovalTx,
+  actor: Actor,
+  d: typeof drafts.$inferSelect,
+) {
+  await assertOpen(tx, d.id);
+  const ids = d.lines.flatMap((l) => (l.itemId ? [l.itemId] : []));
+  if (
+    !ids.length ||
+    ids.length !== d.lines.length ||
+    new Set(ids).size !== ids.length
+  )
+    throw invalid("중복 없이 각 행의 품목을 선택하세요.");
+  const available = await tx
+    .select()
+    .from(items)
+    .where(and(inArray(items.id, ids), eq(items.active, true)))
+    .orderBy(items.id)
+    .for("share");
+  const byId = new Map(available.map((i) => [i.id, i]));
+  const lines = d.lines.map((l) => {
+    const item = l.itemId && byId.get(l.itemId);
+    if (!item || !l.quantity)
+      throw invalid("활성 품목과 양의 정수 수량을 입력하세요.");
+    return {
+      sourceLineId: l.id,
+      id: item.id,
+      name: item.name,
+      code: item.code,
+      unit: item.unit,
+      quantity: l.quantity,
+    };
+  });
+  const { line, identity, policyVersionId } = await resolvePolicy(
+    tx,
+    actor,
+    "purchase",
+  );
+  const title =
+    lines[0].name + (lines.length > 1 ? ` 외 ${lines.length - 1}종` : "");
+  const header = { kind: "purchase", title, ...identity };
+  const review: PurchaseReview = {
+    steps: line.map(({ label, name }) => ({ label, name })),
+    lines,
+    rowVersion: d.rowVersion,
+    reviewToken: digest({
+      id: d.id,
+      version: d.rowVersion,
+      lines,
+      header,
+      line,
+      policyVersionId,
+    }),
+  };
+  return { review, header, line, policyVersionId };
+}
+export function reviewPurchase(ctx: ExecutionContext, id: string) {
+  return db.transaction(async (tx) => {
+    const actor = await approvalActor(tx, ctx);
+    requireGrant(ctx, actor, "purchase.request");
+    return (await validated(tx, actor, await ownedDraft(tx, actor, id))).review;
+  });
+}
+export async function submitPurchase(
+  ctx: ExecutionContext,
+  id: string,
+  body: unknown,
+) {
+  const input = submitCommand.parse(body);
+  return approvalWrite(ctx, "purchase.submit", async (tx, actor) => {
+    requireGrant(ctx, actor, "purchase.request");
+    const d = await ownedDraft(tx, actor, id);
+    return command(
+      tx,
+      ctx,
+      actor,
+      "purchase.submit",
+      input.requestId,
+      { id, input },
+      async () => {
+        const { review, header, line, policyVersionId } = await validated(
+          tx,
+          actor,
+          d,
+        );
+        if (
+          input.rowVersion !== d.rowVersion ||
+          review.reviewToken !== input.reviewToken
+        )
+          throw conflict();
+        const result = await createApproval(tx, header, line, policyVersionId);
+        await tx
+          .insert(submissions)
+          .values({ approvalId: result.id, draftId: id });
+        await tx.insert(purchaseLines).values(
+          review.lines.map((l, i) => ({
+            ...l,
+            approvalId: result.id,
+            ordinal: i + 1,
+          })),
+        );
+        return result;
+      },
+    );
+  });
+}
+const poNumber = (n: bigint) => "PO-" + n.toString().padStart(8, "0");
+export async function purchaseSnapshot(
+  tx: ApprovalTx,
+  id: string,
+): Promise<PurchaseSnapshot> {
+  const rows = await tx
+    .select()
+    .from(purchaseLines)
+    .where(eq(purchaseLines.approvalId, id))
+    .orderBy(asc(purchaseLines.ordinal));
+  if (!rows.length) throw notFound();
+  const orders = await tx
+    .select({ order: purchaseOrders, line: orderLines })
+    .from(purchaseOrders)
+    .innerJoin(orderLines, eq(orderLines.orderId, purchaseOrders.id))
+    .where(eq(purchaseOrders.approvalId, id))
+    .orderBy(purchaseOrders.number, orderLines.sourceLineId);
+  const views = new Map<string, OrderView>();
+  for (const { order, line } of orders) {
+    const v: OrderView = views.get(order.id) ?? {
+      id: order.id,
+      number: poNumber(order.number),
+      supplier: order.supplier,
+      createdAt: order.createdAt.toISOString(),
+      lines: [],
+    };
+    v.lines.push({ sourceLineId: line.sourceLineId, quantity: line.quantity });
+    views.set(v.id, v);
+  }
+  return {
+    lines: rows.map(({ sourceLineId, id, code, name, unit, quantity }) => ({
+      sourceLineId,
+      id,
+      code,
+      name,
+      unit,
+      quantity,
+    })),
+    orders: [...views.values()],
+  };
+}
+function orderScope(actor: Actor) {
+  if (actor.dataScope === "ALL") return undefined;
+  if (actor.dataScope === "ORG" && actor.orgId)
+    return eq(approvalRequests.orgId, actor.orgId);
+  throw new ApiError(403, "FORBIDDEN", "발주 담당 조직이 필요합니다.");
+}
+async function approvedSource(
+  tx: ApprovalTx,
+  actor: Actor,
+  id: string,
+  lock = false,
+): Promise<OrderSource> {
+  const query = tx
+    .select()
+    .from(approvalRequests)
+    .where(
+      and(
+        eq(approvalRequests.id, id),
+        eq(approvalRequests.kind, "purchase"),
+        eq(approvalRequests.status, "APPROVED"),
+        orderScope(actor),
+      ),
+    );
+  const [h] = await (lock ? query.for("update") : query);
+  if (!h) throw notFound();
+  const snapshot = await purchaseSnapshot(tx, h.id);
+  const used = new Map<string, number>();
+  for (const o of snapshot.orders)
+    for (const l of o.lines)
+      used.set(l.sourceLineId, (used.get(l.sourceLineId) ?? 0) + l.quantity);
+  return {
+    id: h.id,
+    title: h.title,
+    organization: h.organization,
+    receipt: "AX-" + h.receipt.toString().padStart(8, "0"),
+    orders: snapshot.orders,
+    lines: snapshot.lines.map((l) => ({
+      ...l,
+      remaining: l.quantity - (used.get(l.sourceLineId) ?? 0),
+    })),
+  };
+}
+export function orderWorkspace(ctx: ExecutionContext, page: number) {
+  return db.transaction(async (tx) => {
+    const actor = await approvalActor(tx, ctx);
+    requireGrant(ctx, actor, "purchase.order.create");
+    const rows = await tx
+      .select({
+        id: approvalRequests.id,
+        title: approvalRequests.title,
+        receipt: approvalRequests.receipt,
+        organization: approvalRequests.organization,
+      })
+      .from(approvalRequests)
+      .where(
+        and(
+          eq(approvalRequests.kind, "purchase"),
+          eq(approvalRequests.status, "APPROVED"),
+          orderScope(actor),
+        ),
+      )
+      .orderBy(desc(approvalRequests.submittedAt), desc(approvalRequests.id))
+      .limit(21)
+      .offset((page - 1) * 20);
+    return {
+      rows: rows.slice(0, 20).map((r) => ({
+        ...r,
+        receipt: "AX-" + r.receipt.toString().padStart(8, "0"),
+      })),
+      hasNext: rows.length > 20,
+      suppliers: await tx
+        .select({
+          id: suppliers.id,
+          name: suppliers.name,
+          code: suppliers.code,
+        })
+        .from(suppliers)
+        .where(eq(suppliers.active, true))
+        .orderBy(suppliers.code),
+    };
+  });
+}
+export function orderSource(ctx: ExecutionContext, id: string) {
+  return db.transaction(
+    async (tx) => {
+      const actor = await approvalActor(tx, ctx);
+      requireGrant(ctx, actor, "purchase.order.create");
+      return approvedSource(tx, actor, id);
+    },
+    { isolationLevel: "repeatable read", accessMode: "read only" },
+  );
+}
+export async function makeOrder(
+  ctx: ExecutionContext,
+  id: string,
+  body: unknown,
+) {
+  const input = orderCommand.parse(body);
+  const lines = [...input.lines].sort((a, b) =>
+    a.sourceLineId.localeCompare(b.sourceLineId),
+  );
+  return approvalWrite(ctx, "purchase.order.create", async (tx, actor) => {
+    requireGrant(ctx, actor, "purchase.order.create");
+    const source = await approvedSource(tx, actor, id, true);
+    return command(
+      tx,
+      ctx,
+      actor,
+      "purchase.order.create",
+      input.requestId,
+      { id, supplierId: input.supplierId, lines },
+      async () => {
+        const [supplier] = await tx
+          .select()
+          .from(suppliers)
+          .where(
+            and(eq(suppliers.id, input.supplierId), eq(suppliers.active, true)),
+          )
+          .for("share");
+        if (!supplier) throw invalid("활성 공급사를 선택하세요.");
+        if (new Set(lines.map((l) => l.sourceLineId)).size !== lines.length)
+          throw invalid("같은 요청 행을 두 번 배정할 수 없습니다.");
+        for (const l of lines) {
+          const item = source.lines.find(
+            (row) => row.sourceLineId === l.sourceLineId,
+          );
+          if (!item) throw invalid("원요청의 품목 행을 확인하세요.");
+          if (l.quantity > item.remaining)
+            throw new ApiError(
+              409,
+              "INSUFFICIENT_REMAINING",
+              "발주 가능 수량이 변경되었습니다. 최신 잔량을 확인하세요.",
+            );
+        }
+        const [order] = await tx
+          .insert(purchaseOrders)
+          .values({
+            approvalId: id,
+            supplierId: supplier.id,
+            supplier: supplier.code + " / " + supplier.name,
+            createdBy: actor.id,
+          })
+          .returning();
+        await tx
+          .insert(orderLines)
+          .values(
+            lines.map((l) => ({ ...l, approvalId: id, orderId: order.id })),
+          );
+        return { id: order.id, number: poNumber(order.number), approvalId: id };
+      },
+      ["supplier", "lines"],
+    );
+  });
+}

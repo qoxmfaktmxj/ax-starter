@@ -7,7 +7,11 @@ import { db, pool } from "../packages/server/db";
 import {
   appUsers,
   educationCourses,
-  educationApprovalSettings,
+  policyHeads,
+  policySteps,
+  policyVersions,
+  purchaseItems,
+  suppliers,
   employees,
   organizations,
 } from "../packages/server/db/schema";
@@ -24,7 +28,31 @@ if (!fixturePassword || fixturePassword.length < 8)
   throw new Error("LOCAL_FIXTURE_PASSWORD must have at least 8 characters");
 
 // 비밀번호 로그인용 계정. SSO 계정과 별도의 업무 계정으로 감사에 기록된다.
+const buyingUsers = [
+  {
+    username: "purchase-user",
+    appUserId: "55555555-5555-4555-8555-555555555555",
+    roleCode: "PURCHASE_REQUESTER",
+    dataScope: "SELF",
+    active: 1,
+  },
+  {
+    username: "purchase-manager",
+    appUserId: "66666666-6666-4666-8666-666666666666",
+    roleCode: "PURCHASE_MANAGER",
+    dataScope: "SELF",
+    active: 1,
+  },
+  {
+    username: "purchase-buyer",
+    appUserId: "77777777-7777-4777-8777-777777777777",
+    roleCode: "PURCHASER",
+    dataScope: "ORG",
+    active: 1,
+  },
+];
 const passwordUsers = [
+  ...buyingUsers,
   {
     username: "education-reviewer",
     appUserId: "33333333-3333-4333-8333-333333333333",
@@ -56,6 +84,9 @@ const passwordUsers = [
 ];
 
 const fixtureEmployees: Record<string, string> = {
+  "purchase-user": "00000000-0000-4000-8000-000000000007",
+  "purchase-manager": "00000000-0000-4000-8000-000000000006",
+  "purchase-buyer": "00000000-0000-4000-8000-000000000008",
   "education-reviewer": "00000000-0000-4000-8000-000000000005",
   "hr-admin": "00000000-0000-4000-8000-000000000001",
   "org-manager": "00000000-0000-4000-8000-000000000002",
@@ -100,9 +131,53 @@ try {
       };
     });
     await tx.insert(employees).values(rows).onConflictDoNothing();
+    for (const kind of ["education", "purchase"] as const) {
+      const [newHead] = await tx
+        .insert(policyHeads)
+        .values({ kind })
+        .onConflictDoNothing()
+        .returning();
+      if (!newHead) continue;
+      const [v] = await tx
+        .insert(policyVersions)
+        .values({ kind, version: 1 })
+        .returning();
+      await tx.insert(policySteps).values([
+        {
+          versionId: v.id,
+          ordinal: 1,
+          label: "조직 책임자",
+          source: "ORG_MANAGER_OF_APPLICANT",
+        },
+        {
+          versionId: v.id,
+          ordinal: 2,
+          label: kind === "education" ? "교육 담당자" : "구매 책임자",
+          source: "NAMED_EMPLOYEE",
+          employeeId:
+            fixtureEmployees[
+              kind === "education" ? "education-reviewer" : "purchase-manager"
+            ],
+        },
+      ]);
+      await tx
+        .update(policyHeads)
+        .set({ versionId: v.id, revision: 1 })
+        .where(eq(policyHeads.kind, kind));
+    }
     await tx
-      .insert(educationApprovalSettings)
-      .values({ employeeId: fixtureEmployees["education-reviewer"] })
+      .insert(purchaseItems)
+      .values([
+        { code: "IT-001", name: "노트북", unit: "대" },
+        { code: "IT-002", name: "도킹스테이션", unit: "개" },
+      ])
+      .onConflictDoNothing();
+    await tx
+      .insert(suppliers)
+      .values([
+        { code: "SUP-A", name: "가상 공급사 A" },
+        { code: "SUP-B", name: "가상 공급사 B" },
+      ])
       .onConflictDoNothing();
     if (insertedOrganizations.some((org) => org.id === orgA)) {
       await tx
@@ -114,6 +189,33 @@ try {
     await tx
       .insert(appUsers)
       .values([
+        {
+          id: "88888888-8888-4888-8888-888888888888",
+          issuer,
+          subject: "purchase-user",
+          employeeId: fixtureEmployees["purchase-user"],
+          orgId: orgA,
+          roleCode: "PURCHASE_REQUESTER",
+          dataScope: "SELF",
+        },
+        {
+          id: "99999999-9999-4999-8999-999999999999",
+          issuer,
+          subject: "purchase-manager",
+          employeeId: fixtureEmployees["purchase-manager"],
+          orgId: orgA,
+          roleCode: "PURCHASE_MANAGER",
+          dataScope: "SELF",
+        },
+        {
+          id: "12121212-1212-4212-8212-121212121212",
+          issuer,
+          subject: "purchase-buyer",
+          employeeId: fixtureEmployees["purchase-buyer"],
+          orgId: orgA,
+          roleCode: "PURCHASER",
+          dataScope: "ORG",
+        },
         {
           id: "44444444-4444-4444-8444-444444444444",
           issuer,

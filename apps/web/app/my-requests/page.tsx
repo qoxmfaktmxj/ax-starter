@@ -335,6 +335,14 @@ export default function MyRequestsPage() {
       setBusy(false);
     }
   }
+  if (me && !permitted && me.permissions.includes("purchase.request"))
+    return (
+      <main className="workspaceMain workReading">
+        <h1>내 신청함</h1>
+        <a href="/purchasing">구매요청 작성과 초안 조회</a>{" "}
+        <a href="/approvals?box=mine">상신한 건</a>
+      </main>
+    );
   if (!me || authError || !permitted) {
     const message =
       authError || (me ? "내 신청함을 사용할 권한이 없습니다." : "");
@@ -407,6 +415,9 @@ export default function MyRequestsPage() {
       <section className="workspaceMain inboxWorkspace">
         <header className="workspaceHeader">
           <h1>내 신청함</h1>
+          {!edit && me.permissions.includes("purchase.request") && (
+            <a href="/purchasing">새 구매요청</a>
+          )}
           {!edit && (
             <ActionButton onClick={() => navigate("/approvals?box=mine")}>
               상신한 건

@@ -23,6 +23,9 @@ export type Permission =
   | "org.manage"
   | "education.draft"
   | "education.submit"
+  | "approval.policy.manage"
+  | "purchase.request"
+  | "purchase.order.create"
   | "approval.decide";
 
 export type ExecutionContext = {
@@ -54,6 +57,8 @@ const adminPermissions: Permission[] = [
   "file.delete",
   "audit.read",
   "org.manage",
+  "approval.policy.manage",
+  "purchase.request",
   "education.draft",
   "education.submit",
   "approval.decide",
@@ -87,7 +92,11 @@ export function policyForRole(roleCode: string): {
       permissions: new Set(managerPermissions),
       fieldGrants: { contact: { read: true, write: true, export: true } },
     };
-  if (roleCode === "EDUCATION_REVIEWER")
+  if (roleCode === "PURCHASER")
+    return { permissions: new Set(["purchase.order.create"]), fieldGrants: {} };
+  if (roleCode === "PURCHASE_REQUESTER")
+    return { permissions: new Set(["purchase.request"]), fieldGrants: {} };
+  if (roleCode === "EDUCATION_REVIEWER" || roleCode === "PURCHASE_MANAGER")
     return { permissions: new Set(["approval.decide"]), fieldGrants: {} };
   return { permissions: new Set(), fieldGrants: {} };
 }

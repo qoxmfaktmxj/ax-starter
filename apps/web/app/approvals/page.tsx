@@ -11,6 +11,10 @@ import {
   type ApprovalResult,
   type ApprovalDetail,
 } from "@/packages/contracts/approvals";
+import type {
+  DraftLine,
+  PurchaseApprovalDetail,
+} from "@/packages/contracts/purchasing";
 import type { EducationApprovalDetail } from "@/packages/contracts/education-requests";
 import { scopeLabel, useWorkspaceUser } from "../useWorkspaceUser";
 import { authClient } from "../../auth-client";
@@ -45,6 +49,7 @@ export default function ApprovalsPage() {
   const [reasonError, setReasonError] = useState(false);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
+  const copyLines = useRef<{ source: string; lines: DraftLine[] } | null>(null);
   const flight = useRef(false),
     last = useRef({ payload: "", key: "" }),
     heading = useRef<HTMLHeadingElement>(null);
@@ -55,13 +60,15 @@ export default function ApprovalsPage() {
     setId(q.get("id") ?? "");
     setReady(true);
   }, []);
-  const canMine = me?.permissions.includes("education.draft"),
+  const canMine =
+      me?.permissions.includes("education.draft") ||
+      me?.permissions.includes("purchase.request"),
     canDecide = me?.permissions.includes("approval.decide");
   const authorized = box === "mine" ? canMine : canDecide;
   const list = useRemote<ApprovalPage>(
     ready && authorized ? "/api/approvals?box=" + box + "&page=" + page : null,
   );
-  const detail = useRemote<EducationApprovalDetail>(
+  const detail = useRemote<EducationApprovalDetail | PurchaseApprovalDetail>(
     ready && authorized && id
       ? "/api/approvals/" + encodeURIComponent(id)
       : null,
@@ -95,16 +102,36 @@ export default function ApprovalsPage() {
       document.getElementById("reject-reason")?.focus();
       return;
     }
+    if (
+      action === "copy" &&
+      doc.kind === "purchase" &&
+      copyLines.current?.source !== doc.id
+    ) {
+      copyLines.current = {
+        source: doc.id,
+        lines: doc.purchase.lines.map((l) => ({
+          id: clientUuid(),
+          itemId: l.id,
+          quantity: l.quantity,
+        })),
+      };
+    }
     const endpoint =
       action === "copy"
-        ? "/api/requests"
+        ? doc.kind === "education"
+          ? "/api/requests"
+          : "/api/purchase-requests"
         : "/api/approvals/" +
           doc.id +
           "/" +
           (action === "withdraw" ? "withdraw" : "decision");
     const args =
       action === "copy"
-        ? { courseId: doc.education.courseId, reason: doc.education.reason }
+        ? doc.kind === "education"
+          ? { courseId: doc.education.courseId, reason: doc.education.reason }
+          : {
+              lines: copyLines.current!.lines,
+            }
         : action === "withdraw"
           ? { rowVersion: doc.rowVersion }
           : {
@@ -126,7 +153,11 @@ export default function ApprovalsPage() {
         ...args,
       });
       if (action === "copy") {
-        window.location.assign("/my-requests?draft=" + res.id);
+        window.location.assign(
+          (doc.kind === "education" ? "/my-requests" : "/purchasing") +
+            "?draft=" +
+            res.id,
+        );
         return;
       }
       last.current = { payload: "", key: "" };
@@ -288,8 +319,12 @@ export default function ApprovalsPage() {
                             <span className="approvalStage">{stage(r)}</span>
                             <span>
                               {r.receipt} /{" "}
-                              {r.kind === "education" ? "교육 신청" : r.kind} /{" "}
-                              {r.applicant} / {r.organization}
+                              {r.kind === "education"
+                                ? "교육 신청"
+                                : r.kind === "purchase"
+                                  ? "구매요청"
+                                  : r.kind}{" "}
+                              / {r.applicant} / {r.organization}
                             </span>
                             <time dateTime={r.submittedAt}>
                               {dateText(r.submittedAt)}
@@ -369,7 +404,51 @@ export default function ApprovalsPage() {
                           </>
                         )}
                       </dl>
+                      {doc.kind === "purchase" && (
+                        <>
+                          <h3>요청 품목</h3>
+                          <ul>
+                            {doc.purchase.lines.map((l) => (
+                              <li key={l.sourceLineId}>
+                                {l.code} / {l.name} / {l.quantity}
+                                {l.unit}
+                              </li>
+                            ))}
+                          </ul>
+                          {doc.purchase.orders.length > 0 && (
+                            <>
+                              <h3>연결된 발주 초안</h3>
+                              {doc.purchase.orders.map((o) => (
+                                <section key={o.id}>
+                                  <strong>
+                                    {o.number} / {o.supplier}
+                                  </strong>
+                                  <ul>
+                                    {o.lines.map((l) => {
+                                      const item = doc.purchase.lines.find(
+                                        (i) =>
+                                          i.sourceLineId === l.sourceLineId,
+                                      )!;
+                                      return (
+                                        <li key={l.sourceLineId}>
+                                          {item.name} / {l.quantity}
+                                          {item.unit}
+                                        </li>
+                                      );
+                                    })}
+                                  </ul>
+                                </section>
+                              ))}
+                            </>
+                          )}
+                        </>
+                      )}
                       <h3>결재 이력</h3>
+                      <p>
+                        {doc.policyVersion === null
+                          ? "기존 결재선"
+                          : "상신 당시 결재선 v" + doc.policyVersion}
+                      </p>
                       <ol>
                         {doc.steps.map((s) => (
                           <li key={s.ordinal}>

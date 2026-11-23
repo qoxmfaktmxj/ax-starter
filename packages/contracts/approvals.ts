@@ -47,6 +47,7 @@ export type StepView = {
   reason: string | null;
 };
 export type ApprovalDetail = ApprovalSummary & {
+  policyVersion: number | null;
   steps: StepView[];
   closedAt: string | null;
   allowedActions: ("decide" | "withdraw" | "copy")[];

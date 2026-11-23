@@ -34,3 +34,31 @@ export function documentRoute(
     }
   };
 }
+
+export function workspaceRoute(
+  method: "GET" | "POST",
+  run: (
+    ctx: ExecutionContext,
+    request: Request,
+    body: unknown,
+  ) => Promise<unknown>,
+) {
+  return async (request: Request) => {
+    try {
+      if (method === "POST") {
+        assertSameOrigin(request);
+        assertJson(request);
+      }
+      const data = await run(
+        await resolveRequestContext(request.headers),
+        request,
+        method === "POST" ? await request.json().catch(() => null) : undefined,
+      );
+      return Response.json(data, {
+        headers: { "Cache-Control": "private, no-store" },
+      });
+    } catch (error) {
+      return errorResponse(error, request.headers);
+    }
+  };
+}

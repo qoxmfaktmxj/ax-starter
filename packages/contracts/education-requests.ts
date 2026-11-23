@@ -54,6 +54,7 @@ export type EducationSnapshot = {
   reason: string;
 };
 export type EducationApprovalDetail = ApprovalDetail & {
+  kind: "education";
   education: EducationSnapshot;
 };
 export type EducationReview = EducationSnapshot & {

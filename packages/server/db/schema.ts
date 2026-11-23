@@ -2,6 +2,8 @@ import {
   boolean,
   check,
   bigserial,
+  foreignKey,
+  unique,
   index,
   integer,
   jsonb,
@@ -19,6 +21,7 @@ import {
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+import type { DraftLine } from "../../contracts/purchasing";
 import { homeModes } from "../../contracts/home";
 
 export const organizations = pgTable("organizations", {
@@ -249,10 +252,59 @@ export const stepStatus = pgEnum("approval_step_status", [
   "REJECTED",
   "SKIPPED",
 ]);
+export const policyVersions = pgTable(
+  "approval_policy_versions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: text("kind").notNull(),
+    version: integer("version").notNull(),
+    publishedBy: uuid("published_by").references(() => appUsers.id),
+    publishedAt: timestamp("published_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [unique().on(t.kind, t.version), unique().on(t.kind, t.id)],
+);
+export const policyHeads = pgTable(
+  "approval_policies",
+  {
+    kind: text("kind").primaryKey(),
+    revision: integer("revision").notNull().default(0),
+    versionId: uuid("version_id"),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.kind, t.versionId],
+      foreignColumns: [policyVersions.kind, policyVersions.id],
+    }),
+  ],
+);
+export const policySteps = pgTable(
+  "approval_policy_steps",
+  {
+    versionId: uuid("version_id")
+      .notNull()
+      .references(() => policyVersions.id),
+    ordinal: integer("ordinal").notNull(),
+    label: text("label").notNull(),
+    source: text("source").notNull(),
+    employeeId: uuid("employee_id").references(() => employees.id),
+  },
+  (t) => [
+    primaryKey({ columns: [t.versionId, t.ordinal] }),
+    check(
+      "policy_step_source",
+      sql`(${t.source}='ORG_MANAGER_OF_APPLICANT' and ${t.employeeId} is null) or (${t.source}='NAMED_EMPLOYEE' and ${t.employeeId} is not null)`,
+    ),
+  ],
+);
 export const approvalRequests = pgTable(
   "approval_requests",
   {
     id: uuid("id").primaryKey().defaultRandom(),
+    policyVersionId: uuid("policy_version_id").references(
+      () => policyVersions.id,
+    ),
     receipt: bigserial("receipt", { mode: "bigint" }).notNull().unique(),
     kind: text("kind").notNull(),
     title: text("title").notNull(),
@@ -328,4 +380,108 @@ export const educationApprovalSettings = pgTable(
     rowVersion: integer("row_version").notNull().default(1),
   },
   (t) => [check("education_approval_singleton", sql`${t.id} = 1`)],
+);
+
+export const purchaseItems = pgTable("purchase_items", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  code: text("code").notNull().unique(),
+  name: text("name").notNull(),
+  unit: text("unit").notNull(),
+  active: boolean("active").notNull().default(true),
+});
+export const suppliers = pgTable("purchase_suppliers", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  code: text("code").notNull().unique(),
+  name: text("name").notNull(),
+  active: boolean("active").notNull().default(true),
+});
+export const purchaseDrafts = pgTable(
+  "purchase_drafts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: uuid("owner_id")
+      .notNull()
+      .references(() => appUsers.id),
+    lines: jsonb("lines").$type<DraftLine[]>().notNull(),
+    rowVersion: integer("row_version").notNull().default(1),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index("purchase_draft_owner").on(t.ownerId, t.updatedAt)],
+);
+export const purchaseSubmissions = pgTable("purchase_submissions", {
+  approvalId: uuid("approval_id")
+    .primaryKey()
+    .references(() => approvalRequests.id),
+  draftId: uuid("draft_id")
+    .notNull()
+    .unique()
+    .references(() => purchaseDrafts.id),
+});
+export const purchaseLines = pgTable(
+  "purchase_lines",
+  {
+    approvalId: uuid("approval_id")
+      .notNull()
+      .references(() => purchaseSubmissions.approvalId),
+    sourceLineId: uuid("source_line_id").notNull(),
+    ordinal: integer("ordinal").notNull(),
+    id: uuid("item_id")
+      .notNull()
+      .references(() => purchaseItems.id),
+    code: text("code").notNull(),
+    name: text("name").notNull(),
+    unit: text("unit").notNull(),
+    quantity: integer("quantity").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.approvalId, t.sourceLineId] }),
+    unique().on(t.approvalId, t.id),
+    check("purchase_qty_positive", sql`${t.quantity}>0`),
+  ],
+);
+export const purchaseOrders = pgTable(
+  "purchase_orders",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    number: bigserial("number", { mode: "bigint" }).notNull().unique(),
+    approvalId: uuid("approval_id")
+      .notNull()
+      .references(() => purchaseSubmissions.approvalId),
+    supplierId: uuid("supplier_id")
+      .notNull()
+      .references(() => suppliers.id),
+    supplier: text("supplier").notNull(),
+    createdBy: uuid("created_by")
+      .notNull()
+      .references(() => appUsers.id),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [unique().on(t.approvalId, t.id)],
+);
+export const orderLines = pgTable(
+  "purchase_order_lines",
+  {
+    orderId: uuid("order_id").notNull(),
+    approvalId: uuid("approval_id").notNull(),
+    sourceLineId: uuid("source_line_id").notNull(),
+    quantity: integer("quantity").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.orderId, t.sourceLineId] }),
+    foreignKey({
+      name: "order_lines_order_fk",
+      columns: [t.approvalId, t.orderId],
+      foreignColumns: [purchaseOrders.approvalId, purchaseOrders.id],
+    }),
+    foreignKey({
+      name: "order_lines_source_fk",
+      columns: [t.approvalId, t.sourceLineId],
+      foreignColumns: [purchaseLines.approvalId, purchaseLines.sourceLineId],
+    }),
+    check("order_qty_positive", sql`${t.quantity}>0`),
+  ],
 );

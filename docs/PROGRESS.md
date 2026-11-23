@@ -688,3 +688,23 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 모바일 행 제목, 오류 색상과 입력 연결, 상세에서 목록으로 포커스 복귀, 결재 전용 계정의 홈 진입을 보완했다. 최종 `pnpm build` 통과. 해당 빌드의 영향 범위 E2E 13개 중 12개가 첫 회에 통과했다. 결재 오류 선택자가 Next의 전역 안내까지 매칭한 1개는 접수 상세 영역으로 한정한 뒤 같은 빌드에서 결재 E2E 2개를 다시 실행해 모두 통과했다. 정상 결재, 2차 선조회 거부, 네 테마, 빈 반려 사유, 키보드 복귀, 응답 유실 재시도, 반려 후 복사와 회수를 확인했다. [빌드](../output/approval-261123/build-shipped.log), [영향 범위 검사](../output/approval-261123/shipped-e2e.log), [최종 결재 검사](../output/approval-261123/verified-accounts.log), [320px](../output/approval-261123/approval-mobile.png), [1440px](../output/approval-261123/approval-desktop.png)
 - 테스트 DB에서 `AX-00000004`의 신청자 `hr-admin`, 1차 실제 처리자 `org-manager`, 2차 실제 처리자 `education-reviewer`, 최종 상태 `APPROVED`와 버전 3을 대조했다. [접수/결재 DB 기록](../output/approval-261123/receipt-evidence.csv)
 - 전용 웹과 워커 종료 후 프로젝트 라벨, 컨테이너와 볼륨 이름을 확인했다. `docker compose -p ax-approval-261123 -f compose.yaml -f output/approval-261123/override.yaml --profile test down --volumes --remove-orphans`를 실행하고 참조 컨테이너 0개인 전용 러너 이미지를 제거했다. [정리 결과](../output/approval-261123/cleanup.log)
+
+## 2026-11-23 교육 결재 푸시와 구매요청 설계
+
+성공 기준은 교육 결재 구현이 원격 main에 반영됐는지 확인하고, 구매요청의 두 단계 승인, 중앙 결재선 관리, 승인 행의 공급사별 분할 발주를 구현 가능한 인수 기준으로 정의하는 것이다.
+
+- `pnpm check`로 경계 102개 소스와 정적 검사를 확인하고 `pnpm test` 단위 41개를 재실행해 통과했다. 교육 결재 변경을 `7705543`에 커밋하고 `git push origin HEAD:main` 후 `git ls-remote origin refs/heads/main`으로 전체 SHA 일치를 확인했다. 이전 조사 자료와 로컬 실험 기록은 해당 커밋에서 제외했다.
+- [구매요청 설계](superpowers/specs/2026-11-23-purchase-request-to-order.md)와 [구현 계획](superpowers/plans/2026-11-23-purchase-request-to-order.md)을 작성했다. 사용자가 조직 책임자와 구매 책임자의 순차 승인, 구매 담당자의 공급사별 분할 발주, 결재선 통합 관리를 선택했다.
+- Python으로 설계와 계획의 상대 링크 17개, 구현 단계와 인수 기준 9/9 연결, 분할 예시의 최종 잔량 0/0을 확인했다. 구매 기능은 설계 단계다.
+
+## 2026-11-23 공통 결재선 관리, 구매요청과 공급사별 분할 발주 구현
+
+성공 기준은 교육과 구매의 결재선을 한 화면에서 개정하고, 구매요청의 조직 책임자/구매 책임자 승인을 거쳐 담당자가 승인 수량을 공급사별 발주 초안에 정확히 배정하는 것이다. 이전에 접수된 문서는 당시 결재자를 유지한다.
+
+- [결재선 관리](../packages/server/approvals/policies.ts), [구매 서비스](../packages/server/purchasing/service.ts), [발주 화면](../apps/web/app/purchase-orders/page.tsx)을 추가하고 교육 상신, 공통 결재 상세, 본인 목록과 복사를 연결했다. [계정별 로컬 확인 방법](../README.md)
+- 기존 0006 DB 두 사본으로 0007 이관을 확인했다. 대기/완료 문서의 접수번호, 버전, 처리 이력을 대조하고 대기 문서의 최종 승인까지 실행했다. 담당 설정이 없던 기존 설치는 시드 후에도 미설정으로 남았다. `pnpm exec drizzle-kit check --dialect postgresql --out packages/server/db/migrations` 통과. [이관 및 시드 결과](../output/purchase-261123/upgrade.log)
+- `pnpm check`에서 포맷, lint, 타입 검사, 경계 117개 소스가 통과했다. `pnpm test` 단위 41개, 격리 Linux 러너의 `pnpm test:integration` 50개가 통과했다. 정책 게시 경쟁, 기존 지정자 보존, 잘못된 수량/품목/공급사, 타 조직 접근, 동시 수량 초과, 두 번째 행 실패 시 전체 롤백과 재시도를 검증했다. [정적 검사](../output/purchase-261123/check.log), [단위](../output/purchase-261123/unit.log), [DB 통합](../output/purchase-261123/integration-linux.log)
+- 실제 로그인 계정 `purchase-user`, `org-manager`, `purchase-manager`, `purchase-buyer`로 요청, 순차 승인, 배정을 수행하고 `hr-admin`으로 결재선 미리보기와 새 버전 적용을 확인했다. `AX-00000004`에서 A사의 `PO-00000001`은 노트북 6대와 도킹스테이션 4개, B사의 `PO-00000002`는 노트북 4대이며 원요청 두 행의 최종 전환 잔량은 모두 0이다. [발주 행 대조](../output/purchase-261123/order-evidence.csv)
+- 첫 전체 브라우저 실행은 70/71 통과였다. 품목 선택자를 브라우저의 실제 콤보박스 역할/이름으로 고쳐 구매 2개를 재검증했다. 모바일의 전환 완료 상태에는 잔량과 발주 결과를 표시하고, 오류 필드와 검토/수정 간 키보드 포커스를 보완했다. 다음 전체 실행은 구매, 교육을 포함해 70/71 통과했고 기존 ISU 사원 화면 진입 1개가 시간 초과됐다. [전체 실행](../output/purchase-261123/e2e-final.log), [모바일 결과](../output/purchase-261123/orders-mobile.png), [데스크톱 결과](../output/purchase-261123/orders-desktop.png)
+- 구매 복사 재시도에 동일 행 ID를 유지하도록 보완한 최종 `pnpm build`가 통과했다. 해당 빌드에서 사원 화면 2개와 구매 3개를 재실행해 5/5 통과했다. 회수한 건의 복사 응답 유실, 같은 요청 키 재전송, 독립 세션 재로그인과 초안 재열기도 확인했다. [최종 빌드](../output/purchase-261123/build-shipped.log), [최종 브라우저 검사](../output/purchase-261123/shipped-e2e.log)
+- 전용 웹/워커를 종료하고 라벨과 이름을 확인한 뒤 `docker compose -p ax-purchase-261123 -f compose.yaml -f output/purchase-261123/override.yaml --profile test down --volumes --remove-orphans`로 정리했다. 참조 컨테이너가 없는 전용 러너 이미지도 제거했다. [정리 결과](../output/purchase-261123/cleanup.log)

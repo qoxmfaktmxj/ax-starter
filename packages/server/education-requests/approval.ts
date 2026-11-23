@@ -1,14 +1,11 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { ExecutionContext } from "../../core/authz";
-import { policyForRole } from "../../core/authz";
+import { resolvePolicy } from "../approvals/policies";
 import { db } from "../db";
 import {
   appUsers,
-  employees,
-  organizations,
   educationDrafts,
   educationCourses,
-  educationApprovalSettings,
   educationSubmissions,
 } from "../db/schema";
 import { ApiError } from "../auth/context";
@@ -67,95 +64,15 @@ async function reviewData(
     .for("share");
   if (!course?.acceptingRequests)
     throw invalid("모집 중인 교육 과정을 선택하세요.");
-  const [org] = await tx
-    .select()
-    .from(organizations)
-    .where(eq(organizations.id, actor.orgId))
-    .for("share");
-  const [applicant] = await tx
-    .select()
-    .from(employees)
-    .where(
-      and(
-        eq(employees.id, actor.employeeId),
-        eq(employees.orgId, actor.orgId),
-        eq(employees.status, "ACTIVE"),
-        isNull(employees.deletedAt),
-      ),
-    )
-    .for("share");
-  if (!applicant) throw invalid("신청자의 재직 상태와 소속을 확인하세요.");
-  const [settings] = await tx
-    .select()
-    .from(educationApprovalSettings)
-    .where(eq(educationApprovalSettings.id, 1))
-    .for("share");
-  if (!org?.managerEmployeeId || !settings)
-    throw invalid("조직 책임자와 교육 담당자 지정을 확인하세요.");
-  if (
-    new Set([actor.employeeId, org.managerEmployeeId, settings.employeeId])
-      .size !== 3
-  )
-    throw invalid(
-      "신청자, 조직 책임자, 교육 담당자는 서로 다른 사원이어야 합니다.",
-    );
-  async function assignee(
-    employeeId: string,
-    label: string,
-    requiredOrgId: string | null,
-  ) {
-    const [employee] = await tx
-      .select()
-      .from(employees)
-      .where(
-        and(
-          eq(employees.id, employeeId),
-          eq(employees.status, "ACTIVE"),
-          isNull(employees.deletedAt),
-        ),
-      )
-      .for("share");
-    if (!employee || (requiredOrgId && employee.orgId !== requiredOrgId))
-      throw invalid(label + "의 재직 상태와 소속을 확인하세요.");
-    const accounts = await tx
-      .select()
-      .from(appUsers)
-      .where(
-        and(
-          eq(appUsers.issuer, actor.issuer),
-          eq(appUsers.employeeId, employeeId),
-          eq(appUsers.active, 1),
-        ),
-      )
-      .orderBy(appUsers.id)
-      .for("share");
-    const account = accounts[0];
-    if (
-      accounts.length !== 1 ||
-      account.orgId !== employee.orgId ||
-      !policyForRole(account.roleCode).permissions.has("approval.decide")
-    )
-      throw invalid(label + "의 결재 가능 계정을 확인하세요.");
-    return {
-      label,
-      employeeId,
-      accountId: account.id,
-      name: employee.name,
-      requiredOrgId,
-    };
-  }
-  const line = [
-    await assignee(org.managerEmployeeId, "조직 책임자", org.id),
-    await assignee(settings.employeeId, "교육 담당자", null),
-  ];
+  const { line, identity, policyVersionId } = await resolvePolicy(
+    tx,
+    actor,
+    "education",
+  );
   const header = {
     kind: "education",
     title: course.code + " / " + course.name,
-    ownerId: actor.id,
-    employeeId: applicant.id,
-    orgId: org.id,
-    applicant: applicant.name,
-    organization: org.name,
+    ...identity,
   };
   const snapshot = {
     courseId: course.id,
@@ -173,10 +90,10 @@ async function reviewData(
       snapshot,
       header,
       line,
-      policyVersion: settings.rowVersion,
+      policyVersionId,
     }),
   };
-  return { review, line, header, snapshot };
+  return { review, line, header, snapshot, policyVersionId };
 }
 export async function reviewEducation(ctx: ExecutionContext, id: string) {
   return db.transaction(async (tx) => {
@@ -209,18 +126,14 @@ export function submitEducation(
       input.requestId,
       { id, input },
       async () => {
-        const { header, snapshot, line, review } = await reviewData(
-          tx,
-          actor,
-          id,
-          true,
-        );
+        const { header, snapshot, line, review, policyVersionId } =
+          await reviewData(tx, actor, id, true);
         if (
           input.rowVersion !== review.rowVersion ||
           input.reviewToken !== review.reviewToken
         )
           throw conflict();
-        const result = await createApproval(tx, header, line);
+        const result = await createApproval(tx, header, line, policyVersionId);
         await tx
           .insert(educationSubmissions)
           .values({ ...snapshot, approvalId: result.id, draftId: id });

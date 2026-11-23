@@ -15,6 +15,7 @@ import {
   employees,
   approvalRequests as requests,
   approvalSteps as steps,
+  policyVersions,
   commandResults,
   auditEvents,
 } from "../db/schema";
@@ -85,10 +86,10 @@ export function requireGrant(
   if (!has(ctx, actor, p))
     throw new ApiError(403, "FORBIDDEN", "이 작업을 수행할 권한이 없습니다.");
 }
-export async function approvalWrite(
+export async function approvalWrite<T>(
   ctx: ExecutionContext,
   operation: string,
-  body: (tx: ApprovalTx, actor: Account) => Promise<ApprovalResult>,
+  body: (tx: ApprovalTx, actor: Account) => Promise<T>,
 ) {
   try {
     return await db.transaction(async (tx) =>
@@ -107,14 +108,15 @@ export async function approvalWrite(
     throw error;
   }
 }
-export async function command(
+export async function command<T extends { id: string }>(
   tx: ApprovalTx,
   ctx: ExecutionContext,
   actor: Account,
   operation: string,
   key: string,
   payload: unknown,
-  apply: () => Promise<ApprovalResult>,
+  apply: () => Promise<T>,
+  changedFields: string[] = ["status", "steps"],
 ) {
   const hash = digest(payload);
   const [previous] = await tx
@@ -136,7 +138,7 @@ export async function command(
         "IDEMPOTENCY_KEY_REUSED",
         "같은 요청 ID의 내용이 다릅니다.",
       );
-    return previous.result as ApprovalResult;
+    return previous.result as T;
   }
   const result = await apply();
   await tx.insert(commandResults).values({
@@ -154,7 +156,7 @@ export async function command(
     action: operation,
     outcome: "SUCCESS",
     subjectIds: [result.id],
-    changedFields: ["status", "steps"],
+    changedFields,
     source: "web",
   });
   return result;
@@ -180,10 +182,14 @@ export async function createApproval(
     | "applicant"
   >,
   line: Assignee[],
+  policyVersionId?: string,
 ) {
   if (!line.length)
     throw new ApiError(422, "VALIDATION", "결재자가 필요합니다.");
-  const [h] = await tx.insert(requests).values(header).returning();
+  const [h] = await tx
+    .insert(requests)
+    .values({ ...header, policyVersionId })
+    .returning();
   await tx.insert(steps).values(
     line.map((step, i) => ({
       ...step,
@@ -197,6 +203,7 @@ export async function createApproval(
 // 신청 유형별 소유자 조회 권한. 결재 결정은 업무의 상세 테이블과 독립적이다.
 const ownerGrants: Record<string, Permission> = {
   education: "education.draft",
+  purchase: "purchase.request",
 };
 function ownedKinds(ctx: ExecutionContext, actor: Account) {
   return Object.keys(ownerGrants).filter((k) =>
@@ -322,6 +329,14 @@ export async function readApproval(
   if (assigned?.status === "PENDING" && h.status === "PENDING")
     allowedActions.push("decide");
   return {
+    policyVersion: h.policyVersionId
+      ? ((
+          await tx
+            .select({ v: policyVersions.version })
+            .from(policyVersions)
+            .where(eq(policyVersions.id, h.policyVersionId))
+        )[0]?.v ?? null)
+      : null,
     ...summary(h, line.find((s) => s.status === "PENDING")?.label ?? null),
     closedAt: h.closedAt?.toISOString() ?? null,
     allowedActions,

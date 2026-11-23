@@ -53,6 +53,27 @@ const shortcuts: {
     permission: "approval.decide",
   },
   {
+    label: "구매요청",
+    href: "/purchasing",
+    icon: "inbox",
+    detail: "요청 품목과 수량 작성",
+    permission: "purchase.request",
+  },
+  {
+    label: "발주 대기",
+    href: "/purchase-orders",
+    icon: "inbox",
+    detail: "승인 수량을 공급사별 발주 초안에 배정",
+    permission: "purchase.order.create",
+  },
+  {
+    label: "결재선 관리",
+    href: "/approval-policies",
+    icon: "people",
+    detail: "업무별 단계와 결재자 설정",
+    permission: "approval.policy.manage",
+  },
+  {
     label: "감사 기록",
     href: "/audit",
     icon: "audit",
@@ -255,7 +276,19 @@ export default function WorkspaceHome({
               </a>
             </section>
           ) : (
-            !canReadOrganization && <p>접근할 수 있는 업무가 없습니다.</p>
+            !canReadOrganization &&
+            (available.length ? (
+              <section className="workReading homePanel">
+                <h2>내 업무</h2>
+                {available.map((item) => (
+                  <a key={item.href} className="homePrimary" href={item.href}>
+                    {item.label} 열기
+                  </a>
+                ))}
+              </section>
+            ) : (
+              <p>접근할 수 있는 업무가 없습니다.</p>
+            ))
           )}
           {canReadOrganization && (
             <section

@@ -1,5 +1,7 @@
 import type { ExecutionContext } from "../../core/authz";
 import type { EducationApprovalDetail } from "../../contracts/education-requests";
+import type { PurchaseApprovalDetail } from "../../contracts/purchasing";
+import { purchaseSnapshot } from "../purchasing/service";
 import { db } from "../db";
 import { educationSnapshot } from "../education-requests/approval";
 import { notFound, readApproval } from "./service";
@@ -8,12 +10,22 @@ import { notFound, readApproval } from "./service";
 export function approvalDetail(
   ctx: ExecutionContext,
   id: string,
-): Promise<EducationApprovalDetail> {
+): Promise<EducationApprovalDetail | PurchaseApprovalDetail> {
   return db.transaction(
     async (tx) => {
       const detail = await readApproval(tx, ctx, id);
       if (detail.kind === "education")
-        return { ...detail, education: await educationSnapshot(tx, id) };
+        return {
+          ...detail,
+          kind: "education" as const,
+          education: await educationSnapshot(tx, id),
+        };
+      if (detail.kind === "purchase")
+        return {
+          ...detail,
+          kind: "purchase" as const,
+          purchase: await purchaseSnapshot(tx, id),
+        };
       throw notFound();
     },
     { isolationLevel: "repeatable read", accessMode: "read only" },

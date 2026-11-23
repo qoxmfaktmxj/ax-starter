@@ -1,3 +1,7 @@
+import {
+  getPolicies,
+  publishPolicy,
+} from "../../packages/server/approvals/policies";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { eq, inArray, sql } from "drizzle-orm";
@@ -10,12 +14,11 @@ import {
   educationDrafts,
   educationCourses,
   organizations,
-  educationApprovalSettings,
   commandResults,
   auditEvents,
 } from "../../packages/server/db/schema";
 import { resolveActorContext } from "../../packages/server/auth/context";
-import { approvalDetail } from "../../packages/server/approvals/detail";
+import { approvalDetail as readDetail } from "../../packages/server/approvals/detail";
 import {
   reviewEducation,
   submitEducation,
@@ -31,6 +34,11 @@ import {
   createApproval,
 } from "../../packages/server/approvals/service";
 
+async function approvalDetail(...args: Parameters<typeof readDetail>) {
+  const detail = await readDetail(...args);
+  if (detail.kind !== "education") throw new Error("교육 신청이 필요합니다.");
+  return detail;
+}
 const applicantId = "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
   managerId = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
   reviewerId = "33333333-3333-4333-8333-333333333333";
@@ -244,15 +252,11 @@ it("공석, 동일인, 마감과 검토 이후 정책 변경을 재검증한다"
       .update(organizations)
       .set({ managerEmployeeId: managerEmployee })
       .where(eq(organizations.id, org));
-    await db
-      .update(educationApprovalSettings)
-      .set({ employeeId: managerEmployee, rowVersion: 2 });
+    await assignFinalReviewer(managerEmployee);
     await expect(reviewEducation(ctx, draft.id)).rejects.toMatchObject({
       status: 422,
     });
-    await db
-      .update(educationApprovalSettings)
-      .set({ employeeId: reviewerEmployee });
+    await assignFinalReviewer(reviewerEmployee);
     await expect(submitEducation(ctx, draft.id, input)).rejects.toMatchObject({
       status: 409,
     });
@@ -266,9 +270,7 @@ it("공석, 동일인, 마감과 검토 이후 정책 변경을 재검증한다"
       .update(organizations)
       .set({ managerEmployeeId: managerEmployee })
       .where(eq(organizations.id, org));
-    await db
-      .update(educationApprovalSettings)
-      .set({ employeeId: reviewerEmployee, rowVersion: 1 });
+    await assignFinalReviewer(reviewerEmployee);
   }
 });
 it("지정 변경은 기존 건을 재배정하지 않고 비활성 계정은 결정을 재생할 수 없다", async () => {
@@ -428,3 +430,23 @@ it("같은 단계에서 승인과 반려가 동시에 도착해도 결정 한 �
   expect(detail.rowVersion).toBe(2);
   expect(detail.steps.filter((s) => s.actedAt)).toHaveLength(1);
 });
+
+async function assignFinalReviewer(employeeId: string) {
+  const ctx = await resolveActorContext(applicantId);
+  const p = (await getPolicies(ctx)).policies.find(
+    (p) => p.kind === "education",
+  )!;
+  return publishPolicy(ctx, {
+    kind: p.kind,
+    revision: p.revision,
+    requestId: randomUUID(),
+    steps: [
+      {
+        label: "조직 책임자",
+        source: "ORG_MANAGER_OF_APPLICANT",
+        employeeId: null,
+      },
+      { label: "교육 담당자", source: "NAMED_EMPLOYEE", employeeId },
+    ],
+  });
+}

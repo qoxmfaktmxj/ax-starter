@@ -50,6 +50,13 @@
       "when": 1795413165874,
       "tag": "0006_education_approval",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795415078062,
+      "tag": "0007_purchasing",
+      "breakpoints": true
     }
   ]
 }
