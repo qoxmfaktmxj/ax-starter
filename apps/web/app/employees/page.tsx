@@ -65,6 +65,7 @@ type LeaveAction =
   | "batch-edit"
   | "audit"
   | "organization"
+  | "approvals"
   | "requests"
   | "templates"
   | "logout";
@@ -497,6 +498,7 @@ export default function EmployeesPage() {
       setRefresh((value) => value + 1);
     } else if (action === "home") window.location.assign("/");
     else if (action === "audit") window.location.assign("/audit");
+    else if (action === "approvals") window.location.assign("/approvals");
     else if (action === "requests") window.location.assign("/my-requests");
     else if (action === "organization") window.location.assign("/organization");
     else if (action === "templates") window.location.assign("/design-system");
@@ -888,6 +890,15 @@ export default function EmployeesPage() {
                 label: "내 신청함",
                 icon: "inbox" as const,
                 onSelect: () => requestAction("requests"),
+              },
+            ]
+          : []),
+        ...(me.permissions.includes("approval.decide")
+          ? [
+              {
+                label: "내 결재함",
+                icon: "inbox" as const,
+                onSelect: () => requestAction("approvals"),
               },
             ]
           : []),

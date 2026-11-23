@@ -427,6 +427,15 @@ export default function OrganizationPage() {
               },
             ]
           : []),
+        ...(me.permissions.includes("approval.decide")
+          ? [
+              {
+                label: "내 결재함",
+                icon: "inbox" as const,
+                onSelect: () => window.location.assign("/approvals"),
+              },
+            ]
+          : []),
         ...(me.permissions.includes("audit.read")
           ? [
               {

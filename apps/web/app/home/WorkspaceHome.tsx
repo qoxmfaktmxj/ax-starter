@@ -46,6 +46,13 @@ const shortcuts: {
     permission: "education.draft",
   },
   {
+    label: "내 결재함",
+    href: "/approvals",
+    icon: "inbox",
+    detail: "내 차례인 신청 검토와 처리 이력",
+    permission: "approval.decide",
+  },
+  {
     label: "감사 기록",
     href: "/audit",
     icon: "audit",
@@ -236,6 +243,16 @@ export default function WorkspaceHome({
                   내 신청함 전체
                 </a>
               </div>
+            </section>
+          ) : permissions.includes("approval.decide") ? (
+            <section
+              className="workReading homePanel"
+              aria-labelledby="home-approval"
+            >
+              <h2 id="home-approval">내 결재함</h2>
+              <a className="homePrimary" href="/approvals">
+                처리할 건 열기
+              </a>
             </section>
           ) : (
             !canReadOrganization && <p>접근할 수 있는 업무가 없습니다.</p>

@@ -165,3 +165,52 @@
     border-inline-start: 4px solid Highlight;
   }
 }
+
+.approvalTabs {
+  margin-block-end: var(--space-4);
+}
+.inboxDetail textarea {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  display: block;
+  margin-block: var(--space-2);
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.inboxDetail ol {
+  padding-inline-start: 1.5rem;
+  overflow-wrap: anywhere;
+  margin-block: var(--space-3);
+}
+
+.approvalRows button {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+  padding-block: var(--space-2);
+}
+.approvalRows time {
+  text-align: end;
+}
+.approvalStage {
+  font-weight: 600;
+}
+@media (max-width: 660px) {
+  .approvalRows button {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .approvalRows time {
+    text-align: start;
+  }
+}
+
+.approvalBack {
+  margin-block-start: var(--space-3);
+}
+@media (min-width: 901px) {
+  .inboxActions .approvalBack {
+    display: none;
+  }
+}

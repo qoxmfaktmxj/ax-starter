@@ -138,6 +138,8 @@ function CourseDetailTabs({
 }
 
 const permissionNames: Record<Permission, string> = {
+  "education.submit": "교육 신청 상신",
+  "approval.decide": "배정된 결재 처리",
   "education.draft": "교육 신청 초안",
   "org.manage": "인사/조직 기준정보 관리",
   "emp.read": "사원 조회",
@@ -325,17 +327,30 @@ export default function DesignSystemPage() {
               },
             ]
           : []),
-        {
-          label: "인사/조직",
-          icon: "user",
-          onSelect: () => window.location.assign("/organization"),
-        },
+        ...(me.permissions.includes("emp.read")
+          ? [
+              {
+                label: "인사/조직",
+                icon: "user" as const,
+                onSelect: () => window.location.assign("/organization"),
+              },
+            ]
+          : []),
         ...(me.permissions.includes("education.draft")
           ? [
               {
                 label: "내 신청함",
                 icon: "inbox" as const,
                 onSelect: () => window.location.assign("/my-requests"),
+              },
+            ]
+          : []),
+        ...(me.permissions.includes("approval.decide")
+          ? [
+              {
+                label: "내 결재함",
+                icon: "inbox" as const,
+                onSelect: () => window.location.assign("/approvals"),
               },
             ]
           : []),

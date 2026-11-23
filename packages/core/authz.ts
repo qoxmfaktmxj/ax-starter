@@ -21,7 +21,9 @@ export type Permission =
   | "file.delete"
   | "audit.read"
   | "org.manage"
-  | "education.draft";
+  | "education.draft"
+  | "education.submit"
+  | "approval.decide";
 
 export type ExecutionContext = {
   principal:
@@ -53,6 +55,8 @@ const adminPermissions: Permission[] = [
   "audit.read",
   "org.manage",
   "education.draft",
+  "education.submit",
+  "approval.decide",
 ];
 const managerPermissions: Permission[] = [
   "emp.read",
@@ -62,6 +66,8 @@ const managerPermissions: Permission[] = [
   "file.upload",
   "file.download",
   "education.draft",
+  "education.submit",
+  "approval.decide",
 ];
 
 export function policyForRole(roleCode: string): {
@@ -81,6 +87,8 @@ export function policyForRole(roleCode: string): {
       permissions: new Set(managerPermissions),
       fieldGrants: { contact: { read: true, write: true, export: true } },
     };
+  if (roleCode === "EDUCATION_REVIEWER")
+    return { permissions: new Set(["approval.decide"]), fieldGrants: {} };
   return { permissions: new Set(), fieldGrants: {} };
 }
 

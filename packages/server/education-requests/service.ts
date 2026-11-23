@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { and, asc, desc, eq, isNull } from "drizzle-orm";
+import { notExists, and, asc, desc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import {
   educationRequestSave,
@@ -15,12 +15,14 @@ import {
   appUsers,
   auditEvents,
   commandResults,
+  educationSubmissions,
   educationCourses,
   educationDrafts,
   employees,
 } from "../db/schema";
 import { writeAudit } from "../employees/service";
 
+import { assertOpenDraft } from "./approval";
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 const operation = "education.draft.save";
 const summaryFields = {
@@ -64,7 +66,17 @@ function draftSummaries(tx: Tx, ownerId: string) {
       educationCourses,
       eq(educationDrafts.courseId, educationCourses.id),
     )
-    .where(eq(educationDrafts.ownerId, ownerId))
+    .where(
+      and(
+        eq(educationDrafts.ownerId, ownerId),
+        notExists(
+          tx
+            .select({ id: educationSubmissions.draftId })
+            .from(educationSubmissions)
+            .where(eq(educationSubmissions.draftId, educationDrafts.id)),
+        ),
+      ),
+    )
     .orderBy(desc(educationDrafts.updatedAt), desc(educationDrafts.id));
 }
 
@@ -148,6 +160,7 @@ export async function getEducationDraft(
         );
       if (!row)
         throw new ApiError(404, "NOT_FOUND", "신청서를 찾을 수 없습니다");
+      await assertOpenDraft(tx, id);
       return {
         ...row,
         status: "DRAFT",
@@ -174,9 +187,11 @@ async function persistDraft(
           eq(educationDrafts.ownerId, ownerId),
           eq(educationDrafts.id, request.id),
         ),
-      );
+      )
+      .for("update");
     if (!existing)
       throw new ApiError(404, "NOT_FOUND", "신청서를 찾을 수 없습니다");
+    await assertOpenDraft(tx, request.id);
     if (existing.version !== request.rowVersion)
       throw new ApiError(
         409,
@@ -229,7 +244,7 @@ export async function saveEducationDraft(
   ctx: ExecutionContext,
   input: unknown,
 ): Promise<Saved> {
-  type Body = Saved | { code: string; message: string };
+  type Body = Saved | { code: string; message: string; approvalId?: string };
   let outcome: { status: number; body: Body };
   try {
     outcome = await db.transaction(async (tx) => {
@@ -257,7 +272,9 @@ export async function saveEducationDraft(
             "IDEMPOTENCY_KEY_REUSED",
             "같은 요청 ID에 다른 내용이 있습니다",
           );
-        return { status: prior.httpStatus, body: prior.result as Body };
+        const priorBody = prior.result as Body;
+        if ("id" in priorBody) await assertOpenDraft(tx, priorBody.id);
+        return { status: prior.httpStatus, body: priorBody };
       }
       let status = 200;
       let body: Body;
@@ -266,7 +283,11 @@ export async function saveEducationDraft(
       } catch (error) {
         if (!(error instanceof ApiError)) throw error;
         status = error.status;
-        body = { code: error.code, message: error.message };
+        body = {
+          code: error.code,
+          message: error.message,
+          approvalId: error.approvalId,
+        };
       }
       await tx.insert(commandResults).values({
         actorId: actor.id,
@@ -298,6 +319,11 @@ export async function saveEducationDraft(
     throw error;
   }
   if ("code" in outcome.body)
-    throw new ApiError(outcome.status, outcome.body.code, outcome.body.message);
+    throw new ApiError(
+      outcome.status,
+      outcome.body.code,
+      outcome.body.message,
+      outcome.body.approvalId,
+    );
   return outcome.body;
 }

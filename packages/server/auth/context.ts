@@ -9,6 +9,7 @@ export class ApiError extends Error {
     public status: number,
     public code: string,
     message: string,
+    public approvalId?: string,
   ) {
     super(message);
   }

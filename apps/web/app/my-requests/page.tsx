@@ -34,6 +34,8 @@ type Destination =
   | "/employees"
   | "/organization"
   | "/design-system"
+  | "/approvals"
+  | "/approvals?box=mine"
   | "/audit";
 
 function courseTitle(draft: Pick<EducationDraftSummary, "course">) {
@@ -62,6 +64,13 @@ async function read<T>(path: string, signal: AbortSignal): Promise<T> {
   const res = await fetch(path, { cache: "no-store", signal });
   if (!res.ok) {
     if (res.status === 401) window.location.assign("/login");
+    if (res.status === 409) {
+      const problem = await res.json();
+      if (problem.approvalId)
+        window.location.assign(
+          "/approvals?box=mine&id=" + encodeURIComponent(problem.approvalId),
+        );
+    }
     throw new Error(
       res.status === 403
         ? "신청함을 조회할 권한이 없습니다."
@@ -242,7 +251,7 @@ export default function MyRequestsPage() {
     if (dirty) setIntent(destination);
     else go(destination);
   }
-  async function save(after?: Destination) {
+  async function save(after?: Destination, keepEditing = false) {
     if (!edit || inFlight.current || conflict) return;
     setIntent(null);
     inFlight.current = true;
@@ -272,15 +281,35 @@ export default function MyRequestsPage() {
       if (!res.ok) {
         const problem = await res.json().catch(() => ({}));
         if (res.status >= 500) throw new Error();
+        if (problem.approvalId) {
+          skipUnload.current = true;
+          window.location.assign(
+            "/approvals?box=mine&id=" + encodeURIComponent(problem.approvalId),
+          );
+        }
         command.current = null;
         setUncertain(false);
         setConflict(res.status === 404 || problem.code === "VERSION_CONFLICT");
         setSaveError(problem.message ?? "초안을 저장하지 못했습니다.");
         return;
       }
-      const result = (await res.json()) as { id: string };
+      const result = (await res.json()) as { id: string; rowVersion: number };
       command.current = null;
       setUncertain(false);
+      if (keepEditing) {
+        const saved: EducationDraft = {
+          ...result,
+          status: "DRAFT",
+          updatedAt: new Date().toISOString(),
+          reason: edit.reason,
+          course: inbox?.courses.find((c) => c.id === edit.courseId) ?? null,
+        };
+        setEdit({ ...edit, saved });
+        setSelectedId(result.id);
+        setDetail(saved);
+        refresh((v) => v + 1);
+        return saved;
+      }
       clearFormLink();
       setEdit(null);
       setNotice("교육 신청 초안을 임시저장했습니다.");
@@ -350,6 +379,15 @@ export default function MyRequestsPage() {
           active: true,
           onSelect: () => navigate("list"),
         },
+        ...(me.permissions.includes("approval.decide")
+          ? [
+              {
+                label: "내 결재함",
+                icon: "inbox" as const,
+                onSelect: () => navigate("/approvals"),
+              },
+            ]
+          : []),
         ...(me.permissions.includes("audit.read")
           ? [
               {
@@ -369,6 +407,11 @@ export default function MyRequestsPage() {
       <section className="workspaceMain inboxWorkspace">
         <header className="workspaceHeader">
           <h1>내 신청함</h1>
+          {!edit && (
+            <ActionButton onClick={() => navigate("/approvals?box=mine")}>
+              상신한 건
+            </ActionButton>
+          )}
           {!edit && !resumeFromLink && !!inbox?.drafts.length && (
             <ActionButton primary onClick={() => openForm(null)}>
               새 신청
@@ -418,6 +461,14 @@ export default function MyRequestsPage() {
                   setEdit({ ...edit, courseId, reason });
                   if (!conflict) setSaveError("");
                 }
+              }}
+              onSubmitPending={(pending) => {
+                inFlight.current = pending;
+                setBusy(pending);
+              }}
+              prepareReview={async () => {
+                if (!dirty && edit.saved) return edit.saved;
+                return await save(undefined, true);
               }}
               onSave={() => void save()}
               saving={busy}

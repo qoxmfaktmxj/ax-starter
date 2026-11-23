@@ -4,6 +4,7 @@ import {
   type EducationCourse,
 } from "../../../../packages/contracts/education-requests";
 import { ActionButton } from "../../../../packages/ui/workspace/Workspace";
+import { SubmitReview } from "./SubmitReview";
 import { CoursePickerDialog } from "./CoursePickerDialog";
 
 type DraftFormProps = {
@@ -16,6 +17,8 @@ type DraftFormProps = {
   | { example: true }
   | {
       example?: false;
+      prepareReview: () => Promise<{ id: string; rowVersion: number } | void>;
+      onSubmitPending: (value: boolean) => void;
       onSave: () => void;
       onCancel: () => void;
       saving: boolean;
@@ -27,6 +30,10 @@ type DraftFormProps = {
 export function EducationDraftForm(props: DraftFormProps) {
   const { courses, applicant, courseId, reason, onChange } = props;
   const [reviewing, setReviewing] = useState(false);
+  const [savedReview, setSavedReview] = useState<{
+    id: string;
+    rowVersion: number;
+  } | null>(null);
   const [attempted, setAttempted] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const courseButton = useRef<HTMLButtonElement>(null);
@@ -84,6 +91,14 @@ export function EducationDraftForm(props: DraftFormProps) {
             <dt>신청 사유</dt>
             <dd>{reason}</dd>
           </dl>
+          {!props.example && savedReview && (
+            <SubmitReview
+              draft={savedReview}
+              course={course}
+              reason={reason}
+              onPending={props.onSubmitPending}
+            />
+          )}
           <div className="requestActions">
             <ActionButton disabled={locked} onClick={() => showReview(false)}>
               다시 수정
@@ -94,7 +109,7 @@ export function EducationDraftForm(props: DraftFormProps) {
       ) : (
         <form
           noValidate
-          onSubmit={(event) => {
+          onSubmit={async (event) => {
             event.preventDefault();
             if (locked) return;
             setAttempted(true);
@@ -105,6 +120,11 @@ export function EducationDraftForm(props: DraftFormProps) {
             if (!reason.trim()) {
               reasonInput.current?.focus();
               return;
+            }
+            if (!props.example) {
+              const saved = await props.prepareReview();
+              if (!saved) return;
+              setSavedReview(saved);
             }
             showReview(true);
           }}

@@ -1,3 +1,4 @@
+import type { ApprovalDetail } from "./approvals";
 import { z } from "zod";
 
 export const educationReasonMaxLength = 4000;
@@ -44,4 +45,19 @@ export type EducationInbox = {
     account: string;
     employee: { employeeNo: string; name: string } | null;
   };
+};
+
+export type EducationSnapshot = {
+  courseId: string;
+  courseCode: string;
+  courseName: string;
+  reason: string;
+};
+export type EducationApprovalDetail = ApprovalDetail & {
+  education: EducationSnapshot;
+};
+export type EducationReview = EducationSnapshot & {
+  rowVersion: number;
+  reviewToken: string;
+  steps: { label: string; name: string }[];
 };

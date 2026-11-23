@@ -64,7 +64,12 @@ export function errorResponse(error: unknown, headers?: Headers): Response {
     (headers && getRequestCorrelationId(headers)) || crypto.randomUUID();
   if (error instanceof ApiError)
     return Response.json(
-      { code: error.code, message: error.message, correlationId },
+      {
+        code: error.code,
+        message: error.message,
+        correlationId,
+        approvalId: error.approvalId,
+      },
       { status: error.status },
     );
   if (error instanceof ZodError)

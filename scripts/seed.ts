@@ -7,6 +7,7 @@ import { db, pool } from "../packages/server/db";
 import {
   appUsers,
   educationCourses,
+  educationApprovalSettings,
   employees,
   organizations,
 } from "../packages/server/db/schema";
@@ -16,12 +17,21 @@ const orgB = "22222222-2222-4222-8222-222222222222";
 const issuer =
   process.env.OIDC_ISSUER ?? "http://host.docker.internal:8090/default";
 
+if (!["local", "test"].includes(process.env.APP_PROFILE ?? ""))
+  throw new Error("가상 계정 시드는 local/test 프로필에서만 실행합니다.");
 const fixturePassword = process.env.LOCAL_FIXTURE_PASSWORD;
 if (!fixturePassword || fixturePassword.length < 8)
   throw new Error("LOCAL_FIXTURE_PASSWORD must have at least 8 characters");
 
 // 비밀번호 로그인용 계정. SSO 계정과 별도의 업무 계정으로 감사에 기록된다.
 const passwordUsers = [
+  {
+    username: "education-reviewer",
+    appUserId: "33333333-3333-4333-8333-333333333333",
+    roleCode: "EDUCATION_REVIEWER",
+    dataScope: "SELF",
+    active: 1,
+  },
   {
     username: "hr-admin",
     appUserId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
@@ -46,6 +56,7 @@ const passwordUsers = [
 ];
 
 const fixtureEmployees: Record<string, string> = {
+  "education-reviewer": "00000000-0000-4000-8000-000000000005",
   "hr-admin": "00000000-0000-4000-8000-000000000001",
   "org-manager": "00000000-0000-4000-8000-000000000002",
 };
@@ -89,6 +100,10 @@ try {
       };
     });
     await tx.insert(employees).values(rows).onConflictDoNothing();
+    await tx
+      .insert(educationApprovalSettings)
+      .values({ employeeId: fixtureEmployees["education-reviewer"] })
+      .onConflictDoNothing();
     if (insertedOrganizations.some((org) => org.id === orgA)) {
       await tx
         .update(organizations)
@@ -99,6 +114,15 @@ try {
     await tx
       .insert(appUsers)
       .values([
+        {
+          id: "44444444-4444-4444-8444-444444444444",
+          issuer,
+          subject: "education-reviewer",
+          employeeId: fixtureEmployees["education-reviewer"],
+          orgId: orgA,
+          roleCode: "EDUCATION_REVIEWER",
+          dataScope: "SELF",
+        },
         {
           id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
           issuer,

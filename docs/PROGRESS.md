@@ -667,3 +667,24 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 독립 코드 리뷰 후 홈 모드 저장 실패가 로그아웃을 취소하지 않도록 수정했다. 독립 디자인 리뷰 후 포털 바로가기를 모바일에서 한 열로 표시하고 실제 캡처 5장을 재확인했다.
 - 첫 전체 브라우저 실행에서 연속 비밀번호 로그인 3건이 횟수 제한에 걸렸다. 테스트 도우미가 429의 재시도 시간을 준수하도록 조정하고, 저장 도중 로그아웃했을 때 PUT 성공/실패 양쪽의 세션 종료 검사를 추가했다. `pnpm exec playwright test --config output/home-261111/host.config.ts` 최종 전체 67개 통과. [첫 검사](../output/home-261111/e2e.log), [최종 검사](../output/home-261111/e2e-final.log)
 - 브라우저 검증용 호스트 Web/Worker 종료 후 전용 Compose 프로젝트 `ax-home-261111`의 컨테이너, 네트워크, 볼륨과 작업 전용 러너 이미지를 정리했다. 프로젝트 라벨 및 전용 이미지 이름으로 잔여 자원이 없는 것을 확인했다.
+
+## 2026-11-23 교육 신청 상신과 공통 결재함 설계
+
+성공 기준은 교육 신청의 실제 접수부터 소속 조직 책임자와 교육 담당자의 순차 결재까지 서버 상태, 권한, 동시 처리 규칙을 정하고, 구매요청이 같은 결재함을 사용할 경계를 구현 단위로 나누는 것이다.
+
+- `git status --short --branch`, `git rev-list --left-right --count HEAD...@{u}`로 기존 작업과 원격 대비 0/0을 확인했다. `rg`, `Get-Content`로 초안, 조직 책임자, 역할, 홈 링크, API와 테스트를 대조했다.
+- 사용자가 교육 담당자의 최종 승인을 선택했다. [기능 스펙](superpowers/specs/2026-11-23-education-approval.md)과 [구현 계획](superpowers/plans/2026-11-23-education-approval.md)에 확정된 결재 순서와 제안 정책을 구분했다.
+- Python으로 관련 로컬 링크 24개, 구현 단계와 인수 기준 11/11 연결, 새 스펙/계획의 금지 문자 0건을 확인했다. `git diff --check`로 편집한 기존 제품 기준과 이전 계획의 공백 오류가 없음을 확인했다. 설계 단계이며 DB 이관, 앱 구현과 업무 테스트는 실행하지 않았다.
+
+
+## 2026-11-23 교육 신청 상신과 공통 결재함 구현
+
+성공 기준은 서로 다른 실제 로그인 세션 세 개에서 상신, 조직 책임자 승인, 교육 담당자 최종 승인이 같은 접수번호에 기록되고, 신청 유형이 달라져도 공통 목록과 결정 서비스를 재사용하는 것이다. 기존 초안 데이터는 보존한다.
+
+- 공통 접수/단계 서비스, 교육 스냅샷과 모집/담당 설정, 검토/상신/결정/회수 API를 추가했다. 신청자와 지정 계정/사원을 서버에서 다시 확인하고, 단계 전이와 성공 감사 및 멱등 응답을 같은 트랜잭션으로 저장한다. [결재 서비스](../packages/server/approvals/service.ts), [교육 상신](../packages/server/education-requests/approval.ts), [로컬 사용법](../README.md)
+- 기존 0005 DB에 부분 초안을 넣고 0006을 두 번 적용했다. ID, 소유 계정, 버전, 수정 시각, 원문 동일성을 확인했고 시드를 두 차례 실행했다. `pnpm exec drizzle-kit check --dialect postgresql --out packages/server/db/migrations`도 통과했다. [이관 검증](../output/approval-261123/migration.log)
+- `pnpm check`에서 포맷, lint, TypeScript, 아키텍처 경계 102개 소스 통과. `pnpm test` 41개 통과. 격리 Linux 러너에서 `pnpm test:integration` 45개 통과. 결재 전용 10개에는 상신 재전송, 승인/반려와 회수 경합, 결재선 변경, 비활성 계정, 다음 단계 쓰기 실패 시 롤백, 다른 업무 유형의 단일 단계 처리가 포함된다. [정적 검사](../output/approval-261123/check.log), [단위 검사](../output/approval-261123/unit.log), [통합 검사](../output/approval-261123/integration-linux.log)
+- 첫 전체 E2E에서 교육 담당자로 택한 사원이 기존 조직 연결 테스트 대상과 겹쳐 1개가 실패했다. 시드에서 별도 재직 사원을 지정한 뒤 새 DB와 프로덕션 빌드에서 Playwright 전체 69개가 통과했다. [전체 브라우저 검사](../output/approval-261123/e2e-final.log)
+- 모바일 행 제목, 오류 색상과 입력 연결, 상세에서 목록으로 포커스 복귀, 결재 전용 계정의 홈 진입을 보완했다. 최종 `pnpm build` 통과. 해당 빌드의 영향 범위 E2E 13개 중 12개가 첫 회에 통과했다. 결재 오류 선택자가 Next의 전역 안내까지 매칭한 1개는 접수 상세 영역으로 한정한 뒤 같은 빌드에서 결재 E2E 2개를 다시 실행해 모두 통과했다. 정상 결재, 2차 선조회 거부, 네 테마, 빈 반려 사유, 키보드 복귀, 응답 유실 재시도, 반려 후 복사와 회수를 확인했다. [빌드](../output/approval-261123/build-shipped.log), [영향 범위 검사](../output/approval-261123/shipped-e2e.log), [최종 결재 검사](../output/approval-261123/verified-accounts.log), [320px](../output/approval-261123/approval-mobile.png), [1440px](../output/approval-261123/approval-desktop.png)
+- 테스트 DB에서 `AX-00000004`의 신청자 `hr-admin`, 1차 실제 처리자 `org-manager`, 2차 실제 처리자 `education-reviewer`, 최종 상태 `APPROVED`와 버전 3을 대조했다. [접수/결재 DB 기록](../output/approval-261123/receipt-evidence.csv)
+- 전용 웹과 워커 종료 후 프로젝트 라벨, 컨테이너와 볼륨 이름을 확인했다. `docker compose -p ax-approval-261123 -f compose.yaml -f output/approval-261123/override.yaml --profile test down --volumes --remove-orphans`를 실행하고 참조 컨테이너 0개인 전용 러너 이미지를 제거했다. [정리 결과](../output/approval-261123/cleanup.log)

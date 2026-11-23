@@ -43,6 +43,13 @@
       "when": 1794373081335,
       "tag": "0005_home_mode",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795413165874,
+      "tag": "0006_education_approval",
+      "breakpoints": true
     }
   ]
 }

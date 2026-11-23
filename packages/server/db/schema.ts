@@ -1,4 +1,7 @@
 import {
+  boolean,
+  check,
+  bigserial,
   index,
   integer,
   jsonb,
@@ -15,6 +18,7 @@ import {
   bigint,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { homeModes } from "../../contracts/home";
 
 export const organizations = pgTable("organizations", {
@@ -84,6 +88,7 @@ export const employees = pgTable(
 );
 
 export const educationCourses = pgTable("education_courses", {
+  acceptingRequests: boolean("accepting_requests").notNull().default(true),
   id: varchar("id", { length: 20 }).primaryKey(),
   code: varchar("code", { length: 20 }).notNull().unique(),
   name: varchar("name", { length: 120 }).notNull(),
@@ -229,4 +234,98 @@ export const auditEvents = pgTable(
     changedFields: jsonb("changed_fields").$type<string[]>(),
   },
   (table) => [index("audit_events_time_idx").on(table.occurredAt)],
+);
+
+export const approvalStatus = pgEnum("approval_status", [
+  "PENDING",
+  "APPROVED",
+  "REJECTED",
+  "WITHDRAWN",
+]);
+export const stepStatus = pgEnum("approval_step_status", [
+  "WAITING",
+  "PENDING",
+  "APPROVED",
+  "REJECTED",
+  "SKIPPED",
+]);
+export const approvalRequests = pgTable(
+  "approval_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    receipt: bigserial("receipt", { mode: "bigint" }).notNull().unique(),
+    kind: text("kind").notNull(),
+    title: text("title").notNull(),
+    ownerId: uuid("owner_id")
+      .notNull()
+      .references(() => appUsers.id),
+    employeeId: uuid("employee_id")
+      .notNull()
+      .references(() => employees.id),
+    orgId: uuid("org_id")
+      .notNull()
+      .references(() => organizations.id),
+    applicant: text("applicant").notNull(),
+    organization: text("organization").notNull(),
+    status: approvalStatus("status").notNull().default("PENDING"),
+    rowVersion: integer("row_version").notNull().default(1),
+    submittedAt: timestamp("submitted_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+  },
+  (t) => [index("approval_owner_idx").on(t.ownerId, t.submittedAt, t.id)],
+);
+export const approvalSteps = pgTable(
+  "approval_steps",
+  {
+    requestId: uuid("request_id")
+      .notNull()
+      .references(() => approvalRequests.id),
+    ordinal: integer("ordinal").notNull(),
+    label: text("label").notNull(),
+    accountId: uuid("account_id")
+      .notNull()
+      .references(() => appUsers.id),
+    employeeId: uuid("employee_id")
+      .notNull()
+      .references(() => employees.id),
+    requiredOrgId: uuid("required_org_id").references(() => organizations.id),
+    name: text("name").notNull(),
+    status: stepStatus("status").notNull(),
+    actedBy: uuid("acted_by").references(() => appUsers.id),
+    actedAt: timestamp("acted_at", { withTimezone: true }),
+    reason: text("reason"),
+  },
+  (t) => [
+    primaryKey({ columns: [t.requestId, t.ordinal] }),
+    uniqueIndex("approval_one_pending")
+      .on(t.requestId)
+      .where(sql`${t.status} = 'PENDING'`),
+    index("approval_assignee_idx").on(t.accountId, t.status, t.requestId),
+  ],
+);
+export const educationSubmissions = pgTable("education_submissions", {
+  approvalId: uuid("approval_id")
+    .primaryKey()
+    .references(() => approvalRequests.id),
+  draftId: uuid("draft_id")
+    .notNull()
+    .unique()
+    .references(() => educationDrafts.id),
+  courseId: text("course_id").notNull(),
+  courseCode: text("course_code").notNull(),
+  courseName: text("course_name").notNull(),
+  reason: text("reason").notNull(),
+});
+export const educationApprovalSettings = pgTable(
+  "education_approval_settings",
+  {
+    id: integer("id").primaryKey().default(1),
+    employeeId: uuid("employee_id")
+      .notNull()
+      .references(() => employees.id),
+    rowVersion: integer("row_version").notNull().default(1),
+  },
+  (t) => [check("education_approval_singleton", sql`${t.id} = 1`)],
 );
