@@ -745,3 +745,11 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 공개 글꼴과 심볼의 브라우저 캐시는 1시간이다. 앱에 포함된 Pretendard에서 OFL을 유지한 38,700바이트 로그인 글꼴을 생성했다. `node output/erp-i18n/cache.mjs`를 격리 Chromium에서 조건별 5회 실행했다. 로그인 심볼과 글꼴 전송량 중앙값은 최초 2,059,164바이트에서 40,176바이트, 재방문은 0바이트였다. 업무 권한은 요청마다 다시 읽고 입고 장부의 실제 응답에서 `private, no-store`를 확인했다. 홈의 최근 결재 조회는 3건 표시를 위해 최대 4행을 읽는다. [최초 측정](../output/erp-i18n/before-cache.json), [변경 후 측정](../output/erp-i18n/asset-cache.json), [로컬 시연](../output/erp-i18n/demo.json)
 - 최종 서비스 이미지에서 `pnpm e2e` 72개가 모두 통과했다. 앞선 두 실행에서는 과정 선택 팝업의 Tab 검사에서 포커스 이동 직후를 읽어 실패했으며 실패 스냅샷에는 팝업 안 검색란에 포커스가 도달했다. 실제 포커스가 팝업 안에 있는지 Playwright 재시도 단언으로 확인하도록 바꾸고 두 테마를 2회씩 실행해 4개 모두 통과했다. `pnpm check`, 단위 41개, 마이그레이션 검사와 runtime 빌드를 통과했다. [전체 브라우저 검사](../output/erp-i18n/release-browser.log), [키보드 반복 검사](../output/erp-i18n/keyboard-repeat.log), [정적 검사](../output/erp-i18n/release-check.log)
 - 기존 시연 DB에 `migrate`를 실행하고 최종 웹/Worker를 적용했다. 구매 담당자의 영어 로그인과 입고 장부 HTTP 200을 확인했다. 일회성 Compose 프로젝트 4개의 라벨과 전용 이름을 확인한 뒤 각각 `down --volumes --remove-orphans`와 전용 이미지 태그 정리를 실행했다. 프로젝트별 잔여 컨테이너, 네트워크, 볼륨은 모두 0개다. [영어 로그인](../output/erp-i18n/demo-login-en.png), [한국어 로그인](../output/erp-i18n/demo-login-ko.png)
+
+## 2026-11-28 감사 기록의 공통 업무 레이아웃 복구
+
+성공 기준은 홈에서 감사 기록으로 이동해도 권한별 메뉴와 순서가 유지되고, 현재 메뉴, 설정, 홈 복귀, 모바일 표 스크롤이 동작하는 것이다.
+
+- 기존 로컬 시연에서 Chrome으로 감사 기록을 열었을 때 1440px, 390px, 320px 모두 업무 메뉴가 사라졌다. 그룹웨어 홈의 메뉴 정의를 공유하고 감사 기록에 공통 셸, 제목, 버튼, 표 패널을 적용했다. [변경 전](../output/audit-layout/before-1440.png), [변경 후](../output/audit-layout/after-1440.png)
+- 첫 정적 검사는 페이지의 서버 인증 직접 참조로 경계 검사에서 실패했다. 기존 업무 계정 조회 훅을 적용하고 최종 `pnpm check`와 runtime 빌드를 통과했다. `pnpm test` 단위 41개 통과. 최종 이미지에서 `pnpm exec playwright test tests/e2e/audit-layout.spec.ts tests/e2e/appearance.spec.ts` 4개가 통과했다. 관리자 메뉴와 홈 복귀, 조회 오류 재시도, 설정, 다른 역할의 직접 접근 거부, 모바일 가로 스크롤을 검사했다. [브라우저 검사](../output/audit-layout/final-e2e.log)
+- 3188 로컬 시연에 웹 이미지를 적용했다. `node output/audit-layout/verify.mjs`로 세 너비에서 실제 감사 기록, 현재 메뉴와 본문 가로 넘침 0px를 확인했다. Compose 프로젝트 이름과 라벨을 확인한 뒤 `down --volumes --remove-orphans`로 테스트 전용 자원을 정리했다. [320px 화면](../output/audit-layout/after-320.png), [측정값](../output/audit-layout/after.json)
