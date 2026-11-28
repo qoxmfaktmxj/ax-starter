@@ -151,6 +151,7 @@ export default function WorkspaceHome({
                   <WorkspaceIcon name={group.icon} />
                   <strong>{t(group.label)}</strong>
                   <small>{t(group.detail)}</small>
+                  <span className="homeArrow" aria-hidden="true" />
                 </a>
               ))}
             {permissions.includes("mail.use") && (
@@ -158,6 +159,7 @@ export default function WorkspaceHome({
                 <WorkspaceIcon name="mail" />
                 <strong>{t("메일")}</strong>
                 <small>{t("받은편지함과 메일 쓰기")}</small>
+                <span className="homeArrow" aria-hidden="true" />
               </a>
             )}
           </nav>
@@ -165,7 +167,7 @@ export default function WorkspaceHome({
         <div className="homeColumns">
           {system || mode === "portal" ? (
             <section
-              className="workReading homePanel homePortal"
+              className="homePanel homePortal"
               aria-labelledby="home-shortcuts"
             >
               <h2 id="home-shortcuts">{t("업무 바로가기")}</h2>
@@ -190,13 +192,10 @@ export default function WorkspaceHome({
             </section>
           ) : canWriteDraft ? (
             <section
-              className="workReading homePanel homeDraft"
+              className="homePanel homeDraft"
               aria-labelledby="home-draft"
             >
-              <h2 id="home-draft">
-                <WorkspaceIcon name="inbox" />
-                {t("교육 신청")}
-              </h2>
+              <h2 id="home-draft">{t("교육 신청")}</h2>
               {latestDraft ? (
                 <div className="homeDraftBody">
                   <p className="homeDraftTitle">
@@ -210,9 +209,7 @@ export default function WorkspaceHome({
                   </p>
                 </div>
               ) : (
-                <p className="homeDraftTitle">
-                  {t("작성 중인 신청이 없습니다")}
-                </p>
+                <p className="homeMeta">{t("작성 중인 신청이 없습니다")}</p>
               )}
               <div className="homeDraftActions">
                 <a
@@ -235,7 +232,7 @@ export default function WorkspaceHome({
             !canReadOrganization &&
             !permissions.includes("approval.decide") &&
             (available.length ? (
-              <section className="workReading homePanel">
+              <section className="homePanel">
                 <h2>{t("내 업무")}</h2>
                 {available.map((item) => (
                   <a key={item.href} className="homePrimary" href={item.href}>
@@ -250,10 +247,7 @@ export default function WorkspaceHome({
           {!system &&
             mode === "work" &&
             permissions.includes("approval.decide") && (
-              <section
-                className="workReading homePanel"
-                aria-labelledby="home-approval"
-              >
+              <section className="homePanel" aria-labelledby="home-approval">
                 <h2 id="home-approval">{t("내 결재함")}</h2>
                 {pendingApprovals.length ? (
                   <ul className="homeShortcuts">
@@ -282,7 +276,7 @@ export default function WorkspaceHome({
             )}
           {canReadOrganization && system !== "erp" && (
             <section
-              className="workReading homePanel homeAffiliation"
+              className="homePanel homeAffiliation"
               aria-labelledby="home-affiliation"
             >
               <h2 id="home-affiliation">{t("내 소속")}</h2>

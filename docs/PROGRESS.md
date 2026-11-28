@@ -753,3 +753,11 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 기존 로컬 시연에서 Chrome으로 감사 기록을 열었을 때 1440px, 390px, 320px 모두 업무 메뉴가 사라졌다. 그룹웨어 홈의 메뉴 정의를 공유하고 감사 기록에 공통 셸, 제목, 버튼, 표 패널을 적용했다. [변경 전](../output/audit-layout/before-1440.png), [변경 후](../output/audit-layout/after-1440.png)
 - 첫 정적 검사는 페이지의 서버 인증 직접 참조로 경계 검사에서 실패했다. 기존 업무 계정 조회 훅을 적용하고 최종 `pnpm check`와 runtime 빌드를 통과했다. `pnpm test` 단위 41개 통과. 최종 이미지에서 `pnpm exec playwright test tests/e2e/audit-layout.spec.ts tests/e2e/appearance.spec.ts` 4개가 통과했다. 관리자 메뉴와 홈 복귀, 조회 오류 재시도, 설정, 다른 역할의 직접 접근 거부, 모바일 가로 스크롤을 검사했다. [브라우저 검사](../output/audit-layout/final-e2e.log)
 - 3188 로컬 시연에 웹 이미지를 적용했다. `node output/audit-layout/verify.mjs`로 세 너비에서 실제 감사 기록, 현재 메뉴와 본문 가로 넘침 0px를 확인했다. Compose 프로젝트 이름과 라벨을 확인한 뒤 `down --volumes --remove-orphans`로 테스트 전용 자원을 정리했다. [320px 화면](../output/audit-layout/after-320.png), [측정값](../output/audit-layout/after.json)
+
+## 2026-11-28 업무 화면의 흰 바탕과 그룹웨어 홈 정리
+
+성공 기준은 라이트 업무 화면의 바탕이 흰색이고 본문이 검정이며, 홈 모드 선택의 파란 밑줄이 사라지고 키보드 포커스와 좁은 화면의 탐색이 동작하는 것이다.
+
+- 라이트 업무 토큰에 흰 배경과 검정 글자를 적용했다. 홈의 모드 버튼은 선택한 항목을 반전해 표시한다. 업무 시스템 바로가기와 교육, 결재, 소속 영역은 여백과 선으로 나눴다. [변경 전](../output/minimal-home/before-1440.png), [데스크톱](../output/minimal-home/after-1440.png), [모바일](../output/minimal-home/after-390.png)
+- `pnpm check`와 Docker runtime 빌드를 통과했다. 격리된 test 프로필에서 홈, 화면 설정, 언어, 감사 기록, 상태 배지 브라우저 검사 16개가 통과했다. [검사 결과](../output/minimal-home/e2e.log)
+- 시연 서버에서 `node output/minimal-home/verify.mjs after`로 1440, 1024, 768, 390, 320px를 측정했다. 다섯 너비에서 흰 배경, 검정 제목과 업무 설명, 선택 버튼 그림자 없음, 가로 넘침 0px를 확인했다. 다크 모드의 밝은 본문도 확인했다. 전용 프로젝트 라벨 확인 후 `down --volumes --remove-orphans`로 일회성 테스트 자원을 정리했다. [브라우저 측정값](../output/minimal-home/after.json)

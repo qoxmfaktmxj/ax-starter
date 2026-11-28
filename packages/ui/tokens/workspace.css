@@ -1,12 +1,12 @@
 html:has(.workspaceShell) {
-  --color-canvas: #f5f6fa;
+  --color-canvas: #fff;
   --color-surface: #fff;
-  --color-surface-subtle: #fafbfc;
-  --color-text: #364a63;
-  --color-text-on-subtle: #526580;
-  --color-text-muted: #5b6d83;
-  --color-border: #e3e8ef;
-  --color-border-strong: #cbd4df;
+  --color-surface-subtle: #f8f8f8;
+  --color-text: #000;
+  --color-text-on-subtle: #000;
+  --color-text-muted: #000;
+  --color-border: #dedede;
+  --color-border-strong: #bcbcbc;
   --color-control-border: color-mix(
     in srgb,
     var(--neutral-control-border) 90%,

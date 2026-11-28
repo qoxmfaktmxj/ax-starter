@@ -260,3 +260,41 @@ test("최근 수정한 초안을 홈에서 한 번 눌러 과정과 사유를 �
     page.getByText("ED-002 / 데이터 분석 1차", { exact: true }),
   ).toBeVisible();
 });
+
+test("라이트 홈은 흰 바탕과 검정 글자를 쓰고 모바일에서도 모드 선택의 포커스를 표시한다", async ({
+  page,
+}) => {
+  await signInWithFixture(page, "hr-admin");
+  await expect(page.locator("html")).toHaveAttribute("data-mode", "light");
+  await expect(page.getByRole("main")).toHaveCSS(
+    "background-color",
+    "rgb(255, 255, 255)",
+  );
+  await expect(
+    page.getByRole("heading", { name: "그룹웨어", exact: true }),
+  ).toHaveCSS("color", "rgb(0, 0, 0)");
+
+  const hr = page
+    .getByRole("navigation", { name: "업무 시스템" })
+    .getByRole("link", { name: /HR 시스템/ });
+  await expect(hr.getByText("HR 시스템", { exact: true })).toHaveCSS(
+    "color",
+    "rgb(0, 0, 0)",
+  );
+  const modes = page.getByRole("group", { name: "홈 모드" });
+  await expect(modes.getByRole("button", { pressed: true })).not.toHaveCSS(
+    "box-shadow",
+    /inset/,
+  );
+
+  await page.setViewportSize({ width: 320, height: 740 });
+  await modeButton(page, "포털").focus();
+  await page.keyboard.press("Tab");
+  await expect(modeButton(page, "내 업무")).toBeFocused();
+  await expect(modeButton(page, "내 업무")).toHaveCSS("outline-style", "solid");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - innerWidth,
+    ),
+  ).toBe(0);
+});

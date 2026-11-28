@@ -1,85 +1,130 @@
 .homeWorkspace {
-  max-width: 1240px;
-  justify-self: start;
+  max-width: 1280px;
+  justify-self: center;
+  padding-top: clamp(24px, 3vw, 44px);
 }
 
 .workspaceHeader.homeHeader {
-  justify-content: flex-start;
-  gap: var(--space-6);
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.homeHeader h1 {
+  margin-inline-end: auto;
 }
 
 .homeModes {
-  display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-panel);
-  background: var(--color-surface);
+  display: flex;
+  gap: var(--space-1);
 }
 
 .homeModes button[data-action] {
-  min-width: 66px;
+  min-width: 68px;
   border: 0;
   background: transparent;
-  color: var(--color-text-on-subtle);
+  color: var(--color-text);
 }
 
-.homeModes button[aria-pressed="true"] {
-  background: var(--work-selection);
-  color: var(--color-link);
-  box-shadow: inset 0 -2px 0 var(--color-action);
+.homeModes button[data-action][aria-pressed="true"],
+.homeModes button[data-action][aria-pressed="true"]:enabled:hover {
+  background: var(--color-text);
+  color: var(--color-surface);
 }
 
-.homeModes button:hover:not([aria-pressed="true"]),
-.homeShortcuts a:hover {
+.homeSystems {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: var(--space-6);
+  border-block: 1px solid var(--color-border);
+  border-top-color: var(--color-text);
+  margin-bottom: clamp(28px, 4vw, 48px);
+}
+
+.homeSystems a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: center;
+  gap: 2px var(--space-3);
+  padding: 20px var(--space-1);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.homeSystems svg {
+  grid-row: 1 / 3;
+}
+
+.homeSystems strong {
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.homeSystems small {
+  grid-column: 2;
+  font-size: 13px;
+}
+
+.homeSystems .homeArrow {
+  grid-column: 3;
+  grid-row: 1 / 3;
+}
+
+.homeSystems a:hover,
+.homeShortcuts a:hover,
+.homeTextLink:hover {
   background: var(--color-surface-subtle);
 }
 
 .homeColumns {
   display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--space-6) clamp(28px, 5vw, 80px);
   align-items: start;
-  gap: var(--space-6);
+}
+
+.homeColumns > :only-child {
+  grid-column: 1 / -1;
+}
+
+.homeColumns:has(> :nth-child(3)) > .homeDraft {
+  grid-row: span 2;
 }
 
 .homePanel {
-  display: grid;
-  gap: var(--space-6);
-  max-width: none;
   min-width: 0;
+  display: grid;
+  gap: var(--space-3);
   overflow-wrap: anywhere;
 }
 
-.homeDraft h2,
-.homePrimary {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
+.homePanel h2 {
+  font-size: 18px;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
 }
 
-.homeDraft h2 svg {
-  color: var(--color-link);
+.homeAffiliation:nth-child(3) {
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+.homeDraftBody {
+  display: grid;
+  gap: var(--space-1);
 }
 
 .homeDraftTitle {
-  font-size: clamp(20px, 2vw, 28px);
-  line-height: 1.35;
-  font-weight: 650;
-  letter-spacing: -0.025em;
-  word-break: keep-all;
-}
-
-.homeDraftBody,
-.homeShortcuts a span {
-  display: grid;
-  gap: var(--space-1);
+  font-size: 18px;
+  font-weight: 600;
 }
 
 .homeMeta,
 .homeShortcuts small,
 .homeAffiliation dt {
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .homeDraftActions {
@@ -89,31 +134,31 @@
   gap: var(--space-2) var(--space-4);
 }
 
-.homePrimary {
-  min-height: var(--control-large);
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-control);
-  background: var(--color-action);
-  color: var(--color-action-text);
-  text-decoration: none;
-  font-weight: 600;
-}
-
-.homePrimary:hover {
-  background: var(--color-action-hover);
-}
-
+.homePrimary,
 .homeTextLink {
   display: inline-flex;
   align-items: center;
-  min-height: var(--control-large);
   justify-self: start;
-  font-weight: 550;
-  text-underline-offset: 3px;
+  min-height: var(--control-large);
+  font-weight: 600;
 }
 
-.homeAffiliation {
-  gap: var(--space-4);
+.homePrimary {
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-text);
+  color: var(--color-surface);
+  text-decoration: none;
+}
+
+.homePrimary:hover {
+  background: color-mix(in srgb, var(--color-text) 82%, var(--color-surface));
+}
+
+.homeTextLink {
+  color: var(--color-text);
+  text-underline-offset: 4px;
 }
 
 .homeAffiliation dl,
@@ -124,29 +169,22 @@
 
 .homeAffiliation dl > div {
   display: grid;
-  grid-template-columns: 5em minmax(0, 1fr);
+  grid-template-columns: 6em minmax(0, 1fr);
   align-items: baseline;
   gap: var(--space-4);
-  padding-block: var(--space-2);
-  border-top: 1px solid var(--color-border);
+  padding-block: var(--space-1);
 }
 
 .homeAffiliation dd {
   font-weight: 600;
 }
 
-.homePortal {
-  gap: var(--space-4);
-}
-
-.homePortal .homeShortcuts {
-  columns: auto;
+.homeShortcuts {
   padding: 0;
   list-style: none;
 }
 
-.homePortal .homeShortcuts li {
-  padding: 0;
+.homeShortcuts li + li {
   border-top: 1px solid var(--color-border);
 }
 
@@ -156,23 +194,19 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-1);
-  text-decoration: none;
   color: var(--color-text);
+  text-decoration: none;
 }
 
-.homeShortcuts a:hover strong {
-  color: var(--color-link);
-  text-decoration: underline;
-}
-
-.homeShortcuts svg,
-.homeArrow {
-  color: var(--color-text-muted);
+.homeShortcuts a > span:not(.homeArrow) {
+  display: grid;
+  gap: 2px;
 }
 
 .homeArrow {
   width: 7px;
   height: 7px;
+  margin-inline-end: var(--space-1);
   border: solid currentColor;
   border-width: 1.5px 1.5px 0 0;
   transform: rotate(45deg);
@@ -186,49 +220,35 @@
 @media (max-width: 760px) {
   .homeColumns {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
+  }
+
+  .homeColumns:has(> :nth-child(3)) > .homeDraft {
+    grid-row: auto;
+  }
+
+  .homeColumns > .homePanel + .homePanel {
+    padding-top: 20px;
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+@media (max-width: 600px) {
+  .homeSystems {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .homeSystems a {
+    padding-block: var(--space-3);
+  }
+
+  .homeSystems a + a {
+    border-top: 1px solid var(--color-border);
   }
 }
 
 @media (pointer: coarse) {
   .homeModes button[data-action] {
     min-height: var(--control-large);
-  }
-}
-
-.homeSystems {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
-  margin: 0 0 var(--space-6);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-panel);
-  background: var(--color-surface);
-}
-.homeSystems a {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  column-gap: var(--space-3);
-  row-gap: var(--space-1);
-  padding: var(--space-4);
-  text-decoration: none;
-  color: var(--color-text);
-}
-.homeSystems a:hover {
-  background: var(--color-surface-subtle);
-}
-.homeSystems svg {
-  grid-row: span 2;
-  color: var(--color-link);
-}
-.homeSystems small {
-  color: var(--color-text-muted);
-}
-@media (max-width: 600px) {
-  .homeSystems {
-    grid-template-columns: 1fr;
-  }
-  .homeSystems a + a {
-    border-top: 1px solid var(--color-border);
   }
 }
