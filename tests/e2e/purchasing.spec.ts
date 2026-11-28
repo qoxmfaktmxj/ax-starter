@@ -109,6 +109,32 @@ test("구매요청 2단계 승인 후 공급사 A와 B로 행별 분할 발주�
     await pane.getByRole("button", { name: "배정 검토" }).click();
     await pane.getByRole("button", { name: "발주 초안 생성" }).click();
     await expect(pane).toContainText("전환 완료");
+    const fulfillment = pane
+      .getByRole("form", { name: /발주 및 입고/ })
+      .first();
+    await fulfillment.getByRole("button", { name: "발주 확정" }).click();
+    await fulfillment.getByLabel("입고 위치").fill("WH-TEST");
+    await fulfillment.getByLabel("입고 수량").fill("1");
+    await buyer.route(
+      "**/fulfillment",
+      (route) =>
+        route.fulfill({
+          status: 409,
+          contentType: "application/json",
+          body: JSON.stringify({
+            message: "미입고 수량이 변경되었습니다. 잔량을 확인하세요.",
+          }),
+        }),
+      { times: 1 },
+    );
+    await fulfillment.getByRole("button", { name: "입고 등록" }).click();
+    await expect(fulfillment.getByRole("alert")).toContainText("잔량");
+    await expect(fulfillment.getByLabel("입고 위치")).toHaveValue("WH-TEST");
+    await expect(fulfillment.getByLabel("입고 수량")).toHaveValue("1");
+    await fulfillment.getByRole("button", { name: "입고 등록" }).click();
+    await expect(fulfillment.locator("option").first()).toContainText(
+      /미입고 [35]/,
+    );
     expect(
       await buyer.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

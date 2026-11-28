@@ -64,6 +64,13 @@
       "when": 1795864117655,
       "tag": "0008_groupware_mail",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795867947400,
+      "tag": "0009_purchase_receiving",
+      "breakpoints": true
     }
   ]
 }

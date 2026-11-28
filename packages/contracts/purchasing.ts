@@ -44,7 +44,8 @@ export type OrderView = {
   number: string;
   supplier: string;
   createdAt: string;
-  lines: { sourceLineId: string; quantity: number }[];
+  confirmedAt: string | null;
+  lines: { sourceLineId: string; quantity: number; received: number }[];
 };
 export type PurchaseSnapshot = { lines: PurchaseLine[]; orders: OrderView[] };
 export type PurchaseApprovalDetail = ApprovalDetail & {
@@ -58,4 +59,39 @@ export type OrderSource = {
   organization: string;
   lines: (PurchaseLine & { remaining: number })[];
   orders: OrderView[];
+};
+
+export const fulfillmentCommand = z.discriminatedUnion("action", [
+  z
+    .object({
+      action: z.literal("confirm"),
+      orderId: z.uuid(),
+      requestId: z.uuid(),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("receive"),
+      orderId: z.uuid(),
+      requestId: z.uuid(),
+      sourceLineId: z.uuid(),
+      quantity,
+      location: z.string().trim().min(1).max(80),
+    })
+    .strict(),
+]);
+
+export type ReceiptRegister = {
+  rows: {
+    id: string;
+    receivedAt: string;
+    organization: string;
+    number: string;
+    code: string;
+    name: string;
+    unit: string;
+    quantity: number;
+    location: string;
+  }[];
+  hasNext: boolean;
 };

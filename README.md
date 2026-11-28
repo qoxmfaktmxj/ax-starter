@@ -4,6 +4,14 @@
 
 다른 PC에서 이어갈 때는 [그룹웨어 1차 인계서](HANDOFF.md)의 실행 순서를 사용한다. [통합 플랫폼 v0.3](docs/PLATFORM_ARCHITECTURE_V0_3.md)에 장기 목표와 현재 코드의 차이가 있다.
 
+## 한국어/English와 ERP 입고
+
+로그인 화면의 ‘언어’ 또는 업무 메뉴의 ‘화면 설정’에서 한국어와 English를 선택한다. 기본값은 한국어다. 언어는 브라우저에 1년간 저장하고, 문서의 입력값과 메일 본문, 사원 이름은 원문으로 표시한다. 언어 변경은 업무 권한과 회계 통화에 영향을 주지 않는다.
+
+로그인용 WOFF2는 기존 Pretendard의 글리프 일부를 사용한다. 로그인 문구가 바뀌면 fontTools와 Brotli가 있는 환경에서 `python tools/fonts/build_login_subset.py`로 재생성한다. 공개 심볼과 글꼴은 브라우저에 1시간 저장하고, 권한별 업무 조회는 서버에서 매번 확인한다.
+
+구매 담당 테스트 계정 `purchase-buyer`로 ‘ERP 시스템 > 발주 대기’를 연다. 승인된 구매요청에 공급사별 초안을 만들고 ‘발주 확정’을 누른다. 품목, 입고 위치와 수량을 지정하고 ‘입고 등록’을 누르면 누적 입고와 잔량이 갱신된다. ‘입고 장부’에서 조직 범위 내의 입고 시각, 위치, 발주번호를 확인한다. 기존 DB에는 먼저 `pnpm migrate`에 해당하는 Compose migrate 작업을 실행한다. [계열사 26개와 ERPNext 모듈 적용 범위](docs/ISU_ERP_SCOPE.md)
+
 ## SAP 회계 전표 파일 시연
 
 Python 3.10 이상에서 저장소 루트를 기준으로 실행한다. 원화 일반전표 JSON의 양수는 차변, 음수는 대변이다. 회사 코드, 원전표 참조번호, 계정 코드와 금액은 가상 데이터다. 아래 명령은 SAP 비동기 전표 인터페이스의 시뮬레이션 표시(`TestDataIndicator=true`)가 담긴 SOAP XML을 새 파일로 만들고 로컬 SQLite 수신함에 접수한다. [SAP Journal Entry - Post (Asynchronous)](https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/3cb1182b4a184bdd93f8d62e3f1f0741/22a267e571e948499fda007a65b27c64.html)

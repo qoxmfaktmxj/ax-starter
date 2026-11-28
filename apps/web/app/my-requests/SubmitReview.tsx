@@ -1,3 +1,4 @@
+import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
 import { useRef, useState } from "react";
 import type { ApprovalResult } from "@/packages/contracts/approvals";
 import type { EducationReview } from "@/packages/contracts/education-requests";
@@ -16,6 +17,7 @@ export function SubmitReview({
   onPending: (pending: boolean) => void;
   draft: { id: string; rowVersion: number };
 }) {
+  const { t } = useLanguage();
   const path = "/api/requests/" + draft.id;
   const review = useRemote<EducationReview>(path + "/review");
   const [busy, setBusy] = useState(false),
@@ -64,17 +66,21 @@ export function SubmitReview({
     }
   }
   return (
-    <section aria-label="상신 결재선">
+    <section aria-label={t("상신 결재선")}>
       {review.error ? (
         <p role="alert">
-          {review.error}{" "}
-          <ActionButton onClick={review.reload}>결재선 다시 확인</ActionButton>
+          {t(review.error)}{" "}
+          <ActionButton onClick={review.reload}>
+            {t("결재선 다시 확인")}
+          </ActionButton>
         </p>
       ) : !review.data ? (
-        <p role="status">결재선을 확인하고 있습니다.</p>
+        <p role="status">{t("결재선을 확인하고 있습니다.")}</p>
       ) : stale ? (
         <p role="alert">
-          다른 화면에서 수정한 초안입니다. 목록에서 최신 초안을 다시 여세요.
+          {t(
+            "다른 화면에서 수정한 초안입니다. 목록에서 최신 초안을 다시 여세요.",
+          )}
         </p>
       ) : (
         <>
@@ -88,14 +94,14 @@ export function SubmitReview({
           <ActionButton
             primary
             pending={busy}
-            pendingLabel="상신 중"
+            pendingLabel={t("상신 중")}
             onClick={() => void submit()}
           >
-            상신하기
+            {t("상신하기")}
           </ActionButton>
         </>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{t(error)}</p>}
     </section>
   );
 }

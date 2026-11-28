@@ -1,4 +1,6 @@
 "use client";
+import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
+
 import { useRef, useState, type ReactNode } from "react";
 import type { Permission } from "@/packages/core/authz";
 import {
@@ -20,17 +22,18 @@ export function PurchaseShell({
   permission: Permission;
   children: ReactNode;
 }) {
+  const { t } = useLanguage();
   const { me, authError } = useWorkspaceUser();
   if (!me || authError || !me.permissions.includes(permission))
     return (
       <main className="workspaceAuth">
         <p role={me || authError ? "alert" : "status"}>
-          {authError ||
+          {t(authError) ||
             (me
-              ? "이 업무에 접근할 권한이 없습니다."
-              : "권한을 확인하고 있습니다.")}
+              ? t("이 업무에 접근할 권한이 없습니다.")
+              : t("권한을 확인하고 있습니다."))}
         </p>
-        <a href="/">홈으로</a>
+        <a href="/">{t("홈으로")}</a>
       </main>
     );
   const entries: [Permission, string, string][] = [
@@ -38,6 +41,7 @@ export function PurchaseShell({
     ["approval.decide", "내 결재함", "/approvals"],
     ["purchase.request", "구매요청", "/purchasing"],
     ["purchase.order.create", "발주 대기", "/purchase-orders"],
+    ["purchase.order.create", "입고 장부", "/purchase-receipts"],
     ["approval.policy.manage", "결재선 관리", "/approval-policies"],
   ];
   return (
@@ -58,7 +62,7 @@ export function PurchaseShell({
     >
       <section className="workspaceMain inboxWorkspace purchaseWorkspace">
         <header className="workspaceHeader">
-          <h1>{title}</h1>
+          <h1>{t(title)}</h1>
         </header>
         {children}
       </section>
@@ -72,12 +76,13 @@ export function FetchState({
   error?: string;
   reload: () => void;
 }) {
+  const { t } = useLanguage();
   return error ? (
     <div role="alert" className="inboxError">
-      {error} <ActionButton onClick={reload}>다시 조회</ActionButton>
+      {t(error)} <ActionButton onClick={reload}>{t("다시 조회")}</ActionButton>
     </div>
   ) : (
-    <p role="status">불러오는 중입니다.</p>
+    <p role="status">{t("불러오는 중입니다.")}</p>
   );
 }
 export function useMutation() {

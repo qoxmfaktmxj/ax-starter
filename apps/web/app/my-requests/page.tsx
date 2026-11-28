@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
 
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
@@ -53,13 +54,6 @@ function matchesQuery(
     .includes(term.trim().toLocaleLowerCase());
 }
 
-function updatedTime(value: string) {
-  return new Date(value).toLocaleString("ko-KR", {
-    dateStyle: "short",
-    timeStyle: "short",
-  });
-}
-
 async function read<T>(path: string, signal: AbortSignal): Promise<T> {
   const res = await fetch(path, { cache: "no-store", signal });
   if (!res.ok) {
@@ -83,6 +77,7 @@ async function read<T>(path: string, signal: AbortSignal): Promise<T> {
 }
 
 export default function MyRequestsPage() {
+  const { t, dateFormat } = useLanguage();
   const { me, authError } = useWorkspaceUser();
   const [inbox, setInbox] = useState<EducationInbox | null>(null);
   const [listError, setListError] = useState("");
@@ -338,9 +333,9 @@ export default function MyRequestsPage() {
   if (me && !permitted && me.permissions.includes("purchase.request"))
     return (
       <main className="workspaceMain workReading">
-        <h1>내 신청함</h1>
-        <a href="/purchasing">구매요청 작성과 초안 조회</a>{" "}
-        <a href="/approvals?box=mine">상신한 건</a>
+        <h1>{t("내 신청함")}</h1>
+        <a href="/purchasing">{t("구매요청 작성과 초안 조회")}</a>{" "}
+        <a href="/approvals?box=mine">{t("상신한 건")}</a>
       </main>
     );
   if (!me || authError || !permitted) {
@@ -349,9 +344,9 @@ export default function MyRequestsPage() {
     return (
       <main className="workspaceAuth">
         <p role={message ? "alert" : "status"}>
-          {message || "업무 권한을 확인하고 있습니다."}
+          {message || t("업무 권한을 확인하고 있습니다.")}
         </p>
-        {message && <a href="/login">로그인으로 이동</a>}
+        {message && <a href="/login">{t("로그인으로 이동")}</a>}
       </main>
     );
   }
@@ -414,49 +409,49 @@ export default function MyRequestsPage() {
     >
       <section className="workspaceMain inboxWorkspace">
         <header className="workspaceHeader">
-          <h1>내 신청함</h1>
+          <h1>{t("내 신청함")}</h1>
           {!edit && me.permissions.includes("purchase.request") && (
-            <a href="/purchasing">새 구매요청</a>
+            <a href="/purchasing">{t("새 구매요청")}</a>
           )}
           {!edit && (
             <ActionButton onClick={() => navigate("/approvals?box=mine")}>
-              상신한 건
+              {t("상신한 건")}
             </ActionButton>
           )}
           {!edit && !resumeFromLink && !!inbox?.drafts.length && (
             <ActionButton primary onClick={() => openForm(null)}>
-              새 신청
+              {t("새 신청")}
             </ActionButton>
           )}
         </header>
         {notice && (
           <p className="inboxNotice" role="status">
-            {notice}
+            {t(notice)}
           </p>
         )}
         {listError ? (
           <div className="inboxPanel inboxEmpty">
-            <p role="alert">{listError}</p>
-            <ActionButton onClick={loadList}>다시 조회</ActionButton>
+            <p role="alert">{t(listError)}</p>
+            <ActionButton onClick={loadList}>{t("다시 조회")}</ActionButton>
           </div>
         ) : !inbox ? (
-          <p role="status">신청 목록을 불러오고 있습니다.</p>
+          <p role="status">{t("신청 목록을 불러오고 있습니다.")}</p>
         ) : resumeFromLink && !edit ? (
           <div className="inboxPanel inboxEmpty">
             {detailError ? (
               <>
-                <p role="alert">{detailError}</p>
+                <p role="alert">{t(detailError)}</p>
                 {selectedId && (
                   <ActionButton onClick={() => loadDetail(selectedId, false)}>
-                    다시 조회
+                    {t("다시 조회")}
                   </ActionButton>
                 )}
                 <ActionButton onClick={() => navigate("list")}>
-                  목록으로
+                  {t("목록으로")}
                 </ActionButton>
               </>
             ) : (
-              <p role="status">신청 내용을 불러오고 있습니다.</p>
+              <p role="status">{t("신청 내용을 불러오고 있습니다.")}</p>
             )}
           </div>
         ) : edit ? (
@@ -489,12 +484,12 @@ export default function MyRequestsPage() {
             />
             {saveError && (
               <p role="alert" className="inboxError">
-                {saveError}
+                {t(saveError)}
               </p>
             )}
             {conflict && (
               <ActionButton onClick={() => navigate("latest")}>
-                최신 내용 다시 조회
+                {t("최신 내용 다시 조회")}
               </ActionButton>
             )}
           </>
@@ -502,7 +497,7 @@ export default function MyRequestsPage() {
           <>
             {inbox.drafts.length > 0 && (
               <SearchPanel
-                aria-label="내 신청 검색"
+                aria-label={t("내 신청 검색")}
                 onSubmit={(e) => {
                   e.preventDefault();
                   setQuery(input);
@@ -512,8 +507,8 @@ export default function MyRequestsPage() {
               >
                 <TextField
                   id="request-search"
-                  label="신청 검색"
-                  placeholder="과정명, 과정 코드 또는 초안 ID"
+                  label={t("신청 검색")}
+                  placeholder={t("과정명, 과정 코드 또는 초안 ID")}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                 />
@@ -526,20 +521,23 @@ export default function MyRequestsPage() {
               >
                 <header>
                   <h2 id="request-list-title" tabIndex={-1}>
-                    신청 목록
+                    {t("신청 목록")}
                   </h2>
-                  <span>{rows.length}건</span>
+                  <span>
+                    {rows.length}
+                    {t("건")}
+                  </span>
                 </header>
                 {!inbox.drafts.length ? (
                   <div className="inboxEmpty">
-                    <p>작성한 교육 신청이 없습니다.</p>
+                    <p>{t("작성한 교육 신청이 없습니다.")}</p>
                     <ActionButton primary onClick={() => openForm(null)}>
-                      새 신청
+                      {t("새 신청")}
                     </ActionButton>
                   </div>
                 ) : !rows.length ? (
                   <div className="inboxEmpty">
-                    <p>검색 결과가 없습니다.</p>
+                    <p>{t("검색 결과가 없습니다.")}</p>
                     <ActionButton
                       onClick={() => {
                         setInput("");
@@ -547,7 +545,7 @@ export default function MyRequestsPage() {
                         document.getElementById("request-search")?.focus();
                       }}
                     >
-                      조건 초기화
+                      {t("조건 초기화")}
                     </ActionButton>
                   </div>
                 ) : (
@@ -565,9 +563,9 @@ export default function MyRequestsPage() {
                           }}
                         >
                           <strong>{courseTitle(row)}</strong>
-                          <span>작성 중</span>
+                          <span>{t("작성 중")}</span>
                           <time dateTime={row.updatedAt}>
-                            {updatedTime(row.updatedAt)}
+                            {dateFormat.format(new Date(row.updatedAt))}
                           </time>
                         </button>
                       </li>
@@ -583,43 +581,43 @@ export default function MyRequestsPage() {
                 >
                   <header>
                     <h2 id="request-detail-title" tabIndex={-1}>
-                      신청 상세
+                      {t("신청 상세")}
                     </h2>
                   </header>
                   {!selectedId ? (
                     <p className="inboxEmpty">
-                      목록에서 확인할 신청을 선택하세요.
+                      {t("목록에서 확인할 신청을 선택하세요.")}
                     </p>
                   ) : detailError ? (
                     <div className="inboxEmpty">
-                      <p role="alert">{detailError}</p>
+                      <p role="alert">{t(detailError)}</p>
                       <ActionButton onClick={() => loadDetail(selectedId)}>
-                        다시 조회
+                        {t("다시 조회")}
                       </ActionButton>
                     </div>
                   ) : !current ? (
                     <p role="status" className="inboxEmpty">
-                      신청 내용을 불러오고 있습니다.
+                      {t("신청 내용을 불러오고 있습니다.")}
                     </p>
                   ) : (
                     <div className="inboxDetail">
                       <dl>
-                        <dt>교육 과정</dt>
+                        <dt>{t("교육 과정")}</dt>
                         <dd>{courseTitle(current)}</dd>
-                        <dt>신청 사유</dt>
-                        <dd>{current.reason || "미입력"}</dd>
-                        <dt>수정 시각</dt>
+                        <dt>{t("신청 사유")}</dt>
+                        <dd>{current.reason || t("미입력")}</dd>
+                        <dt>{t("수정 시각")}</dt>
                         <dd>
                           <time dateTime={current.updatedAt}>
-                            {updatedTime(current.updatedAt)}
+                            {dateFormat.format(new Date(current.updatedAt))}
                           </time>
                         </dd>
-                        <dt>초안 ID</dt>
+                        <dt>{t("초안 ID")}</dt>
                         <dd className="inboxId">{current.id}</dd>
                       </dl>
                       <div className="inboxActions">
                         <ActionButton primary onClick={() => openForm(current)}>
-                          이어서 작성
+                          {t("이어서 작성")}
                         </ActionButton>
                         <ActionButton
                           className="inboxBack"
@@ -629,7 +627,7 @@ export default function MyRequestsPage() {
                               ?.focus()
                           }
                         >
-                          목록으로
+                          {t("목록으로")}
                         </ActionButton>
                       </div>
                     </div>

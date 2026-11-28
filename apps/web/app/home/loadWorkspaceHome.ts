@@ -19,7 +19,7 @@ export async function loadWorkspaceHome(includeApprovals: boolean) {
       can(ctx, "education.draft") ? getLatestEducationDraft(ctx) : null,
       can(ctx, "emp.read") ? getOrganizationOverview(ctx, "self") : null,
       includeApprovals && can(ctx, "approval.decide")
-        ? listApprovals(ctx, "pending", 1)
+        ? listApprovals(ctx, "pending", 1, 3)
         : null,
     ]);
     return {
@@ -28,9 +28,11 @@ export async function loadWorkspaceHome(includeApprovals: boolean) {
       dataScope: ctx.dataScope,
       latestDraft,
       pendingApprovals:
-        approvals?.rows
-          .slice(0, 3)
-          .map(({ id, receipt, title }) => ({ id, receipt, title })) ?? [],
+        approvals?.rows.map(({ id, receipt, title }) => ({
+          id,
+          receipt,
+          title,
+        })) ?? [],
       organization: directory?.self ?? {
         employee: null,
         organization: null,

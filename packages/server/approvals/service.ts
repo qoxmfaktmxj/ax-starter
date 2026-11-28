@@ -243,6 +243,7 @@ export async function listApprovals(
   ctx: ExecutionContext,
   box: ApprovalBox,
   page: number,
+  pageSize: 3 | 20 = 20,
 ): Promise<ApprovalPage> {
   return db.transaction(
     async (tx) => {
@@ -271,11 +272,13 @@ export async function listApprovals(
         )
         .where(filter)
         .orderBy(desc(requests.submittedAt), desc(requests.id))
-        .offset((page - 1) * 20)
-        .limit(21);
+        .offset((page - 1) * pageSize)
+        .limit(pageSize + 1);
       return {
-        rows: rows.slice(0, 20).map((r) => summary(r.header, r.currentStep)),
-        hasNext: rows.length > 20,
+        rows: rows
+          .slice(0, pageSize)
+          .map((r) => summary(r.header, r.currentStep)),
+        hasNext: rows.length > pageSize,
       };
     },
     { isolationLevel: "repeatable read", accessMode: "read only" },

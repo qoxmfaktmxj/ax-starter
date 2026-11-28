@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Tabs } from "@base-ui/react/tabs";
@@ -40,6 +41,7 @@ const bindingLabels = {
 } as const;
 
 function Affiliation({ self }: { self: OrganizationOverview["self"] }) {
+  const { t } = useLanguage();
   const facts = [
     {
       label: "사원",
@@ -62,11 +64,11 @@ function Affiliation({ self }: { self: OrganizationOverview["self"] }) {
   ];
   return (
     <section className="orgPanel" aria-labelledby="org-self">
-      <h2 id="org-self">내 소속</h2>
+      <h2 id="org-self">{t("내 소속")}</h2>
       <dl className="orgFacts">
         {facts.map(({ label, name, code, empty }) => (
           <div key={label}>
-            <dt>{label}</dt>
+            <dt>{t(label)}</dt>
             <dd>
               {name ? (
                 <>
@@ -74,7 +76,7 @@ function Affiliation({ self }: { self: OrganizationOverview["self"] }) {
                   <span>{code}</span>
                 </>
               ) : (
-                empty
+                t(empty)
               )}
             </dd>
           </div>
@@ -115,6 +117,7 @@ function BindingForm({
   onBusy: (value: boolean) => void;
   onRefresh: (message?: string) => void;
 }) {
+  const { t } = useLanguage();
   const text = bindingLabels[kind];
   const errorId = useId();
   const [proposed, setProposed] = useState(target.employeeId ?? "");
@@ -146,20 +149,20 @@ function BindingForm({
 
   let currentLabel = current
     ? `${current.name} (${current.employeeNo})`
-    : text.empty;
+    : t(text.empty);
   if (
     target.employeeId &&
     kind === "manager" &&
     (!current || current.status !== "ACTIVE" || current.orgId !== target.orgId)
   ) {
     const reason = !current
-      ? "사원 정보 확인 필요"
+      ? t("사원 정보 확인 필요")
       : current.status === "LEAVE"
         ? `${currentLabel} 휴직`
         : `${currentLabel} 소속 변경`;
     currentLabel = `공석 (기존 지정 사원 ${reason}, 재지정 필요)`;
   } else if (target.employeeId && !current) {
-    currentLabel = "기존 연결 사원 확인 필요";
+    currentLabel = t("기존 연결 사원 확인 필요");
   }
   async function save() {
     if (
@@ -226,7 +229,7 @@ function BindingForm({
     >
       <div className="orgTarget">
         <label>
-          {text.target}
+          {t(text.target)}
           <select
             ref={targetRef}
             disabled={busy}
@@ -243,19 +246,19 @@ function BindingForm({
         <dl className="orgCurrent">
           {kind === "account" && (
             <div>
-              <dt>대상 소속</dt>
-              <dd>{orgName ?? "소속 미지정"}</dd>
+              <dt>{t("대상 소속")}</dt>
+              <dd>{orgName ?? t("소속 미지정")}</dd>
             </div>
           )}
           <div>
-            <dt>{text.current}</dt>
+            <dt>{t(text.current)}</dt>
             <dd>{currentLabel}</dd>
           </div>
         </dl>
       </div>
       <div className="orgChange">
         <label>
-          {text.next}
+          {t(text.next)}
           <select
             aria-describedby={error ? errorId : undefined}
             value={proposed}
@@ -266,15 +269,15 @@ function BindingForm({
             }}
           >
             <option value="">
-              {target.employeeId ? text.clear : "사원을 선택하세요"}
+              {target.employeeId ? t(text.clear) : t("사원을 선택하세요")}
             </option>
             {target.employeeId &&
               !candidates.some((item) => item.id === target.employeeId) && (
                 <option value={target.employeeId} disabled>
                   {current
                     ? `${current.employeeNo} / ${current.name}`
-                    : "현재 지정 사원"}{" "}
-                  (지정 불가)
+                    : t("현재 지정 사원")}{" "}
+                  {t("(지정 불가)")}
                 </option>
               )}
             {candidates.map((item) => (
@@ -284,13 +287,13 @@ function BindingForm({
             ))}
           </select>
         </label>
-        {!target.active && <p>비활성 계정은 연결 해제만 가능합니다.</p>}
+        {!target.active && <p>{t("비활성 계정은 연결 해제만 가능합니다.")}</p>}
         {target.active && !candidates.length && (
-          <p>이 조직에 지정 가능한 재직 사원이 없습니다.</p>
+          <p>{t("이 조직에 지정 가능한 재직 사원이 없습니다.")}</p>
         )}
         {error && (
           <p id={errorId} role="alert">
-            {error}
+            {t(error)}
           </p>
         )}
         <div className="orgActions">
@@ -298,14 +301,14 @@ function BindingForm({
             primary
             type="submit"
             pending={busy}
-            pendingLabel="저장 중"
+            pendingLabel={t("저장 중")}
             disabled={conflict || proposed === (target.employeeId ?? "")}
           >
-            {text.save}
+            {t(text.save)}
           </ActionButton>
           {conflict && (
             <ActionButton onClick={() => onRefresh()}>
-              최신 정보 다시 불러오기
+              {t("최신 정보 다시 불러오기")}
             </ActionButton>
           )}
         </div>
@@ -315,6 +318,7 @@ function BindingForm({
 }
 
 export default function OrganizationPage() {
+  const { t } = useLanguage();
   const { me, authError } = useWorkspaceUser();
   const [overview, setOverview] = useState<OrganizationOverview | null>(null);
   const [error, setError] = useState("");
@@ -366,9 +370,9 @@ export default function OrganizationPage() {
     return (
       <main className="workspaceAuth">
         <p role={authError ? "alert" : "status"}>
-          {authError || "업무 권한을 확인하고 있습니다."}
+          {t(authError) || t("업무 권한을 확인하고 있습니다.")}
         </p>
-        {authError && <a href="/login">로그인으로 이동</a>}
+        {authError && <a href="/login">{t("로그인으로 이동")}</a>}
       </main>
     );
   const management = overview?.management;
@@ -377,7 +381,7 @@ export default function OrganizationPage() {
     : kind === "account"
       ? management.accounts.map((account) => ({
           ...account,
-          label: `${account.subject} (${account.provider === "password" ? "비밀번호" : "SSO"})${account.active ? "" : " / 비활성"}`,
+          label: `${account.subject} (${account.provider === "password" ? t("비밀번호") : "SSO"})${account.active ? "" : " " + t("/ 비활성")}`,
         }))
       : management.organizations.map((org) => ({
           id: org.id,
@@ -391,7 +395,7 @@ export default function OrganizationPage() {
   const labels = bindingLabels[kind];
   const feedback = notice && (
     <p className="orgNotice" role="status">
-      {notice}
+      {t(notice)}
     </p>
   );
   return (
@@ -454,16 +458,18 @@ export default function OrganizationPage() {
     >
       <section className="workspaceMain orgWorkspace">
         <header className="workspaceHeader">
-          <h1>인사/조직</h1>
+          <h1>{t("인사/조직")}</h1>
         </header>
         {!management && overview && feedback}
         {error ? (
           <div className="orgLoadError">
-            <p role="alert">{error}</p>
-            <ActionButton onClick={() => reload()}>다시 조회</ActionButton>
+            <p role="alert">{t(error)}</p>
+            <ActionButton onClick={() => reload()}>
+              {t("다시 조회")}
+            </ActionButton>
           </div>
         ) : !overview ? (
-          <p role="status">인사/조직 정보를 불러오고 있습니다.</p>
+          <p role="status">{t("인사/조직 정보를 불러오고 있습니다.")}</p>
         ) : (
           <Affiliation self={overview.self} />
         )}
@@ -472,7 +478,7 @@ export default function OrganizationPage() {
             className="orgPanel orgAdmin"
             aria-labelledby="org-management"
           >
-            <h2 id="org-management">기준정보 관리</h2>
+            <h2 id="org-management">{t("기준정보 관리")}</h2>
             <Tabs.Root
               value={kind}
               onValueChange={(value) => {
@@ -483,18 +489,20 @@ export default function OrganizationPage() {
                 setNotice("");
               }}
             >
-              <Tabs.List className="workExamples" aria-label="관리 업무">
+              <Tabs.List className="workExamples" aria-label={t("관리 업무")}>
                 <Tabs.Tab value="account" disabled={busy}>
-                  {bindingLabels.account.tab}
+                  {t(bindingLabels.account.tab)}
                 </Tabs.Tab>
                 <Tabs.Tab value="manager" disabled={busy}>
-                  {bindingLabels.manager.tab}
+                  {t(bindingLabels.manager.tab)}
                 </Tabs.Tab>
               </Tabs.List>
               <Tabs.Panel value={kind} key={kind}>
                 {feedback}
                 {!target ? (
-                  <p>{labels.target} 정보가 없습니다.</p>
+                  <p>
+                    {t(labels.target)} {t("정보가 없습니다.")}
+                  </p>
                 ) : (
                   <BindingForm
                     key={`${kind}-${target.id}-${target.rowVersion}`}

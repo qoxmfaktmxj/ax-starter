@@ -1,3 +1,4 @@
+import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
 import { useState } from "react";
 import type { EducationCourse } from "../../../../packages/contracts/education-requests";
 import { CoursePickerDialog } from "../my-requests/CoursePickerDialog";
@@ -9,17 +10,18 @@ export function CoursePickerExample({
 }: {
   courses: EducationCourse[];
 }) {
+  const { t } = useLanguage();
   const [course, setCourse] = useState<EducationCourse>();
   return (
     <section
       className="workReading workflowExample"
       aria-labelledby="picker-example"
     >
-      <h2 id="picker-example">과정 선택 팝업</h2>
-      <p>가상 교육 과정에서 하나를 골라 이 화면에 적용합니다.</p>
+      <h2 id="picker-example">{t("과정 선택 팝업")}</h2>
+      <p>{t("가상 교육 과정에서 하나를 골라 이 화면에 적용합니다.")}</p>
       <dl className="workflowSelection">
-        <dt>선택한 과정</dt>
-        <dd>{course ? `${course.code} / ${course.name}` : "미선택"}</dd>
+        <dt>{t("선택한 과정")}</dt>
+        <dd>{course ? `${course.code} / ${course.name}` : t("미선택")}</dd>
       </dl>
       <CoursePickerDialog
         courses={courses}
@@ -57,6 +59,7 @@ const changes = [
 ];
 
 export function ChangeReviewExample() {
+  const { t } = useLanguage();
   const [changedOnly, setChangedOnly] = useState(false);
   const rows = changedOnly
     ? changes.filter((item) => item.before !== item.after)
@@ -66,22 +69,22 @@ export function ChangeReviewExample() {
       className="workReading workflowExample"
       aria-labelledby="review-example"
     >
-      <h2 id="review-example">변경 전후 비교</h2>
-      <p>가상 교육 과정의 운영 계획 수정안을 검토합니다.</p>
+      <h2 id="review-example">{t("변경 전후 비교")}</h2>
+      <p>{t("가상 교육 과정의 운영 계획 수정안을 검토합니다.")}</p>
       <label className="reviewFilter">
         <input
           type="checkbox"
           checked={changedOnly}
           onChange={(e) => setChangedOnly(e.target.checked)}
         />{" "}
-        변경 항목만 보기
+        {t("변경 항목만 보기")}
       </label>
-      <table aria-label="교육 운영 계획 변경 전후">
+      <table aria-label={t("교육 운영 계획 변경 전후")}>
         <thead>
           <tr>
-            <th scope="col">항목</th>
-            <th scope="col">현재 값</th>
-            <th scope="col">변경안</th>
+            <th scope="col">{t("항목")}</th>
+            <th scope="col">{t("현재 값")}</th>
+            <th scope="col">{t("변경안")}</th>
           </tr>
         </thead>
         <tbody>

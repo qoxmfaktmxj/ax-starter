@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "../ui/i18n/LanguageProvider";
 
 import {
   AllCommunityModule,
@@ -8,6 +9,7 @@ import {
   type CellMouseDownEvent,
   type CellMouseOverEvent,
   type GridApi,
+  type GridState,
   type IDatasource,
   type ICellRendererParams,
 } from "ag-grid-community";
@@ -140,7 +142,27 @@ export type DataGridProps<TRow extends { id: string }> =
 export function DataGrid<TRow extends { id: string }>(
   props: DataGridProps<TRow>,
 ) {
+  const { t, language } = useLanguage();
+  const restoreIds = useRef(new Set<string>());
+  const loadRows = props.mode === "browse" ? props.loadRows : undefined;
+  useLayoutEffect(() => {
+    restoreIds.current.clear();
+  }, [loadRows]);
+  const [gridLocale, setGridLocale] = useState<{
+    language: typeof language;
+    mode?: typeof props.mode;
+    state?: GridState;
+  }>({ language });
   const [gridApi, setGridApi] = useState<GridApi<TRow> | null>(null);
+  useLayoutEffect(() => {
+    if (gridLocale.language === language || !gridApi || gridApi.isDestroyed())
+      return;
+    gridApi.stopEditing();
+    restoreIds.current = new Set(
+      gridApi.getSelectedRows().map((row) => row.id),
+    );
+    setGridLocale({ language, mode: props.mode, state: gridApi.getState() });
+  }, [language, gridApi, gridLocale.language, props.mode]);
   const selection = useRef<GridRange | null>(null);
   const selectionFrame = useRef<number | null>(null);
   const previousSelection = useRef<GridRange | null>(null);
@@ -178,12 +200,12 @@ export function DataGrid<TRow extends { id: string }>(
       props.columns.map((column) => ({
         field: column.field as ColDef<TRow>["field"],
         colId: String(column.field),
-        headerName: column.label,
+        headerName: t(column.label),
         editable: props.mode === "batch-edit" && column.editable,
         sortable: props.mode === "browse",
         valueFormatter:
           column.kind === "status"
-            ? ({ value }) => employeeStatusLabel(value)
+            ? ({ value }) => t(employeeStatusLabel(value))
             : undefined,
         cellRenderer:
           column.kind === "status"
@@ -197,7 +219,7 @@ export function DataGrid<TRow extends { id: string }>(
                 return issue
                   ? {
                       component: InvalidGridCell,
-                      params: { message: issue.message, kind: column.kind },
+                      params: { message: t(issue.message), kind: column.kind },
                     }
                   : undefined;
               }
@@ -260,7 +282,7 @@ export function DataGrid<TRow extends { id: string }>(
         tooltipField: column.field as ColDef<TRow>["field"],
         flex: 1,
       })),
-    [props.columns, props.mode, findCellError],
+    [props.columns, props.mode, findCellError, t],
   );
   const defaultColDef = useMemo<ColDef<TRow>>(
     () => ({ resizable: true, sortable: props.mode === "browse" }),
@@ -277,7 +299,6 @@ export function DataGrid<TRow extends { id: string }>(
     }),
     [props.singleSelection],
   );
-  const loadRows = props.mode === "browse" ? props.loadRows : undefined;
 
   const onQueryPendingChange =
     props.mode === "browse" ? props.onQueryPendingChange : undefined;
@@ -666,7 +687,12 @@ export function DataGrid<TRow extends { id: string }>(
         onQueryPendingChange?.(true);
         void loadRows(request.startRow, request.endRow, sort)
           .then(({ rows, total }) => {
-            if (active) request.successCallback(rows, total);
+            if (!active) return;
+            request.successCallback(rows, total);
+            for (const row of rows) {
+              if (restoreIds.current.delete(row.id))
+                gridApi.getRowNode(row.id)?.setSelected(true);
+            }
           })
           .catch(() => {
             if (active) request.failCallback();
@@ -711,7 +737,7 @@ export function DataGrid<TRow extends { id: string }>(
   return (
     <div
       className="employeeGrid"
-      aria-label={props.label ?? "사원 목록"}
+      aria-label={t(props.label ?? "사원 목록")}
       onFocusCapture={({ target }) => {
         const cell = target.closest('[role="gridcell"]');
         if (!cell || target === cell) return;
@@ -730,7 +756,10 @@ export function DataGrid<TRow extends { id: string }>(
       onKeyDownCapture={onKeyDown}
     >
       <AgGridReact<TRow>
-        key={props.mode}
+        key={props.mode + gridLocale.language}
+        initialState={
+          gridLocale.mode === props.mode ? gridLocale.state : undefined
+        }
         theme={employeeGridTheme}
         columnDefs={columns}
         defaultColDef={defaultColDef}
@@ -741,21 +770,32 @@ export function DataGrid<TRow extends { id: string }>(
           props.mode === "browse" ? props.pageSize : undefined
         }
         paginationPageSizeSelector={false}
-        localeText={{
-          page: "페이지",
-          of: "/",
-          to: "~",
-          firstPage: "첫 페이지",
-          previousPage: "이전 페이지",
-          nextPage: "다음 페이지",
-          lastPage: "마지막 페이지",
-          pageLastRowUnknown: "계산 중",
-          loadingOoo: "조회 중",
-          noRowsToShow: "조회 결과가 없습니다.",
-        }}
+        localeText={
+          gridLocale.language === "en"
+            ? undefined
+            : {
+                page: "페이지",
+                of: "/",
+                to: "~",
+                firstPage: "첫 페이지",
+                previousPage: "이전 페이지",
+                nextPage: "다음 페이지",
+                lastPage: "마지막 페이지",
+                pageLastRowUnknown: "계산 중",
+                loadingOoo: "조회 중",
+                noRowsToShow: "조회 결과가 없습니다.",
+              }
+        }
         cacheBlockSize={100}
         maxBlocksInCache={5}
-        infiniteInitialRowCount={1}
+        infiniteInitialRowCount={
+          props.mode === "browse" &&
+          props.pageSize &&
+          gridLocale.mode === "browse" &&
+          gridLocale.state?.pagination
+            ? ((gridLocale.state.pagination.page ?? 0) + 1) * props.pageSize
+            : 1
+        }
         getRowId={({ data }) => data.id}
         rowSelection={props.onSelectedIdsChange ? rowSelection : undefined}
         onGridReady={({ api }) => setGridApi(api)}
@@ -781,7 +821,7 @@ export function DataGrid<TRow extends { id: string }>(
         cellSelection={false}
         suppressClipboardPaste
         loading={props.loading}
-        overlayNoRowsTemplate="<span>조회 결과가 없습니다.</span>"
+        overlayNoRowsTemplate={t("<span>조회 결과가 없습니다.</span>")}
       />
     </div>
   );

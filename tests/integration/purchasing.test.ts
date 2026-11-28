@@ -11,6 +11,7 @@ import {
   purchaseLines,
   purchaseOrders,
   orderLines,
+  purchaseReceipts,
   purchaseSubmissions,
   purchaseItems,
   suppliers,
@@ -28,6 +29,8 @@ import {
   submitPurchase,
   purchaseWorkspace,
   makeOrder,
+  fulfillOrder,
+  receiptRegister,
   orderWorkspace,
   orderSource,
 } from "../../packages/server/purchasing/service";
@@ -63,6 +66,17 @@ beforeAll(async () => {
 });
 afterAll(async () => {
   await db.transaction(async (tx) => {
+    await tx
+      .delete(purchaseReceipts)
+      .where(
+        inArray(
+          purchaseReceipts.orderId,
+          tx
+            .select({ id: purchaseOrders.id })
+            .from(purchaseOrders)
+            .where(inArray(purchaseOrders.approvalId, ids)),
+        ),
+      );
     await tx.delete(orderLines).where(inArray(orderLines.approvalId, ids));
     await tx
       .delete(purchaseOrders)
@@ -403,4 +417,69 @@ it("두 번째 행 쓰기 실패는 PO, 수량, 성공 감사와 멱등 기록�
       .where(eq(suppliers.id, supplier.id));
   }
   await makeOrder(b, d.r.id, input);
+});
+
+it("확정 발주만 입고하고 다른 조직, 초과 수량, 중복 접수를 구분한다", async () => {
+  const d = await approved(),
+    ctx = await resolveActorContext(buyer);
+  const supplier = (await orderWorkspace(ctx, 1)).suppliers[0];
+  const source = (await orderSource(ctx, d.r.id)).lines[0];
+  const order = await makeOrder(ctx, d.r.id, {
+    supplierId: supplier.id,
+    requestId: randomUUID(),
+    lines: [{ sourceLineId: source.sourceLineId, quantity: 4 }],
+  });
+  const confirm = {
+    action: "confirm",
+    orderId: order.id,
+    requestId: randomUUID(),
+  };
+  const receive = {
+    action: "receive",
+    orderId: order.id,
+    sourceLineId: source.sourceLineId,
+    requestId: randomUUID(),
+    quantity: 3,
+    location: "WH-A",
+  };
+  await expect(fulfillOrder(ctx, d.r.id, receive)).rejects.toMatchObject({
+    status: 422,
+  });
+  await expect(
+    fulfillOrder(await resolveActorContext(outside), d.r.id, confirm),
+  ).rejects.toMatchObject({ status: 404 });
+  await fulfillOrder(ctx, d.r.id, confirm);
+  expect(await fulfillOrder(ctx, d.r.id, confirm)).toEqual({ id: order.id });
+  const [first, second] = await Promise.all([
+    fulfillOrder(ctx, d.r.id, receive),
+    fulfillOrder(ctx, d.r.id, receive),
+  ]);
+  expect(first.id).toBe(second.id);
+  await expect(
+    fulfillOrder(ctx, d.r.id, { ...receive, quantity: 1 }),
+  ).rejects.toMatchObject({ status: 409 });
+  await expect(
+    fulfillOrder(ctx, d.r.id, { ...receive, requestId: randomUUID() }),
+  ).rejects.toMatchObject({ status: 409 });
+  const race = await Promise.allSettled(
+    [ctx, await resolveActorContext(peer)].map((actor) =>
+      fulfillOrder(actor, d.r.id, {
+        ...receive,
+        quantity: 1,
+        requestId: randomUUID(),
+      }),
+    ),
+  );
+  expect(race.filter((x) => x.status === "fulfilled")).toHaveLength(1);
+  expect((await orderSource(ctx, d.r.id)).orders[0].lines[0].received).toBe(4);
+  const own = (await receiptRegister(ctx, 1)).rows.filter(
+    (row) => row.number === order.number,
+  );
+  expect(own.map((row) => row.quantity).sort()).toEqual([1, 3]);
+  expect(own.every((row) => row.location === "WH-A")).toBe(true);
+  expect(
+    (await receiptRegister(await resolveActorContext(outside), 1)).rows.some(
+      (row) => row.number === order.number,
+    ),
+  ).toBe(false);
 });

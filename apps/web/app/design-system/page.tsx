@@ -1,4 +1,6 @@
 "use client";
+import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
+
 import { useCallback, useState } from "react";
 import { exampleEducationCourses as courses } from "../../../../packages/contracts/education-requests";
 import { Tabs } from "@base-ui/react/tabs";
@@ -98,15 +100,16 @@ function CourseDetailTabs({
   course: ExampleRow;
   panels: PanelData[];
 }) {
+  const { t } = useLanguage();
   return (
     <Tabs.Root className="courseDetailTabs" defaultValue={panels[0].title}>
       <h2>
         {course.code} / {course.name}
       </h2>
-      <Tabs.List className="workExamples" aria-label="선택 과정 상세">
+      <Tabs.List className="workExamples" aria-label={t("선택 과정 상세")}>
         {panels.map((panel) => (
           <Tabs.Tab key={panel.title} value={panel.title}>
-            {panel.title}
+            {t(panel.title)}
           </Tabs.Tab>
         ))}
       </Tabs.List>
@@ -117,7 +120,7 @@ function CourseDetailTabs({
               <tr>
                 {panel.labels.map((label) => (
                   <th key={label} scope="col">
-                    {label}
+                    {t(label)}
                   </th>
                 ))}
               </tr>
@@ -157,26 +160,30 @@ const permissionNames: Record<Permission, string> = {
   "audit.read": "감사 기록 조회",
 };
 function PermissionSummary({ me }: { me: WorkspaceUser }) {
+  const { t } = useLanguage();
   return (
     <div className="workReading">
       <section>
-        <h2>사용할 수 있는 기능</h2>
-        <p>조회 범위는 {scopeLabel(me.dataScope)}입니다.</p>
+        <h2>{t("사용할 수 있는 기능")}</h2>
+        <p>
+          {t("조회 범위는")} {t(scopeLabel(me.dataScope))}
+          {t("입니다.")}
+        </p>
         <ul>
           {me.permissions.map((p) => (
-            <li key={p}>{permissionNames[p] ?? p}</li>
+            <li key={p}>{t(permissionNames[p] ?? p)}</li>
           ))}
         </ul>
       </section>
       <section>
-        <h2>사원 필드 권한</h2>
+        <h2>{t("사원 필드 권한")}</h2>
         <table>
-          <caption>현재 계정의 항목별 권한</caption>
+          <caption>{t("현재 계정의 항목별 권한")}</caption>
           <thead>
             <tr>
               {["항목", "조회", "수정", "출력"].map((h) => (
-                <th scope="col" key={h}>
-                  {h}
+                <th scope="col" key={t(h)}>
+                  {t(h)}
                 </th>
               ))}
             </tr>
@@ -184,9 +191,13 @@ function PermissionSummary({ me }: { me: WorkspaceUser }) {
           <tbody>
             {(["salary", "contact"] as const).map((group) => (
               <tr key={group}>
-                <th scope="row">{group === "salary" ? "급여" : "연락처"}</th>
+                <th scope="row">
+                  {group === "salary" ? t("급여") : t("연락처")}
+                </th>
                 {(["read", "write", "export"] as const).map((op) => (
-                  <td key={op}>{me.fields[group]?.[op] ? "허용" : "제한"}</td>
+                  <td key={op}>
+                    {me.fields[group]?.[op] ? t("허용") : t("제한")}
+                  </td>
                 ))}
               </tr>
             ))}
@@ -205,13 +216,14 @@ function SettingsExample({
   value: ExampleSettings;
   onApply: (settings: ExampleSettings) => void;
 }) {
+  const { t } = useLanguage();
   const [title, setTitle] = useState(value.title);
   const [pageSize, setPageSize] = useState(value.pageSize);
   const [error, setError] = useState("");
   return (
     <form
       className="workReading workSettings"
-      aria-label="템플릿 표시 설정"
+      aria-label={t("템플릿 표시 설정")}
       onSubmit={(event) => {
         event.preventDefault();
         if (!title.trim()) {
@@ -221,13 +233,13 @@ function SettingsExample({
         onApply({ title: title.trim(), pageSize });
       }}
     >
-      <h2>템플릿 표시 설정</h2>
-      <p>이 탭에서 보는 예시 목록에 적용합니다.</p>
+      <h2>{t("템플릿 표시 설정")}</h2>
+      <p>{t("이 탭에서 보는 예시 목록에 적용합니다.")}</p>
       <TextField
-        label="목록 제목"
+        label={t("목록 제목")}
         value={title}
         maxLength={35}
-        hint="최대 35자"
+        hint={t("최대 35자")}
         error={error}
         onChange={(e) => {
           setTitle(e.target.value);
@@ -235,26 +247,28 @@ function SettingsExample({
         }}
       />
       <label>
-        페이지당 행 수
+        {t("페이지당 행 수")}
         <select
           value={pageSize}
           onChange={(e) => setPageSize(Number(e.target.value))}
         >
           {[10, 20, 50].map((n) => (
             <option key={n} value={n}>
-              {n}행
+              {n}
+              {t("행")}
             </option>
           ))}
         </select>
       </label>
       <ActionButton primary type="submit">
-        목록에 적용
+        {t("목록에 적용")}
       </ActionButton>
     </form>
   );
 }
 
 export default function DesignSystemPage() {
+  const { t } = useLanguage();
   const { me, authError } = useWorkspaceUser();
   const [layout, setLayout] = useState<MenuLayout>("side");
   const [section, setSection] = useState("templates");
@@ -280,9 +294,9 @@ export default function DesignSystemPage() {
     return (
       <main className="workspaceAuth">
         <p role={authError ? "alert" : "status"}>
-          {authError || "업무 권한을 확인하고 있습니다."}
+          {t(authError) || t("업무 권한을 확인하고 있습니다.")}
         </p>
-        {authError && <a href="/login">로그인으로 이동</a>}
+        {authError && <a href="/login">{t("로그인으로 이동")}</a>}
       </main>
     );
   const showingList = view === "grids" || view === "tabs";
@@ -317,7 +331,7 @@ export default function DesignSystemPage() {
   return (
     <WorkspaceShell
       layout={layout}
-      scopeLabel={scopeLabel(me.dataScope)}
+      scopeLabel={t(scopeLabel(me.dataScope))}
       onSignOut={() =>
         void authClient.signOut().then(() => window.location.assign("/login"))
       }
@@ -388,29 +402,29 @@ export default function DesignSystemPage() {
         }}
       >
         <header className="workspaceHeader">
-          <h1>디자인 시스템</h1>
+          <h1>{t("디자인 시스템")}</h1>
           <label className="workMenuChoice">
-            메뉴 배치
+            {t("메뉴 배치")}
             <select
               value={layout}
               onChange={(e) => setLayout(e.target.value as MenuLayout)}
             >
-              <option value="side">A. 왼쪽 메뉴</option>
-              <option value="top">B. 상단 메뉴</option>
+              <option value="side">{t("A. 왼쪽 메뉴")}</option>
+              <option value="top">{t("B. 상단 메뉴")}</option>
             </select>
           </label>
         </header>
-        <Tabs.List className="workExamples" aria-label="디자인 시스템">
-          <Tabs.Tab value="templates">화면 템플릿</Tabs.Tab>
-          <Tabs.Tab value="components">컴포넌트</Tabs.Tab>
+        <Tabs.List className="workExamples" aria-label={t("디자인 시스템")}>
+          <Tabs.Tab value="templates">{t("화면 템플릿")}</Tabs.Tab>
+          <Tabs.Tab value="components">{t("컴포넌트")}</Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="components">
           <ComponentCatalog />
         </Tabs.Panel>
         <Tabs.Panel value="templates">
-          <nav className="templateChoices" aria-label="화면 유형">
-            <div role="group" aria-label="목록 배치">
-              <span>목록 배치</span>
+          <nav className="templateChoices" aria-label={t("화면 유형")}>
+            <div role="group" aria-label={t("목록 배치")}>
+              <span>{t("목록 배치")}</span>
               {[1, 2, 3, 4].map((n) => (
                 <button
                   key={n}
@@ -421,7 +435,8 @@ export default function DesignSystemPage() {
                     setCount(n);
                   }}
                 >
-                  그리드 {n}개
+                  {t("그리드")} {n}
+                  {t("개")}
                 </button>
               ))}
               <button
@@ -431,11 +446,11 @@ export default function DesignSystemPage() {
                   setView("tabs");
                 }}
               >
-                목록과 상세 탭
+                {t("목록과 상세 탭")}
               </button>
             </div>
-            <div role="group" aria-label="입력과 검토">
-              <span>입력과 검토</span>
+            <div role="group" aria-label={t("입력과 검토")}>
+              <span>{t("입력과 검토")}</span>
               {(
                 [
                   ["settings", "입력 폼"],
@@ -450,7 +465,7 @@ export default function DesignSystemPage() {
                   aria-pressed={view === value}
                   onClick={() => setView(value)}
                 >
-                  {label}
+                  {t(label)}
                 </button>
               ))}
             </div>
@@ -476,13 +491,13 @@ export default function DesignSystemPage() {
           ) : (
             <>
               <p className="workTemplateNote">
-                교육 업무 예시 데이터입니다.{" "}
+                {t("교육 업무 예시 데이터입니다.")}{" "}
                 {view === "tabs"
-                  ? "과정을 선택한 뒤 상세 탭을 전환하세요."
+                  ? t("과정을 선택한 뒤 상세 탭을 전환하세요.")
                   : descriptions[count - 1]}
               </p>
               <SearchPanel
-                aria-label="예시 과정 검색"
+                aria-label={t("예시 과정 검색")}
                 onSubmit={(e) => {
                   e.preventDefault();
                   setRows(
@@ -497,9 +512,9 @@ export default function DesignSystemPage() {
                 }}
               >
                 <TextField
-                  label="교육 과정"
+                  label={t("교육 과정")}
                   value={draft}
-                  placeholder="과정명 또는 코드"
+                  placeholder={t("과정명 또는 코드")}
                   onChange={(e) => setDraft(e.target.value)}
                 />
               </SearchPanel>
@@ -522,9 +537,9 @@ export default function DesignSystemPage() {
                       panels={details}
                     />
                   ) : (
-                    <GridPanel title="과정 상세">
+                    <GridPanel title={t("과정 상세")}>
                       <p className="workEmpty">
-                        교육 과정에서 행을 선택하세요.
+                        {t("교육 과정에서 행을 선택하세요.")}
                       </p>
                     </GridPanel>
                   )
@@ -541,7 +556,7 @@ export default function DesignSystemPage() {
                     ) : (
                       <GridPanel key={panel.title} title={panel.title}>
                         <p className="workEmpty">
-                          교육 과정에서 행을 선택하세요.
+                          {t("교육 과정에서 행을 선택하세요.")}
                         </p>
                       </GridPanel>
                     ),

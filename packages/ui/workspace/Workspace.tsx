@@ -1,3 +1,4 @@
+import { useLanguage, formatMessage } from "../i18n/LanguageProvider";
 import {
   Children,
   useId,
@@ -38,29 +39,32 @@ export function WorkspaceShell({
   onSignOut: () => void;
   children: ReactNode;
 }) {
+  const { t } = useLanguage();
   const inlineUtility = layout === "top" && !search;
   const utility = (
     <>
       {" "}
-      <small className="workspaceEnvironment">가상 데이터 전용 로컬 환경</small>
+      <small className="workspaceEnvironment">
+        {t("가상 데이터 전용 로컬 환경")}
+      </small>
       <div className="workspaceProfile">
         <WorkspaceIcon name="user" />
         <span>
-          <small>조회 범위</small>
-          <strong>{scopeLabel}</strong>
+          <small>{t("조회 범위")}</small>
+          <strong>{t(scopeLabel)}</strong>
         </span>
       </div>
     </>
   );
   return (
     <main className="workspaceShell" data-menu={layout}>
-      <aside className="workspaceRail" aria-label="업무 메뉴">
+      <aside className="workspaceRail" aria-label={t("업무 메뉴")}>
         <a
           className="workspaceBrand"
           href="/"
-          aria-label="홈"
+          aria-label={t("홈")}
           aria-current={homeCurrent ? "page" : undefined}
-          title={`${BRAND_NAME} 홈`}
+          title={formatMessage(t("{0} 홈"), [BRAND_NAME])}
           onClick={(event) => {
             if (
               onHome &&
@@ -85,19 +89,19 @@ export function WorkspaceShell({
           </svg>
           <span>{BRAND_NAME}</span>
         </a>
-        <nav aria-label="주 메뉴">
+        <nav aria-label={t("주 메뉴")}>
           {menu.map((item) => (
             <button
               type="button"
               key={item.label}
               className={item.active ? "active" : undefined}
               aria-current={item.active ? "page" : undefined}
-              aria-label={item.label}
-              title={item.label}
+              aria-label={t(item.label)}
+              title={t(item.label)}
               onClick={item.onSelect}
             >
               <WorkspaceIcon name={item.icon} />
-              <span>{item.label}</span>
+              <span>{t(item.label)}</span>
             </button>
           ))}
           <AppearanceSettings />
@@ -106,8 +110,8 @@ export function WorkspaceShell({
         <button
           type="button"
           className="workspaceSignOut"
-          aria-label="로그아웃"
-          title="로그아웃"
+          aria-label={t("로그아웃")}
+          title={t("로그아웃")}
           onClick={onSignOut}
         >
           <WorkspaceIcon name="exit" />
@@ -165,15 +169,17 @@ export function SaveButton({
   count: number;
   pending?: boolean;
 }) {
+  const { t } = useLanguage();
   return (
     <ActionButton
       {...props}
       className="workSaveButton"
       primary
       pending={pending}
-      pendingLabel="저장 중"
+      pendingLabel={t("저장 중")}
     >
-      저장 {count}건
+      {t("저장")} {count}
+      {t("건")}
     </ActionButton>
   );
 }
@@ -188,6 +194,7 @@ export function SearchPanel({
   pending?: boolean;
   disabled?: boolean;
 }) {
+  const { t } = useLanguage();
   return (
     <form
       {...props}
@@ -205,10 +212,10 @@ export function SearchPanel({
       <ActionButton
         type="submit"
         pending={pending}
-        pendingLabel="조회 중"
+        pendingLabel={t("조회 중")}
         disabled={disabled}
       >
-        조회
+        {t("조회")}
       </ActionButton>
     </form>
   );
@@ -230,9 +237,10 @@ export function GridPanel({
   title?: string;
   children: ReactNode;
 }) {
+  const { t } = useLanguage();
   return (
-    <section className="workspaceTablePanel" aria-label={title}>
-      {title && <h2 className="workPanelTitle">{title}</h2>}
+    <section className="workspaceTablePanel" aria-label={title && t(title)}>
+      {title && <h2 className="workPanelTitle">{t(title)}</h2>}
       {children}
     </section>
   );
@@ -249,13 +257,14 @@ export function TextField({
   hint?: string;
   error?: string;
 }) {
+  const { t } = useLanguage();
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const description = error || hint;
   return (
     <div className="workField">
       <label htmlFor={inputId}>
-        {label}
+        {t(label)}
         <input
           {...props}
           id={inputId}
@@ -267,7 +276,7 @@ export function TextField({
       </label>
       {description && (
         <small id={inputId + "-help"} role={error ? "alert" : undefined}>
-          {description}
+          {t(description)}
         </small>
       )}
     </div>

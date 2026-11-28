@@ -107,9 +107,7 @@ for (const brand of ["코발트", "ISU"]) {
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(320);
     await picker.getByRole("button", { name: "취소" }).focus();
     await page.keyboard.press("Tab");
-    expect(
-      await picker.evaluate((el) => el.contains(document.activeElement)),
-    ).toBe(true);
+    await expect(picker.locator(":focus")).toHaveCount(1);
     await picker.getByRole("button", { name: "취소" }).click();
     await expect(page.getByRole("button", { name: "과정 찾기" })).toBeFocused();
   });

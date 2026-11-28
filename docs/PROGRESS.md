@@ -734,3 +734,14 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - Docker 빌드에서 Debian과 Chromium 다운로드의 인증서 검증이 실패했다. 작업 전용 빌드 파일에서 서명 검증되는 Debian HTTP 저장소와 Chromium 다운로드용 사내 CA 빌드 시크릿을 적용해 빌드를 통과했다. 격리 DB에서 `pnpm test:integration` 51개, 호스트에서 `pnpm test` 41개 통과.
 - 첫 전체 E2E는 68개 통과, 구매 분할 발주 1개 실패였다. 추적 파일에서 키보드로 초안 생성을 시도한 뒤 발주 POST가 발생하지 않은 것을 확인했다. 검토 제목의 포커스를 다음 프레임에서 새 요소가 붙는 시점으로 옮겼다. CI 띠와 모션 감소 검사까지 반영한 새 이미지와 새 DB에서 `pnpm e2e` 70개 전부 통과했다. `pnpm check` 통과. [브라우저 검사](../output/isu-login/e2e.log), [통합 검사](../output/isu-login/integration.log), [정적 검사](../output/isu-login/check.log), [띠 비교](../output/isu-login/band-comparison.json)
 - 두 테스트 프로젝트의 이름과 전용 자원 라벨을 대조한 뒤 각각 `docker compose down --volumes --remove-orphans`를 실행했다. 테스트 컨테이너, 네트워크, 볼륨, 전용 이미지 태그가 모두 정리됐다. 별도 시연 프로젝트는 최종 이미지로 기동했고 `curl`로 [로컬 로그인](http://localhost:3188/login)에서 HTTP 200을 확인했다.
+
+## 2026-11-28 계열사 ERP 범위, 발주 입고, 한국어/영어와 캐시
+
+성공 기준은 ERPNext 원격 동기화, 공시 명단과 모듈 대조, AX 자체 발주 확정과 부분 입고, 언어 전환 중 편집/선택 보존, 공개 자산의 전송량 감소와 권한 데이터의 캐시 격리다.
+
+- ERPNext의 develop에서 `git pull --ff-only`로 `42ddfad856`에서 `6fe8166f80`까지 1,115개 커밋을 반영했다. `git rev-list --left-right --count HEAD...@{u}`는 0/0이었다. 모듈 21개, DocType 537개를 집계했다. 두 회사의 3분기 보고서가 참조하는 2026-06-30 반기 상세표에서 상장 4개, 비상장 22개의 이름이 일치했다. [계열사별 사업, 출처와 모듈 적용 범위](ISU_ERP_SCOPE.md)
+- 구매담당자의 권한과 승인 문서의 조직 범위를 서비스에서 다시 확인한다. 원문서 잠금 안에서 발주 확정, 부분 입고, 요청 ID 재처리, 잔량 검사를 수행한다. 입고 장부는 담당 범위의 위치, 시각, 발주와 품목 행을 보여준다. `pnpm test:integration` 52개 통과. 같은 요청의 중복, 같은 ID에 다른 내용, 다른 조직, 초과 입고, 두 담당자의 마지막 수량 경합을 검사했다. [통합 결과](../output/erp-i18n/release-integration.log)
+- 로그인과 화면 설정에서 한국어/영어를 바꾼다. 첫 브라우저 검사에서 언어 선택의 레이블 연결과 품목별 배정 수량 레이블 공백을 교정했다. 영어 표 재생성 때 선택이 빠진 경우에는 원래 선택된 행 ID를 가져와 조회 블록이 도착할 때 복원했다. 메일 작성값, 표 선택과 페이지 표시, 독립 브라우저의 기본 언어를 확인했다.
+- 공개 글꼴과 심볼의 브라우저 캐시는 1시간이다. 앱에 포함된 Pretendard에서 OFL을 유지한 38,700바이트 로그인 글꼴을 생성했다. `node output/erp-i18n/cache.mjs`를 격리 Chromium에서 조건별 5회 실행했다. 로그인 심볼과 글꼴 전송량 중앙값은 최초 2,059,164바이트에서 40,176바이트, 재방문은 0바이트였다. 업무 권한은 요청마다 다시 읽고 입고 장부의 실제 응답에서 `private, no-store`를 확인했다. 홈의 최근 결재 조회는 3건 표시를 위해 최대 4행을 읽는다. [최초 측정](../output/erp-i18n/before-cache.json), [변경 후 측정](../output/erp-i18n/asset-cache.json), [로컬 시연](../output/erp-i18n/demo.json)
+- 최종 서비스 이미지에서 `pnpm e2e` 72개가 모두 통과했다. 앞선 두 실행에서는 과정 선택 팝업의 Tab 검사에서 포커스 이동 직후를 읽어 실패했으며 실패 스냅샷에는 팝업 안 검색란에 포커스가 도달했다. 실제 포커스가 팝업 안에 있는지 Playwright 재시도 단언으로 확인하도록 바꾸고 두 테마를 2회씩 실행해 4개 모두 통과했다. `pnpm check`, 단위 41개, 마이그레이션 검사와 runtime 빌드를 통과했다. [전체 브라우저 검사](../output/erp-i18n/release-browser.log), [키보드 반복 검사](../output/erp-i18n/keyboard-repeat.log), [정적 검사](../output/erp-i18n/release-check.log)
+- 기존 시연 DB에 `migrate`를 실행하고 최종 웹/Worker를 적용했다. 구매 담당자의 영어 로그인과 입고 장부 HTTP 200을 확인했다. 일회성 Compose 프로젝트 4개의 라벨과 전용 이름을 확인한 뒤 각각 `down --volumes --remove-orphans`와 전용 이미지 태그 정리를 실행했다. 프로젝트별 잔여 컨테이너, 네트워크, 볼륨은 모두 0개다. [영어 로그인](../output/erp-i18n/demo-login-en.png), [한국어 로그인](../output/erp-i18n/demo-login-ko.png)

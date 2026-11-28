@@ -1,4 +1,9 @@
 "use client";
+import {
+  formatMessage,
+  useLanguage,
+} from "../../../../packages/ui/i18n/LanguageProvider";
+
 import { useEffect, useRef, useState } from "react";
 import {
   ActionButton,
@@ -28,17 +33,17 @@ const boxes: Record<ApprovalBox, string> = {
   processed: "내가 처리한 건",
 };
 const stepText = { ...statusNames, WAITING: "차례 전", SKIPPED: "종료" };
-const dateText = (s: string) =>
-  new Date(s).toLocaleString("ko-KR", {
-    dateStyle: "short",
-    timeStyle: "short",
-    timeZone: "Asia/Seoul",
-  });
-function stage(s: Pick<ApprovalDetail, "status" | "currentStep">) {
-  return s.currentStep ? s.currentStep + " 결재 대기" : statusNames[s.status];
+function stage(
+  s: Pick<ApprovalDetail, "status" | "currentStep">,
+  t: (key: string) => string,
+) {
+  return s.currentStep
+    ? s.currentStep + " " + t("결재 대기")
+    : t(statusNames[s.status]);
 }
 
 export default function ApprovalsPage() {
+  const { t, dateFormat } = useLanguage();
   const { me, authError } = useWorkspaceUser();
   const [box, setBox] = useState<ApprovalBox>("pending");
   const [page, setPage] = useState(1);
@@ -191,7 +196,7 @@ export default function ApprovalsPage() {
     return (
       <main className="workspaceAuth">
         <p role={authError ? "alert" : "status"}>
-          {authError || "권한을 확인하고 있습니다."}
+          {t(authError) || t("권한을 확인하고 있습니다.")}
         </p>
       </main>
     );
@@ -255,9 +260,12 @@ export default function ApprovalsPage() {
     >
       <section className="workspaceMain inboxWorkspace">
         <header className="workspaceHeader">
-          <h1>{box === "mine" ? "상신한 건" : "내 결재함"}</h1>
+          <h1>{box === "mine" ? t("상신한 건") : t("내 결재함")}</h1>
         </header>
-        <nav className="inboxActions approvalTabs" aria-label="결재 목록 선택">
+        <nav
+          className="inboxActions approvalTabs"
+          aria-label={t("결재 목록 선택")}
+        >
           {(Object.keys(boxes) as ApprovalBox[])
             .filter((b) => (b === "mine" ? canMine : canDecide))
             .map((b) => (
@@ -268,43 +276,48 @@ export default function ApprovalsPage() {
                 aria-pressed={box === b}
                 onClick={() => changeBox(b)}
               >
-                {boxes[b]}
+                {t(boxes[b])}
               </ActionButton>
             ))}
         </nav>
         {notice && (
           <p role="status" className="inboxNotice">
-            {notice}
+            {t(notice)}
           </p>
         )}
         {actionError && (
           <p role="alert" className="inboxError">
-            {actionError}
+            {t(actionError)}
           </p>
         )}
         {!authorized ? (
-          <p role="alert">이 목록에 접근할 권한이 없습니다.</p>
+          <p role="alert">{t("이 목록에 접근할 권한이 없습니다.")}</p>
         ) : (
           <div className="inboxColumns">
-            <section className="inboxPanel" aria-label="결재 목록">
+            <section className="inboxPanel" aria-label={t("결재 목록")}>
               <header>
                 <h2 id="approval-list-title" tabIndex={-1}>
-                  {boxes[box]}
+                  {t(boxes[box])}
                 </h2>
               </header>
               {list.error ? (
                 <p role="alert" className="inboxEmpty">
-                  {list.error}{" "}
-                  <ActionButton onClick={list.reload}>다시 조회</ActionButton>
+                  {t(list.error)}{" "}
+                  <ActionButton onClick={list.reload}>
+                    {t("다시 조회")}
+                  </ActionButton>
                 </p>
               ) : !list.data ? (
                 <p role="status" className="inboxEmpty">
-                  목록을 불러오고 있습니다.
+                  {t("목록을 불러오고 있습니다.")}
                 </p>
               ) : (
                 <>
                   {!list.data.rows.length ? (
-                    <p className="inboxEmpty">{boxes[box]}이 없습니다.</p>
+                    <p className="inboxEmpty">
+                      {t(boxes[box])}
+                      {t("이 없습니다.")}
+                    </p>
                   ) : (
                     <ul className="inboxRows approvalRows">
                       {list.data.rows.map((r) => (
@@ -316,18 +329,18 @@ export default function ApprovalsPage() {
                             onClick={() => select(r.id)}
                           >
                             <strong>{r.title}</strong>
-                            <span className="approvalStage">{stage(r)}</span>
+                            <span className="approvalStage">{stage(r, t)}</span>
                             <span>
                               {r.receipt} /{" "}
                               {r.kind === "education"
-                                ? "교육 신청"
+                                ? t("교육 신청")
                                 : r.kind === "purchase"
-                                  ? "구매요청"
+                                  ? t("구매요청")
                                   : r.kind}{" "}
                               / {r.applicant} / {r.organization}
                             </span>
                             <time dateTime={r.submittedAt}>
-                              {dateText(r.submittedAt)}
+                              {dateFormat.format(new Date(r.submittedAt))}
                             </time>
                           </button>
                         </li>
@@ -343,9 +356,9 @@ export default function ApprovalsPage() {
                           setPage(page - 1);
                         }}
                       >
-                        이전
+                        {t("이전")}
                       </ActionButton>
-                      <span>{page}쪽</span>
+                      <span>{formatMessage(t("{0}쪽"), [page])}</span>
                       <ActionButton
                         disabled={busy || !list.data.hasNext}
                         onClick={() => {
@@ -353,7 +366,7 @@ export default function ApprovalsPage() {
                           setPage(page + 1);
                         }}
                       >
-                        다음
+                        {t("다음")}
                       </ActionButton>
                     </div>
                   )}
@@ -364,49 +377,49 @@ export default function ApprovalsPage() {
               <section
                 id="request-detail"
                 className="inboxPanel"
-                aria-label="접수 상세"
+                aria-label={t("접수 상세")}
               >
                 <header>
                   <h2 tabIndex={-1} ref={heading}>
-                    접수 상세
+                    {t("접수 상세")}
                   </h2>
                 </header>
                 <div className="inboxDetail">
                   {detail.error ? (
                     <p role="alert">
-                      {detail.error}{" "}
+                      {t(detail.error)}{" "}
                       <ActionButton onClick={detail.reload}>
-                        상세 다시 조회
+                        {t("상세 다시 조회")}
                       </ActionButton>
                     </p>
                   ) : !doc ? (
-                    <p role="status">상세를 불러오고 있습니다.</p>
+                    <p role="status">{t("상세를 불러오고 있습니다.")}</p>
                   ) : (
                     <>
                       <dl>
-                        <dt>접수번호</dt>
+                        <dt>{t("접수번호")}</dt>
                         <dd>{doc.receipt}</dd>
-                        <dt>상태</dt>
-                        <dd>{stage(doc)}</dd>
-                        <dt>신청자</dt>
+                        <dt>{t("상태")}</dt>
+                        <dd>{stage(doc, t)}</dd>
+                        <dt>{t("신청자")}</dt>
                         <dd>
                           {doc.applicant} / {doc.organization}
                         </dd>
                         {doc.kind === "education" && (
                           <>
-                            <dt>교육 과정</dt>
+                            <dt>{t("교육 과정")}</dt>
                             <dd>
                               {doc.education.courseCode} /{" "}
                               {doc.education.courseName}
                             </dd>
-                            <dt>신청 사유</dt>
+                            <dt>{t("신청 사유")}</dt>
                             <dd>{doc.education.reason}</dd>
                           </>
                         )}
                       </dl>
                       {doc.kind === "purchase" && (
                         <>
-                          <h3>요청 품목</h3>
+                          <h3>{t("요청 품목")}</h3>
                           <ul>
                             {doc.purchase.lines.map((l) => (
                               <li key={l.sourceLineId}>
@@ -417,7 +430,7 @@ export default function ApprovalsPage() {
                           </ul>
                           {doc.purchase.orders.length > 0 && (
                             <>
-                              <h3>연결된 발주 초안</h3>
+                              <h3>{t("연결된 발주 초안")}</h3>
                               {doc.purchase.orders.map((o) => (
                                 <section key={o.id}>
                                   <strong>
@@ -443,24 +456,24 @@ export default function ApprovalsPage() {
                           )}
                         </>
                       )}
-                      <h3>결재 이력</h3>
+                      <h3>{t("결재 이력")}</h3>
                       <p>
                         {doc.policyVersion === null
-                          ? "기존 결재선"
-                          : "상신 당시 결재선 v" + doc.policyVersion}
+                          ? t("기존 결재선")
+                          : t("상신 당시 결재선 v") + doc.policyVersion}
                       </p>
                       <ol>
                         {doc.steps.map((s) => (
                           <li key={s.ordinal}>
-                            {s.label} / {s.name} / {stepText[s.status]}{" "}
+                            {s.label} / {s.name} / {t(stepText[s.status])}{" "}
                             {s.actedAt && (
                               <time dateTime={s.actedAt}>
-                                {dateText(s.actedAt)}
+                                {dateFormat.format(new Date(s.actedAt))}
                               </time>
                             )}
                             {s.reason && (
                               <p>
-                                <strong>반려 사유</strong> {s.reason}
+                                <strong>{t("반려 사유")}</strong> {s.reason}
                               </p>
                             )}
                           </li>
@@ -469,7 +482,7 @@ export default function ApprovalsPage() {
                       {doc.allowedActions.includes("decide") && (
                         <>
                           <label htmlFor="reject-reason">
-                            반려 사유 (반려 시 필수)
+                            {t("반려 사유 (반려 시 필수)")}
                           </label>
                           <textarea
                             id="reject-reason"
@@ -492,7 +505,7 @@ export default function ApprovalsPage() {
                               role="alert"
                               className="inboxError"
                             >
-                              반려 사유를 입력하세요.
+                              {t("반려 사유를 입력하세요.")}
                             </p>
                           )}
                           <div className="inboxActions">
@@ -501,13 +514,13 @@ export default function ApprovalsPage() {
                               disabled={busy}
                               onClick={() => void act("APPROVED")}
                             >
-                              승인
+                              {t("승인")}
                             </ActionButton>
                             <ActionButton
                               disabled={busy}
                               onClick={() => void act("REJECTED")}
                             >
-                              반려
+                              {t("반려")}
                             </ActionButton>
                           </div>
                         </>
@@ -517,7 +530,7 @@ export default function ApprovalsPage() {
                           disabled={busy}
                           onClick={() => void act("withdraw")}
                         >
-                          신청 회수
+                          {t("신청 회수")}
                         </ActionButton>
                       )}
                       {doc.allowedActions.includes("copy") && (
@@ -526,10 +539,10 @@ export default function ApprovalsPage() {
                           disabled={busy}
                           onClick={() => void act("copy")}
                         >
-                          복사해 새로 작성
+                          {t("복사해 새로 작성")}
                         </ActionButton>
                       )}
-                      {busy && <p role="status">처리 중입니다.</p>}
+                      {busy && <p role="status">{t("처리 중입니다.")}</p>}
                     </>
                   )}
                   <div className="inboxActions">
@@ -547,7 +560,7 @@ export default function ApprovalsPage() {
                         );
                       }}
                     >
-                      목록으로
+                      {t("목록으로")}
                     </ActionButton>
                   </div>
                 </div>

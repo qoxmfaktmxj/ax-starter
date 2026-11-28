@@ -1,4 +1,6 @@
 "use client";
+import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
+
 import { useState, useEffect, useRef } from "react";
 import { ActionButton } from "@/packages/ui/workspace/Workspace";
 import type {
@@ -18,6 +20,7 @@ const blank = (): DraftLine => ({
   quantity: null,
 });
 function Editor() {
+  const { t } = useLanguage();
   const workspace = useRemote<Workspace>("/api/purchase-requests"),
     mutation = useMutation();
   const [lines, setLines] = useState<DraftLine[]>([]),
@@ -131,22 +134,22 @@ function Editor() {
   return (
     <>
       <nav className="inboxActions">
-        <a href="/approvals?box=mine">상신한 건</a>
+        <a href="/approvals?box=mine">{t("상신한 건")}</a>
       </nav>
       {mutation.error && (
         <p role="alert" className="inboxError">
-          {mutation.error}
+          {t(mutation.error)}
         </p>
       )}
-      {notice && <p role="status">{notice}</p>}
+      {notice && <p role="status">{t(notice)}</p>}
       {!data ? (
         <FetchState {...workspace} />
       ) : !editing ? (
         <section className="inboxPanel">
-          <h2>작성 중인 구매요청</h2>
+          <h2>{t("작성 중인 구매요청")}</h2>
           <div>
             <ActionButton primary onClick={() => open(null)}>
-              새 구매요청
+              {t("새 구매요청")}
             </ActionButton>
           </div>
           {data.drafts.length ? (
@@ -155,19 +158,20 @@ function Editor() {
                 <li key={d.id}>
                   <ActionButton onClick={() => open(d)}>
                     {data.items.find((x) => x.id === d.lines[0]?.itemId)
-                      ?.name ?? "품목 미선택"}{" "}
-                    / {d.lines.length}행 / {d.id.slice(0, 8)}
+                      ?.name ?? t("품목 미선택")}{" "}
+                    / {d.lines.length}
+                    {t("행 /")} {d.id.slice(0, 8)}
                   </ActionButton>
                 </li>
               ))}
             </ul>
           ) : (
-            <p>작성 중인 구매요청이 없습니다.</p>
+            <p>{t("작성 중인 구매요청이 없습니다.")}</p>
           )}
         </section>
       ) : (
         <section className="inboxPanel">
-          <h2>{review ? "구매요청 검토" : "구매요청 작성"}</h2>
+          <h2>{review ? t("구매요청 검토") : t("구매요청 작성")}</h2>
           {review ? (
             <>
               <ul>
@@ -178,7 +182,7 @@ function Editor() {
                   </li>
                 ))}
               </ul>
-              <h3>상신 결재선</h3>
+              <h3>{t("상신 결재선")}</h3>
               <ol>
                 {review.steps.map((s, i) => (
                   <li key={i}>
@@ -191,27 +195,27 @@ function Editor() {
                   disabled={mutation.busy}
                   onClick={() => setReview(null)}
                 >
-                  다시 수정
+                  {t("다시 수정")}
                 </ActionButton>
                 <ActionButton primary disabled={mutation.busy} onClick={submit}>
-                  상신하기
+                  {t("상신하기")}
                 </ActionButton>
               </div>
             </>
           ) : (
             <fieldset disabled={mutation.busy}>
               <label>
-                품목 검색
+                {t("품목 검색")}
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="품목명 또는 코드"
+                  placeholder={t("품목명 또는 코드")}
                 />
               </label>
               {lines.map((l, i) => (
                 <div className="purchaseLine" key={l.id}>
                   <label>
-                    품목 {i + 1}
+                    {t("품목")} {i + 1}
                     <select
                       id={"item-" + l.id}
                       value={l.itemId ?? ""}
@@ -219,7 +223,7 @@ function Editor() {
                         change(i, { itemId: e.target.value || null })
                       }
                     >
-                      <option value="">품목 선택</option>
+                      <option value="">{t("품목 선택")}</option>
                       {data.items
                         .filter(
                           (x) =>
@@ -236,7 +240,7 @@ function Editor() {
                     </select>
                   </label>
                   <label>
-                    수량 {i + 1}
+                    {t("수량")} {i + 1}
                     <input
                       id={"qty-" + l.id}
                       type="number"
@@ -254,22 +258,22 @@ function Editor() {
                     />
                   </label>
                   <ActionButton
-                    aria-label={i + 1 + "행 삭제"}
+                    aria-label={i + 1 + t("행 삭제")}
                     onClick={() => setLines(lines.filter((x) => x.id !== l.id))}
                   >
-                    행 삭제
+                    {t("행 삭제")}
                   </ActionButton>
                 </div>
               ))}
               <div className="inboxActions">
                 <ActionButton onClick={() => setLines([...lines, blank()])}>
-                  품목 추가
+                  {t("품목 추가")}
                 </ActionButton>
                 <ActionButton onClick={() => void save(false)}>
-                  임시저장
+                  {t("임시저장")}
                 </ActionButton>
                 <ActionButton primary onClick={() => void save(true)}>
-                  검토하기
+                  {t("검토하기")}
                 </ActionButton>
                 <ActionButton
                   onClick={() => {
@@ -286,7 +290,7 @@ function Editor() {
                     }
                   }}
                 >
-                  목록으로
+                  {t("목록으로")}
                 </ActionButton>
               </div>
             </fieldset>

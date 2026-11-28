@@ -1,4 +1,8 @@
 "use client";
+import {
+  formatMessage,
+  useLanguage,
+} from "../../../../packages/ui/i18n/LanguageProvider";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { authClient } from "../../auth-client";
@@ -27,11 +31,6 @@ const delivery: Record<Delivery, string> = {
   failed: "전송 실패",
   unknown: "접수 여부 확인 필요",
 };
-const time = new Intl.DateTimeFormat("ko-KR", {
-  dateStyle: "short",
-  timeStyle: "short",
-  timeZone: "Asia/Seoul",
-});
 const blank = {
   recipient: "",
   subject: "",
@@ -40,6 +39,7 @@ const blank = {
 };
 
 export default function Mail() {
+  const { t, dateFormat } = useLanguage();
   const { me, authError } = useWorkspaceUser();
   const [box, setBox] = useState<MailBox>("inbox"),
     [page, setPage] = useState(1);
@@ -74,7 +74,7 @@ export default function Mail() {
   function leave() {
     return (
       !locked.current &&
-      (!dirty || window.confirm("작성 중인 메일을 버릴까요?"))
+      (!dirty || window.confirm(t("작성 중인 메일을 버릴까요?")))
     );
   }
   function reset(next: MailBox) {
@@ -160,11 +160,11 @@ export default function Mail() {
   if (!canMail)
     return (
       <main className="workspaceAuth">
-        <p role={authError || me ? "alert" : "status"}>
-          {authError ||
+        <p role={t(authError) || me ? "alert" : "status"}>
+          {t(authError) ||
             (me ? "메일 사용 권한이 없습니다." : "계정을 확인하고 있습니다.")}
         </p>
-        <a href="/">그룹웨어 홈</a>
+        <a href="/">{t("그룹웨어 홈")}</a>
       </main>
     );
   return (
@@ -188,31 +188,31 @@ export default function Mail() {
       <section className="workspaceMain mailWorkspace">
         <header className="workspaceHeader">
           <div>
-            <h1>메일</h1>
+            <h1>{t("메일")}</h1>
             {list.data && <p className="mailAddress">{list.data.address}</p>}
           </div>
           {!draft && (
             <ActionButton primary disabled={busy} onClick={() => compose()}>
               <WorkspaceIcon name="edit" />
-              메일 쓰기
+              {t("메일 쓰기")}
             </ActionButton>
           )}
         </header>
         <div className="workReading mailPanel">
-          {notice && <p role="status">{notice}</p>}
+          {notice && <p role="status">{t(notice)}</p>}
           {error && (
             <p role="alert" className="mailError">
-              {error}
+              {t(error)}
             </p>
           )}
           {draft ? (
             <form onSubmit={send}>
               <h2 tabIndex={-1} ref={heading}>
-                {draft.inReplyTo ? "답장 쓰기" : "새 메일"}
+                {draft.inReplyTo ? t("답장 쓰기") : t("새 메일")}
               </h2>
               <fieldset disabled={busy}>
                 <TextField
-                  label="받는 사람"
+                  label={t("받는 사람")}
                   type="email"
                   required
                   maxLength={254}
@@ -223,7 +223,7 @@ export default function Mail() {
                   }
                 />
                 <TextField
-                  label="제목"
+                  label={t("제목")}
                   required
                   maxLength={200}
                   value={draft.subject}
@@ -232,7 +232,7 @@ export default function Mail() {
                   }
                 />
                 <label className="mailBodyField">
-                  본문
+                  {t("본문")}
                   <textarea
                     required
                     maxLength={50000}
@@ -249,9 +249,9 @@ export default function Mail() {
                   primary
                   type="submit"
                   pending={busy}
-                  pendingLabel="보내는 중"
+                  pendingLabel={t("보내는 중")}
                 >
-                  보내기
+                  {t("보내기")}
                 </ActionButton>
                 <ActionButton
                   disabled={busy}
@@ -259,7 +259,7 @@ export default function Mail() {
                     if (leave()) reset(box);
                   }}
                 >
-                  취소
+                  {t("취소")}
                 </ActionButton>
               </div>
             </form>
@@ -269,14 +269,14 @@ export default function Mail() {
                 {detail.subject}
               </h2>
               <p className="mailAddress">
-                {box === "inbox" ? "보낸 사람" : "받는 사람"} {detail.address} /{" "}
-                {time.format(new Date(detail.date))}
+                {box === "inbox" ? t("보낸 사람") : t("받는 사람")}{" "}
+                {detail.address} / {dateFormat.format(new Date(detail.date))}
               </p>
               <p className="mailBody">{detail.body}</p>
               <div className="mailTools">
                 {box === "inbox" && (
                   <ActionButton primary onClick={() => compose(detail)}>
-                    답장
+                    {t("답장")}
                   </ActionButton>
                 )}
                 <ActionButton
@@ -285,19 +285,23 @@ export default function Mail() {
                     setError("");
                   }}
                 >
-                  목록으로
+                  {t("목록으로")}
                 </ActionButton>
               </div>
             </article>
           ) : (
             <>
               <div className="mailTools mailListHeader">
-                <h2>{folders[box]}</h2>
+                <h2>{t(folders[box])}</h2>
                 <ActionButton disabled={busy} onClick={list.reload}>
-                  새로고침
+                  {t("새로고침")}
                 </ActionButton>
               </div>
-              <div className="mailTools" role="group" aria-label="편지함 선택">
+              <div
+                className="mailTools"
+                role="group"
+                aria-label={t("편지함 선택")}
+              >
                 {(Object.keys(folders) as MailBox[]).map((key) => (
                   <ActionButton
                     key={key}
@@ -305,21 +309,21 @@ export default function Mail() {
                     disabled={busy}
                     onClick={() => reset(key)}
                   >
-                    {folders[key]}
+                    {t(folders[key])}
                   </ActionButton>
                 ))}
               </div>
               {list.error ? (
                 <p role="alert" className="mailError">
-                  {list.error}
+                  {t(list.error)}
                 </p>
               ) : !list.data ? (
-                <p role="status">편지를 불러오고 있습니다.</p>
+                <p role="status">{t("편지를 불러오고 있습니다.")}</p>
               ) : !list.data.rows.length ? (
                 <p className="mailEmpty">
                   {box === "inbox"
-                    ? "받은 메일이 없습니다."
-                    : "보낸 메일이 없습니다."}
+                    ? t("받은 메일이 없습니다.")
+                    : t("보낸 메일이 없습니다.")}
                 </p>
               ) : (
                 <ul className="mailRows">
@@ -334,11 +338,11 @@ export default function Mail() {
                         <span>{row.address}</span>
                         <small>
                           {row.unread
-                            ? "안 읽음"
+                            ? t("안 읽음")
                             : row.state
-                              ? delivery[row.state]
-                              : "읽음"}{" "}
-                          / {time.format(new Date(row.date))}
+                              ? t(delivery[row.state])
+                              : t("읽음")}{" "}
+                          / {dateFormat.format(new Date(row.date))}
                         </small>
                       </button>
                     </li>
@@ -351,14 +355,14 @@ export default function Mail() {
                     disabled={busy || page === 1}
                     onClick={() => setPage(page - 1)}
                   >
-                    이전
+                    {t("이전")}
                   </ActionButton>
-                  <span>{page}쪽</span>
+                  <span>{formatMessage(t("{0}쪽"), [page])}</span>
                   <ActionButton
                     disabled={busy || !list.data?.hasNext}
                     onClick={() => setPage(page + 1)}
                   >
-                    다음
+                    {t("다음")}
                   </ActionButton>
                 </div>
               )}

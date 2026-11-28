@@ -1,6 +1,8 @@
 "use client";
+import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
 
 import { useState, type FormEvent } from "react";
+import { LanguageSelect } from "@/packages/ui/i18n/LanguageProvider";
 import Image from "next/image";
 import { authClient } from "../../auth-client";
 import "./login.css";
@@ -11,6 +13,7 @@ const UNREACHABLE =
   "로그인 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.";
 
 export default function LoginScreen() {
+  const { t } = useLanguage();
   const [pending, setPending] = useState<"password" | "sso" | null>(null);
   const [error, setError] = useState("");
   async function signInWithPassword(event: FormEvent<HTMLFormElement>) {
@@ -63,17 +66,17 @@ export default function LoginScreen() {
           src="/isu-symbol.svg"
           width="378"
           height="204"
-          alt="이수그룹"
+          alt={t("이수그룹")}
         />
         <span aria-hidden="true" className="loginBand" />
       </div>
       <div className="loginCardColumn">
         <section className="loginPanel" aria-labelledby="loginTitle">
-          <p className="loginEyebrow">ISU 그룹웨어</p>
-          <h1 id="loginTitle">로그인</h1>
+          <p className="loginEyebrow">{t("ISU 그룹웨어")}</p>
+          <h1 id="loginTitle">{t("로그인")}</h1>
           <form className="loginForm" onSubmit={signInWithPassword}>
             <label className="loginField">
-              <span>아이디</span>
+              <span>{t("아이디")}</span>
               <input
                 name="username"
                 autoComplete="username"
@@ -83,7 +86,7 @@ export default function LoginScreen() {
               />
             </label>
             <label className="loginField">
-              <span>비밀번호</span>
+              <span>{t("비밀번호")}</span>
               <input
                 name="password"
                 type="password"
@@ -96,7 +99,7 @@ export default function LoginScreen() {
               type="submit"
               disabled={pending !== null}
             >
-              {pending === "password" ? "로그인 중..." : "로그인"}
+              {pending === "password" ? t("로그인 중...") : t("로그인")}
             </button>
           </form>
           <button
@@ -105,14 +108,17 @@ export default function LoginScreen() {
             onClick={signInWithSso}
             disabled={pending !== null}
           >
-            {pending === "sso" ? "SSO 연결 중..." : "SSO로 로그인"}
+            {pending === "sso" ? t("SSO 연결 중...") : t("SSO로 로그인")}
           </button>
+          <LanguageSelect />
           <p className="loginNotice">
-            로컬 테스트 계정 전용입니다. 실제 사내 인증과 연결되지 않습니다.
+            {t(
+              "로컬 테스트 계정 전용입니다. 실제 사내 인증과 연결되지 않습니다.",
+            )}
           </p>
           {error ? (
             <p className="loginError" role="alert">
-              {error}
+              {t(error)}
             </p>
           ) : null}
         </section>

@@ -1,5 +1,7 @@
 "use client";
+import { useLanguage } from "../i18n/LanguageProvider";
 
+import { LanguageSelect } from "../i18n/LanguageProvider";
 import { Dialog } from "@base-ui/react/dialog";
 import { useState } from "react";
 import {
@@ -10,6 +12,7 @@ import {
 import { WorkspaceIcon } from "./WorkspaceIcon";
 
 export function AppearanceSettings() {
+  const { t } = useLanguage();
   const [choice, setChoice] = useState<Appearance>(() => readAppearance());
   const [temporary, setTemporary] = useState(false);
 
@@ -41,19 +44,20 @@ export function AppearanceSettings() {
         }
       }}
     >
-      <Dialog.Trigger aria-label="화면 설정" title="화면 설정">
+      <Dialog.Trigger aria-label={t("화면 설정")} title={t("화면 설정")}>
         <WorkspaceIcon name="appearance" />
-        <span>화면 설정</span>
+        <span>{t("화면 설정")}</span>
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Backdrop className="workspaceModalBackdrop" />
         <Dialog.Popup className="workspaceModalPopup appearanceSettings">
-          <Dialog.Title>화면 설정</Dialog.Title>
+          <Dialog.Title>{t("화면 설정")}</Dialog.Title>
           <Dialog.Description>
-            선택한 설정은 이 브라우저에 저장됩니다.
+            {t("선택한 설정은 이 브라우저에 저장됩니다.")}
           </Dialog.Description>
+          <LanguageSelect />
           <fieldset>
-            <legend>브랜드 색상</legend>
+            <legend>{t("브랜드 색상")}</legend>
             {(["cobalt", "isu"] as const).map((theme) => (
               <label key={theme}>
                 <input
@@ -62,12 +66,12 @@ export function AppearanceSettings() {
                   checked={choice.theme === theme}
                   onChange={() => apply({ ...choice, theme })}
                 />
-                {theme === "cobalt" ? "코발트" : "ISU"}
+                {theme === "cobalt" ? t("코발트") : "ISU"}
               </label>
             ))}
           </fieldset>
           <fieldset>
-            <legend>화면 모드</legend>
+            <legend>{t("화면 모드")}</legend>
             {(["light", "dark"] as const).map((mode) => (
               <label key={mode}>
                 <input
@@ -76,12 +80,12 @@ export function AppearanceSettings() {
                   checked={choice.mode === mode}
                   onChange={() => apply({ ...choice, mode })}
                 />
-                {mode === "light" ? "라이트" : "다크"}
+                {mode === "light" ? t("라이트") : t("다크")}
               </label>
             ))}
           </fieldset>
           <fieldset>
-            <legend>표 밀도</legend>
+            <legend>{t("표 밀도")}</legend>
             {(["default", "compact"] as const).map((density) => (
               <label key={density}>
                 <input
@@ -90,17 +94,17 @@ export function AppearanceSettings() {
                   checked={choice.density === density}
                   onChange={() => apply({ ...choice, density })}
                 />
-                {density === "default" ? "기본" : "촘촘하게"}
+                {density === "default" ? t("기본") : t("촘촘하게")}
               </label>
             ))}
           </fieldset>
           {temporary && (
             <p role="status">
-              쿠키를 저장할 수 없어 현재 화면에만 적용했습니다.
+              {t("쿠키를 저장할 수 없어 현재 화면에만 적용했습니다.")}
             </p>
           )}
           <div className="workspaceModalActions">
-            <Dialog.Close>닫기</Dialog.Close>
+            <Dialog.Close>{t("닫기")}</Dialog.Close>
           </div>
         </Dialog.Popup>
       </Dialog.Portal>

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, notExists } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, notExists, sql } from "drizzle-orm";
 import { db } from "../db";
 import {
   purchaseItems as items,
@@ -9,6 +9,7 @@ import {
   appUsers,
   purchaseOrders,
   orderLines,
+  purchaseReceipts,
   suppliers,
 } from "../db/schema";
 import { ApiError } from "../auth/context";
@@ -28,6 +29,7 @@ import { resolvePolicy } from "../approvals/policies";
 import {
   purchaseSave,
   orderCommand,
+  fulfillmentCommand,
   type PurchaseReview,
   type OrderView,
   type OrderSource,
@@ -253,21 +255,30 @@ export async function purchaseSnapshot(
     .orderBy(asc(purchaseLines.ordinal));
   if (!rows.length) throw notFound();
   const orders = await tx
-    .select({ order: purchaseOrders, line: orderLines })
+    .select({
+      order: purchaseOrders,
+      line: orderLines,
+      received: sql<number>`(select coalesce(sum(${purchaseReceipts.quantity}),0)::integer from ${purchaseReceipts} where ${purchaseReceipts.orderId}=${orderLines.orderId} and ${purchaseReceipts.sourceLineId}=${orderLines.sourceLineId})`,
+    })
     .from(purchaseOrders)
     .innerJoin(orderLines, eq(orderLines.orderId, purchaseOrders.id))
     .where(eq(purchaseOrders.approvalId, id))
     .orderBy(purchaseOrders.number, orderLines.sourceLineId);
   const views = new Map<string, OrderView>();
-  for (const { order, line } of orders) {
+  for (const { order, line, received } of orders) {
     const v: OrderView = views.get(order.id) ?? {
       id: order.id,
       number: poNumber(order.number),
       supplier: order.supplier,
       createdAt: order.createdAt.toISOString(),
+      confirmedAt: order.confirmedAt?.toISOString() ?? null,
       lines: [],
     };
-    v.lines.push({ sourceLineId: line.sourceLineId, quantity: line.quantity });
+    v.lines.push({
+      sourceLineId: line.sourceLineId,
+      quantity: line.quantity,
+      received,
+    });
     views.set(v.id, v);
   }
   return {
@@ -434,5 +445,111 @@ export async function makeOrder(
       },
       ["supplier", "lines"],
     );
+  });
+}
+
+export function fulfillOrder(
+  ctx: ExecutionContext,
+  approvalId: string,
+  body: unknown,
+) {
+  const input = fulfillmentCommand.parse(body);
+  const operation =
+    input.action === "confirm"
+      ? "purchase.order.confirm"
+      : "purchase.receipt.create";
+  return approvalWrite(ctx, operation, async (tx, actor) => {
+    requireGrant(ctx, actor, "purchase.order.create");
+    const source = await approvedSource(tx, actor, approvalId, true);
+    const order = source.orders.find((row) => row.id === input.orderId);
+    if (!order) throw notFound();
+    return command(
+      tx,
+      ctx,
+      actor,
+      operation,
+      input.requestId,
+      { approvalId, ...input },
+      async () => {
+        if (input.action === "confirm") {
+          if (order.confirmedAt) throw conflict();
+          await tx
+            .update(purchaseOrders)
+            .set({ confirmedAt: new Date() })
+            .where(eq(purchaseOrders.id, order.id));
+          return { id: order.id };
+        }
+        const line = order.lines.find(
+          (row) => row.sourceLineId === input.sourceLineId,
+        );
+        if (!line) throw notFound();
+        if (!order.confirmedAt) throw invalid("발주를 먼저 확정하세요.");
+        if (input.quantity > line.quantity - line.received)
+          throw new ApiError(
+            409,
+            "RECEIPT_EXCEEDS_ORDER",
+            "미입고 수량이 변경되었습니다. 잔량을 확인하세요.",
+          );
+        const [receipt] = await tx
+          .insert(purchaseReceipts)
+          .values({
+            orderId: order.id,
+            sourceLineId: line.sourceLineId,
+            quantity: input.quantity,
+            location: input.location,
+            receivedBy: actor.id,
+          })
+          .returning({ id: purchaseReceipts.id });
+        return receipt;
+      },
+      input.action === "confirm" ? ["confirmedAt"] : ["quantity", "location"],
+    );
+  });
+}
+
+export function receiptRegister(ctx: ExecutionContext, page: number) {
+  return db.transaction(async (tx) => {
+    const actor = await approvalActor(tx, ctx);
+    requireGrant(ctx, actor, "purchase.order.create");
+    const rows = await tx
+      .select({
+        id: purchaseReceipts.id,
+        receivedAt: purchaseReceipts.receivedAt,
+        organization: approvalRequests.organization,
+        number: purchaseOrders.number,
+        code: purchaseLines.code,
+        name: purchaseLines.name,
+        unit: purchaseLines.unit,
+        quantity: purchaseReceipts.quantity,
+        location: purchaseReceipts.location,
+      })
+      .from(purchaseReceipts)
+      .innerJoin(
+        purchaseOrders,
+        eq(purchaseOrders.id, purchaseReceipts.orderId),
+      )
+      .innerJoin(
+        approvalRequests,
+        eq(approvalRequests.id, purchaseOrders.approvalId),
+      )
+      .innerJoin(
+        purchaseLines,
+        and(
+          eq(purchaseLines.approvalId, approvalRequests.id),
+          eq(purchaseLines.sourceLineId, purchaseReceipts.sourceLineId),
+        ),
+      )
+      .where(orderScope(actor))
+      .orderBy(desc(purchaseReceipts.receivedAt), desc(purchaseReceipts.id))
+      .offset((page - 1) * 20)
+      .limit(21);
+    return {
+      rows: rows.slice(0, 20).map((row) => ({
+        ...row,
+        number: poNumber(row.number),
+        receivedAt: row.receivedAt.toISOString(),
+      })),
+      hasNext: rows.length > 20,
+    };
   });
 }

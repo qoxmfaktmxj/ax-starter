@@ -456,6 +456,7 @@ export const purchaseOrders = pgTable(
     createdBy: uuid("created_by")
       .notNull()
       .references(() => appUsers.id),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -483,6 +484,31 @@ export const orderLines = pgTable(
       foreignColumns: [purchaseLines.approvalId, purchaseLines.sourceLineId],
     }),
     check("order_qty_positive", sql`${t.quantity}>0`),
+  ],
+);
+
+export const purchaseReceipts = pgTable(
+  "purchase_receipts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orderId: uuid("order_id").notNull(),
+    sourceLineId: uuid("source_line_id").notNull(),
+    quantity: integer("quantity").notNull(),
+    location: text("location").notNull(),
+    receivedBy: uuid("received_by")
+      .notNull()
+      .references(() => appUsers.id),
+    receivedAt: timestamp("received_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.orderId, t.sourceLineId],
+      foreignColumns: [orderLines.orderId, orderLines.sourceLineId],
+    }),
+    index("purchase_receipts_order_line_idx").on(t.orderId, t.sourceLineId),
+    check("receipt_quantity_positive", sql`${t.quantity} > 0`),
   ],
 );
 

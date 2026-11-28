@@ -1,4 +1,8 @@
 "use client";
+import {
+  useLanguage,
+  formatMessage,
+} from "../../../../packages/ui/i18n/LanguageProvider";
 
 import ko from "zod/v4/locales/ko.js";
 import {
@@ -145,6 +149,7 @@ async function jsonPost<T>(
 }
 
 export default function EmployeesPage() {
+  const { t } = useLanguage();
   const { me, authError } = useWorkspaceUser();
   const [mode, setMode] = useState<"browse" | "batch-edit">("browse");
   const [draftFilter, setDraftFilter] = useState({
@@ -642,7 +647,12 @@ export default function EmployeesPage() {
       .join(", ");
     if (
       !window.confirm(
-        `${names} 사원을 삭제 예정으로 표시할까요? 저장 전에는 복구할 수 있습니다.`,
+        formatMessage(
+          t(
+            "{0} 사원을 삭제 예정으로 표시할까요? 저장 전에는 복구할 수 있습니다.",
+          ),
+          [names],
+        ),
       )
     )
       return;
@@ -838,21 +848,21 @@ export default function EmployeesPage() {
   if (authError)
     return (
       <main className="workspaceAuth">
-        <p role="alert">{authError}</p>
-        <a href="/login">로그인으로 이동</a>
+        <p role="alert">{t(authError)}</p>
+        <a href="/login">{t("로그인으로 이동")}</a>
       </main>
     );
   if (!me)
     return (
       <main className="workspaceAuth" role="status">
-        업무 권한을 확인하고 있습니다.
+        {t("업무 권한을 확인하고 있습니다.")}
       </main>
     );
 
   if (!me.permissions.includes("emp.read"))
     return (
       <main className="workspaceAuth">
-        <p role="alert">사원을 조회할 권한이 없습니다.</p>
+        <p role="alert">{t("사원을 조회할 권한이 없습니다.")}</p>
       </main>
     );
   const canEdit = me.permissions.includes("emp.update");
@@ -922,7 +932,7 @@ export default function EmployeesPage() {
     >
       <section className="workspaceMain employeeWorkspace">
         <header className="workspaceHeader">
-          <h1>사원관리</h1>
+          <h1>{t("사원관리")}</h1>
           <div className="workspaceActions">
             {canExport && (
               <ExportActions
@@ -942,7 +952,7 @@ export default function EmployeesPage() {
                 }
               >
                 <WorkspaceIcon name={mode === "browse" ? "edit" : "list"} />
-                {mode === "browse" ? "일괄편집" : "조회형"}
+                {mode === "browse" ? t("일괄편집") : t("조회형")}
               </button>
             )}
           </div>
@@ -951,16 +961,16 @@ export default function EmployeesPage() {
           pending={loading}
           disabled={busy}
           id="employee-query"
-          aria-label="사원 검색"
+          aria-label={t("사원 검색")}
           onSubmit={(event) => {
             event.preventDefault();
             requestAction("search");
           }}
         >
-          <h2>검색 조건</h2>
+          <h2>{t("검색 조건")}</h2>
           <TextField
-            label="사번"
-            placeholder="사번 입력"
+            label={t("사번")}
+            placeholder={t("사번 입력")}
             value={draftFilter.employeeNo}
             onChange={(event) =>
               setDraftFilter({
@@ -970,16 +980,16 @@ export default function EmployeesPage() {
             }
           />
           <TextField
-            label="이름"
+            label={t("이름")}
             type="search"
-            placeholder="사원 이름 검색"
+            placeholder={t("사원 이름 검색")}
             value={draftFilter.name}
             onChange={(event) =>
               setDraftFilter({ ...draftFilter, name: event.target.value })
             }
           />
           <label>
-            조직
+            {t("조직")}
             <select
               value={draftFilter.orgId}
               onChange={(event) =>
@@ -989,7 +999,7 @@ export default function EmployeesPage() {
                 })
               }
             >
-              <option value="">전체</option>
+              <option value="">{t("전체")}</option>
               {organizations.map((org) => (
                 <option key={org.id} value={org.id}>
                   {org.name}
@@ -998,7 +1008,7 @@ export default function EmployeesPage() {
             </select>
           </label>
           <label>
-            상태
+            {t("상태")}
             <select
               value={draftFilter.status}
               onChange={(event) =>
@@ -1008,9 +1018,9 @@ export default function EmployeesPage() {
                 })
               }
             >
-              <option value="">전체</option>
-              <option value="ACTIVE">재직</option>
-              <option value="LEAVE">휴직</option>
+              <option value="">{t("전체")}</option>
+              <option value="ACTIVE">{t("재직")}</option>
+              <option value="LEAVE">{t("휴직")}</option>
             </select>
           </label>
         </SearchPanel>
@@ -1023,25 +1033,29 @@ export default function EmployeesPage() {
                   id="employee-list"
                   tabIndex={-1}
                 >
-                  <h2>사원 목록</h2>
+                  <h2>{t("사원 목록")}</h2>
                   <span className="resultCount">
-                    전체 {countCapped ? "10,000건 이상" : `${count}건`}
+                    {t("전체")}{" "}
+                    {countCapped
+                      ? t("10,000건 이상")
+                      : formatMessage(t("{0}건"), [count])}
                   </span>
                   {selectedIds.length > 0 && (
                     <span className="employeeSelection">
-                      선택 {selectedIds.length}건
+                      {t("선택")} {selectedIds.length}
+                      {t("건")}
                     </span>
                   )}
                   {currentEmployee && (
                     <a className="employeeDetailJump" href="#employee-detail">
-                      {currentEmployee.name} ({currentEmployee.employeeNo}) 상세
-                      보기
+                      {currentEmployee.name} ({currentEmployee.employeeNo}
+                      {t(") 상세 보기")}
                     </a>
                   )}
                 </header>
                 {appliedFilters.length > 0 && (
                   <p className="employeeApplied">
-                    적용한 조건: {appliedFilters.join(", ")}
+                    {t("적용한 조건:")} {appliedFilters.join(", ")}
                   </p>
                 )}
                 {mode === "batch-edit" && (
@@ -1055,7 +1069,7 @@ export default function EmployeesPage() {
                         draftRows.length >= 100
                       }
                     >
-                      추가
+                      {t("추가")}
                     </button>
                     <button
                       onClick={deleteSelected}
@@ -1065,7 +1079,7 @@ export default function EmployeesPage() {
                         !me.permissions.includes("emp.delete")
                       }
                     >
-                      삭제
+                      {t("삭제")}
                     </button>
                     <SaveButton
                       count={changes.length}
@@ -1078,23 +1092,25 @@ export default function EmployeesPage() {
                       onClick={() => restoreDraft("undo")}
                       disabled={busy || draftState.undo.length === 0}
                     >
-                      실행 취소
+                      {t("실행 취소")}
                     </button>
                     <button
                       onClick={() => restoreDraft("redo")}
                       disabled={busy || draftState.redo.length === 0}
                     >
-                      다시 실행
+                      {t("다시 실행")}
                     </button>
                     <span className={dirty ? "dirtyCount" : undefined}>
-                      변경 {changes.length}건
+                      {t("변경")} {changes.length}
+                      {t("건")}
                     </span>
                   </div>
                 )}
                 {mode === "batch-edit" && (
                   <p className="workspaceGridGuide">
-                    셀을 드래그해 범위를 선택하세요. Ctrl+C로 복사하고 Ctrl+V로
-                    붙여넣습니다. 선택 끝의 점을 드래그하면 자동으로 채웁니다.
+                    {t(
+                      "셀을 드래그해 범위를 선택하세요. Ctrl+C로 복사하고 Ctrl+V로 붙여넣습니다. 선택 끝의 점을 드래그하면 자동으로 채웁니다.",
+                    )}
                   </p>
                 )}
                 <div className="workspaceGridArea" aria-busy={loading}>
@@ -1138,23 +1154,23 @@ export default function EmployeesPage() {
               </GridPanel>
             </GridLayout>
             <div className="workspaceMessages" aria-live="polite">
-              {loading && <p role="status">행을 불러오고 있습니다.</p>}
+              {loading && <p role="status">{t("행을 불러오고 있습니다.")}</p>}
               {error && (
                 <p className="error" role="alert">
-                  {error}
+                  {t(error)}
                 </p>
               )}
               {conflicts.map((item) => (
                 <p key={item.rowId}>
-                  충돌 행{" "}
+                  {t("충돌 행")}{" "}
                   {draftRows.find((row) => row.id === item.rowId)?.employeeNo ??
                     item.rowId}
-                  : 현재 버전 {item.currentVersion}
+                  {t(": 현재 버전")} {item.currentVersion}
                 </p>
               ))}
               {rowErrors.map((item, index) => (
                 <p key={`${item.rowKey}:${item.field ?? ""}:${index}`}>
-                  입력 오류{" "}
+                  {t("입력 오류")}{" "}
                   {draftRows.find((row) => row.id === item.rowKey)
                     ?.employeeNo ?? item.rowKey}
                   {item.field
@@ -1165,12 +1181,14 @@ export default function EmployeesPage() {
               ))}
               {notice && (
                 <p className="success" role="status">
-                  {notice}
+                  {t(notice)}
                 </p>
               )}
               {mode === "batch-edit" && !draftRows.length && !loading && (
                 <p>
-                  조회 조건에 맞는 사원이 없습니다. 조회 조건을 바꿔 주세요.
+                  {t(
+                    "조회 조건에 맞는 사원이 없습니다. 조회 조건을 바꿔 주세요.",
+                  )}
                 </p>
               )}
             </div>
@@ -1178,23 +1196,23 @@ export default function EmployeesPage() {
           {(selectedIds.length > 0 || exportJob) && (
             <aside
               className="workspaceDetail"
-              aria-label="상세와 작업"
+              aria-label={t("상세와 작업")}
               id="employee-detail"
               tabIndex={-1}
             >
               {detailId && (
                 <header className="employeeDetailHeader">
-                  <h2>사원 상세</h2>
+                  <h2>{t("사원 상세")}</h2>
                   <a className="employeeDetailJump" href="#employee-list">
-                    목록으로
+                    {t("목록으로")}
                   </a>
                 </header>
               )}
               {detailId && !currentEmployee && (
                 <p role={currentDetail ? "alert" : "status"}>
                   {currentDetail
-                    ? "사원 상세를 불러오지 못했습니다."
-                    : "사원 상세를 불러오는 중입니다."}
+                    ? t("사원 상세를 불러오지 못했습니다.")
+                    : t("사원 상세를 불러오는 중입니다.")}
                 </p>
               )}
               {currentEmployee && (
@@ -1206,38 +1224,38 @@ export default function EmployeesPage() {
                     </div>
                     <dl>
                       <div>
-                        <dt>사번</dt>
+                        <dt>{t("사번")}</dt>
                         <dd>{currentEmployee.employeeNo}</dd>
                       </div>
                       <div>
-                        <dt>조직</dt>
+                        <dt>{t("조직")}</dt>
                         <dd>{currentEmployee.orgName}</dd>
                       </div>
                       <div>
-                        <dt>직책</dt>
-                        <dd>{currentEmployee.position || "미지정"}</dd>
+                        <dt>{t("직책")}</dt>
+                        <dd>{currentEmployee.position || t("미지정")}</dd>
                       </div>
                       <div>
-                        <dt>입사일</dt>
+                        <dt>{t("입사일")}</dt>
                         <dd>{currentEmployee.hireDate}</dd>
                       </div>
                     </dl>
                   </div>
                   <section>
-                    <h3>첨부</h3>
+                    <h3>{t("첨부")}</h3>
                     {me.permissions.includes("file.upload") && (
                       <>
                         <input
                           ref={fileInput}
                           type="file"
                           accept=".png,.pdf,image/png,application/pdf"
-                          aria-label="첨부할 PNG 또는 PDF 파일"
+                          aria-label={t("첨부할 PNG 또는 PDF 파일")}
                         />
                         <button
                           onClick={() => void uploadFile()}
                           disabled={fileBusy}
                         >
-                          첨부 업로드
+                          {t("첨부 업로드")}
                         </button>
                       </>
                     )}
@@ -1248,21 +1266,21 @@ export default function EmployeesPage() {
                           <small>
                             {file.state === "AVAILABLE"
                               ? file.scanStatus === "WAIVED"
-                                ? "테스트 파일 검사 면제"
-                                : "검사 완료, 다운로드 가능"
+                                ? t("테스트 파일 검사 면제")
+                                : t("검사 완료, 다운로드 가능")
                               : file.state === "QUARANTINED"
-                                ? "검사 대기, 격리"
-                                : "삭제 중"}
+                                ? t("검사 대기, 격리")
+                                : t("삭제 중")}
                           </small>
                           {me.permissions.includes("file.download") &&
                             file.state === "AVAILABLE" && (
                               <a href={`/api/files/${file.id}/content`}>
-                                다운로드
+                                {t("다운로드")}
                               </a>
                             )}
                           {me.permissions.includes("file.delete") && (
                             <button onClick={() => void deleteFile(file.id)}>
-                              삭제
+                              {t("삭제")}
                             </button>
                           )}
                         </li>
@@ -1273,10 +1291,13 @@ export default function EmployeesPage() {
               )}
               {(exportJob || (canExport && selectedIds.length > 0)) && (
                 <section>
-                  <h3>출력 작업</h3>
+                  <h3>{t("출력 작업")}</h3>
                   {canExport && selectedIds.length > 0 && (
                     <div className="selectedExport">
-                      <span>선택 {selectedIds.length}건</span>
+                      <span>
+                        {t("선택")} {selectedIds.length}
+                        {t("건")}
+                      </span>
                       <ExportActions
                         selected
                         onRequest={(format) => void exportData(format, true)}

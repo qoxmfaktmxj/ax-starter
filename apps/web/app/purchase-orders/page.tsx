@@ -1,4 +1,10 @@
 "use client";
+import {
+  formatMessage,
+  useLanguage,
+} from "../../../../packages/ui/i18n/LanguageProvider";
+
+import { OrderReceiving } from "./OrderReceiving";
 import { useState } from "react";
 import { ActionButton } from "@/packages/ui/workspace/Workspace";
 import type { OrderSource } from "@/packages/contracts/purchasing";
@@ -18,6 +24,7 @@ function focusReview(heading: HTMLHeadingElement | null) {
 }
 
 function Allocate({ id, catalog }: { id: string; catalog: Catalog }) {
+  const { t } = useLanguage();
   const url = "/api/purchase-requests/" + id + "/orders",
     source = useRemote<OrderSource>(url),
     mutation = useMutation();
@@ -83,7 +90,7 @@ function Allocate({ id, catalog }: { id: string; catalog: Catalog }) {
           supplierId: supplier,
           lines,
         });
-        setCreated(r.number + " 발주 초안을 생성했습니다.");
+        setCreated(r.number);
         setQuantities({});
         setSupplier("");
         confirm(false);
@@ -103,27 +110,32 @@ function Allocate({ id, catalog }: { id: string; catalog: Catalog }) {
       ? "부분 전환"
       : "미전환";
   return (
-    <section className="inboxPanel" aria-label="발주 배정">
+    <section className="inboxPanel" aria-label={t("발주 배정")}>
       <h2>
         {doc.receipt} / {doc.title}
       </h2>
       <p>
-        {doc.organization} / {state}
+        {doc.organization} / {t(state)}
       </p>
-      {created && <p role="status">{created}</p>}
+      {created && (
+        <p role="status">
+          {created} {t("발주 초안을 생성했습니다.")}
+        </p>
+      )}
       {mutation.error && (
         <p role="alert" className="inboxError">
-          {mutation.error}
+          {t(mutation.error)}
         </p>
       )}
       {state === "전환 완료" ? (
-        <section aria-label="품목별 전환 결과">
-          <h3>품목별 전환 결과</h3>
+        <section aria-label={t("품목별 전환 결과")}>
+          <h3>{t("품목별 전환 결과")}</h3>
           <ul>
             {doc.lines.map((l) => (
               <li key={l.sourceLineId}>
-                {l.name} / 승인 {l.quantity}
-                {l.unit}, 잔량 {l.remaining}
+                {l.name} {t("/ 승인")} {l.quantity}
+                {l.unit}
+                {t(", 잔량")} {l.remaining}
                 {l.unit}
               </li>
             ))}
@@ -134,9 +146,9 @@ function Allocate({ id, catalog }: { id: string; catalog: Catalog }) {
           {!confirming ? (
             <>
               <label>
-                발주 공급사
+                {t("발주 공급사")}
                 <select
-                  aria-label="발주 공급사"
+                  aria-label={t("발주 공급사")}
                   id="order-supplier"
                   aria-invalid={
                     invalid?.field === "order-supplier" || undefined
@@ -152,7 +164,7 @@ function Allocate({ id, catalog }: { id: string; catalog: Catalog }) {
                     setSupplier(e.target.value);
                   }}
                 >
-                  <option value="">공급사 선택</option>
+                  <option value="">{t("공급사 선택")}</option>
                   {catalog.suppliers.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.code} / {s.name}
@@ -165,20 +177,23 @@ function Allocate({ id, catalog }: { id: string; catalog: Catalog }) {
                     role="alert"
                     className="inboxError"
                   >
-                    {invalid.message}
+                    {t(invalid.message)}
                   </small>
                 )}
               </label>
               {doc.lines.map((l) =>
                 !l.remaining && !quantities[l.sourceLineId] ? (
                   <p key={l.sourceLineId}>
-                    {l.name} / 승인 {l.quantity}
-                    {l.unit}, 잔량 0{l.unit}
+                    {l.name} {t("/ 승인")} {l.quantity}
+                    {l.unit}
+                    {t(", 잔량 0")}
+                    {l.unit}
                   </p>
                 ) : (
                   <label key={l.sourceLineId}>
-                    {l.name} / 승인 {l.quantity}
-                    {l.unit}, 잔량 {l.remaining}
+                    {l.name} {t("/ 승인")} {l.quantity}
+                    {l.unit}
+                    {t(", 잔량")} {l.remaining}
                     {l.unit}
                     <input
                       aria-invalid={
@@ -190,7 +205,7 @@ function Allocate({ id, catalog }: { id: string; catalog: Catalog }) {
                           : undefined
                       }
                       id={l.sourceLineId}
-                      aria-label={l.name + " 배정 수량"}
+                      aria-label={formatMessage(t("{0} 배정 수량"), [l.name])}
                       type="number"
                       min="1"
                       max={l.remaining}
@@ -211,7 +226,7 @@ function Allocate({ id, catalog }: { id: string; catalog: Catalog }) {
                         role="alert"
                         className="inboxError"
                       >
-                        {invalid.message}
+                        {t(invalid.message)}
                       </small>
                     )}
                   </label>
@@ -219,14 +234,14 @@ function Allocate({ id, catalog }: { id: string; catalog: Catalog }) {
               )}
               <div>
                 <ActionButton primary id="order-verify" onClick={verify}>
-                  배정 검토
+                  {t("배정 검토")}
                 </ActionButton>
               </div>
             </>
           ) : (
             <>
               <h3 ref={focusReview} tabIndex={-1}>
-                발주 초안 확인
+                {t("발주 초안 확인")}
               </h3>
               <p>{catalog.suppliers.find((s) => s.id === supplier)?.name}</p>
               <ul>
@@ -251,10 +266,10 @@ function Allocate({ id, catalog }: { id: string; catalog: Catalog }) {
                     );
                   }}
                 >
-                  다시 수정
+                  {t("다시 수정")}
                 </ActionButton>
                 <ActionButton primary onClick={create}>
-                  발주 초안 생성
+                  {t("발주 초안 생성")}
                 </ActionButton>
               </div>
             </>
@@ -263,7 +278,7 @@ function Allocate({ id, catalog }: { id: string; catalog: Catalog }) {
       )}
       {doc.orders.length > 0 && (
         <>
-          <h3>연결된 발주 초안</h3>
+          <h3>{t("연결된 발주")}</h3>
           {doc.orders.map((o) => (
             <section key={o.id}>
               <strong>
@@ -277,11 +292,12 @@ function Allocate({ id, catalog }: { id: string; catalog: Catalog }) {
                   return (
                     <li key={l.sourceLineId}>
                       {item.code} / {item.name} / {l.quantity}
-                      {item.unit}
+                      {item.unit} / {t("누적 입고")} {l.received}
                     </li>
                   );
                 })}
               </ul>
+              <OrderReceiving source={doc} order={o} reload={source.reload} />
             </section>
           ))}
         </>
@@ -290,6 +306,7 @@ function Allocate({ id, catalog }: { id: string; catalog: Catalog }) {
   );
 }
 function Orders() {
+  const { t } = useLanguage();
   const [page, setPage] = useState(1),
     [id, select] = useState("");
   const remote = useRemote<Catalog>("/api/purchase-orders?page=" + page);
@@ -297,7 +314,7 @@ function Orders() {
   return (
     <>
       <section className="inboxPanel">
-        <h2>승인된 구매요청</h2>
+        <h2>{t("승인된 구매요청")}</h2>
         {remote.data.rows.length ? (
           <ul>
             {remote.data.rows.map((r) => (
@@ -312,7 +329,7 @@ function Orders() {
             ))}
           </ul>
         ) : (
-          <p>담당 범위의 승인된 요청이 없습니다.</p>
+          <p>{t("담당 범위의 승인된 요청이 없습니다.")}</p>
         )}
         {(page > 1 || remote.data.hasNext) && (
           <div className="inboxActions">
@@ -323,9 +340,9 @@ function Orders() {
                 setPage(page - 1);
               }}
             >
-              이전
+              {t("이전")}
             </ActionButton>
-            <span>{page}쪽</span>
+            <span>{formatMessage(t("{0}쪽"), [page])}</span>
             <ActionButton
               disabled={!remote.data.hasNext}
               onClick={() => {
@@ -333,7 +350,7 @@ function Orders() {
                 setPage(page + 1);
               }}
             >
-              다음
+              {t("다음")}
             </ActionButton>
           </div>
         )}

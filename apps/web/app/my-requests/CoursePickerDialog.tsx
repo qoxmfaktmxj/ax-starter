@@ -1,3 +1,4 @@
+import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
 import { useId, useState, type Ref } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import type { EducationCourse } from "../../../../packages/contracts/education-requests";
@@ -20,6 +21,7 @@ export function CoursePickerDialog({
   triggerRef?: Ref<HTMLButtonElement>;
   error?: string;
 }) {
+  const { t } = useLanguage();
   const errorId = useId();
   const [candidateId, setCandidateId] = useState("");
   const [query, setQuery] = useState("");
@@ -45,29 +47,32 @@ export function CoursePickerDialog({
         aria-describedby={error ? errorId : undefined}
         render={<ActionButton />}
       >
-        과정 찾기
+        {t("과정 찾기")}
       </Dialog.Trigger>
       {error && (
         <p className="requestFieldError" id={errorId} role="alert">
-          {error}
+          {t(error)}
         </p>
       )}
       <Dialog.Portal>
         <Dialog.Backdrop className="workspaceModalBackdrop" />
         <Dialog.Popup className="workspaceModalPopup coursePicker">
-          <Dialog.Title>교육 과정 찾기</Dialog.Title>
+          <Dialog.Title>{t("교육 과정 찾기")}</Dialog.Title>
           <Dialog.Description>
-            과정을 고른 뒤 ‘선택 적용’을 누르세요.
+            {t("과정을 고른 뒤 ‘선택 적용’을 누르세요.")}
           </Dialog.Description>
           <TextField
-            label="과정 검색"
+            label={t("과정 검색")}
             type="search"
-            placeholder="과정명 또는 코드"
+            placeholder={t("과정명 또는 코드")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
           <fieldset className="courseOptions">
-            <legend>검색 결과 {matches.length}건</legend>
+            <legend>
+              {t("검색 결과")} {matches.length}
+              {t("건")}
+            </legend>
             <div>
               {matches.map((item) => (
                 <label key={item.id}>
@@ -82,13 +87,13 @@ export function CoursePickerDialog({
               ))}
               {matches.length === 0 && (
                 <p role="status">
-                  일치하는 과정이 없습니다. 검색어를 바꿔 주세요.
+                  {t("일치하는 과정이 없습니다. 검색어를 바꿔 주세요.")}
                 </p>
               )}
             </div>
           </fieldset>
           <div className="workspaceModalActions">
-            <Dialog.Close>취소</Dialog.Close>
+            <Dialog.Close>{t("취소")}</Dialog.Close>
             <Dialog.Close
               className="primary"
               disabled={!candidate}
@@ -96,7 +101,7 @@ export function CoursePickerDialog({
                 if (candidate) onApply(candidate);
               }}
             >
-              선택 적용
+              {t("선택 적용")}
             </Dialog.Close>
           </div>
         </Dialog.Popup>

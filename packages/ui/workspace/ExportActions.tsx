@@ -1,3 +1,4 @@
+import { useLanguage } from "../i18n/LanguageProvider";
 import { ActionButton } from "./Workspace";
 import { WorkspaceIcon } from "./WorkspaceIcon";
 
@@ -22,11 +23,12 @@ export function ExportActions({
   pending?: OutputFormat | null;
   selected?: boolean;
 }) {
+  const { t } = useLanguage();
   return (
     <div
       className="registerExport"
       role="group"
-      aria-label={selected ? "선택 행 내보내기" : "목록 내보내기"}
+      aria-label={selected ? t("선택 행 내보내기") : t("목록 내보내기")}
     >
       {(["xlsx", "pdf"] as const).map((format) => (
         <ActionButton
@@ -34,10 +36,10 @@ export function ExportActions({
           onClick={() => onRequest(format)}
           disabled={disabled}
           pending={pending === format}
-          pendingLabel="요청 중"
+          pendingLabel={t("요청 중")}
         >
           {!selected && format === "xlsx" && <WorkspaceIcon name="download" />}
-          {selected ? "선택 " : ""}
+          {selected ? t("선택") : ""}
           {formats[format]}
         </ActionButton>
       ))}
@@ -55,15 +57,20 @@ export function ExportResult({
   snapshotAt?: string | null;
   downloadHref: string;
 }) {
+  const { t, dateFormat } = useLanguage();
   return (
     <div role="status">
       <p>
-        {formats[format]} {statuses[status] ?? "상태 확인 필요"}
+        {formats[format]} {t(statuses[status] ?? "상태 확인 필요")}
       </p>
       {snapshotAt && (
-        <small>기준 시각 {new Date(snapshotAt).toLocaleString("ko-KR")}</small>
+        <small>
+          {t("기준 시각")} {dateFormat.format(new Date(snapshotAt))}
+        </small>
       )}
-      {status === "SUCCEEDED" && <a href={downloadHref}>출력물 다운로드</a>}
+      {status === "SUCCEEDED" && (
+        <a href={downloadHref}>{t("출력물 다운로드")}</a>
+      )}
     </div>
   );
 }

@@ -1,3 +1,8 @@
+import { LanguageProvider } from "../../../packages/ui/i18n/LanguageProvider";
+import {
+  languageCookie,
+  readLanguage,
+} from "../../../packages/ui/i18n/language";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import {
@@ -7,26 +12,36 @@ import {
 import { BRAND_NAME } from "../../../packages/core/brand";
 import "../../../packages/ui/base.css";
 
-export const metadata: Metadata = {
-  title: `${BRAND_NAME} 그룹웨어`,
-  description: "인사, 구매와 메일을 이용하는 그룹웨어",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = readLanguage((await cookies()).get(languageCookie)?.value);
+  return {
+    title: `${BRAND_NAME} ${locale === "ko" ? "그룹웨어" : "Groupware"}`,
+    description:
+      locale === "ko"
+        ? "인사, 구매와 메일을 이용하는 그룹웨어"
+        : "Groupware for HR, purchasing and mail",
+  };
+}
 
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const preferences = await cookies();
+  const language = readLanguage(preferences.get(languageCookie)?.value);
   const { theme, mode, density } = readAppearance(
-    (await cookies()).get(appearanceCookie)?.value,
+    preferences.get(appearanceCookie)?.value,
   );
   return (
     <html
-      lang="ko"
+      lang={language}
       data-theme={theme}
       data-mode={mode}
       data-density={density}
       data-ag-theme-mode={mode}
     >
-      <body>{children}</body>
+      <body>
+        <LanguageProvider initial={language}>{children}</LanguageProvider>
+      </body>
     </html>
   );
 }
