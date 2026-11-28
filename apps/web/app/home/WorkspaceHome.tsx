@@ -23,9 +23,11 @@ const shortcuts: {
   icon: WorkspaceIconName;
   detail: string;
   permission: Permission;
+  area: "hr" | "erp" | "shared";
 }[] = [
   {
     label: "사원관리",
+    area: "hr",
     href: "/employees",
     icon: "people",
     detail: "사원 명부와 상세 정보 조회",
@@ -33,6 +35,7 @@ const shortcuts: {
   },
   {
     label: "인사/조직",
+    area: "hr",
     href: "/organization",
     icon: "user",
     detail: "소속 조직과 책임자 확인",
@@ -40,6 +43,7 @@ const shortcuts: {
   },
   {
     label: "내 신청함",
+    area: "hr",
     href: "/my-requests",
     icon: "inbox",
     detail: "교육 신청 작성과 초안 조회",
@@ -47,6 +51,7 @@ const shortcuts: {
   },
   {
     label: "내 결재함",
+    area: "shared",
     href: "/approvals",
     icon: "inbox",
     detail: "내 차례인 신청 검토와 처리 이력",
@@ -54,6 +59,7 @@ const shortcuts: {
   },
   {
     label: "구매요청",
+    area: "erp",
     href: "/purchasing",
     icon: "inbox",
     detail: "요청 품목과 수량 작성",
@@ -61,6 +67,7 @@ const shortcuts: {
   },
   {
     label: "발주 대기",
+    area: "erp",
     href: "/purchase-orders",
     icon: "inbox",
     detail: "승인 수량을 공급사별 발주 초안에 배정",
@@ -68,6 +75,7 @@ const shortcuts: {
   },
   {
     label: "결재선 관리",
+    area: "shared",
     href: "/approval-policies",
     icon: "people",
     detail: "업무별 단계와 결재자 설정",
@@ -75,6 +83,7 @@ const shortcuts: {
   },
   {
     label: "감사 기록",
+    area: "shared",
     href: "/audit",
     icon: "audit",
     detail: "업무 처리 이력 조회",
@@ -89,12 +98,14 @@ const savedTime = new Intl.DateTimeFormat("ko-KR", {
 });
 
 export default function WorkspaceHome({
+  system,
   initialMode,
   dataScope,
   permissions,
   latestDraft,
   organization,
 }: {
+  system?: "hr" | "erp";
   initialMode: HomeMode;
   dataScope: DataScope;
   permissions: Permission[];
@@ -110,6 +121,26 @@ export default function WorkspaceHome({
   );
   const canWriteDraft = permissions.includes("education.draft");
   const canReadOrganization = permissions.includes("emp.read");
+
+  const systems = [
+    {
+      key: "hr",
+      label: "HR 시스템",
+      detail: "사원, 조직과 교육 신청",
+      icon: "people",
+    },
+    {
+      key: "erp",
+      label: "ERP 시스템",
+      detail: "구매요청과 발주",
+      icon: "orders",
+    },
+  ] as const;
+  const systemLinks = system
+    ? available.filter((item) => item.area === system)
+    : available;
+  const title =
+    systems.find((item) => item.key === system)?.label ?? "그룹웨어";
 
   async function saveMode(next: HomeMode) {
     setSaveError("");
@@ -150,7 +181,7 @@ export default function WorkspaceHome({
 
   return (
     <WorkspaceShell
-      homeCurrent
+      homeCurrent={!system}
       scopeLabel={scopeLabel(dataScope)}
       onSignOut={() => void signOut()}
       menu={[
@@ -168,25 +199,27 @@ export default function WorkspaceHome({
     >
       <section className="workspaceMain homeWorkspace">
         <header className="workspaceHeader homeHeader">
-          <h1>홈</h1>
-          <div
-            className="homeModes"
-            role="group"
-            aria-label="홈 모드"
-            aria-busy={saving}
-          >
-            {(["portal", "work"] as const).map((value) => (
-              <ActionButton
-                key={value}
-                type="button"
-                aria-pressed={mode === value}
-                aria-disabled={saving || undefined}
-                onClick={() => selectMode(value)}
-              >
-                {value === "portal" ? "포털" : "내 업무"}
-              </ActionButton>
-            ))}
-          </div>
+          <h1>{title}</h1>
+          {!system && (
+            <div
+              className="homeModes"
+              role="group"
+              aria-label="홈 모드"
+              aria-busy={saving}
+            >
+              {(["portal", "work"] as const).map((value) => (
+                <ActionButton
+                  key={value}
+                  type="button"
+                  aria-pressed={mode === value}
+                  aria-disabled={saving || undefined}
+                  onClick={() => selectMode(value)}
+                >
+                  {value === "portal" ? "포털" : "내 업무"}
+                </ActionButton>
+              ))}
+            </div>
+          )}
           {saving && (
             <span className="homeMeta" role="status">
               홈 모드 저장 중
@@ -198,16 +231,38 @@ export default function WorkspaceHome({
             {saveError}
           </p>
         )}
+        {!system && (
+          <nav className="homeSystems" aria-label="업무 시스템">
+            {systems
+              .filter((group) =>
+                available.some((item) => item.area === group.key),
+              )
+              .map((group) => (
+                <a key={group.key} href={"/?system=" + group.key}>
+                  <WorkspaceIcon name={group.icon} />
+                  <strong>{group.label}</strong>
+                  <small>{group.detail}</small>
+                </a>
+              ))}
+            {permissions.includes("mail.use") && (
+              <a href="/mail">
+                <WorkspaceIcon name="mail" />
+                <strong>메일</strong>
+                <small>받은편지함과 메일 쓰기</small>
+              </a>
+            )}
+          </nav>
+        )}
         <div className="homeColumns">
-          {mode === "portal" ? (
+          {system || mode === "portal" ? (
             <section
               className="workReading homePanel homePortal"
               aria-labelledby="home-shortcuts"
             >
               <h2 id="home-shortcuts">업무 바로가기</h2>
-              {available.length ? (
+              {systemLinks.length ? (
                 <ul className="homeShortcuts">
-                  {available.map(({ label, icon, href, detail }) => (
+                  {systemLinks.map(({ label, icon, href, detail }) => (
                     <li key={href}>
                       <a href={href} aria-label={label}>
                         <WorkspaceIcon name={icon} />
@@ -290,7 +345,7 @@ export default function WorkspaceHome({
               <p>접근할 수 있는 업무가 없습니다.</p>
             ))
           )}
-          {canReadOrganization && (
+          {canReadOrganization && system !== "erp" && (
             <section
               className="workReading homePanel homeAffiliation"
               aria-labelledby="home-affiliation"

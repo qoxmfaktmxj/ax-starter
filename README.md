@@ -1,6 +1,8 @@
 # AX Starter 로컬 MVP
 
-가상 사원 데이터로 로그인, 권한별 조회, 일괄 수정, 첨부, Excel/PDF 출력, 감사를 한 화면 흐름에서 확인하는 로컬 Docker 앱이다. 로그인 화면은 ISU 얼음 블록 장면과 로컬 계정 비밀번호 로그인을 제공하며, SSO 버튼은 로컬 OIDC fixture로 연결된다. 실제 사내 계정이나 실데이터를 연결하지 않는다.
+그룹웨어 로그인 후 HR, 구매와 메일을 사용하는 로컬 Docker 앱이다. 가상 데이터로 사원 일괄 수정, 교육 결재, 구매요청과 분할 발주, SMTP/IMAP 송수신을 확인할 수 있다. 로그인 화면은 ISU 얼음 블록 장면과 로컬 계정 비밀번호 로그인을 제공하며, SSO 버튼은 로컬 OIDC fixture로 연결된다. 실제 사내 계정이나 실데이터를 연결하지 않는다.
+
+다른 PC에서 이어갈 때는 [그룹웨어 1차 인계서](HANDOFF.md)의 실행 순서를 사용한다. [통합 플랫폼 v0.3](docs/PLATFORM_ARCHITECTURE_V0_3.md)에 장기 목표와 현재 코드의 차이가 있다.
 
 ## 처음 실행
 
@@ -49,6 +51,47 @@ docker compose --profile local up -d web worker
 
 로그인하면 ‘내 업무’ 홈에서 최근 초안을 이어 쓰거나 새 교육 신청을 시작할 수 있다. 홈 제목 옆에서 ‘포털’을 선택하면 권한별 업무 바로가기가 열린다. 같은 업무 계정으로 다시 로그인하면 마지막에 고른 모드가 열린다. 기존 DB에는 `0005_home_mode` 이관을 적용한다.
 
+### 그룹웨어와 메일
+
+그룹웨어 홈의 ‘HR 시스템’에서 사원관리, 인사/조직, 교육 신청을 연다. ‘ERP 시스템’에서는 권한에 따라 구매요청이나 발주 대기를 연다. 공통 결재는 ‘내 결재함’에서 처리한다. ‘메일’에서 받은편지함, 보낸편지함, 메일 쓰기와 답장을 사용한다.
+
+`0008_groupware_mail` 이관 후 Web을 올리면 local 프로필의 격리 메일 서버도 시작한다. 비밀번호 계정 `hr-admin`의 주소는 `hr-admin@ax.example.test`, `org-manager`는 `org-manager@ax.example.test`다. SSO 계정은 주소 앞에 `sso-`가 붙는다. 계정을 달리해 로그인하고 첫 계정에서 보낸 메일에 두 번째 계정으로 답장할 수 있다. `partner@partner.example.test`는 그룹웨어 외부 역할의 시험 사서함이다. 로컬 서버는 메일을 메모리에 보관하며 인터넷으로 전달하지 않는다. 그룹웨어에서 발송한 기록은 PostgreSQL에 남는다.
+
+#### 외부 메일 서비스 연결
+
+실제 송수신에는 테스트용 이메일 주소 한 개와 해당 제공자의 SMTP 제출 및 IMAP 접속 정보가 필요하다. 아래 예시에서 서버명, 주소, 인증값과 업무 계정 UUID를 교체한다. 업무 계정 UUID는 해당 계정으로 로그인한 뒤 `/api/me`의 `actorId`에서 확인한다. 비밀 JSON 파일은 체크아웃 밖에 저장한다.
+
+```json
+{
+  "smtp": { "host": "smtp.example.org", "port": 587, "secure": false },
+  "imap": { "host": "imap.example.org", "port": 993, "secure": true },
+  "accounts": {
+    "dddddddd-dddd-4ddd-8ddd-dddddddddddd": {
+      "address": "employee@example.org",
+      "user": "employee@example.org",
+      "pass": "REPLACE_WITH_TEST_MAILBOX_APP_PASSWORD"
+    }
+  }
+}
+```
+
+Compose override의 `web`에 다음 설정을 추가한다. 로컬 환경변수 `AX_MAIL_SECRET_PATH`는 위 파일의 절대 경로다. `docker compose -f compose.yaml -f <override 경로> --profile local up -d web`으로 적용한다. 파일을 읽을 수 없거나 계정 매핑이 빠지면 메일 화면에 설정 오류가 표시된다.
+
+```yaml
+services:
+  web:
+    environment:
+      AX_MAIL_CONFIG_FILE: /run/secrets/ax-mail.json
+      AX_MAIL_FIXTURE: "0"
+    volumes:
+      - type: bind
+        source: ${AX_MAIL_SECRET_PATH:?set a local mail secret path}
+        target: /run/secrets/ax-mail.json
+        read_only: true
+```
+
+`secure: true`는 연결 시점부터 TLS를 사용하고, 실서버의 `secure: false`는 STARTTLS 업그레이드가 성공해야 인증한다. 자격 증명은 서버에서만 읽는다. 연결할 서비스가 사용자 이름과 비밀번호 또는 앱 비밀번호를 통한 SMTP/IMAP 인증을 지원해야 한다. 받은 메일은 텍스트로 열리며, 보낸편지함은 이 그룹웨어가 발송한 건과 서버 접수 상태를 표시한다. ‘접수 여부 확인 필요’가 보이면 발송 서버 기록을 확인한 뒤 재발송 여부를 결정한다.
+
 서비스 상태와 로그:
 
 ```powershell
@@ -85,4 +128,4 @@ docker compose -p isu-login-check --profile test down --volumes --remove-orphans
 
 ## 범위
 
-Web와 Worker는 같은 Node 24 runtime 이미지를 다른 명령으로 실행한다. ISU 로그인 장면과 로컬 인증 흐름은 로컬 테스트용이다. 운영 IdP/NAS/S3/악성코드 검사기, 실제 AI API, 두 번째 업무 모듈, 판매용 구성은 연결하지 않았다. 상태별 파일 다운로드와 출력물 다운로드는 현재 업무 권한을 다시 확인한다. 실제 운영과 판매 전 조건은 [제품 기준](PRODUCT.md), [의존성 기록](docs/DEPENDENCIES.md), [복구 절차](docs/RECOVERY.md)에 남겼다.
+Web와 Worker는 같은 Node 24 runtime 이미지를 다른 명령으로 실행한다. ISU 로그인 장면과 로컬 인증 흐름은 로컬 테스트용이다. 운영 IdP/NAS/S3/악성코드 검사기, 실제 AI API, 판매용 구성은 연결하지 않았다. 상태별 파일 다운로드와 출력물 다운로드는 현재 업무 권한을 다시 확인한다. 실제 운영과 판매 전 조건은 [제품 기준](PRODUCT.md), [의존성 기록](docs/DEPENDENCIES.md), [복구 절차](docs/RECOVERY.md)에 남겼다.

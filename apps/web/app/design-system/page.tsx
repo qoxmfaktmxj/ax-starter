@@ -138,6 +138,7 @@ function CourseDetailTabs({
 }
 
 const permissionNames: Record<Permission, string> = {
+  "mail.use": "메일 송수신",
   "education.submit": "교육 신청 상신",
   "approval.decide": "배정된 결재 처리",
   "purchase.request": "구매요청 작성",

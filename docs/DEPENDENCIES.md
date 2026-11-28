@@ -34,3 +34,7 @@
 계획의 OIDC 시작 후보 `3.1.4`는 registry에서 찾을 수 없었다. 실제 게시된 3.x 태그 `3.0.3`을 사용했다. Windows Docker Desktop에서 fixture에 `hostname: host.docker.internal`을 설정하면 Web의 같은 이름이 fixture 컨테이너 IP로 해석된다. 따라서 fixture가 내부와 호스트에서 모두 8090 포트를 사용하게 했고, 두 경로에서 동일 issuer discovery 응답을 확인했다. production 프로필은 fixture 사용을 거부한다.
 
 외부 AI 키, 외부 글꼴, CDN, 관측 exporter는 없다. Next 텔레메트리는 이미지 빌드와 실행 환경에서 비활성화했다.
+
+## 그룹웨어 메일
+
+SMTP 제출에 Nodemailer, IMAP 조회에 ImapFlow, MIME 본문 해석에 MailParser를 사용한다. 실제 메일 서버 주소와 자격은 서버에만 둔다. 로컬 및 격리 검사는 GreenMail 2.1.15를 사용한다. 앱 라이브러리 버전은 package.json, 검사 이미지 digest는 compose.yaml에 고정했다. [SMTP](https://nodemailer.com/smtp), [IMAP](https://imapflow.com/docs/api/imapflow-client/), [MIME](https://nodemailer.com/extras/mailparser), [검사 서버](https://greenmail-mail-test.github.io/greenmail/)

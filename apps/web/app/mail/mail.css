@@ -1,0 +1,102 @@
+.mailWorkspace {
+  width: 100%;
+  max-width: 1100px;
+}
+.mailPanel {
+  max-width: none;
+  overflow-wrap: anywhere;
+}
+.mailPanel form,
+.mailPanel fieldset,
+.mailPanel article,
+.mailPanel {
+  display: grid;
+  gap: var(--space-4);
+}
+.mailPanel fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.mailAddress,
+.mailRows small,
+.mailEmpty {
+  color: var(--color-text-muted);
+}
+.mailAddress {
+  margin: var(--space-1) 0 0;
+  font-size: 13px;
+}
+.mailTools {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.mailListHeader {
+  justify-content: space-between;
+}
+.mailPanel [aria-pressed="true"] {
+  background: var(--work-selection);
+  color: var(--color-link);
+}
+.mailBodyField {
+  display: grid;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+.mailBodyField textarea {
+  width: 100%;
+  padding: var(--space-3);
+  resize: vertical;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-weight: 400;
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+.mailBody {
+  white-space: pre-wrap;
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+.mailPanel .mailRows {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  columns: auto;
+}
+.mailPanel .mailRows li {
+  padding: 0;
+  border-top: 1px solid var(--color-border);
+}
+.mailRows button {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  width: 100%;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  align-items: baseline;
+  min-height: 48px;
+  padding: var(--space-3);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.mailRows button:hover {
+  background: var(--color-surface-subtle);
+}
+.mailError {
+  color: var(--color-danger);
+}
+@media (max-width: 650px) {
+  .mailRows button {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+}

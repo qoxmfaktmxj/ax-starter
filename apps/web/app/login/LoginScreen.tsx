@@ -81,6 +81,7 @@ export default function LoginScreen({
     <main
       className="loginPage"
       onMouseDown={previewSeason}
+      onMouseUp={previewSeason}
       onAuxClick={previewSeason}
     >
       <LoginScene
@@ -91,7 +92,7 @@ export default function LoginScreen({
       <div className="loginCardColumn">
         <LoginSlogan />
         <section className="loginPanel" aria-labelledby="loginTitle">
-          <p className="loginEyebrow">ISU 업무 시스템</p>
+          <p className="loginEyebrow">ISU 그룹웨어</p>
           <h1 id="loginTitle">로그인</h1>
           <form className="loginForm" onSubmit={signInWithPassword}>
             <label className="loginField">

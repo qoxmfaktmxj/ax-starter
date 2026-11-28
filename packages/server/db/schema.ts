@@ -485,3 +485,29 @@ export const orderLines = pgTable(
     check("order_qty_positive", sql`${t.quantity}>0`),
   ],
 );
+
+export const sentMail = pgTable(
+  "sent_mail",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: uuid("owner_id")
+      .notNull()
+      .references(() => appUsers.id),
+    requestId: uuid("request_id").notNull(),
+    sender: text("sender").notNull(),
+    recipient: text("recipient").notNull(),
+    subject: text("subject").notNull(),
+    body: text("body").notNull(),
+    inReplyTo: text("in_reply_to"),
+    state: text("state", {
+      enum: ["submitting", "accepted", "failed", "unknown"],
+    }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    unique("sent_mail_request").on(t.ownerId, t.requestId),
+    index("sent_mail_owner_created").on(t.ownerId, t.createdAt, t.id),
+  ],
+);

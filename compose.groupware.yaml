@@ -1,0 +1,23 @@
+services:
+  web:
+    image: ax-groupware-demo-runtime:local
+    ports: !override ["127.0.0.1:3188:3000"]
+    environment: &demo
+      APP_ORIGIN: http://localhost:3188
+      OIDC_ISSUER: http://oidc.localhost:8188/default
+  worker:
+    image: ax-groupware-demo-runtime:local
+    environment: *demo
+  oidc:
+    ports: !override ["127.0.0.1:8188:8188"]
+    environment:
+      SERVER_PORT: "8188"
+    networks:
+      default:
+        aliases: [oidc.localhost]
+  migrate:
+    image: ax-groupware-demo-tools:local
+    environment: *demo
+  seed:
+    image: ax-groupware-demo-tools:local
+    environment: *demo

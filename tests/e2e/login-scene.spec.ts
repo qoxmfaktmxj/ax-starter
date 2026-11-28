@@ -196,14 +196,17 @@ test("middle click previews seasons without changing the form", async ({
   page,
 }) => {
   await page.goto("/login?season=autumn");
-  await page.getByLabel("아이디", { exact: true }).fill("test-user");
+  const username = page.getByLabel("아이디", { exact: true });
+  await username.fill("선택한 사용자");
+  await username.press("Control+a");
+  await username.press("ArrowRight");
+  await username.fill("test-user");
   await page.mouse.click(20, 20, { button: "middle" });
   expect(
     await page
       .locator(".loginScene")
       .evaluate((el) => getComputedStyle(el, "::before").backgroundImage),
   ).toContain("still-christmas-desktop.webp");
-  await expect(page.getByLabel("아이디", { exact: true })).toHaveValue(
-    "test-user",
-  );
+  await expect(username).toHaveValue("test-user");
+  await expect(username).toBeFocused();
 });

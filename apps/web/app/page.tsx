@@ -1,10 +1,11 @@
-import { BRAND_NAME } from "@/packages/core/brand";
 import { loadWorkspaceHome } from "./home/loadWorkspaceHome";
 import WorkspaceHome from "./home/WorkspaceHome";
 
-export const metadata = { title: `${BRAND_NAME} 홈` };
-
-export default async function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ system?: string }>;
+}) {
   const home = await loadWorkspaceHome();
   if (!home) {
     return (
@@ -14,5 +15,11 @@ export default async function Home() {
       </main>
     );
   }
-  return <WorkspaceHome {...home} />;
+  const { system } = await searchParams;
+  return (
+    <WorkspaceHome
+      {...home}
+      system={system === "hr" || system === "erp" ? system : undefined}
+    />
+  );
 }

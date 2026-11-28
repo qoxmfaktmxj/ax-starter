@@ -23,7 +23,7 @@ test("login form keeps keyboard order and submits with Enter", async ({
   await password.press("Enter");
   await expect(page).toHaveURL("/");
   await expect(
-    page.getByRole("heading", { name: "홈", exact: true }),
+    page.getByRole("heading", { name: "그룹웨어", exact: true }),
   ).toBeVisible();
 });
 

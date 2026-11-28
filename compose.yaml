@@ -1,6 +1,7 @@
 name: ax-starter
 
 x-local-env: &local-env
+  AX_MAIL_FIXTURE: "1"
   APP_PROFILE: local
   APP_ORIGIN: http://host.docker.internal:3000
   OIDC_ISSUER: http://host.docker.internal:8090/default
@@ -13,6 +14,7 @@ x-local-env: &local-env
   NEXT_TELEMETRY_DISABLED: '1'
 
 x-test-env: &test-env
+  AX_MAIL_FIXTURE: "1"
   APP_PROFILE: test
   APP_ORIGIN: http://test-web:3000
   OIDC_ISSUER: http://test-oidc:8080/default
@@ -25,6 +27,15 @@ x-test-env: &test-env
   NEXT_TELEMETRY_DISABLED: '1'
 
 services:
+  groupware-mail:
+    image: greenmail/standalone:2.1.15@sha256:309ba544ea482e5d4265d09921cdab07c8dad2cc4481d715c9b8ff5d3f0a149f
+    profiles: [local, test]
+    environment:
+      GREENMAIL_OPTS: >-
+        -Dgreenmail.smtp.port=3025 -Dgreenmail.imap.port=3143 -Dgreenmail.hostname=0.0.0.0
+        -Dgreenmail.users.login=email
+        -Dgreenmail.users=hr-admin:fixture-mail@ax.example.test,org-manager:fixture-mail@ax.example.test,purchase-user:fixture-mail@ax.example.test,purchase-manager:fixture-mail@ax.example.test,purchase-buyer:fixture-mail@ax.example.test,education-reviewer:fixture-mail@ax.example.test,sso-hr-admin:fixture-mail@ax.example.test,sso-org-manager:fixture-mail@ax.example.test,sso-purchase-user:fixture-mail@ax.example.test,sso-purchase-manager:fixture-mail@ax.example.test,sso-purchase-buyer:fixture-mail@ax.example.test,sso-education-reviewer:fixture-mail@ax.example.test,partner:fixture-mail@partner.example.test
+
   db:
     image: postgres:18.6@sha256:86c951e05bf56c93d95d397747fb8820ac76cc3bedb78f43abd83eedbe3666ae
     profiles: [local]
@@ -89,6 +100,7 @@ services:
     volumes:
       - local-files:/data/files
     depends_on:
+      groupware-mail: { condition: service_started }
       db: { condition: service_healthy }
       oidc: { condition: service_started }
       init-files: { condition: service_completed_successfully }
@@ -167,6 +179,7 @@ services:
     volumes:
       - test-files:/data/files
     depends_on:
+      groupware-mail: { condition: service_started }
       test-db: { condition: service_healthy }
       test-oidc: { condition: service_started }
       test-init-files: { condition: service_completed_successfully }
@@ -197,6 +210,7 @@ services:
       - ./output:/app/output
       - ./output/playwright-test:/app/test-results
     depends_on:
+      groupware-mail: { condition: service_started }
       test-db: { condition: service_healthy }
       test-init-files: { condition: service_completed_successfully }
 

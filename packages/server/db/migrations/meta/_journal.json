@@ -57,6 +57,13 @@
       "when": 1795415078062,
       "tag": "0007_purchasing",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795864117655,
+      "tag": "0008_groupware_mail",
+      "breakpoints": true
     }
   ]
 }

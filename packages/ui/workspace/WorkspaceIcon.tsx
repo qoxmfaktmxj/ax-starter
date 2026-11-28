@@ -1,6 +1,17 @@
 import type { ReactNode } from "react";
 
 const paths = {
+  mail: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m4 7 8 6 8-6" />
+    </>
+  ),
+  orders: (
+    <>
+      <path d="m3 7 9-4 9 4-9 4zm0 0v10l9 4 9-4V7m-9 4v10" />
+    </>
+  ),
   inbox: <path d="M3 14 6 5h12l3 9v5H3zm0 0h5l2 2h4l2-2h5" />,
   appearance: (
     <>

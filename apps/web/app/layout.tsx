@@ -8,8 +8,8 @@ import { BRAND_NAME } from "../../../packages/core/brand";
 import "../../../packages/ui/base.css";
 
 export const metadata: Metadata = {
-  title: `${BRAND_NAME} 사원관리`,
-  description: "로컬 가상 데이터 업무 화면",
+  title: `${BRAND_NAME} 그룹웨어`,
+  description: "인사, 구매와 메일을 이용하는 그룹웨어",
 };
 
 export default async function RootLayout({
