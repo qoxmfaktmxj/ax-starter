@@ -721,3 +721,16 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 최종 Dockerfile runtime 빌드와 `pnpm check` 통과(경계 검사 124개 소스). 서로 다른 test DB 두 개에서 데모와 같은 runtime 이미지로 `pnpm exec playwright test --shard=1/2`, `--shard=2/2`를 실행해 45/45, 30/30 통과했다. 가운데 버튼을 누른 뒤 아이디와 포커스 유지, HR/ERP 진입, TLS 설정 검증과 별도로 메일 오류 복구 및 실제 프로토콜 왕복을 확인했다. [최종 빌드](../output/groupware/release-build.log), [정적 검사](../output/groupware/release-check.log), [브라우저 1](../output/groupware/release-e2e-1.log), [브라우저 2](../output/groupware/release-e2e-2.log)
 - 네 일회성 Compose 프로젝트에서 컨테이너, 네트워크, 전용 볼륨 이름과 라벨을 대조한 뒤 각 프로젝트의 `down --volumes --remove-orphans`를 실행했다. 프로젝트별 잔여 컨테이너, 볼륨, 네트워크는 모두 0개다. 참조 없는 작업 이미지와 태그를 정리했다. 로컬 시연 프로젝트는 실행 중이며 `http://localhost:3188/login`이 HTTP 200을 반환했다.
 - [다른 PC 인계](../HANDOFF.md)와 [통합 플랫폼 v0.3 공개 인계본](PLATFORM_ARCHITECTURE_V0_3.md)을 추가했다. D1~D8, P0~P8과 상대 링크를 대조했다. `docker compose -p ax-groupware-demo -f compose.yaml -f compose.groupware.yaml --profile local config --quiet` 통과. 공개본에는 사내 점검 대상 파일 위치와 인증 서버 식별자를 옮기지 않았다.
+
+## 2026-11-28 ISU 그룹웨어 로그인, 결재 바로가기와 SAP 전표 파일
+
+성공 기준은 공식 ISU 심볼과 그라데이션 띠를 표시하고 로그인 첫 화면에서 3D 요청과 가로 넘침이 0건인 것, 결재자가 자기 차례인 문서를 홈에서 여는 것, 가상 원화 전표 파일이 차대 일치와 중복 접수를 검사하는 것이다.
+
+- `git pull --ff-only`가 로컬 진행 기록 변경으로 중단돼 해당 파일을 임시 보관하고 다시 실행했다. `3fab83c`에서 `05fea20`으로 갱신한 뒤 로컬 기록을 재적용했다. 기존 변경과 복원한 변경의 `git patch-id --stable` 값이 일치했다.
+- Chrome 계정 즐겨찾기에서 공개 디자인 사이트 27곳에 접근을 시도했다. 일부 사이트는 접근 제한, 시간 초과 또는 본문이 없는 페이지를 반환했다. 로그인 사례 14개를 비교해 폼과 심볼의 배치, 주/보조 인증 버튼, 브랜드 면의 높이를 정했다. [디자인 사례와 적용 기준](ISU_LOGIN_REFERENCES.md)
+- `node output/isu-login/verify-motion.mjs`로 로컬 시연 서버의 Chrome을 확인했다. 1440x900, 390x844 라이트와 320x568 다크에서 캔버스 0개, 3D 자산 요청 0건, 가로 넘침 0px, 심볼 876바이트였다. 진입 동작이 끝난 뒤 재생 중인 애니메이션도 0개였다. Pillow로 같은 위치에서 캡처한 띠와 `isu-style` 원본 CSS 결과를 비교해 세 크기 모두 다른 픽셀이 없음을 확인했다. [데스크톱](../output/isu-login/demo-1440.png), [모바일](../output/isu-login/demo-390.png), [측정값](../output/isu-login/browser.json)
+- 그룹웨어 ‘내 업무’는 기존 결재 서비스가 조회한 대기 문서 중 최근 3건을 보여준다. 교육 상신 뒤 조직 책임자가 홈에서 상세로 들어가고 차례 전인 최종 결재자의 홈에는 같은 건이 표시되지 않는 브라우저 검사를 통과했다.
+- `python -X utf8 -B -m unittest discover -s tools/sap` 3개, `uvx ruff check tools/sap` 통과. `journal.py export`로 가상 일반전표를 만들고 `receive`를 두 번 실행해 ‘접수’, ‘기접수’를 확인했다. XML은 비동기 인터페이스의 시뮬레이션 표시를 포함한다. 실제 SAP 전기와 급여 마감 연계는 후속 범위다. [XML 예시](../output/isu-login/sap-test-journal.xml), [실행 방법](../README.md#sap-회계-전표-파일-시연)
+- Docker 빌드에서 Debian과 Chromium 다운로드의 인증서 검증이 실패했다. 작업 전용 빌드 파일에서 서명 검증되는 Debian HTTP 저장소와 Chromium 다운로드용 사내 CA 빌드 시크릿을 적용해 빌드를 통과했다. 격리 DB에서 `pnpm test:integration` 51개, 호스트에서 `pnpm test` 41개 통과.
+- 첫 전체 E2E는 68개 통과, 구매 분할 발주 1개 실패였다. 추적 파일에서 키보드로 초안 생성을 시도한 뒤 발주 POST가 발생하지 않은 것을 확인했다. 검토 제목의 포커스를 다음 프레임에서 새 요소가 붙는 시점으로 옮겼다. CI 띠와 모션 감소 검사까지 반영한 새 이미지와 새 DB에서 `pnpm e2e` 70개 전부 통과했다. `pnpm check` 통과. [브라우저 검사](../output/isu-login/e2e.log), [통합 검사](../output/isu-login/integration.log), [정적 검사](../output/isu-login/check.log), [띠 비교](../output/isu-login/band-comparison.json)
+- 두 테스트 프로젝트의 이름과 전용 자원 라벨을 대조한 뒤 각각 `docker compose down --volumes --remove-orphans`를 실행했다. 테스트 컨테이너, 네트워크, 볼륨, 전용 이미지 태그가 모두 정리됐다. 별도 시연 프로젝트는 최종 이미지로 기동했고 `curl`로 [로컬 로그인](http://localhost:3188/login)에서 HTTP 200을 확인했다.

@@ -1,8 +1,22 @@
 # AX Starter 로컬 MVP
 
-그룹웨어 로그인 후 HR, 구매와 메일을 사용하는 로컬 Docker 앱이다. 가상 데이터로 사원 일괄 수정, 교육 결재, 구매요청과 분할 발주, SMTP/IMAP 송수신을 확인할 수 있다. 로그인 화면은 ISU 얼음 블록 장면과 로컬 계정 비밀번호 로그인을 제공하며, SSO 버튼은 로컬 OIDC fixture로 연결된다. 실제 사내 계정이나 실데이터를 연결하지 않는다.
+그룹웨어 로그인 후 HR, 구매와 메일을 사용하는 로컬 Docker 앱이다. 가상 데이터로 사원 일괄 수정, 교육 결재, 구매요청과 분할 발주, SMTP/IMAP 송수신을 확인할 수 있다. 로그인 화면은 정적인 ISU 심볼과 로컬 계정 비밀번호 로그인을 제공하며, SSO 버튼은 로컬 OIDC fixture로 연결된다. 실제 사내 계정이나 실데이터를 연결하지 않는다.
 
 다른 PC에서 이어갈 때는 [그룹웨어 1차 인계서](HANDOFF.md)의 실행 순서를 사용한다. [통합 플랫폼 v0.3](docs/PLATFORM_ARCHITECTURE_V0_3.md)에 장기 목표와 현재 코드의 차이가 있다.
+
+## SAP 회계 전표 파일 시연
+
+Python 3.10 이상에서 저장소 루트를 기준으로 실행한다. 원화 일반전표 JSON의 양수는 차변, 음수는 대변이다. 회사 코드, 원전표 참조번호, 계정 코드와 금액은 가상 데이터다. 아래 명령은 SAP 비동기 전표 인터페이스의 시뮬레이션 표시(`TestDataIndicator=true`)가 담긴 SOAP XML을 새 파일로 만들고 로컬 SQLite 수신함에 접수한다. [SAP Journal Entry - Post (Asynchronous)](https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/3cb1182b4a184bdd93f8d62e3f1f0741/22a267e571e948499fda007a65b27c64.html)
+
+```powershell
+New-Item -ItemType Directory -Force output/sap | Out-Null
+python tools/sap/journal.py export tests/fixtures/sap-journal.json output/sap/journal.xml
+python tools/sap/journal.py receive output/sap/journal.xml output/sap/receipts.db
+python tools/sap/journal.py receive output/sap/journal.xml output/sap/receipts.db
+python -B -m unittest discover -s tools/sap
+```
+
+첫 수신은 ‘접수’, 같은 파일의 재수신은 ‘기접수’로 표시한다. 차대 불일치, 지원하지 않는 통화, 같은 회사/참조번호에 다른 내용이 들어오면 오류로 종료한다. 기존 XML 파일은 덮어쓰기 전에 새 출력 이름을 지정한다. 사내 SAP 샌드박스 전기는 회사별 계정/권한 매핑과 통신 약정 확인이 필요하다. 급여 마감에서 원전표를 만드는 작업은 v0.3의 P4 범위다.
 
 ## 처음 실행
 
@@ -18,7 +32,7 @@ docker compose --profile local run --rm seed
 docker compose --profile local up -d web worker
 ```
 
-브라우저에서 [로컬 로그인](http://host.docker.internal:3000/login)을 연다. 아이디 `hr-admin` 또는 `org-manager`와 compose의 `LOCAL_FIXTURE_PASSWORD` 값(로컬 기본 `local-fixture-pass-2026`)으로 로그인한다. 화면 장면은 WebGL을 사용할 수 없는 경우 정지 화면으로 대체된다. 'SSO로 로그인'은 로컬 OIDC fixture를 열며, subject에 같은 아이디를 입력한다. 비밀번호 로그인과 OIDC 로그인은 서로 다른 인증 경로이고 별도 업무 계정으로 감사에 기록된다. `inactive-user`와 등록되지 않은 subject는 인증 경로와 무관하게 업무 접근이 거부된다. 초기 데이터는 A/B 조직 각 12명이다. 첨부의 다운로드 가능 상태를 시험하려면 [고정 가상 PNG](tests/fixtures/local-allowed.png)를 올린다. 일반 업로드는 검사기가 없으므로 격리된다.
+브라우저에서 [로컬 로그인](http://host.docker.internal:3000/login)을 연다. 아이디 `hr-admin` 또는 `org-manager`와 compose의 `LOCAL_FIXTURE_PASSWORD` 값(로컬 기본 `local-fixture-pass-2026`)으로 로그인한다. 'SSO로 로그인'은 로컬 OIDC fixture를 열며, subject에 같은 아이디를 입력한다. 비밀번호 로그인과 OIDC 로그인은 서로 다른 인증 경로이고 별도 업무 계정으로 감사에 기록된다. `inactive-user`와 등록되지 않은 subject는 인증 경로와 무관하게 업무 접근이 거부된다. 초기 데이터는 A/B 조직 각 12명이다. 첨부의 다운로드 가능 상태를 시험하려면 [고정 가상 PNG](tests/fixtures/local-allowed.png)를 올린다. 일반 업로드는 검사기가 없으므로 격리된다.
 
 사원관리의 일괄편집은 최대 100행이다. 셀을 드래그해 범위를 선택하고 Ctrl+C, Ctrl+V로 복사와 붙여넣기를 사용한다. 선택 끝의 점을 드래그하면 날짜와 금액 문자열 등을 채운다. 실행 취소와 다시 실행은 저장 전 초안에만 적용된다. 조회형에서는 현재 불러온 행을 복사할 수 있지만 붙여넣기는 할 수 없다.
 
@@ -113,7 +127,7 @@ docker compose -p isu-login-check --profile test run --rm test pnpm e2e
 docker compose --profile local run --rm tools pnpm build
 ```
 
-`e2e`에는 로컬 비밀번호 로그인과 OIDC 인증 흐름 검사, 텍스처 로딩 중 폼 사용, WebGL 미지원 및 모션 감소 시 정지 이미지 표시 검사가 포함된다. WebGL 장면의 등장 애니메이션 검사는 브라우저가 WebGL 2를 지원하지 않으면 건너뛴다. 명령은 검사 절차이며 실행 결과를 뜻하지 않는다.
+`e2e`에는 로컬 비밀번호 로그인과 OIDC 인증 흐름 검사, 데스크톱/모바일의 정적 ISU 심볼 표시와 3D 리소스 요청 여부 검사가 포함된다. 명령은 검사 절차이며 실행 결과를 뜻하지 않는다.
 
 위의 `isu-login-check`는 테스트 전용 Compose 프로젝트 이름 예시다. 동시에 실행 중인 프로젝트와 겹치지 않는 이름을 정하고, 테스트 명령마다 같은 `-p` 값을 사용한다. 통합 테스트는 `ax_integration`, 브라우저 테스트는 `ax_e2e` DB와 해당 프로젝트의 별도 파일 volume을 쓴다. 통합 검사 명령은 다른 DB 이름에서 실행을 거부한다. 테스트 컨테이너에 Docker socket을 넣지 않는다.
 

@@ -1,0 +1,10 @@
+{
+  "company": "1010",
+  "reference": "AX-DEMO-0001",
+  "postingDate": "2026-11-28",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "items": [
+    { "account": "0061000000", "amountKRW": 125000 },
+    { "account": "0021000000", "amountKRW": -125000 }
+  ]
+}

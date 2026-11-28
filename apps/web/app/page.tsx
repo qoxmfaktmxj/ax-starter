@@ -6,7 +6,12 @@ export default async function Home({
 }: {
   searchParams: Promise<{ system?: string }>;
 }) {
-  const home = await loadWorkspaceHome();
+  const params = await searchParams;
+  const system =
+    params.system === "hr" || params.system === "erp"
+      ? params.system
+      : undefined;
+  const home = await loadWorkspaceHome(!system);
   if (!home) {
     return (
       <main className="workspaceAuth">
@@ -15,11 +20,5 @@ export default async function Home({
       </main>
     );
   }
-  const { system } = await searchParams;
-  return (
-    <WorkspaceHome
-      {...home}
-      system={system === "hr" || system === "erp" ? system : undefined}
-    />
-  );
+  return <WorkspaceHome {...home} system={system} />;
 }

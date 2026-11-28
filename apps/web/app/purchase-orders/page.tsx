@@ -13,6 +13,10 @@ type Catalog = {
   hasNext: boolean;
   suppliers: { id: string; name: string; code: string }[];
 };
+function focusReview(heading: HTMLHeadingElement | null) {
+  heading?.focus();
+}
+
 function Allocate({ id, catalog }: { id: string; catalog: Catalog }) {
   const url = "/api/purchase-requests/" + id + "/orders",
     source = useRemote<OrderSource>(url),
@@ -71,9 +75,6 @@ function Allocate({ id, catalog }: { id: string; catalog: Catalog }) {
     }
     setInvalid(null);
     confirm(true);
-    requestAnimationFrame(() =>
-      document.getElementById("order-review")?.focus(),
-    );
   }
   function create() {
     void mutation.run(async () => {
@@ -224,7 +225,7 @@ function Allocate({ id, catalog }: { id: string; catalog: Catalog }) {
             </>
           ) : (
             <>
-              <h3 id="order-review" tabIndex={-1}>
+              <h3 ref={focusReview} tabIndex={-1}>
                 발주 초안 확인
               </h3>
               <p>{catalog.suppliers.find((s) => s.id === supplier)?.name}</p>

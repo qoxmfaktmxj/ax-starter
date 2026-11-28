@@ -16,11 +16,6 @@ export default defineConfig({
       name: "chromium",
       use: {
         ...devices["Desktop Chrome"],
-        // 컨테이너 Chromium에는 GPU가 없어 SwiftShader로 WebGL을 켠다.
-        launchOptions: {
-          args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
-        },
-        // 로그인 장면 테스트만 실제 3D 장면이 필요하므로 기본값은 축소 모션으로 WebGL을 건너뛴다.
         reducedMotion: "reduce",
       },
     },

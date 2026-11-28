@@ -99,6 +99,7 @@ const savedTime = new Intl.DateTimeFormat("ko-KR", {
 
 export default function WorkspaceHome({
   system,
+  pendingApprovals,
   initialMode,
   dataScope,
   permissions,
@@ -106,6 +107,7 @@ export default function WorkspaceHome({
   organization,
 }: {
   system?: "hr" | "erp";
+  pendingApprovals: { id: string; receipt: string; title: string }[];
   initialMode: HomeMode;
   dataScope: DataScope;
   permissions: Permission[];
@@ -320,18 +322,9 @@ export default function WorkspaceHome({
                 </a>
               </div>
             </section>
-          ) : permissions.includes("approval.decide") ? (
-            <section
-              className="workReading homePanel"
-              aria-labelledby="home-approval"
-            >
-              <h2 id="home-approval">내 결재함</h2>
-              <a className="homePrimary" href="/approvals">
-                처리할 건 열기
-              </a>
-            </section>
           ) : (
             !canReadOrganization &&
+            !permissions.includes("approval.decide") &&
             (available.length ? (
               <section className="workReading homePanel">
                 <h2>내 업무</h2>
@@ -345,6 +338,37 @@ export default function WorkspaceHome({
               <p>접근할 수 있는 업무가 없습니다.</p>
             ))
           )}
+          {!system &&
+            mode === "work" &&
+            permissions.includes("approval.decide") && (
+              <section
+                className="workReading homePanel"
+                aria-labelledby="home-approval"
+              >
+                <h2 id="home-approval">내 결재함</h2>
+                {pendingApprovals.length ? (
+                  <ul className="homeShortcuts">
+                    {pendingApprovals.map(({ id, receipt, title }) => (
+                      <li key={id}>
+                        <a href={`/approvals?box=pending&id=${id}`}>
+                          <WorkspaceIcon name="inbox" />
+                          <span>
+                            <strong>{title}</strong>
+                            <small>{receipt}</small>
+                          </span>
+                          <span className="homeArrow" aria-hidden="true" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="homeMeta">현재 처리할 결재가 없습니다.</p>
+                )}
+                <a className="homeTextLink" href="/approvals">
+                  처리할 건 열기
+                </a>
+              </section>
+            )}
           {canReadOrganization && system !== "erp" && (
             <section
               className="workReading homePanel homeAffiliation"

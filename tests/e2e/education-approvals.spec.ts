@@ -56,14 +56,16 @@ test("세 계정으로 교육 신청 상신, 조직 책임자 승인, 교육 담
     expect((await reviewer.request.get("/api/approvals/" + id)).status()).toBe(
       404,
     );
+    await reviewer.reload();
+    await expect(
+      reviewer.getByRole("link", { name: new RegExp(receipt) }),
+    ).toHaveCount(0);
     await reviewer
       .getByRole("button", { name: "내 결재함", exact: true })
       .click();
     await expect(findReceipt(reviewer, receipt)).toHaveCount(0);
-    await manager
-      .getByRole("button", { name: "내 결재함", exact: true })
-      .click();
-    await findReceipt(manager, receipt).click();
+    await manager.goto("/");
+    await manager.getByRole("link", { name: new RegExp(receipt) }).click();
     await expect(
       manager.getByRole("region", { name: "접수 상세" }),
     ).toContainText(reason);

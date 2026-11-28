@@ -1,179 +1,116 @@
-:root:has(.loginPage) {
-  --color-scrollbar-track: var(--color-login-canvas);
-}
-
 .loginPage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(360px, 1fr);
+  min-height: 100svh;
+  background: var(--color-surface);
+}
+
+.loginArtwork {
+  display: grid;
+  place-items: center;
   position: relative;
+  overflow: hidden;
   isolation: isolate;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
-  align-items: center;
-  gap: clamp(24px, 6vw, 96px);
-  min-height: 100vh;
-  min-height: 100dvh;
-  padding: clamp(24px, 5vw, 72px) clamp(24px, 7vw, 112px);
-  overflow-x: hidden;
-}
-
-.loginScene {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  container-type: size;
-}
-
-/* 배경(cover)은 PC에서 33% 지점을 자르되, 세로로 긴 창(태블릿 등)에서도 계절 큐브가 왼쪽 16px 안에 남도록
-   이동을 제한한다. studio-frame.ts의 studioFrame과 같은 식이라 정지 화면과 3D 로고 자리가 맞는다. */
-.loginScene::before {
-  --login-bg-width: max(100cqw, 100cqh * var(--login-bg-ratio));
-  position: absolute;
-  inset: 0;
-  background: var(--login-still-desktop) center / cover no-repeat;
-  background-position-x: calc(
-    -1 *
-      min(
-        0.33 * (var(--login-bg-width) - 100cqw),
-        max(0px, var(--login-bg-width) * var(--login-cube-x) - 16px)
-      )
+  --login-fold: color-mix(
+    in srgb,
+    var(--brand-isu-blue) 16%,
+    var(--color-login-canvas)
   );
+  background: linear-gradient(
+    135deg,
+    var(--color-surface-subtle) 9%,
+    var(--login-fold) 35%,
+    var(--color-login-canvas) 35.15%,
+    var(--color-surface-subtle) 60%,
+    var(--login-fold) 60.15%,
+    var(--color-login-canvas) 75%,
+    var(--color-surface-subtle) 75.15%
+  );
+}
+
+.loginBand {
+  position: absolute;
+  inset: auto 0 0;
+  height: 5px;
+  background: linear-gradient(
+    90deg,
+    var(--brand-isu-blue) 88%,
+    var(--brand-isu-green) 88%
+  );
+}
+
+.loginBand::after {
   content: "";
-}
-
-.loginScene:has(canvas[data-ready="true"])::before {
-  background-image: url("/login-scene/studio/background-desktop.webp");
-}
-
-.studioModelFrame {
   position: absolute;
-  pointer-events: none;
-  container-type: inline-size;
-}
-
-:root[data-mode="dark"] .loginScene {
-  filter: brightness(0.55);
-}
-
-/* 1월, 연말 인사말: 큐브 윗면 왼쪽 끝에서 큐브 폭의 30%만큼 띄운다. 위치는 studio-framing.json의 cube 비율. */
-.studioPhrase {
-  position: absolute;
-  left: calc(var(--cube-left) * 100%);
-  bottom: calc((1 - var(--cube-top)) * 100% + var(--cube-width) * 30cqi);
-  color: var(--neutral-ink);
-  font-family: var(--font-display);
-  font-size: 3.2cqi;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-}
-
-.loginSceneCanvas {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
+  top: 0;
+  left: calc(88% - 14px);
+  width: 28px;
   height: 100%;
-  opacity: 0;
-}
-
-.loginSceneCanvas[data-ready="true"] {
-  opacity: 1;
-}
-
-.studioShadow {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-}
-
-.loginScene:has(canvas[data-ready="true"]) .studioShadow {
-  opacity: 1;
-}
-
-.loginCardColumn {
-  grid-column: 2;
-  display: grid;
-  gap: 28px;
-  align-self: center;
-  width: 100%;
-}
-
-.loginBrand {
-  position: relative;
-}
-
-.loginSlogan {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2vw, 1.75rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-  text-shadow: 0 1px 2px var(--color-login-slogan-outline);
-  touch-action: pan-y;
-}
-
-.loginSloganAccessible {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.loginSloganLetters {
-  position: relative;
-  display: inline-block;
-  white-space: pre;
-}
-
-.loginSloganLetters::after {
-  position: absolute;
-  inset: 0;
-  color: transparent;
-  background: radial-gradient(
-    ellipse 54px 36px at var(--slogan-sheen-x, 50%) var(--slogan-sheen-y, 50%),
-    var(--slogan-sheen-color),
-    transparent 80%
+  background: linear-gradient(
+    110deg,
+    var(--brand-isu-blue) 0 25%,
+    var(--brand-isu-band-highlight) 50%,
+    var(--brand-isu-green) 75% 100%
   );
-  background-clip: text;
-  opacity: 0;
-  pointer-events: none;
-  text-shadow: none;
-  transition: opacity 160ms ease-out;
-  content: attr(data-text);
 }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .loginSloganLetters:hover::after {
-    opacity: 0.8;
+@media (prefers-reduced-motion: no-preference) {
+  .loginArtwork::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      135deg,
+      transparent 34%,
+      var(--color-surface) 50%,
+      transparent 66%
+    );
+    opacity: 0;
+    animation: loginLight 1.4s ease-out 1;
+  }
+
+  .loginField input,
+  .loginSso,
+  .loginButton {
+    transition:
+      border-color 160ms ease,
+      background-color 160ms ease;
   }
 }
 
-.loginSloganChallenge {
-  --slogan-sheen-color: var(--color-login-slogan-challenge-sheen);
-  color: var(--color-login-slogan-challenge);
+@keyframes loginLight {
+  0% {
+    transform: translateX(-65%);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.52;
+  }
+  100% {
+    transform: translateX(65%);
+    opacity: 0;
+  }
 }
 
-.loginSloganShare {
-  --slogan-sheen-color: var(--color-login-slogan-share-sheen);
-  color: var(--color-login-slogan-share);
+.loginField input:focus-visible {
+  border-color: var(--color-action);
+}
+
+.loginArtwork img {
+  width: clamp(160px, 25vw, 420px);
+  height: auto;
+}
+
+.loginCardColumn {
+  display: grid;
+  place-items: center;
+  padding: clamp(24px, 5vw, 80px);
 }
 
 .loginPanel {
-  width: 100%;
-  padding: clamp(24px, 3vw, 36px);
-  border: 1px solid var(--color-login-panel-border);
-  border-radius: var(--radius-panel);
-  background: var(--color-login-panel);
-  box-shadow: var(--shadow-login-panel);
-  -webkit-backdrop-filter: blur(16px) saturate(1.2);
-  backdrop-filter: blur(16px) saturate(1.2);
+  width: min(100%, 376px);
 }
 
 .loginEyebrow {
@@ -187,7 +124,7 @@
 .loginPanel h1 {
   margin: 0 0 var(--space-6);
   color: var(--color-text-login);
-  font-size: var(--font-size-title);
+  font-size: clamp(28px, 2.4vw, 36px);
   font-weight: 700;
   letter-spacing: -0.025em;
 }
@@ -237,15 +174,19 @@
 }
 
 .loginSso {
-  display: block;
-  margin: var(--space-4) auto 0;
-  padding: var(--space-1) var(--space-2);
-  border: 0;
-  background: none;
-  color: var(--color-text-on-subtle);
-  font-size: var(--font-size-sm);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: var(--space-3);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.loginSso:hover:not(:disabled) {
+  background: var(--color-surface-subtle);
 }
 
 .loginNotice {
@@ -268,42 +209,75 @@
 
 @media (max-width: 767px) {
   .loginPage {
-    --login-scene-height: clamp(410px, 52dvh, 450px);
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: var(--login-scene-height) auto;
-    align-items: stretch;
-    gap: var(--space-4);
-    padding: var(--space-4);
-    background: var(--color-login-canvas);
+    grid-template-rows: clamp(110px, 22svh, 190px) auto;
+    align-content: start;
   }
 
-  .loginScene {
+  .loginBand::after {
+    content: "";
     position: absolute;
     top: 0;
-    right: 0;
-    bottom: auto;
-    left: 0;
-    height: calc(var(--login-scene-height) + var(--space-4));
+    left: calc(88% - 14px);
+    width: 28px;
+    height: 100%;
+    background: linear-gradient(
+      110deg,
+      var(--brand-isu-blue) 0 25%,
+      var(--brand-isu-band-highlight) 50%,
+      var(--brand-isu-green) 75% 100%
+    );
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .loginArtwork::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(
+        135deg,
+        transparent 34%,
+        var(--color-surface) 50%,
+        transparent 66%
+      );
+      opacity: 0;
+      animation: loginLight 1.4s ease-out 1;
+    }
+
+    .loginField input,
+    .loginSso,
+    .loginButton {
+      transition:
+        border-color 160ms ease,
+        background-color 160ms ease;
+    }
+  }
+
+  @keyframes loginLight {
+    0% {
+      transform: translateX(-65%);
+      opacity: 0;
+    }
+    35% {
+      opacity: 0.52;
+    }
+    100% {
+      transform: translateX(65%);
+      opacity: 0;
+    }
+  }
+
+  .loginField input:focus-visible {
+    border-color: var(--color-action);
+  }
+
+  .loginArtwork img {
+    width: 105px;
   }
 
   .loginCardColumn {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .loginSlogan {
-    font-size: 1.5rem;
-  }
-
-  .loginPanel {
-    padding: var(--space-6) var(--space-4);
-  }
-
-  .loginScene::before {
-    background-image: var(--login-still-mobile);
-    background-position: center;
-  }
-  .loginScene:has(canvas[data-ready="true"])::before {
-    background-image: url("/login-scene/studio/background-mobile.webp");
+    padding: 28px 24px;
   }
 }

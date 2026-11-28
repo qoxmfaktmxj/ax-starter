@@ -1,14 +1,8 @@
 "use client";
 
-import { useState, type FormEvent, type MouseEvent } from "react";
+import { useState, type FormEvent } from "react";
+import Image from "next/image";
 import { authClient } from "../../auth-client";
-import LoginScene from "./LoginScene";
-import {
-  nextLoginSeason,
-  seasonPhrase,
-  type LoginSeason,
-} from "./login-season";
-import LoginSlogan from "./LoginSlogan";
 import "./login.css";
 
 const INVALID_CREDENTIALS = "아이디 또는 비밀번호가 올바르지 않습니다.";
@@ -16,26 +10,9 @@ const TOO_MANY_ATTEMPTS = "로그인 시도가 많습니다. 잠시 후 다시 �
 const UNREACHABLE =
   "로그인 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.";
 
-export default function LoginScreen({
-  initialSeason,
-  date,
-}: {
-  initialSeason: LoginSeason;
-  date: string;
-}) {
+export default function LoginScreen() {
   const [pending, setPending] = useState<"password" | "sso" | null>(null);
   const [error, setError] = useState("");
-  const [season, setSeason] = useState(initialSeason);
-  function previewSeason(event: MouseEvent<HTMLElement>) {
-    if (
-      event.button !== 1 ||
-      (event.target as Element).closest(".loginPanel, a, button, input, label")
-    )
-      return;
-    event.preventDefault();
-    if (event.type === "mousedown") setSeason(nextLoginSeason);
-  }
-
   async function signInWithPassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -78,19 +55,19 @@ export default function LoginScreen({
   }
 
   return (
-    <main
-      className="loginPage"
-      onMouseDown={previewSeason}
-      onMouseUp={previewSeason}
-      onAuxClick={previewSeason}
-    >
-      <LoginScene
-        key={season}
-        season={season}
-        phrase={seasonPhrase(season, new Date(date))}
-      />
+    <main className="loginPage">
+      <div className="loginArtwork">
+        <Image
+          loading="eager"
+          unoptimized
+          src="/isu-symbol.svg"
+          width="378"
+          height="204"
+          alt="이수그룹"
+        />
+        <span aria-hidden="true" className="loginBand" />
+      </div>
       <div className="loginCardColumn">
-        <LoginSlogan />
         <section className="loginPanel" aria-labelledby="loginTitle">
           <p className="loginEyebrow">ISU 그룹웨어</p>
           <h1 id="loginTitle">로그인</h1>
