@@ -557,9 +557,20 @@ export const chatMembers = pgTable(
       .references(() => employees.id),
     fromSeq: integer("from_seq").notNull(),
     readSeq: integer("read_seq").notNull().default(0),
+    notificationMode: varchar("notification_mode", {
+      length: 8,
+      enum: ["all", "mentions", "off"],
+    })
+      .notNull()
+      .default("all"),
+    notificationVersion: integer("notification_version").notNull().default(1),
   },
   (t) => [
     primaryKey({ columns: [t.roomId, t.employeeId] }),
+    check(
+      "chat_notification_mode_check",
+      sql`${t.notificationMode} IN ('all','mentions','off')`,
+    ),
     index("chat_member_rooms_idx").on(t.employeeId, t.roomId),
   ],
 );
@@ -573,6 +584,10 @@ export const chatMessages = pgTable(
     senderId: uuid("sender_id")
       .notNull()
       .references(() => employees.id),
+    mentionedEmployeeIds: uuid("mentioned_employee_ids")
+      .array()
+      .notNull()
+      .default(sql`'{}'::uuid[]`),
     body: text("body").notNull(),
     sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
   },

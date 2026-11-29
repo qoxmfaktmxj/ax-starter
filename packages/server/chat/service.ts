@@ -140,6 +140,8 @@ function roomSummaries(
       id: rooms.id,
       title: rooms.title,
       unread: sql<number>`(${unread})`,
+      notificationMode: members.notificationMode,
+      notificationVersion: members.notificationVersion,
     })
     .from(rooms)
     .innerJoin(members, eq(rooms.id, members.roomId))
@@ -155,7 +157,11 @@ function roomSummaries(
 export async function chatDelivery(ctx: ExecutionContext, event: ChatSignal) {
   return db.transaction(async (tx) => {
     const a = await actor(tx, ctx);
-    if (event.kind === "read" && event.employeeId !== a.employeeId) return null;
+    if (
+      (event.kind === "read" || event.kind === "notifications") &&
+      event.employeeId !== a.employeeId
+    )
+      return null;
     if (event.kind === "read" && !event.roomId) return { type: "rooms" };
     if (event.kind === "retention") return { type: "sync" };
     const roomId = event.roomId!;
@@ -165,9 +171,10 @@ export async function chatDelivery(ctx: ExecutionContext, event: ChatSignal) {
       : undefined;
     const [room] = await roomSummaries(tx, a.employeeId, visible, roomId);
     if (!room) return null;
-    if (event.kind === "read") return { type: "rooms", room };
+    if (event.kind === "read" || event.kind === "notifications")
+      return { type: "rooms", room };
     const [member] = await tx
-      .select({ fromSeq: members.fromSeq })
+      .select({ fromSeq: members.fromSeq, readSeq: members.readSeq })
       .from(members)
       .where(
         and(
@@ -181,7 +188,10 @@ export async function chatDelivery(ctx: ExecutionContext, event: ChatSignal) {
       return { type: "room", roomId: event.roomId, room };
     if (event.seq < member.fromSeq) return null;
     const [message] = await tx
-      .select(messageFields)
+      .select({
+        ...messageFields,
+        mentioned: sql<boolean>`${a.employeeId}::uuid = ANY(${messages.mentionedEmployeeIds})`,
+      })
       .from(messages)
       .innerJoin(employees, eq(employees.id, messages.senderId))
       .where(
@@ -192,7 +202,17 @@ export async function chatDelivery(ctx: ExecutionContext, event: ChatSignal) {
         ),
       );
     return message
-      ? { type: "message", roomId: event.roomId, message, room }
+      ? {
+          type: "message",
+          roomId: event.roomId,
+          message,
+          room,
+          notify:
+            message.senderId !== a.employeeId &&
+            message.seq > member.readSeq &&
+            (room.notificationMode === "all" ||
+              (room.notificationMode === "mentions" && message.mentioned)),
+        }
       : null;
   });
 }
@@ -279,7 +299,7 @@ export async function queryChat(ctx: ExecutionContext, input: unknown) {
     }
     const room = await membership(tx, a.employeeId, q.roomId);
     const people = await tx
-      .select(person)
+      .select({ ...person, mentionable: sql<boolean>`(${directory(tx)})` })
       .from(members)
       .innerJoin(employees, eq(employees.id, members.employeeId))
       .where(eq(members.roomId, room.id))
@@ -338,6 +358,36 @@ async function invite(
     )
     .onConflictDoNothing();
 }
+// 보낸 시점의 방 참여자를 확인한다. 같은 이름이어도 사번이 다르면 별개의 멘션이다.
+async function resolveMentions(tx: Tx, id: string, body: string) {
+  if (!body.includes("@")) return [];
+  const numbers = [
+    ...new Set(
+      Array.from(body.matchAll(/\[([A-Za-z0-9-]{1,20})\]/g), (m) => m[1]),
+    ),
+  ];
+  if (!numbers.length) return [];
+  const candidates = await tx
+    .select(person)
+    .from(members)
+    .innerJoin(employees, eq(employees.id, members.employeeId))
+    .where(
+      and(
+        eq(members.roomId, id),
+        inArray(employees.employeeNo, numbers),
+        directory(tx),
+      ),
+    );
+  const starts = Array.from(
+    body.matchAll(/(?<![\p{L}\p{N}_@])@/gu),
+    (m) => m.index,
+  );
+  return candidates
+    .filter((p) =>
+      starts.some((at) => body.startsWith(`@${p.name}[${p.employeeNo}]`, at)),
+    )
+    .map((p) => p.id);
+}
 type Reply = { roomId?: string; seq?: number; days?: number; version?: number };
 async function apply(
   tx: Tx,
@@ -378,6 +428,29 @@ async function apply(
     return { roomId: room.id };
   }
   const room = await membership(tx, employeeId, cmd.roomId, true);
+  if (cmd.action === "notifications") {
+    const [saved] = await tx
+      .update(members)
+      .set({
+        notificationMode: cmd.mode,
+        notificationVersion: sql`${members.notificationVersion} + 1`,
+      })
+      .where(
+        and(
+          eq(members.roomId, room.id),
+          eq(members.employeeId, employeeId),
+          eq(members.notificationVersion, cmd.version),
+        ),
+      )
+      .returning({ version: members.notificationVersion });
+    if (!saved)
+      throw new ApiError(
+        409,
+        "CONFLICT",
+        "다른 기기에서 알림 설정을 변경했습니다. 현재 설정을 확인하세요.",
+      );
+    return { roomId: room.id, version: saved.version };
+  }
   if (cmd.action === "invite") {
     await invite(
       tx,
@@ -388,10 +461,15 @@ async function apply(
     );
     return { roomId: room.id };
   }
+  const mentionedEmployeeIds = await resolveMentions(tx, room.id, cmd.body);
   const seq = room.lastSeq + 1;
-  await tx
-    .insert(messages)
-    .values({ roomId: room.id, senderId: employeeId, seq, body: cmd.body });
+  await tx.insert(messages).values({
+    roomId: room.id,
+    senderId: employeeId,
+    seq,
+    body: cmd.body,
+    mentionedEmployeeIds,
+  });
   await tx
     .update(rooms)
     .set({ lastSeq: seq, updatedAt: sql`clock_timestamp()` })
@@ -457,6 +535,12 @@ export async function changeChat(ctx: ExecutionContext, input: unknown) {
       source: "groupware",
     });
     if (cmd.action === "retention") await notifyChat(tx, { kind: "retention" });
+    else if (cmd.action === "notifications")
+      await notifyChat(tx, {
+        kind: "notifications",
+        employeeId: a.employeeId,
+        roomId: cmd.roomId,
+      });
     else if (result.roomId) {
       if (cmd.action === "send" && result.seq)
         await notifyChat(tx, {

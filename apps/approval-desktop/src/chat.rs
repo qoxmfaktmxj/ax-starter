@@ -12,6 +12,9 @@ use std::collections::{BTreeMap, HashMap};
 use uuid::Uuid;
 
 mod live;
+mod mentions;
+mod preferences;
+use preferences::NotificationMode;
 mod policy;
 mod toast;
 
@@ -29,6 +32,8 @@ struct Person {
     number: String,
     #[serde(default)]
     organization: String,
+    #[serde(default)]
+    mentionable: bool,
 }
 #[derive(Deserialize)]
 struct People {
@@ -41,6 +46,10 @@ struct RoomRow {
     id: Uuid,
     title: String,
     unread: u32,
+    #[serde(default, rename = "notificationMode")]
+    notification_mode: NotificationMode,
+    #[serde(default, rename = "notificationVersion")]
+    notification_version: u32,
 }
 #[derive(Deserialize)]
 struct Rooms {
@@ -55,6 +64,8 @@ struct Message {
     sender_id: Uuid,
     sender: String,
     body: String,
+    #[serde(default)]
+    mentioned: bool,
     sent_at: String,
 }
 #[derive(Deserialize)]
@@ -103,6 +114,7 @@ pub fn policy_view(client: Client, cx: &mut App) -> AnyView {
     cx.new(|cx| policy::Policy::new(client, cx)).into()
 }
 pub struct Chat {
+    saving_mode: Option<Uuid>,
     shown: bool,
     window_active: bool,
     hwnd: Option<isize>,
@@ -163,6 +175,7 @@ impl Chat {
         });
         let mut chat = Self {
             hwnd,
+            saving_mode: None,
             shown: false,
             window_active: win.is_window_active(),
             notification_error: notifications.is_none(),
@@ -295,8 +308,20 @@ impl Chat {
         }
         self.rooms.insert(0, row);
     }
-    fn summary(&mut self, row: RoomRow, move_to_front: bool, cx: &mut Context<Self>) {
-        if row.unread == 0
+    fn summary(&mut self, mut row: RoomRow, move_to_front: bool, cx: &mut Context<Self>) {
+        if let Some(newer) = self
+            .rooms
+            .iter()
+            .find(|r| r.id == row.id && r.notification_version > row.notification_version)
+        {
+            row.notification_mode = newer.notification_mode;
+            row.notification_version = newer.notification_version;
+        }
+        if (row.unread == 0
+            || self
+                .rooms
+                .iter()
+                .any(|r| r.id == row.id && r.notification_mode != row.notification_mode))
             && let Some(n) = &mut self.notifications
         {
             n.clear(row.id);
@@ -329,16 +354,14 @@ impl Chat {
         self.refresh(cx);
         cx.notify();
     }
-    fn open(&mut self, id: Uuid, win: &mut Window, cx: &mut Context<Self>) {
+    fn open(&mut self, id: Uuid, cx: &mut Context<Self>) {
         self.change_page(Page::Room);
         self.current = Some(id);
         self.room = None;
         self.cursors.clear();
         self.show_people = false;
         self.read_through = 0;
-        self.drafts
-            .entry(id)
-            .or_insert_with(|| entry(win, cx, true));
+
         self.scroll = ScrollHandle::new();
         self.refresh(cx);
         cx.notify();
@@ -578,7 +601,7 @@ impl Chat {
                     label,
                     false,
                     cx,
-                    move |s, win, cx| s.open(id, win, cx),
+                    move |s, _, cx| s.open(id, cx),
                 )
                 .w_full()
                 .justify_start()
@@ -804,10 +827,22 @@ impl Chat {
     fn room_view(&mut self, win: &mut Window, cx: &mut Context<Self>) -> Div {
         let id = self.current.unwrap();
         let locked = self.locked();
+        let owner = cx.weak_entity();
         let input = self
             .drafts
             .entry(id)
-            .or_insert_with(|| entry(win, cx, true))
+            .or_insert_with(|| {
+                let input = entry(win, cx, true);
+                input.update(cx, |state, _| {
+                    state.lsp.completion_provider =
+                        Some(std::rc::Rc::new(mentions::Participants {
+                            room: id,
+                            chat: owner,
+                            searching: std::cell::Cell::new(false),
+                        }));
+                });
+                input
+            })
             .clone();
         let mut base = div()
             .size_full()
@@ -863,6 +898,9 @@ impl Chat {
                 cx,
                 |s, w, cx| s.picker(Page::Invite, w, cx),
             ));
+        if let Some(row) = self.rooms.iter().find(|r| r.id == id) {
+            top = top.child(self.notification_menu(row, cx));
+        }
         base = base.child(top);
         if self.show_people {
             base = base.child(
@@ -958,7 +996,11 @@ impl Chat {
                     .border_t_1()
                     .border_color(palette(cx).line)
                     .pt_2()
-                    .child(div().text_sm().child(text(cx, "메시지", "Message")))
+                    .child(div().text_sm().child(text(
+                        cx,
+                        "메시지 (@로 참여자 찾기)",
+                        "Message (@ to mention)",
+                    )))
                     .child(Input::new(&input).h(rems(3.)).disabled(locked)),
             )
             .child(
@@ -985,7 +1027,7 @@ impl Render for Chat {
             && !self.locked()
             && let Some(room) = self.target.take()
         {
-            self.open(room, win, cx);
+            self.open(room, cx);
         }
         let mut frame = div().size_full().min_h_0().flex().flex_col().gap_2();
         if self.notification_error {

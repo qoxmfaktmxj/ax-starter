@@ -3045,6 +3045,7 @@ dependencies = [
 name = "isu-approvals"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "async-channel 2.5.0",
  "async-net",
  "async-tungstenite",
@@ -3053,6 +3054,7 @@ dependencies = [
  "gpui",
  "gpui-component",
  "gpui-component-assets",
+ "lsp-types",
  "percent-encoding",
  "raw-window-handle",
  "serde",

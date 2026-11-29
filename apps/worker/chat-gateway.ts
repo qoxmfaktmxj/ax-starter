@@ -55,7 +55,7 @@ export async function startChatGateway() {
 
   async function dispatch(event: ChatSignal, clients: Peer[]) {
     if (!clients.length) return;
-    if (event.kind === "read")
+    if (event.kind === "read" || event.kind === "notifications")
       clients = clients.filter((p) => p.employeeId === event.employeeId);
     if (event.kind === "room" || event.kind === "message") {
       const recipients = new Set(

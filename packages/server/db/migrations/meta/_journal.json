@@ -92,6 +92,13 @@
       "when": 1795886283181,
       "tag": "0012_chat_expiration_boundary",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795944396549,
+      "tag": "0013_chat_mentions_notifications",
+      "breakpoints": true
     }
   ]
 }

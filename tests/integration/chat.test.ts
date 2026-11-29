@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { resolveActorContext } from "../../packages/server/auth/context";
 import {
@@ -183,6 +183,69 @@ it("isolates rooms, preserves each invite's history boundary, unread counts and 
   expect(await chatDelivery(ctx[4], read)).toBeNull();
   expect(await queryChat(ctx[3], { view: "rooms" })).toMatchObject({
     rooms: [{ id, unread: 0 }],
+  });
+});
+it("persists each member's room mode and resolves mentions only from eligible room participants", async () => {
+  const id = await room(),
+    another = await room();
+  const pref = {
+    action: "notifications",
+    roomId: id,
+    mode: "mentions",
+    version: 1,
+    requestId: randomUUID(),
+  };
+  const notify = async (i: number, body: string, roomId = id) => {
+    const { seq } = await send(0, roomId, body);
+    return chatDelivery(ctx[i], { kind: "message", roomId, seq: seq! });
+  };
+  const token = (i: number) => `@가상채팅${tag}${i}[${tag}${i}]`;
+  expect(await notify(1, "일반 메시지")).toMatchObject({
+    notify: true,
+    room: { notificationMode: "all" },
+  });
+  const saved = await changeChat(ctx[1], pref);
+  expect(saved.version).toBe(2);
+  expect(await changeChat(ctx[1], pref)).toEqual(saved);
+  await expect(
+    changeChat(ctx[1], { ...pref, mode: "off", requestId: randomUUID() }),
+  ).rejects.toMatchObject({ status: 409 });
+  await expect(changeChat(ctx[3], pref)).rejects.toMatchObject({ status: 404 });
+  expect(await notify(1, "일반 메시지")).toMatchObject({
+    notify: false,
+    message: { mentioned: false },
+  });
+  expect(await notify(1, token(2))).toMatchObject({ notify: false });
+  expect(await notify(1, "mail" + token(1))).toMatchObject({ notify: false });
+  expect(
+    await notify(1, [token(1), token(1), token(2), token(3)].join(" ")),
+  ).toMatchObject({ notify: true, message: { mentioned: true } });
+  const [last] = await db
+    .select({ ids: chatMessages.mentionedEmployeeIds })
+    .from(chatMessages)
+    .where(and(eq(chatMessages.roomId, id), eq(chatMessages.seq, 5)));
+  expect(last.ids.sort()).toEqual([people[1], people[2]].sort());
+  expect(await notify(1, "다른 방", another)).toMatchObject({
+    notify: true,
+    room: { notificationMode: "all" },
+  });
+  expect(await notify(2, "다른 수신자")).toMatchObject({ notify: true });
+  await changeChat(ctx[1], {
+    ...pref,
+    mode: "off",
+    version: 2,
+    requestId: randomUUID(),
+  });
+  expect(await notify(1, token(1))).toMatchObject({
+    notify: false,
+    message: { mentioned: true },
+    room: { notificationVersion: 3, notificationMode: "off" },
+  });
+  expect(await notify(1, "일반")).toMatchObject({ notify: false });
+  expect(await queryChat(ctx[1], { view: "rooms" })).toMatchObject({
+    rooms: expect.arrayContaining([
+      expect.objectContaining({ id, unread: 8, notificationMode: "off" }),
+    ]),
   });
 });
 it("rechecks active HR status and rolls back the entire invitation if one target is unavailable", async () => {

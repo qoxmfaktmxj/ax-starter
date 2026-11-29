@@ -9,6 +9,8 @@ name = "isu-workspace"
 path = "src/workspace.rs"
 
 [dependencies]
+anyhow = "1"
+lsp-types = "0.97"
 percent-encoding = "2"
 raw-window-handle = "0.6"
 chrono = { version = "0.4", default-features = false, features = ["std"] }

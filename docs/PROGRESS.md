@@ -914,3 +914,14 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - cargo build/test --release --locked, cargo fmt --check, pnpm check, pnpm test를 실행했다. Rust 기본 검사 23개와 웹 단위 43개가 통과했다. Rust 외부 픽스처 검사 8개는 기본 검사에서 제외됐다. 격리 PostgreSQL 통합 56개, Chromium 전체 100개가 통과했다. 최초의 대상 브라우저 검사에서 네이티브용 서버와 브라우저 사이의 출처가 달라 요청이 거절됐다. 브라우저 전용 환경에서 올바른 동일 출처로 두 채팅 시나리오와 전체 검사를 다시 실행했다. [Rust 검사](../output/chat-toast/accepted-tests.log), [통합 검사](../output/chat-toast/integration.log), [브라우저 검사](../output/chat-toast/browser-full.log)
 - 3188번 시연 웹과 Worker를 갱신하고 실제 로그인으로 WebSocket ready의 HR 식별자를 확인했다. 설치 위치의 Windows 실행 파일 SHA-256이 실창 검사와 일치했다. [시연 확인](../output/chat-toast/demo.log)
 - 세 격리 Compose 프로젝트에서 전용 자원을 확인하고 down --volumes --remove-orphans를 실행했다. 각각 남은 컨테이너, 네트워크, 볼륨이 0개였다. [정리 확인](../output/chat-toast/cleanup-badge.log)
+
+## 2026-11-29 Windows 채팅방 알림 설정과 참여자 멘션
+
+성공 기준은 방마다 내 설정을 저장하고, 작성 중 이름 또는 사번으로 그 방 참여자를 멘션하며, 최소화한 Windows 앱의 알림과 안 읽은 수를 세 설정에서 확인하는 것이다.
+
+- 참여자 행에 알림 모드와 버전을 추가했다. 이전 데이터와 신규 참여자의 기본은 전체 알림이다. 서버는 발송 시점의 이름, 사번, 방 참여와 활성 HR 계정을 확인해 메시지에 멘션 대상 사원 ID를 저장한다. 재시도는 같은 결과를 사용하고 설정 버전 충돌은 409로 돌려준다.
+- Windows 릴리스 앱에서 이름과 사번으로 후보를 찾고 Enter로 선택해 실제 저장 본문을 확인했다. 같은 계정으로 다시 로그인한 뒤 세 방의 서로 다른 설정을 조회했고, 다른 참여자의 설정은 전체 알림으로 유지됐다. [작성창](../output/chat-mentions/accepted/name-suggests-member.png)
+- 창을 최소화하고 일반 메시지와 타인 멘션을 보냈을 때 전체 알림 방만 Windows 알림 기록에 나타났다. 나를 멘션하자 전체 알림 방과 멘션 전용 방에서만 알림이 왔다. 알림을 끈 방의 안 읽은 수는 2건으로 증가했고 창은 계속 최소화 상태였다. [실창과 Windows 알림 기록 검증](../output/chat-mentions/accepted/evidence.json)
+- cargo build/test --release --locked, cargo fmt --check, pnpm check, pnpm test, Drizzle 마이그레이션 검사 통과. Rust 기본 검사 24개, 웹 단위 43개, 격리 PostgreSQL 통합 57개, 채팅 브라우저 회귀 검사 2개 통과. Rust 외부 픽스처 검사 8개는 기본 실행에서 제외됐다. [Rust](../output/chat-mentions/final-rust-tests.log), [통합](../output/chat-mentions/integration.log), [브라우저](../output/chat-mentions/browser.log)
+- 3188 시연 DB에 0013 마이그레이션을 적용하고 웹과 Worker를 갱신했다. 로그인한 계정으로 방 목록 조회와 WebSocket ready를 확인했으며, 설치 위치의 실행 파일과 실창 검증 파일의 SHA-256이 일치했다. [시연 확인](../output/chat-mentions/demo-check.log)
+- ax-mention-261129와 ax-mention-browser-261129의 전용 자원을 확인하고 down --volumes --remove-orphans를 실행했다. 각각 남은 컨테이너, 네트워크, 볼륨은 0개였다.

@@ -28,6 +28,7 @@ enum Event {
         room_id: Uuid,
     },
     Message {
+        notify: Option<bool>,
         room: Option<RoomRow>,
         #[serde(rename = "roomId")]
         room_id: Uuid,
@@ -241,6 +242,7 @@ impl Chat {
             Event::Message {
                 room_id,
                 message,
+                notify,
                 room,
             } => {
                 let was_seen = self.seen.entry(room_id).or_default();
@@ -254,7 +256,15 @@ impl Chat {
                 } else if !self.reading(room_id) {
                     self.refresh_rooms(cx);
                 }
-                if unread
+                let mode = self
+                    .rooms
+                    .iter()
+                    .find(|r| r.id == room_id)
+                    .map(|r| r.notification_mode)
+                    .unwrap_or_default();
+                if mode.allows(message.mentioned)
+                    && notify.unwrap_or(true)
+                    && unread
                     && self.me.is_some_and(|me| me != message.sender_id)
                     && !self.reading(room_id)
                     && let Some(n) = &mut self.notifications
@@ -265,11 +275,19 @@ impl Chat {
                         .find(|r| r.id == room_id)
                         .map(|r| r.title.as_str())
                         .unwrap_or("ISU Workspace");
-                    let detail = text(
-                        cx,
-                        &format!("{}님이 메시지를 보냈습니다.", message.sender),
-                        &format!("New message from {}", message.sender),
-                    );
+                    let detail = if message.mentioned {
+                        text(
+                            cx,
+                            &format!("{}님이 나를 멘션했습니다.", message.sender),
+                            &format!("{} mentioned you", message.sender),
+                        )
+                    } else {
+                        text(
+                            cx,
+                            &format!("{}님이 메시지를 보냈습니다.", message.sender),
+                            &format!("New message from {}", message.sender),
+                        )
+                    };
                     self.notification_error = n.show(room_id, title, &detail).is_err();
                 }
                 if self.page == Page::Room

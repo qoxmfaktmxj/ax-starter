@@ -7,6 +7,7 @@ const employeeIds = z
   .transform((ids) => [...new Set(ids)].sort());
 const roomId = z.uuid();
 const requestId = z.uuid();
+export const notificationMode = z.enum(["all", "mentions", "off"]);
 export const chatCommand = z.discriminatedUnion("action", [
   z
     .object({
@@ -35,6 +36,15 @@ export const chatCommand = z.discriminatedUnion("action", [
     .strict(),
   z
     .object({
+      action: z.literal("notifications"),
+      roomId,
+      requestId,
+      mode: notificationMode,
+      version: z.number().int().positive(),
+    })
+    .strict(),
+  z
+    .object({
       action: z.literal("retention"),
       requestId,
       days: z.union([z.literal(0), z.literal(30)]),
@@ -56,6 +66,7 @@ export const chatSignal = z.discriminatedUnion("kind", [
     roomId: roomId.optional(),
     employeeId: z.uuid(),
   }),
+  z.object({ kind: z.literal("notifications"), roomId, employeeId: z.uuid() }),
   z.object({ kind: z.literal("retention") }),
 ]);
 export type ChatSignal = z.infer<typeof chatSignal>;
