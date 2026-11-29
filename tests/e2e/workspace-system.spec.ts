@@ -1,3 +1,8 @@
+import {
+  openWorkspacePage,
+  openSettings,
+  closeSettings,
+} from "./workspace-navigation";
 import { expect, test } from "@playwright/test";
 import { signInToEmployees, signInWithPassword } from "./login";
 import { textContrast } from "./text-contrast";
@@ -6,7 +11,7 @@ test("the component catalog shows three save states in all four themes", async (
   page,
 }) => {
   await signInWithPassword(page, "org-manager");
-  await page.getByRole("button", { name: "디자인 시스템" }).click();
+  await openWorkspacePage(page, "디자인 시스템");
   const componentTab = page.getByRole("tab", { name: "컴포넌트" });
   await page.getByRole("tab", { name: "화면 템플릿" }).focus();
   await page.keyboard.press("ArrowRight");
@@ -40,10 +45,10 @@ test("the component catalog shows three save states in all four themes", async (
   });
   for (const brand of ["코발트", "ISU"]) {
     for (const mode of ["라이트", "다크"]) {
-      await page.getByRole("button", { name: "화면 설정" }).click();
+      await openSettings(page);
       await page.getByRole("radio", { name: brand }).check();
       await page.getByRole("radio", { name: mode }).check();
-      await page.getByRole("button", { name: "닫기" }).click();
+      await closeSettings(page);
       await expect(ready).toBeEnabled();
       await expect(pending).toBeDisabled();
       await expect(pending).toHaveAttribute("aria-busy", "true");
@@ -81,7 +86,7 @@ test("permissions and related grids follow the signed-in user and selected cours
   page,
 }) => {
   await signInWithPassword(page, "org-manager");
-  await page.getByRole("button", { name: "디자인 시스템" }).click();
+  await openWorkspacePage(page, "디자인 시스템");
   await page.getByLabel("메뉴 배치").selectOption("top");
   await page.getByRole("button", { name: "그리드 4개" }).click();
   const master = page.getByRole("region", { name: "교육 과정", exact: true });
@@ -108,7 +113,7 @@ test("permissions and related grids follow the signed-in user and selected cours
   await expect(
     page.getByRole("row").filter({ hasText: "급여" }).getByText("제한"),
   ).toHaveCount(3);
-  await expect(page.getByRole("button", { name: "감사 기록" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "감사 기록" })).toHaveCount(0);
 });
 
 test("a new employee search resets the page and indicates a pending query", async ({

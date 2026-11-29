@@ -1,3 +1,4 @@
+import { openWorkspacePage } from "./workspace-navigation";
 import { expect, test } from "@playwright/test";
 import { signInToEmployees } from "./login";
 import { textContrast } from "./text-contrast";
@@ -24,7 +25,7 @@ for (const theme of ["cobalt", "isu"]) {
       await expect(
         page.getByRole("gridcell", { name: "E001", exact: true }),
       ).toBeVisible();
-      await page.getByRole("button", { name: "디자인 시스템" }).click();
+      await openWorkspacePage(page, "디자인 시스템");
       await page.getByRole("tab", { name: "컴포넌트" }).click();
       await page
         .getByRole("button", { name: "입력 필드", exact: true })

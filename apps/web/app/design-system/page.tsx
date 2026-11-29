@@ -10,7 +10,8 @@ import {
   CoursePickerExample,
   EducationRequestExample,
 } from "./WorkflowExamples";
-import { authClient } from "../../auth-client";
+import { signOutWorkspace } from "../leaveWorkspace";
+import { availableShortcuts, groupwareMenu } from "../home/navigation";
 import {
   DataGrid,
   type GridColumn,
@@ -141,6 +142,8 @@ function CourseDetailTabs({
 }
 
 const permissionNames: Record<Permission, string> = {
+  "chat.use": "직원 채팅",
+  "chat.retention.manage": "채팅 보관 설정",
   "mail.use": "메일 송수신",
   "education.submit": "교육 신청 상신",
   "approval.decide": "배정된 결재 처리",
@@ -332,66 +335,8 @@ export default function DesignSystemPage() {
     <WorkspaceShell
       layout={layout}
       scopeLabel={t(scopeLabel(me.dataScope))}
-      onSignOut={() =>
-        void authClient.signOut().then(() => window.location.assign("/login"))
-      }
-      menu={[
-        ...(me.permissions.includes("emp.read")
-          ? [
-              {
-                label: "사원관리",
-                icon: "people" as const,
-                onSelect: () => window.location.assign("/employees"),
-              },
-            ]
-          : []),
-        ...(me.permissions.includes("emp.read")
-          ? [
-              {
-                label: "인사/조직",
-                icon: "user" as const,
-                onSelect: () => window.location.assign("/organization"),
-              },
-            ]
-          : []),
-        ...(me.permissions.includes("education.draft")
-          ? [
-              {
-                label: "내 신청함",
-                icon: "inbox" as const,
-                onSelect: () => window.location.assign("/my-requests"),
-              },
-            ]
-          : []),
-        ...(me.permissions.includes("approval.decide")
-          ? [
-              {
-                label: "내 결재함",
-                icon: "inbox" as const,
-                onSelect: () => window.location.assign("/approvals"),
-              },
-            ]
-          : []),
-        ...(me.permissions.includes("audit.read")
-          ? [
-              {
-                label: "감사 기록",
-                icon: "audit" as const,
-                onSelect: () => window.location.assign("/audit"),
-              },
-            ]
-          : []),
-        {
-          label: "디자인 시스템",
-          icon: "layout",
-          active: true,
-          onSelect: () => {
-            setSection("templates");
-            if (!showingList) setSelected(null);
-            setView("grids");
-          },
-        },
-      ]}
+      onSignOut={signOutWorkspace}
+      menu={groupwareMenu(availableShortcuts(me.permissions), "/design-system")}
     >
       <Tabs.Root
         className="workspaceMain workCatalog"

@@ -11,15 +11,17 @@ export function SubmitReview({
   course,
   reason,
   onPending,
+  onUnauthorized,
 }: {
   course: { code: string; name: string };
   reason: string;
+  onUnauthorized: () => void;
   onPending: (pending: boolean) => void;
   draft: { id: string; rowVersion: number };
 }) {
   const { t } = useLanguage();
   const path = "/api/requests/" + draft.id;
-  const review = useRemote<EducationReview>(path + "/review");
+  const review = useRemote<EducationReview>(path + "/review", onUnauthorized);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const key = useRef(""),
@@ -39,11 +41,15 @@ export function SubmitReview({
     setError("");
     key.current ||= clientUuid();
     try {
-      const res = await postJson<ApprovalResult>(path + "/submit", {
-        requestId: key.current,
-        rowVersion: data.rowVersion,
-        reviewToken: data.reviewToken,
-      });
+      const res = await postJson<ApprovalResult>(
+        path + "/submit",
+        {
+          requestId: key.current,
+          rowVersion: data.rowVersion,
+          reviewToken: data.reviewToken,
+        },
+        onUnauthorized,
+      );
       window.location.assign("/approvals?box=mine&id=" + res.id);
     } catch (err) {
       if (err instanceof RequestFailure && err.approvalId) {

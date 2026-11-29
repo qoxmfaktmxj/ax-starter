@@ -7,7 +7,7 @@ import {
   GridPanel,
   WorkspaceShell,
 } from "@/packages/ui/workspace/Workspace";
-import { authClient } from "../../auth-client";
+import { signOutWorkspace } from "../leaveWorkspace";
 import { availableShortcuts, groupwareMenu } from "../home/navigation";
 import { scopeLabel, useWorkspaceUser } from "../useWorkspaceUser";
 import "./audit.css";
@@ -82,9 +82,7 @@ export default function AuditPage() {
             ? "제한"
             : "권한을 확인하고 있습니다."
       }
-      onSignOut={() =>
-        void authClient.signOut().then(() => window.location.assign("/login"))
-      }
+      onSignOut={signOutWorkspace}
     >
       <section className="workspaceMain">
         <header className="workspaceHeader">

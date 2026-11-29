@@ -1,3 +1,4 @@
+import { openWorkspacePage } from "./workspace-navigation";
 import { expect, test, type BrowserContext } from "@playwright/test";
 import { signInWithPassword } from "./login";
 
@@ -24,7 +25,7 @@ test("구매요청 2단계 승인 후 공급사 A와 B로 행별 분할 발주�
       first = await login("org-manager"),
       last = await login("purchase-manager"),
       buyer = await login("purchase-buyer");
-    await user.getByRole("button", { name: "구매요청", exact: true }).click();
+    await openWorkspacePage(user, "구매요청");
     await user.getByRole("button", { name: "새 구매요청" }).click();
     await user
       .getByRole("combobox", { name: "품목 1", exact: true })
@@ -60,7 +61,7 @@ test("구매요청 2단계 승인 후 공급사 A와 B로 행별 분할 발주�
       [first, "구매 책임자 결재 대기"],
       [last, "승인 완료"],
     ] as const) {
-      await p.getByRole("button", { name: "내 결재함", exact: true }).click();
+      await openWorkspacePage(p, "내 결재함");
       await p.getByRole("button", { name: new RegExp(receipt) }).click();
       await expect(p.getByRole("region", { name: "접수 상세" })).toContainText(
         "10대",
@@ -70,7 +71,7 @@ test("구매요청 2단계 승인 후 공급사 A와 B로 행별 분할 발주�
         stage,
       );
     }
-    await buyer.getByRole("button", { name: "발주 대기", exact: true }).click();
+    await openWorkspacePage(buyer, "발주 대기");
     await buyer.getByRole("button", { name: new RegExp(receipt) }).click();
     const pane = buyer.getByRole("region", { name: "발주 배정" });
     await pane.getByRole("button", { name: "배정 검토" }).click();
@@ -160,7 +161,7 @@ test("관리 화면에서 구매 결재선을 미리 보고 새 버전을 적용
   page,
 }) => {
   await signInWithPassword(page, "hr-admin");
-  await page.getByRole("button", { name: "결재선 관리", exact: true }).click();
+  await openWorkspacePage(page, "결재선 관리");
   await page
     .getByRole("combobox", { name: "업무 유형", exact: true })
     .selectOption("purchase");

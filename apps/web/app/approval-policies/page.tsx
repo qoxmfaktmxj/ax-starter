@@ -1,7 +1,12 @@
 "use client";
 import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
 
-import { useEffect, useState } from "react";
+import {
+  usePurchaseNavigation,
+  usePurchaseDraft,
+  usePurchaseExpiry,
+} from "../purchasing/PurchaseNavigation";
+import { useRef, useState } from "react";
 import { ActionButton } from "@/packages/ui/workspace/Workspace";
 import type {
   PolicyDirectory,
@@ -34,6 +39,17 @@ function EditPolicy({
       null,
     );
   const mutation = useMutation();
+  const unauthorized = usePurchaseExpiry();
+  const originalLabels = useRef(new WeakMap<PolicyStep, string>());
+  usePurchaseDraft({
+    dirty: false,
+    busy: mutation.busy,
+    recovery: steps
+      .filter((step) => originalLabels.current.has(step))
+      .map((step) => step.label)
+      .join("\n"),
+  });
+  const navigate = usePurchaseNavigation();
   function edit(next: PolicyStep[]) {
     setSteps(next);
     onDirty(JSON.stringify(next) !== JSON.stringify(policy.steps));
@@ -41,6 +57,8 @@ function EditPolicy({
     mutation.setError("");
   }
   function replace(i: number, step: PolicyStep) {
+    const original = originalLabels.current.get(steps[i]) ?? steps[i].label;
+    if (step.label !== original) originalLabels.current.set(step, original);
     edit(steps.map((s, n) => (n === i ? step : s)));
   }
   function move(i: number, to: number) {
@@ -190,10 +208,14 @@ function EditPolicy({
               onClick={() =>
                 void mutation.run(async () =>
                   setPreview(
-                    await postJson("/api/approval-policies/preview", {
-                      ...body,
-                      applicantId: applicant,
-                    }),
+                    await postJson(
+                      "/api/approval-policies/preview",
+                      {
+                        ...body,
+                        applicantId: applicant,
+                      },
+                      unauthorized,
+                    ),
                   ),
                 )
               }
@@ -233,10 +255,12 @@ function EditPolicy({
           <div role="alert" className="inboxError">
             {t(mutation.error)}{" "}
             <ActionButton
-              onClick={() => {
-                onDirty(false);
-                reload();
-              }}
+              onClick={() =>
+                navigate(() => {
+                  onDirty(false);
+                  reload();
+                })
+              }
             >
               {t("최신 버전 다시 조회")}
             </ActionButton>
@@ -248,15 +272,14 @@ function EditPolicy({
 }
 function Policies() {
   const { t } = useLanguage();
-  const remote = useRemote<PolicyDirectory>("/api/approval-policies");
+  const remote = useRemote<PolicyDirectory>(
+    "/api/approval-policies",
+    usePurchaseExpiry(),
+  );
   const [kind, setKind] = useState<PolicyKind>("education");
   const [dirty, setDirty] = useState(false);
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  usePurchaseDraft({ dirty });
+  const navigate = usePurchaseNavigation();
   if (!remote.data) return <FetchState {...remote} />;
   const policy = remote.data.policies.find((p) => p.kind === kind)!;
   return (
@@ -266,13 +289,11 @@ function Policies() {
         <select
           value={kind}
           onChange={(e) => {
-            if (
-              !dirty ||
-              window.confirm(t("작성 중인 정책 변경을 버릴까요?"))
-            ) {
+            const next = e.target.value as PolicyKind;
+            navigate(() => {
               setDirty(false);
-              setKind(e.target.value as PolicyKind);
-            }
+              setKind(next);
+            });
           }}
         >
           {remote.data.policies.map((p) => (
@@ -294,7 +315,11 @@ function Policies() {
 }
 export default function Page() {
   return (
-    <PurchaseShell title="결재선 관리" permission="approval.policy.manage">
+    <PurchaseShell
+      currentHref="/approval-policies"
+      title="결재선 관리"
+      permission="approval.policy.manage"
+    >
       <Policies />
     </PurchaseShell>
   );

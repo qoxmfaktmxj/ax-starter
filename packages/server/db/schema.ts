@@ -537,3 +537,65 @@ export const sentMail = pgTable(
     index("sent_mail_owner_created").on(t.ownerId, t.createdAt, t.id),
   ],
 );
+
+export const chatRooms = pgTable("chat_rooms", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  title: varchar("title", { length: 80 }).notNull(),
+  lastSeq: integer("last_seq").notNull().default(0),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+export const chatMembers = pgTable(
+  "chat_members",
+  {
+    roomId: uuid("room_id")
+      .notNull()
+      .references(() => chatRooms.id, { onDelete: "cascade" }),
+    employeeId: uuid("employee_id")
+      .notNull()
+      .references(() => employees.id),
+    fromSeq: integer("from_seq").notNull(),
+    readSeq: integer("read_seq").notNull().default(0),
+  },
+  (t) => [
+    primaryKey({ columns: [t.roomId, t.employeeId] }),
+    index("chat_member_rooms_idx").on(t.employeeId, t.roomId),
+  ],
+);
+export const chatMessages = pgTable(
+  "chat_messages",
+  {
+    roomId: uuid("room_id")
+      .notNull()
+      .references(() => chatRooms.id, { onDelete: "cascade" }),
+    seq: integer("seq").notNull(),
+    senderId: uuid("sender_id")
+      .notNull()
+      .references(() => employees.id),
+    body: text("body").notNull(),
+    sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.roomId, t.seq] }),
+    index("chat_expiration_idx").on(t.sentAt),
+  ],
+);
+export const chatRetention = pgTable(
+  "chat_retention",
+  {
+    id: integer("id").primaryKey(),
+    days: integer("days").notNull().default(0),
+    expiredThrough: timestamp("expired_through", {
+      withTimezone: true,
+      mode: "string",
+    }),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => [
+    check(
+      "single_chat_retention_policy",
+      sql`${t.id} = 1 AND ${t.days} IN (0, 30)`,
+    ),
+  ],
+);

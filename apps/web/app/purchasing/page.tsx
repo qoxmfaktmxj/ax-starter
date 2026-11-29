@@ -10,6 +10,12 @@ import type {
   PurchaseReview,
 } from "@/packages/contracts/purchasing";
 import type { ApprovalResult } from "@/packages/contracts/approvals";
+import {
+  usePurchaseExpiry,
+  usePurchaseDraft,
+  usePurchaseNavigation,
+} from "./PurchaseNavigation";
+import { leaveWorkspace } from "../leaveWorkspace";
 import { clientUuid } from "../clientUuid";
 import { useRemote, requestJson, RequestFailure } from "../approvals/client";
 import { FetchState, PurchaseShell, useMutation } from "./Workspace";
@@ -21,7 +27,11 @@ const blank = (): DraftLine => ({
 });
 function Editor() {
   const { t } = useLanguage();
-  const workspace = useRemote<Workspace>("/api/purchase-requests"),
+  const unauthorized = usePurchaseExpiry();
+  const workspace = useRemote<Workspace>(
+      "/api/purchase-requests",
+      unauthorized,
+    ),
     mutation = useMutation();
   const [lines, setLines] = useState<DraftLine[]>([]),
     [saved, setSaved] = useState<PurchaseDraft | null>(null),
@@ -29,7 +39,11 @@ function Editor() {
     [review, setReview] = useState<PurchaseReview | null>(null),
     [notice, setNotice] = useState(""),
     [search, setSearch] = useState("");
+  const [invalidField, setInvalidField] = useState("");
   const linked = useRef(false);
+  useEffect(() => {
+    if (invalidField) document.getElementById(invalidField)?.focus();
+  }, [invalidField, mutation.error]);
   useEffect(() => {
     if (!workspace.data || linked.current) return;
     linked.current = true;
@@ -38,20 +52,35 @@ function Editor() {
     const d = workspace.data.drafts.find((x) => x.id === id);
     if (d) {
       setSaved(d);
+      setInvalidField("");
       setLines(d.lines);
       setEditing(true);
     } else setNotice("작성 중인 본인 초안을 찾을 수 없습니다.");
   }, [workspace.data]);
   const dirty =
     editing && JSON.stringify(lines) !== JSON.stringify(saved?.lines ?? []);
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  const request = usePurchaseNavigation();
+  usePurchaseDraft({
+    dirty,
+    busy: mutation.busy,
+    recovery: lines
+      .flatMap((line) => {
+        const old = saved?.lines.find((row) => row.id === line.id);
+        return (
+          [
+            line.itemId !== old?.itemId ? line.itemId : null,
+            line.quantity !== old?.quantity ? line.quantity : null,
+          ]
+            .filter((value) => value != null)
+            .join(" / ") || []
+        );
+      })
+      .join("\n"),
+    save: async () => (await save(false)) === true,
+  });
   function open(d: PurchaseDraft | null) {
     setSaved(d);
+    setInvalidField("");
     setLines(d?.lines ?? [blank()]);
     setEditing(true);
     setReview(null);
@@ -60,13 +89,14 @@ function Editor() {
     mutation.setError("");
   }
   function change(index: number, value: Partial<DraftLine>) {
+    setInvalidField("");
     setLines(lines.map((l, i) => (i === index ? { ...l, ...value } : l)));
   }
   async function save(forReview: boolean) {
     setNotice("");
-    await mutation.run(async () => {
+    return mutation.run(async () => {
       const seen = new Set<string>();
-      for (const [i, l] of lines.entries()) {
+      for (const l of lines) {
         if (
           (l.quantity !== null &&
             (!Number.isInteger(l.quantity) ||
@@ -75,13 +105,11 @@ function Editor() {
           (forReview && (!l.itemId || !l.quantity)) ||
           (l.itemId && seen.has(l.itemId))
         ) {
-          document
-            .getElementById(
-              (!l.itemId || seen.has(l.itemId) ? "item-" : "qty-") + l.id,
-            )
-            ?.focus();
+          setInvalidField(
+            (!l.itemId || seen.has(l.itemId) ? "item-" : "qty-") + l.id,
+          );
           throw new Error(
-            i + 1 + "행의 품목 중복, 선택과 양의 정수 수량을 확인하세요.",
+            "행의 품목 중복, 선택과 양의 정수 수량을 확인하세요.",
           );
         }
         if (l.itemId) seen.add(l.itemId);
@@ -104,11 +132,14 @@ function Editor() {
       if (forReview) {
         const data = await requestJson<PurchaseReview>(
           "/api/purchase-requests/" + current.id + "/review",
+          {},
+          unauthorized,
         );
         if (data.rowVersion !== current.rowVersion)
           throw new Error("초안이 변경되었습니다. 목록에서 다시 여세요.");
         setReview(data);
       } else setNotice("구매요청 초안을 저장했습니다.");
+      return true;
     });
   }
   function submit() {
@@ -119,10 +150,10 @@ function Editor() {
           "/api/purchase-requests/" + saved.id + "/submit",
           { rowVersion: review.rowVersion, reviewToken: review.reviewToken },
         );
-        location.assign("/approvals?box=mine&id=" + r.id);
+        leaveWorkspace("/approvals?box=mine&id=" + r.id);
       } catch (e) {
         if (e instanceof RequestFailure && e.approvalId) {
-          location.assign("/approvals?box=mine&id=" + e.approvalId);
+          leaveWorkspace("/approvals?box=mine&id=" + e.approvalId);
           return;
         }
         if (e instanceof RequestFailure && e.status < 500) setReview(null);
@@ -133,11 +164,8 @@ function Editor() {
   const data = workspace.data;
   return (
     <>
-      <nav className="inboxActions">
-        <a href="/approvals?box=mine">{t("상신한 건")}</a>
-      </nav>
       {mutation.error && (
-        <p role="alert" className="inboxError">
+        <p role="alert" className="inboxError" id="purchase-draft-error">
           {t(mutation.error)}
         </p>
       )}
@@ -218,6 +246,14 @@ function Editor() {
                     {t("품목")} {i + 1}
                     <select
                       id={"item-" + l.id}
+                      aria-invalid={
+                        invalidField === "item-" + l.id || undefined
+                      }
+                      aria-describedby={
+                        invalidField === "item-" + l.id
+                          ? "purchase-draft-error"
+                          : undefined
+                      }
                       value={l.itemId ?? ""}
                       onChange={(e) =>
                         change(i, { itemId: e.target.value || null })
@@ -243,6 +279,12 @@ function Editor() {
                     {t("수량")} {i + 1}
                     <input
                       id={"qty-" + l.id}
+                      aria-invalid={invalidField === "qty-" + l.id || undefined}
+                      aria-describedby={
+                        invalidField === "qty-" + l.id
+                          ? "purchase-draft-error"
+                          : undefined
+                      }
                       type="number"
                       min="1"
                       step="1"
@@ -276,19 +318,14 @@ function Editor() {
                   {t("검토하기")}
                 </ActionButton>
                 <ActionButton
-                  onClick={() => {
-                    if (
-                      !dirty ||
-                      confirm(
-                        "저장하지 않은 변경을 버리고 목록으로 이동할까요?",
-                      )
-                    ) {
+                  onClick={() =>
+                    request(() => {
                       setEditing(false);
                       setNotice("");
                       mutation.setError("");
                       workspace.reload();
-                    }
-                  }}
+                    })
+                  }
                 >
                   {t("목록으로")}
                 </ActionButton>
@@ -302,7 +339,11 @@ function Editor() {
 }
 export default function Page() {
   return (
-    <PurchaseShell title="구매요청" permission="purchase.request">
+    <PurchaseShell
+      currentHref="/purchasing"
+      title="구매요청"
+      permission="purchase.request"
+    >
       <Editor />
     </PurchaseShell>
   );

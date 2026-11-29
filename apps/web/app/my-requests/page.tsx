@@ -1,7 +1,7 @@
 "use client";
 import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import type {
   EducationDraft,
@@ -16,7 +16,12 @@ import {
   TextField,
   WorkspaceShell,
 } from "../../../../packages/ui/workspace/Workspace";
-import { authClient } from "../../auth-client";
+import { availableShortcuts, groupwareMenu } from "../home/navigation";
+import {
+  isLeavingWorkspace,
+  leaveWorkspace,
+  signOutWorkspace,
+} from "../leaveWorkspace";
 import { clientUuid } from "../clientUuid";
 import { scopeLabel, useWorkspaceUser } from "../useWorkspaceUser";
 import { EducationDraftForm } from "./EducationDraftForm";
@@ -27,18 +32,6 @@ type Edit = {
   courseId: string | null;
   reason: string;
 };
-type Destination =
-  | "list"
-  | "latest"
-  | "logout"
-  | "/"
-  | "/employees"
-  | "/organization"
-  | "/design-system"
-  | "/approvals"
-  | "/approvals?box=mine"
-  | "/audit";
-
 function courseTitle(draft: Pick<EducationDraftSummary, "course">) {
   return draft.course
     ? `${draft.course.code} / ${draft.course.name}`
@@ -54,10 +47,14 @@ function matchesQuery(
     .includes(term.trim().toLocaleLowerCase());
 }
 
-async function read<T>(path: string, signal: AbortSignal): Promise<T> {
+async function read<T>(
+  path: string,
+  signal: AbortSignal,
+  onUnauthorized: () => void,
+): Promise<T> {
   const res = await fetch(path, { cache: "no-store", signal });
   if (!res.ok) {
-    if (res.status === 401) window.location.assign("/login");
+    if (res.status === 401 && !signal.aborted) onUnauthorized();
     if (res.status === 409) {
       const problem = await res.json();
       if (problem.approvalId)
@@ -95,12 +92,48 @@ export default function MyRequestsPage() {
   const [conflict, setConflict] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [notice, setNotice] = useState("");
-  const [intent, setIntent] = useState<Destination | null>(null);
+  const [intent, setIntent] = useState<string | null>(null);
   const command = useRef<EducationRequestSave | null>(null);
   const inFlight = useRef(false);
-  const skipUnload = useRef(false);
+  const [expiredInput, setExpiredInput] = useState<string | null>(null);
+  const expired = expiredInput !== null;
+  const lastReason = useRef<string | null>(null);
+  const lastInput = useRef<HTMLElement | null>(null);
+  const loginNotice = useRef<HTMLParagraphElement>(null);
+  const nextAfterSave = useRef<string | null>(null);
+  const ended = useRef(false);
+  const signingOut = useRef(false);
+  const editing = useRef(false);
+  editing.current = !!edit;
+  const onUnauthorized = useCallback(() => {
+    if (!editing.current && !ended.current) {
+      leaveWorkspace("/login");
+      return;
+    }
+    ended.current = true;
+    setExpiredInput(lastReason.current ?? "");
+    nextAfterSave.current = null;
+    command.current = null;
+    setIntent(null);
+    setEdit(null);
+    setInbox(null);
+    setDetail(null);
+    setSelectedId("");
+  }, []);
+  useEffect(() => {
+    if (expired) loginNotice.current?.focus();
+  }, [expired]);
   const focusDetail = useRef(false);
-  const permitted = Boolean(me?.permissions.includes("education.draft"));
+  const permitted =
+    !expired && Boolean(me?.permissions.includes("education.draft"));
+  useEffect(() => {
+    if (
+      me &&
+      !me.permissions.includes("education.draft") &&
+      me.permissions.includes("purchase.request")
+    )
+      window.location.replace("/purchasing");
+  }, [me]);
   const dirty =
     !!edit &&
     (edit.courseId !== (edit.saved?.course?.id ?? null) ||
@@ -124,7 +157,7 @@ export default function MyRequestsPage() {
   useEffect(() => {
     if (!permitted) return;
     const c = new AbortController();
-    read<EducationInbox>("/api/requests", c.signal)
+    read<EducationInbox>("/api/requests", c.signal, onUnauthorized)
       .then((result) => {
         if (!c.signal.aborted) setInbox(result);
       })
@@ -132,12 +165,16 @@ export default function MyRequestsPage() {
         if (!c.signal.aborted) setListError(error.message);
       });
     return () => c.abort();
-  }, [permitted, revision]);
+  }, [permitted, revision, onUnauthorized]);
 
   useEffect(() => {
     if (!selectedId || !permitted || detail?.id === selectedId) return;
     const c = new AbortController();
-    read<EducationDraft>(`/api/requests/${selectedId}`, c.signal)
+    read<EducationDraft>(
+      `/api/requests/${selectedId}`,
+      c.signal,
+      onUnauthorized,
+    )
       .then((result) => {
         if (c.signal.aborted) return;
         setDetail(result);
@@ -147,7 +184,14 @@ export default function MyRequestsPage() {
         if (!c.signal.aborted) setDetailError(error.message);
       });
     return () => c.abort();
-  }, [permitted, selectedId, detailRevision, detail?.id, resumeFromLink]);
+  }, [
+    permitted,
+    selectedId,
+    detailRevision,
+    detail?.id,
+    resumeFromLink,
+    onUnauthorized,
+  ]);
 
   useEffect(() => {
     if (!edit && inbox && (detail || detailError) && focusDetail.current) {
@@ -162,15 +206,15 @@ export default function MyRequestsPage() {
   }, [formVisible]);
 
   useEffect(() => {
-    if (!dirty) return;
+    if (!dirty && !expired) return;
     const warn = (event: BeforeUnloadEvent) => {
-      if (skipUnload.current) return;
+      if (isLeavingWorkspace()) return;
       event.preventDefault();
       event.returnValue = "";
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  }, [dirty, expired]);
 
   function loadList() {
     setInbox(null);
@@ -185,6 +229,8 @@ export default function MyRequestsPage() {
     refreshDetail((v) => v + 1);
   }
   function openForm(saved: EducationDraft | null) {
+    lastReason.current = null;
+    nextAfterSave.current = null;
     command.current = null;
     setSaveError("");
     setConflict(false);
@@ -206,7 +252,7 @@ export default function MyRequestsPage() {
     }
   }
 
-  function go(destination: Destination) {
+  function go(destination: string) {
     setIntent(null);
     if (destination === "list" || destination === "latest") clearFormLink();
     if (destination === "latest") {
@@ -236,18 +282,35 @@ export default function MyRequestsPage() {
       );
       return;
     }
-    skipUnload.current = true;
-    if (destination === "logout")
-      void authClient.signOut().then(() => window.location.assign("/login"));
-    else window.location.assign(destination);
+    if (destination === "logout") {
+      signingOut.current = true;
+      setBusy(true);
+      void signOutWorkspace(dirty ? onUnauthorized : undefined)
+        .catch(() => setSaveError("로그아웃하지 못했습니다. 다시 시도하세요."))
+        .finally(() => {
+          signingOut.current = false;
+          setBusy(false);
+        });
+    } else leaveWorkspace(destination);
   }
-  function navigate(destination: Destination) {
-    if (inFlight.current) return;
+  function navigate(destination: string) {
+    if (inFlight.current || signingOut.current || intent || ended.current)
+      return;
+    nextAfterSave.current = null;
     if (dirty) setIntent(destination);
     else go(destination);
   }
-  async function save(after?: Destination, keepEditing = false) {
-    if (!edit || inFlight.current || conflict) return;
+  async function save(after?: string, keepEditing = false) {
+    if (
+      !edit ||
+      inFlight.current ||
+      signingOut.current ||
+      conflict ||
+      ended.current
+    )
+      return;
+    if (after) nextAfterSave.current = after;
+    if (keepEditing) nextAfterSave.current = null;
     setIntent(null);
     inFlight.current = true;
     setBusy(true);
@@ -268,23 +331,21 @@ export default function MyRequestsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(command.current),
       });
+      if (ended.current) return;
       if (res.status === 401) {
-        skipUnload.current = true;
-        window.location.assign("/login");
+        onUnauthorized();
         return;
       }
       if (!res.ok) {
         const problem = await res.json().catch(() => ({}));
         if (res.status >= 500) throw new Error();
-        if (problem.approvalId) {
-          skipUnload.current = true;
-          window.location.assign(
-            "/approvals?box=mine&id=" + encodeURIComponent(problem.approvalId),
-          );
-        }
         command.current = null;
         setUncertain(false);
-        setConflict(res.status === 404 || problem.code === "VERSION_CONFLICT");
+        setConflict(
+          Boolean(problem.approvalId) ||
+            res.status === 404 ||
+            problem.code === "VERSION_CONFLICT",
+        );
         setSaveError(problem.message ?? "초안을 저장하지 못했습니다.");
         return;
       }
@@ -319,7 +380,9 @@ export default function MyRequestsPage() {
       }
       loadList();
       loadDetail(result.id);
-      if (after && after !== "list") go(after);
+      const next = nextAfterSave.current;
+      nextAfterSave.current = null;
+      if (next && next !== "list") go(next);
     } catch {
       setUncertain(true);
       setSaveError(
@@ -327,15 +390,37 @@ export default function MyRequestsPage() {
       );
     } finally {
       inFlight.current = false;
-      setBusy(false);
+      if (!signingOut.current) setBusy(false);
     }
+  }
+  if (expired) {
+    return (
+      <main className="workspaceMain workReading">
+        <p role="alert" tabIndex={-1} ref={loginNotice}>
+          {t(
+            "로그인 시간이 만료되었습니다. 입력한 사유를 복사한 뒤 다시 로그인하세요.",
+          )}
+        </p>
+        <label>
+          {t("신청 사유")}
+          <textarea readOnly value={expiredInput} />
+        </label>
+        <ActionButton
+          onClick={() => {
+            lastReason.current = null;
+            setExpiredInput("");
+            leaveWorkspace("/login");
+          }}
+        >
+          {t("입력 버리고 로그인")}
+        </ActionButton>
+      </main>
+    );
   }
   if (me && !permitted && me.permissions.includes("purchase.request"))
     return (
-      <main className="workspaceMain workReading">
-        <h1>{t("내 신청함")}</h1>
-        <a href="/purchasing">{t("구매요청 작성과 초안 조회")}</a>{" "}
-        <a href="/approvals?box=mine">{t("상신한 건")}</a>
+      <main className="workspaceAuth">
+        <p role="status">{t("권한을 확인하고 있습니다.")}</p>
       </main>
     );
   if (!me || authError || !permitted) {
@@ -361,53 +446,21 @@ export default function MyRequestsPage() {
       scopeLabel={scopeLabel(me.dataScope)}
       onHome={() => navigate("/")}
       onSignOut={() => navigate("logout")}
-      menu={[
-        ...(me.permissions.includes("emp.read")
-          ? [
-              {
-                label: "사원관리",
-                icon: "people" as const,
-                onSelect: () => navigate("/employees"),
-              },
-            ]
-          : []),
-        {
-          label: "인사/조직",
-          icon: "user",
-          onSelect: () => navigate("/organization"),
-        },
-        {
-          label: "내 신청함",
-          icon: "inbox",
-          active: true,
-          onSelect: () => navigate("list"),
-        },
-        ...(me.permissions.includes("approval.decide")
-          ? [
-              {
-                label: "내 결재함",
-                icon: "inbox" as const,
-                onSelect: () => navigate("/approvals"),
-              },
-            ]
-          : []),
-        ...(me.permissions.includes("audit.read")
-          ? [
-              {
-                label: "감사 기록",
-                icon: "audit" as const,
-                onSelect: () => navigate("/audit"),
-              },
-            ]
-          : []),
-        {
-          label: "디자인 시스템",
-          icon: "layout",
-          onSelect: () => navigate("/design-system"),
-        },
-      ]}
+      menu={groupwareMenu(availableShortcuts(me.permissions), "/my-requests")}
+      onNavigate={(href) => navigate(href === "/my-requests" ? "list" : href)}
     >
-      <section className="workspaceMain inboxWorkspace">
+      <section
+        className="workspaceMain inboxWorkspace"
+        onFocusCapture={(event) => {
+          const el = event.target;
+          if (
+            el instanceof HTMLElement &&
+            el.closest(".requestExample") &&
+            el.matches("textarea,button[aria-haspopup='dialog']")
+          )
+            lastInput.current = el;
+        }}
+      >
         <header className="workspaceHeader">
           <h1>{t("내 신청함")}</h1>
           {!edit && me.permissions.includes("purchase.request") && (
@@ -424,6 +477,11 @@ export default function MyRequestsPage() {
             </ActionButton>
           )}
         </header>
+        {saveError && !edit && (
+          <p role="alert" className="inboxError">
+            {t(saveError)}
+          </p>
+        )}
         {notice && (
           <p className="inboxNotice" role="status">
             {t(notice)}
@@ -464,10 +522,12 @@ export default function MyRequestsPage() {
               onChange={(courseId, reason) => {
                 if (!inFlight.current && !uncertain) {
                   command.current = null;
+                  if (edit.reason !== reason) lastReason.current = reason;
                   setEdit({ ...edit, courseId, reason });
                   if (!conflict) setSaveError("");
                 }
               }}
+              onUnauthorized={onUnauthorized}
               onSubmitPending={(pending) => {
                 inFlight.current = pending;
                 setBusy(pending);
@@ -642,6 +702,7 @@ export default function MyRequestsPage() {
         open={intent !== null}
         count={1}
         onContinue={() => setIntent(null)}
+        returnFocusRef={lastInput}
         onDiscard={() => intent && go(intent)}
         canSave={!conflict && intent !== "latest"}
         onSave={() => {

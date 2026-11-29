@@ -26,6 +26,7 @@ import type {
 import {
   DataGrid,
   type GridCellChange,
+  type GridEditingCell,
   type GridColumn,
   type GridSort,
 } from "../../../../packages/grid/DataGrid";
@@ -33,7 +34,12 @@ import { EmployeeStatusBadge } from "../../../../packages/ui/workspace/EmployeeS
 import "./employee-workspace.css";
 import { clientUuid } from "../clientUuid";
 import { DirtyDialog } from "../../../../packages/ui/DirtyDialog";
-import { authClient } from "../../auth-client";
+import { groupwareMenu, availableShortcuts } from "../home/navigation";
+import {
+  isLeavingWorkspace,
+  leaveWorkspace,
+  signOutWorkspace,
+} from "../leaveWorkspace";
 import {
   ExportActions,
   ExportResult,
@@ -42,6 +48,7 @@ import { WorkspaceIcon } from "../../../../packages/ui/workspace/WorkspaceIcon";
 import {
   WorkspaceShell,
   SearchPanel,
+  ActionButton,
   SaveButton,
   GridLayout,
   GridPanel,
@@ -63,16 +70,11 @@ type ExportInfo = {
   errorCode?: string | null;
 };
 type LeaveAction =
-  | "home"
   | "search"
   | "browse"
   | "batch-edit"
-  | "audit"
-  | "organization"
-  | "approvals"
-  | "requests"
-  | "templates"
-  | "logout";
+  | "logout"
+  | { href: string };
 
 const organizations = [
   { id: "11111111-1111-4111-8111-111111111111", name: "가상조직A" },
@@ -142,7 +144,7 @@ async function jsonPost<T>(
   const data = await response.json().catch(() => null);
   if (data === null)
     return {
-      status: 500,
+      status: response.ok ? 500 : response.status,
       data: { message: "서버 응답을 읽지 못했습니다" } as T,
     };
   return { status: response.status, data };
@@ -249,9 +251,18 @@ export default function EmployeesPage() {
   } | null>(null);
   const [refresh, setRefresh] = useState(0);
   const [leaveAction, setLeaveAction] = useState<LeaveAction | null>(null);
+  const retryDestination = useRef<LeaveAction | null>(null);
+  const [expiredText, setExpiredText] = useState<string | null>(null);
+  const expiredNotice = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (expiredText !== null) expiredNotice.current?.focus();
+  }, [expiredText]);
   const requestRef = useRef<{ payload: string; id: string } | null>(null);
   const savingRef = useRef(false);
   const commitEditingRef = useRef<(() => void) | null>(null);
+  const readEditorRef = useRef<(() => GridEditingCell | null) | null>(null);
+  const resumeEditor = useRef<GridEditingCell | null>(null);
+  const checkingLeave = useRef(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const changes = useMemo<BatchSaveRequest["changes"]>(() => {
@@ -305,15 +316,40 @@ export default function EmployeesPage() {
   const changesRef = useRef(changes);
   changesRef.current = changes;
 
+  const hasDraftChanges = useCallback(
+    (cell: GridEditingCell | null) => {
+      const pending = changesRef.current;
+      if (!cell) return pending.length > 0;
+      const base = baseRows.find((row) => row.id === cell.rowId);
+      return (
+        !base ||
+        String(base[cell.field as keyof EmployeeRow] ?? "") !==
+          String(cell.value ?? "") ||
+        pending.some(
+          (change) =>
+            change.kind !== "update" ||
+            change.rowId !== cell.rowId ||
+            Object.keys(change.values).some((field) => field !== cell.field),
+        )
+      );
+    },
+    [baseRows],
+  );
   useEffect(() => {
-    if (!dirty) return;
+    if (mode !== "batch-edit") return;
     const warn = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = "";
+      if (isLeavingWorkspace()) return;
+      if (
+        expiredText !== null ||
+        hasDraftChanges(readEditorRef.current?.() ?? null)
+      ) {
+        event.preventDefault();
+        event.returnValue = "";
+      }
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  }, [mode, hasDraftChanges, expiredText]);
 
   const columns = useMemo<GridColumn[]>(
     () => [
@@ -414,11 +450,11 @@ export default function EmployeesPage() {
   );
 
   useEffect(() => {
-    if (mode !== "batch-edit" || !me) return;
+    if (mode !== "batch-edit" || !me || expiredText !== null) return;
     const controller = new AbortController();
     void loadBatch(controller.signal);
     return () => controller.abort();
-  }, [mode, me, loadBatch, refresh]);
+  }, [mode, me, loadBatch, refresh, expiredText]);
 
   useEffect(() => {
     if (!detailId) {
@@ -477,7 +513,65 @@ export default function EmployeesPage() {
     return () => clearInterval(timer);
   }, [exportJob]);
 
+  function recoverEmployeeDraft() {
+    const pendingChanges = changesRef.current;
+    if (!pendingChanges.length) {
+      leaveWorkspace("/login");
+      return;
+    }
+    const ownText = pendingChanges
+      .flatMap((change) =>
+        change.kind === "delete"
+          ? []
+          : Object.entries(change.values)
+              .filter(
+                ([field, value]) =>
+                  value != null &&
+                  value !== "" &&
+                  (change.kind === "update" ||
+                    [
+                      "employeeNo",
+                      "name",
+                      "position",
+                      "email",
+                      "monthlySalary",
+                    ].includes(field)),
+              )
+              .map(
+                ([field, value]) =>
+                  `${t(columns.find((column) => column.field === field)?.label ?? field)}: ${value}`,
+              ),
+      )
+      .join("\n");
+    setExpiredText(ownText);
+    retryDestination.current = null;
+    requestRef.current = null;
+    setLeaveAction(null);
+    setBaseRows([]);
+    setSelectedIds([]);
+    setDetail(null);
+    setExportJob(null);
+    dispatchDraft({ type: "reset", rows: [] });
+  }
+
   function applyAction(action: LeaveAction) {
+    setLeaveAction(null);
+    if (typeof action === "object") {
+      leaveWorkspace(action.href);
+      return;
+    }
+    if (action === "logout") {
+      if (savingRef.current) return;
+      savingRef.current = true;
+      setBusy(true);
+      void signOutWorkspace(recoverEmployeeDraft)
+        .catch(() => setError("로그아웃하지 못했습니다. 다시 시도하세요."))
+        .finally(() => {
+          savingRef.current = false;
+          setBusy(false);
+        });
+      return;
+    }
     setNotice("");
     setError("");
     setConflicts([]);
@@ -501,22 +595,25 @@ export default function EmployeesPage() {
         sort: [],
       });
       setRefresh((value) => value + 1);
-    } else if (action === "home") window.location.assign("/");
-    else if (action === "audit") window.location.assign("/audit");
-    else if (action === "approvals") window.location.assign("/approvals");
-    else if (action === "requests") window.location.assign("/my-requests");
-    else if (action === "organization") window.location.assign("/organization");
-    else if (action === "templates") window.location.assign("/design-system");
-    else if (action === "logout")
-      void authClient.signOut().then(() => window.location.assign("/login"));
-    else setMode(action);
-    setLeaveAction(null);
+    } else setMode(action);
   }
 
-  function requestAction(action: LeaveAction) {
-    if (busy) return;
-    if (dirty) setLeaveAction(action);
-    else applyAction(action);
+  async function requestAction(action: LeaveAction) {
+    if (busy || savingRef.current || checkingLeave.current || leaveAction)
+      return;
+    retryDestination.current = null;
+    checkingLeave.current = true;
+    try {
+      resumeEditor.current = readEditorRef.current?.() ?? null;
+      const modified = hasDraftChanges(resumeEditor.current);
+      commitEditingRef.current?.();
+      // 아직 React 초안에 전달되지 않은 입력도 이동 판정에 포함한다.
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      if (modified || changesRef.current.length) setLeaveAction(action);
+      else applyAction(action);
+    } finally {
+      checkingLeave.current = false;
+    }
   }
 
   function editCell(id: string, field: string, value: unknown) {
@@ -692,6 +789,10 @@ export default function EmployeesPage() {
         requestId: requestRef.current.id,
         changes: pendingChanges,
       });
+      if (status === 401) {
+        recoverEmployeeDraft();
+        return false;
+      }
       if (status === 200 && data.ok) {
         setNotice(`${pendingChanges.length}건을 저장했습니다.`);
         setBaseRows([]);
@@ -763,6 +864,13 @@ export default function EmployeesPage() {
       setBusy(false);
       savingRef.current = false;
     }
+  }
+
+  async function saveAndContinue() {
+    if (!(await save())) return;
+    const destination = retryDestination.current;
+    retryDestination.current = null;
+    if (destination) applyAction(destination);
   }
 
   async function exportData(format: "xlsx" | "pdf", selected = false) {
@@ -845,6 +953,28 @@ export default function EmployeesPage() {
     }
   }
 
+  if (expiredText !== null)
+    return (
+      <main className="workspaceMain workReading">
+        <p role="alert" ref={expiredNotice} tabIndex={-1}>
+          {t(
+            "로그인 시간이 만료되었습니다. 입력한 내용을 복사한 뒤 다시 로그인하세요.",
+          )}
+        </p>
+        <label>
+          {t("저장하지 않은 변경")}
+          <textarea readOnly value={expiredText} />
+        </label>
+        <ActionButton
+          onClick={() => {
+            setExpiredText("");
+            leaveWorkspace("/login");
+          }}
+        >
+          {t("입력 버리고 로그인")}
+        </ActionButton>
+      </main>
+    );
   if (authError)
     return (
       <main className="workspaceAuth">
@@ -881,53 +1011,12 @@ export default function EmployeesPage() {
 
   return (
     <WorkspaceShell
-      onHome={() => requestAction("home")}
-      menu={[
-        {
-          label: "사원관리",
-          icon: "people",
-          active: true,
-          onSelect: () => requestAction("browse"),
-        },
-        {
-          label: "인사/조직",
-          icon: "user",
-          onSelect: () => requestAction("organization"),
-        },
-        ...(me.permissions.includes("education.draft")
-          ? [
-              {
-                label: "내 신청함",
-                icon: "inbox" as const,
-                onSelect: () => requestAction("requests"),
-              },
-            ]
-          : []),
-        ...(me.permissions.includes("approval.decide")
-          ? [
-              {
-                label: "내 결재함",
-                icon: "inbox" as const,
-                onSelect: () => requestAction("approvals"),
-              },
-            ]
-          : []),
-        ...(me.permissions.includes("audit.read")
-          ? [
-              {
-                label: "감사 기록",
-                icon: "audit" as const,
-                onSelect: () => requestAction("audit"),
-              },
-            ]
-          : []),
-        {
-          label: "디자인 시스템",
-          icon: "layout",
-          onSelect: () => requestAction("templates"),
-        },
-      ]}
-      onSignOut={() => requestAction("logout")}
+      menu={groupwareMenu(availableShortcuts(me.permissions), "/employees")}
+      onNavigate={(href) =>
+        void requestAction(href === "/employees" ? "browse" : { href })
+      }
+      onHome={() => void requestAction({ href: "/" })}
+      onSignOut={() => void requestAction("logout")}
       scopeLabel={scopeLabel(me.dataScope)}
     >
       <section className="workspaceMain employeeWorkspace">
@@ -1085,7 +1174,7 @@ export default function EmployeesPage() {
                       count={changes.length}
                       pending={busy}
                       onPointerDown={() => commitEditingRef.current?.()}
-                      onClick={() => void save()}
+                      onClick={() => void saveAndContinue()}
                       disabled={loading || (!dirty && !editing)}
                     />
                     <button
@@ -1145,6 +1234,7 @@ export default function EmployeesPage() {
                       onSelectedIdsChange={setSelectedIds}
                       onEditingChanged={setEditing}
                       commitEditingRef={commitEditingRef}
+                      readEditorRef={readEditorRef}
                       focusTarget={focusTarget}
                       cellErrors={cellErrors}
                       loading={loading || busy}
@@ -1324,19 +1414,25 @@ export default function EmployeesPage() {
         open={Boolean(leaveAction)}
         count={changes.length}
         onContinue={() => setLeaveAction(null)}
+        returnFocusRef={() => {
+          if (!resumeEditor.current) return true;
+          resumeEditor.current.resume();
+          return false;
+        }}
         onDiscard={() => {
           if (!leaveAction) return;
           const action = leaveAction;
-          setBaseRows([]);
-          dispatchDraft({ type: "reset", rows: [] });
+          if (typeof action === "string" && action !== "logout") {
+            setBaseRows([]);
+            dispatchDraft({ type: "reset", rows: [] });
+          }
           applyAction(action);
         }}
         onSave={() => {
           if (!leaveAction) return;
-          const action = leaveAction;
-          void save().then((ok) => {
-            if (ok) applyAction(action);
-          });
+          retryDestination.current = leaveAction;
+          setLeaveAction(null);
+          void saveAndContinue();
         }}
       />
     </WorkspaceShell>

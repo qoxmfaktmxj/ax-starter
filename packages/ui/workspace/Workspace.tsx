@@ -1,7 +1,12 @@
-import { useLanguage, formatMessage } from "../i18n/LanguageProvider";
+import { useLanguage } from "../i18n/LanguageProvider";
+import { Dialog } from "@base-ui/react/dialog";
 import {
   Children,
+  useEffect,
   useId,
+  useRef,
+  useState,
+  type MouseEvent,
   type InputHTMLAttributes,
   type ReactNode,
   type ButtonHTMLAttributes,
@@ -9,41 +14,166 @@ import {
 } from "react";
 import { WorkspaceIcon, type WorkspaceIconName } from "./WorkspaceIcon";
 import { AppearanceSettings } from "./AppearanceSettings";
-import { BRAND_NAME } from "../../core/brand";
 import "./workspace.css";
 
 export type MenuLayout = "side" | "top";
-type MenuItem = {
+export type WorkspaceMenuItem = {
   label: string;
   icon: WorkspaceIconName;
+  href: string;
+  group?: string;
   active?: boolean;
-  onSelect: () => void;
 };
 
 export function WorkspaceShell({
   layout = "side",
   menu,
   homeCurrent = false,
+  currentLabel,
   onHome,
+  onNavigate,
   scopeLabel,
   search,
   onSignOut,
   children,
 }: {
   layout?: MenuLayout;
-  menu: MenuItem[];
+  menu: WorkspaceMenuItem[];
   homeCurrent?: boolean;
+  currentLabel?: string;
   onHome?: () => void;
+  onNavigate?: (href: string) => void;
   scopeLabel: string;
   search?: ReactNode;
-  onSignOut: () => void;
+  onSignOut: () => void | Promise<void>;
   children: ReactNode;
 }) {
   const { t } = useLanguage();
-  const inlineUtility = layout === "top" && !search;
+  const contentId = useId();
+  const content = useRef<HTMLElement>(null);
+  const rail = useRef<HTMLElement>(null);
+  const menuPopup = useRef<HTMLDivElement>(null);
+  const returnToTrigger = useRef(true);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const [exitError, setExitError] = useState(false);
+  const signOutPending = useRef(false);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const desktop = window.matchMedia("(min-width: 1081px)");
+    function closeOnDesktop() {
+      if (desktop.matches) setMenuOpen(false);
+    }
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, [menuOpen]);
+
+  const groups = new Map<string, WorkspaceMenuItem[]>();
+  for (const item of menu) {
+    if (!item.group) continue;
+    const entries = groups.get(item.group);
+    if (entries) entries.push(item);
+    else groups.set(item.group, [item]);
+  }
+
+  function closeForNavigation() {
+    if (menuOpen) {
+      // 이어서 열릴 미저장 확인창이 포커스를 받을 수 있게 한다.
+      returnToTrigger.current = false;
+      setMenuOpen(false);
+    }
+  }
+
+  function follow(event: MouseEvent<HTMLAnchorElement>, href: string) {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    closeForNavigation();
+    if (href === "/" && onHome) {
+      event.preventDefault();
+      onHome();
+    } else if (onNavigate) {
+      event.preventDefault();
+      onNavigate(href);
+    }
+  }
+
+  async function signOut() {
+    if (signOutPending.current) return;
+    signOutPending.current = true;
+    setSigningOut(true);
+    setExitError(false);
+    closeForNavigation();
+    try {
+      await onSignOut();
+    } catch {
+      setExitError(true);
+    } finally {
+      signOutPending.current = false;
+      setSigningOut(false);
+    }
+  }
+
+  function menuLink(item: WorkspaceMenuItem) {
+    return (
+      <a
+        key={item.href}
+        href={item.href}
+        aria-current={item.active ? "page" : undefined}
+        onClick={(event) => follow(event, item.href)}
+      >
+        <WorkspaceIcon name={item.icon} />
+        <span>{t(item.label)}</span>
+      </a>
+    );
+  }
+  function navigation() {
+    return (
+      <nav aria-label={t("주 메뉴")} className="workspaceNavigation">
+        {Array.from(groups, ([name, entries]) => (
+          <div
+            className="workspaceMenuGroup"
+            key={name}
+            role="group"
+            aria-label={t(name)}
+          >
+            <p aria-hidden="true">{t(name)}</p>
+            <ul>
+              {entries.map((item) => (
+                <li key={item.href}>{menuLink(item)}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <div
+          className="workspaceMenuTools"
+          role="group"
+          aria-label={t("업무 도구")}
+        >
+          {menu.filter((item) => !item.group).map(menuLink)}
+          <AppearanceSettings />
+          <button
+            type="button"
+            disabled={signingOut}
+            onClick={() => void signOut()}
+          >
+            <WorkspaceIcon name="exit" />
+            <span>{t("로그아웃")}</span>
+          </button>
+        </div>
+      </nav>
+    );
+  }
+
   const utility = (
     <>
-      {" "}
       <small className="workspaceEnvironment">
         {t("가상 데이터 전용 로컬 환경")}
       </small>
@@ -56,75 +186,114 @@ export function WorkspaceShell({
       </div>
     </>
   );
+
   return (
-    <main className="workspaceShell" data-menu={layout}>
-      <aside className="workspaceRail" aria-label={t("업무 메뉴")}>
-        <a
-          className="workspaceBrand"
-          href="/"
-          aria-label={t("홈")}
-          aria-current={homeCurrent ? "page" : undefined}
-          title={formatMessage(t("{0} 홈"), [BRAND_NAME])}
-          onClick={(event) => {
-            if (
-              onHome &&
-              !event.ctrlKey &&
-              !event.metaKey &&
-              !event.shiftKey &&
-              !event.altKey
-            ) {
-              event.preventDefault();
-              onHome();
-            }
-          }}
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            width="24"
-            height="24"
-            fill="currentColor"
+    <div className="workspaceShell" data-menu={layout}>
+      <a
+        className="workspaceSkip"
+        href={`#${contentId}`}
+        onClick={(event) => {
+          const heading = content.current?.querySelector("h1");
+          if (!heading) return;
+          event.preventDefault();
+          heading.tabIndex = -1;
+          heading.focus();
+        }}
+      >
+        {t("본문 건너뛰기")}
+      </a>
+      <aside ref={rail} className="workspaceRail" aria-label={t("업무 메뉴")}>
+        <div className="workspaceIdentity">
+          <a
+            className="workspaceBrand"
+            href="/"
+            aria-label={t("홈")}
+            aria-current={homeCurrent ? "page" : undefined}
+            onClick={(event) => follow(event, "/")}
           >
-            <path d="m2 20 8-16h5L7 20zM12 16l3-6 7 10h-7z" />
-          </svg>
-          <span>{BRAND_NAME}</span>
-        </a>
-        <nav aria-label={t("주 메뉴")}>
-          {menu.map((item) => (
-            <button
-              type="button"
-              key={item.label}
-              className={item.active ? "active" : undefined}
-              aria-current={item.active ? "page" : undefined}
-              aria-label={t(item.label)}
-              title={t(item.label)}
-              onClick={item.onSelect}
+            <img src="/isu-symbol.svg" width={50} height={27} alt="" />
+          </a>
+          <div className="workspaceMobileNav">
+            <Dialog.Root
+              open={menuOpen}
+              onOpenChange={(open) => {
+                if (open) returnToTrigger.current = true;
+                setMenuOpen(open);
+              }}
             >
-              <WorkspaceIcon name={item.icon} />
-              <span>{t(item.label)}</span>
-            </button>
-          ))}
-          <AppearanceSettings />
-        </nav>
-        {inlineUtility && utility}
-        <button
-          type="button"
-          className="workspaceSignOut"
-          aria-label={t("로그아웃")}
-          title={t("로그아웃")}
-          onClick={onSignOut}
-        >
-          <WorkspaceIcon name="exit" />
-        </button>
+              <Dialog.Trigger className="workspaceMenuTrigger">
+                <WorkspaceIcon name="list" />
+                {t("업무 메뉴")}
+              </Dialog.Trigger>
+              <Dialog.Portal>
+                <Dialog.Backdrop className="workspaceMenuBackdrop" />
+                <Dialog.Popup
+                  ref={menuPopup}
+                  className="workspaceMenuPopup"
+                  initialFocus={() =>
+                    menuPopup.current?.querySelector<HTMLElement>(
+                      'a[aria-current="page"]',
+                    ) ??
+                    menuPopup.current?.querySelector<HTMLElement>("nav a") ??
+                    true
+                  }
+                  finalFocus={() => {
+                    if (window.matchMedia("(min-width: 1081px)").matches) {
+                      return (
+                        rail.current?.querySelector<HTMLElement>(
+                          '.workspaceDesktopNav a[aria-current="page"]',
+                        ) ??
+                        rail.current?.querySelector<HTMLElement>(
+                          ".workspaceBrand",
+                        )
+                      );
+                    }
+                    return returnToTrigger.current;
+                  }}
+                >
+                  <div className="workspaceMenuTitle">
+                    <Dialog.Title>{t("업무 메뉴")}</Dialog.Title>
+                    <Dialog.Close>{t("닫기")}</Dialog.Close>
+                  </div>
+                  {navigation()}
+                </Dialog.Popup>
+              </Dialog.Portal>
+            </Dialog.Root>
+            <strong>
+              {t(
+                currentLabel ??
+                  menu.find((item) => item.active)?.label ??
+                  "그룹웨어",
+              )}
+            </strong>
+          </div>
+          {layout === "top" && <div className="workspaceTopbar">{utility}</div>}
+        </div>
+        {layout === "top" && search && (
+          <div className="workspaceTopbar workspaceSearchBar">{search}</div>
+        )}
+        <div className="workspaceDesktopNav">{navigation()}</div>
       </aside>
-      {!inlineUtility && (
+      {layout === "side" && (
         <header className="workspaceTopbar">
           {search}
           {utility}
         </header>
       )}
-      {children}
-    </main>
+      <main
+        className="workspaceContent"
+        id={contentId}
+        ref={content}
+        tabIndex={-1}
+      >
+        {exitError && (
+          <p role="alert" className="workspaceExitError">
+            {t("로그아웃하지 못했습니다. 다시 시도하세요.")}
+          </p>
+        )}
+        {children}
+      </main>
+    </div>
   );
 }
 

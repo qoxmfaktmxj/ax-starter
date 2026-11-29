@@ -1,0 +1,1 @@
+ALTER TABLE "chat_retention" ADD COLUMN "expired_through" timestamp with time zone;

@@ -1,7 +1,7 @@
 "use client";
 import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { LanguageSelect } from "@/packages/ui/i18n/LanguageProvider";
 import Image from "next/image";
 import { authClient } from "../../auth-client";
@@ -14,6 +14,10 @@ const UNREACHABLE =
 
 export default function LoginScreen() {
   const { t } = useLanguage();
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    setReady(true);
+  }, []);
   const [pending, setPending] = useState<"password" | "sso" | null>(null);
   const [error, setError] = useState("");
   async function signInWithPassword(event: FormEvent<HTMLFormElement>) {
@@ -74,7 +78,11 @@ export default function LoginScreen() {
         <section className="loginPanel" aria-labelledby="loginTitle">
           <p className="loginEyebrow">{t("ISU 그룹웨어")}</p>
           <h1 id="loginTitle">{t("로그인")}</h1>
-          <form className="loginForm" onSubmit={signInWithPassword}>
+          <form
+            method="post"
+            className="loginForm"
+            onSubmit={signInWithPassword}
+          >
             <label className="loginField">
               <span>{t("아이디")}</span>
               <input
@@ -97,7 +105,7 @@ export default function LoginScreen() {
             <button
               className="loginButton"
               type="submit"
-              disabled={pending !== null}
+              disabled={!ready || pending !== null}
             >
               {pending === "password" ? t("로그인 중...") : t("로그인")}
             </button>
@@ -106,7 +114,7 @@ export default function LoginScreen() {
             className="loginSso"
             type="button"
             onClick={signInWithSso}
-            disabled={pending !== null}
+            disabled={!ready || pending !== null}
           >
             {pending === "sso" ? t("SSO 연결 중...") : t("SSO로 로그인")}
           </button>

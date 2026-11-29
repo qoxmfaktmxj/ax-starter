@@ -22,7 +22,9 @@ import type {
 } from "@/packages/contracts/purchasing";
 import type { EducationApprovalDetail } from "@/packages/contracts/education-requests";
 import { scopeLabel, useWorkspaceUser } from "../useWorkspaceUser";
-import { authClient } from "../../auth-client";
+import { availableShortcuts, groupwareMenu } from "../home/navigation";
+import { useDiscardGuard } from "../useDiscardGuard";
+import { leaveWorkspace } from "../leaveWorkspace";
 import { postJson, RequestFailure, useRemote } from "./client";
 import { clientUuid } from "../clientUuid";
 import "../my-requests/inbox.css";
@@ -54,6 +56,18 @@ export default function ApprovalsPage() {
   const [reasonError, setReasonError] = useState(false);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
+  const [expired, setExpired] = useState(false);
+  const reasonInput = useRef<HTMLTextAreaElement>(null);
+  const guard = useDiscardGuard(
+    Boolean(reason),
+    busy,
+    reasonInput,
+    unauthorized,
+  );
+  function unauthorized() {
+    if (reason) setExpired(true);
+    else leaveWorkspace("/login");
+  }
   const copyLines = useRef<{ source: string; lines: DraftLine[] } | null>(null);
   const flight = useRef(false),
     last = useRef({ payload: "", key: "" }),
@@ -71,12 +85,16 @@ export default function ApprovalsPage() {
     canDecide = me?.permissions.includes("approval.decide");
   const authorized = box === "mine" ? canMine : canDecide;
   const list = useRemote<ApprovalPage>(
-    ready && authorized ? "/api/approvals?box=" + box + "&page=" + page : null,
+    ready && authorized && !expired
+      ? "/api/approvals?box=" + box + "&page=" + page
+      : null,
+    unauthorized,
   );
   const detail = useRemote<EducationApprovalDetail | PurchaseApprovalDetail>(
-    ready && authorized && id
+    ready && authorized && !expired && id
       ? "/api/approvals/" + encodeURIComponent(id)
       : null,
+    unauthorized,
   );
   useEffect(() => {
     if (detail.data) heading.current?.focus();
@@ -101,7 +119,7 @@ export default function ApprovalsPage() {
   }
   async function act(action: "APPROVED" | "REJECTED" | "withdraw" | "copy") {
     const doc = detail.data;
-    if (!doc || flight.current) return;
+    if (!doc || flight.current || guard.leaving) return;
     if (action === "REJECTED" && !reason.trim()) {
       setReasonError(true);
       document.getElementById("reject-reason")?.focus();
@@ -153,10 +171,14 @@ export default function ApprovalsPage() {
     setReasonError(false);
     setNotice("");
     try {
-      const res = await postJson<ApprovalResult | { id: string }>(endpoint, {
-        requestId: last.current.key,
-        ...args,
-      });
+      const res = await postJson<ApprovalResult | { id: string }>(
+        endpoint,
+        {
+          requestId: last.current.key,
+          ...args,
+        },
+        unauthorized,
+      );
       if (action === "copy") {
         window.location.assign(
           (doc.kind === "education" ? "/my-requests" : "/purchasing") +
@@ -192,6 +214,26 @@ export default function ApprovalsPage() {
       setBusy(false);
     }
   }
+  if (expired)
+    return (
+      <main className="workspaceAuth">
+        <p role="alert">
+          {t("세션이 만료되었습니다. 작성한 내용을 복사한 후 로그인하세요.")}
+        </p>
+        <label>
+          {t("반려 사유")}
+          <textarea readOnly value={reason} />
+        </label>
+        <ActionButton
+          onClick={() => {
+            setReason("");
+            leaveWorkspace("/login");
+          }}
+        >
+          {t("입력 버리고 로그인")}
+        </ActionButton>
+      </main>
+    );
   if (!me || authError)
     return (
       <main className="workspaceAuth">
@@ -204,85 +246,46 @@ export default function ApprovalsPage() {
   return (
     <WorkspaceShell
       scopeLabel={scopeLabel(me.dataScope)}
-      onHome={() => window.location.assign("/")}
-      onSignOut={() =>
-        void authClient.signOut().then(() => window.location.assign("/login"))
-      }
-      menu={[
-        ...(me.permissions.includes("emp.read")
-          ? [
-              {
-                label: "사원관리",
-                icon: "people" as const,
-                onSelect: () => window.location.assign("/employees"),
-              },
-              {
-                label: "인사/조직",
-                icon: "user" as const,
-                onSelect: () => window.location.assign("/organization"),
-              },
-            ]
-          : []),
-        ...(canMine
-          ? [
-              {
-                label: "내 신청함",
-                icon: "inbox" as const,
-                onSelect: () => window.location.assign("/my-requests"),
-              },
-            ]
-          : []),
-        ...(canDecide
-          ? [
-              {
-                label: "내 결재함",
-                icon: "inbox" as const,
-                active: box !== "mine",
-                onSelect: () => changeBox("pending"),
-              },
-            ]
-          : []),
-        ...(me.permissions.includes("audit.read")
-          ? [
-              {
-                label: "감사 기록",
-                icon: "audit" as const,
-                onSelect: () => window.location.assign("/audit"),
-              },
-            ]
-          : []),
-        {
-          label: "디자인 시스템",
-          icon: "layout",
-          onSelect: () => window.location.assign("/design-system"),
-        },
-      ]}
+      onHome={() => guard.navigate("/")}
+      onSignOut={guard.signOut}
+      onNavigate={guard.navigate}
+      menu={groupwareMenu(
+        availableShortcuts(me.permissions),
+        "/approvals?box=" + (box === "mine" ? "mine" : "pending"),
+      )}
     >
       <section className="workspaceMain inboxWorkspace">
         <header className="workspaceHeader">
           <h1>{box === "mine" ? t("상신한 건") : t("내 결재함")}</h1>
         </header>
-        <nav
-          className="inboxActions approvalTabs"
-          aria-label={t("결재 목록 선택")}
-        >
-          {(Object.keys(boxes) as ApprovalBox[])
-            .filter((b) => (b === "mine" ? canMine : canDecide))
-            .map((b) => (
-              <ActionButton
-                key={b}
-                disabled={busy}
-                primary={box === b}
-                aria-pressed={box === b}
-                onClick={() => changeBox(b)}
-              >
-                {t(boxes[b])}
-              </ActionButton>
-            ))}
-        </nav>
+        {box !== "mine" && canDecide && (
+          <nav
+            className="inboxActions approvalTabs"
+            aria-label={t("결재 목록 선택")}
+          >
+            {(Object.keys(boxes) as ApprovalBox[])
+              .filter((b) => b !== "mine")
+              .map((b) => (
+                <ActionButton
+                  key={b}
+                  disabled={busy || guard.leaving}
+                  primary={box === b}
+                  aria-pressed={box === b}
+                  onClick={() => guard.request(() => changeBox(b))}
+                >
+                  {t(boxes[b])}
+                </ActionButton>
+              ))}
+          </nav>
+        )}
         {notice && (
           <p role="status" className="inboxNotice">
             {t(notice)}
+          </p>
+        )}
+        {guard.error && (
+          <p role="alert" className="inboxError">
+            {t(guard.error)}
           </p>
         )}
         {actionError && (
@@ -323,10 +326,13 @@ export default function ApprovalsPage() {
                       {list.data.rows.map((r) => (
                         <li key={r.id}>
                           <button
-                            disabled={busy}
+                            disabled={busy || guard.leaving}
                             id={"approval-row-" + r.id}
                             aria-pressed={r.id === id}
-                            onClick={() => select(r.id)}
+                            onClick={() => {
+                              if (id !== r.id)
+                                guard.request(() => select(r.id));
+                            }}
                           >
                             <strong>{r.title}</strong>
                             <span className="approvalStage">{stage(r, t)}</span>
@@ -351,20 +357,34 @@ export default function ApprovalsPage() {
                     <div className="inboxActions inboxEmpty">
                       <ActionButton
                         disabled={busy || page === 1}
-                        onClick={() => {
-                          select("");
-                          setPage(page - 1);
-                        }}
+                        onClick={() =>
+                          guard.request(() => {
+                            select("");
+                            setPage(page - 1);
+                            requestAnimationFrame(() =>
+                              document
+                                .getElementById("approval-list-title")
+                                ?.focus(),
+                            );
+                          })
+                        }
                       >
                         {t("이전")}
                       </ActionButton>
                       <span>{formatMessage(t("{0}쪽"), [page])}</span>
                       <ActionButton
                         disabled={busy || !list.data.hasNext}
-                        onClick={() => {
-                          select("");
-                          setPage(page + 1);
-                        }}
+                        onClick={() =>
+                          guard.request(() => {
+                            select("");
+                            setPage(page + 1);
+                            requestAnimationFrame(() =>
+                              document
+                                .getElementById("approval-list-title")
+                                ?.focus(),
+                            );
+                          })
+                        }
                       >
                         {t("다음")}
                       </ActionButton>
@@ -485,8 +505,9 @@ export default function ApprovalsPage() {
                             {t("반려 사유 (반려 시 필수)")}
                           </label>
                           <textarea
+                            ref={reasonInput}
                             id="reject-reason"
-                            disabled={busy}
+                            disabled={busy || guard.leaving}
                             value={reason}
                             maxLength={500}
                             rows={3}
@@ -511,13 +532,13 @@ export default function ApprovalsPage() {
                           <div className="inboxActions">
                             <ActionButton
                               primary
-                              disabled={busy}
+                              disabled={busy || guard.leaving}
                               onClick={() => void act("APPROVED")}
                             >
                               {t("승인")}
                             </ActionButton>
                             <ActionButton
-                              disabled={busy}
+                              disabled={busy || guard.leaving}
                               onClick={() => void act("REJECTED")}
                             >
                               {t("반려")}
@@ -527,7 +548,7 @@ export default function ApprovalsPage() {
                       )}
                       {doc.allowedActions.includes("withdraw") && (
                         <ActionButton
-                          disabled={busy}
+                          disabled={busy || guard.leaving}
                           onClick={() => void act("withdraw")}
                         >
                           {t("신청 회수")}
@@ -536,7 +557,7 @@ export default function ApprovalsPage() {
                       {doc.allowedActions.includes("copy") && (
                         <ActionButton
                           primary
-                          disabled={busy}
+                          disabled={busy || guard.leaving}
                           onClick={() => void act("copy")}
                         >
                           {t("복사해 새로 작성")}
@@ -548,17 +569,21 @@ export default function ApprovalsPage() {
                   <div className="inboxActions">
                     <ActionButton
                       className="approvalBack"
-                      disabled={busy}
-                      onClick={() => {
-                        const target = id;
-                        select("");
-                        requestAnimationFrame(() =>
-                          (
-                            document.getElementById("approval-row-" + target) ??
-                            document.getElementById("approval-list-title")
-                          )?.focus(),
-                        );
-                      }}
+                      disabled={busy || guard.leaving}
+                      onClick={() =>
+                        guard.request(() => {
+                          const target = id;
+                          select("");
+                          requestAnimationFrame(() =>
+                            (
+                              document.getElementById(
+                                "approval-row-" + target,
+                              ) ??
+                              document.getElementById("approval-list-title")
+                            )?.focus(),
+                          );
+                        })
+                      }
                     >
                       {t("목록으로")}
                     </ActionButton>
@@ -568,6 +593,7 @@ export default function ApprovalsPage() {
             )}
           </div>
         )}
+        {guard.dialog}
       </section>
     </WorkspaceShell>
   );

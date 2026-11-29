@@ -1,3 +1,4 @@
+import { openSettings, closeSettings } from "./workspace-navigation";
 import { expect, test } from "@playwright/test";
 import { fixturePassword, signInToEmployees } from "./login";
 
@@ -22,10 +23,16 @@ test("언어 전환은 입력값을 보존하고 같은 브라우저에서만 �
     .click();
   await page.getByRole("button", { name: "Compose", exact: true }).click();
   await page.getByLabel("Subject").fill("입고 장부");
-  await page.getByRole("button", { name: "Display settings" }).click();
+  await openSettings(page);
   await page.getByLabel("Language", { exact: true }).selectOption("ko");
-  await page.getByRole("button", { name: "닫기" }).click();
+  await closeSettings(page);
   await expect(page.getByLabel("제목")).toHaveValue("입고 장부");
+  await page.getByRole("button", { name: "취소", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: /저장하지 않은 변경/ })
+    .getByRole("button", { name: "버리고 이동" })
+    .click();
+  await expect(page.getByLabel("제목", { exact: true })).toHaveCount(0);
   await page.goto("/login");
   await page.getByLabel("언어", { exact: true }).selectOption("en");
   await page.reload();
@@ -47,9 +54,9 @@ test("영어로 전환하면 선택한 사원과 표 상태가 유지된다", as
     .filter({ hasText: "E001" })
     .getByRole("checkbox");
   await row.click();
-  await page.getByRole("button", { name: "화면 설정" }).click();
+  await openSettings(page);
   await page.getByLabel("언어", { exact: true }).selectOption("en");
-  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await closeSettings(page);
   await expect(
     page.getByRole("columnheader", { name: "Employee ID", exact: true }),
   ).toBeVisible();

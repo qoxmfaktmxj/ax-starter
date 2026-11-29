@@ -1,3 +1,8 @@
+import {
+  openWorkspacePage,
+  openSettings,
+  closeSettings,
+} from "./workspace-navigation";
 import { expect, test } from "@playwright/test";
 import { signInWithPassword } from "./login";
 
@@ -6,7 +11,7 @@ for (const brand of ["코발트", "ISU"]) {
     page,
   }) => {
     await signInWithPassword(page, "org-manager");
-    await page.getByRole("button", { name: "디자인 시스템" }).click();
+    await openWorkspacePage(page, "디자인 시스템");
     const choices = page.getByRole("navigation", { name: "화면 유형" });
     const master = page.getByRole("region", { name: "교육 과정", exact: true });
     const chooseRow = (code: string) =>
@@ -23,13 +28,13 @@ for (const brand of ["코발트", "ISU"]) {
     }
     for (const mode of ["라이트", "다크"]) {
       for (const density of ["기본", "촘촘하게"]) {
-        await page.getByRole("button", { name: "화면 설정" }).click();
+        await openSettings(page);
         const settings = page.getByRole("dialog", { name: "화면 설정" });
         for (const option of [brand, mode, density])
           await settings
             .getByRole("radio", { name: option, exact: true })
             .check();
-        await settings.getByRole("button", { name: "닫기" }).click();
+        await closeSettings(page);
         const root = page.locator("html");
         await expect(root).toHaveAttribute(
           "data-theme",

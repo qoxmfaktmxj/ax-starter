@@ -1,3 +1,4 @@
+import { openWorkspacePage } from "./workspace-navigation";
 import { setTimeout as delay } from "node:timers/promises";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -16,17 +17,21 @@ export async function signInWithPassword(
   await page.getByLabel("아이디").fill(username);
   await page.getByLabel("비밀번호").fill(password);
   const submit = page.getByRole("button", { name: "로그인", exact: true });
-  const [response] = await Promise.all([
-    page.waitForResponse("**/api/auth/sign-in/username"),
-    submit.click(),
-  ]);
+  const attempt = async () => {
+    const [response] = await Promise.all([
+      page.waitForResponse("**/api/auth/sign-in/username"),
+      submit.click(),
+    ]);
+    return response;
+  };
+  const response = await attempt();
   if (response.status() === 429) {
     // 계정을 공유하는 전체 검사에서는 서버가 안내한 재시도 시각까지 기다린다.
     const seconds = Number(await response.headerValue("x-retry-after"));
     if (seconds > 0 && seconds <= 60) {
       test.setTimeout(test.info().timeout + seconds * 1000);
       await delay(seconds * 1000);
-      await submit.click();
+      await attempt();
     }
   }
 }
@@ -43,7 +48,7 @@ export async function signInWithFixture(page: Page, subject: string) {
 
 export async function openEmployeesFromHome(page: Page) {
   await expect(page).toHaveURL("/");
-  await page.getByRole("button", { name: "사원관리", exact: true }).click();
+  await openWorkspacePage(page, "사원관리");
   await expect(page).toHaveURL("/employees");
 }
 

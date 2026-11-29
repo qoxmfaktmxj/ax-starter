@@ -20,18 +20,27 @@ test("그룹웨어 로그인에서 HR과 ERP의 실제 업무로 진입한다", 
   await page.screenshot({ path: "output/groupware/groupware-home.png" });
   const apps = page.getByRole("navigation", { name: "업무 시스템" });
   await apps.getByRole("link", { name: /HR 시스템/ }).click();
-  await page.getByRole("link", { name: "사원관리", exact: true }).click();
+  await page
+    .getByRole("region", { name: "업무 바로가기" })
+    .getByRole("link", { name: "사원관리", exact: true })
+    .click();
   await expect(page).toHaveURL("/employees");
   await page.getByRole("link", { name: "홈", exact: true }).click();
   await apps.getByRole("link", { name: /ERP 시스템/ }).click();
-  await page.getByRole("link", { name: "구매요청", exact: true }).click();
+  await page
+    .getByRole("region", { name: "업무 바로가기" })
+    .getByRole("link", { name: "구매요청", exact: true })
+    .click();
   await expect(page).toHaveURL("/purchasing");
   await page.getByRole("button", { name: "로그아웃" }).click();
   await expect(page).toHaveURL("/login");
   await signInWithPassword(page, "purchase-buyer");
   await expect(apps.getByRole("link", { name: /HR 시스템/ })).toHaveCount(0);
   await apps.getByRole("link", { name: /ERP 시스템/ }).click();
-  await page.getByRole("link", { name: "발주 대기", exact: true }).click();
+  await page
+    .getByRole("region", { name: "업무 바로가기" })
+    .getByRole("link", { name: "발주 대기", exact: true })
+    .click();
   await expect(page).toHaveURL("/purchase-orders");
 });
 
@@ -102,7 +111,7 @@ test("그룹웨어에서 외부 주소로 보내고 독립 사서함의 답장�
       inReplyTo: first!.messageId,
     });
     await page
-      .getByRole("navigation", { name: "주 메뉴" })
+      .getByRole("group", { name: "편지함 선택" })
       .getByRole("button", { name: "받은편지함" })
       .click();
     await page

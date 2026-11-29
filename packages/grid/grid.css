@@ -18,6 +18,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* 가로 스크롤바가 보이는 표는 마지막 행의 편집 영역 아래에 바의 자리를 확보한다. */
+.employeeGrid .ag-body-horizontal-scroll.ag-scrollbar-invisible {
+  position: relative;
+}
+
 .employeeGrid .ag-cell {
   scroll-margin-block: var(--space-1);
 }

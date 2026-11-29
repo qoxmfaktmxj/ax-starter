@@ -91,6 +91,7 @@ services:
 
   web:
     image: ax-starter-runtime:local
+    networks: [default, local-chat]
     build:
       context: .
       target: runtime
@@ -107,6 +108,10 @@ services:
 
   worker:
     image: ax-starter-runtime:local
+    networks:
+      default: {}
+      local-chat:
+        aliases: [ax-chat-events]
     profiles: [local]
     environment: *local-env
     command: node --import tsx apps/worker/index.ts
@@ -171,6 +176,7 @@ services:
 
   test-web:
     image: ax-starter-runtime:test
+    networks: [default, test-chat]
     build:
       context: .
       target: runtime
@@ -187,6 +193,10 @@ services:
 
   test-worker:
     image: ax-starter-runtime:test
+    networks:
+      default: {}
+      test-chat:
+        aliases: [ax-chat-events]
     profiles: [test]
     environment: *test-env
     command: node --import tsx apps/worker/index.ts
@@ -213,6 +223,12 @@ services:
       groupware-mail: { condition: service_started }
       test-db: { condition: service_healthy }
       test-init-files: { condition: service_completed_successfully }
+
+networks:
+  local-chat:
+    internal: true
+  test-chat:
+    internal: true
 
 volumes:
   local-db:

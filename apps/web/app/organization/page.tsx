@@ -11,7 +11,10 @@ import {
   WorkspaceShell,
   ActionButton,
 } from "../../../../packages/ui/workspace/Workspace";
-import { authClient } from "../../auth-client";
+import { availableShortcuts, groupwareMenu } from "../home/navigation";
+import { leaveWorkspace } from "../leaveWorkspace";
+import { useDiscardGuard } from "../useDiscardGuard";
+
 import { clientUuid } from "../clientUuid";
 import { useWorkspaceUser, scopeLabel } from "../useWorkspaceUser";
 import "./organization.css";
@@ -101,21 +104,29 @@ function BindingForm({
   target,
   targets,
   targetRef,
+  proposedRef,
+  onDirty,
+  onExpired,
   onTargetChange,
   data,
   busy,
   onBusy,
   onRefresh,
+  onReloadRequest,
 }: {
   kind: BindingKind;
   target: BindingTarget;
   targets: BindingTarget[];
   targetRef: React.RefObject<HTMLSelectElement | null>;
+  proposedRef: React.RefObject<HTMLSelectElement | null>;
+  onDirty: (changed: boolean) => void;
+  onExpired: () => void;
   onTargetChange: (id: string) => void;
   data: OrganizationManagement;
   busy: boolean;
   onBusy: (value: boolean) => void;
   onRefresh: (message?: string) => void;
+  onReloadRequest: () => void;
 }) {
   const { t } = useLanguage();
   const text = bindingLabels[kind];
@@ -190,7 +201,7 @@ function BindingForm({
         }),
       });
       if (response.status === 401) {
-        window.location.assign("/login");
+        onExpired();
         return;
       }
       if (response.status === 403) {
@@ -261,10 +272,12 @@ function BindingForm({
           {t(text.next)}
           <select
             aria-describedby={error ? errorId : undefined}
+            ref={proposedRef}
             value={proposed}
             disabled={busy || conflict}
             onChange={(event) => {
               setProposed(event.target.value);
+              onDirty(event.target.value !== (target.employeeId ?? ""));
               setError("");
             }}
           >
@@ -307,7 +320,7 @@ function BindingForm({
             {t(text.save)}
           </ActionButton>
           {conflict && (
-            <ActionButton onClick={() => onRefresh()}>
+            <ActionButton onClick={onReloadRequest}>
               {t("최신 정보 다시 불러오기")}
             </ActionButton>
           )}
@@ -327,6 +340,32 @@ export default function OrganizationPage() {
   const [kind, setKind] = useState<BindingKind>("account");
   const [targetId, setTargetId] = useState("");
   const [busy, setBusy] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [expired, setExpired] = useState(false);
+  const proposedRef = useRef<HTMLSelectElement>(null);
+  const guard = useDiscardGuard(dirty, busy, proposedRef, () =>
+    setExpired(true),
+  );
+  useEffect(() => {
+    if (!me) return;
+    const requested = new URLSearchParams(window.location.search).get(
+      "section",
+    );
+    if (me.permissions.includes("org.manage") && requested === "managers")
+      setKind("manager");
+  }, [me]);
+  function changeSection(next: BindingKind) {
+    setDirty(false);
+    setKind(next);
+    setTargetId("");
+    setNotice("");
+    const url = new URL(window.location.href);
+    url.searchParams.set(
+      "section",
+      next === "account" ? "accounts" : "managers",
+    );
+    window.history.replaceState(null, "", url);
+  }
   const targetRef = useRef<HTMLSelectElement>(null);
   const restoreTargetFocus = useRef(false);
   useEffect(() => {
@@ -336,6 +375,7 @@ export default function OrganizationPage() {
     }
   }, [overview, targetId]);
   function reload(message = "") {
+    setDirty(false);
     restoreTargetFocus.current = !!overview?.management;
     setOverview(null);
     setNotice(message);
@@ -343,7 +383,7 @@ export default function OrganizationPage() {
     setRevision((value) => value + 1);
   }
   useEffect(() => {
-    if (!me) return;
+    if (!me || expired) return;
     const controller = new AbortController();
     async function load() {
       try {
@@ -365,7 +405,21 @@ export default function OrganizationPage() {
     }
     void load();
     return () => controller.abort();
-  }, [me, revision]);
+  }, [me, revision, expired]);
+  if (expired)
+    return (
+      <main className="workspaceAuth">
+        <p role="alert">{t("세션이 만료되었습니다. 다시 로그인하세요.")}</p>
+        <ActionButton
+          onClick={() => {
+            setDirty(false);
+            leaveWorkspace("/login");
+          }}
+        >
+          {t("입력 버리고 로그인")}
+        </ActionButton>
+      </main>
+    );
   if (!me || authError)
     return (
       <main className="workspaceAuth">
@@ -375,7 +429,9 @@ export default function OrganizationPage() {
         {authError && <a href="/login">{t("로그인으로 이동")}</a>}
       </main>
     );
-  const management = overview?.management;
+  const management = me.permissions.includes("org.manage")
+    ? overview?.management
+    : null;
   const targets: BindingTarget[] = !management
     ? []
     : kind === "account"
@@ -401,65 +457,23 @@ export default function OrganizationPage() {
   return (
     <WorkspaceShell
       scopeLabel={scopeLabel(me.dataScope)}
-      onSignOut={() => {
-        void authClient.signOut().then(() => window.location.assign("/login"));
+      onHome={() => guard.navigate("/")}
+      onSignOut={guard.signOut}
+      onNavigate={(href) => {
+        if (href === "/organization")
+          guard.request(() => {
+            changeSection("account");
+            reload();
+          });
+        else guard.navigate(href);
       }}
-      menu={[
-        ...(me.permissions.includes("emp.read")
-          ? [
-              {
-                label: "사원관리",
-                icon: "people" as const,
-                onSelect: () => window.location.assign("/employees"),
-              },
-            ]
-          : []),
-        {
-          label: "인사/조직",
-          icon: "user",
-          active: true,
-          onSelect: () => {
-            if (!busy) reload();
-          },
-        },
-        ...(me.permissions.includes("education.draft")
-          ? [
-              {
-                label: "내 신청함",
-                icon: "inbox" as const,
-                onSelect: () => window.location.assign("/my-requests"),
-              },
-            ]
-          : []),
-        ...(me.permissions.includes("approval.decide")
-          ? [
-              {
-                label: "내 결재함",
-                icon: "inbox" as const,
-                onSelect: () => window.location.assign("/approvals"),
-              },
-            ]
-          : []),
-        ...(me.permissions.includes("audit.read")
-          ? [
-              {
-                label: "감사 기록",
-                icon: "audit" as const,
-                onSelect: () => window.location.assign("/audit"),
-              },
-            ]
-          : []),
-        {
-          label: "디자인 시스템",
-          icon: "layout",
-          onSelect: () => window.location.assign("/design-system"),
-        },
-      ]}
+      menu={groupwareMenu(availableShortcuts(me.permissions), "/organization")}
     >
       <section className="workspaceMain orgWorkspace">
         <header className="workspaceHeader">
           <h1>{t("인사/조직")}</h1>
         </header>
+        {guard.error && <p role="alert">{t(guard.error)}</p>}
         {!management && overview && feedback}
         {error ? (
           <div className="orgLoadError">
@@ -484,16 +498,14 @@ export default function OrganizationPage() {
               onValueChange={(value) => {
                 if (busy || (value !== "account" && value !== "manager"))
                   return;
-                setKind(value);
-                setTargetId("");
-                setNotice("");
+                if (value !== kind) guard.request(() => changeSection(value));
               }}
             >
               <Tabs.List className="workExamples" aria-label={t("관리 업무")}>
-                <Tabs.Tab value="account" disabled={busy}>
+                <Tabs.Tab value="account" disabled={busy || guard.leaving}>
                   {t(bindingLabels.account.tab)}
                 </Tabs.Tab>
-                <Tabs.Tab value="manager" disabled={busy}>
+                <Tabs.Tab value="manager" disabled={busy || guard.leaving}>
                   {t(bindingLabels.manager.tab)}
                 </Tabs.Tab>
               </Tabs.List>
@@ -510,21 +522,29 @@ export default function OrganizationPage() {
                     target={target}
                     targets={targets}
                     targetRef={targetRef}
-                    onTargetChange={(id) => {
-                      restoreTargetFocus.current = true;
-                      setTargetId(id);
-                      setNotice("");
-                    }}
+                    proposedRef={proposedRef}
+                    onDirty={setDirty}
+                    onExpired={() => setExpired(true)}
+                    onTargetChange={(id) =>
+                      guard.request(() => {
+                        setDirty(false);
+                        restoreTargetFocus.current = true;
+                        setTargetId(id);
+                        setNotice("");
+                      })
+                    }
                     data={management}
-                    busy={busy}
+                    busy={busy || guard.leaving}
                     onBusy={setBusy}
                     onRefresh={reload}
+                    onReloadRequest={() => guard.request(() => reload())}
                   />
                 )}
               </Tabs.Panel>
             </Tabs.Root>
           </section>
         )}
+        {guard.dialog}
       </section>
     </WorkspaceShell>
   );

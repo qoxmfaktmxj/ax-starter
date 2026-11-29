@@ -8,17 +8,21 @@ import {
   ActionButton,
 } from "@/packages/ui/workspace/Workspace";
 import { scopeLabel, useWorkspaceUser } from "../useWorkspaceUser";
-import { authClient } from "../../auth-client";
+import { availableShortcuts, groupwareMenu } from "../home/navigation";
+import { leaveWorkspace, signOutWorkspace } from "../leaveWorkspace";
+import { PurchaseNavigation, usePurchaseExpiry } from "./PurchaseNavigation";
 import { clientUuid } from "../clientUuid";
 import { postJson } from "../approvals/client";
 import "../my-requests/inbox.css";
 import "./purchase.css";
 export function PurchaseShell({
   title,
+  currentHref,
   permission,
   children,
 }: {
   title: string;
+  currentHref: string;
   permission: Permission;
   children: ReactNode;
 }) {
@@ -36,37 +40,31 @@ export function PurchaseShell({
         <a href="/">{t("홈으로")}</a>
       </main>
     );
-  const entries: [Permission, string, string][] = [
-    ["education.draft", "내 신청함", "/my-requests"],
-    ["approval.decide", "내 결재함", "/approvals"],
-    ["purchase.request", "구매요청", "/purchasing"],
-    ["purchase.order.create", "발주 대기", "/purchase-orders"],
-    ["purchase.order.create", "입고 장부", "/purchase-receipts"],
-    ["approval.policy.manage", "결재선 관리", "/approval-policies"],
-  ];
   return (
-    <WorkspaceShell
-      scopeLabel={scopeLabel(me.dataScope)}
-      onHome={() => window.location.assign("/")}
-      onSignOut={() =>
-        void authClient.signOut().then(() => window.location.assign("/login"))
-      }
-      menu={entries
-        .filter(([p]) => me.permissions.includes(p))
-        .map(([, label, url]) => ({
-          label,
-          icon: "inbox",
-          active: label === title,
-          onSelect: () => window.location.assign(url),
-        }))}
-    >
-      <section className="workspaceMain inboxWorkspace purchaseWorkspace">
-        <header className="workspaceHeader">
-          <h1>{t(title)}</h1>
-        </header>
-        {children}
-      </section>
-    </WorkspaceShell>
+    <PurchaseNavigation>
+      {(request, lastField, notice, onUncertainExpired) => (
+        <WorkspaceShell
+          scopeLabel={scopeLabel(me.dataScope)}
+          onHome={() => request(() => leaveWorkspace("/"))}
+          onNavigate={(href) => request(() => leaveWorkspace(href))}
+          onSignOut={() => request(() => signOutWorkspace(onUncertainExpired))}
+          menu={groupwareMenu(availableShortcuts(me.permissions), currentHref)}
+        >
+          <section
+            className="workspaceMain inboxWorkspace purchaseWorkspace"
+            onInputCapture={(e) => {
+              if (e.target instanceof HTMLElement) lastField.current = e.target;
+            }}
+          >
+            <header className="workspaceHeader">
+              <h1>{t(title)}</h1>
+            </header>
+            {notice}
+            {children}
+          </section>
+        </WorkspaceShell>
+      )}
+    </PurchaseNavigation>
   );
 }
 export function FetchState({
@@ -86,6 +84,7 @@ export function FetchState({
   );
 }
 export function useMutation() {
+  const unauthorized = usePurchaseExpiry();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const running = useRef(false),
@@ -112,10 +111,14 @@ export function useMutation() {
     const payload = JSON.stringify([url, data]);
     if (last.current.payload !== payload)
       last.current = { payload, id: clientUuid() };
-    const result = await postJson<T>(url, {
-      ...data,
-      requestId: last.current.id,
-    });
+    const result = await postJson<T>(
+      url,
+      {
+        ...data,
+        requestId: last.current.id,
+      },
+      unauthorized,
+    );
     last.current = { payload: "", id: "" };
     return result;
   }

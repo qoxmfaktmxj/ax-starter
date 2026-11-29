@@ -1,3 +1,8 @@
+import {
+  openWorkspacePage,
+  openSettings,
+  closeSettings,
+} from "./workspace-navigation";
 import { expect, test, type Page } from "@playwright/test";
 import { signInWithPassword } from "./login";
 
@@ -21,7 +26,7 @@ for (const width of [1440, 320]) {
   }) => {
     await page.setViewportSize({ width, height: width === 320 ? 740 : 900 });
     await signInWithPassword(page, "org-manager");
-    await page.getByRole("button", { name: "디자인 시스템" }).click();
+    await openWorkspacePage(page, "디자인 시스템");
     await page
       .getByRole("button", { name: "교육 신청서", exact: true })
       .click();
@@ -47,11 +52,11 @@ for (const width of [1440, 320]) {
 
     for (const brand of ["코발트", "ISU"]) {
       for (const mode of ["라이트", "다크"]) {
-        await page.getByRole("button", { name: "화면 설정" }).click();
+        await openSettings(page);
         const settings = page.getByRole("dialog", { name: "화면 설정" });
         await settings.getByRole("radio", { name: brand, exact: true }).check();
         await settings.getByRole("radio", { name: mode, exact: true }).check();
-        await settings.getByRole("button", { name: "닫기" }).click();
+        await closeSettings(page);
         await expect(page.locator("html")).toHaveAttribute(
           "data-theme",
           brand === "코발트" ? "cobalt" : "isu",

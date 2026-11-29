@@ -1,0 +1,39 @@
+.desktopConsent {
+  width: min(100% - 40px, 440px);
+  margin: clamp(32px, 12vh, 120px) auto;
+  display: grid;
+  gap: var(--space-4);
+  color: var(--color-text);
+}
+.desktopConsent h1,
+.desktopConsent p,
+.desktopConsent dl,
+.desktopConsent dd {
+  margin: 0;
+}
+.desktopConsent h1 {
+  font-size: 26px;
+}
+.desktopConsent form {
+  display: grid;
+  gap: var(--space-4);
+}
+.desktopConsent dl {
+  display: grid;
+  gap: var(--space-2) var(--space-4);
+  grid-template-columns: 7em minmax(0, 1fr);
+  border-block: 1px solid var(--color-border);
+  padding-block: var(--space-3);
+}
+.desktopConsent dd {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.desktopConsentActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.desktopConsent [role="alert"] {
+  color: var(--color-danger);
+}

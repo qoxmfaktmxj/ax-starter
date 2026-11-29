@@ -11,6 +11,8 @@ export type FieldGroup =
   | "discipline";
 export type FieldGrant = { read: boolean; write: boolean; export: boolean };
 export type Permission =
+  | "chat.use"
+  | "chat.retention.manage"
   | "mail.use"
   | "emp.read"
   | "emp.create"
@@ -48,6 +50,7 @@ export type ExecutionContext = {
 export type TransactionalContext<T> = ExecutionContext & { tx: T };
 
 const adminPermissions: Permission[] = [
+  "chat.retention.manage",
   "mail.use",
   "emp.read",
   "emp.create",
@@ -78,7 +81,24 @@ const managerPermissions: Permission[] = [
   "approval.decide",
 ];
 
-export function policyForRole(roleCode: string): {
+export const chatRoles = [
+  "HR_ADMIN",
+  "ORG_MANAGER",
+  "PURCHASER",
+  "PURCHASE_REQUESTER",
+  "EDUCATION_REVIEWER",
+  "PURCHASE_MANAGER",
+];
+export function policyForRole(roleCode: string) {
+  const policy = basePolicy(roleCode);
+  if (chatRoles.includes(roleCode))
+    return {
+      ...policy,
+      permissions: new Set<Permission>([...policy.permissions, "chat.use"]),
+    };
+  return policy;
+}
+function basePolicy(roleCode: string): {
   permissions: ReadonlySet<Permission>;
   fieldGrants: ExecutionContext["fieldGrants"];
 } {

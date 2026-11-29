@@ -1,3 +1,8 @@
+import {
+  workspaceMenu,
+  openSettings,
+  closeSettings,
+} from "./workspace-navigation";
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { signInWithFixture, signInWithPassword } from "./login";
@@ -40,7 +45,10 @@ test("로그인한 계정의 마지막 홈을 새 브라우저에서도 복원�
       "true",
     );
     await selectMode(page, "포털");
-    await page.getByRole("link", { name: "감사 기록", exact: true }).click();
+    await page
+      .getByRole("region", { name: "업무 바로가기" })
+      .getByRole("link", { name: "감사 기록", exact: true })
+      .click();
     await expect(page).toHaveURL("/audit");
     await page.getByRole("link", { name: "홈", exact: true }).click();
     await expect(modeButton(page, "포털")).toHaveAttribute(
@@ -64,15 +72,18 @@ test("로그인한 계정의 마지막 홈을 새 브라우저에서도 복원�
     await page.setViewportSize({ width: 320, height: 740 });
     await selectMode(page, "포털");
     await expect(page.getByRole("link", { name: "감사 기록" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "감사 기록" })).toHaveCount(
-      0,
-    );
+    const menu = await workspaceMenu(page);
+    await expect(menu.getByRole("link", { name: "감사 기록" })).toHaveCount(0);
+    await page.keyboard.press("Escape");
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    await page.getByRole("link", { name: "인사/조직", exact: true }).click();
+    await page
+      .getByRole("region", { name: "업무 바로가기" })
+      .getByRole("link", { name: "인사/조직", exact: true })
+      .click();
     await expect(page).toHaveURL("/organization");
     await page.getByRole("link", { name: "홈", exact: true }).click();
     await selectMode(page, "내 업무");
@@ -223,10 +234,10 @@ test("최근 수정한 초안을 홈에서 한 번 눌러 과정과 사유를 �
   await page.setViewportSize({ width: 1440, height: 900 });
   for (const shade of ["light", "dark"]) {
     if (shade === "dark") {
-      await page.getByRole("button", { name: "화면 설정" }).click();
+      await openSettings(page);
       const settings = page.getByRole("dialog", { name: "화면 설정" });
       await settings.getByRole("radio", { name: "다크" }).check();
-      await settings.getByRole("button", { name: "닫기" }).click();
+      await closeSettings(page);
     }
     await expect(page.locator("html")).toHaveAttribute("data-mode", shade);
     await page.screenshot({ path: `output/playwright/home-work-${shade}.png` });
@@ -277,10 +288,7 @@ test("라이트 홈은 흰 바탕과 검정 글자를 쓰고 모바일에서도 
   const hr = page
     .getByRole("navigation", { name: "업무 시스템" })
     .getByRole("link", { name: /HR 시스템/ });
-  await expect(hr.getByText("HR 시스템", { exact: true })).toHaveCSS(
-    "color",
-    "rgb(0, 0, 0)",
-  );
+  await expect(hr).toHaveCSS("color", "rgb(0, 0, 0)");
   const modes = page.getByRole("group", { name: "홈 모드" });
   await expect(modes.getByRole("button", { pressed: true })).not.toHaveCSS(
     "box-shadow",

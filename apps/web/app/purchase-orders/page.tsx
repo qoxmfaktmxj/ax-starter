@@ -4,7 +4,12 @@ import {
   useLanguage,
 } from "../../../../packages/ui/i18n/LanguageProvider";
 
-import { OrderReceiving } from "./OrderReceiving";
+import {
+  usePurchaseDraft,
+  usePurchaseNavigation,
+  usePurchaseExpiry,
+} from "../purchasing/PurchaseNavigation";
+import { OrderReceiving, useReceiptDrafts } from "./OrderReceiving";
 import { useState } from "react";
 import { ActionButton } from "@/packages/ui/workspace/Workspace";
 import type { OrderSource } from "@/packages/contracts/purchasing";
@@ -23,10 +28,19 @@ function focusReview(heading: HTMLHeadingElement | null) {
   heading?.focus();
 }
 
-function Allocate({ id, catalog }: { id: string; catalog: Catalog }) {
+function Allocate({
+  id,
+  catalog,
+  receiving,
+}: {
+  id: string;
+  catalog: Catalog;
+  receiving: ReturnType<typeof useReceiptDrafts>;
+}) {
   const { t } = useLanguage();
+  const unauthorized = usePurchaseExpiry();
   const url = "/api/purchase-requests/" + id + "/orders",
-    source = useRemote<OrderSource>(url),
+    source = useRemote<OrderSource>(url, unauthorized),
     mutation = useMutation();
   const [supplier, setSupplier] = useState(""),
     [quantities, setQuantities] = useState<Record<string, string>>({}),
@@ -36,6 +50,13 @@ function Allocate({ id, catalog }: { id: string; catalog: Catalog }) {
     field: string;
     message: string;
   } | null>(null);
+  usePurchaseDraft({
+    dirty: Boolean(supplier || Object.values(quantities).some(Boolean)),
+    busy: mutation.busy,
+    recovery: [supplier, ...Object.values(quantities)]
+      .filter(Boolean)
+      .join(" / "),
+  });
   function fieldError(field: string, message: string) {
     setInvalid({ field, message });
     requestAnimationFrame(() => document.getElementById(field)?.focus());
@@ -297,7 +318,12 @@ function Allocate({ id, catalog }: { id: string; catalog: Catalog }) {
                   );
                 })}
               </ul>
-              <OrderReceiving source={doc} order={o} reload={source.reload} />
+              <OrderReceiving
+                source={doc}
+                order={o}
+                reload={source.reload}
+                receiving={receiving}
+              />
             </section>
           ))}
         </>
@@ -309,7 +335,32 @@ function Orders() {
   const { t } = useLanguage();
   const [page, setPage] = useState(1),
     [id, select] = useState("");
-  const remote = useRemote<Catalog>("/api/purchase-orders?page=" + page);
+  const remote = useRemote<Catalog>(
+    "/api/purchase-orders?page=" + page,
+    usePurchaseExpiry(),
+  );
+  const receiving = useReceiptDrafts();
+  const drafts = Object.values(receiving.entries);
+  usePurchaseDraft({
+    dirty: drafts.some((d) =>
+      Boolean(d.command || d.itemId || d.location || d.quantity),
+    ),
+    busy: drafts.some((d) => d.busy),
+    uncertain: drafts.some((d) => Boolean(d.command)),
+    recovery: drafts
+      .map((d) => [d.location, d.quantity].filter(Boolean).join(" / "))
+      .filter(Boolean)
+      .join("\n"),
+  });
+  const navigate = usePurchaseNavigation();
+  function switchTo(next: string, nextPage = page) {
+    if (next === id && nextPage === page) return;
+    navigate(() => {
+      receiving.discardInputs(id);
+      select(next);
+      setPage(nextPage);
+    });
+  }
   if (!remote.data) return <FetchState {...remote} />;
   return (
     <>
@@ -321,7 +372,7 @@ function Orders() {
               <li key={r.id}>
                 <ActionButton
                   aria-pressed={id === r.id}
-                  onClick={() => select(r.id)}
+                  onClick={() => switchTo(r.id)}
                 >
                   {r.receipt} / {r.title} / {r.organization}
                 </ActionButton>
@@ -335,33 +386,38 @@ function Orders() {
           <div className="inboxActions">
             <ActionButton
               disabled={page <= 1}
-              onClick={() => {
-                select("");
-                setPage(page - 1);
-              }}
+              onClick={() => switchTo("", page - 1)}
             >
               {t("이전")}
             </ActionButton>
             <span>{formatMessage(t("{0}쪽"), [page])}</span>
             <ActionButton
               disabled={!remote.data.hasNext}
-              onClick={() => {
-                select("");
-                setPage(page + 1);
-              }}
+              onClick={() => switchTo("", page + 1)}
             >
               {t("다음")}
             </ActionButton>
           </div>
         )}
       </section>
-      {id && <Allocate key={id} id={id} catalog={remote.data} />}
+      {id && (
+        <Allocate
+          key={id}
+          id={id}
+          catalog={remote.data}
+          receiving={receiving}
+        />
+      )}
     </>
   );
 }
 export default function Page() {
   return (
-    <PurchaseShell title="발주 대기" permission="purchase.order.create">
+    <PurchaseShell
+      currentHref="/purchase-orders"
+      title="발주 대기"
+      permission="purchase.order.create"
+    >
       <Orders />
     </PurchaseShell>
   );

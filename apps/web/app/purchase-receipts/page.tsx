@@ -54,7 +54,11 @@ function Register() {
 }
 export default function Page() {
   return (
-    <PurchaseShell title="입고 장부" permission="purchase.order.create">
+    <PurchaseShell
+      currentHref="/purchase-receipts"
+      title="입고 장부"
+      permission="purchase.order.create"
+    >
       <Register />
     </PurchaseShell>
   );

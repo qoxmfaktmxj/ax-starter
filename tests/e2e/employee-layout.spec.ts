@@ -1,3 +1,4 @@
+import { openSettings, closeSettings } from "./workspace-navigation";
 import { expect, test } from "@playwright/test";
 import { signInToEmployees } from "./login";
 
@@ -16,12 +17,12 @@ for (const brand of ["코발트", "ISU"]) {
     await expect(page.getByText("전체 12건")).toBeVisible();
     for (const mode of ["라이트", "다크"]) {
       for (const density of ["기본", "촘촘하게"]) {
-        await page.getByRole("button", { name: "화면 설정" }).click();
+        await openSettings(page);
         for (const option of [brand, mode, density])
           await dialog
             .getByRole("radio", { name: option, exact: true })
             .check();
-        await dialog.getByRole("button", { name: "닫기" }).click();
+        await closeSettings(page);
         await expect(page.locator("html")).toHaveAttribute(
           "data-theme",
           brand === "코발트" ? "cobalt" : "isu",

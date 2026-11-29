@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 export class RequestFailure extends Error {
   constructor(
     message: string,
@@ -12,9 +12,13 @@ export class RequestFailure extends Error {
 export async function requestJson<T>(
   url: string,
   options: RequestInit = {},
+  onUnauthorized?: () => void,
 ): Promise<T> {
   const response = await fetch(url, { cache: "no-store", ...options });
-  if (response.status === 401) window.location.assign("/login");
+  if (response.status === 401 && !options.signal?.aborted) {
+    if (onUnauthorized) onUnauthorized();
+    else window.location.replace("/login");
+  }
   if (!response.ok) {
     const problem = await response.json().catch(() => ({}));
     throw new RequestFailure(
@@ -25,14 +29,26 @@ export async function requestJson<T>(
   }
   return response.json();
 }
-export function postJson<T>(url: string, data: unknown) {
-  return requestJson<T>(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
+export function postJson<T>(
+  url: string,
+  data: unknown,
+  onUnauthorized?: () => void,
+) {
+  return requestJson<T>(
+    url,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    },
+    onUnauthorized,
+  );
 }
-export function useRemote<T>(path: string | null) {
+export function useRemote<T>(path: string | null, onUnauthorized?: () => void) {
+  const unauthorized = useEffectEvent(() => {
+    if (onUnauthorized) onUnauthorized();
+    else window.location.replace("/login");
+  });
   const [version, setVersion] = useState(0);
   const [result, setResult] = useState<{
     key: string;
@@ -43,7 +59,7 @@ export function useRemote<T>(path: string | null) {
   useEffect(() => {
     if (!path) return;
     const c = new AbortController();
-    requestJson<T>(path, { signal: c.signal })
+    requestJson<T>(path, { signal: c.signal }, unauthorized)
       .then((data) => {
         if (!c.signal.aborted) setResult({ key, data });
       })

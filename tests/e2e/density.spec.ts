@@ -1,13 +1,14 @@
+import { openSettings, closeSettings } from "./workspace-navigation";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { signInToEmployees } from "./login";
 
 async function setDensity(page: Page, label: "기본" | "촘촘하게") {
-  await page.getByRole("button", { name: "화면 설정" }).click();
+  await openSettings(page);
   await page
     .getByRole("group", { name: "표 밀도" })
     .getByRole("radio", { name: label, exact: true })
     .check();
-  await page.getByRole("button", { name: "닫기" }).click();
+  await closeSettings(page);
 }
 
 async function visibleRowCount(page: Page, height: number) {

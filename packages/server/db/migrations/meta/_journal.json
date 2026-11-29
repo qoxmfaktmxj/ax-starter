@@ -71,6 +71,27 @@
       "when": 1795867947400,
       "tag": "0009_purchase_receiving",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795881863301,
+      "tag": "0010_native_desktop_sso",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795885801306,
+      "tag": "0011_hr_group_chat",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795886283181,
+      "tag": "0012_chat_expiration_boundary",
+      "breakpoints": true
     }
   ]
 }

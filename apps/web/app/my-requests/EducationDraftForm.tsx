@@ -19,6 +19,7 @@ type DraftFormProps = {
   | {
       example?: false;
       prepareReview: () => Promise<{ id: string; rowVersion: number } | void>;
+      onUnauthorized: () => void;
       onSubmitPending: (value: boolean) => void;
       onSave: () => void;
       onCancel: () => void;
@@ -101,6 +102,7 @@ export function EducationDraftForm(props: DraftFormProps) {
               course={course}
               reason={reason}
               onPending={props.onSubmitPending}
+              onUnauthorized={props.onUnauthorized}
             />
           )}
           <div className="requestActions">

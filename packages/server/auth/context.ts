@@ -1,3 +1,4 @@
+import { APIError } from "better-auth/api";
 import { and, eq, inArray } from "drizzle-orm";
 import { account } from "./auth-schema";
 import { db } from "../db";
@@ -53,7 +54,12 @@ export async function resolveRequestContext(
   const correlationId = crypto.randomUUID();
   requestCorrelations.set(headers, correlationId);
   const { auth } = await import("./auth");
-  const session = await auth.api.getSession({ headers });
+  const session = await auth.api
+    .getSession({ headers })
+    .catch((error: unknown) => {
+      if (error instanceof APIError && error.statusCode === 401) return null;
+      throw error;
+    });
   if (!session)
     throw new ApiError(401, "UNAUTHENTICATED", "로그인이 필요합니다");
   const [linked] = await db

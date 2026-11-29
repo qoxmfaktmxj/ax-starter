@@ -1,3 +1,4 @@
+import { openSettings, closeSettings } from "./workspace-navigation";
 import { expect, test } from "@playwright/test";
 import { signInToEmployees } from "./login";
 import { textContrast } from "./text-contrast";
@@ -85,8 +86,8 @@ test("mobile keyboard settings preserve the edit and recover from an invalid pre
   await input.fill("테마 변경 중인 초안");
   await input.press("Enter");
   await page.setViewportSize({ width: 320, height: 700 });
-  await page.getByRole("button", { name: "화면 설정" }).click();
-  const dialog = page.getByRole("dialog");
+  await openSettings(page);
+  const dialog = page.getByRole("dialog", { name: "화면 설정" });
   const light = dialog.getByRole("radio", { name: "라이트" });
   await expect(dialog.getByRole("radio", { name: "코발트" })).toBeChecked();
   await expect(light).toBeChecked();
@@ -96,6 +97,6 @@ test("mobile keyboard settings preserve the edit and recover from an invalid pre
   const box = await dialog.boundingBox();
   expect(box!.x).toBeGreaterThanOrEqual(0);
   expect(box!.x + box!.width).toBeLessThanOrEqual(320);
-  await dialog.getByRole("button", { name: "닫기" }).click();
+  await closeSettings(page);
   await expect(page.getByRole("button", { name: "저장 1건" })).toBeEnabled();
 });

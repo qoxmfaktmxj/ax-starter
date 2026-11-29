@@ -12,13 +12,14 @@ import {
 } from "../../../../packages/ui/workspace/Workspace";
 import { WorkspaceIcon } from "../../../../packages/ui/workspace/WorkspaceIcon";
 import { availableShortcuts, groupwareMenu } from "./navigation";
-import { authClient } from "../../auth-client";
+import { signOutWorkspace } from "../leaveWorkspace";
 import { scopeLabel } from "../useWorkspaceUser";
 import "./home.css";
 
 export default function WorkspaceHome({
   system,
   pendingApprovals,
+  failed,
   initialMode,
   dataScope,
   permissions,
@@ -26,6 +27,7 @@ export default function WorkspaceHome({
   organization,
 }: {
   system?: "hr" | "erp";
+  failed: { education: boolean; organization: boolean; approvals: boolean };
   pendingApprovals: { id: string; receipt: string; title: string }[];
   initialMode: HomeMode;
   dataScope: DataScope;
@@ -46,19 +48,19 @@ export default function WorkspaceHome({
     {
       key: "hr",
       label: "HR 시스템",
-      detail: "사원, 조직과 교육 신청",
-      icon: "people",
     },
     {
       key: "erp",
       label: "ERP 시스템",
-      detail: "구매요청, 발주와 입고",
-      icon: "orders",
     },
   ] as const;
   const systemLinks = system
-    ? available.filter((item) => item.area === system)
+    ? available.filter((item) => item.group === system.toUpperCase())
     : available;
+  const workLinks =
+    available.length > 1
+      ? available.filter((item) => item.href !== "/mail")
+      : available;
   const title =
     systems.find((item) => item.key === system)?.label ?? "그룹웨어";
 
@@ -95,15 +97,23 @@ export default function WorkspaceHome({
 
   async function signOut() {
     await inFlight.current;
-    await authClient.signOut();
-    window.location.assign("/login");
+    await signOutWorkspace();
   }
 
+  const retry = (
+    <div role="alert" className="homeLoadError">
+      <p>{t("조회하지 못했습니다. 다시 조회하세요.")}</p>
+      <ActionButton onClick={() => window.location.reload()}>
+        {t("다시 조회")}
+      </ActionButton>
+    </div>
+  );
   return (
     <WorkspaceShell
       homeCurrent={!system}
       scopeLabel={scopeLabel(dataScope)}
-      onSignOut={() => void signOut()}
+      onSignOut={signOut}
+      currentLabel={title}
       menu={groupwareMenu(available)}
     >
       <section className="workspaceMain homeWorkspace">
@@ -144,23 +154,17 @@ export default function WorkspaceHome({
           <nav className="homeSystems" aria-label={t("업무 시스템")}>
             {systems
               .filter((group) =>
-                available.some((item) => item.area === group.key),
+                available.some(
+                  (item) => item.group === group.key.toUpperCase(),
+                ),
               )
               .map((group) => (
                 <a key={group.key} href={"/?system=" + group.key}>
-                  <WorkspaceIcon name={group.icon} />
-                  <strong>{t(group.label)}</strong>
-                  <small>{t(group.detail)}</small>
-                  <span className="homeArrow" aria-hidden="true" />
+                  {t(group.label)}
                 </a>
               ))}
             {permissions.includes("mail.use") && (
-              <a href="/mail">
-                <WorkspaceIcon name="mail" />
-                <strong>{t("메일")}</strong>
-                <small>{t("받은편지함과 메일 쓰기")}</small>
-                <span className="homeArrow" aria-hidden="true" />
-              </a>
+              <a href="/mail">{t("메일")}</a>
             )}
           </nav>
         )}
@@ -189,6 +193,28 @@ export default function WorkspaceHome({
               ) : (
                 <p>{t("접근할 수 있는 업무가 없습니다.")}</p>
               )}
+              {system === "hr" &&
+                (canWriteDraft || permissions.includes("org.manage")) && (
+                  <nav
+                    className="homeTaskLinks"
+                    aria-label={t("인사 업무 바로가기")}
+                  >
+                    {canWriteDraft && (
+                      <a href="/my-requests?new=1">{t("새 교육 신청")}</a>
+                    )}
+                    {canReadOrganization &&
+                      permissions.includes("org.manage") && (
+                        <>
+                          <a href="/organization?section=accounts">
+                            {t("계정 연결")}
+                          </a>
+                          <a href="/organization?section=managers">
+                            {t("조직 책임자 지정")}
+                          </a>
+                        </>
+                      )}
+                  </nav>
+                )}
             </section>
           ) : canWriteDraft ? (
             <section
@@ -196,7 +222,9 @@ export default function WorkspaceHome({
               aria-labelledby="home-draft"
             >
               <h2 id="home-draft">{t("교육 신청")}</h2>
-              {latestDraft ? (
+              {failed.education ? (
+                retry
+              ) : latestDraft ? (
                 <div className="homeDraftBody">
                   <p className="homeDraftTitle">
                     {latestDraft.course?.name ?? t("과정 미선택")}
@@ -211,32 +239,35 @@ export default function WorkspaceHome({
               ) : (
                 <p className="homeMeta">{t("작성 중인 신청이 없습니다")}</p>
               )}
-              <div className="homeDraftActions">
-                <a
-                  className="homePrimary"
-                  href={
-                    latestDraft
-                      ? `/my-requests?draft=${encodeURIComponent(latestDraft.id)}`
-                      : "/my-requests?new=1"
-                  }
-                >
-                  <WorkspaceIcon name="edit" />
-                  {latestDraft ? t("이어서 작성") : t("새 교육 신청")}
-                </a>
-                <a className="homeTextLink" href="/my-requests">
-                  {t("내 신청함 전체")}
-                </a>
-              </div>
+              {!failed.education && (
+                <div className="homeDraftActions">
+                  <a
+                    className="homePrimary"
+                    href={
+                      latestDraft
+                        ? `/my-requests?draft=${encodeURIComponent(latestDraft.id)}`
+                        : "/my-requests?new=1"
+                    }
+                  >
+                    <WorkspaceIcon name="edit" />
+                    {latestDraft ? t("이어서 작성") : t("새 교육 신청")}
+                  </a>
+                  <a className="homeTextLink" href="/my-requests">
+                    {t("내 신청함 전체")}
+                  </a>
+                </div>
+              )}
             </section>
           ) : (
-            !canReadOrganization &&
             !permissions.includes("approval.decide") &&
             (available.length ? (
               <section className="homePanel">
                 <h2>{t("내 업무")}</h2>
-                {available.map((item) => (
-                  <a key={item.href} className="homePrimary" href={item.href}>
-                    {t(item.label)} {t("열기")}
+                {workLinks.map((item) => (
+                  <a key={item.href} className="homeTextLink" href={item.href}>
+                    {item.href === "/mail"
+                      ? t("받은편지함 열기")
+                      : t(item.label)}
                   </a>
                 ))}
               </section>
@@ -249,7 +280,9 @@ export default function WorkspaceHome({
             permissions.includes("approval.decide") && (
               <section className="homePanel" aria-labelledby="home-approval">
                 <h2 id="home-approval">{t("내 결재함")}</h2>
-                {pendingApprovals.length ? (
+                {failed.approvals ? (
+                  retry
+                ) : pendingApprovals.length ? (
                   <ul className="homeShortcuts">
                     {pendingApprovals.map(({ id, receipt, title }) => (
                       <li key={id}>
@@ -280,7 +313,9 @@ export default function WorkspaceHome({
               aria-labelledby="home-affiliation"
             >
               <h2 id="home-affiliation">{t("내 소속")}</h2>
-              {organization.organization ? (
+              {failed.organization ? (
+                retry
+              ) : organization.organization ? (
                 <dl>
                   <div>
                     <dt>{t("소속 조직")}</dt>
@@ -296,8 +331,8 @@ export default function WorkspaceHome({
                   {t("계정에 연결된 소속이 없습니다.")}
                 </p>
               )}
-              <a className="homeTextLink" href="/organization">
-                {t("인사/조직 열기")}
+              <a className="homeTextLink" href="/my-profile">
+                {t("내 인사정보")}
               </a>
             </section>
           )}

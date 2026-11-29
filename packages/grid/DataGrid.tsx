@@ -95,6 +95,13 @@ function rangeBounds(range: GridRange) {
   };
 }
 
+export interface GridEditingCell {
+  rowId: string;
+  field: string;
+  value: unknown;
+  resume: () => void;
+}
+
 interface SharedGridProps {
   columns: GridColumn[];
   label?: string;
@@ -102,6 +109,7 @@ interface SharedGridProps {
   onSelectedIdsChange?: (ids: string[]) => void;
   onEditingChanged?: (editing: boolean) => void;
   commitEditingRef?: RefObject<(() => void) | null>;
+  readEditorRef?: RefObject<(() => GridEditingCell | null) | null>;
   loading?: boolean;
   focusTarget?: { rowId: string; field?: string; nonce: number } | null;
   onGridMessage?: (message: string, isError: boolean) => void;
@@ -157,12 +165,22 @@ export function DataGrid<TRow extends { id: string }>(
   useLayoutEffect(() => {
     if (gridLocale.language === language || !gridApi || gridApi.isDestroyed())
       return;
+    // 이전 표가 사라지기 전에 현재 편집 원문을 상위 초안으로 전달한다.
+    const editor = props.readEditorRef?.current?.();
+    if (editor) props.onCellChange?.(editor.rowId, editor.field, editor.value);
     gridApi.stopEditing();
     restoreIds.current = new Set(
       gridApi.getSelectedRows().map((row) => row.id),
     );
     setGridLocale({ language, mode: props.mode, state: gridApi.getState() });
-  }, [language, gridApi, gridLocale.language, props.mode]);
+  }, [
+    language,
+    gridApi,
+    gridLocale.language,
+    props.mode,
+    props.readEditorRef,
+    props.onCellChange,
+  ]);
   const selection = useRef<GridRange | null>(null);
   const selectionFrame = useRef<number | null>(null);
   const previousSelection = useRef<GridRange | null>(null);
@@ -731,11 +749,51 @@ export function DataGrid<TRow extends { id: string }>(
     };
   }, [gridApi, props.commitEditingRef]);
 
+  const gridRoot = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const ref = props.readEditorRef;
+    if (!ref || !gridApi) return;
+    ref.current = () => {
+      if (gridApi.isDestroyed()) return null;
+      const cell = gridApi.getEditingCells()[0];
+      if (!cell) return null;
+      const row = gridApi.getDisplayedRowAtIndex(cell.rowIndex);
+      const [editor] = gridApi.getCellEditorInstances();
+      if (!row?.data || !editor) return null;
+      const rowId = row.data.id;
+      return {
+        rowId,
+        field: cell.colId,
+        value: editor.getValue(),
+        resume() {
+          requestAnimationFrame(() => {
+            if (gridApi.isDestroyed()) return;
+            const index = gridApi.getRowNode(rowId)?.rowIndex;
+            if (index == null) return;
+            gridApi.setFocusedCell(index, cell.colId);
+            gridApi.startEditingCell({ rowIndex: index, colKey: cell.colId });
+            requestAnimationFrame(() =>
+              gridRoot.current
+                ?.querySelector<HTMLElement>(
+                  ".ag-cell-inline-editing :is(input, textarea, [tabindex='0'])",
+                )
+                ?.focus(),
+            );
+          });
+        },
+      };
+    };
+    return () => {
+      ref.current = null;
+    };
+  }, [gridApi, props.readEditorRef]);
+
   const rowData =
     props.mode === "batch-edit" ? props.rows.slice(0, 100) : undefined;
 
   return (
     <div
+      ref={gridRoot}
       className="employeeGrid"
       aria-label={t(props.label ?? "사원 목록")}
       onFocusCapture={({ target }) => {

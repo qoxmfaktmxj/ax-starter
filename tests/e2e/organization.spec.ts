@@ -1,3 +1,8 @@
+import {
+  openWorkspacePage,
+  openSettings,
+  closeSettings,
+} from "./workspace-navigation";
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import type {
@@ -30,7 +35,7 @@ test("관리자는 사원 연결과 책임자를 지정하고 담당자는 본�
   baseURL,
 }) => {
   await signInWithPassword(page, "hr-admin");
-  await page.getByRole("button", { name: "인사/조직", exact: true }).click();
+  await openWorkspacePage(page, "인사/조직");
   const original = (await overview(page)).management!;
   const originalEmployee = original.accounts.find(
     (row) => row.id === accountId,
@@ -83,13 +88,13 @@ test("관리자는 사원 연결과 책임자를 지정하고 담당자는 본�
       await page.setViewportSize({ width, height: width === 320 ? 740 : 900 });
       for (const brand of ["코발트", "ISU"])
         for (const mode of ["라이트", "다크"]) {
-          await page.getByRole("button", { name: "화면 설정" }).click();
+          await openSettings(page);
           const dialog = page.getByRole("dialog", { name: "화면 설정" });
           for (const label of [brand, mode])
             await dialog
               .getByRole("radio", { name: label, exact: true })
               .check();
-          await dialog.getByRole("button", { name: "닫기" }).click();
+          await closeSettings(page);
           await expect(page.locator("html")).toHaveAttribute(
             "data-theme",
             brand === "코발트" ? "cobalt" : "isu",
@@ -110,9 +115,7 @@ test("관리자는 사원 연결과 책임자를 지정하고 담당자는 본�
     }
     const member = await memberContext.newPage();
     await signInWithPassword(member, "org-manager");
-    await member
-      .getByRole("button", { name: "인사/조직", exact: true })
-      .click();
+    await openWorkspacePage(member, "인사/조직");
     const self = member.getByRole("region", { name: "내 소속" });
     await expect(self).toContainText("E003");
     await expect(self).toContainText("E004");

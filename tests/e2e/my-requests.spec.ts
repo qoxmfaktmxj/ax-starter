@@ -1,10 +1,15 @@
+import {
+  openWorkspacePage,
+  openSettings,
+  closeSettings,
+} from "./workspace-navigation";
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { signInWithPassword } from "./login";
 
 async function openInbox(page: Page) {
   await signInWithPassword(page, "org-manager");
-  await page.getByRole("button", { name: "내 신청함", exact: true }).click();
+  await openWorkspacePage(page, "내 신청함");
   await expect(
     page.getByRole("heading", { name: "내 신청함", exact: true }),
   ).toBeVisible();
@@ -91,13 +96,13 @@ test("교육 초안을 새 브라우저 로그인에서 이어 쓰고 네 테마
     for (const brand of ["코발트", "ISU"]) {
       for (const mode of ["라이트", "다크"]) {
         for (const density of ["기본", "촘촘하게"]) {
-          await page.getByRole("button", { name: "화면 설정" }).click();
+          await openSettings(page);
           const settings = page.getByRole("dialog", { name: "화면 설정" });
           for (const choice of [brand, mode, density])
             await settings
               .getByRole("radio", { name: choice, exact: true })
               .check();
-          await settings.getByRole("button", { name: "닫기" }).click();
+          await closeSettings(page);
           const root = page.locator("html");
           await expect(root).toHaveAttribute(
             "data-theme",

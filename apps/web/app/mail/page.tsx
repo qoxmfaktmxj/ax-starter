@@ -5,7 +5,9 @@ import {
 } from "../../../../packages/ui/i18n/LanguageProvider";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { authClient } from "../../auth-client";
+import { availableShortcuts, groupwareMenu } from "../home/navigation";
+import { useDiscardGuard } from "../useDiscardGuard";
+import { leaveWorkspace } from "../leaveWorkspace";
 import {
   ActionButton,
   TextField,
@@ -51,32 +53,28 @@ export default function Mail() {
   const locked = useRef(false),
     attempt = useRef({ payload: "", key: "" });
   const canMail = me?.permissions.includes("mail.use");
+  const initialDraft = useRef<typeof blank>(blank);
+  const [expired, setExpired] = useState(false);
+  const dirty =
+    !!draft &&
+    (["body", "subject", "recipient"] as const).some(
+      (key) => draft && draft[key] !== initialDraft.current[key],
+    );
+  const lastInput = useRef<HTMLElement | null>(null);
+  const guard = useDiscardGuard(dirty, busy, lastInput, unauthorized);
+  function unauthorized() {
+    if (dirty) setExpired(true);
+    else leaveWorkspace("/login");
+  }
   const list = useRemote<MailPage>(
-    canMail ? "/api/mail?box=" + box + "&page=" + page : null,
-  );
-  const dirty = Boolean(
-    draft && (draft.body || draft.subject || draft.recipient),
+    canMail && !expired ? "/api/mail?box=" + box + "&page=" + page : null,
+    unauthorized,
   );
   const heading = useRef<HTMLHeadingElement>(null);
   const view = draft ? "compose" : detail ? "message" : "list";
   useEffect(() => {
     heading.current?.focus();
   }, [view]);
-  useEffect(() => {
-    if (!dirty) return;
-    function warn(e: BeforeUnloadEvent) {
-      e.preventDefault();
-      e.returnValue = "";
-    }
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
-  function leave() {
-    return (
-      !locked.current &&
-      (!dirty || window.confirm(t("작성 중인 메일을 버릴까요?")))
-    );
-  }
   function reset(next: MailBox) {
     setBox(next);
     setPage(1);
@@ -87,7 +85,7 @@ export default function Mail() {
     list.reload();
   }
   async function open(row: MailRow) {
-    if (locked.current) return;
+    if (locked.current || guard.leaving) return;
     locked.current = true;
     setBusy(true);
     setError("");
@@ -109,23 +107,23 @@ export default function Mail() {
     setError("");
     setNotice("");
     setDetail(null);
-    setDraft(
-      reply
-        ? {
-            recipient: reply.replyAddress ?? reply.address,
-            subject: (/^re:/i.test(reply.subject)
-              ? reply.subject
-              : "Re: " + reply.subject
-            ).slice(0, 200),
-            body: "",
-            inReplyTo: reply.messageId ?? null,
-          }
-        : { ...blank },
-    );
+    const next = reply
+      ? {
+          recipient: reply.replyAddress ?? reply.address,
+          subject: (/^re:/i.test(reply.subject)
+            ? reply.subject
+            : "Re: " + reply.subject
+          ).slice(0, 200),
+          body: "",
+          inReplyTo: reply.messageId ?? null,
+        }
+      : { ...blank };
+    initialDraft.current = next;
+    setDraft(next);
   }
   async function send(event: FormEvent) {
     event.preventDefault();
-    if (!draft || locked.current) return;
+    if (!draft || locked.current || guard.leaving) return;
     const payload = JSON.stringify(draft);
     if (payload !== attempt.current.payload)
       attempt.current = { payload, key: clientUuid() };
@@ -133,10 +131,14 @@ export default function Mail() {
     setBusy(true);
     setError("");
     try {
-      const result = await postJson<MailRow>("/api/mail", {
-        ...draft,
-        requestId: attempt.current.key,
-      });
+      const result = await postJson<MailRow>(
+        "/api/mail",
+        {
+          ...draft,
+          requestId: attempt.current.key,
+        },
+        unauthorized,
+      );
       if (result.state === "failed") {
         attempt.current = { payload: "", key: "" };
         setError(
@@ -157,7 +159,33 @@ export default function Mail() {
       setBusy(false);
     }
   }
-  if (!canMail)
+  if (expired)
+    return (
+      <main className="workspaceAuth">
+        <p role="alert">
+          {t("세션이 만료되었습니다. 작성한 내용을 복사한 후 로그인하세요.")}
+        </p>
+        {(["recipient", "subject", "body"] as const)
+          .filter((key) => draft && draft[key] !== initialDraft.current[key])
+          .map((key) => (
+            <label key={key}>
+              {t(
+                { recipient: "받는 사람", subject: "제목", body: "본문" }[key],
+              )}
+              <textarea readOnly value={draft?.[key] ?? ""} />
+            </label>
+          ))}
+        <ActionButton
+          onClick={() => {
+            setDraft(null);
+            leaveWorkspace("/login");
+          }}
+        >
+          {t("입력 버리고 로그인")}
+        </ActionButton>
+      </main>
+    );
+  if (!me || !canMail)
     return (
       <main className="workspaceAuth">
         <p role={t(authError) || me ? "alert" : "status"}>
@@ -170,20 +198,10 @@ export default function Mail() {
   return (
     <WorkspaceShell
       scopeLabel="내 메일함"
-      onSignOut={() => {
-        if (leave())
-          void authClient
-            .signOut()
-            .then(() => window.location.assign("/login"));
-      }}
-      menu={Object.entries(folders).map(([key, label]) => ({
-        label,
-        icon: key === "inbox" ? "inbox" : "mail",
-        active: key === box && !draft,
-        onSelect: () => {
-          if (leave()) reset(key as MailBox);
-        },
-      }))}
+      onNavigate={guard.navigate}
+      onHome={() => guard.navigate("/")}
+      onSignOut={guard.signOut}
+      menu={groupwareMenu(availableShortcuts(me.permissions), "/mail")}
     >
       <section className="workspaceMain mailWorkspace">
         <header className="workspaceHeader">
@@ -192,13 +210,34 @@ export default function Mail() {
             {list.data && <p className="mailAddress">{list.data.address}</p>}
           </div>
           {!draft && (
-            <ActionButton primary disabled={busy} onClick={() => compose()}>
+            <ActionButton
+              primary
+              disabled={busy || guard.leaving}
+              onClick={() => compose()}
+            >
               <WorkspaceIcon name="edit" />
               {t("메일 쓰기")}
             </ActionButton>
           )}
         </header>
+        <div className="mailTools" role="group" aria-label={t("편지함 선택")}>
+          {(Object.keys(folders) as MailBox[]).map((key) => (
+            <ActionButton
+              key={key}
+              aria-pressed={box === key}
+              disabled={busy || guard.leaving}
+              onClick={() => guard.request(() => reset(key))}
+            >
+              {t(folders[key])}
+            </ActionButton>
+          ))}
+        </div>
         <div className="workReading mailPanel">
+          {guard.error && (
+            <p role="alert" className="mailError">
+              {t(guard.error)}
+            </p>
+          )}
           {notice && <p role="status">{t(notice)}</p>}
           {error && (
             <p role="alert" className="mailError">
@@ -206,11 +245,20 @@ export default function Mail() {
             </p>
           )}
           {draft ? (
-            <form onSubmit={send}>
+            <form
+              onSubmit={send}
+              onFocusCapture={(event) => {
+                if (
+                  event.target instanceof HTMLInputElement ||
+                  event.target instanceof HTMLTextAreaElement
+                )
+                  lastInput.current = event.target;
+              }}
+            >
               <h2 tabIndex={-1} ref={heading}>
                 {draft.inReplyTo ? t("답장 쓰기") : t("새 메일")}
               </h2>
-              <fieldset disabled={busy}>
+              <fieldset disabled={busy || guard.leaving}>
                 <TextField
                   label={t("받는 사람")}
                   type="email"
@@ -254,9 +302,9 @@ export default function Mail() {
                   {t("보내기")}
                 </ActionButton>
                 <ActionButton
-                  disabled={busy}
+                  disabled={busy || guard.leaving}
                   onClick={() => {
-                    if (leave()) reset(box);
+                    guard.request(() => reset(box));
                   }}
                 >
                   {t("취소")}
@@ -293,25 +341,12 @@ export default function Mail() {
             <>
               <div className="mailTools mailListHeader">
                 <h2>{t(folders[box])}</h2>
-                <ActionButton disabled={busy} onClick={list.reload}>
+                <ActionButton
+                  disabled={busy || guard.leaving}
+                  onClick={list.reload}
+                >
                   {t("새로고침")}
                 </ActionButton>
-              </div>
-              <div
-                className="mailTools"
-                role="group"
-                aria-label={t("편지함 선택")}
-              >
-                {(Object.keys(folders) as MailBox[]).map((key) => (
-                  <ActionButton
-                    key={key}
-                    aria-pressed={box === key}
-                    disabled={busy}
-                    onClick={() => reset(key)}
-                  >
-                    {t(folders[key])}
-                  </ActionButton>
-                ))}
               </div>
               {list.error ? (
                 <p role="alert" className="mailError">
@@ -332,7 +367,7 @@ export default function Mail() {
                       <button
                         type="button"
                         onClick={() => void open(row)}
-                        disabled={busy}
+                        disabled={busy || guard.leaving}
                       >
                         <strong>{row.subject}</strong>
                         <span>{row.address}</span>
@@ -369,6 +404,7 @@ export default function Mail() {
             </>
           )}
         </div>
+        {guard.dialog}
       </section>
     </WorkspaceShell>
   );

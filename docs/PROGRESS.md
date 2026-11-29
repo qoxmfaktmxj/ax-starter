@@ -668,6 +668,53 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 첫 전체 브라우저 실행에서 연속 비밀번호 로그인 3건이 횟수 제한에 걸렸다. 테스트 도우미가 429의 재시도 시간을 준수하도록 조정하고, 저장 도중 로그아웃했을 때 PUT 성공/실패 양쪽의 세션 종료 검사를 추가했다. `pnpm exec playwright test --config output/home-261111/host.config.ts` 최종 전체 67개 통과. [첫 검사](../output/home-261111/e2e.log), [최종 검사](../output/home-261111/e2e-final.log)
 - 브라우저 검증용 호스트 Web/Worker 종료 후 전용 Compose 프로젝트 `ax-home-261111`의 컨테이너, 네트워크, 볼륨과 작업 전용 러너 이미지를 정리했다. 프로젝트 라벨 및 전용 이미지 이름으로 잔여 자원이 없는 것을 확인했다.
 
+## 2026-11-13 내 업무 홈의 Next.js와 Rust 조회 시간 비교
+
+성공 기준은 동일 계정, 동일 DB, 동일 초안으로 로그인 클릭부터 이어쓰기 링크를 실제로 누를 수 있는 시간과 과정/사유가 편집기에 복원되는 시간을 구하는 것이다.
+
+- `51af51e`의 격리된 사본에서 `pnpm build`, Windows 네이티브 Rust 1.95.0으로 `cargo build --locked --release`를 실행했다. Next.js가 로그인, 세션, React 화면과 편집기를 담당하고, 실험군만 인증 후 홈 데이터 조회를 Rust 서비스에 위임한다. [측정 조건과 소스](../output/home-rust-bench/method.md)
+- `node output/home-rust-bench/rust/check.mjs`에서 기존 서비스와 전체 홈 데이터의 일치, 잘못된 내부 토큰 401, 이전 권한 버전 403을 확인했다. `node output/home-rust-bench/control/compare.mjs`에서 같은 로컬 HTTP 조건으로 16쌍 예열, 240쌍 실측했고 응답 512개가 모두 원본과 일치했다. 조회 요청/응답 중앙값은 Node.js 6.07ms, Rust 7.12ms다. [조회 결과](../output/home-rust-bench/control/summary.json)
+- `node output/home-rust-bench/browser.mjs`로 로컬 Chrome 한 사용자, 예열 4쌍과 본 측정 40쌍을 완료했다. 실패 0쌍. `python -X utf8 output/home-rust-bench/analyze.py`로 계산한 로그인 클릭부터 링크 클릭 가능까지 중앙값은 Next.js 124.4ms, Rust 조회 122.4ms였고, 같은 쌍 안의 차이 중앙값은 -0.8ms(95% 부트스트랩 구간 -5.4~+2.1ms)였다. 이어서 작성한 초안의 과정과 사유가 편집기에 보이기까지는 각각 260.3ms, 254.8ms였다. 단일 사용자 조건에서 홈 조회를 Rust로 옮겼을 때 일관된 사용 동선 단축은 관찰되지 않았다. [측정 결과](../output/home-rust-bench/results.md), [원본 데이터](../output/home-rust-bench/raw.jsonl)
+- 검증용 Next, Rust, Node 서버를 종료했다. 프로젝트 라벨 확인 후 `docker compose -p ax-homebench-261113 -f compose.yaml -f output/home-rust-bench/db-compose.yaml --profile test down --volumes --remove-orphans`로 전용 컨테이너 2개, DB 볼륨과 네트워크를 제거했다. `cargo clean`과 rustup 제거로 Rust 빌드와 툴체인을 정리했다. 자동 승인 검토가 TEMP의 빌드 사본과 일부 설치 파일 삭제를 거부해 해당 파일은 남아 있다. [Docker 정리 로그](../output/home-rust-bench/db-cleanup.log)
+
+## 2026-11-13 로그인 후 홈 조회의 동시 접속 비교
+
+성공 기준은 50명, 500명, 2,000명의 서로 다른 업무 계정이 동시에 로그인 후 홈을 반복 조회할 때 실제 본인 초안 링크를 검증하고, 정상 응답 처리량, 지연 분포, 오류 및 실제 동시 요청 수를 기록하는 것이다.
+
+- 전용 `ax-homeload-261113`의 PostgreSQL 18.6에 이관과 시드를 적용하고 2,000명의 개별 비밀번호 세션, 개인 초안, 사원 연결을 검증했다. `node output/home-load-261113/validate.mjs`에서 3가지 구현의 실제 홈 응답과 선택 계정의 링크를 확인했다. 기존 Next.js 프로덕션 빌드에서 로그인 세션 확인과 서버 렌더링을 공통으로 사용하며, Rust와 별도 Node.js 비교군은 홈 데이터 조회를 각각 별도 HTTP 서버로 분리한다. [픽스처 검증](../output/home-load-261113/db/fixture.json)
+- `node output/home-load-261113/run-load.mjs`로 각 조건을 순서를 바꿔 2회씩 총 18회 실행했다. `python -X utf8 output/home-load-261113/stats/analyze.py output/home-load-261113/client/runs --prefix main-`로 원자료를 검산했다. 측정 구간 141,770건 정상, 오류/타임아웃 0건, 목표 동시 요청 수를 모두 달성했다. [측정 방식](../output/home-load-261113/method.md), [반복별 결과와 백분위수](../output/home-load-261113/stats/results.md)
+- 현재 Next.js 대비 Rust 분리형의 성공 처리량 변화는 50명 +9.5%, 500명 +22.0%, 2,000명 +28.6%였다. 2,000명에서 기존 Next.js / Rust 분리형 / Node.js 분리형의 처리량은 각각 227.5 / 292.6 / 329.1건/초, P95는 10.70 / 8.67 / 7.07초였다. 기존 풀 5개와 달리 분리형은 Next 인증과 홈 조회에 각 최대 5개 연결을 쓴다. Rust와 분리형 Node는 같은 DB 연결 예산과 HTTP 경계를 사용했으며, 이 결과는 Rust 고유의 개선을 뒷받침하지 않는다. [서버 자원 표본](../output/home-load-261113/monitor/summary.json)
+- 실험 서버와 모니터를 종료하고 `docker compose -p ax-homeload-261113 -f compose.yaml -f output/home-load-261113/db/ports.yaml --profile test down --volumes --remove-orphans`로 전용 자원을 정리했다. 임시 세션 목록, 내부 토큰과 이번 실험에서 설치한 Rust 툴체인을 제거했다. 전용 포트의 리스너 0개를 확인했다. [DB 정리](../output/home-load-261113/db/cleanup.log), [Rust 정리](../output/home-load-261113/rust/cleanup.log)
+
+## 2026-11-13 홈 조회의 단일 DB 풀 5개/10개와 분리형 비교
+
+성공 기준은 기존 Next.js의 조회 경로를 유지한 채 DB 연결 풀의 최대 크기만 5개에서 10개로 바꾸어, 동시 50명, 500명, 2,000명의 지연과 처리량을 구하고 인증/조회가 각각 5개를 사용하는 분리형 Node.js와 Rust에 같은 부하를 주어 대조하는 것이다.
+
+- 테스트 전용 PostgreSQL 18.6에 실제 세션과 개인 초안 2,000개를 준비하고 `ANALYZE`를 실행했다. `pnpm build`로 생성한 같은 Next.js 16.3.6 빌드의 두 인스턴스에 최대 풀 5/10을 설정하고 HTML의 실제 풀 옵션과 DB 세션 이름으로 구분했다. `node output/home-pool-261113/node/verify.mjs --rust`로 분리형 서버의 응답 동등성을 확인했다. [측정 조건](../output/home-pool-261113/method.md), [픽스처 검증](../output/home-pool-261113/db/fixture.json)
+- `node output/home-pool-261113/suite.mjs`로 4개 구성, 3개 부하를 두 번씩 순서를 바꿔 측정했다. 요청 원자료와 집계 결과 대조에서 정상 188,316건, 실패/타임아웃 0건이며 각 측정에서 목표 동시성을 달성했다. 단일 풀 5→10의 처리량 변화는 50명 -3.4%, 500명 +11.2%, 2,000명 -3.1%였다. 500명, 2,000명에서 두 반복의 증감 방향이 달라 풀 10의 일관된 이점은 확인되지 않았다. [결과 및 반복별 편차](../output/home-pool-261113/stats/results.md)
+- 같은 최대 연결 10개인 분리형은 단일 풀 10 대비 처리량이 부하별로 18.4~32.4% 높았다. 2,000명의 단일 풀 10 / 분리 Node / 분리 Rust는 각각 242.2 / 286.7 / 312.6건/초, P95는 10.811 / 9.395 / 7.134초였다. 측정 구간에 해당하는 PostgreSQL 관측 198건에서 단일 구성은 5/10, 분리 구성은 5+5 연결을 확인했다. [DB 및 프로세스 계측](../output/home-pool-261113/monitor/summary.json)
+- 실험 서버와 모니터를 종료하고 전용 프로젝트 라벨을 확인했다. `docker compose -p ax-homepool-261113 -f compose.yaml -f output/home-pool-261113/db/ports.yaml --profile test down --volumes --remove-orphans`로 테스트 Docker 자원을 정리하고 세션 목록, 내부 토큰, 실험용 Rust 빌드/툴체인을 제거했다. 전용 포트 6개의 리스너가 모두 해제됐음을 확인했다. [Docker 정리](../output/home-pool-261113/db/cleanup.log)
+
+
+## 2026-11-23 로컬 저장소와 개발 도구 동기화
+
+성공 기준은 AX Starter와 Vibe HR의 로컬 HEAD를 추적 브랜치와 대조하고, 기존 작업을 보존한 상태에서 개발 도구와 스킬의 설치 결과를 확인하는 것이다.
+
+- AX Starter에서 `git fetch` 후 `git rev-list --left-right --count HEAD...@{u}`로 `51af51e` 기준 0/0을 확인했다. 개발 폴더에서 확인한 Git 작업 폴더 41개 중 13개를 갱신했고 19개는 원격과 같았다. 나머지 9개는 원격 미설정 5개, 추적 브랜치 미설정 3개, 공통 이력이 없는 Jarvis 1개다.
+- Vibe HR에서 `git merge --ff-only origin/main`으로 `6cb638e`에서 `36db012`까지 반영했다. 한국어 작업 지침의 실행 백엔드와 검증 명령을 Rust 기준으로 맞췄다. 스테이징 78개 중 지침 외 77개 경로의 Git 내용과 스킬 3개의 삭제 상태를 기존 인덱스 백업과 대조했다. `git diff --check --cached -- AGENTS.md`를 통과했다.
+- `codex --version`에서 0.171.0, `claude --version`에서 2.1.330, `astryx.cmd --version`에서 0.7.17을 확인했다. Codex 데스크톱 업데이트 검사 결과는 26.1117.41037, 최신 상태였다. `codex plugin list --json`으로 설치된 플러그인 21개를 확인했다. Claude 사용자 플러그인 9개를 점검했고 Caveman과 HyperFrames를 갱신했다.
+- 전역 스킬의 설치 기준과 등록 원본을 대조하고 프로젝트 스킬은 최신 소스에서 설치한 사본과 파일별로 비교했다. Vibe HR 6개, EHR_6 5개가 일치했다. 원본에서 없어진 스킬과 원본을 특정할 수 없는 사용자 스킬은 보존했다. 애플리케이션 빌드와 P1 테스트는 실행하지 않았다.
+
+
+## 2026-11-23 ERPNext 구매 및 HR 연계 소스 조사
+
+성공 기준은 구매요청에서 원장까지의 행 연결, 제출/취소와 워커 경계를 실제 코드로 확인하고 AX Starter 교육 신청과 구매요청에 적용할 순서를 제안하는 것이다.
+
+- ERPNext에서 `git rev-parse HEAD`로 develop의 `42ddfad`를 확인했다. Python으로 모듈별 DocType JSON을 읽어 536개를 집계하고 `rg`로 구매 매핑과 제출/취소, 재고 재계산 큐, 부분 입고 테스트를 추적했다. `gh api`로 Frappe HR의 ERPNext 의존성과 급여 전표 생성 경로를 확인했다. [소스 분석과 적용안](ERPNEXT_REFERENCE.md)
+- 분석 문서의 고유 링크 24개를 추출하고 로컬 경로와 고정 ERPNext 커밋의 파일, 행 번호를 확인했다. ERPNext와 HRMS의 업무 서버, DB, 테스트는 실행하지 않았다.
+- Claude의 REA 스킬 파일 7개를 Codex 사용자 스킬 경로에 복사해 파일별 SHA-256을 대조했다. `codex app-server`의 `skills/list`에서 활성 등록을 확인했다. 전체 소스 조사에는 REA 바이너리 분석 도구가 필요하지 않았다.
+
+
 ## 2026-11-23 교육 신청 상신과 공통 결재함 설계
 
 성공 기준은 교육 신청의 실제 접수부터 소속 조직 책임자와 교육 담당자의 순차 결재까지 서버 상태, 권한, 동시 처리 규칙을 정하고, 구매요청이 같은 결재함을 사용할 경계를 구현 단위로 나누는 것이다.
@@ -761,3 +808,109 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 라이트 업무 토큰에 흰 배경과 검정 글자를 적용했다. 홈의 모드 버튼은 선택한 항목을 반전해 표시한다. 업무 시스템 바로가기와 교육, 결재, 소속 영역은 여백과 선으로 나눴다. [변경 전](../output/minimal-home/before-1440.png), [데스크톱](../output/minimal-home/after-1440.png), [모바일](../output/minimal-home/after-390.png)
 - `pnpm check`와 Docker runtime 빌드를 통과했다. 격리된 test 프로필에서 홈, 화면 설정, 언어, 감사 기록, 상태 배지 브라우저 검사 16개가 통과했다. [검사 결과](../output/minimal-home/e2e.log)
 - 시연 서버에서 `node output/minimal-home/verify.mjs after`로 1440, 1024, 768, 390, 320px를 측정했다. 다섯 너비에서 흰 배경, 검정 제목과 업무 설명, 선택 버튼 그림자 없음, 가로 넘침 0px를 확인했다. 다크 모드의 밝은 본문도 확인했다. 전용 프로젝트 라벨 확인 후 `down --volumes --remove-orphans`로 일회성 테스트 자원을 정리했다. [브라우저 측정값](../output/minimal-home/after.json)
+
+## 2026-11-28 권한별 그룹웨어 메뉴와 작성 중 업무 전환
+
+성공 기준은 PC에서 업무 이름을 읽고 다음 업무에 바로 진입하며 1080px 이하에서는 업무 메뉴로 같은 목적지를 여는 것, 작성 중 이동/취소/저장/세션 만료에서 원문과 권한 경계가 유지되는 것이다. [선정 명세](../.arena/final18/r5/r5-m01.a013.solution.md)
+
+- Vibe HR 로컬 `e6dac36`의 Rust 메뉴 조회, 직원 프로필과 메뉴 시드의 ‘사원관리’, ‘나의 교육 신청’, ‘내 신청서’, ‘결재함’, ‘결재선관리’를 대조했다. 본인 조회는 AX의 현행 권한과 사원 연결로 재구성했다. HR 시스템에는 교육 신청, 관리자 계정 연결과 책임자 지정 바로가기를 제공한다. 근태 및 확정 급여명세, 결재 완료문서 수신함은 별도 원천/업무가 필요하다. [메뉴 조회 원본](../../vibe-hr/backend-rust/src/menu.rs), [메뉴 시드](../../vibe-hr/backend-spring/src/main/resources/db/migration/V3__required_reference_data.sql), [직원 메뉴](../../vibe-hr/frontend/src/components/dashboard/dashboard-sidebar.tsx)
+- `pnpm exec vitest run tests/unit/navigation.test.ts`에서 구매 신청자의 상신함과 처리함 현재 위치 판정 두 건이 처음에 실패했다. 목적지, 권한, 그룹을 공통화한 뒤 두 건 모두 통과했다. [최초 검사](../output/groupware-nav/navigation-red.log), [재검사](../output/groupware-nav/navigation-green.log)
+- 초기 프로덕션 검사에서 확장한 메뉴 때문에 표의 가로 스크롤바가 마지막 행의 포커스/편집기를 16px 가렸다. 실제 바의 높이를 레이아웃에 반영해 1280px와 1440px에서 마지막 셀의 8개 측정점이 모두 표 안에 있음을 재검사했다. [측정 자료](../output/groupware-nav/density-geometry.log)
+- 사원 첫 셀의 미확정 입력은 이동, 언어 전환, 브라우저 이탈 전에 편집기 원문을 읽어 처리한다. PC와 모바일에서 이동 취소, 같은 셀 포커스와 입력 복원, 명시적 폐기, 언어 전환에 따른 서버 쓰기 0회를 검증했다. 교육 사유는 저장 422 뒤 유지, 성공 뒤 이동, 401 뒤 복사와 명시적 로그인으로 확인했다. [PC/모바일 6건](../output/groupware-nav/hr-live-2.log), [새로고침, 저장 재시도 2건](../output/groupware-nav/hr-edge.log)
+- 입고는 발주별로 수량/위치 원문과 결과 미확인 명령의 ID/본문을 유지한다. 최종 독립 브라우저에서 원래 요청 재전송과 장부 1행, 구매 저장 충돌, 로그아웃 응답 유실 후 세션 만료 시 수정한 값만 복사하는 경로 등을 검증했다. [구매/입고/정책 5건](../output/groupware-nav/purchase-final.log)
+- 3188 시연 서버에서 `node output/groupware-nav/demo-edit.mjs`로 1440px와 390px의 미전송 메일을 작성하고 ‘내 인사정보’ 이동을 취소했다. 두 경우 제목과 본문이 같았으며, 다시 선택해 명시적으로 버린 뒤에만 본인 프로필로 이동했다. 사내 직원 대상 사용성 인터뷰는 수행하지 않았다. [시연 검증](../output/groupware-nav/demo-edit.json), [PC 홈](../output/groupware-nav/after-home-1440.png), [모바일 메뉴](../output/groupware-nav/after-mobile-menu.png)
+- 최종 소스의 `pnpm check`와 단위 검사 43개, 격리 PostgreSQL 통합 검사 52개 통과. 같은 앱 이미지를 사용하고 DB를 분리한 두 브라우저 검사에서 `--shard=1/2` 50개, `--shard=2/2` 48개로 전체 98개가 통과했다. QA 과정의 실패 기록은 최초/중간 결과로 보존했다. [정적 검사](../output/groupware-nav/release-check.log), [단위 검사](../output/groupware-nav/release-unit.log), [DB 통합 검사](../output/groupware-nav/release-integration.log), [브라우저 검사 A](../output/groupware-nav/release-e2e-a.log), [브라우저 검사 B](../output/groupware-nav/release-e2e-b.log)
+- `ax-nav-dev-261128`, `ax-nav-win-261128`, `ax-nav-qa-261128`, `ax-nav-release-261128`, `ax-nav-release-b-261128`의 프로젝트명과 라벨 확인 후 각각 `down --volumes --remove-orphans`를 실행했다. 전용 컨테이너, 네트워크, 볼륨 잔여 0개를 확인했다. 3188번 시연 웹에서 최종 이미지를 사용한다.
+
+## 2026-11-29 Rust/GPUI Windows 내 결재함과 실제 웹 비교
+
+성공 기준은 독립 Windows 실행 파일로 실제 결재 목록과 상세를 열고 같은 PC, 같은 인증 세션, 같은 서버 문서로 웹과 실행 시간 및 메모리를 비교하는 것이다.
+
+- Rust 1.100.1, GPUI 0.2.2로 Windows x64 release 빌드 성공. 빠진 SDK/CRT는 작업 폴더에 준비했고, 첫 실행의 엔트리포인트 오류는 Common Controls 6 매니페스트 적용 후 해소됐다. `cargo test --release --locked --manifest-path apps/approval-desktop/Cargo.toml -- --include-ignored` 3개, `pnpm check` 통과. 실제 로그인/목록/상세, 로그아웃 후 401, 다른 역할의 접근 거부, 구매 수량 해석을 검사했다. 전이 의존성 proc-macro-error2 2.0.1의 미래 호환성 경고가 남았다. [검사](../output/gpui-inbox/tests.log), [빌드와 사용법](../apps/approval-desktop/README.md)
+- 대기 목록이 비어 기존 API로 가상 교육 신청 한 건을 작성/상신했다. org-manager가 받은 AX-00000001을 양쪽에서 클릭해 본문과 결재 이력을 확인했다. Windows 자격 증명 입력 창으로도 실제 로그인과 목록 표시를 확인했다. [GPUI 상세](../output/gpui-inbox/native-detail.png), [웹 상세](../output/gpui-inbox/web-detail.png)
+- `compare.py measure --pairs 8`로 실제 창의 렌더 프레임과 프로세스 트리를 계측했다. 최초 Rust는 IPv6 루프백 연결 거부를 기다려 중앙값 2,414.6ms였다. 로컬 서버에 IPv4를 먼저 사용하는 최종 빌드에서 첫 문서 본문 표시 중앙값은 GPUI 538.4ms, Chrome 웹 1,192.9ms였다. 본문 표시 2초 후 전용 커밋 메모리는 각각 103.9MiB, 423.2MiB였다. 최종 16건, 실행 파일 SHA-256, 임시 Chrome 프로필과 벤치마크 자격 증명 제거를 확인했다. 작업용 SDK와 Rust 캐시는 output 내에 보관했다. [측정 보고서](../output/gpui-inbox/results.md), [원자료](../output/gpui-inbox/measurements.json)
+
+## 2026-11-29 Windows 통합 그룹웨어
+
+성공 기준은 권한별 업무를 Windows 앱에서 열고 기존 서버의 실제 업무 데이터를 조회하고 저장하는 것이다. 업무 이동과 세션 종료 시 작성 내용을 확인하고 같은 계정, 같은 첫 문서로 웹과 성능을 비교한다.
+
+- `git pull --ff-only`에서 AX의 main이 원격 변경을 모두 포함함을 확인했다. ERPNext develop은 `6fe8166f80`에서 `7499f98092`로 fast-forward했다. Windows 앱은 웹과 중앙 업무 API 및 Worker를 공유한다. [실행과 가상 계정](../apps/approval-desktop/README.md)
+- `cargo build --release --locked --bin isu-workspace`로 Windows x64 통합 앱을 만들었다. 실제 로그인 창의 CI 띠에서 지정한 파랑/초록과 전이 색상 30개를 확인했다. Rust 기본 테스트 21개 통과, 별도로 격리한 업무 왕복 6개와 SSO 검사 1개 통과. 전이 의존성 proc-macro-error2 2.0.1의 미래 호환성 경고가 있다. [빌드](../output/native-workspace/release-client.log), [일반 검사](../output/native-workspace/all-rust.log), [업무 왕복](../output/native-workspace/module-roundtrips.log), [CI 색상](../output/native-workspace/visual-check.log)
+- 처음 SSO 검사에서는 로그아웃 후 서버 세션을 삭제하고도 업무 API가 500을 반환했다. 인증 라이브러리의 만료 응답을 업무 API의 401로 연결했다. Chrome에서 기기를 승인한 뒤 Rust 클라이언트에서 사번 E002를 조회했고, 로그아웃 후 재조회 401, 연결 거부와 취소를 검증했다. 비밀번호 전용 세션과 미인증 브라우저의 기기 승인도 거부됐다. [수정 전](../output/native-workspace/sso-roundtrip.log), [수정 후](../output/native-workspace/sso-verified.log), [접근 확인](../output/native-workspace/consent-access.log)
+- `workspace_smoke.py`로 최종 EXE의 조직 책임자 20개, HR 관리자 9개, 교육 작성/상신 6개, 구매 담당 8개 항목을 확인했다. 교육 사유 입력란의 높이와 버튼 위치를 고친 빌드에서 새 신청을 저장하고 상신한 AX-00000014의 사유를 서버에서 다시 읽었다. 메일 미전송 제목은 업무 이동, 825px 창, 로그아웃 취소 후에도 유지됐고 세션 종료 뒤 복구 화면에 표시됐다. 앱 재실행 후 로그인, English, 다크 테마, ISU 색상, 표 밀도를 확인했다. [업무별 근거](../output/native-workspace/coverage.md), [교육 실창 검증](../output/native-workspace/qa-release/hr-admin-training/evidence.json)
+- `pnpm check`, `pnpm exec drizzle-kit check`, 웹 단위 테스트 43개, 격리 DB 통합 52개, 인증/감사/업무 이동 브라우저 검사 22개 통과. 1440px와 390px에서 이동 취소 후 편집 셀의 값과 포커스가 남았다. [정적 검사](../output/native-workspace/web-check.log), [단위 검사](../output/native-workspace/web-unit.log), [DB 검사](../output/native-workspace/release-service-tests.log), [브라우저 검사](../output/native-workspace/browser-tests.log)
+- `compare.py measure --workspace --pairs 8`로 로그인된 홈에서 동일한 대기 문서 AX-00000001을 열었다. 실행부터 본문 표시까지 중앙값은 Windows 통합 앱 849.6ms, 새 Chrome 프로세스 1,619.5ms였다. 상세 표시 2초 후 전용 커밋 메모리는 129.3MiB와 394.5MiB였다. [통합 앱 측정 조건과 원자료](../output/native-workspace/benchmark/results.md)
+- 로컬 시연 DB에 `migrate`를 실행한 뒤 웹과 Worker를 교체했다. 3188에서 홈, 내 인사정보, 결재, 메일을 조회하고 로그아웃 후 401을 확인했다. `ax-native-suite-261129`와 `ax-native-sso-261129`의 전용 컨테이너, 네트워크, 볼륨을 확인한 뒤 각각 `down --volumes --remove-orphans`를 실행했다. 잔여 자원 0개를 확인하고 전용 이미지 태그를 정리했다. [시연 서버 검사](../output/native-workspace/demo-probe.log), [업무 환경 정리](../output/native-workspace/suite-cleanup.log), [SSO 환경 정리](../output/native-workspace/sso-cleanup.log)
+
+## 2026-11-29 GPUI 디자인 검토
+
+확인 기준은 결재 새로고침 전후의 현재 문서, 미저장 확인창의 Esc와 편집 복귀, 최소 창에서 주요 버튼이 보이는지다. 같은 릴리스의 라이트/다크 화면, 사원 목록과 업무 코드를 GPUI Kit 디자인 가이드와 대조했다.
+
+- PowerShell에서 Python으로 기존 `workspace_smoke.Workspace`를 실행해 3188번 시연 서버의 조직 책임자 계정으로 결재 원문을 열었다. 상세에서 상단 '새로고침'을 누르면 목록으로 돌아갔다. '상세 다시 조회'는 다른 명령이다. [누르기 전](../output/native-workspace/gpui-review/detail-refresh-control.png), [누른 뒤](../output/native-workspace/gpui-review/refresh-left-detail.png)
+- 미전송 메일 제목을 입력하고 로그아웃을 선택했다. 확인창에 Esc 키를 보내도 확인창이 유지됐고 '계속 편집'을 누른 뒤 메일로 돌아가면 제목이 보존됐다. [Esc 입력 후](../output/native-workspace/gpui-review/after-escape.png), [입력 유지](../output/native-workspace/gpui-review/retained.png)
+- Windows 클라이언트 영역 720x500에서 설정의 로그아웃은 보였다. 새 메일에서는 보내기가 첫 화면 아래에 있었고 폼을 아래로 스크롤하면 보였다. [첫 화면](../output/native-workspace/gpui-review/minimum/initial-compose.png), [스크롤 후](../output/native-workspace/gpui-review/minimum/scrolled-compose.png)
+
+## 2026-11-29 Windows 그룹웨어 업무 화면 5개 개선
+
+성공 기준은 결재 새로고침 후 같은 접수번호와 반려 사유가 남고, 미저장 확인창에서 Esc를 누르면 편집을 계속할 수 있는 것이다. 홈의 초안/대기 결재 우선순위, 사원 선택과 상세 열기의 독립성, 720x500 창에서 스크롤 전후 메일 행동 버튼의 위치도 확인한다.
+
+- 결재함의 새로고침은 현재 문서 ID 또는 현재 목록 페이지를 다시 조회한다. 같은 접수번호와 결재 이력, 작성 중인 반려 사유 QA-716을 확인하고 '목록으로'를 눌러 목록에 복귀했다. 교육 초안이 없고 대기가 있는 조직 책임자 홈에서 결재 목록이 먼저 보였으며, 초안과 대기가 동시에 있는 경우는 Rust 회귀 검사로 확인했다. [홈 화면](../output/native-workspace/gpui-review/release/org-manager/home-pending.png), [새로고침 후](../output/native-workspace/gpui-review/release/org-manager/refreshed-draft.png)
+- 로그아웃, 창 닫기, 메일 작성 취소는 GPUI Dialog를 사용한다. Esc 세 경로에서 실제 확인창이 닫혔고 미전송 제목과 본문이 유지됐다. 로그아웃 버튼으로 포커스가 복귀해 Enter로 다시 열렸으며, 메일 확인창에서 Tab 두 번과 Enter를 누르면 안전한 '계속 편집'이 실행됐다. 명시적으로 '버리기'를 선택했을 때만 테스트 메일 입력이 사라졌다. [최종 EXE 검증](../output/native-workspace/gpui-review/release/org-manager/evidence.json)
+- 사원 조회를 체크박스와 사번, 이름, 조직, 직급 열로 구성했다. HR 관리자가 E001을 선택한 뒤 E002 상세의 이메일을 확인하고 돌아오자 선택 건수 1이 유지됐다. [사원 목록](../output/native-workspace/gpui-review/release/hr-admin/checkbox-selection.png), [상세](../output/native-workspace/gpui-review/release/hr-admin/employee-detail.png)
+- 최종 EXE의 720x500 클라이언트 영역에서 메일 폼을 스크롤하기 전후에 보내기와 작성 취소가 보였다. 캡처에서 같은 버튼의 세로 중심은 두 번 모두 1000 물리 픽셀이었다. [스크롤 전](../output/native-workspace/gpui-review/release/org-manager/footer-initial.png), [스크롤 후](../output/native-workspace/gpui-review/release/org-manager/footer-scrolled.png)
+- Windows x64에서 `cargo build --release --locked --bin isu-workspace`, `cargo test --release --locked`, `cargo fmt -- --check`, `pnpm check`를 실행했다. Rust 기본 검사 22개 통과, 외부 픽스처가 필요한 8개는 기본 실행에서 제외됐다. 전이 패키지 proc-macro-error2 2.0.1의 미래 호환성 경고가 남는다. [빌드](../output/native-workspace/gpui-review/revised-build.log), [Rust 검사](../output/native-workspace/gpui-review/revised-tests.log), [저장소 검사](../output/native-workspace/gpui-review/revised-check.log)
+- 동일한 실행 파일의 기존 조직 책임자 화면 검사를 3188번 시연 서버에서 다시 실행했다. 좁은 창에서 미전송 입력 보존, 언어/다크 모드, 세션 만료 후 입력 복구와 로그인 복귀를 포함한 19개 항목이 통과했다. [기존 업무 흐름 재검사](../output/native-workspace/gpui-review/regression/org-manager/evidence.json)
+
+## 2026-11-29 HR 연동 Windows 그룹채팅
+
+성공 기준은 HR 이름, 사번, 이메일로 여러 직원을 같은 방에 초대하고, 초대자가 매번 고른 이력 범위가 조회와 재접속 후에도 지켜지는 것이다. 기본 무기한 보관, 관리자만 변경 가능한 30일 정책, Worker의 실제 삭제까지 검사한다. [기능 스펙](superpowers/specs/2026-11-29-hr-chat.md), [구현 계획](superpowers/plans/2026-11-29-hr-chat.md)
+
+- 재직 사원과 활성 업무 계정의 연결을 확인하고 사원 ID로 참여자를 식별한다. 이메일은 정확한 주소로 찾을 수 있고 검색 결과에는 이름, 사번, 조직만 표시한다. 방 참여자는 초대마다 '초대 이후만' 또는 '이전 대화도 공유'를 정한다. 같은 초대로 추가한 직원들에게만 적용하며 기존 참여자의 범위는 갱신하지 않는다.
+- 메시지 전송과 초대는 방의 순번을 기준으로 직렬화한다. 요청 재시도 결과와 감사에는 메시지 본문을 복사하지 않는다. 방별 메시지 50개씩 이전/다음 조회, 안 읽은 수, 열린 채팅에서 3초 주기 갱신과 방별 미전송 입력을 구현했다. [서버 처리](../packages/server/chat/service.ts), [Windows 화면](../apps/approval-desktop/src/chat.rs)
+- 30일에서 무기한으로 되돌린 직후 이미 만료된 본문이 정리 전 다시 보일 수 있어 만료 경계를 DB에 보존했다. 격리 서버의 실제 Worker로 31일 된 가상 본문이 조회에서 빠지고 약 37초 후 물리적으로 삭제된 것을 확인했다. 새 본문 1건은 남았고 보관 설정은 무기한으로 돌아왔다. [Worker 확인](../output/hr-chat/worker-retention.log), [관리자 실행 창](../output/hr-chat/release-policy/evidence.json)
+- Windows 앱에서 5인 방을 만들고 HR 가상 계정으로 송수신했다. 구매 담당자는 새 메시지 1개만, 이전 대화를 공유받은 결재자는 3개 모두를 확인했다. 서로 다른 로그인으로 실제 실행 파일을 열어 각 범위를 다시 검증했다. 앱 재시작 후 원문과 최신 메시지를 조회했다. 720x500 창에도 공개 범위 두 선택지가 보였다. [그룹 대화와 재시작](../output/hr-chat/delivery/group/evidence.json), [초대 이후만](../output/hr-chat/delivery/purchase-buyer/evidence.json), [이전 대화 포함](../output/hr-chat/delivery/purchase-manager/evidence.json), [작은 창](../output/hr-chat/delivery/small/minimum-history.png)
+- Windows x64 release 빌드, Rust 기본 검사 22개, pnpm check, 웹 단위 검사 43개, 격리 PostgreSQL 통합 검사 56개, Chromium E2E 99개와 Drizzle 마이그레이션 검사가 통과했다. Rust 기본 실행에서 외부 픽스처용 검사 8개는 제외됐고 proc-macro-error2 2.0.1의 미래 호환성 경고가 남는다. [Rust 빌드](../output/hr-chat/client-release.log), [Rust 검사](../output/hr-chat/rust-test.log), [정적 검사](../output/hr-chat/final-check.log), [통합 검사](../output/hr-chat/integration-final.log), [브라우저 검사](../output/hr-chat/e2e.log)
+- 3188번 시연 DB에 마이그레이션을 적용하고 웹과 Worker를 갱신했다. 시연 서버에서 E007 이메일 검색, 관리자 보관 설정 조회 200(무기한), 일반 직원의 설정 조회 403을 확인했다. ax-chat-261129와 ax-chat-browser-261129의 전용 컨테이너, 네트워크, 볼륨을 확인한 뒤 각각 down --volumes --remove-orphans로 정리하고 잔여 0개를 확인했다. [시연 서버](../output/hr-chat/demo-probe.log), [그룹채팅 사용법](../apps/approval-desktop/README.md#직원-그룹채팅)
+
+## 2026-11-29 Windows 그룹웨어 앱 내 로그인
+
+성공 기준은 Windows 통합 앱의 로그인 화면에서 그룹웨어 아이디와 비밀번호를 입력하고, 잘못된 비밀번호로 시도한 뒤 같은 아이디로 로그인해 홈을 여는 것이다.
+
+- 통합 앱에서 CredUI 입력창 호출을 제거하고 마스킹된 GPUI 입력 필드를 연결했다. 잘못된 비밀번호는 입력기 기록과 함께 지우고 아이디를 유지한다. 서버 세션 복원과 SSO의 기존 접속 경로는 같은 세션 검증을 사용한다.
+- Windows x64에서 `cargo build --release --locked --bin isu-workspace`와 `cargo test --release --locked`를 실행했다. 기본 검사 22개 통과, 외부 픽스처 8개는 기본 실행에서 제외됐다. `pnpm check` 통과. [빌드](../output/workspace-login/build.log), [Rust 검사](../output/workspace-login/rust-tests.log), [저장소 검사](../output/workspace-login/check.log)
+- `workspace_password.py`는 3188번 로컬 시연 서버에서 빈 입력 안내, 마스킹, 로그인 버튼으로 잘못된 비밀번호 제출, 아이디 유지와 Enter로 재시도, 홈 진입, 앱 재시작 후 세션 복원, 명시적 로그아웃 후 서버 401과 세션 저장소 삭제를 확인했다. 현재 Windows 사용자 저장 항목에는 아이디와 세션 쿠키 필드만 있었다. 720x500 한국어/English 화면도 확인했다. 같은 SHA-256의 EXE를 표준 실행 위치에 반영했다. [실행 검증](../output/workspace-login/verified/evidence.json), [로그인 화면](../output/workspace-login/verified/small-form.png)
+
+## 2026-11-29 로컬 시연 관리자 로그인
+
+성공 기준은 이 PC의 3188 시연 서버에서 요청한 아이디로 로그인해 Windows 앱의 관리 메뉴와 관리자 전용 API를 여는 것이다.
+
+- 로컬 Compose의 seed 도구에서 Better Auth 비밀번호 해시를 생성하고 인증 계정과 HR_ADMIN 업무 계정을 한 트랜잭션으로 등록했다. 이번 시연 DB의 admin은 비밀번호 계정이 연결되지 않았던 가상사원 E003에 연결했고, 조회 범위는 ALL이다. 계정 생성은 감사 기록에 남겼다.
+- 실제 Windows 앱에서 admin으로 로그인해 감사 기록과 결재선 관리 화면을 열었다. 조직 관리, 감사 조회, 채팅 보관 설정 API가 200을 반환했고 로그아웃한 세션의 재조회는 401이었다. [로그인 검증](../output/local-admin/windows/evidence.json), [관리자 API](../output/local-admin/admin-api.log)
+
+## 2026-11-29 Windows UI 프레임워크 비교 조사
+
+확인 기준은 공식 패키지 통계로 사용 규모를 비교하고 현재 Windows 앱과 Tauri 시험 앱에서 같은 결재 문서를 열어 사용자에게 보이는 첫 본문 시각과 전체 프로세스 메모리를 대조하는 것이다.
+
+- crates.io 패키지 API에서 대표 패키지 8종의 최근 90일 다운로드를 조회했다. Windows 업무 앱에 적용할 때 GPUI Component와 Fluent 2의 역할, 기존 React/AG Grid 재사용 비용을 정리했다. [조사 보고서](../output/framework-review-261129/report.md), [패키지별 수치](../output/framework-review-261129/crates.json)
+- Tauri 2.13.0 release 시험 앱으로 3188번 시연 서버의 웹 홈을 열었다. 현재 GPUI 앱과 같은 org-manager 세션, AX-00000001, 같은 창 크기로 예열 후 각 8회 교대 실행했다. 첫 문서 본문 표시 중앙값은 915.7ms와 1,184.0ms, 2초 뒤 프로세스 트리 전용 커밋 메모리는 129.4MiB와 220.5MiB였다. Windows Graphics Capture 프레임에서 제목과 본문 표시를 판정했고 임시 WebView2 프로필, 벤치마크 세션과 자격 증명 슬롯을 정리했다. [원자료](../output/framework-review-261129/measurements.json), [측정 코드](../output/framework-review-261129/measure.py)
+
+## 2026-11-29 Windows 채팅 WebSocket 수신
+
+성공 기준은 열린 방에서 유휴 이력 조회를 없애고, 새 본문을 WebSocket으로 표시하고, 단절 중 저장된 대화와 작성 중인 입력을 복구하는 것이다. 비참여자, 초대 전 이력, 보관 만료, 로그아웃한 세션의 수신 경계도 검사한다.
+
+- 기존 HTTP 전송과 요청 ID 멱등성을 유지했다. 새 명령이 정상 커밋되면 PostgreSQL LISTEN/NOTIFY를 받는 Worker가 세션과 방 권한을 재확인하고 해당 직원의 연결에 본문을 보낸다. 지연된 DB 알림에서도 초대 순번과 보관 기한을 다시 확인한다. 게이트웨이의 20초 하트비트는 방 목록이나 메시지를 조회하지 않는다. Windows 앱은 채팅을 나가면 연결을 해제하고, 복구 시 최신 페이지를 동기화하며 이전 메시지는 페이지로 조회한다. [게이트웨이](../apps/worker/chat-gateway.ts), [Windows 수신부](../apps/approval-desktop/src/chat/live.rs)
+- 실제 Windows 릴리스 창에서 45초간 유휴 목록/이력 조회 0회, 새 메시지 표시 시 추가 이력 조회 0회를 확인했다. 테스트 릴레이에서 WebSocket만 차단하고 다른 계정으로 메시지 두 건을 보냈다. 재연결 뒤 한 번의 이력 조회로 두 건을 복구하고 원래 작성 중인 본문도 유지했다. 같은 실행 파일로 5인 방, 두 초대 정책과 재시작도 다시 검사했다. [실창 검증](../output/chat-live/accepted/evidence.json), [5인 방](../output/chat-live/group-recheck/evidence.json)
+- 비밀번호 쿠키와 SSO 기기 승인으로 발급한 Bearer 모두 동일 출처 게이트웨이에 연결됐다. 격리 환경의 SSO 세션에서 HTTP 전송 시작부터 Node WebSocket 수신 콜백까지 예열 후 8회 중앙값은 16.95ms였다. 화면 렌더 및 사내망 지연은 이 수치에 포함되지 않는다. 세션이 없는 연결은 401, 허용되지 않은 출처는 403, 이미 열린 연결에서 로그아웃 후 새 메시지는 전달되지 않고 4401로 닫혔다. 테스트 DB의 LISTEN 연결만 종료했을 때 게이트웨이는 1012로 구독자에게 단절을 알리고 복구 후 다시 ready를 보냈다. [SSO와 전송 시간](../output/chat-live/bearer.log), [접속 경계](../output/chat-live/handshake-check.log), [DB 구독 복구](../output/chat-live/listen-recovery.log)
+- Rust release 빌드와 기본 검사 23개, pnpm check, 단위 43개, 격리 PostgreSQL 통합 56개 통과. Rust 기본 실행에서는 외부 픽스처 8개가 제외됐고 전이 의존성 proc-macro-error2 2.0.1의 미래 호환성 경고가 남았다. 브라우저 100개 중 최초 99개 통과. 기존 메일 테스트에서 429 대기 후 로그인 재시도 응답을 받기 전에 이동해 요청이 취소된 것을 추적으로 확인했다. 로그인 테스트 도우미가 재시도 응답까지 기다리도록 수정한 뒤 실패한 원래 테스트와 429 재현 검사 모두 통과했다. [Rust 검사](../output/chat-live/native-test.log), [통합 검사](../output/chat-live/integration.log), [최초 브라우저 검사](../output/chat-live/browser.log), [재검사](../output/chat-live/browser-rerun.log), [429 재현](../output/chat-live/login-retry.log)
+- 3188 로컬 시연 웹/Worker와 Windows 실행 파일을 갱신했다. admin 계정의 전체 조회 범위, 무기한 보관 설정과 WebSocket ready를 확인했다. [시연 서버](../output/chat-live/demo-probe.log)
+- ax-live-261129, ax-live-browser-261129의 전용 자원을 확인한 뒤 각각 down --volumes --remove-orphans를 실행했다. 컨테이너, 네트워크, 볼륨 잔여 0개를 확인하고 테스트 전용 이미지 태그를 정리했다.
+
+## 2026-11-29 Windows 채팅 알림과 메뉴의 안 읽은 수
+
+성공 기준은 로그인 직후부터 다른 업무 화면, 최소화한 창에서 동료 메시지를 받고 Windows 알림을 눌러 원래 창의 해당 방을 여는 것이다. 읽는 중인 대화와 내 발신에는 알림이 뜨지 않고 방별 읽음과 메뉴 합계가 일치해야 한다.
+
+- 채팅 권한이 있는 로그인 세션에서 연결을 유지한다. 기존 읽음 경계, 보관 범위와 내 발신 제외 규칙을 같은 서버 쿼리로 계산해 WebSocket 이벤트에 방별 안 읽은 수를 포함했다. Windows 알림은 방별 최신 한 건을 유지하고 메시지 본문을 포함하지 않는다. 알림을 선택하면 현재 세션과 방 조회 권한을 거쳐 기존 창에서 해당 방을 연다.
+- Windows 11 릴리스 앱에서 HR 화면 수신, 선택한 방을 최소화한 상태의 수신, Windows 알림 센터 항목 실행, 기존 창 복원과 정확한 방 본문 표시를 확인했다. 해당 방을 전면에서 읽는 동안과 내 발신에는 알림이 없었고, 같은 계정의 별도 HTTP 클라이언트에서 읽자 기존 알림도 사라졌다. 왼쪽 채팅 메뉴의 1건, 2건, 모두 읽은 상태를 실제 렌더링과 서버 합계로 확인했다. [Windows 실행 기록](../output/chat-toast/badge-verified/evidence.json), [메뉴 배지](../output/chat-toast/badge-verified/badge-counts.png)
+- cargo build/test --release --locked, cargo fmt --check, pnpm check, pnpm test를 실행했다. Rust 기본 검사 23개와 웹 단위 43개가 통과했다. Rust 외부 픽스처 검사 8개는 기본 검사에서 제외됐다. 격리 PostgreSQL 통합 56개, Chromium 전체 100개가 통과했다. 최초의 대상 브라우저 검사에서 네이티브용 서버와 브라우저 사이의 출처가 달라 요청이 거절됐다. 브라우저 전용 환경에서 올바른 동일 출처로 두 채팅 시나리오와 전체 검사를 다시 실행했다. [Rust 검사](../output/chat-toast/accepted-tests.log), [통합 검사](../output/chat-toast/integration.log), [브라우저 검사](../output/chat-toast/browser-full.log)
+- 3188번 시연 웹과 Worker를 갱신하고 실제 로그인으로 WebSocket ready의 HR 식별자를 확인했다. 설치 위치의 Windows 실행 파일 SHA-256이 실창 검사와 일치했다. [시연 확인](../output/chat-toast/demo.log)
+- 세 격리 Compose 프로젝트에서 전용 자원을 확인하고 down --volumes --remove-orphans를 실행했다. 각각 남은 컨테이너, 네트워크, 볼륨이 0개였다. [정리 확인](../output/chat-toast/cleanup-badge.log)

@@ -1,3 +1,4 @@
+import { openSettings } from "./workspace-navigation";
 import { expect, test } from "@playwright/test";
 import { signInWithPassword } from "./login";
 
@@ -7,9 +8,12 @@ test("감사 기록에서 공통 메뉴로 이동하고 좁은 화면에서는 �
   await signInWithPassword(page, "hr-admin");
   await expect(page).toHaveURL("/");
   const menu = page.getByRole("navigation", { name: "주 메뉴" });
-  const audit = menu.getByRole("button", { name: "감사 기록", exact: true });
+  const audit = menu.getByRole("link", { name: "감사 기록", exact: true });
   await expect(audit).toBeVisible();
-  const homeLabels = await menu.getByRole("button").allTextContents();
+  const destinationsAndTools = menu
+    .getByRole("link")
+    .or(menu.getByRole("button"));
+  const homeLabels = await destinationsAndTools.allTextContents();
 
   let unavailable = true;
   await page.route(/\/api\/audit(?:\?|$)/, (route) =>
@@ -33,7 +37,7 @@ test("감사 기록에서 공통 메뉴로 이동하고 좁은 화면에서는 �
   );
   await audit.click();
   await expect(page).toHaveURL("/audit");
-  await expect(menu.getByRole("button")).toHaveText(homeLabels);
+  await expect(destinationsAndTools).toHaveText(homeLabels);
   await expect(audit).toHaveAttribute("aria-current", "page");
   await expect(
     page.getByText("감사 기록을 불러오지 못했습니다."),
@@ -45,7 +49,7 @@ test("감사 기록에서 공통 메뉴로 이동하고 좁은 화면에서는 �
   await expect(
     table.getByRole("cell", { name: "employee.batch" }),
   ).toBeVisible();
-  await menu.getByRole("button", { name: "화면 설정" }).click();
+  await openSettings(page);
   const settings = page.getByRole("dialog", { name: "화면 설정" });
   await expect(settings).toBeVisible();
   await settings.getByRole("button", { name: "닫기" }).click();
@@ -73,7 +77,7 @@ test("권한이 없는 계정은 감사 기록 주소를 열어도 기록을 볼
 }) => {
   await signInWithPassword(page, "org-manager");
   await expect(page).toHaveURL("/");
-  const audit = page.getByRole("button", { name: "감사 기록", exact: true });
+  const audit = page.getByRole("link", { name: "감사 기록", exact: true });
   await expect(audit).toHaveCount(0);
   await page.goto("/audit");
   await expect(

@@ -1,3 +1,8 @@
+import {
+  openWorkspacePage,
+  openSettings,
+  closeSettings,
+} from "./workspace-navigation";
 import { randomUUID } from "node:crypto";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { signInWithPassword } from "./login";
@@ -31,9 +36,7 @@ test("세 계정으로 교육 신청 상신, 조직 책임자 승인, 교육 담
     await expect(
       reviewer.getByRole("link", { name: "처리할 건 열기" }),
     ).toBeVisible();
-    await applicant
-      .getByRole("button", { name: "내 신청함", exact: true })
-      .click();
+    await openWorkspacePage(applicant, "내 신청함");
     await applicant
       .getByRole("button", { name: "새 신청", exact: true })
       .click();
@@ -60,9 +63,7 @@ test("세 계정으로 교육 신청 상신, 조직 책임자 승인, 교육 담
     await expect(
       reviewer.getByRole("link", { name: new RegExp(receipt) }),
     ).toHaveCount(0);
-    await reviewer
-      .getByRole("button", { name: "내 결재함", exact: true })
-      .click();
+    await openWorkspacePage(reviewer, "내 결재함");
     await expect(findReceipt(reviewer, receipt)).toHaveCount(0);
     await manager.goto("/");
     await manager.getByRole("link", { name: new RegExp(receipt) }).click();
@@ -104,11 +105,11 @@ test("세 계정으로 교육 신청 상신, 조직 책임자 승인, 교육 담
 
     for (const brand of ["코발트", "ISU"]) {
       for (const mode of ["라이트", "다크"]) {
-        await reviewer.getByRole("button", { name: "화면 설정" }).click();
+        await openSettings(reviewer);
         const settings = reviewer.getByRole("dialog", { name: "화면 설정" });
         await settings.getByRole("radio", { name: brand, exact: true }).check();
         await settings.getByRole("radio", { name: mode, exact: true }).check();
-        await settings.getByRole("button", { name: "닫기" }).click();
+        await closeSettings(reviewer);
         await expect(
           reviewer.getByRole("region", { name: "접수 상세" }),
         ).toContainText(receipt);

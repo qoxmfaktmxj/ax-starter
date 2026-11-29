@@ -6,10 +6,14 @@ import {
 } from "../../packages/server/jobs/queue";
 import { pool } from "../../packages/server/db";
 import { logger } from "../../packages/server/logger";
+import { pruneExpiredChat } from "../../packages/server/chat/service";
+import { startChatGateway } from "./chat-gateway";
 
 let stopping = false;
 let busy = false;
+let nextChatCleanup = 0;
 await startExportWorker();
+const stopChatGateway = await startChatGateway();
 
 async function tick() {
   if (stopping || busy) return;
@@ -17,6 +21,10 @@ async function tick() {
   try {
     await dispatchPendingExports();
     await deletePendingFiles();
+    if (Date.now() >= nextChatCleanup) {
+      const removed = await pruneExpiredChat();
+      nextChatCleanup = Date.now() + (removed === 1000 ? 5000 : 60000);
+    }
   } catch (error) {
     logger.error(
       { errorType: error instanceof Error ? error.name : "unknown" },
@@ -34,6 +42,7 @@ async function shutdown() {
   if (stopping) return;
   stopping = true;
   clearInterval(timer);
+  await stopChatGateway();
   await boss.stop({ graceful: true, timeout: 30000 });
   await pool.end();
   process.exit(0);
