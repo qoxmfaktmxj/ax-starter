@@ -6,11 +6,11 @@
 
 ## Platform
 
-web
+웹사이트, Windows 설치형 업무 앱, 모바일 PWA.
 
 ## Stack
 
-제공된 착수 지시서가 정한 Next.js App Router 모듈러 모놀리스와 같은 TypeScript 코드베이스의 별도 Worker를 유지한다. PostgreSQL, Drizzle, Better Auth/OIDC, pnpm workspace, AG Grid Community, 자체 UI/Grid 경계, Docker Compose를 사용한다. 정확한 채택 버전은 구현 첫 단계의 호환성 검증과 lockfile로 확정한다.
+React + TypeScript + Vite/CSS에서 업무 화면을 구현하고 Tauri와 모바일 PWA가 이를 공유한다. 업무별로 웹, Windows 실창, 모바일 순서로 검증한다. 서버는 PostgreSQL과 기존 업무 서비스를 유지하면서 입고 조회부터 Rust/Axum/SQLx로 이관한다. [현재 아키텍처](ARCHITECTURE.md), [개발 순서](MIGRATION_PLAN.md)
 
 ## Users
 

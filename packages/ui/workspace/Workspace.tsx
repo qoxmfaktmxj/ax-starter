@@ -1,7 +1,9 @@
 import { useLanguage } from "../i18n/LanguageProvider";
+import { ChatUnread } from "./ChatUnread";
 import { Dialog } from "@base-ui/react/dialog";
 import {
   Children,
+  useContext,
   useEffect,
   useId,
   useRef,
@@ -49,6 +51,7 @@ export function WorkspaceShell({
   children: ReactNode;
 }) {
   const { t } = useLanguage();
+  const unreadChat = useContext(ChatUnread);
   const contentId = useId();
   const content = useRef<HTMLElement>(null);
   const rail = useRef<HTMLElement>(null);
@@ -131,6 +134,11 @@ export function WorkspaceShell({
       >
         <WorkspaceIcon name={item.icon} />
         <span>{t(item.label)}</span>
+        {item.href === "/chat" && unreadChat > 0 && (
+          <strong aria-label={t("안 읽은 메시지") + " " + unreadChat}>
+            {unreadChat}
+          </strong>
+        )}
       </a>
     );
   }

@@ -1,18 +1,14 @@
-# AX Starter 로컬 MVP
+# AX Starter
 
-그룹웨어 로그인 후 HR, 구매와 메일을 사용하는 로컬 Docker 앱이다. 가상 데이터로 사원 일괄 수정, 교육 결재, 구매요청과 분할 발주, SMTP/IMAP 송수신을 확인할 수 있다. 로그인 화면은 정적인 ISU 심볼과 로컬 계정 비밀번호 로그인을 제공하며, SSO 버튼은 로컬 OIDC fixture로 연결된다. 실제 사내 계정이나 실데이터를 연결하지 않는다.
+웹, Windows, 모바일 PWA에서 인사, 구매, 결재, 메일과 직원 채팅을 사용하는 업무 플랫폼이다. 내부 업무 화면은 React + TypeScript + Vite/CSS로 개발하고 Windows에서 Tauri 2로 실행한다.
 
-다른 PC에서 이어갈 때는 [그룹웨어 1차 인계서](HANDOFF.md)의 실행 순서를 사용한다. [통합 플랫폼 v0.3](docs/PLATFORM_ARCHITECTURE_V0_3.md)에 장기 목표와 현재 코드의 차이가 있다.
+| 사용 환경 | 시작점 |
+| --- | --- |
+| 웹 | [그룹웨어 로그인](http://localhost:3190/login) |
+| Windows | [현재 PC용 설치 파일](output/web-first/release/AX-Workspace-Setup.exe), [실행 파일](output/web-first/release/AX-Workspace.exe) |
+| 모바일 | 같은 포털의 사설 HTTPS 주소에서 브라우저의 앱 설치 또는 홈 화면에 추가 사용 |
 
-## Windows 그룹웨어
-
-[ISU Workspace 실행 파일](output/native-workspace/ISU-Workspace.exe)을 열면 이 PC의 그룹웨어에 접속한다. 조직 책임자 `org-manager`로 로그인하면 홈의 '내 결재함'에서 대기 문서를 바로 열 수 있다. HR, 교육 신청, 구매/입고, 메일, 결재선 관리와 감사 기록은 계정 권한에 따라 메뉴에 표시된다. [Windows 로그인, 업무와 빌드](apps/approval-desktop/README.md)
-
-Windows 앱의 **채팅**에서 HR 직원 이름, 사번, 이메일로 그룹 대화방에 초대할 수 있다. 초대자가 이전 대화 공개 범위를 정한다. 기본 보관 기간은 무기한이며 관리자가 30일로 변경할 수 있다. [직원 그룹채팅 사용법](apps/approval-desktop/README.md#직원-그룹채팅)
-
-### 결재 조회 전용 앱
-
-[ISU 내 결재함 실행 파일](output/gpui-inbox/ISU-Approvals.exe)은 Rust + GPUI로 기존 서버의 처리할 문서와 상세를 조회한다. 로컬 그룹웨어를 시작한 뒤 결재자 계정으로 로그인한다. [사용법과 빌드](apps/approval-desktop/README.md), [웹과 실행 속도 및 메모리 비교](output/gpui-inbox/results.md)
+채팅 메뉴에서 대화방을 만들고 이름/사번으로 동료를 초대한다. 초대 범위, 멘션, 읽음과 방별 알림 설정은 세 환경이 공유한다. Windows는 알림으로 기존 창을 열고 모바일은 연결이 끊기면 다시 연결할 수 있는 안내를 표시한다. [실행 및 테스트](HANDOFF.md), [기술 구조](ARCHITECTURE.md), [개발 순서](MIGRATION_PLAN.md)
 
 ## 업무 메뉴와 작성 중 이동
 
@@ -44,19 +40,14 @@ python -B -m unittest discover -s tools/sap
 
 ## 처음 실행
 
-Windows Docker Desktop의 Linux 엔진을 켠다. 저장소 루트에서 다음 명령을 순서대로 실행한다.
+Docker Desktop의 Linux 엔진, Node 24와 pnpm 10을 준비한다. 저장소 루트에서 실행한다.
 
 ```powershell
-docker version
-docker compose version
-docker compose --profile local build
-docker compose --profile local up -d db oidc init-files
-docker compose --profile local run --rm migrate
-docker compose --profile local run --rm seed
-docker compose --profile local up -d web worker
+pnpm install --frozen-lockfile
+pnpm start
 ```
 
-브라우저에서 [로컬 로그인](http://host.docker.internal:3000/login)을 연다. 아이디 `hr-admin` 또는 `org-manager`와 compose의 `LOCAL_FIXTURE_PASSWORD` 값(로컬 기본 `local-fixture-pass-2026`)으로 로그인한다. 'SSO로 로그인'은 로컬 OIDC fixture를 열며, subject에 같은 아이디를 입력한다. 비밀번호 로그인과 OIDC 로그인은 서로 다른 인증 경로이고 별도 업무 계정으로 감사에 기록된다. `inactive-user`와 등록되지 않은 subject는 인증 경로와 무관하게 업무 접근이 거부된다. 초기 데이터는 A/B 조직 각 12명이다. 첨부의 다운로드 가능 상태를 시험하려면 [고정 가상 PNG](tests/fixtures/local-allowed.png)를 올린다. 일반 업로드는 검사기가 없으므로 격리된다.
+브라우저에서 [로컬 로그인](http://localhost:3190/login)을 연다. 아이디 `hr-admin` 또는 `org-manager`와 compose의 `LOCAL_FIXTURE_PASSWORD` 값(로컬 기본 `local-fixture-pass-2026`)으로 로그인한다. 'SSO로 로그인'은 로컬 OIDC fixture를 열며, subject에 같은 아이디를 입력한다. 비밀번호 로그인과 OIDC 로그인은 서로 다른 인증 경로이고 별도 업무 계정으로 감사에 기록된다. `inactive-user`와 등록되지 않은 subject는 인증 경로와 무관하게 업무 접근이 거부된다. 초기 데이터는 A/B 조직 각 12명이다. 첨부의 다운로드 가능 상태를 시험하려면 [고정 가상 PNG](tests/fixtures/local-allowed.png)를 올린다. 일반 업로드는 검사기가 없으므로 격리된다.
 
 사원관리의 일괄편집은 최대 100행이다. 셀을 드래그해 범위를 선택하고 Ctrl+C, Ctrl+V로 복사와 붙여넣기를 사용한다. 선택 끝의 점을 드래그하면 날짜와 금액 문자열 등을 채운다. 실행 취소와 다시 실행은 저장 전 초안에만 적용된다. 조회형에서는 현재 불러온 행을 복사할 수 있지만 붙여넣기는 할 수 없다.
 
@@ -142,27 +133,12 @@ docker compose --profile local logs --tail 100 web worker oidc db
 ## 검사
 
 ```powershell
-docker compose --profile local run --rm tools pnpm check
-docker compose --profile local run --rm tools pnpm test
-docker compose -p isu-login-check --profile test build test-web test
-docker compose -p isu-login-check --profile test up -d test-db test-oidc test-web test-worker
-docker compose -p isu-login-check --profile test run --rm test pnpm test:integration
-docker compose -p isu-login-check --profile test run --rm test pnpm e2e
-docker compose --profile local run --rm tools pnpm build
+pnpm check
+pnpm test
+pnpm test:platforms
 ```
 
-`e2e`에는 로컬 비밀번호 로그인과 OIDC 인증 흐름 검사, 데스크톱/모바일의 정적 ISU 심볼 표시와 3D 리소스 요청 여부 검사가 포함된다. 명령은 검사 절차이며 실행 결과를 뜻하지 않는다.
-
-위의 `isu-login-check`는 테스트 전용 Compose 프로젝트 이름 예시다. 동시에 실행 중인 프로젝트와 겹치지 않는 이름을 정하고, 테스트 명령마다 같은 `-p` 값을 사용한다. 통합 테스트는 `ax_integration`, 브라우저 테스트는 `ax_e2e` DB와 해당 프로젝트의 별도 파일 volume을 쓴다. 통합 검사 명령은 다른 DB 이름에서 실행을 거부한다. 테스트 컨테이너에 Docker socket을 넣지 않는다.
-
-검사를 마친 뒤에는 프로젝트 이름을 다시 확인하고, 해당 프로젝트가 이 테스트만을 위해 만들어졌는지 확인한 다음 테스트 서비스와 네트워크 및 전용 volume을 정리한다.
-
-```powershell
-docker compose -p isu-login-check --profile test ps -a
-docker compose -p isu-login-check --profile test down --volumes --remove-orphans
-```
-
-`down --volumes`는 해당 Compose 프로젝트의 테스트 volume 데이터를 삭제한다. 기본 `ax-starter` 프로젝트나 `local` 프로필에는 이 정리 명령을 사용하지 않는다. 기본 프로젝트의 DB와 파일 volume은 로컬 데이터를 보관한다. `docker system prune` 같은 전역 정리 명령은 사용하지 않는다. 테스트 빌드 이미지를 따로 지울 때도 먼저 그 이미지를 사용하는 컨테이너가 없는지 확인한다. 실제 검사 결과와 남은 검증은 [진행 기록](docs/PROGRESS.md)을 확인한다.
+같은 기능을 웹에서 먼저 완성한 뒤 Windows와 모바일에서 검증한다. [플랫폼 검사 및 사설 HTTPS 설정](HANDOFF.md), [실행 결과](docs/PROGRESS.md)
 
 ## 범위
 

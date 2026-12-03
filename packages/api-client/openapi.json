@@ -1,0 +1,140 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ax-server",
+    "description": "",
+    "license": { "name": "" },
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/purchase-receipts": {
+      "get": {
+        "tags": ["receipts"],
+        "operationId": "list",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100000,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Register" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiProblem": {
+        "type": "object",
+        "required": ["code", "message", "correlationId"],
+        "properties": {
+          "code": { "type": "string" },
+          "correlationId": { "type": "string", "format": "uuid" },
+          "details": {},
+          "issues": { "type": ["array", "null"], "items": {} },
+          "message": { "type": "string" }
+        }
+      },
+      "Receipt": {
+        "type": "object",
+        "required": [
+          "id",
+          "receivedAt",
+          "organization",
+          "number",
+          "code",
+          "name",
+          "unit",
+          "quantity",
+          "location"
+        ],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "location": { "type": "string" },
+          "name": { "type": "string" },
+          "number": { "type": "string" },
+          "organization": { "type": "string" },
+          "quantity": { "type": "integer", "format": "int32" },
+          "receivedAt": { "type": "string" },
+          "unit": { "type": "string" }
+        }
+      },
+      "Register": {
+        "type": "object",
+        "required": ["rows", "hasNext"],
+        "properties": {
+          "hasNext": { "type": "boolean" },
+          "rows": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Receipt" }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "desktopSession": { "type": "http", "scheme": "bearer" },
+      "webSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "better-auth.session_token"
+      }
+    }
+  }
+}

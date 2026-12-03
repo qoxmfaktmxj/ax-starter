@@ -770,15 +770,31 @@ export function DataGrid<TRow extends { id: string }>(
             if (gridApi.isDestroyed()) return;
             const index = gridApi.getRowNode(rowId)?.rowIndex;
             if (index == null) return;
+            const root = gridRoot.current;
+            if (!root) return;
+            const selector = `[row-id="${CSS.escape(rowId)}"] [col-id="${CSS.escape(cell.colId)}"].ag-cell-inline-editing :is(input, textarea, select, [tabindex='0'])`;
+            // 확인창을 닫은 뒤 그리드가 실제 편집기를 붙이는 시점에 포커스를 복원한다.
+            const focusEditor = () => {
+              const input = root.querySelector<HTMLElement>(selector);
+              if (!input || input.closest("[inert]")) return;
+              input.focus({ preventScroll: true });
+              if (document.activeElement === input) stop();
+            };
+            const observer = new MutationObserver(focusEditor);
+            const timeout = window.setTimeout(stop, 1500);
+            function stop() {
+              observer.disconnect();
+              window.clearTimeout(timeout);
+            }
+            observer.observe(root, {
+              childList: true,
+              subtree: true,
+              attributes: true,
+              attributeFilter: ["class", "tabindex"],
+            });
             gridApi.setFocusedCell(index, cell.colId);
             gridApi.startEditingCell({ rowIndex: index, colKey: cell.colId });
-            requestAnimationFrame(() =>
-              gridRoot.current
-                ?.querySelector<HTMLElement>(
-                  ".ag-cell-inline-editing :is(input, textarea, [tabindex='0'])",
-                )
-                ?.focus(),
-            );
+            requestAnimationFrame(focusEditor);
           });
         },
       };

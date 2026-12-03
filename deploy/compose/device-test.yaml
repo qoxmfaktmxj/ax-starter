@@ -1,0 +1,19 @@
+# HTTP localhost는 테스트 PC에서 PWA 설치와 Service Worker 검증에 사용한다.
+services:
+  test-web:
+    environment: &device
+      APP_ORIGIN: http://localhost:${AX_TEST_PORT:-3194}
+      OIDC_ISSUER: http://oidc.localhost:${AX_TEST_IDP_PORT:-8194}/default
+  test-worker:
+    environment: *device
+  test-setup-e2e:
+    environment: *device
+  test-oidc:
+    ports: ["127.0.0.1:${AX_TEST_IDP_PORT:-8194}:${AX_TEST_IDP_PORT:-8194}"]
+    environment:
+      SERVER_PORT: "${AX_TEST_IDP_PORT:-8194}"
+    networks:
+      default:
+        aliases: [oidc.localhost]
+  portal:
+    ports: !override ["127.0.0.1:${AX_TEST_PORT:-3194}:8080"]

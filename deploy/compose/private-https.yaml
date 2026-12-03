@@ -1,0 +1,44 @@
+# 사설망 가상 데이터 시연용. 지정한 인터페이스와 인증서로 HTTPS를 제공한다.
+secrets:
+  site_cert:
+    file: ${AX_SITE_CERT:?포털과 테스트 IdP 이름을 포함하는 인증서 PEM}
+  site_key:
+    file: ${AX_SITE_KEY:?로컬 인증서 키 파일 경로}
+  site_ca:
+    file: ${AX_SITE_CA:?신뢰하는 CA 공개 인증서 경로}
+services:
+  gateway:
+    labels:
+      ax.workspace.caddy-config: ${AX_GATEWAY_CONFIG_REV:-manual}
+    image: caddy:2.10.2-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    profiles: [local]
+    ports: ["${AX_PRIVATE_IP:?사설망 인터페이스 주소}:443:443"]
+    environment:
+      AX_PORTAL_HOST: ${AX_PORTAL_HOST:?포털 DNS 이름}
+      AX_IDP_HOST: ${AX_IDP_HOST:?별도 테스트 IdP DNS 이름}
+    volumes:
+      - ./deploy/caddy/private.Caddyfile:/etc/caddy/Caddyfile:ro
+    secrets: [site_cert, site_key]
+    networks:
+      default:
+        aliases: ["${AX_PORTAL_HOST}", "${AX_IDP_HOST}"]
+    depends_on: [portal, oidc]
+  portal:
+    ports: !override []
+  oidc:
+    ports: !override []
+  web:
+    environment: &site
+      APP_ORIGIN: https://${AX_PORTAL_HOST}
+      OIDC_ISSUER: https://${AX_IDP_HOST}/default
+      NODE_EXTRA_CA_CERTS: /run/secrets/site_ca
+    secrets: [site_ca]
+  worker:
+    environment: *site
+    secrets: [site_ca]
+  seed:
+    environment: *site
+    secrets: [site_ca]
+  migrate:
+    environment: *site
+    secrets: [site_ca]

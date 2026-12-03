@@ -1,16 +1,33 @@
 "use client";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { ReceiptRegister } from "@/packages/contracts/purchasing";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
+import { platformApi } from "@/packages/api-client/client";
+import { RequestFailure, useRemote } from "../approvals/client";
 import { PurchaseShell, FetchState } from "../purchasing/Workspace";
 function Register() {
   const { t, dateFormat } = useLanguage();
   const [page, setPage] = useState(1);
-  const register = useRemote<ReceiptRegister>(
-    "/api/purchase-receipts?page=" + page,
+  const load = useCallback(
+    async (signal: AbortSignal, onUnauthorized: () => void) => {
+      const { data, error, response } = await platformApi.GET(
+        "/api/purchase-receipts",
+        {
+          params: { query: { page } },
+          signal,
+        },
+      );
+      if (data) return data;
+      if (response.status === 401 && !signal.aborted) onUnauthorized();
+      throw new RequestFailure(
+        error?.message ?? "요청을 처리하지 못했습니다.",
+        response.status,
+      );
+    },
+    [page],
   );
+  const register = useRemote<ReceiptRegister>(load);
   if (!register.data) return <FetchState {...register} />;
   return (
     <section className="inboxPanel" aria-label={t("입고 장부")}>

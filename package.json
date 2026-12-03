@@ -5,9 +5,9 @@
   "version": "0.1.0",
   "packageManager": "pnpm@10.33.0",
   "scripts": {
-    "dev": "next dev apps/web",
-    "build": "next build apps/web",
-    "start": "node apps/web/.next/standalone/apps/web/server.js",
+    "dev": "node scripts/workspace.mjs dev",
+    "build": "vite build --config apps/web-portal/vite.config.ts",
+    "start": "node scripts/workspace.mjs start",
     "worker": "node --import tsx apps/worker/index.ts",
     "migrate": "tsx scripts/migrate.ts",
     "seed": "tsx scripts/seed.ts",
@@ -18,30 +18,40 @@
     "architecture": "tsx scripts/check-boundaries.ts",
     "test": "vitest run tests/unit",
     "test:integration": "tsx scripts/assert-test-db.ts && pnpm migrate && pnpm seed && vitest run tests/integration --maxWorkers 1",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "portal:build": "pnpm build",
+    "api:generate": "node scripts/api-contract.mjs",
+    "api:check": "node scripts/api-contract.mjs --check",
+    "stop": "node scripts/workspace.mjs stop",
+    "api:build": "next build apps/web",
+    "api:dev": "next dev apps/web",
+    "desktop:build": "pnpm --dir apps/desktop run bundle",
+    "test:platforms": "powershell -NoProfile -ExecutionPolicy RemoteSigned -File scripts/test-clients.ps1"
   },
   "dependencies": {
     "@base-ui/react": "1.8.0",
-    "@better-auth/drizzle-adapter": "1.7.5",
+    "@better-auth/drizzle-adapter": "1.7.7",
     "ag-grid-community": "36.2.0",
     "ag-grid-react": "36.2.0",
-    "better-auth": "1.7.5",
+    "better-auth": "1.7.7",
     "decimal.js": "10.6.0",
     "drizzle-orm": "0.45.3",
     "exceljs": "4.4.0",
     "imapflow": "2.12.2",
     "mailparser": "3.15.0",
-    "next": "16.3.6",
+    "next": "16.4.5",
     "nodemailer": "10.6.1",
+    "openapi-fetch": "0.17.0",
     "pg": "8.23.0",
     "pg-boss": "12.33.0",
     "pino": "10.3.1",
     "playwright": "1.63.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "react-router-dom": "7.18.6",
     "three": "0.183.2",
     "ws": "8.23.1",
-    "zod": "4.6.5"
+    "zod": "4.6.6"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
@@ -58,9 +68,11 @@
     "@typescript/native": "npm:typescript@7.0.2",
     "drizzle-kit": "0.31.11",
     "eslint": "9.39.1",
+    "openapi-typescript": "7.13.0",
     "prettier": "3.7.4",
     "tsx": "4.21.0",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "vitest": "5.0.1"
+    "vite": "8.3.3",
+    "vitest": "5.0.3"
   }
 }

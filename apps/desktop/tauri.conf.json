@@ -1,0 +1,26 @@
+{
+  "productName": "AX Workspace",
+  "version": "0.1.0",
+  "identifier": "com.axstarter.workspace",
+  "build": {
+    "frontendDist": "http://localhost:3190"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "capabilities": []
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerHooks": "windows/hooks.nsh",
+        "languages": ["Korean", "English"]
+      }
+    },
+    "icon": ["icons/icon.ico"]
+  }
+}

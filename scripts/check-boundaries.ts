@@ -8,7 +8,12 @@ const sourceFiles: string[] = [];
 async function walk(path: string): Promise<void> {
   for (const item of await readdir(path, { withFileTypes: true })) {
     const next = join(path, item.name);
-    if (item.isDirectory() && [".next", "node_modules"].includes(item.name))
+    if (
+      item.isDirectory() &&
+      ([".next", "node_modules"].includes(item.name) ||
+        next === join(root, "apps/desktop/target") ||
+        next === join(root, "apps/web-portal/dist"))
+    )
       continue;
     if (item.isDirectory()) await walk(next);
     else if (/\.(ts|tsx)$/.test(item.name)) sourceFiles.push(next);

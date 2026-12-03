@@ -507,10 +507,30 @@ export function fulfillOrder(
   });
 }
 
+async function receiptActor(tx: ApprovalTx, ctx: ExecutionContext) {
+  const actor = await approvalActor(tx, ctx);
+  requireGrant(ctx, actor, "purchase.order.create");
+  return actor;
+}
+
+export function receiptReadAccess(ctx: ExecutionContext, page: number) {
+  return db.transaction(async (tx) => {
+    const actor = await receiptActor(tx, ctx);
+    orderScope(actor);
+    return {
+      actorId: actor.id,
+      authzVersion: actor.authzVersion,
+      roleCode: actor.roleCode,
+      dataScope: actor.dataScope,
+      orgId: actor.orgId,
+      page,
+    };
+  });
+}
+
 export function receiptRegister(ctx: ExecutionContext, page: number) {
   return db.transaction(async (tx) => {
-    const actor = await approvalActor(tx, ctx);
-    requireGrant(ctx, actor, "purchase.order.create");
+    const actor = await receiptActor(tx, ctx);
     const rows = await tx
       .select({
         id: purchaseReceipts.id,

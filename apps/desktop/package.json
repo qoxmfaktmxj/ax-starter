@@ -1,0 +1,10 @@
+{
+  "name": "@ax/workspace-desktop",
+  "private": true,
+  "scripts": {
+    "bundle": "tauri build --bundles nsis"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0"
+  }
+}

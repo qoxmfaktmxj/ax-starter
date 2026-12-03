@@ -1,27 +1,72 @@
-# AX Starter 그룹웨어 1차 인계
+# AX Workspace 실행과 인계
 
-2026-11-28. 인계 대상은 `qoxmfaktmxj/ax-starter`의 `main`이다. 이 저장소에서 실행되는 것은 그룹웨어 로그인, HR, ERP 구매와 메일의 첫 구현이다. 통합 플랫폼 v0.3의 별도 Rust 저장소 이관과 임원 데모는 다음 단계다. [아키텍처 결정과 단계별 차이](docs/PLATFORM_ARCHITECTURE_V0_3.md)
+## 세 가지 진입점
 
-## 다른 PC에서 시작
+| 환경 | 실행 방법 | 확인할 업무 |
+| --- | --- | --- |
+| 웹사이트 | [브라우저 로그인](http://localhost:3190/login) | 같은 계정으로 홈, 사원, 결재, 구매, 메일, 채팅을 연다. |
+| Windows | [현재 PC용 설치 프로그램](output/web-first/release/AX-Workspace-Setup.exe) 또는 [실행 파일](output/web-first/release/AX-Workspace.exe) | 비밀번호 또는 시스템 브라우저 SSO, WebView2 실창, 최소화 상태의 알림과 해당 방 복원 |
+| 모바일 PWA | 사설 HTTPS 포털을 열고 Android Chrome의 ‘앱 설치’ 또는 iOS Safari의 공유/‘홈 화면에 추가’를 선택한다. | 결재, 직원 채팅과 알림, 세로 화면 입력, 연결 단절과 재접속 |
 
-Git과 Linux 컨테이너용 Docker Compose를 준비한다. 아래 PowerShell 명령은 새 폴더에서 실행한다. 이 구성은 포트를 교체하는 `!override`를 사용한다. 실행 검증 버전은 Docker Compose 2.40.3-desktop.1이다.
+기본 실행 파일의 서버 주소는 `http://localhost:3190/`이다. 다른 직원 PC에 배포할 때는 아래 방법으로 공통 HTTPS 주소를 지정해 설치 파일을 빌드한다. 로컬 시연은 가상 계정과 데이터만 사용한다.
+
+## 웹부터 시작
+
+Node 24, pnpm 10.33.0, Docker Desktop Linux 컨테이너, Compose 2.40 이상이 필요하다. 저장소 루트 PowerShell에서 실행한다.
 
 ```powershell
-git clone --branch main https://github.com/qoxmfaktmxj/ax-starter.git
-Set-Location ax-starter
-git log -1 --oneline
-docker compose version
-$gw = @('-p','ax-groupware-demo','-f','compose.yaml','-f','compose.groupware.yaml','--profile','local')
-docker compose @gw config --quiet
-docker compose @gw build web migrate
-docker compose @gw up -d db oidc groupware-mail init-files
-docker compose @gw run --rm migrate
-docker compose @gw run --rm seed
-docker compose @gw up -d --no-build web worker
-docker compose @gw ps
+pnpm install --frozen-lockfile
+pnpm start
 ```
 
-[그룹웨어 로그인](http://localhost:3188/login)을 연다. 데모 포트는 웹 3188, 로컬 SSO 8188이다. 기존 체크아웃에서 이어갈 때는 작업 내용을 확인한 뒤 `main`에서 `git pull --ff-only origin main`으로 갱신한다. 새 PC의 시드는 가상 계정과 업무 데이터를 만든다. 받은편지함은 비어 있으므로 아래 4번에서 첫 메일을 보낸다. 가상 DB, 검사 캡처와 실제 메일 자격 증명은 Git으로 이동하지 않는다. 종료는 `docker compose @gw stop`, 다시 열 때는 `docker compose @gw up -d web worker`다.
+`pnpm start`는 포털과 서비스 이미지를 빌드한 뒤 DB 이관, 빈 DB 시드, 웹/API/Worker 기동을 수행한다. 기존 `ax-platform-pilot` 프로젝트의 저장소를 이어 쓴다. 개발 중에는 `pnpm dev`로 React/CSS 변경을 계속 빌드하고 브라우저나 앱에서 새로고침한다. `pnpm build`는 정적 포털 빌드, `pnpm stop`은 현재 프로젝트 중지다. 사내 TLS 검사로 컨테이너가 인증서를 신뢰하지 못하면 빌드 전에 `AX_BUILD_CA_FILE`에 신뢰할 공개 CA PEM 파일의 절대 경로를 지정한다.
+
+## Windows 설치 및 개발
+
+Windows x64 MSVC Rust, Visual C++ 빌드 도구, Windows SDK가 필요하다. 배포 PC는 WebView2 Runtime 및 포털 서버 연결이 필요하다. 이 PC의 격리 Rust 도구는 `. ./output/migration-261203/tool-env.ps1`로 적용할 수 있다.
+
+```powershell
+pnpm desktop:build
+```
+
+Tauri CLI 출력에 실행 파일과 NSIS 설치 파일 경로가 표시된다. 설치 범위는 현재 Windows 사용자다. 로컬 산출물은 코드 서명 전 버전이다. 웹에서는 브라우저 SSO 로그인, Windows에서는 앱의 ‘SSO로 로그인’과 ‘기본 브라우저 열기’를 누른 뒤 표시된 기기 코드를 별도 브라우저에서 확인하고 승인한다.
+
+## 휴대폰 연결
+
+Android USB 개발 기기가 연결돼 있으면 아래 두 포트를 포워딩하고 휴대폰 Chrome에서 `http://localhost:3190/login`을 연다. 이 주소는 휴대폰에서 연결된 개발 PC를 가리킨다.
+
+```powershell
+adb reverse tcp:3190 tcp:3190
+adb reverse tcp:8190 tcp:8190
+```
+
+여러 기기를 같은 사설망에서 사용할 때는 포털과 테스트 IdP가 사용할 서로 다른 DNS 이름을 서버의 사설 IP에 매핑한다. 두 이름이 인증서의 SAN에 있어야 하며 PC와 휴대폰에서 그 CA를 신뢰해야 한다. 다음은 전용 시연 환경 예시다. DNS와 인증서 값은 실제 소유 환경 값으로 바꾼다.
+
+```powershell
+$env:AX_PORTAL_HOST = 'workspace.corp.example'
+$env:AX_IDP_HOST = 'login.corp.example'
+$env:AX_PRIVATE_IP = '192.168.1.20'
+$env:AX_SITE_CERT = 'C:\certs\workspace-chain.pem'
+$env:AX_SITE_KEY = 'C:\certs\workspace-key.pem'
+$env:AX_SITE_CA = 'C:\certs\workspace-root.pem'
+pnpm start
+$env:AX_PORTAL_URL = "https://$env:AX_PORTAL_HOST/"
+pnpm desktop:build
+```
+
+`pnpm start`가 [사설 HTTPS 구성](deploy/compose/private-https.yaml)을 선택한다. 기본 프로젝트 이름은 `ax-private-workspace`이며 DB/파일을 로컬 3190 프로젝트와 분리한다. 외부 공개 또는 운영 배포는 실제 IdP, 직원 계정 정책과 서명 인증서가 필요하다. PWA는 공개 오프라인 안내만 저장한다. 승인, 조회, 메시지 발송은 서버에 연결됐을 때 수행한다.
+
+## 개발 완료 확인
+
+```powershell
+pnpm check
+pnpm test
+pnpm test:platforms
+```
+
+전용 Compose 프로젝트에서 PostgreSQL 통합/브라우저 회귀 후 Windows 실창과 모바일/PWA 검사를 실행한다. Windows와 PWA 검사에는 Chrome이 필요하다. 웹만 실행할 때는 `pnpm test:platforms -Stage Web`, 기기 검사만 할 때는 `pnpm test:platforms -Stage Devices`를 사용한다. 기기 검사의 기본 포트는 3194와 8194이며 환경변수 `AX_TEST_PORT`와 `AX_TEST_IDP_PORT`로 바꿀 수 있다. 테스트 프로젝트는 종료할 때 컨테이너/네트워크/볼륨을 정리하고 사용하지 않는 전용 이미지 태그를 제거한다.
+
+[현재 구조](ARCHITECTURE.md), [기술 스택](TECH_STACK.md), [웹 우선 작업 순서](MIGRATION_PLAN.md), [검증 기록](docs/PROGRESS.md)
 
 ## 첫 확인 순서
 
@@ -59,6 +104,4 @@ docker compose @gw ps
 
 ## 다음 작업의 기준
 
-이 저장소에서 제품 시연을 이어가려면 먼저 위 네 흐름을 실행한다. 그룹웨어의 다음 기능 후보는 공지, 일정/회의실, 통합 알림함이다. 실메일 연동은 사용자가 정한 후속 작업이다. 이번 인계에는 테스트 데이터만 포함한다.
-
-통합 플랫폼 개발을 시작하는 경우 [v0.3의 P0](docs/PLATFORM_ARCHITECTURE_V0_3.md#로드맵과-완료-기준)부터 시작한다. 새 저장소 위치와 원본 이관 기준 커밋을 확인하고, vibe-hr 이력 보존 이관 전후 테스트와 측정 환경을 고정한다. 현재 AX Starter 로컬 기능 검사 건수는 v0.3의 성능, 운영 또는 M1 완료 증거로 쓰지 않는다.
+새 기능은 [웹 우선 개발 순서](MIGRATION_PLAN.md)를 따른다. 서버 이관은 기존 권한과 업무 규칙의 동등성을 먼저 검증한다.

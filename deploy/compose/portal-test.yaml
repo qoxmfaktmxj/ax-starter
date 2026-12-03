@@ -1,0 +1,40 @@
+# compose.yaml, compose.override.yaml 뒤에 적용한다.
+services:
+  test:
+    environment: &origin
+      APP_ORIGIN: http://portal:8080
+    volumes: !override
+      - test-files:/data/files
+      - ./output/${COMPOSE_PROJECT_NAME}/suite:/app/output
+      - ./output/${COMPOSE_PROJECT_NAME}/traces:/app/test-results
+  test-web:
+    image: ${COMPOSE_PROJECT_NAME}-runtime:test
+    environment: *origin
+    networks:
+      default:
+        aliases: [web]
+  test-worker:
+    image: ${COMPOSE_PROJECT_NAME}-runtime:test
+    environment: *origin
+  test-setup-e2e:
+    environment: *origin
+  portal:
+    volumes:
+      - ${AX_TEST_PORTAL_DIST:-./apps/web-portal/dist}:/srv/portal:ro
+    profiles: !override [test]
+    ports: !override []
+    depends_on: !override
+      test-web: { condition: service_started }
+      receipt-api: { condition: service_started }
+  receipt-api:
+    profiles: !override [test]
+    environment:
+      DATABASE_URL: postgres://ax_receipt_reader:local-receipts-fixture@test-db:5432/ax_e2e
+      AUTHORITY_ORIGIN: http://test-web:3000
+  receipt-reader:
+    profiles: !override [test]
+    environment:
+      PGHOST: test-db
+      PGDATABASE: ax_e2e
+    depends_on: !override
+      test-setup-e2e: { condition: service_completed_successfully }

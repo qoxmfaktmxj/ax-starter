@@ -82,6 +82,14 @@ const shortcuts: {
     permissions: ["approval.decide"],
   },
   {
+    label: "채팅",
+    href: "/chat",
+    icon: "people",
+    detail: "직원 대화방과 멘션",
+    permissions: ["chat.use"],
+    group: "소통",
+  },
+  {
     label: "메일",
     href: "/mail",
     icon: "mail",

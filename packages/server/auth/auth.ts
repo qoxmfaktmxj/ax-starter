@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { setSessionCookie } from "better-auth/cookies";
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { and, eq, gt, lte } from "drizzle-orm";
@@ -39,9 +40,15 @@ export async function getDesktopReviewer(headers: Headers): Promise<Reviewer> {
   const [linked] = await db
     .select({ account: authSchema.account.accountId })
     .from(authSchema.account)
+    .innerJoin(
+      authSchema.session,
+      eq(authSchema.session.userId, authSchema.account.userId),
+    )
     .where(
       and(
         eq(authSchema.account.userId, browser.user.id),
+        eq(authSchema.session.id, browser.session.id),
+        eq(authSchema.session.desktopAuthorized, false),
         eq(authSchema.account.providerId, "local-oidc"),
       ),
     )
@@ -137,6 +144,13 @@ export const auth = betterAuth({
           .update(authSchema.session)
           .set({ desktopAuthorized: true })
           .where(eq(authSchema.session.id, ctx.context.newSession.session.id));
+        if (
+          ctx.request?.headers.get("x-ax-device-cookie") === "1" &&
+          ctx.request.headers.get("origin") === appOrigin
+        ) {
+          await setSessionCookie(ctx, ctx.context.newSession);
+          return ctx.json({ authorized: true });
+        }
       }
     }),
   },

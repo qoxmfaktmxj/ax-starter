@@ -44,33 +44,55 @@ export function postJson<T>(
     onUnauthorized,
   );
 }
-export function useRemote<T>(path: string | null, onUnauthorized?: () => void) {
+type ReadSource<T> =
+  | string
+  | ((signal: AbortSignal, onUnauthorized: () => void) => Promise<T>);
+export function useRemote<T>(
+  source: ReadSource<T> | null,
+  onUnauthorized?: () => void,
+) {
   const unauthorized = useEffectEvent(() => {
     if (onUnauthorized) onUnauthorized();
     else window.location.replace("/login");
   });
   const [version, setVersion] = useState(0);
   const [result, setResult] = useState<{
-    key: string;
+    source: ReadSource<T>;
+    version: number;
     data?: T;
     error?: string;
+    status?: number;
   }>();
-  const key = path + "#" + version;
+  const current =
+    result?.source === source && result?.version === version
+      ? result
+      : undefined;
   useEffect(() => {
-    if (!path) return;
+    if (!source) return;
     const c = new AbortController();
-    requestJson<T>(path, { signal: c.signal }, unauthorized)
+    const request =
+      typeof source === "string"
+        ? requestJson<T>(source, { signal: c.signal }, unauthorized)
+        : source(c.signal, unauthorized);
+    request
       .then((data) => {
-        if (!c.signal.aborted) setResult({ key, data });
+        if (!c.signal.aborted) setResult({ source, version, data });
       })
       .catch((err: Error) => {
-        if (!c.signal.aborted) setResult({ key, error: err.message });
+        if (!c.signal.aborted)
+          setResult({
+            source,
+            version,
+            error: err.message,
+            status: err instanceof RequestFailure ? err.status : undefined,
+          });
       });
     return () => c.abort();
-  }, [path, key]);
+  }, [source, version]);
   return {
-    data: result?.key === key ? result.data : undefined,
-    error: result?.key === key ? result.error : undefined,
+    data: current?.data,
+    error: current?.error,
+    status: current?.status,
     reload: () => setVersion((v) => v + 1),
   };
 }

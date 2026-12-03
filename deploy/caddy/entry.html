@@ -1,0 +1,14 @@
+{{- $pref := .Cookie "ax-appearance" -}}
+{{- $theme := "cobalt" -}}
+{{- $mode := "light" -}}
+{{- $density := "default" -}}
+{{- if regexMatch "^(isu|cobalt)[.](light|dark)([.](compact|default))?$" $pref -}}
+  {{- $parts := splitList "." $pref -}}
+  {{- $theme = index $parts 0 -}}
+  {{- $mode = index $parts 1 -}}
+  {{- if eq (len $parts) 3 -}}{{- $density = index $parts 2 -}}{{- end -}}
+{{- end -}}
+{{- $lang := "ko" -}}
+{{- if eq (.Cookie "ax-language") "en" -}}{{- $lang = "en" -}}{{- end -}}
+{{- $attrs := printf "<html lang=%q data-theme=%q data-mode=%q data-density=%q data-ag-theme-mode=%q>" $lang $theme $mode $density $mode -}}
+{{- include "/portal/index.html" | replace "<html lang=\"ko\">" $attrs -}}

@@ -12,3 +12,5 @@ output/
 .superpowers/
 *.tsbuildinfo
 data/
+/target/
+__pycache__/

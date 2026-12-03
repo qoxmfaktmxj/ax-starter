@@ -2,8 +2,9 @@
 import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { DeviceSignIn } from "./DeviceSignIn";
 import { LanguageSelect } from "@/packages/ui/i18n/LanguageProvider";
-import Image from "next/image";
+
 import { authClient } from "../../auth-client";
 import "./login.css";
 
@@ -12,8 +13,11 @@ const TOO_MANY_ATTEMPTS = "로그인 시도가 많습니다. 잠시 후 다시 �
 const UNREACHABLE =
   "로그인 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.";
 
-export default function LoginScreen() {
+export default function LoginScreen({
+  desktop = false,
+}: { desktop?: boolean } = {}) {
   const { t } = useLanguage();
+  const [device, setDevice] = useState(false);
   const [ready, setReady] = useState(false);
   useEffect(() => {
     setReady(true);
@@ -64,9 +68,8 @@ export default function LoginScreen() {
   return (
     <main className="loginPage">
       <div className="loginArtwork">
-        <Image
+        <img
           loading="eager"
-          unoptimized
           src="/isu-symbol.svg"
           width="378"
           height="204"
@@ -78,46 +81,52 @@ export default function LoginScreen() {
         <section className="loginPanel" aria-labelledby="loginTitle">
           <p className="loginEyebrow">{t("ISU 그룹웨어")}</p>
           <h1 id="loginTitle">{t("로그인")}</h1>
-          <form
-            method="post"
-            className="loginForm"
-            onSubmit={signInWithPassword}
-          >
-            <label className="loginField">
-              <span>{t("아이디")}</span>
-              <input
-                name="username"
-                autoComplete="username"
-                autoCapitalize="none"
-                spellCheck={false}
-                required
-              />
-            </label>
-            <label className="loginField">
-              <span>{t("비밀번호")}</span>
-              <input
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-              />
-            </label>
-            <button
-              className="loginButton"
-              type="submit"
-              disabled={!ready || pending !== null}
-            >
-              {pending === "password" ? t("로그인 중...") : t("로그인")}
-            </button>
-          </form>
-          <button
-            className="loginSso"
-            type="button"
-            onClick={signInWithSso}
-            disabled={!ready || pending !== null}
-          >
-            {pending === "sso" ? t("SSO 연결 중...") : t("SSO로 로그인")}
-          </button>
+          {device ? (
+            <DeviceSignIn onCancel={() => setDevice(false)} />
+          ) : (
+            <>
+              <form
+                method="post"
+                className="loginForm"
+                onSubmit={signInWithPassword}
+              >
+                <label className="loginField">
+                  <span>{t("아이디")}</span>
+                  <input
+                    name="username"
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    required
+                  />
+                </label>
+                <label className="loginField">
+                  <span>{t("비밀번호")}</span>
+                  <input
+                    name="password"
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                  />
+                </label>
+                <button
+                  className="loginButton"
+                  type="submit"
+                  disabled={!ready || pending !== null}
+                >
+                  {pending === "password" ? t("로그인 중...") : t("로그인")}
+                </button>
+              </form>
+              <button
+                className="loginSso"
+                type="button"
+                onClick={desktop ? () => setDevice(true) : signInWithSso}
+                disabled={!ready || pending !== null}
+              >
+                {pending === "sso" ? t("SSO 연결 중...") : t("SSO로 로그인")}
+              </button>
+            </>
+          )}
           <LanguageSelect />
           <p className="loginNotice">
             {t(
