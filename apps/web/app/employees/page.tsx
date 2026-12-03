@@ -31,6 +31,8 @@ import {
   type GridSort,
 } from "../../../../packages/grid/DataGrid";
 import { EmployeeStatusBadge } from "../../../../packages/ui/workspace/EmployeeStatusBadge";
+import { EmployeeEditor } from "./EmployeeEditor";
+import { jsonPost } from "./employee-http";
 import "./employee-workspace.css";
 import { clientUuid } from "../clientUuid";
 import { DirtyDialog } from "../../../../packages/ui/DirtyDialog";
@@ -70,6 +72,7 @@ type ExportInfo = {
   errorCode?: string | null;
 };
 type LeaveAction =
+  | "reset-search"
   | "search"
   | "browse"
   | "batch-edit"
@@ -129,25 +132,6 @@ function draftReducer(state: DraftState, action: DraftAction): DraftState {
         ? from.slice(0, -1)
         : [...state.redo.slice(-29), state.rows],
   };
-}
-
-async function jsonPost<T>(
-  url: string,
-  body: unknown,
-): Promise<{ status: number; data: T }> {
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-    cache: "no-store",
-  });
-  const data = await response.json().catch(() => null);
-  if (data === null)
-    return {
-      status: response.ok ? 500 : response.status,
-      data: { message: "서버 응답을 읽지 못했습니다" } as T,
-    };
-  return { status: response.status, data };
 }
 
 export default function EmployeesPage() {
@@ -249,6 +233,9 @@ export default function EmployeesPage() {
     field?: string;
     nonce: number;
   } | null>(null);
+  const [savedDetailId, setSavedDetailId] = useState<string | null>(null);
+  useEffect(() => setSavedDetailId(null), [detailId]);
+  const [detailRevision, setDetailRevision] = useState(0);
   const [refresh, setRefresh] = useState(0);
   const [leaveAction, setLeaveAction] = useState<LeaveAction | null>(null);
   const retryDestination = useRef<LeaveAction | null>(null);
@@ -485,7 +472,7 @@ export default function EmployeesPage() {
     return () => {
       cancelled = true;
     };
-  }, [detailId, refresh]);
+  }, [detailId, refresh, detailRevision]);
 
   useEffect(() => {
     if (
@@ -577,7 +564,12 @@ export default function EmployeesPage() {
     setConflicts([]);
     setRowErrors([]);
     if (action !== mode) queryGeneration.current++;
-    if (action === "search") {
+    if (action === "reset-search") {
+      setDraftFilter({ employeeNo: "", name: "", orgId: "", status: "" });
+      setSelectedIds([]);
+      setQuery(defaultQuery);
+      setRefresh((n) => n + 1);
+    } else if (action === "search") {
       setSelectedIds([]);
       setQuery({
         filters: {
@@ -1021,7 +1013,19 @@ export default function EmployeesPage() {
     >
       <section className="workspaceMain employeeWorkspace">
         <header className="workspaceHeader">
-          <h1>{t("사원관리")}</h1>
+          <div className="employeePageTitle">
+            <a
+              href="/?system=hr"
+              onClick={(e) => {
+                if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                void requestAction({ href: "/?system=hr" });
+              }}
+            >
+              {t("HR 시스템")}
+            </a>
+            <h1>{t("사원관리")}</h1>
+          </div>
           <div className="workspaceActions">
             {canExport && (
               <ExportActions
@@ -1056,7 +1060,10 @@ export default function EmployeesPage() {
             requestAction("search");
           }}
         >
-          <h2>{t("검색 조건")}</h2>
+          <h2>
+            <WorkspaceIcon name="search" />
+            {t("검색 조건")}
+          </h2>
           <TextField
             label={t("사번")}
             placeholder={t("사번 입력")}
@@ -1112,6 +1119,18 @@ export default function EmployeesPage() {
               <option value="LEAVE">{t("휴직")}</option>
             </select>
           </label>
+          <ActionButton
+            className="employeeReset"
+            disabled={
+              busy ||
+              loading ||
+              (!Object.values(draftFilter).some(Boolean) &&
+                !Object.keys(query.filters).length)
+            }
+            onClick={() => void requestAction("reset-search")}
+          >
+            {t("초기화")}
+          </ActionButton>
         </SearchPanel>
         <div className="employeeResults">
           <div className="employeeList">
@@ -1209,6 +1228,8 @@ export default function EmployeesPage() {
                       mode="browse"
                       columns={columns}
                       loadRows={loadRows}
+                      selectOnRowClick
+                      refreshRevision={detailRevision}
                       pageSize={20}
                       onQueryPendingChange={setLoading}
                       onGridMessage={(message, isError) => {
@@ -1293,6 +1314,40 @@ export default function EmployeesPage() {
               {detailId && (
                 <header className="employeeDetailHeader">
                   <h2>{t("사원 상세")}</h2>
+                  {mode === "browse" &&
+                    canEdit &&
+                    currentEmployee &&
+                    selectedIds.length === 1 && (
+                      <EmployeeEditor
+                        key={currentEmployee.id}
+                        employee={currentEmployee}
+                        me={me}
+                        onSaved={(updated) => {
+                          const { name, status } = query.filters;
+                          if (
+                            (name &&
+                              updated.name !== currentEmployee.name &&
+                              !updated.name
+                                .toLowerCase()
+                                .includes(name.toLowerCase())) ||
+                            (status && updated.status !== status)
+                          ) {
+                            setSelectedIds([]);
+                            setRefresh((n) => n + 1);
+                            setNotice(t("사원 정보를 저장했습니다."));
+                            return;
+                          }
+                          setDetail({ ...currentDetail, employee: updated });
+                          setSavedDetailId(updated.id);
+                          setDetailRevision((n) => n + 1);
+                        }}
+                        onReload={() => {
+                          setDetail(null);
+                          setSavedDetailId(null);
+                          setDetailRevision((n) => n + 1);
+                        }}
+                      />
+                    )}
                   <a className="employeeDetailJump" href="#employee-list">
                     {t("목록으로")}
                   </a>
@@ -1307,20 +1362,26 @@ export default function EmployeesPage() {
               )}
               {currentEmployee && (
                 <>
+                  {savedDetailId === currentEmployee.id && (
+                    <p role="status" className="employeeSaved">
+                      {t("사원 정보를 저장했습니다.")}
+                    </p>
+                  )}
                   <div className="detailCard">
                     <div className="employeeIdentity">
-                      <strong>{currentEmployee.name}</strong>
+                      <div className="employeePortrait" aria-hidden="true">
+                        <WorkspaceIcon name="user" />
+                      </div>
+                      <div className="employeeIdentityText">
+                        <strong>{currentEmployee.name}</strong>
+                        <span>
+                          {currentEmployee.employeeNo} /{" "}
+                          {currentEmployee.orgName}
+                        </span>
+                      </div>
                       <EmployeeStatusBadge status={currentEmployee.status} />
                     </div>
                     <dl>
-                      <div>
-                        <dt>{t("사번")}</dt>
-                        <dd>{currentEmployee.employeeNo}</dd>
-                      </div>
-                      <div>
-                        <dt>{t("조직")}</dt>
-                        <dd>{currentEmployee.orgName}</dd>
-                      </div>
                       <div>
                         <dt>{t("직책")}</dt>
                         <dd>{currentEmployee.position || t("미지정")}</dd>
@@ -1329,10 +1390,29 @@ export default function EmployeesPage() {
                         <dt>{t("입사일")}</dt>
                         <dd>{currentEmployee.hireDate}</dd>
                       </div>
+                      {me.fields.contact?.read && (
+                        <div>
+                          <dt>{t("이메일")}</dt>
+                          <dd>{currentEmployee.email || t("미지정")}</dd>
+                        </div>
+                      )}
+                      {me.fields.salary?.read && (
+                        <div>
+                          <dt>{t("월급")}</dt>
+                          <dd>
+                            {currentEmployee.monthlySalary ?? t("미지정")}
+                          </dd>
+                        </div>
+                      )}
                     </dl>
                   </div>
                   <section>
-                    <h3>{t("첨부")}</h3>
+                    <h3>
+                      {t("첨부")}{" "}
+                      <span className="employeeFileCount">
+                        {currentDetail.files.length}
+                      </span>
+                    </h3>
                     {me.permissions.includes("file.upload") && (
                       <>
                         <input

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { fixturePassword } from "./login";
+import { fixturePassword, submitPassword } from "./login";
 
 test("login form keeps keyboard order and submits with Enter", async ({
   page,
@@ -20,7 +20,7 @@ test("login form keeps keyboard order and submits with Enter", async ({
   ).toBeFocused();
   await username.fill("hr-admin");
   await password.fill(fixturePassword());
-  await password.press("Enter");
+  await submitPassword(page, () => password.press("Enter"));
   await expect(page).toHaveURL("/");
   await expect(
     page.getByRole("heading", { name: "그룹웨어", exact: true }),

@@ -17,10 +17,14 @@ export async function signInWithPassword(
   await page.getByLabel("아이디").fill(username);
   await page.getByLabel("비밀번호").fill(password);
   const submit = page.getByRole("button", { name: "로그인", exact: true });
+  await submitPassword(page, () => submit.click());
+}
+
+export async function submitPassword(page: Page, submit: () => Promise<void>) {
   const attempt = async () => {
     const [response] = await Promise.all([
       page.waitForResponse("**/api/auth/sign-in/username"),
-      submit.click(),
+      submit(),
     ]);
     return response;
   };

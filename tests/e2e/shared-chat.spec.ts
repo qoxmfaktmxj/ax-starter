@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { fixturePassword } from "./login";
+import { signInWithPassword } from "./login";
 import { randomUUID } from "node:crypto";
 
 test("웹에서 만든 방을 모바일에서 열어 멘션을 수신하고 읽음과 알림 설정을 동기화한다", async ({
@@ -17,18 +17,12 @@ test("웹에서 만든 방을 모바일에서 열어 멘션을 수신하고 읽�
     hasTouch: true,
   });
   try {
-    for (const [context, username] of [
-      [web, "org-manager"],
-      [mobile, "hr-admin"],
-    ] as const) {
-      const auth = await context.request.post("/api/auth/sign-in/username", {
-        headers: { Origin: baseURL! },
-        data: { username, password: fixturePassword() },
-      });
-      expect(auth.ok()).toBeTruthy();
-    }
     const owner = await web.newPage(),
       member = await mobile.newPage();
+    await signInWithPassword(owner, "org-manager");
+    await expect(owner).toHaveURL("/");
+    await signInWithPassword(member, "hr-admin");
+    await expect(member).toHaveURL("/");
     const title = "공통 채팅 " + randomUUID().slice(0, 8);
     let disconnected = false;
     let disconnect = () => {};

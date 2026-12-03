@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { employeeFlow } from "./employee-flow.ts";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -111,7 +112,7 @@ try {
     appWindow,
     "설치한 앱은 브라우저와 다른 창에서 실행",
   );
-  await new Promise((resolve, reject) => {
+  const standalone = await new Promise((resolve, reject) => {
     const start = Date.now();
     async function check() {
       for (const page of ctx.pages())
@@ -120,7 +121,7 @@ try {
             .evaluate(() => matchMedia("(display-mode: standalone)").matches)
             .catch(() => false)
         ) {
-          resolve();
+          resolve(page);
           return;
         }
       if (Date.now() - start > 20000) {
@@ -131,7 +132,26 @@ try {
     }
     void check();
   });
-  console.log("Chrome PWA 설치와 독립 실행 창 확인");
+  const device = await ctx.newCDPSession(standalone);
+  await device.send("Emulation.setDeviceMetricsOverride", {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 2,
+    mobile: true,
+  });
+  await device.send("Emulation.setTouchEmulationEnabled", { enabled: true });
+  await standalone.getByLabel("아이디").fill("org-manager");
+  await standalone
+    .getByLabel("비밀번호")
+    .fill(process.env.LOCAL_FIXTURE_PASSWORD);
+  await standalone.getByRole("button", { name: "로그인", exact: true }).click();
+  await standalone
+    .getByRole("heading", { name: "그룹웨어", exact: true })
+    .waitFor();
+  await employeeFlow(standalone, origin, "E004", { mobile: true });
+  console.log(
+    "설치형 PWA 390px 터치 화면 사원 검색, 상세 수정, 저장과 재조회 확인",
+  );
 } finally {
   try {
     if (installed) await cdp.send("PWA.uninstall", app);

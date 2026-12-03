@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { employeeFlow } from "./employee-flow.ts";
 import { randomUUID } from "node:crypto";
 import { spawn, execFileSync } from "node:child_process";
 import { once } from "node:events";
@@ -86,6 +87,8 @@ try {
   console.log(
     "WebView2 기기 코드/브라우저 SSO 승인, HttpOnly 세션, 기기 재승인 차단, 조직 조회 확인",
   );
+  await employeeFlow(page, origin, "E002");
+  console.log("Windows 실창 사원 검색, 상세 수정, 저장과 재조회 확인");
   const c = await browser.newContext({
     baseURL: origin,
     extraHTTPHeaders: { Origin: origin },

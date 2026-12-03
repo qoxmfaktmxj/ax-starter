@@ -951,3 +951,14 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 초기 브라우저 101개 통과 후 재검사에서 ‘계속 편집’ 후 포커스 복원이 늦는 1건을 발견했다. 재개할 행/열에서 실제 편집기가 렌더된 뒤 포커스를 복원하도록 수정했다. 데스크톱/모바일 너비에서 4회씩 8개 반복 통과. `pnpm check` 경계 166개 파일, 단위 43개 통과. [포커스](../output/web-first/focus-regression.log), [정적 검사](../output/web-first/final-check.log), [단위](../output/web-first/final-unit.log)
 - 수정 후 `pnpm test:platforms` 전체를 다시 실행했다. Web 단계 PostgreSQL 통합 57개, Chromium 101개 통과 후 Devices 단계에서 별도 서버를 기동했다. 실제 Tauri 기기 SSO/알림 활성화, 모바일 터치 화면과 오프라인/재접속, 데스크톱 Chrome PWA 실제 설치/독립 창 실행을 통과했다. 검사 빌드에서는 단일 인스턴스 플러그인을 사용하지 않아 Cargo가 경고하며, 사용자 설치본의 단일 인스턴스 동작은 별도로 통과했다. [통합 실행 기록](../output/web-first/final-platforms.log)
 - HTTPS/기기/회귀 전용 Compose 프로젝트와 자동 검사에서 만든 프로젝트의 라벨을 확인하고 컨테이너, 네트워크, 전용 볼륨과 미사용 전용 이미지 태그를 정리했다. 가상 TLS 인증서의 개인키는 폐기했다. 사용자가 열어볼 기본 3190 포털과 기존 업무 데이터 볼륨은 보존했다. Windows 설치본은 현재 사용자 시작 메뉴의 AX Workspace이고 코드 서명 전이다. [개발 및 설치 절차](../HANDOFF.md), [산출물](../output/web-first/release/AX-Workspace-Setup.exe)
+
+## 2026-12-03 사원 검색, 상세와 개별 수정
+
+성공 기준은 웹의 검색 결과에서 행을 선택해 권한에 맞는 상세를 열고, 일괄편집 전환 없이 수정/저장한 후 목록과 상세에 같은 값이 표시되는 것이다. Windows 실창과 모바일 PWA에서 같은 업무를 확인하고 원격 main에 반영한다.
+
+- 검색 입력과 적용된 조건을 구분하고 조회/초기화를 같은 영역에 배치했다. 사원관리 조회형에서는 행을 눌러 한 사람을 선택하고 체크박스로 다중 선택한다. 상세 수정은 권한에 맞는 필드만 전송하며 기존 배치 Service의 요청 ID와 rowVersion을 사용한다. 저장 후 표, 선택 상세와 검색 조건을 확인했다.
+- 두 번째 쓰기로 실제 버전 충돌을 일으켜 입력 보존과 최신 값 재조회를 확인했다. 서버 커밋 뒤 HTTP 응답을 한 번 끊고 재저장해 요청 ID가 같고 rowVersion이 한 번만 증가하는지 확인했다. [웹 시나리오](../tests/e2e/employee-detail-edit.spec.ts)
+- Windows Tauri 실창과 설치된 Chrome PWA 독립 창에서 가상 사원을 검색/선택하고 이름을 바꿨다. 새로고침 후 다시 조회해 저장값을 확인하고 원래 이름을 복구했다. PWA는 390px 폭과 터치 이벤트로 실행했다. 실제 휴대폰 검사는 미실행이다. [공통 시나리오](../tests/clients/employee-flow.ts), [Windows 실행](../output/employee-flow/windows-final.log), [PWA 실행](../output/employee-flow/pwa-final.log)
+- 초기 회귀에서 일괄편집 버튼의 브랜드 색 구분이 사라진 문제와 채팅 검사의 로그인 429 응답을 확인했다. 버튼에 테마 선택 색상을 사용하고 채팅 검사가 기존 로그인 재시도 도우미를 사용하도록 수정했다. 테마/배치 검사와 채팅 재검사 통과. `pnpm check` 경계 168개 파일, 단위 43개 통과. [웹](../output/employee-flow/web-final.log), [정적 검사](../output/employee-flow/check-final.log)
+- 로그인 키보드 검사에서도 격리 서버가 반환한 429와 X-Retry-After를 추적으로 확인했다. Enter 제출과 Tab 순서 검증을 유지하고 클릭 제출과 같은 재시도 도우미를 사용하도록 수정했다.
+- 최종 `pnpm test:platforms -Stage Web`은 PostgreSQL 통합 57개와 브라우저 104개가 모두 통과했다. 기기/웹 검사용 Compose 전용 자원을 정리했고 로컬 3190 포털의 빌드와 readiness를 확인했다. 푸시 대상 변경 파일 Gitleaks 검사 결과는 0건이다. [전체 회귀](../output/employee-flow/accepted.log), [웹 상세](../output/employee-flow/web-detail.png), [모바일 수정](../output/employee-flow/mobile-edit.png)

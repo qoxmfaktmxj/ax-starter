@@ -120,6 +120,8 @@ export interface BrowseGridProps<
 > extends SharedGridProps {
   mode: "browse";
   pageSize?: number;
+  selectOnRowClick?: boolean;
+  refreshRevision?: number;
   onQueryPendingChange?: (pending: boolean) => void;
   onCellChange?: never;
   loadRows: (
@@ -306,6 +308,14 @@ export function DataGrid<TRow extends { id: string }>(
     () => ({ resizable: true, sortable: props.mode === "browse" }),
     [props.mode],
   );
+  const selectOnRowClick = props.mode === "browse" && !!props.selectOnRowClick;
+  const revision = props.mode === "browse" ? props.refreshRevision : undefined;
+  const lastRevision = useRef(revision);
+  useEffect(() => {
+    if (lastRevision.current !== revision && gridApi && !gridApi.isDestroyed())
+      gridApi.refreshInfiniteCache();
+    lastRevision.current = revision;
+  }, [gridApi, revision]);
   const rowSelection = useMemo(
     () => ({
       mode: props.singleSelection
@@ -313,9 +323,9 @@ export function DataGrid<TRow extends { id: string }>(
         : ("multiRow" as const),
       checkboxes: true,
       ...(props.singleSelection ? {} : { headerCheckbox: false }),
-      enableClickSelection: false,
+      enableClickSelection: selectOnRowClick,
     }),
-    [props.singleSelection],
+    [props.singleSelection, selectOnRowClick],
   );
 
   const onQueryPendingChange =

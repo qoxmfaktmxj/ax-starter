@@ -765,5 +765,11 @@
   "기기 연결을 완료하지 못했습니다.": "Could not complete device sign-in.",
   "기기 연결을 시작하지 못했습니다.": "Could not start device sign-in.",
   "검색 결과가 많습니다. 이름이나 사번을 더 입력하세요.": "Enter more of the name or employee number to narrow the results.",
-  "30일 이전 대화가 삭제됩니다. 보관 기간을 변경할까요?": "Messages older than 30 days will be deleted. Change the retention period?"
+  "30일 이전 대화가 삭제됩니다. 보관 기간을 변경할까요?": "Messages older than 30 days will be deleted. Change the retention period?",
+  "초기화": "Reset",
+  "사원 정보를 저장했습니다.": "Employee details saved.",
+  "세션이 만료되었습니다. 입력을 복사한 뒤 다시 로그인하세요.": "Your session has expired. Copy your changes, then sign in again.",
+  "최신 정보 보기": "View latest details",
+  "사원 정보 수정": "Edit employee",
+  "수정한 내용을 버릴까요?": "Discard your changes?"
 }
