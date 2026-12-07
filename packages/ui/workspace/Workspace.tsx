@@ -27,8 +27,40 @@ export type WorkspaceMenuItem = {
   active?: boolean;
 };
 
+function ScrollableMenu({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const viewport = ref.current!;
+    function update() {
+      viewport.dataset.moreBelow = String(
+        viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop > 1,
+      );
+    }
+    const resize = new ResizeObserver(update);
+    resize.observe(viewport);
+    resize.observe(viewport.firstElementChild!);
+    viewport.addEventListener("scroll", update, { passive: true });
+    update();
+    return () => {
+      resize.disconnect();
+      viewport.removeEventListener("scroll", update);
+    };
+  }, []);
+  return (
+    <div ref={ref} className={"workspaceMenuScroll " + className}>
+      {children}
+    </div>
+  );
+}
+
 export function WorkspaceShell({
-  layout = "side",
+  layout: exampleLayout,
   menu,
   homeCurrent = false,
   currentLabel,
@@ -51,6 +83,23 @@ export function WorkspaceShell({
   children: ReactNode;
 }) {
   const { t } = useLanguage();
+  const [preferredLayout, setPreferredLayout] = useState<MenuLayout>("side");
+  const layout = exampleLayout ?? preferredLayout;
+  const [hoverGroup, setHoverGroup] = useState<string | null>(null);
+  const [pinnedGroup, setPinnedGroup] = useState<string | null>(null);
+  const visibleGroup = pinnedGroup ?? hoverGroup;
+  const groupId = useId();
+  useEffect(() => {
+    if (document.cookie.split("; ").includes("ax-menu=top"))
+      setPreferredLayout("top");
+  }, []);
+  function changeLayout(next: MenuLayout) {
+    setPreferredLayout(next);
+    document.cookie =
+      "ax-menu=" + next + "; Path=/; Max-Age=31536000; SameSite=Lax";
+    setHoverGroup(null);
+    setPinnedGroup(null);
+  }
   const unreadChat = useContext(ChatUnread);
   const contentId = useId();
   const content = useRef<HTMLElement>(null);
@@ -81,6 +130,8 @@ export function WorkspaceShell({
   }
 
   function closeForNavigation() {
+    setPinnedGroup(null);
+    setHoverGroup(null);
     if (menuOpen) {
       // 이어서 열릴 미저장 확인창이 포커스를 받을 수 있게 한다.
       returnToTrigger.current = false;
@@ -142,18 +193,76 @@ export function WorkspaceShell({
       </a>
     );
   }
-  function navigation() {
+  function navigation(top = false) {
     return (
       <nav aria-label={t("주 메뉴")} className="workspaceNavigation">
-        {Array.from(groups, ([name, entries]) => (
+        {Array.from(groups, ([name, entries], index) => (
           <div
             className="workspaceMenuGroup"
             key={name}
+            onPointerEnter={
+              top
+                ? (e) => {
+                    if (e.pointerType !== "touch") setHoverGroup(name);
+                  }
+                : undefined
+            }
+            onPointerLeave={top ? () => setHoverGroup(null) : undefined}
+            onBlur={
+              top
+                ? (e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget))
+                      setHoverGroup(null);
+                  }
+                : undefined
+            }
+            onKeyDown={
+              top
+                ? (e) => {
+                    if (e.key === "Escape") {
+                      setHoverGroup(null);
+                      setPinnedGroup(null);
+                      e.currentTarget.querySelector("button")?.focus();
+                    }
+                  }
+                : undefined
+            }
             role="group"
             aria-label={t(name)}
           >
-            <p aria-hidden="true">{t(name)}</p>
-            <ul>
+            {top ? (
+              <button
+                type="button"
+                className="workspaceGroupTrigger"
+                aria-expanded={visibleGroup === name}
+                aria-controls={groupId + index}
+                aria-pressed={pinnedGroup === name}
+                data-current={entries.some((item) => item.active) || undefined}
+                onClick={() => {
+                  setPinnedGroup(pinnedGroup === name ? null : name);
+                  setHoverGroup(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    setPinnedGroup(name);
+                    const list = document.getElementById(groupId + index);
+                    requestAnimationFrame(() =>
+                      list?.querySelector("a")?.focus(),
+                    );
+                  }
+                }}
+              >
+                {t(name)}
+                <span className="workspaceChevron" aria-hidden="true" />
+              </button>
+            ) : (
+              <p aria-hidden="true">{t(name)}</p>
+            )}
+            <ul
+              id={top ? groupId + index : undefined}
+              hidden={top && visibleGroup !== name}
+            >
               {entries.map((item) => (
                 <li key={item.href}>{menuLink(item)}</li>
               ))}
@@ -166,7 +275,10 @@ export function WorkspaceShell({
           aria-label={t("업무 도구")}
         >
           {menu.filter((item) => !item.group).map(menuLink)}
-          <AppearanceSettings />
+          <AppearanceSettings
+            layout={layout}
+            onLayoutChange={exampleLayout ? undefined : changeLayout}
+          />
           <button
             type="button"
             disabled={signingOut}
@@ -263,7 +375,7 @@ export function WorkspaceShell({
                     <Dialog.Title>{t("업무 메뉴")}</Dialog.Title>
                     <Dialog.Close>{t("닫기")}</Dialog.Close>
                   </div>
-                  {navigation()}
+                  <ScrollableMenu>{navigation()}</ScrollableMenu>
                 </Dialog.Popup>
               </Dialog.Portal>
             </Dialog.Root>
@@ -280,7 +392,9 @@ export function WorkspaceShell({
         {layout === "top" && search && (
           <div className="workspaceTopbar workspaceSearchBar">{search}</div>
         )}
-        <div className="workspaceDesktopNav">{navigation()}</div>
+        <ScrollableMenu className="workspaceDesktopNav">
+          {navigation(layout === "top")}
+        </ScrollableMenu>
       </aside>
       {layout === "side" && (
         <header className="workspaceTopbar">

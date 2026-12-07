@@ -33,6 +33,7 @@ test("세 계정으로 교육 신청 상신, 조직 책임자 승인, 교육 담
     const applicant = await account("hr-admin"),
       manager = await account("org-manager"),
       reviewer = await account("education-reviewer");
+    await reviewer.getByRole("radio", { name: "내 업무", exact: true }).check();
     await expect(
       reviewer.getByRole("link", { name: "처리할 건 열기" }),
     ).toBeVisible();
@@ -60,12 +61,14 @@ test("세 계정으로 교육 신청 상신, 조직 책임자 승인, 교육 담
       404,
     );
     await reviewer.reload();
+    await reviewer.getByRole("radio", { name: "내 업무", exact: true }).check();
     await expect(
       reviewer.getByRole("link", { name: new RegExp(receipt) }),
     ).toHaveCount(0);
     await openWorkspacePage(reviewer, "내 결재함");
     await expect(findReceipt(reviewer, receipt)).toHaveCount(0);
     await manager.goto("/");
+    await manager.getByRole("radio", { name: "내 업무", exact: true }).check();
     await manager.getByRole("link", { name: new RegExp(receipt) }).click();
     await expect(
       manager.getByRole("region", { name: "접수 상세" }),
@@ -103,7 +106,7 @@ test("세 계정으로 교육 신청 상신, 조직 책임자 승인, 교육 담
       fullPage: true,
     });
 
-    for (const brand of ["코발트", "ISU"]) {
+    for (const brand of ["이수 그린", "이수 블루"]) {
       for (const mode of ["라이트", "다크"]) {
         await openSettings(reviewer);
         const settings = reviewer.getByRole("dialog", { name: "화면 설정" });

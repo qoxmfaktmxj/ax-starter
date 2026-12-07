@@ -6,7 +6,7 @@ import {
 import { expect, test } from "@playwright/test";
 import { signInWithPassword } from "./login";
 
-for (const brand of ["코발트", "ISU"]) {
+for (const brand of ["이수 그린", "이수 블루"]) {
   test(`workflow templates support selection, review and keyboard use in ${brand}`, async ({
     page,
   }) => {
@@ -27,7 +27,7 @@ for (const brand of ["코발트", "ISU"]) {
       );
     }
     for (const mode of ["라이트", "다크"]) {
-      for (const density of ["기본", "촘촘하게"]) {
+      for (const density of ["보통", "촘촘하게"]) {
         await openSettings(page);
         const settings = page.getByRole("dialog", { name: "화면 설정" });
         for (const option of [brand, mode, density])
@@ -38,7 +38,7 @@ for (const brand of ["코발트", "ISU"]) {
         const root = page.locator("html");
         await expect(root).toHaveAttribute(
           "data-theme",
-          brand === "코발트" ? "cobalt" : "isu",
+          brand === "이수 그린" ? "isu-green" : "isu",
         );
         await expect(root).toHaveAttribute(
           "data-mode",
@@ -46,7 +46,7 @@ for (const brand of ["코발트", "ISU"]) {
         );
         await expect(root).toHaveAttribute(
           "data-density",
-          density === "기본" ? "default" : "compact",
+          density === "보통" ? "default" : "compact",
         );
         await choices.getByRole("button", { name: "목록과 상세 탭" }).click();
         await chooseRow("ED-001");

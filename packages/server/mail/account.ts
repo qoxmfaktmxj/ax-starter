@@ -56,14 +56,15 @@ export async function mailAccount(ctx: ExecutionContext) {
   if (
     !local ||
     ![PASSWORD_ISSUER, process.env.OIDC_ISSUER].includes(actor.issuer) ||
-    ![
-      "hr-admin",
-      "org-manager",
-      "education-reviewer",
-      "purchase-user",
-      "purchase-buyer",
-      "purchase-manager",
-    ].includes(actor.subject)
+    (!(actor.subject === "admin" && actor.issuer === PASSWORD_ISSUER) &&
+      ![
+        "hr-admin",
+        "org-manager",
+        "education-reviewer",
+        "purchase-user",
+        "purchase-buyer",
+        "purchase-manager",
+      ].includes(actor.subject))
   )
     throw unavailable();
   const address =

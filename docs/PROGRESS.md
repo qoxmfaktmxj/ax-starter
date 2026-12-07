@@ -962,3 +962,70 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 초기 회귀에서 일괄편집 버튼의 브랜드 색 구분이 사라진 문제와 채팅 검사의 로그인 429 응답을 확인했다. 버튼에 테마 선택 색상을 사용하고 채팅 검사가 기존 로그인 재시도 도우미를 사용하도록 수정했다. 테마/배치 검사와 채팅 재검사 통과. `pnpm check` 경계 168개 파일, 단위 43개 통과. [웹](../output/employee-flow/web-final.log), [정적 검사](../output/employee-flow/check-final.log)
 - 로그인 키보드 검사에서도 격리 서버가 반환한 429와 X-Retry-After를 추적으로 확인했다. Enter 제출과 Tab 순서 검증을 유지하고 클릭 제출과 같은 재시도 도우미를 사용하도록 수정했다.
 - 최종 `pnpm test:platforms -Stage Web`은 PostgreSQL 통합 57개와 브라우저 104개가 모두 통과했다. 기기/웹 검사용 Compose 전용 자원을 정리했고 로컬 3190 포털의 빌드와 readiness를 확인했다. 푸시 대상 변경 파일 Gitleaks 검사 결과는 0건이다. [전체 회귀](../output/employee-flow/accepted.log), [웹 상세](../output/employee-flow/web-detail.png), [모바일 수정](../output/employee-flow/mobile-edit.png)
+
+## 2026-12-03 사원 원장과 공통 데이터 그리드 재설계
+
+성공 기준은 조회 표에서 이름과 상태를 빨리 찾고, 일괄편집에서는 입력 셀과 범위 선택/오류를 구별하며, 사원 상세 열기와 저장, 키보드 이동 및 모바일 가로 스크롤이 동작하는 것이다.
+
+- Vibe HR 사원 원장의 식별 열과 업무 도구 배치를 확인하고, AX 공통 DataGrid 테마와 사원 목록을 수정했다. 넓은 조회 표에서 이름이 고정되고 좁은 표에서는 해제되는지, 16자리 정수부와 소수부를 가진 월급이 정확히 표시되는지, 수정 가능한 열에만 편집 표시가 있는지 [브라우저 검사](../tests/e2e/grid-register.spec.ts)로 확인했다.
+- Hallmark sloplint의 render/before 및 render/kept를 로컬 org-manager 세션으로 실행해 375, 1280, 1440, 1920px 화면을 확인했다. 네비게이션 링크 12개와 핸들러 14개가 유지됐다. 도구는 별개 스크롤 영역의 고정 메뉴/머리글, 가상 행/푸터, 재생성된 행 체크박스 DOM ID를 FAIL 3건으로 기록했다. 1440px에서 메뉴 오른쪽 경계 216px, 표 왼쪽 251.5px, 스크롤 영역 하단 812.5px, 푸터 시작 828.5px를 측정했다. 체크박스 12개, 검색 필드 4개와 페이지 입력 1개가 있었고 마지막 사원 선택과 상세 표시가 동작했다. [전후 비교](../output/grid-redesign/.hallmark/compare.html), [원 판정](../output/grid-redesign/accepted-sweep.json), [실측](../output/grid-redesign/geometry.json)
+- `pnpm check` 경계 169파일, 단위 43개 통과. 마지막 그리드 초기화 조정 후 코발트/ISU 사원 배치와 고정 이름/긴 금액 대상 검사 3개도 재통과했다. [정적 검사](../output/grid-redesign/check-final.log), [단위](../output/grid-redesign/unit-final.log), [대상 검사](../output/grid-redesign/last-tests.log)
+- `pnpm test:platforms`에서 격리 PostgreSQL 통합 57개, Chromium 105개를 통과한 후 실제 Tauri 창과 설치된 Chrome PWA의 390px 터치 화면에서 검색, 상세 수정, 저장, 재조회를 확인했다. 기기 검사는 Windows 호스트에서 수행했다. 전용 Compose 자원을 정리하고 로컬 3190 포털 readiness가 ready임을 확인했다. [전체 결과](../output/grid-redesign/verified.log), [다크 촘촘한 표](../output/grid-redesign/dark-compact.png), [모바일 선택](../output/grid-redesign/mobile-selected.png)
+
+## 2026-12-07 로컬 관리자와 로그인 화면
+
+성공 기준은 3190 로컬 포털에서 별도 관리자 계정으로 로그인해 관리자 API에 접근하고, SSMS의 두 줄 문구와 전체 화면을 감싸는 CI 띠를 PC와 휴대폰 크기에서 확인하는 것이다.
+
+- 3190의 로컬 DB에 관리자 계정 `admin`을 추가했다. `node output/login-frame/verify.mjs`에서 폼 로그인 200, 전체 행 범위, 감사 조회 권한, 관리자 API 응답 200, 로그아웃 후 세션 조회 401을 확인했다. 이 계정은 현재 로컬 DB에만 있다.
+- `pnpm build`, `pnpm check`를 통과했다. Playwright의 `login-layout.spec.ts`, `login-scene.spec.ts` 8개 검사로 키보드 제출, 가로 넘침, 전체 폭 CI 띠와 슬로건을 확인했다. [PC 화면](../output/login-frame/desktop.png), [모바일 크기 화면](../output/login-frame/mobile.png), [검사 결과](../output/login-frame/login-test.log)
+- Windows에서 `cargo build --release --locked --features client-test --manifest-path apps/desktop/Cargo.toml`로 별도 창을 빌드하고 `node output/login-frame/windows.mjs`로 같은 3190 포털의 두 줄 슬로건, 관리자 로그인과 전용 API 접근, 로그아웃을 확인했다. [Windows 화면](../output/login-frame/windows.png)
+
+### 로그인 오류 표시 개선
+
+성공 기준은 잘못된 계정 정보를 제출하면 비밀번호 입력과 로그인 버튼 사이에 세로 띠 없는 오류 문장이 한 번 표시되고, 아이디나 비밀번호를 수정하면 그 안내가 사라지는 것이다.
+
+- `pnpm build`, `pnpm check`를 통과했다. Playwright의 로그인 레이아웃, 잘못된 비밀번호 검사 6개를 통과했다. 입력칸 두 곳의 접근성 설명, 입력 변경 후 오류 해제, 키보드 제출을 확인했다. [검사 결과](../output/login-frame/inline-tests.log)
+- 로컬 포털의 Chromium 1152px, 390px 화면에서 실제 로그인 실패 후 오류 문장의 위치와 왼쪽 테두리 너비 0px를 확인했다. [PC](../output/login-frame/inline-1152.png), [모바일](../output/login-frame/inline-390.png)
+
+## 2026-12-07 CI 색상과 탐색 설정
+
+성공 기준은 메뉴 아래에 항목이 남은 경우에만 끝부분을 흐리게 하고, 네 CI 색상과 두 언어를 바로 선택할 수 있으며, 새 브라우저에서 표가 촘촘하게 열리는 것이다.
+
+- SSMS 로컬 원본의 [네 CI 견본](../../ssms-gitlab/ssms/apps/web/components/layout/ThemeColorPicker.tsx)과 [메뉴 아래쪽 페이드](../../ssms-gitlab/ssms/apps/web/app/globals.css)를 공통 셸에 적용했다. Vibe HR 로컬 HEAD는 `git -C ../vibe-hr rev-parse --short HEAD`에서 `e6dac36`이었다. AX의 메뉴와 API에는 사원, 조직, 교육 신청/결재가 있고, Vibe HR의 근태 마감, 급여 계산/명세, 인사발령, 평가/복리후생 화면에 해당하는 업무 경로는 없었다.
+- `pnpm build`, `pnpm check`가 통과했다. Playwright로 화면 설정, 표 밀도, 언어, 메뉴 검사 12개를 통과했고 마지막 스타일 조정 후 설정, 언어, 메뉴, 일반/표 스크롤바 검사 10개를 통과했다. 1440x900 사원표에서 온전히 보이는 행은 보통 7개, 촘촘하게 13개였다. [처음 검사](../output/login-frame/ci-tests.log), [최종 검사](../output/login-frame/ci-final.log)
+- `node output/login-frame/ci-preview.mjs`로 브라우저 원색 네 값, 메뉴 스크롤바 폭 0px, 기존 쿠키와 새 쿠키의 첫 HTML/React 상태 일치를 확인했다. `node output/login-frame/ci-windows.mjs`로 실제 Tauri 테스트 창의 기본 표 밀도, 골드와 영문 전환을 확인했다. [화면 설정](../output/login-frame/ci-choices.png), [메뉴](../output/login-frame/ci-menu.png)
+
+## 2026-12-07 CI 원본 슬로건과 PC 배경 시안
+
+성공 기준은 CI 매뉴얼 기본 좌우 조합의 자형, 두 줄 색상과 비례를 로그인에 보존하고 같은 화면으로 서로 다른 배경 다섯 가지를 비교할 수 있는 것이다.
+
+- [공식 CI 매뉴얼 BS 08](https://www.isusystem.com/files/ISU_CI.pdf#page=9)의 좌우 기본 조합을 [로그인용 SVG](../apps/web/public/images/isu-signature.svg)로 추출했다. PyMuPDF로 매뉴얼 도형과 SVG를 같은 좌표계에서 비교해 채움 윤곽 36개의 경계와 베지어 좌표가 0.002pt 이내로 일치하는지 확인했다. 치수 보조선은 사용하지 않았다.
+- 정적 이미지가 로컬 포털에서 200으로 응답하는지 확인했다. 최종 경로로 다시 빌드한 뒤 Playwright 로그인 검사 8개가 통과했다. 모바일 320px/390px, 키보드 제출, 두 줄 색상을 포함한다. [검사 로그](../output/login-ci-concepts/login-tests.log)
+- 생성 이미지 5개를 같은 1440x900 로그인 화면에서 미리 보고 비교하도록 구성했다. 실제 포털에는 CI 조합만 반영했다. [비교 페이지](../output/login-ci-concepts/index.html), [비교 이미지](../output/login-ci-concepts/comparison.png)
+
+## 2026-12-07 그룹웨어 첫 화면과 상단 탐색
+
+성공 기준은 권한 있는 사용자가 홈에서 받은 메일을 읽을 수 있고, 상단 메뉴를 호버/고정/해제하고 키보드로 사용할 수 있으며, 브랜드 변경이 주요 행동과 업무 선택 상태에 함께 반영되는 것이다. 계열사 사업과 연결된 로그인 시안 10개와 공개된 제품 화면 10개를 각각 확인한다.
+
+- 그룹웨어 홈의 두 모드에 메일 권한으로 조회하는 받은편지함을 추가했다. 받은 편지 최대 5건의 발신자, 제목과 시각을 표시한다. 메시지를 열 때 기존 메일 API를 호출하고, 메일 쓰기는 실제 작성 화면으로 연결한다. 3190의 로컬 관리자 전용 테스트 메일함을 추가하고 기존 GreenMail 인스턴스를 유지한 상태에서 등록했다. 관리자 계정으로 받은편지함 조회 200과 빈 편지함을 확인했다.
+- 화면 설정에서 브라우저의 왼쪽/상단 메뉴를 선택한다. 상단 그룹 호버, 클릭 고정/해제, 아래 방향키, Escape와 좁은 화면 메뉴를 확인했다. 주요 버튼, 링크, 현재 메뉴, 선택 탭, 표 머리글을 브랜드 색과 연결했다. 3190에서 메일 쓰기 버튼의 실제 배경색이 네 CI 색과 일치했다. [상단 메뉴](../output/groupware-studies/top-menu.png), [색상 비교](../output/groupware-studies/brand.html)
+- 포털과 API 이미지를 빌드했다. `pnpm check`, `pnpm test` 단위 43개와 최종 Playwright 대상 검사 7개를 통과했다. 홈의 메시지 본문/작성 전환은 가상 메일 응답으로 검사했다. `node output/groupware-studies/windows.mjs`로 Tauri 테스트 창에서 관리자 빈 편지함, 골드 테마, 상단 메뉴 고정/해제를 확인했다. [웹 검사](../output/groupware-studies/final-tests.log), [실제 로컬 계정](../output/groupware-studies/pilot.log), [Windows 화면](../output/groupware-studies/windows-home.png)
+- [그룹 사업 소개](https://www.isu.co.kr/kor/business/isu.jsp)와 계열사별 자료를 대조해 사업 소재로 배경 10개를 생성하고 각각 로그인에 합성했다. `node output/groupware-studies/render.mjs`로 PC 시안 10개를 확인했다. 공개 제품 화면은 별도 비교 페이지에서 10개 원본 이미지가 로드되는 것을 확인했다. [계열사 시안과 사업 근거](../output/groupware-studies/backgrounds.html), [플랫폼 화면과 원출처](../output/groupware-studies/references.html)
+
+## 2026-12-07 여섯 계열사 로그인과 메일/내 업무 홈 적용
+
+성공 기준은 승인한 여섯 계열사 이미지와 품목을 순서대로 표시하고, PC 홈에서 받은편지함과 권한별 결재/초안을 나란히 보며, 모바일에서는 두 영역을 전환하는 것이다. 로컬 웹, Windows Tauri, 설치형 PWA에서 로그인과 홈을 확인하고 캡처한다.
+
+- 승인 정물 이미지를 140,308바이트 WebP로 배포하고 공식 CI와 6개 사업의 한글/영문 설명을 연결했다. 그룹웨어 홈은 받은편지함 왼쪽, 권한별 결재와 교육 초안 오른쪽으로 배치했다. 모바일 메일/내 업무 전환은 열린 메일의 상태를 보존하며, 별도로 저장되는 바로가기 목록 설정에는 전체/주요 바로가기라는 이름을 사용한다.
+- `pnpm build`, `pnpm check`, `pnpm test` 단위 43개를 통과했다. 3190에서 Playwright 로그인/홈 검사 10개가 통과했다. 가상 메일/결재/초안 응답을 사용한 검사에서는 모바일 전환, 상세 링크와 메일 본문 보존을 확인했다. [검사 결과](../output/six-live/e2e.log)
+- `node output/six-live/web.mjs`, `windows.mjs`, `pwa.mjs`로 각각 별도 프로필에서 실제 로컬 로그인, 승인 이미지 로딩과 순서, 메일 API 응답, 빈 받은편지함과 작성 화면 진입을 확인했다. 실제 캡처 계정은 로컬 hr-admin으로 받은 메일은 0건이었다. Windows는 Tauri 테스트 창, PWA는 설치 후 실행한 Windows Chrome 독립 앱 창에서 390x844 터치를 에뮬레이션했다. [환경별 검증 화면 7장](../output/six-live/screens.html)
+
+## 2026-12-07 로그인 품목 설명과 로컬 관리자 데이터
+
+성공 기준은 로그인 사진 아래에 대표 품목만 보이고, 3190의 admin으로 웹, Windows 앱, 설치형 PWA에 로그인했을 때 실제 테스트 메일, 결재 대기와 신청 초안을 조회하는 것이다.
+
+- 로그인 사진의 캡션에서 회사명을 빼고 품목 여섯 개를 한국어와 영어로 표시한다. 그림 속 소재 전체와 공식 CI는 유지했다.
+- 로컬 관리자 전용 받은편지함에 테스트 메일 5건을 배달하고 업무 API로 교육 신청 초안 3건을 저장했다. 결재 테스트용으로 별도 신청자 문서 3건에 관리자 담당 단계를 연결한 접수 스냅샷과 감사 기록을 한 트랜잭션으로 만들었다. 기존 결재 정책은 변경하지 않았다.
+- `node output/admin-populated/web.mjs`, `windows.mjs`, `pwa.mjs`에서 admin 실제 로그인, 캡션, 받은 메일 5건, 대기 결재 상세 3건과 신청 초안 3건을 확인했다. 각 환경에서 메일 작성 화면을 열었고 설치형 PWA에서 메일/내 업무를 전환했다. [웹, Windows 앱, 설치형 PWA 화면](screenshots/admin-home/README.md)
+- `pnpm build`, `pnpm check`, `pnpm test`의 단위 검사 43개, 3190 포털의 로그인/홈 브라우저 검사 10개가 통과했다.
+- 고유 Compose 프로젝트에서 통합 검사 57개가 통과했다. 전체 브라우저 검사 108개 중 107개가 첫 실행에서 통과했다. 모바일 메일 탭에서 결재 링크를 바로 찾던 테스트를 실제 화면 순서에 맞춰 수정하고, 별도의 새 프로젝트에서 교육 상신과 결재 검사 2개를 재실행해 모두 통과했다. 두 검사의 전용 컨테이너, 네트워크, 볼륨과 이미지를 정리했다.

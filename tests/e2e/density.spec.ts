@@ -2,7 +2,7 @@ import { openSettings, closeSettings } from "./workspace-navigation";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { signInToEmployees } from "./login";
 
-async function setDensity(page: Page, label: "기본" | "촘촘하게") {
+async function setDensity(page: Page, label: "보통" | "촘촘하게") {
   await openSettings(page);
   await page
     .getByRole("group", { name: "표 밀도" })
@@ -74,7 +74,7 @@ async function expectEditorFits(editorControl: Locator) {
   ).toBe(true);
 }
 
-for (const theme of ["cobalt", "isu"]) {
+for (const theme of ["isu-green", "isu"]) {
   for (const mode of ["light", "dark"]) {
     test(`employee grid density keeps complete rows, editors and focus visible in ${theme} ${mode}`, async ({
       page,
@@ -82,7 +82,11 @@ for (const theme of ["cobalt", "isu"]) {
       baseURL,
     }) => {
       await context.addCookies([
-        { name: "ax-appearance", value: `${theme}.${mode}`, url: baseURL! },
+        {
+          name: "ax-appearance",
+          value: `${theme}.${mode}.default`,
+          url: baseURL!,
+        },
       ]);
       await page.setViewportSize({ width: 1440, height: 900 });
       await signInToEmployees(page, "hr-admin");
@@ -95,7 +99,7 @@ for (const theme of ["cobalt", "isu"]) {
       const compact = await visibleRowCount(page, 34);
       expect(compact).toBeGreaterThan(regular);
       console.log(
-        `${theme}/${mode} 1440x900 기본 ${regular}행, 촘촘하게 ${compact}행`,
+        `${theme}/${mode} 1440x900 보통 ${regular}행, 촘촘하게 ${compact}행`,
       );
       const response = await page.reload();
       expect(await response!.text()).toMatch(
@@ -107,7 +111,7 @@ for (const theme of ["cobalt", "isu"]) {
       const first = page.getByRole("row").filter({ hasText: "E001" });
       const nameCell = first.locator('[col-id="name"]');
       for (const [density, height] of [
-        ["기본", 55],
+        ["보통", 55],
         ["촘촘하게", 34],
       ] as const) {
         await setDensity(page, density);

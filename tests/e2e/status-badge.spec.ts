@@ -17,7 +17,7 @@ async function checkBadge(badge: Locator, label: string) {
   return { ...colors, contrast };
 }
 
-for (const theme of ["cobalt", "isu"]) {
+for (const theme of ["isu-green", "isu"]) {
   for (const mode of ["light", "dark"]) {
     test(`employee grid and catalog status badges match in ${theme} ${mode}`, async ({
       page,

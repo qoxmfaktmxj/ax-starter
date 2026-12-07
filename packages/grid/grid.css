@@ -1,3 +1,52 @@
+/* Hallmark - redesign: full - scope: app - shape: app screen - theme: AX Starter - signature: employee register */
+/* Critique: identity leads the row, numeric fields share a baseline, keyboard and edit states remain distinct. */
+:root {
+  --grid-heading-surface: color-mix(in srgb, var(--ci-accent) 36%, #14222c);
+  --grid-heading-text: #f6f9fb;
+  --grid-heading-hover: color-mix(in srgb, var(--ci-accent) 47%, #14222c);
+  --grid-heading-divider: #637788;
+  --grid-label-size: 13px;
+  --grid-body-muted: color-mix(
+    in srgb,
+    var(--color-text) 68%,
+    var(--color-surface)
+  );
+  --grid-rule: color-mix(
+    in srgb,
+    var(--color-border) 78%,
+    var(--color-surface)
+  );
+  --grid-alternate: color-mix(
+    in srgb,
+    var(--neutral-subtle) 24%,
+    var(--color-surface)
+  );
+  --grid-hover: color-mix(
+    in srgb,
+    var(--color-action) 7%,
+    var(--color-surface)
+  );
+  --grid-identity-fill: color-mix(
+    in srgb,
+    var(--color-action) 8%,
+    var(--color-surface)
+  );
+  --grid-identity-text: color-mix(
+    in srgb,
+    var(--color-action) 54%,
+    var(--color-text)
+  );
+  --grid-status-radius: 12px;
+}
+:root[data-mode="dark"] {
+  --grid-heading-text: #eff4f9;
+  --grid-alternate: color-mix(
+    in srgb,
+    var(--color-text) 3%,
+    var(--color-surface)
+  );
+}
+
 .employeeGrid {
   width: 100%;
   height: min(68vh, 720px);
@@ -28,7 +77,7 @@
 }
 
 .employeeGrid .ag-row[aria-selected="true"] .ag-cell[aria-colindex="1"] {
-  border-inline-start: 4px solid var(--color-text-on-subtle);
+  border-inline-start: 4px solid var(--color-action);
 }
 
 .employeeGrid .ag-cell.ag-cell-focus:focus,
@@ -57,7 +106,7 @@
   inset-inline-start: 5px;
   top: 50%;
   transform: translateY(-50%);
-  padding: 1px 3px;
+  padding: 0 var(--space-1);
   border: 1px dashed currentColor;
   border-radius: 2px;
   background: var(--color-surface);
@@ -99,4 +148,131 @@
   background: var(--color-action);
   cursor: crosshair;
   pointer-events: none;
+}
+
+.employeeGrid .gridCell--identifier,
+.employeeGrid .gridCell--decimal,
+.employeeGrid .gridCell--date,
+.employeeGrid .ag-paging-panel {
+  font-variant-numeric: tabular-nums;
+}
+.employeeGrid .gridCell--identifier,
+.employeeGrid .gridCell--date,
+.employeeGrid .ag-cell[col-id="email"] {
+  color: var(--grid-body-muted);
+}
+.employeeGrid .gridCell--identifier {
+  font-size: var(--grid-label-size);
+  font-weight: 600;
+}
+.employeeGrid .gridCell--decimal {
+  text-align: end;
+  font-weight: 600;
+}
+.employeeGrid .gridHead--decimal .ag-header-cell-label {
+  justify-content: flex-end;
+}
+.employeeGrid .ag-header-cell {
+  letter-spacing: normal;
+}
+.employeeGrid .ag-header-cell:focus-visible,
+.employeeGrid .ag-header-cell:focus-within {
+  outline: 2px solid var(--grid-heading-text);
+  outline-offset: -3px;
+}
+.employeeGrid .ag-header-cell-resize::after {
+  opacity: 0.65;
+}
+.gridPerson,
+.gridEditableHeading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+  vertical-align: middle;
+  line-height: 1.25;
+}
+.gridPersonName {
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gridMonogram {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 8px;
+  background: var(--grid-identity-fill);
+  color: var(--grid-identity-text);
+  font-size: var(--grid-label-size);
+  font-weight: 650;
+}
+:root[data-density="compact"] .gridMonogram {
+  inline-size: 22px;
+  block-size: 22px;
+  border-radius: 6px;
+}
+.gridEditableHeading svg {
+  width: 12px;
+  height: 12px;
+}
+.employeeGrid .ag-paging-panel {
+  background: var(--color-surface);
+  border-top: 1px solid var(--grid-rule);
+  font-size: var(--grid-label-size);
+}
+.employeeGrid .ag-paging-row-summary-panel {
+  margin-inline-end: auto;
+}
+.employeeGrid .ag-paging-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  border: 1px solid var(--grid-rule);
+  background: var(--color-surface);
+  border-radius: var(--radius-control);
+}
+.employeeGrid .ag-paging-button:focus-visible {
+  outline: 2px solid var(--color-action-hover);
+  outline-offset: -2px;
+}
+.employeeGrid .ag-paging-panel .ag-input-field-input {
+  border-color: var(--color-control-border);
+}
+@media (hover: hover) {
+  .employeeGrid .ag-paging-button:not(.ag-disabled):hover {
+    background: var(--grid-hover);
+  }
+}
+
+.employeeGrid .ag-paging-button:not(.ag-disabled):active {
+  background: var(--work-selection);
+}
+.employeeGrid .ag-cell-last-left-pinned {
+  border-inline-end: 1px solid var(--grid-rule);
+}
+
+@media (pointer: coarse) {
+  .employeeGrid .ag-paging-button {
+    min-width: 36px;
+    height: 36px;
+  }
+}
+
+html:has(.employeeGrid),
+body:has(.employeeGrid) {
+  overflow-x: clip;
+}
+@media (prefers-reduced-motion: reduce) {
+  .employeeGrid .ag-row,
+  .employeeGrid .ag-cell {
+    transition: none;
+    animation: none;
+  }
 }

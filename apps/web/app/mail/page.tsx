@@ -47,6 +47,10 @@ export default function Mail() {
     [page, setPage] = useState(1);
   const [draft, setDraft] = useState<typeof blank | null>(null),
     [detail, setDetail] = useState<MailDetail | null>(null);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("compose") === "1")
+      setDraft({ ...blank });
+  }, []);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [notice, setNotice] = useState("");

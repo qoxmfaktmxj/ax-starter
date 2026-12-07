@@ -41,6 +41,7 @@ body:has(.workspaceShell) {
   border-right: 1px solid var(--color-border);
 }
 .workspaceIdentity {
+  background: color-mix(in srgb, var(--ci-accent) 9%, var(--color-surface));
   display: flex;
   align-items: center;
   min-height: 64px;
@@ -66,9 +67,17 @@ body:has(.workspaceShell) {
   background: var(--neutral-white);
   padding-inline: 6px;
 }
-.workspaceDesktopNav {
+.workspaceMenuScroll {
   min-height: 0;
   overflow-y: auto;
+  scrollbar-width: none;
+  scroll-padding-block: 24px;
+}
+.workspaceMenuScroll::-webkit-scrollbar {
+  display: none;
+}
+.workspaceMenuScroll[data-more-below="true"] {
+  mask-image: linear-gradient(to bottom, black calc(100% - 24px), transparent);
 }
 .workspaceNavigation {
   display: flex;
@@ -271,8 +280,8 @@ body:has(.workspaceShell) {
 }
 .workspaceActions .modeAction,
 .workspaceModalPopup .primary {
-  background: var(--color-action);
-  color: var(--color-action-text);
+  background: var(--color-primary-fill);
+  color: var(--color-primary-ink);
   border-color: var(--color-action);
 }
 .workspaceShell button:not(:disabled):hover,
@@ -283,7 +292,7 @@ body:has(.workspaceShell) {
 .workspaceActions .modeAction:not(:disabled):hover,
 .workspaceShell button[data-action="primary"]:enabled:hover,
 .workspaceModalPopup .primary:hover {
-  background: var(--color-action-hover);
+  background: var(--color-primary-hover);
   border-color: var(--color-action-hover);
 }
 .workspaceShell button:active:not(:disabled),
@@ -363,30 +372,15 @@ body:has(.workspaceShell) {
   min-height: 0;
   --ag-wrapper-border: 0;
   --ag-wrapper-border-radius: 0;
-  --ag-font-size: 14px;
-  --ag-row-hover-color: var(--color-surface-subtle);
-  --ag-selected-row-background-color: var(--work-selection);
-  --ag-header-column-resize-handle-display: none;
-}
-.workspaceGridArea .ag-cell {
-  font-variant-numeric: tabular-nums;
-}
-.workspaceGridArea .ag-cell[col-id="employeeNo"] {
-  color: var(--color-link);
-  font-weight: 600;
-}
-.workspaceGridArea .ag-cell[col-id="name"] {
-  font-weight: 650;
-}
-.workspaceGridArea .gridCell--decimal {
-  text-align: right;
-  padding-inline: 8px;
+  --ag-font-size: var(--font-size-base);
 }
 .gridStatus {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   vertical-align: middle;
-  border-radius: 4px;
-  padding: 3px 8px;
+  border-radius: var(--grid-status-radius, 12px);
+  padding: 3px 7px;
   line-height: 1.3;
   font-size: 12px;
   font-weight: 650;
@@ -507,6 +501,32 @@ body:has(.workspaceShell) {
   margin: 20px 0;
   padding: 0;
   border: 0;
+}
+.appearanceSettings .brandChoices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.brandSwatch {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 50%;
+  background-color: var(--ci-accent);
+}
+.brandSwatch:checked {
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    0 0 0 3px var(--color-text);
+}
+@media (forced-colors: active) {
+  .brandSwatch {
+    appearance: auto;
+  }
+}
+.appearanceSettings .axLanguageChoices {
+  width: 100%;
+  margin-bottom: 0;
 }
 .appearanceSettings legend {
   margin-bottom: 6px;
@@ -637,6 +657,59 @@ body:has(.workspaceShell) {
 .workspaceShell[data-menu="top"] .workspaceDesktopNav :is(a, button) {
   width: auto;
 }
+
+.workspaceShell[data-menu="top"] .workspaceMenuGroup {
+  position: relative;
+}
+.workspaceShell[data-menu="top"] .workspaceDesktopNav {
+  mask-image: none;
+}
+.workspaceShell[data-menu="top"] .workspaceDesktopNav .workspaceMenuGroup ul {
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  inset-inline-start: 0;
+  min-width: 172px;
+  width: max-content;
+  padding: 5px;
+  display: grid;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 12%);
+}
+.workspaceShell[data-menu="top"]
+  .workspaceDesktopNav
+  .workspaceMenuGroup
+  ul[hidden] {
+  display: none;
+}
+.workspaceShell[data-menu="top"] .workspaceMenuGroup ul a {
+  width: 100%;
+}
+.workspaceChevron {
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  margin: -3px 3px 0 4px;
+}
+.workspaceGroupTrigger[aria-expanded="true"] .workspaceChevron {
+  transform: rotate(225deg);
+  margin-top: 4px;
+}
+.workspaceNavigation
+  .workspaceGroupTrigger:is([aria-expanded="true"], [data-current="true"]),
+.workspaceNavigation a[aria-current="page"],
+.workspaceShell button[data-action][aria-pressed="true"]:enabled {
+  color: var(--color-link);
+  background: var(--work-selection);
+  border-color: var(--color-action);
+}
+.workspaceNavigation .workspaceGroupTrigger[aria-pressed="true"] {
+  box-shadow: inset 0 -2px var(--color-action);
+}
 .workspaceMenuBackdrop {
   position: fixed;
   inset: 0;
@@ -660,8 +733,6 @@ body:has(.workspaceShell) {
   outline-offset: 2px;
 }
 .workspaceMenuPopup .workspaceNavigation {
-  min-height: 0;
-  overflow-y: auto;
   padding-bottom: max(16px, env(safe-area-inset-bottom));
 }
 .workspaceMenuTitle {
@@ -997,8 +1068,8 @@ button[data-action][data-size="large"] {
   min-height: var(--control-large, 44px);
 }
 button[data-action="primary"]:enabled {
-  background: var(--color-action);
-  color: var(--color-action-text);
+  background: var(--color-primary-fill);
+  color: var(--color-primary-ink);
   border-color: var(--color-action);
 }
 button[data-action]:disabled {

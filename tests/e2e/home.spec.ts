@@ -7,13 +7,19 @@ import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { signInWithFixture, signInWithPassword } from "./login";
 
-function modeButton(page: Page, name: "내 업무" | "포털") {
+async function openMobileWork(page: Page) {
+  await page.getByRole("radio", { name: "내 업무", exact: true }).check();
+}
+
+function modeButton(page: Page, name: "주요 바로가기" | "전체 바로가기") {
   return page
     .getByRole("group", { name: "홈 모드" })
     .getByRole("button", { name, exact: true });
 }
 
-async function selectMode(page: Page, name: "내 업무" | "포털") {
+async function selectMode(page: Page, name: "주요 바로가기" | "전체 바로가기") {
+  if ((page.viewportSize()?.width ?? Infinity) <= 760)
+    await openMobileWork(page);
   const saved = page.waitForResponse(
     (response) =>
       new URL(response.url()).pathname === "/api/home/mode" &&
@@ -40,37 +46,38 @@ test("로그인한 계정의 마지막 홈을 새 브라우저에서도 복원�
     await expect(page).toHaveURL("/login");
     await signInWithPassword(page, "hr-admin");
     await expect(page).toHaveURL("/");
-    await expect(modeButton(page, "내 업무")).toHaveAttribute(
+    await expect(modeButton(page, "주요 바로가기")).toHaveAttribute(
       "aria-pressed",
       "true",
     );
-    await selectMode(page, "포털");
+    await selectMode(page, "전체 바로가기");
     await page
       .getByRole("region", { name: "업무 바로가기" })
       .getByRole("link", { name: "감사 기록", exact: true })
       .click();
     await expect(page).toHaveURL("/audit");
     await page.getByRole("link", { name: "홈", exact: true }).click();
-    await expect(modeButton(page, "포털")).toHaveAttribute(
+    await expect(modeButton(page, "전체 바로가기")).toHaveAttribute(
       "aria-pressed",
       "true",
     );
 
     admin = await fresh.newPage();
     await signInWithPassword(admin, "hr-admin");
-    await expect(modeButton(admin, "포털")).toHaveAttribute(
+    await openMobileWork(admin);
+    await expect(modeButton(admin, "전체 바로가기")).toHaveAttribute(
       "aria-pressed",
       "true",
     );
     await page.getByRole("button", { name: "로그아웃" }).click();
     await expect(page).toHaveURL("/login");
     await signInWithPassword(page, "org-manager");
-    await expect(modeButton(page, "내 업무")).toHaveAttribute(
+    await expect(modeButton(page, "주요 바로가기")).toHaveAttribute(
       "aria-pressed",
       "true",
     );
     await page.setViewportSize({ width: 320, height: 740 });
-    await selectMode(page, "포털");
+    await selectMode(page, "전체 바로가기");
     await expect(page.getByRole("link", { name: "감사 기록" })).toHaveCount(0);
     const menu = await workspaceMenu(page);
     await expect(menu.getByRole("link", { name: "감사 기록" })).toHaveCount(0);
@@ -86,18 +93,20 @@ test("로그인한 계정의 마지막 홈을 새 브라우저에서도 복원�
       .click();
     await expect(page).toHaveURL("/organization");
     await page.getByRole("link", { name: "홈", exact: true }).click();
-    await selectMode(page, "내 업무");
+    await selectMode(page, "주요 바로가기");
     await page.reload();
-    await expect(modeButton(page, "내 업무")).toHaveAttribute(
+    await openMobileWork(page);
+    await expect(modeButton(page, "주요 바로가기")).toHaveAttribute(
       "aria-pressed",
       "true",
     );
     await admin.reload();
-    await expect(modeButton(admin, "포털")).toHaveAttribute(
+    await openMobileWork(admin);
+    await expect(modeButton(admin, "전체 바로가기")).toHaveAttribute(
       "aria-pressed",
       "true",
     );
-    await selectMode(admin, "내 업무");
+    await selectMode(admin, "주요 바로가기");
   } finally {
     for (const session of new Set([admin, page])) {
       await session.request.put("/api/home/mode", {
@@ -114,7 +123,8 @@ test("초안이 없는 SSO 직원은 홈에서 새 교육 신청을 바로 연�
 }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await signInWithFixture(page, "org-manager");
-  await expect(modeButton(page, "내 업무")).toHaveAttribute(
+  await openMobileWork(page);
+  await expect(modeButton(page, "주요 바로가기")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
@@ -143,7 +153,7 @@ for (const outcome of ["성공", "실패"] as const) {
     baseURL,
   }) => {
     await signInWithPassword(page, "hr-admin");
-    await expect(modeButton(page, "내 업무")).toHaveAttribute(
+    await expect(modeButton(page, "주요 바로가기")).toHaveAttribute(
       "aria-pressed",
       "true",
     );
@@ -152,16 +162,16 @@ for (const outcome of ["성공", "실패"] as const) {
       (route) => route.fulfill({ status: 503 }),
       { times: 1 },
     );
-    await modeButton(page, "포털").click();
+    await modeButton(page, "전체 바로가기").click();
     await expect(
       page.getByRole("alert").filter({ hasText: "홈 모드 저장" }),
     ).toBeVisible();
-    await expect(modeButton(page, "내 업무")).toHaveAttribute(
+    await expect(modeButton(page, "주요 바로가기")).toHaveAttribute(
       "aria-pressed",
       "true",
     );
     await expect(
-      page.getByRole("heading", { name: "교육 신청", exact: true }),
+      page.getByRole("heading", { name: "작성 중인 신청", exact: true }),
     ).toBeVisible();
 
     let release!: () => void;
@@ -178,7 +188,7 @@ for (const outcome of ["성공", "실패"] as const) {
       { times: 1 },
     );
     try {
-      await modeButton(page, "포털").click();
+      await modeButton(page, "전체 바로가기").click();
       await expect(
         page.getByRole("group", { name: "홈 모드" }),
       ).toHaveAttribute("aria-busy", "true");
@@ -194,7 +204,10 @@ for (const outcome of ["성공", "실패"] as const) {
       expect((await page.request.get("/api/me")).status()).toBe(401);
       await signInWithPassword(page, "hr-admin");
       await expect(
-        modeButton(page, outcome === "성공" ? "포털" : "내 업무"),
+        modeButton(
+          page,
+          outcome === "성공" ? "전체 바로가기" : "주요 바로가기",
+        ),
       ).toHaveAttribute("aria-pressed", "true");
     } finally {
       release();
@@ -211,7 +224,7 @@ test("최근 수정한 초안을 홈에서 한 번 눌러 과정과 사유를 �
   baseURL,
 }) => {
   await signInWithPassword(page, "org-manager");
-  await expect(modeButton(page, "내 업무")).toHaveAttribute(
+  await expect(modeButton(page, "주요 바로가기")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
@@ -241,7 +254,7 @@ test("최근 수정한 초안을 홈에서 한 번 눌러 과정과 사유를 �
     }
     await expect(page.locator("html")).toHaveAttribute("data-mode", shade);
     await page.screenshot({ path: `output/playwright/home-work-${shade}.png` });
-    await selectMode(page, "포털");
+    await selectMode(page, "전체 바로가기");
     await page.screenshot({
       path: `output/playwright/home-portal-${shade}.png`,
     });
@@ -250,7 +263,7 @@ test("최근 수정한 초안을 홈에서 한 번 눌러 과정과 사유를 �
       await page.screenshot({ path: "output/playwright/home-portal-320.png" });
       await page.setViewportSize({ width: 1440, height: 900 });
     }
-    await selectMode(page, "내 업무");
+    await selectMode(page, "주요 바로가기");
   }
   await page.setViewportSize({ width: 320, height: 740 });
   expect(
@@ -258,6 +271,7 @@ test("최근 수정한 초안을 홈에서 한 번 눌러 과정과 사유를 �
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+  await openMobileWork(page);
   const resume = page.getByRole("link", { name: "이어서 작성", exact: true });
   await expect(resume).toHaveAttribute(
     "href",
@@ -288,7 +302,15 @@ test("라이트 홈은 흰 바탕과 검정 글자를 쓰고 모바일에서도 
   const hr = page
     .getByRole("navigation", { name: "업무 시스템" })
     .getByRole("link", { name: /HR 시스템/ });
-  await expect(hr).toHaveCSS("color", "rgb(0, 0, 0)");
+  const linkColor = await page.evaluate(() => {
+    const sample = document.createElement("span");
+    sample.style.color = "var(--color-link)";
+    document.body.append(sample);
+    const value = getComputedStyle(sample).color;
+    sample.remove();
+    return value;
+  });
+  await expect(hr).toHaveCSS("color", linkColor);
   const modes = page.getByRole("group", { name: "홈 모드" });
   await expect(modes.getByRole("button", { pressed: true })).not.toHaveCSS(
     "box-shadow",
@@ -296,10 +318,14 @@ test("라이트 홈은 흰 바탕과 검정 글자를 쓰고 모바일에서도 
   );
 
   await page.setViewportSize({ width: 320, height: 740 });
-  await modeButton(page, "포털").focus();
+  await openMobileWork(page);
+  await modeButton(page, "전체 바로가기").focus();
   await page.keyboard.press("Tab");
-  await expect(modeButton(page, "내 업무")).toBeFocused();
-  await expect(modeButton(page, "내 업무")).toHaveCSS("outline-style", "solid");
+  await expect(modeButton(page, "주요 바로가기")).toBeFocused();
+  await expect(modeButton(page, "주요 바로가기")).toHaveCSS(
+    "outline-style",
+    "solid",
+  );
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth - innerWidth,

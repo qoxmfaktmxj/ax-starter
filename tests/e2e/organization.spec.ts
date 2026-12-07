@@ -86,7 +86,7 @@ test("관리자는 사원 연결과 책임자를 지정하고 담당자는 본�
     ).toHaveValue(employee4);
     for (const width of [1440, 320]) {
       await page.setViewportSize({ width, height: width === 320 ? 740 : 900 });
-      for (const brand of ["코발트", "ISU"])
+      for (const brand of ["이수 그린", "이수 블루"])
         for (const mode of ["라이트", "다크"]) {
           await openSettings(page);
           const dialog = page.getByRole("dialog", { name: "화면 설정" });
@@ -97,7 +97,7 @@ test("관리자는 사원 연결과 책임자를 지정하고 담당자는 본�
           await closeSettings(page);
           await expect(page.locator("html")).toHaveAttribute(
             "data-theme",
-            brand === "코발트" ? "cobalt" : "isu",
+            brand === "이수 그린" ? "isu-green" : "isu",
           );
           await expect(page.locator("html")).toHaveAttribute(
             "data-mode",

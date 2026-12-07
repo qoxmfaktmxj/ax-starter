@@ -13,6 +13,7 @@ import {
   type IDatasource,
   type ICellRendererParams,
 } from "ag-grid-community";
+import { WorkspaceIcon } from "../ui/workspace/WorkspaceIcon";
 import { AgGridReact } from "ag-grid-react";
 import {
   EmployeeStatusBadge,
@@ -31,6 +32,7 @@ import {
 } from "react";
 import { parseGridClipboard, serializeGridClipboard } from "./clipboard";
 import { fillGridSeries } from "./fill";
+import { formatDecimal } from "../ui/formatDecimal";
 import { employeeGridTheme } from "./theme";
 import "./grid.css";
 
@@ -38,10 +40,42 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 
 export type GridColumnKind = "text" | "date" | "status" | "decimal";
 
+function PersonCell({ value }: ICellRendererParams<unknown, string>) {
+  if (!value) return null;
+  return (
+    <span className="gridPerson">
+      <span className="gridMonogram" aria-hidden="true">
+        {Array.from(value.trim())[0]}
+      </span>
+      <span className="gridPersonName">{value}</span>
+    </span>
+  );
+}
+
+function EditableHeading({ displayName }: { displayName: string }) {
+  return (
+    <span className="gridEditableHeading">
+      {displayName}
+      <WorkspaceIcon name="edit" />
+    </span>
+  );
+}
+
+const minWidth = {
+  person: 146,
+  identifier: 84,
+  decimal: 204,
+  date: 116,
+  status: 84,
+  text: 104,
+} as const;
+
 export interface GridColumn {
   field: string;
   label: string;
   kind: GridColumnKind;
+  display?: "person" | "identifier";
+  sortable?: boolean;
   editable: boolean;
 }
 
@@ -215,23 +249,57 @@ export function DataGrid<TRow extends { id: string }>(
   const fillSeed = useRef<{ range: GridRange; values: string[][] } | null>(
     null,
   );
+  const gridRoot = useRef<HTMLDivElement>(null);
+  const [wide, setWide] = useState<boolean | null>(null);
+  useLayoutEffect(() => {
+    const root = gridRoot.current;
+    if (!root) return;
+    const measure = () => setWide(root.clientWidth >= 640);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, []);
+  const freezeIdentity =
+    props.mode === "browse" &&
+    wide === true &&
+    props.columns.some((column) => column.display === "person");
+  const selectionColumnDef = useMemo(
+    () => ({
+      width: 40,
+      minWidth: 40,
+      maxWidth: 40,
+      pinned: freezeIdentity ? ("left" as const) : null,
+    }),
+    [freezeIdentity],
+  );
   const columns = useMemo<ColDef<TRow>[]>(
     () =>
       props.columns.map((column) => ({
         field: column.field as ColDef<TRow>["field"],
         colId: String(column.field),
         headerName: t(column.label),
+        pinned: column.display === "person" && freezeIdentity ? "left" : null,
         editable: props.mode === "batch-edit" && column.editable,
-        sortable: props.mode === "browse",
+        headerClass: `gridHead--${column.kind}`,
+        headerComponentParams:
+          props.mode === "batch-edit" && column.editable
+            ? { innerHeaderComponent: EditableHeading }
+            : undefined,
+        sortable: props.mode === "browse" && column.sortable !== false,
         valueFormatter:
           column.kind === "status"
             ? ({ value }) => t(employeeStatusLabel(value))
-            : undefined,
+            : props.mode === "browse" && column.kind === "decimal"
+              ? ({ value }) => formatDecimal(value)
+              : undefined,
         cellRenderer:
           column.kind === "status"
             ? ({ value }: ICellRendererParams<TRow, string>) =>
                 value ? <EmployeeStatusBadge status={value} /> : null
-            : undefined,
+            : column.display === "person" && props.mode === "browse"
+              ? PersonCell
+              : undefined,
         cellRendererSelector:
           props.mode === "batch-edit"
             ? ({ data }) => {
@@ -249,7 +317,7 @@ export function DataGrid<TRow extends { id: string }>(
           column.kind === "status"
             ? { values: ["ACTIVE", "LEAVE"] }
             : undefined,
-        cellClass: `gridCell gridCell--${column.kind}`,
+        cellClass: `gridCell gridCell--${column.display ?? column.kind}`,
         cellClassRules: {
           "gridCell--invalid": ({ data }) =>
             !!findCellError(data?.id, column.field),
@@ -288,21 +356,14 @@ export function DataGrid<TRow extends { id: string }>(
           },
         },
         minWidth:
-          column.field === "monthlySalary"
-            ? 190
-            : column.field === "email"
-              ? 220
-              : column.field === "orgName"
-                ? 180
-                : column.kind === "date"
-                  ? 120
-                  : column.kind === "status"
-                    ? 90
-                    : 110,
+          column.field === "email"
+            ? 196
+            : minWidth[column.display ?? column.kind],
         tooltipField: column.field as ColDef<TRow>["field"],
-        flex: 1,
+        flex:
+          column.display === "person" || column.field === "orgName" ? 1.35 : 1,
       })),
-    [props.columns, props.mode, findCellError, t],
+    [props.columns, props.mode, findCellError, t, freezeIdentity],
   );
   const defaultColDef = useMemo<ColDef<TRow>>(
     () => ({ resizable: true, sortable: props.mode === "browse" }),
@@ -759,7 +820,6 @@ export function DataGrid<TRow extends { id: string }>(
     };
   }, [gridApi, props.commitEditingRef]);
 
-  const gridRoot = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const ref = props.readEditorRef;
     if (!ref || !gridApi) return;
@@ -839,74 +899,77 @@ export function DataGrid<TRow extends { id: string }>(
       onPasteCapture={onPaste}
       onKeyDownCapture={onKeyDown}
     >
-      <AgGridReact<TRow>
-        key={props.mode + gridLocale.language}
-        initialState={
-          gridLocale.mode === props.mode ? gridLocale.state : undefined
-        }
-        theme={employeeGridTheme}
-        columnDefs={columns}
-        defaultColDef={defaultColDef}
-        rowModelType={props.mode === "browse" ? "infinite" : "clientSide"}
-        rowData={rowData}
-        pagination={props.mode === "browse" && Boolean(props.pageSize)}
-        paginationPageSize={
-          props.mode === "browse" ? props.pageSize : undefined
-        }
-        paginationPageSizeSelector={false}
-        localeText={
-          gridLocale.language === "en"
-            ? undefined
-            : {
-                page: "페이지",
-                of: "/",
-                to: "~",
-                firstPage: "첫 페이지",
-                previousPage: "이전 페이지",
-                nextPage: "다음 페이지",
-                lastPage: "마지막 페이지",
-                pageLastRowUnknown: "계산 중",
-                loadingOoo: "조회 중",
-                noRowsToShow: "조회 결과가 없습니다.",
-              }
-        }
-        cacheBlockSize={100}
-        maxBlocksInCache={5}
-        infiniteInitialRowCount={
-          props.mode === "browse" &&
-          props.pageSize &&
-          gridLocale.mode === "browse" &&
-          gridLocale.state?.pagination
-            ? ((gridLocale.state.pagination.page ?? 0) + 1) * props.pageSize
-            : 1
-        }
-        getRowId={({ data }) => data.id}
-        rowSelection={props.onSelectedIdsChange ? rowSelection : undefined}
-        onGridReady={({ api }) => setGridApi(api)}
-        onSelectionChanged={onSelectionChanged}
-        onCellEditRequest={onCellEditRequest}
-        onCellMouseDown={onCellMouseDown}
-        onCellMouseOver={onCellMouseOver}
-        onCellFocused={onCellFocused}
-        onSortChanged={() => setRange(null)}
-        onRowDataUpdated={() => {
-          if (props.mode !== "batch-edit") return;
-          const ids = props.rows.map((row) => row.id).join("|");
-          if (rowOrder.current !== null && rowOrder.current !== ids) {
-            fillSeed.current = null;
-            setRange(null);
+      {wide !== null && (
+        <AgGridReact<TRow>
+          key={props.mode + gridLocale.language}
+          initialState={
+            gridLocale.mode === props.mode ? gridLocale.state : undefined
           }
-          rowOrder.current = ids;
-        }}
-        onCellEditingStarted={() => props.onEditingChanged?.(true)}
-        onCellEditingStopped={() => props.onEditingChanged?.(false)}
-        readOnlyEdit
-        singleClickEdit={false}
-        cellSelection={false}
-        suppressClipboardPaste
-        loading={props.loading}
-        overlayNoRowsTemplate={t("<span>조회 결과가 없습니다.</span>")}
-      />
+          theme={employeeGridTheme}
+          columnDefs={columns}
+          defaultColDef={defaultColDef}
+          rowModelType={props.mode === "browse" ? "infinite" : "clientSide"}
+          rowData={rowData}
+          pagination={props.mode === "browse" && Boolean(props.pageSize)}
+          paginationPageSize={
+            props.mode === "browse" ? props.pageSize : undefined
+          }
+          paginationPageSizeSelector={false}
+          localeText={
+            gridLocale.language === "en"
+              ? undefined
+              : {
+                  page: "페이지",
+                  of: "/",
+                  to: "~",
+                  firstPage: "첫 페이지",
+                  previousPage: "이전 페이지",
+                  nextPage: "다음 페이지",
+                  lastPage: "마지막 페이지",
+                  pageLastRowUnknown: "계산 중",
+                  loadingOoo: "조회 중",
+                  noRowsToShow: "조회 결과가 없습니다.",
+                }
+          }
+          cacheBlockSize={100}
+          maxBlocksInCache={5}
+          infiniteInitialRowCount={
+            props.mode === "browse" &&
+            props.pageSize &&
+            gridLocale.mode === "browse" &&
+            gridLocale.state?.pagination
+              ? ((gridLocale.state.pagination.page ?? 0) + 1) * props.pageSize
+              : 1
+          }
+          getRowId={({ data }) => data.id}
+          selectionColumnDef={selectionColumnDef}
+          rowSelection={props.onSelectedIdsChange ? rowSelection : undefined}
+          onGridReady={({ api }) => setGridApi(api)}
+          onSelectionChanged={onSelectionChanged}
+          onCellEditRequest={onCellEditRequest}
+          onCellMouseDown={onCellMouseDown}
+          onCellMouseOver={onCellMouseOver}
+          onCellFocused={onCellFocused}
+          onSortChanged={() => setRange(null)}
+          onRowDataUpdated={() => {
+            if (props.mode !== "batch-edit") return;
+            const ids = props.rows.map((row) => row.id).join("|");
+            if (rowOrder.current !== null && rowOrder.current !== ids) {
+              fillSeed.current = null;
+              setRange(null);
+            }
+            rowOrder.current = ids;
+          }}
+          onCellEditingStarted={() => props.onEditingChanged?.(true)}
+          onCellEditingStopped={() => props.onEditingChanged?.(false)}
+          readOnlyEdit
+          singleClickEdit={false}
+          cellSelection={false}
+          suppressClipboardPaste
+          loading={props.loading}
+          overlayNoRowsTemplate={t("<span>조회 결과가 없습니다.</span>")}
+        />
+      )}
     </div>
   );
 }

@@ -36,9 +36,9 @@ test("selected employee, focused cell and validation errors remain distinct", as
   await expect(page.getByText(/입력 오류 E001 이름/)).toBeVisible();
   await expect(page.getByText(/입력 오류 E001 직책/)).toBeVisible();
   const dialog = page.getByRole("dialog", { name: "화면 설정" });
-  for (const brand of ["코발트", "ISU"]) {
+  for (const brand of ["이수 그린", "이수 블루"]) {
     for (const mode of ["라이트", "다크"]) {
-      for (const density of ["기본", "촘촘하게"]) {
+      for (const density of ["보통", "촘촘하게"]) {
         await openSettings(page);
         for (const option of [brand, mode, density])
           await dialog
@@ -47,7 +47,7 @@ test("selected employee, focused cell and validation errors remain distinct", as
         await closeSettings(page);
         await expect(page.locator("html")).toHaveAttribute(
           "data-theme",
-          brand === "코발트" ? "cobalt" : "isu",
+          brand === "이수 그린" ? "isu-green" : "isu",
         );
         await expect(page.locator("html")).toHaveAttribute(
           "data-mode",
@@ -55,7 +55,7 @@ test("selected employee, focused cell and validation errors remain distinct", as
         );
         await expect(row).toHaveCSS(
           "height",
-          density === "기본" ? "55px" : "34px",
+          density === "보통" ? "55px" : "34px",
         );
         await number.click();
         await number.press("ArrowRight");

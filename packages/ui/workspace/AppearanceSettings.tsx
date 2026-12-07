@@ -6,12 +6,20 @@ import { Dialog } from "@base-ui/react/dialog";
 import { useState } from "react";
 import {
   appearanceCookie,
+  brandLabels,
   readAppearance,
   type Appearance,
 } from "../appearance";
 import { WorkspaceIcon } from "./WorkspaceIcon";
 
-export function AppearanceSettings() {
+import type { MenuLayout } from "./Workspace";
+export function AppearanceSettings({
+  layout,
+  onLayoutChange,
+}: {
+  layout: MenuLayout;
+  onLayoutChange?: (value: MenuLayout) => void;
+}) {
   const { t } = useLanguage();
   const [choice, setChoice] = useState<Appearance>(() => readAppearance());
   const [temporary, setTemporary] = useState(false);
@@ -56,20 +64,43 @@ export function AppearanceSettings() {
             {t("선택한 설정은 이 브라우저에 저장됩니다.")}
           </Dialog.Description>
           <LanguageSelect />
-          <fieldset>
+          {onLayoutChange && (
+            <fieldset>
+              <legend>{t("메뉴 배치")}</legend>
+              {(["side", "top"] as const).map((value) => (
+                <label key={value}>
+                  <input
+                    type="radio"
+                    name="menu-layout"
+                    checked={layout === value}
+                    onChange={() => onLayoutChange(value)}
+                  />
+                  {t(value === "side" ? "왼쪽 메뉴" : "상단 메뉴")}
+                </label>
+              ))}
+            </fieldset>
+          )}
+          <fieldset className="brandChoices">
             <legend>{t("브랜드 색상")}</legend>
-            {(["cobalt", "isu"] as const).map((theme) => (
-              <label key={theme}>
-                <input
-                  type="radio"
-                  name="brand"
-                  checked={choice.theme === theme}
-                  onChange={() => apply({ ...choice, theme })}
-                />
-                {theme === "cobalt" ? t("코발트") : "ISU"}
-              </label>
-            ))}
+            {(Object.keys(brandLabels) as Appearance["theme"][]).map(
+              (theme) => (
+                <label key={theme}>
+                  <input
+                    type="radio"
+                    name="brand"
+                    className="brandSwatch"
+                    data-brand={theme}
+                    checked={choice.theme === theme}
+                    onChange={() => apply({ ...choice, theme })}
+                  />
+                  {t(brandLabels[theme])}
+                </label>
+              ),
+            )}
           </fieldset>
+          <p className="brandHelp">
+            {t("주요 버튼, 현재 메뉴, 선택한 탭과 표 머리글에 적용됩니다.")}
+          </p>
           <fieldset>
             <legend>{t("화면 모드")}</legend>
             {(["light", "dark"] as const).map((mode) => (
@@ -86,7 +117,7 @@ export function AppearanceSettings() {
           </fieldset>
           <fieldset>
             <legend>{t("표 밀도")}</legend>
-            {(["default", "compact"] as const).map((density) => (
+            {(["compact", "default"] as const).map((density) => (
               <label key={density}>
                 <input
                   type="radio"
@@ -94,7 +125,7 @@ export function AppearanceSettings() {
                   checked={choice.density === density}
                   onChange={() => apply({ ...choice, density })}
                 />
-                {density === "default" ? t("기본") : t("촘촘하게")}
+                {density === "default" ? t("보통") : t("촘촘하게")}
               </label>
             ))}
           </fieldset>

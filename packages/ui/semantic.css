@@ -1,9 +1,12 @@
 :root {
-  --color-action: var(--brand-cobalt);
-  --color-action-hover: var(--brand-cobalt-hover);
-  --color-action-active: var(--brand-cobalt-active);
+  --color-primary-fill: var(--ci-accent);
+  --color-primary-ink: #101820;
+  --color-primary-hover: color-mix(in srgb, var(--ci-accent) 83%, white);
+  --color-action: color-mix(in srgb, var(--ci-accent) 62%, black);
+  --color-action-hover: color-mix(in srgb, var(--ci-accent) 52%, black);
+  --color-action-active: color-mix(in srgb, var(--ci-accent) 45%, black);
   --color-action-text: var(--neutral-white);
-  --color-link: var(--brand-cobalt-hover);
+  --color-link: color-mix(in srgb, var(--ci-accent) 52%, black);
 
   --color-surface: var(--neutral-white);
   --color-canvas: var(--neutral-canvas);
@@ -33,8 +36,9 @@
   --color-scrollbar-thumb-active: var(--color-action-hover);
   --color-scrollbar-track: var(--color-border);
 
-  --color-login-action: var(--color-action);
-  --color-login-action-hover: var(--color-action-hover);
+  --color-login-action: var(--color-primary-fill);
+  --color-login-action-hover: var(--color-primary-hover);
+  --color-exhibit-caption: #faf8f4;
   --color-login-canvas: #eef2f3;
   --color-login-slogan-challenge: var(--brand-isu-green);
   --color-login-slogan-share: var(--brand-isu-blue);
@@ -58,14 +62,32 @@
     color-mix(in srgb, var(--color-action) 28%, transparent);
 }
 
-:root[data-theme="isu"] {
-  --color-action: color-mix(in srgb, var(--brand-isu-blue) 77%, black);
-  --color-action-hover: #005d8b;
-  --color-action-active: #004c74;
-  --color-link: var(--color-action-hover);
+/* 견본은 CI 원색을 쓰고, 글자가 올라가는 행동 색은 명암에 맞춘다. */
+:root,
+[data-brand="isu"] {
+  --ci-accent: var(--brand-isu-blue);
+}
+:root[data-theme="isu-green"],
+[data-brand="isu-green"] {
+  --ci-accent: var(--brand-isu-green);
+}
+:root[data-theme="isu-gold"],
+[data-brand="isu-gold"] {
+  --ci-accent: var(--brand-isu-gold);
+}
+:root[data-theme="black"],
+[data-brand="black"] {
+  --ci-accent: #000;
 }
 
+:root[data-theme="black"] {
+  --color-primary-ink: white;
+  --color-primary-hover: #282828;
+}
 :root[data-mode="dark"] {
+  --color-primary-fill: color-mix(in srgb, var(--ci-accent) 60%, white);
+  --color-primary-hover: color-mix(in srgb, var(--ci-accent) 45%, white);
+  --color-primary-ink: #101820;
   color-scheme: dark;
   --color-canvas: #101721;
   --color-surface: #192330;
@@ -76,9 +98,9 @@
   --color-border: #384657;
   --color-border-strong: #526278;
   --color-control-border: #74869c;
-  --color-action: #9ab5ff;
-  --color-action-hover: #b2c6ff;
-  --color-action-active: #83a4fc;
+  --color-action: color-mix(in srgb, var(--ci-accent) 48%, white);
+  --color-action-hover: color-mix(in srgb, var(--ci-accent) 32%, white);
+  --color-action-active: color-mix(in srgb, var(--ci-accent) 55%, white);
   --color-action-text: #111c2a;
   --color-link: var(--color-action);
   --color-success: #75ddad;
@@ -89,6 +111,7 @@
   --work-pending: var(--color-warning);
   --work-pending-bg: #43351d;
   --color-text-login: var(--color-text);
+  --color-exhibit-caption: var(--color-surface-subtle);
   --color-login-canvas: var(--color-canvas);
   --color-login-panel: color-mix(
     in srgb,
@@ -98,8 +121,7 @@
   --color-login-panel-border: var(--color-border-strong);
 }
 
-:root[data-theme="isu"][data-mode="dark"] {
-  --color-action: #74caff;
-  --color-action-hover: #a2dcff;
-  --color-action-active: #51baf3;
+:root[data-mode="dark"][data-theme="black"] {
+  --color-primary-fill: #c4cbd1;
+  --color-primary-hover: #d7dce0;
 }

@@ -68,7 +68,7 @@ test("작은 화면에서 언어를 바꾸고 설정과 업무 메뉴를 차례�
   await expect(drawer.getByRole("link", { name: "사원관리" })).toHaveCount(0);
   await drawer.getByRole("button", { name: "화면 설정", exact: true }).click();
   const settings = page.getByRole("dialog", { name: "화면 설정", exact: true });
-  await settings.getByLabel("언어", { exact: true }).selectOption("en");
+  await settings.getByRole("radio", { name: "English", exact: true }).check();
   const englishSettings = page.getByRole("dialog", {
     name: "Display settings",
     exact: true,
@@ -153,4 +153,27 @@ test("높이가 낮은 PC에서 두 메뉴 배치의 마지막 도구와 업무 
       ),
     ).toBe(true);
   }
+});
+
+test("왼쪽 메뉴와 모바일 메뉴는 아래에 항목이 남을 때만 끝이 흐려진다", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 640 });
+  await signInWithPassword(page, "hr-admin");
+  const checkScroll = async () => {
+    const menu = page.locator(".workspaceMenuScroll:visible");
+    await expect(menu).toHaveCSS("scrollbar-width", "none");
+    await expect(menu).toHaveAttribute("data-more-below", "true");
+    await expect(menu).toHaveCSS("mask-image", /linear-gradient/);
+    await menu.getByRole("button", { name: "로그아웃", exact: true }).focus();
+    await menu.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+    await expect(menu).toHaveCSS("mask-image", "none");
+    await expect(
+      menu.getByRole("button", { name: "로그아웃", exact: true }),
+    ).toBeInViewport();
+  };
+  await checkScroll();
+  await page.setViewportSize({ width: 390, height: 620 });
+  await page.getByRole("button", { name: "업무 메뉴" }).click();
+  await checkScroll();
 });

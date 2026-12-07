@@ -91,19 +91,20 @@ export function LanguageSelect() {
   const id = useId();
   return (
     <div className="axLanguage">
-      <label htmlFor={id}>{t("언어")}</label>
-      <select
-        id={id}
-        value={language}
-        onChange={(e) => change(e.target.value === "en" ? "en" : "ko")}
-      >
-        <option lang="ko" value="ko">
-          한국어
-        </option>
-        <option lang="en" value="en">
-          English
-        </option>
-      </select>
+      <fieldset className="axLanguageChoices">
+        <legend>{t("언어")}</legend>
+        {(["ko", "en"] as const).map((code) => (
+          <label key={code} lang={code}>
+            <input
+              type="radio"
+              name={id}
+              checked={language === code}
+              onChange={() => change(code)}
+            />
+            {code === "ko" ? "한국어" : "English"}
+          </label>
+        ))}
+      </fieldset>
       {temporary && (
         <small role="status">
           {t("쿠키를 저장할 수 없어 현재 화면에만 적용했습니다.")}

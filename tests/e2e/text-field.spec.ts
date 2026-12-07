@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { signInToEmployees } from "./login";
 import { textContrast } from "./text-contrast";
 
-for (const theme of ["cobalt", "isu"]) {
+for (const theme of ["isu-green", "isu"]) {
   for (const mode of ["light", "dark"]) {
     test(`employee number field and catalog states in ${theme} ${mode}`, async ({
       page,

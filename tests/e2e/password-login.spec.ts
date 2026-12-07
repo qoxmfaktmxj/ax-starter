@@ -28,6 +28,14 @@ for (const username of ["hr-admin", "no-such-user"]) {
       page.getByRole("alert").filter({ hasText: INVALID }),
     ).toHaveText(INVALID);
     await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByLabel("아이디")).toHaveAccessibleDescription(
+      INVALID,
+    );
+    await expect(page.getByLabel("비밀번호")).toHaveAccessibleDescription(
+      INVALID,
+    );
+    await page.getByLabel("비밀번호").fill("changed-password");
+    await expect(page.getByRole("alert")).toHaveCount(0);
     const status = await page.evaluate(
       async () => (await fetch("/api/me", { cache: "no-store" })).status,
     );

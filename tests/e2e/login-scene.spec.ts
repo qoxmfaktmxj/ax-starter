@@ -12,6 +12,14 @@ for (const [width, height] of [
     await page.goto("/login");
     const mark = page.getByRole("img", { name: "이수그룹" });
     await expect(mark).toBeVisible();
+    await expect(page.locator(".loginExhibit figcaption > span")).toHaveText([
+      "세제 원료 LAB",
+      "전고체전지 소재 황화리튬",
+      "고다층 인쇄회로기판",
+      "브라운스톤 주거 건축",
+      "효소대체치료제",
+      "기업 인사 솔루션",
+    ]);
     await expect(mark).toHaveJSProperty("complete", true);
     expect(
       await mark.evaluate((node) => (node as HTMLImageElement).naturalWidth),
@@ -36,20 +44,44 @@ for (const [width, height] of [
   });
 }
 
-test("배경 빛은 한 번 지나가고 모션 감소 설정에서는 정지한다", async ({
+test("CI 띠가 전체 상단에 닿고 공식 심볼과 슬로건 조합이 표시된다", async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/login");
+  const signature = page.getByRole("img", {
+    name: "이수그룹 - Challenge the Future, Share the Future",
+  });
+  await expect(signature).toHaveAttribute("src", "/images/isu-signature.svg");
+  const colors = await signature.evaluate(async (image) => {
+    const response = await fetch((image as HTMLImageElement).currentSrc);
+    const svg = new DOMParser().parseFromString(
+      await response.text(),
+      "image/svg+xml",
+    );
+    return ["challenge", "share"].map((id) => [
+      ...new Set(
+        Array.from(svg.querySelectorAll("#" + id + " path"), (path) =>
+          path.getAttribute("fill"),
+        ),
+      ),
+    ]);
+  });
+  expect(colors).toEqual([["#99CA3C"], ["#008FD4"]]);
+  const main = await page.locator(".loginPage").boundingBox();
+  const band = await page.locator(".loginBand").boundingBox();
+  expect(band!.x).toBe(main!.x);
+  expect(band!.y).toBe(main!.y);
+  expect(band!.width).toBe(main!.width);
   const artwork = page.locator(".loginArtwork");
-  const motion = () =>
-    artwork.evaluate((node) => {
-      const style = getComputedStyle(node, "::before");
-      return [style.animationName, style.animationIterationCount];
-    });
-  expect(await motion()).toEqual(["loginLight", "1"]);
-  await page.getByLabel("아이디").fill("test");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  expect((await motion())[0]).toBe("none");
-  await expect(page.getByLabel("아이디")).toHaveValue("test");
+  await expect(artwork).toHaveCSS("background-image", "none");
+  expect(
+    await artwork.evaluate(
+      (el) => getComputedStyle(el, "::before").animationName,
+    ),
+  ).toBe("none");
+  expect(
+    await page
+      .locator(".loginPage")
+      .evaluate((el) => getComputedStyle(el, "::before").borderBottomWidth),
+  ).toBe("1px");
 });

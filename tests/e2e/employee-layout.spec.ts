@@ -2,7 +2,7 @@ import { openSettings, closeSettings } from "./workspace-navigation";
 import { expect, test } from "@playwright/test";
 import { signInToEmployees } from "./login";
 
-for (const brand of ["코발트", "ISU"]) {
+for (const brand of ["이수 그린", "이수 블루"]) {
   test(`employee search, grid and current detail stay connected in ${brand}`, async ({
     page,
   }) => {
@@ -16,7 +16,7 @@ for (const brand of ["코발트", "ISU"]) {
     const dialog = page.getByRole("dialog", { name: "화면 설정" });
     await expect(page.getByText("전체 12건")).toBeVisible();
     for (const mode of ["라이트", "다크"]) {
-      for (const density of ["기본", "촘촘하게"]) {
+      for (const density of ["보통", "촘촘하게"]) {
         await openSettings(page);
         for (const option of [brand, mode, density])
           await dialog
@@ -25,7 +25,7 @@ for (const brand of ["코발트", "ISU"]) {
         await closeSettings(page);
         await expect(page.locator("html")).toHaveAttribute(
           "data-theme",
-          brand === "코발트" ? "cobalt" : "isu",
+          brand === "이수 그린" ? "isu-green" : "isu",
         );
         await expect(page.locator("html")).toHaveAttribute(
           "data-mode",
@@ -54,7 +54,7 @@ for (const brand of ["코발트", "ISU"]) {
         ).toHaveCount(0);
         await expect(second).toHaveCSS(
           "height",
-          density === "기본" ? "55px" : "34px",
+          density === "보통" ? "55px" : "34px",
         );
         const filters = await search.boundingBox();
         const list = await page.locator("#employee-list").boundingBox();

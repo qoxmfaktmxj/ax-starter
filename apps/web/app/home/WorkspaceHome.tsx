@@ -14,6 +14,7 @@ import { WorkspaceIcon } from "../../../../packages/ui/workspace/WorkspaceIcon";
 import { availableShortcuts, groupwareMenu } from "./navigation";
 import { signOutWorkspace } from "../leaveWorkspace";
 import { scopeLabel } from "../useWorkspaceUser";
+import { HomeInbox } from "./HomeInbox";
 import "./home.css";
 
 export default function WorkspaceHome({
@@ -37,6 +38,7 @@ export default function WorkspaceHome({
 }) {
   const { t, dateFormat } = useLanguage();
   const [mode, setMode] = useState(initialMode);
+  const [mobilePane, setMobilePane] = useState<"mail" | "work">("mail");
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
   const inFlight = useRef<Promise<void> | null>(null);
@@ -57,10 +59,13 @@ export default function WorkspaceHome({
   const systemLinks = system
     ? available.filter((item) => item.group === system.toUpperCase())
     : available;
-  const workLinks =
-    available.length > 1
-      ? available.filter((item) => item.href !== "/mail")
-      : available;
+  const workLinks = available.filter((item) => item.href !== "/mail");
+  const mainLinks = workLinks.filter((item) =>
+    ["/employees", "/my-requests", "/purchasing"].includes(item.href),
+  );
+  const canMail = permissions.includes("mail.use");
+  const canApprove = permissions.includes("approval.decide");
+  const canSwitch = !system && canMail && workLinks.length > 0;
   const title =
     systems.find((item) => item.key === system)?.label ?? "그룹웨어";
 
@@ -119,223 +124,266 @@ export default function WorkspaceHome({
       <section className="workspaceMain homeWorkspace">
         <header className="workspaceHeader homeHeader">
           <h1>{t(title)}</h1>
-          {!system && (
-            <div
-              className="homeModes"
-              role="group"
-              aria-label={t("홈 모드")}
-              aria-busy={saving}
-            >
-              {(["portal", "work"] as const).map((value) => (
-                <ActionButton
-                  key={value}
-                  type="button"
-                  aria-pressed={mode === value}
-                  aria-disabled={saving || undefined}
-                  onClick={() => selectMode(value)}
-                >
-                  {value === "portal" ? t("포털") : t("내 업무")}
-                </ActionButton>
-              ))}
-            </div>
-          )}
-          {saving && (
-            <span className="homeMeta" role="status">
-              {t("홈 모드 저장 중")}
-            </span>
-          )}
         </header>
         {saveError && (
           <p className="homeError" role="alert">
             {t(saveError)}
           </p>
         )}
-        {!system && (
-          <nav className="homeSystems" aria-label={t("업무 시스템")}>
-            {systems
-              .filter((group) =>
-                available.some(
-                  (item) => item.group === group.key.toUpperCase(),
-                ),
-              )
-              .map((group) => (
-                <a key={group.key} href={"/?system=" + group.key}>
-                  {t(group.label)}
-                </a>
-              ))}
-            {permissions.includes("mail.use") && (
-              <a href="/mail">{t("메일")}</a>
-            )}
-          </nav>
+        {canSwitch && (
+          <fieldset className="homePaneSwitch" aria-label={t("업무 화면 전환")}>
+            {(["mail", "work"] as const).map((pane) => (
+              <label key={pane}>
+                <input
+                  type="radio"
+                  name="home-pane"
+                  value={pane}
+                  checked={mobilePane === pane}
+                  onChange={() => setMobilePane(pane)}
+                />
+                {t(pane === "mail" ? "메일" : "내 업무")}
+              </label>
+            ))}
+          </fieldset>
         )}
-        <div className="homeColumns">
-          {system || mode === "portal" ? (
-            <section
-              className="homePanel homePortal"
-              aria-labelledby="home-shortcuts"
-            >
-              <h2 id="home-shortcuts">{t("업무 바로가기")}</h2>
-              {systemLinks.length ? (
-                <ul className="homeShortcuts">
-                  {systemLinks.map(({ label, icon, href, detail }) => (
-                    <li key={href}>
-                      <a href={href} aria-label={t(label)}>
-                        <WorkspaceIcon name={icon} />
-                        <span>
-                          <strong>{t(label)}</strong>
-                          <small>{t(detail)}</small>
-                        </span>
-                        <span className="homeArrow" aria-hidden="true" />
+        <div
+          className="homeBody"
+          data-mobile-pane={canSwitch ? mobilePane : undefined}
+        >
+          {!system && (canMail || canApprove || canWriteDraft) && (
+            <div className="homeOverview">
+              {canMail && <HomeInbox />}
+              {(canApprove || canWriteDraft) && (
+                <div className="homeWorkQueue">
+                  {canApprove && (
+                    <section
+                      className="homePanel"
+                      aria-labelledby="home-approval"
+                    >
+                      <h2 id="home-approval">{t("내 결재함")}</h2>
+                      {failed.approvals ? (
+                        retry
+                      ) : pendingApprovals.length ? (
+                        <ul className="homeShortcuts">
+                          {pendingApprovals.map(({ id, receipt, title }) => (
+                            <li key={id}>
+                              <a href={`/approvals?box=pending&id=${id}`}>
+                                <WorkspaceIcon name="inbox" />
+                                <span>
+                                  <strong>{title}</strong>
+                                  <small>{receipt}</small>
+                                </span>
+                                <span
+                                  className="homeArrow"
+                                  aria-hidden="true"
+                                />
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="homeMeta">
+                          {t("현재 처리할 결재가 없습니다.")}
+                        </p>
+                      )}
+                      <a className="homeTextLink" href="/approvals">
+                        {t("처리할 건 열기")}
                       </a>
-                    </li>
+                    </section>
+                  )}
+                  {canWriteDraft && (
+                    <section
+                      className="homePanel homeDraft"
+                      aria-labelledby="home-draft"
+                    >
+                      <h2 id="home-draft">{t("작성 중인 신청")}</h2>
+                      {failed.education ? (
+                        retry
+                      ) : latestDraft ? (
+                        <div className="homeDraftBody">
+                          <p className="homeDraftTitle">
+                            {latestDraft.course?.name ?? t("과정 미선택")}
+                          </p>
+                          <p className="homeMeta">
+                            {t("최근 저장")}{" "}
+                            <time dateTime={latestDraft.updatedAt}>
+                              {dateFormat.format(
+                                new Date(latestDraft.updatedAt),
+                              )}
+                            </time>
+                          </p>
+                        </div>
+                      ) : (
+                        <p className="homeMeta">
+                          {t("작성 중인 신청이 없습니다")}
+                        </p>
+                      )}
+                      {!failed.education && (
+                        <div className="homeDraftActions">
+                          <a
+                            className="homeTextLink"
+                            href={
+                              latestDraft
+                                ? `/my-requests?draft=${encodeURIComponent(latestDraft.id)}`
+                                : "/my-requests?new=1"
+                            }
+                          >
+                            <WorkspaceIcon name="edit" />
+                            {latestDraft ? t("이어서 작성") : t("새 교육 신청")}
+                          </a>
+                          <a className="homeTextLink" href="/my-requests">
+                            {t("내 신청함 전체")}
+                          </a>
+                        </div>
+                      )}
+                    </section>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+          <div className="homeSecondary">
+            {!system && (
+              <nav className="homeSystems" aria-label={t("업무 시스템")}>
+                {systems
+                  .filter((group) =>
+                    available.some(
+                      (item) => item.group === group.key.toUpperCase(),
+                    ),
+                  )
+                  .map((group) => (
+                    <a key={group.key} href={"/?system=" + group.key}>
+                      {t(group.label)}
+                    </a>
                   ))}
-                </ul>
-              ) : (
+                {permissions.includes("mail.use") && (
+                  <a href="/mail">{t("메일")}</a>
+                )}
+              </nav>
+            )}
+            {!system && (
+              <div
+                className="homeModes"
+                role="group"
+                aria-label={t("홈 모드")}
+                aria-busy={saving}
+              >
+                {(["portal", "work"] as const).map((value) => (
+                  <ActionButton
+                    key={value}
+                    type="button"
+                    aria-pressed={mode === value}
+                    aria-disabled={saving || undefined}
+                    onClick={() => selectMode(value)}
+                  >
+                    {value === "portal"
+                      ? t("전체 바로가기")
+                      : t("주요 바로가기")}
+                  </ActionButton>
+                ))}
+              </div>
+            )}
+            {saving && (
+              <span className="homeMeta" role="status">
+                {t("홈 모드 저장 중")}
+              </span>
+            )}
+
+            <div className="homeColumns">
+              {(system || mode === "portal") && (
+                <section
+                  className="homePanel homePortal"
+                  aria-labelledby="home-shortcuts"
+                >
+                  <h2 id="home-shortcuts">{t("업무 바로가기")}</h2>
+                  {systemLinks.length ? (
+                    <ul className="homeShortcuts">
+                      {systemLinks.map(({ label, icon, href, detail }) => (
+                        <li key={href}>
+                          <a href={href} aria-label={t(label)}>
+                            <WorkspaceIcon name={icon} />
+                            <span>
+                              <strong>{t(label)}</strong>
+                              <small>{t(detail)}</small>
+                            </span>
+                            <span className="homeArrow" aria-hidden="true" />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p>{t("접근할 수 있는 업무가 없습니다.")}</p>
+                  )}
+                  {system === "hr" &&
+                    (canWriteDraft || permissions.includes("org.manage")) && (
+                      <nav
+                        className="homeTaskLinks"
+                        aria-label={t("인사 업무 바로가기")}
+                      >
+                        {canWriteDraft && (
+                          <a href="/my-requests?new=1">{t("새 교육 신청")}</a>
+                        )}
+                        {canReadOrganization &&
+                          permissions.includes("org.manage") && (
+                            <>
+                              <a href="/organization?section=accounts">
+                                {t("계정 연결")}
+                              </a>
+                              <a href="/organization?section=managers">
+                                {t("조직 책임자 지정")}
+                              </a>
+                            </>
+                          )}
+                      </nav>
+                    )}
+                </section>
+              )}
+              {!system && mode === "work" && workLinks.length > 0 && (
+                <nav className="homeQuickLinks" aria-label={t("업무 바로가기")}>
+                  <h2>{t("업무 바로가기")}</h2>
+                  {(mainLinks.length ? mainLinks : workLinks.slice(0, 4)).map(
+                    (item) => (
+                      <a key={item.href} href={item.href}>
+                        {t(item.label)}
+                      </a>
+                    ),
+                  )}
+                </nav>
+              )}
+              {canReadOrganization && system !== "erp" && (
+                <section
+                  className="homePanel homeAffiliation"
+                  aria-labelledby="home-affiliation"
+                >
+                  <h2 id="home-affiliation">{t("내 소속")}</h2>
+                  {failed.organization ? (
+                    retry
+                  ) : organization.organization ? (
+                    <dl>
+                      <div>
+                        <dt>{t("소속 조직")}</dt>
+                        <dd>{organization.organization.name}</dd>
+                      </div>
+                      <div>
+                        <dt>{t("조직 책임자")}</dt>
+                        <dd>{organization.manager?.name ?? t("공석")}</dd>
+                      </div>
+                    </dl>
+                  ) : (
+                    <p className="homeMeta">
+                      {t("계정에 연결된 소속이 없습니다.")}
+                    </p>
+                  )}
+                  <a className="homeTextLink" href="/my-profile">
+                    {t("내 인사정보")}
+                  </a>
+                </section>
+              )}
+              {!system && available.length === 0 && mode === "work" && (
                 <p>{t("접근할 수 있는 업무가 없습니다.")}</p>
               )}
-              {system === "hr" &&
-                (canWriteDraft || permissions.includes("org.manage")) && (
-                  <nav
-                    className="homeTaskLinks"
-                    aria-label={t("인사 업무 바로가기")}
-                  >
-                    {canWriteDraft && (
-                      <a href="/my-requests?new=1">{t("새 교육 신청")}</a>
-                    )}
-                    {canReadOrganization &&
-                      permissions.includes("org.manage") && (
-                        <>
-                          <a href="/organization?section=accounts">
-                            {t("계정 연결")}
-                          </a>
-                          <a href="/organization?section=managers">
-                            {t("조직 책임자 지정")}
-                          </a>
-                        </>
-                      )}
-                  </nav>
-                )}
-            </section>
-          ) : canWriteDraft ? (
-            <section
-              className="homePanel homeDraft"
-              aria-labelledby="home-draft"
-            >
-              <h2 id="home-draft">{t("교육 신청")}</h2>
-              {failed.education ? (
-                retry
-              ) : latestDraft ? (
-                <div className="homeDraftBody">
-                  <p className="homeDraftTitle">
-                    {latestDraft.course?.name ?? t("과정 미선택")}
-                  </p>
-                  <p className="homeMeta">
-                    {t("최근 저장")}{" "}
-                    <time dateTime={latestDraft.updatedAt}>
-                      {dateFormat.format(new Date(latestDraft.updatedAt))}
-                    </time>
-                  </p>
-                </div>
-              ) : (
-                <p className="homeMeta">{t("작성 중인 신청이 없습니다")}</p>
-              )}
-              {!failed.education && (
-                <div className="homeDraftActions">
-                  <a
-                    className="homePrimary"
-                    href={
-                      latestDraft
-                        ? `/my-requests?draft=${encodeURIComponent(latestDraft.id)}`
-                        : "/my-requests?new=1"
-                    }
-                  >
-                    <WorkspaceIcon name="edit" />
-                    {latestDraft ? t("이어서 작성") : t("새 교육 신청")}
-                  </a>
-                  <a className="homeTextLink" href="/my-requests">
-                    {t("내 신청함 전체")}
-                  </a>
-                </div>
-              )}
-            </section>
-          ) : (
-            !permissions.includes("approval.decide") &&
-            (available.length ? (
-              <section className="homePanel">
-                <h2>{t("내 업무")}</h2>
-                {workLinks.map((item) => (
-                  <a key={item.href} className="homeTextLink" href={item.href}>
-                    {item.href === "/mail"
-                      ? t("받은편지함 열기")
-                      : t(item.label)}
-                  </a>
-                ))}
-              </section>
-            ) : (
-              <p>{t("접근할 수 있는 업무가 없습니다.")}</p>
-            ))
-          )}
-          {!system &&
-            mode === "work" &&
-            permissions.includes("approval.decide") && (
-              <section className="homePanel" aria-labelledby="home-approval">
-                <h2 id="home-approval">{t("내 결재함")}</h2>
-                {failed.approvals ? (
-                  retry
-                ) : pendingApprovals.length ? (
-                  <ul className="homeShortcuts">
-                    {pendingApprovals.map(({ id, receipt, title }) => (
-                      <li key={id}>
-                        <a href={`/approvals?box=pending&id=${id}`}>
-                          <WorkspaceIcon name="inbox" />
-                          <span>
-                            <strong>{title}</strong>
-                            <small>{receipt}</small>
-                          </span>
-                          <span className="homeArrow" aria-hidden="true" />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="homeMeta">
-                    {t("현재 처리할 결재가 없습니다.")}
-                  </p>
-                )}
-                <a className="homeTextLink" href="/approvals">
-                  {t("처리할 건 열기")}
-                </a>
-              </section>
-            )}
-          {canReadOrganization && system !== "erp" && (
-            <section
-              className="homePanel homeAffiliation"
-              aria-labelledby="home-affiliation"
-            >
-              <h2 id="home-affiliation">{t("내 소속")}</h2>
-              {failed.organization ? (
-                retry
-              ) : organization.organization ? (
-                <dl>
-                  <div>
-                    <dt>{t("소속 조직")}</dt>
-                    <dd>{organization.organization.name}</dd>
-                  </div>
-                  <div>
-                    <dt>{t("조직 책임자")}</dt>
-                    <dd>{organization.manager?.name ?? t("공석")}</dd>
-                  </div>
-                </dl>
-              ) : (
-                <p className="homeMeta">
-                  {t("계정에 연결된 소속이 없습니다.")}
-                </p>
-              )}
-              <a className="homeTextLink" href="/my-profile">
-                {t("내 인사정보")}
-              </a>
-            </section>
-          )}
+            </div>
+          </div>
         </div>
       </section>
     </WorkspaceShell>

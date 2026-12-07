@@ -9,7 +9,7 @@ test("언어 전환은 입력값을 보존하고 같은 브라우저에서만 �
 }) => {
   await page.goto("/login");
   await page.getByLabel("아이디").fill("hr-admin");
-  await page.getByLabel("언어", { exact: true }).selectOption("en");
+  await page.getByRole("radio", { name: "English", exact: true }).check();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByLabel("Username")).toHaveValue("hr-admin");
   await page.getByLabel("Password", { exact: true }).fill(fixturePassword());
@@ -24,7 +24,7 @@ test("언어 전환은 입력값을 보존하고 같은 브라우저에서만 �
   await page.getByRole("button", { name: "Compose", exact: true }).click();
   await page.getByLabel("Subject").fill("입고 장부");
   await openSettings(page);
-  await page.getByLabel("Language", { exact: true }).selectOption("ko");
+  await page.getByRole("radio", { name: "한국어", exact: true }).check();
   await closeSettings(page);
   await expect(page.getByLabel("제목")).toHaveValue("입고 장부");
   await page.getByRole("button", { name: "취소", exact: true }).click();
@@ -34,7 +34,7 @@ test("언어 전환은 입력값을 보존하고 같은 브라우저에서만 �
     .click();
   await expect(page.getByLabel("제목", { exact: true })).toHaveCount(0);
   await page.goto("/login");
-  await page.getByLabel("언어", { exact: true }).selectOption("en");
+  await page.getByRole("radio", { name: "English", exact: true }).check();
   await page.reload();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   const other = await browser.newContext({ baseURL });
@@ -55,7 +55,7 @@ test("영어로 전환하면 선택한 사원과 표 상태가 유지된다", as
     .getByRole("checkbox");
   await row.click();
   await openSettings(page);
-  await page.getByLabel("언어", { exact: true }).selectOption("en");
+  await page.getByRole("radio", { name: "English", exact: true }).check();
   await closeSettings(page);
   await expect(
     page.getByRole("columnheader", { name: "Employee ID", exact: true }),

@@ -93,9 +93,9 @@ test("교육 초안을 새 브라우저 로그인에서 이어 쓰고 네 테마
     const picker = page.getByRole("dialog", { name: "교육 과정 찾기" });
     await expect(picker.getByRole("radio", { name: /ED-002/ })).toBeChecked();
     await picker.getByRole("button", { name: "취소" }).click();
-    for (const brand of ["코발트", "ISU"]) {
+    for (const brand of ["이수 그린", "이수 블루"]) {
       for (const mode of ["라이트", "다크"]) {
-        for (const density of ["기본", "촘촘하게"]) {
+        for (const density of ["보통", "촘촘하게"]) {
           await openSettings(page);
           const settings = page.getByRole("dialog", { name: "화면 설정" });
           for (const choice of [brand, mode, density])
@@ -106,7 +106,7 @@ test("교육 초안을 새 브라우저 로그인에서 이어 쓰고 네 테마
           const root = page.locator("html");
           await expect(root).toHaveAttribute(
             "data-theme",
-            brand === "코발트" ? "cobalt" : "isu",
+            brand === "이수 그린" ? "isu-green" : "isu",
           );
           await expect(root).toHaveAttribute(
             "data-mode",
@@ -114,7 +114,7 @@ test("교육 초안을 새 브라우저 로그인에서 이어 쓰고 네 테마
           );
           await expect(root).toHaveAttribute(
             "data-density",
-            density === "기본" ? "default" : "compact",
+            density === "보통" ? "default" : "compact",
           );
           for (const width of [1440, 320]) {
             await page.setViewportSize({

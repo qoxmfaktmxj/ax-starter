@@ -50,7 +50,7 @@ for (const width of [1440, 320]) {
     await expect(reason).toHaveAccessibleDescription("신청 사유를 입력하세요.");
     await expect(revise).toHaveCount(0);
 
-    for (const brand of ["코발트", "ISU"]) {
+    for (const brand of ["이수 그린", "이수 블루"]) {
       for (const mode of ["라이트", "다크"]) {
         await openSettings(page);
         const settings = page.getByRole("dialog", { name: "화면 설정" });
@@ -59,7 +59,7 @@ for (const width of [1440, 320]) {
         await closeSettings(page);
         await expect(page.locator("html")).toHaveAttribute(
           "data-theme",
-          brand === "코발트" ? "cobalt" : "isu",
+          brand === "이수 그린" ? "isu-green" : "isu",
         );
         await expect(page.locator("html")).toHaveAttribute(
           "data-mode",

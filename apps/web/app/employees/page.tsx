@@ -30,6 +30,7 @@ import {
   type GridColumn,
   type GridSort,
 } from "../../../../packages/grid/DataGrid";
+import { formatDecimal } from "../../../../packages/ui/formatDecimal";
 import { EmployeeStatusBadge } from "../../../../packages/ui/workspace/EmployeeStatusBadge";
 import { EmployeeEditor } from "./EmployeeEditor";
 import { jsonPost } from "./employee-http";
@@ -338,37 +339,75 @@ export default function EmployeesPage() {
     return () => window.removeEventListener("beforeunload", warn);
   }, [mode, hasDraftChanges, expiredText]);
 
-  const columns = useMemo<GridColumn[]>(
-    () => [
-      { field: "employeeNo", label: "사번", kind: "text", editable: false },
-      { field: "name", label: "이름", kind: "text", editable: true },
-      { field: "orgName", label: "조직", kind: "text", editable: false },
-      { field: "hireDate", label: "입사일", kind: "date", editable: true },
+  const columns = useMemo<GridColumn[]>(() => {
+    const number: GridColumn = {
+      field: "employeeNo",
+      label: "사번",
+      kind: "text",
+      display: "identifier",
+      editable: false,
+    };
+    const name: GridColumn = {
+      field: "name",
+      label: "이름",
+      kind: "text",
+      display: "person",
+      editable: true,
+    };
+    const position: GridColumn = {
+      field: "position",
+      sortable: false,
+      label: "직책",
+      kind: "text",
+      editable: true,
+    };
+    const status: GridColumn = {
+      field: "status",
+      label: "상태",
+      kind: "status",
+      editable: true,
+    };
+    const date: GridColumn = {
+      field: "hireDate",
+      label: "입사일",
+      kind: "date",
+      editable: true,
+    };
+    return [
+      ...(mode === "browse" ? [name, number] : [number, name]),
+      {
+        field: "orgName",
+        label: "조직",
+        kind: "text",
+        editable: false,
+        sortable: false,
+      },
+      ...(mode === "browse" ? [position, status, date] : [date]),
       ...(me?.fields.salary?.read
         ? [
             {
               field: "monthlySalary" as const,
+              sortable: false,
               label: "월급",
               kind: "decimal" as const,
               editable: Boolean(me.fields.salary.write),
             },
           ]
         : []),
-      { field: "position", label: "직책", kind: "text", editable: true },
-      { field: "status", label: "상태", kind: "status", editable: true },
+      ...(mode === "batch-edit" ? [position, status] : []),
       ...(me?.fields.contact?.read
         ? [
             {
               field: "email" as const,
+              sortable: false,
               label: "이메일",
               kind: "text" as const,
               editable: Boolean(me.fields.contact.write),
             },
           ]
         : []),
-    ],
-    [me],
-  );
+    ];
+  }, [me, mode]);
 
   const loadRows = useCallback(
     async (startRow: number, endRow: number, sort: GridSort[]) => {
@@ -1026,29 +1065,6 @@ export default function EmployeesPage() {
             </a>
             <h1>{t("사원관리")}</h1>
           </div>
-          <div className="workspaceActions">
-            {canExport && (
-              <ExportActions
-                onRequest={(format) => void exportData(format)}
-                disabled={busy || exportBusy}
-                pending={
-                  !exportPending?.selected ? exportPending?.format : null
-                }
-              />
-            )}
-            {canEdit && (
-              <button
-                disabled={busy || loading}
-                className="modeAction"
-                onClick={() =>
-                  requestAction(mode === "browse" ? "batch-edit" : "browse")
-                }
-              >
-                <WorkspaceIcon name={mode === "browse" ? "edit" : "list"} />
-                {mode === "browse" ? t("일괄편집") : t("조회형")}
-              </button>
-            )}
-          </div>
         </header>
         <SearchPanel
           pending={loading}
@@ -1160,6 +1176,35 @@ export default function EmployeesPage() {
                       {t(") 상세 보기")}
                     </a>
                   )}
+                  <div className="workspaceActions">
+                    {canExport && (
+                      <ExportActions
+                        onRequest={(format) => void exportData(format)}
+                        disabled={busy || exportBusy}
+                        pending={
+                          !exportPending?.selected
+                            ? exportPending?.format
+                            : null
+                        }
+                      />
+                    )}
+                    {canEdit && (
+                      <button
+                        disabled={busy || loading}
+                        className="modeAction"
+                        onClick={() =>
+                          requestAction(
+                            mode === "browse" ? "batch-edit" : "browse",
+                          )
+                        }
+                      >
+                        <WorkspaceIcon
+                          name={mode === "browse" ? "edit" : "list"}
+                        />
+                        {mode === "browse" ? t("일괄편집") : t("조회형")}
+                      </button>
+                    )}
+                  </div>
                 </header>
                 {appliedFilters.length > 0 && (
                   <p className="employeeApplied">
@@ -1400,7 +1445,8 @@ export default function EmployeesPage() {
                         <div>
                           <dt>{t("월급")}</dt>
                           <dd>
-                            {currentEmployee.monthlySalary ?? t("미지정")}
+                            {formatDecimal(currentEmployee.monthlySalary) ||
+                              t("미지정")}
                           </dd>
                         </div>
                       )}

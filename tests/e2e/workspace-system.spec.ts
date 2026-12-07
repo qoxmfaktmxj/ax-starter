@@ -43,7 +43,7 @@ test("the component catalog shows three save states in all four themes", async (
     if (request.method() === "POST" && request.url().includes("/api/"))
       writes++;
   });
-  for (const brand of ["코발트", "ISU"]) {
+  for (const brand of ["이수 그린", "이수 블루"]) {
     for (const mode of ["라이트", "다크"]) {
       await openSettings(page);
       await page.getByRole("radio", { name: brand }).check();

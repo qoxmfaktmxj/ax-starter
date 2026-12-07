@@ -73,7 +73,7 @@ for (const width of [1440, 390]) {
         .getByRole("button", { name: "업무 메뉴", exact: true })
         .click();
     await page.getByRole("button", { name: "화면 설정" }).click();
-    await page.getByLabel("언어", { exact: true }).selectOption("en");
+    await page.getByRole("radio", { name: "English", exact: true }).check();
     await page.getByRole("button", { name: "Close", exact: true }).click();
     if (width <= 1080) await page.keyboard.press("Escape");
     await expect(cell).toHaveText(original + " 미확정");

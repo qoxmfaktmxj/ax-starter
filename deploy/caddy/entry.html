@@ -1,10 +1,11 @@
 {{- $pref := .Cookie "ax-appearance" -}}
-{{- $theme := "cobalt" -}}
+{{- $theme := "isu" -}}
 {{- $mode := "light" -}}
-{{- $density := "default" -}}
-{{- if regexMatch "^(isu|cobalt)[.](light|dark)([.](compact|default))?$" $pref -}}
+{{- $density := "compact" -}}
+{{- if regexMatch "^(isu|cobalt|isu-green|isu-gold|black)[.](light|dark)([.](compact|default))?$" $pref -}}
   {{- $parts := splitList "." $pref -}}
   {{- $theme = index $parts 0 -}}
+  {{- if eq $theme "cobalt" -}}{{- $theme = "isu" -}}{{- end -}}
   {{- $mode = index $parts 1 -}}
   {{- if eq (len $parts) 3 -}}{{- $density = index $parts 2 -}}{{- end -}}
 {{- end -}}

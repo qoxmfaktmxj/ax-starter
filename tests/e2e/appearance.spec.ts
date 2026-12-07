@@ -8,8 +8,9 @@ test("appearance choices update the grid without losing selection and survive na
 }) => {
   await signInToEmployees(page, "hr-admin");
   const root = page.locator("html");
+  await expect(root).toHaveAttribute("data-density", "compact");
   const settings = page.getByRole("button", { name: "화면 설정" });
-  await expect(root).toHaveAttribute("data-theme", "cobalt");
+  await expect(root).toHaveAttribute("data-theme", "isu");
   await expect(root).toHaveAttribute("data-mode", "light");
   await page
     .getByRole("row")
@@ -21,10 +22,14 @@ test("appearance choices update the grid without losing selection and survive na
   const buttons = new Set<string>();
   const surfaces = new Set<string>();
   for (const [brand, mode] of [
-    ["코발트", "라이트"],
-    ["ISU", "라이트"],
-    ["코발트", "다크"],
-    ["ISU", "다크"],
+    ["이수 골드", "라이트"],
+    ["블랙", "라이트"],
+    ["이수 그린", "라이트"],
+    ["이수 블루", "라이트"],
+    ["이수 골드", "다크"],
+    ["블랙", "다크"],
+    ["이수 그린", "다크"],
+    ["이수 블루", "다크"],
   ]) {
     await dialog.getByRole("radio", { name: brand }).check();
     await dialog.getByRole("radio", { name: mode }).check();
@@ -51,14 +56,14 @@ test("appearance choices update the grid without losing selection and survive na
       ).toBeGreaterThanOrEqual(4.5);
     }
   }
-  expect(buttons.size).toBe(4);
+  expect(buttons.size).toBe(8);
   expect(surfaces.size).toBe(2);
   await page.keyboard.press("Escape");
   await expect(settings).toBeFocused();
   await expect(page.locator(".detailCard")).toContainText("E001");
   await page.reload();
   await settings.click();
-  await expect(dialog.getByRole("radio", { name: "ISU" })).toBeChecked();
+  await expect(dialog.getByRole("radio", { name: "이수 블루" })).toBeChecked();
   await expect(dialog.getByRole("radio", { name: "다크" })).toBeChecked();
   for (const path of ["/audit", "/login"]) {
     const response = await page.goto(path);
@@ -89,7 +94,7 @@ test("mobile keyboard settings preserve the edit and recover from an invalid pre
   await openSettings(page);
   const dialog = page.getByRole("dialog", { name: "화면 설정" });
   const light = dialog.getByRole("radio", { name: "라이트" });
-  await expect(dialog.getByRole("radio", { name: "코발트" })).toBeChecked();
+  await expect(dialog.getByRole("radio", { name: "이수 블루" })).toBeChecked();
   await expect(light).toBeChecked();
   await light.focus();
   await page.keyboard.press("ArrowRight");

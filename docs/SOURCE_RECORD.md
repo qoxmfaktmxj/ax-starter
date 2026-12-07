@@ -171,3 +171,7 @@ NFS와 SMB는 각각 검증한 조합만 지원한다. 실제 파일을 받기 �
 - 원본 인증 구현은 이식하지 않는다. 이 저장소의 Better Auth 비밀번호 로그인과 SSO 경로를 유지하고 배경 및 화면 배치만 교체한다.
 - 기존 수면/하늘 장면, 구형 GLB와 텍스처, Draco 자산, 장면 생성 스크립트, 교체된 장면 전용 테스트는 사용하지 않는 구현으로 제거한다. 과거 검증 증거인 `output/` 파일과 작업 기록 문서는 보존한다.
 - 루트 `DESIGN.md` 부재는 기존 문서 drift로 기록한다. 이번 요청은 고정 참조 배경 이식이므로 전체 디자인 시스템 문서나 토큰을 새로 정의하지 않는다.
+
+## Vibe HR 업무 그리드 참고
+
+로컬 `vibe-hr` 커밋 `e6dac36`의 `frontend/src/components/hr/employee-master-grid.tsx`에서 식별 열 고정과 데이터별 열 폭을, `frontend/src/components/grid/grid-standard-toolbar.tsx`에서 업무 행동 묶음을, `frontend/src/app/globals.css`에서 머리글/교차 행/선택 면의 구분을 참고했다. AX Starter는 이름 기준 조회, 화면 폭에 따른 고정 해제와 기존 DataGrid 계약에 맞게 구성했다. 적용 파일은 [그리드](../packages/grid/DataGrid.tsx), [테마](../packages/grid/theme.ts), [사원관리](../apps/web/app/employees/page.tsx)다.
