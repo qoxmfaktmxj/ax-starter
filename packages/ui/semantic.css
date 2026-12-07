@@ -38,7 +38,6 @@
 
   --color-login-action: var(--color-primary-fill);
   --color-login-action-hover: var(--color-primary-hover);
-  --color-exhibit-caption: #faf8f4;
   --color-login-canvas: #eef2f3;
   --color-login-slogan-challenge: var(--brand-isu-green);
   --color-login-slogan-share: var(--brand-isu-blue);
@@ -111,7 +110,6 @@
   --work-pending: var(--color-warning);
   --work-pending-bg: #43351d;
   --color-text-login: var(--color-text);
-  --color-exhibit-caption: var(--color-surface-subtle);
   --color-login-canvas: var(--color-canvas);
   --color-login-panel: color-mix(
     in srgb,
@@ -119,6 +117,15 @@
     transparent
   );
   --color-login-panel-border: var(--color-border-strong);
+}
+
+:root:is([data-theme="isu"], :not([data-theme])) {
+  --color-primary-ink: var(--neutral-white);
+  --color-primary-fill: color-mix(in srgb, var(--brand-isu-blue) 80%, black);
+  --color-primary-hover: color-mix(in srgb, var(--brand-isu-blue) 72%, black);
+}
+:root[data-mode="dark"][data-theme="isu"] {
+  --color-primary-fill: color-mix(in srgb, var(--brand-isu-blue) 85%, black);
 }
 
 :root[data-mode="dark"][data-theme="black"] {

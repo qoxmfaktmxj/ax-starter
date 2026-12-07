@@ -61,13 +61,21 @@ function EditableHeading({ displayName }: { displayName: string }) {
   );
 }
 
-const minWidth = {
+const editMinWidth = {
   person: 146,
   identifier: 84,
   decimal: 204,
   date: 116,
   status: 84,
   text: 104,
+} as const;
+
+// 조회 열은 상세 패널이 열리면 먼저 폭을 양보한다. 금액과 편집기는 입력에 필요한 폭을 유지한다.
+const browseMinWidth = {
+  ...editMinWidth,
+  identifier: 72,
+  date: 104,
+  text: 84,
 } as const;
 
 export interface GridColumn {
@@ -356,9 +364,13 @@ export function DataGrid<TRow extends { id: string }>(
           },
         },
         minWidth:
-          column.field === "email"
-            ? 196
-            : minWidth[column.display ?? column.kind],
+          props.mode === "browse"
+            ? browseMinWidth[column.display ?? column.kind]
+            : column.field === "email"
+              ? 196
+              : editMinWidth[column.display ?? column.kind],
+        initialWidth:
+          column.display === "person" ? editMinWidth.person : undefined,
         tooltipField: column.field as ColDef<TRow>["field"],
         flex:
           column.display === "person" || column.field === "orgName" ? 1.35 : 1,

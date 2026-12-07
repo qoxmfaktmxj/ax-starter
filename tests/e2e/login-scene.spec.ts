@@ -12,14 +12,14 @@ for (const [width, height] of [
     await page.goto("/login");
     const mark = page.getByRole("img", { name: "이수그룹" });
     await expect(mark).toBeVisible();
-    await expect(page.locator(".loginExhibit figcaption > span")).toHaveText([
-      "세제 원료 LAB",
-      "전고체전지 소재 황화리튬",
-      "고다층 인쇄회로기판",
-      "브라운스톤 주거 건축",
-      "효소대체치료제",
-      "기업 인사 솔루션",
-    ]);
+    const exhibit = page.locator(".loginExhibit");
+    await expect(exhibit).toHaveText("");
+    await exhibit
+      .locator("img")
+      .evaluate((image: HTMLImageElement) => image.decode());
+    expect((await exhibit.boundingBox())?.height).toBe(
+      (await exhibit.locator("img").boundingBox())?.height,
+    );
     await expect(mark).toHaveJSProperty("complete", true);
     expect(
       await mark.evaluate((node) => (node as HTMLImageElement).naturalWidth),

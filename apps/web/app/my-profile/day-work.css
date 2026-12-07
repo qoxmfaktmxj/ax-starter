@@ -1,0 +1,189 @@
+.dayWork {
+  max-width: 64rem;
+  min-width: 0;
+  margin-bottom: 24px;
+}
+.dayWork h2,
+.dayWork h3 {
+  margin: 0;
+}
+.dayWorkControls,
+.dayWorkPeriod,
+.dayWorkTabs,
+.dayWorkClosing,
+.dayWorkFields {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.dayWorkControls,
+.dayWorkPeriod,
+.dayWorkClosing {
+  margin-block: 16px;
+}
+.dayWorkControls strong,
+.dayWorkPeriod h3 {
+  margin-inline-end: auto;
+}
+.dayWorkTabs {
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.dayWork input:not([type="checkbox"]),
+.dayWork select,
+.dayWork textarea {
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  padding: 6px 8px;
+  color: var(--color-text);
+  background: var(--color-surface);
+  font: inherit;
+  max-width: 100%;
+}
+.dayWorkTotals {
+  display: flex;
+  gap: 16px 48px;
+  flex-wrap: wrap;
+  padding: 16px;
+  background: var(--color-surface-subtle);
+}
+.dayWorkTotals dt,
+.dayWorkClosing small {
+  color: var(--color-text-on-subtle);
+}
+.dayWorkTotals dd {
+  font-size: 20px;
+  font-weight: 650;
+  margin: 2px 0;
+}
+.dayWorkTable {
+  overflow-x: auto;
+}
+.dayWorkTable table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 580px;
+  font-variant-numeric: tabular-nums;
+}
+.dayWorkTable :is(td, th) {
+  padding: 8px;
+  text-align: start;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+.dayWorkTable summary {
+  cursor: pointer;
+  color: var(--color-link);
+}
+.dayWorkTable details div {
+  white-space: nowrap;
+}
+.dayWorkForm {
+  max-width: 42rem;
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  margin-block: 18px;
+  padding-block: 16px;
+  border-top: 1px solid var(--color-border);
+}
+.dayWorkFields {
+  align-items: end;
+}
+.dayWorkFields label,
+.dayWorkForm label:has(textarea) {
+  display: grid;
+  gap: 3px;
+}
+.dayWorkForm label:has(textarea),
+.dayWorkForm textarea {
+  width: 100%;
+}
+.dayWorkForm fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.dayWorkCorrection {
+  border-bottom: 1px solid var(--color-border);
+  padding-block: 12px;
+  overflow-wrap: anywhere;
+}
+.dayWorkCorrection p {
+  margin: 5px 0;
+}
+.dayWork [role="alert"] {
+  color: var(--color-danger);
+}
+
+.dayWorkShow {
+  display: block;
+  margin-bottom: 8px;
+}
+@media (max-width: 650px) {
+  .dayWorkTable table {
+    min-width: 0;
+  }
+  .dayWorkTable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .dayWorkTable tbody,
+  .dayWorkTable tr {
+    display: block;
+  }
+  .dayWorkTable tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+    border-bottom: 1px solid var(--color-border);
+    padding-block: 10px;
+  }
+  .dayWorkTable :is(th, td) {
+    border: 0;
+    padding: 0;
+  }
+  .dayWorkTable th {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .dayWorkTable td:last-child {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: end;
+  }
+  .dayWorkTable td:not(:last-child)::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+  .dayWorkTable td:nth-child(2),
+  .dayWorkTable td:nth-child(4) {
+    grid-column: 1;
+  }
+  .dayWorkTable td:nth-child(3),
+  .dayWorkTable td:nth-child(5) {
+    grid-column: 2;
+  }
+  .dayWorkControls input {
+    width: 145px;
+  }
+}
+
+.dayWorkDeviation {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+.dayWorkNote {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}

@@ -13,8 +13,8 @@ const shortcuts: {
     label: "내 인사정보",
     href: "/my-profile",
     icon: "user",
-    detail: "내 사번, 재직 상태와 소속 확인",
-    permissions: ["emp.read"],
+    detail: "내 출퇴근 기록과 근무시간 확인",
+    permissions: ["emp.read", "attendance.self"],
     group: "HR",
   },
   {

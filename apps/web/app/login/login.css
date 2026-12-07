@@ -73,28 +73,6 @@
   width: 100%;
   height: auto;
 }
-.loginExhibit figcaption {
-  display: grid;
-  grid-template-columns: 19fr 12fr 18fr 14fr 15fr 22fr;
-  text-align: center;
-  background: var(--color-exhibit-caption);
-  padding: 12px 0;
-  align-items: start;
-}
-.loginExhibit figcaption span {
-  min-width: 0;
-  padding-inline: 2px;
-  overflow-wrap: anywhere;
-  font-size: var(--font-size-sm);
-  line-height: 1.4;
-  color: var(--color-text-on-subtle);
-}
-@media (max-width: 1023px) {
-  .loginExhibit figcaption {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    row-gap: 10px;
-  }
-}
 .loginCardColumn,
 .loginPanel {
   width: 100%;
@@ -220,14 +198,6 @@
   }
   .loginExhibit {
     margin-top: 16px;
-  }
-  .loginExhibit figcaption {
-    text-align: start;
-    padding: 10px;
-    gap: 8px;
-  }
-  .loginExhibit figcaption span {
-    font-size: 12px;
   }
 }
 @media (max-width: 767px) and (max-height: 700px) {

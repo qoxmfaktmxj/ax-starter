@@ -13,15 +13,6 @@ const TOO_MANY_ATTEMPTS = "로그인 시도가 많습니다. 잠시 후 다시 �
 const UNREACHABLE =
   "로그인 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.";
 
-const products = [
-  "세제 원료 LAB",
-  "전고체전지 소재 황화리튬",
-  "고다층 인쇄회로기판",
-  "브라운스톤 주거 건축",
-  "효소대체치료제",
-  "기업 인사 솔루션",
-] as const;
-
 export default function LoginScreen({
   desktop = false,
 }: { desktop?: boolean } = {}) {
@@ -105,11 +96,6 @@ export default function LoginScreen({
               height="793"
               alt={t("여섯 계열사의 대표 사업을 나타내는 소재와 모형")}
             />
-            <figcaption>
-              {products.map((product) => (
-                <span key={product}>{t(product)}</span>
-              ))}
-            </figcaption>
           </figure>
         </div>
         <div className="loginCardColumn">

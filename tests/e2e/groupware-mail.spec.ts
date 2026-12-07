@@ -35,7 +35,7 @@ test("그룹웨어 로그인에서 HR과 ERP의 실제 업무로 진입한다", 
   await page.getByRole("button", { name: "로그아웃" }).click();
   await expect(page).toHaveURL("/login");
   await signInWithPassword(page, "purchase-buyer");
-  await expect(apps.getByRole("link", { name: /HR 시스템/ })).toHaveCount(0);
+  await expect(apps.getByRole("link", { name: /HR 시스템/ })).toBeVisible();
   await apps.getByRole("link", { name: /ERP 시스템/ }).click();
   await page
     .getByRole("region", { name: "업무 바로가기" })

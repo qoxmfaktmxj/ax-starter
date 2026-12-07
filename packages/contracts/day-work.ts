@@ -1,0 +1,107 @@
+import { z } from "zod";
+import { punchKinds, type PunchKind } from "./attendance";
+const day = z.iso.date().refine((d) => d >= "1900-01-01" && d <= "9998-12-31");
+const time = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
+export const planFields = z
+  .strictObject({
+    from: day,
+    to: day,
+    weekdays: z.array(z.number().int().min(1).max(7)).min(1).max(7),
+    daysOff: z.array(day).max(370).default([]),
+    start: time,
+    end: time,
+    breakStart: time.nullable(),
+    breakEnd: time.nullable(),
+  })
+  .refine(
+    (p) =>
+      p.from <= p.to &&
+      p.daysOff.every((d) => p.from <= d && d <= p.to) &&
+      p.start < p.end &&
+      new Set(p.weekdays).size === p.weekdays.length &&
+      ((p.breakStart === null && p.breakEnd === null) ||
+        (p.breakStart !== null &&
+          p.breakEnd !== null &&
+          p.start <= p.breakStart &&
+          p.breakStart < p.breakEnd &&
+          p.breakEnd <= p.end &&
+          !(p.start === p.breakStart && p.end === p.breakEnd))),
+  );
+export type Plan = z.infer<typeof planFields>;
+export const workDate = day;
+export const workCommand = z.discriminatedUnion("type", [
+  z.strictObject({
+    type: z.literal("assign"),
+    id: z.uuid(),
+    employeeNo: z.string().min(1).max(20),
+    plan: planFields,
+  }),
+  z.strictObject({
+    type: z.literal("request"),
+    id: z.uuid(),
+    day,
+    reason: z.string().trim().min(1).max(500),
+    entries: z
+      .array(z.strictObject({ time, kind: z.enum(punchKinds) }))
+      .min(1)
+      .max(12),
+  }),
+  z.strictObject({
+    type: z.literal("decide"),
+    employeeNo: z.string().min(1).max(20),
+    id: z.uuid(),
+    approve: z.boolean(),
+  }),
+  z.strictObject({
+    type: z.literal("close"),
+    employeeNo: z.string().min(1).max(20),
+    month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+    version: z.string().length(64),
+  }),
+]);
+export type WorkCommand = z.infer<typeof workCommand>;
+export type ExtraPunch = { time: string; kind: PunchKind };
+export type DayStatus =
+  | "unassigned"
+  | "rest"
+  | "planned"
+  | "missing"
+  | "open"
+  | "unscheduled"
+  | "review"
+  | "complete";
+export type WorkDay = {
+  date: string;
+  plan: Plan | null;
+  scheduled: boolean;
+  planned: number;
+  workedMs: number;
+  first: string | null;
+  last: string | null;
+  status: DayStatus;
+  events: { at: string; kind: PunchKind; corrected: boolean }[];
+};
+export type WorkTotals = { planned: number; worked: number; issues: number };
+export type Correction = {
+  id: string;
+  day: string;
+  reason: string;
+  entries: ExtraPunch[];
+  status: "pending" | "approved" | "rejected";
+};
+export type WorkSheet = {
+  employeeNo: string;
+  name: string;
+  date: string;
+  today: string;
+  week: WorkDay[];
+  weekly: WorkTotals;
+  month: WorkDay[];
+  monthly: WorkTotals;
+  plans: Plan[];
+  corrections: Correction[];
+  closedAt: string | null;
+  version: string;
+  canClose: boolean;
+  self: boolean;
+};

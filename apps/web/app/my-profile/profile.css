@@ -16,3 +16,128 @@
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+
+.attendancePanel {
+  max-width: 60rem;
+  margin: 0 0 32px;
+}
+.attendancePanel h2,
+.attendancePanel h3 {
+  margin: 0;
+}
+.attendancePanel h3 {
+  font-size: 16px;
+}
+.attendanceHeader,
+.attendanceDate,
+.attendanceActions,
+.attendanceSummary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.attendanceHeader {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 12px;
+}
+.attendanceHeader [role="group"] {
+  display: flex;
+  gap: 6px;
+}
+.attendanceDate {
+  padding-block: 12px 16px;
+}
+.attendanceDate input {
+  padding: 5px 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  font: inherit;
+}
+.attendanceSummary {
+  justify-content: space-between;
+  background: var(--color-surface-subtle);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.attendanceSummary strong {
+  display: block;
+  font-size: 32px;
+  font-variant-numeric: tabular-nums;
+}
+.attendanceSummary p,
+.attendanceDate small,
+.attendanceRoster small {
+  color: var(--color-text-muted);
+}
+.attendanceSummary p {
+  margin: 0;
+}
+.attendanceActions {
+  margin-top: 8px;
+}
+.attendancePanel [role="alert"] {
+  color: var(--color-danger);
+}
+.attendanceEvents {
+  padding: 0;
+  list-style: none;
+  margin: 8px 0;
+}
+.attendanceEvents li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--color-border);
+}
+.attendanceEvents time,
+.attendanceRoster {
+  font-variant-numeric: tabular-nums;
+}
+.attendanceRoster {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 12px;
+}
+.attendanceRoster th,
+.attendanceRoster td {
+  text-align: start;
+  padding: 8px 5px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+.attendanceRoster small {
+  display: block;
+}
+.attendanceRoster summary {
+  cursor: pointer;
+  color: var(--color-link);
+}
+@media (max-width: 600px) {
+  .attendanceSummary {
+    padding: 14px;
+  }
+  .attendanceRoster {
+    font-size: 12px;
+  }
+  .attendanceRoster .attendanceEvents li {
+    display: grid;
+    gap: 0;
+  }
+}
+
+.attendancePerson {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font: inherit;
+  cursor: pointer;
+}

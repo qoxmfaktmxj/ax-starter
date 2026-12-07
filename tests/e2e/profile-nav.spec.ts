@@ -20,19 +20,19 @@ test("직원이 내 인사정보에서 본인 사번과 조직만 확인한다",
   await expect(details).toContainText("E002");
 });
 
-test("사원 조회 권한 없는 계정은 내 인사정보 주소를 직접 열어도 프로필을 읽을 수 없다", async ({
+test("사원 원장 조회 권한이 없는 직원은 본인 타각만 사용할 수 있다", async ({
   page,
 }) => {
   await signInWithPassword(page, "purchase-buyer");
   await expect(page).toHaveURL("/");
+  await page
+    .getByRole("navigation", { name: "주 메뉴" })
+    .getByRole("link", { name: "내 인사정보", exact: true })
+    .click();
   await expect(
-    page
-      .getByRole("navigation", { name: "주 메뉴" })
-      .getByRole("link", { name: "내 인사정보", exact: true }),
-  ).toHaveCount(0);
-  await page.goto("/my-profile");
-  await expect(page.getByRole("main").getByRole("alert")).toHaveText(
-    "인사 정보를 조회할 권한이 없습니다",
-  );
+    page.getByRole("heading", { name: "오늘 근무시간" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "소속 근태" })).toHaveCount(0);
   await expect(page.locator("dl")).toHaveCount(0);
+  expect((await page.request.get("/api/attendance/team")).status()).toBe(403);
 });

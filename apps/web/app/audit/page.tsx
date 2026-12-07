@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   ActionButton,
   GridPanel,
+  GridLayout,
   WorkspaceShell,
 } from "@/packages/ui/workspace/Workspace";
 import { signOutWorkspace } from "../leaveWorkspace";
@@ -104,78 +105,80 @@ export default function AuditPage() {
             </ActionButton>
           )}
         </header>
-        <GridPanel title="감사 기록 목록">
-          <div aria-busy={state === "loading"}>
-            {state === "authError" && (
-              <p className="auditMessage" role="alert">
-                {t(authError)}
-              </p>
-            )}
-            {state === "loading" && (
-              <p className="auditMessage" role="status">
-                {t("감사 기록을 불러오고 있습니다.")}
-              </p>
-            )}
-            {state === "forbidden" && (
-              <p className="auditMessage" role="status">
-                {t("감사 기록을 조회할 권한이 없습니다.")}
-              </p>
-            )}
-            {state === "error" && (
-              <div className="auditMessage" role="alert">
-                <p>{t("감사 기록을 불러오지 못했습니다.")}</p>
-                <ActionButton onClick={() => void loadAudit()}>
-                  {t("다시 조회")}
-                </ActionButton>
-              </div>
-            )}
-            {state === "loaded" && rows.length === 0 && (
-              <p className="auditMessage" role="status">
-                {t("표시할 감사 기록이 없습니다.")}
-              </p>
-            )}
-            {state === "loaded" && rows.length > 0 && (
-              <div
-                className="auditTableScroll"
-                role="region"
-                aria-label={t("감사 기록 표, 가로 스크롤 가능")}
-                tabIndex={0}
-              >
-                <table className="auditTable">
-                  <caption className="auditVisuallyHidden">
-                    {t("최근 감사 기록 최대 100건")}
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">{t("발생 시각")}</th>
-                      <th scope="col">{t("작업")}</th>
-                      <th scope="col">{t("결과")}</th>
-                      <th scope="col">{t("변경 항목")}</th>
-                      <th scope="col">{t("처리 주체")}</th>
-                      <th scope="col">{t("출처")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((row) => (
-                      <tr key={row.id}>
-                        <td>
-                          <time dateTime={row.occurredAt}>
-                            {dateFormat.format(new Date(row.occurredAt))}
-                          </time>
-                        </td>
-                        <td>{row.action}</td>
-                        <td>{row.outcome}</td>
-                        <td>{row.changedFields?.join(", ") || t("없음")}</td>
-                        <td>{row.actorId ?? t("시스템")}</td>
-                        <td>{row.source}</td>
+        <GridLayout fitViewport>
+          <GridPanel title="감사 기록 목록">
+            <div aria-busy={state === "loading"}>
+              {state === "authError" && (
+                <p className="auditMessage" role="alert">
+                  {t(authError)}
+                </p>
+              )}
+              {state === "loading" && (
+                <p className="auditMessage" role="status">
+                  {t("감사 기록을 불러오고 있습니다.")}
+                </p>
+              )}
+              {state === "forbidden" && (
+                <p className="auditMessage" role="status">
+                  {t("감사 기록을 조회할 권한이 없습니다.")}
+                </p>
+              )}
+              {state === "error" && (
+                <div className="auditMessage" role="alert">
+                  <p>{t("감사 기록을 불러오지 못했습니다.")}</p>
+                  <ActionButton onClick={() => void loadAudit()}>
+                    {t("다시 조회")}
+                  </ActionButton>
+                </div>
+              )}
+              {state === "loaded" && rows.length === 0 && (
+                <p className="auditMessage" role="status">
+                  {t("표시할 감사 기록이 없습니다.")}
+                </p>
+              )}
+              {state === "loaded" && rows.length > 0 && (
+                <div
+                  className="auditTableScroll"
+                  role="region"
+                  aria-label={t("감사 기록 표, 가로 스크롤 가능")}
+                  tabIndex={0}
+                >
+                  <table className="auditTable">
+                    <caption className="auditVisuallyHidden">
+                      {t("최근 감사 기록 최대 100건")}
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">{t("발생 시각")}</th>
+                        <th scope="col">{t("작업")}</th>
+                        <th scope="col">{t("결과")}</th>
+                        <th scope="col">{t("변경 항목")}</th>
+                        <th scope="col">{t("처리 주체")}</th>
+                        <th scope="col">{t("출처")}</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        </GridPanel>
+                    </thead>
+                    <tbody>
+                      {rows.map((row) => (
+                        <tr key={row.id}>
+                          <td>
+                            <time dateTime={row.occurredAt}>
+                              {dateFormat.format(new Date(row.occurredAt))}
+                            </time>
+                          </td>
+                          <td>{row.action}</td>
+                          <td>{row.outcome}</td>
+                          <td>{row.changedFields?.join(", ") || t("없음")}</td>
+                          <td>{row.actorId ?? t("시스템")}</td>
+                          <td>{row.source}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </GridPanel>
+        </GridLayout>
       </section>
     </WorkspaceShell>
   );

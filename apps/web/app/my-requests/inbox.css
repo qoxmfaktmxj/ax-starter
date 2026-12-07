@@ -26,7 +26,7 @@
 .inboxColumns {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  align-items: start;
+  align-items: stretch;
   gap: var(--space-4);
 }
 .inboxPanel {

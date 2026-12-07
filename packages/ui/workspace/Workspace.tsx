@@ -512,10 +512,21 @@ export function SearchPanel({
   );
 }
 
-export function GridLayout({ children }: { children: ReactNode }) {
+export function GridLayout({
+  children,
+  fitViewport = false,
+}: {
+  children: ReactNode;
+  fitViewport?: boolean;
+}) {
   const panels = Children.toArray(children);
   return (
-    <div className="workGridLayout" data-count={panels.length}>
+    <div
+      className={
+        fitViewport ? "workGridLayout workspaceResultArea" : "workGridLayout"
+      }
+      data-count={panels.length}
+    >
       {panels}
     </div>
   );

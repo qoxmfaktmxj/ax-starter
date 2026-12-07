@@ -12,12 +12,15 @@ test("상단 메뉴 미리보기, 고정, 해제와 키보드 탐색", async ({ 
   const hr = nav.getByRole("button", { name: "HR", exact: true });
   const first = nav.getByRole("link", { name: "내 인사정보", exact: true });
   await hr.hover();
+  await expect(hr).toHaveCSS("border-inline-start-width", "0px");
+  await expect(hr).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(first).toBeVisible();
   await page
     .getByRole("link", { name: "받은편지함 열기", exact: true })
     .hover();
   await expect(first).toBeHidden();
   await hr.click();
+  await expect(hr).toHaveCSS("box-shadow", "none");
   await nav.getByRole("button", { name: "ERP", exact: true }).hover();
   await expect(first).toBeVisible();
   await hr.click();

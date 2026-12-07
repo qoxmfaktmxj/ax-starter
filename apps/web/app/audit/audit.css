@@ -57,3 +57,18 @@
   white-space: nowrap;
   border: 0;
 }
+
+.workspaceResultArea .workspaceTablePanel > div:has(> .auditTableScroll) {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  flex: 1;
+}
+.auditTableScroll {
+  overflow: auto;
+}
+.auditTable thead th {
+  position: sticky;
+  top: 0;
+  background: var(--color-surface-subtle);
+}

@@ -7,6 +7,7 @@ import { availableShortcuts, groupwareMenu } from "../home/navigation";
 import { signOutWorkspace } from "../leaveWorkspace";
 import { scopeLabel } from "../useWorkspaceUser";
 import type { MyProfile } from "./loadMyProfile";
+import { AttendancePanel } from "./AttendancePanel";
 import "./profile.css";
 
 export function ProfileView({ data }: { data: MyProfile }) {
@@ -27,12 +28,20 @@ export function ProfileView({ data }: { data: MyProfile }) {
         <header className="workspaceHeader">
           <h1>{t("내 인사정보")}</h1>
         </header>
+        {data?.permissions.includes("attendance.self") && (
+          <AttendancePanel
+            teamAllowed={data.permissions.includes("attendance.team")}
+          />
+        )}
         {!data?.permissions.includes("emp.read") ? (
-          <p role="alert">{t("인사 정보를 조회할 권한이 없습니다")}</p>
+          data?.permissions.includes("attendance.self") ? null : (
+            <p role="alert">{t("인사 정보를 조회할 권한이 없습니다")}</p>
+          )
         ) : !profile ? (
           <p role="status">{t("계정에 연결된 사원이 없습니다.")}</p>
         ) : (
           <section aria-label={t("기본 정보")}>
+            <h2>{t("기본 정보")}</h2>
             <dl className="profileFacts">
               <div>
                 <dt>{t("사번")}</dt>

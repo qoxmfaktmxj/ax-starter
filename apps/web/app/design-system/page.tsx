@@ -142,6 +142,8 @@ function CourseDetailTabs({
 }
 
 const permissionNames: Record<Permission, string> = {
+  "attendance.self": "내 근태",
+  "attendance.team": "소속 근태",
   "chat.use": "직원 채팅",
   "chat.retention.manage": "채팅 보관 설정",
   "mail.use": "메일 송수신",
@@ -463,7 +465,7 @@ export default function DesignSystemPage() {
                   onChange={(e) => setDraft(e.target.value)}
                 />
               </SearchPanel>
-              <GridLayout>
+              <GridLayout fitViewport>
                 <ExampleGrid
                   key={revision}
                   pageSize={settings.pageSize}

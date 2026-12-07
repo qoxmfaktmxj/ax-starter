@@ -56,7 +56,7 @@
 }
 .employeeWorkspace .workspaceFilters button[type="submit"]:hover,
 .employeeDetailHeader .employeeEditTrigger:hover {
-  background: var(--color-primary-fill);
+  background: var(--color-primary-hover);
   color: var(--color-primary-ink);
 }
 .employeeWorkspace .workspaceActions .modeAction {
@@ -68,7 +68,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
-  align-items: start;
+  align-items: stretch;
   margin-top: var(--space-4);
 }
 
@@ -386,11 +386,5 @@
   }
   .employeeListHeader .employeeDetailJump {
     margin-inline-start: auto;
-  }
-}
-
-@media (min-width: 1081px) {
-  .employeeList .workspaceGridArea {
-    height: clamp(320px, calc(100dvh - 356px), 860px);
   }
 }

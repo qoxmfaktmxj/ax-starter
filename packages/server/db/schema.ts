@@ -614,3 +614,120 @@ export const chatRetention = pgTable(
     ),
   ],
 );
+
+export const attendancePunches = pgTable(
+  "attendance_punches",
+  {
+    seq: bigserial("seq", { mode: "number" }).primaryKey(),
+    requestId: uuid("request_id").notNull(),
+    employeeId: uuid("employee_id")
+      .notNull()
+      .references(() => employees.id),
+    orgId: uuid("org_id")
+      .notNull()
+      .references(() => organizations.id),
+    actorId: uuid("actor_id")
+      .notNull()
+      .references(() => appUsers.id),
+    kind: text("kind")
+      .notNull()
+      .$type<import("../../contracts/attendance").PunchKind>(),
+    correctionId: uuid("correction_id").references(
+      (): AnyPgColumn => punchCorrections.id,
+    ),
+    previousId: uuid("previous_id"),
+    at: timestamp("at", { withTimezone: true, precision: 3 }).notNull(),
+  },
+  (t) => [
+    unique("attendance_employee_request").on(t.employeeId, t.requestId),
+    index("attendance_employee_time").on(t.employeeId, t.at, t.seq),
+    check("attendance_kind", sql`${t.kind} in ('IN','OUT','BREAK','RESUME')`),
+  ],
+);
+
+export const dayWorkPlans = pgTable(
+  "day_work_plans",
+  {
+    id: uuid("id").primaryKey(),
+    employeeId: uuid("employee_id")
+      .notNull()
+      .references(() => employees.id),
+    orgId: uuid("org_id")
+      .notNull()
+      .references(() => organizations.id),
+    startDate: date("start_date").notNull(),
+    endDate: date("end_date").notNull(),
+    plan: jsonb("plan")
+      .notNull()
+      .$type<import("../../contracts/day-work").Plan>(),
+    assignedBy: uuid("assigned_by")
+      .notNull()
+      .references(() => appUsers.id),
+  },
+  (t) => [
+    index("day_work_plan_period").on(t.employeeId, t.startDate, t.endDate),
+    check("day_work_plan_range", sql`${t.startDate} <= ${t.endDate}`),
+  ],
+);
+export const punchCorrections = pgTable(
+  "punch_corrections",
+  {
+    id: uuid("id").primaryKey(),
+    employeeId: uuid("employee_id")
+      .notNull()
+      .references(() => employees.id),
+    orgId: uuid("org_id")
+      .notNull()
+      .references(() => organizations.id),
+    day: date("day").notNull(),
+    reason: text("reason").notNull(),
+    entries: jsonb("entries")
+      .notNull()
+      .$type<import("../../contracts/day-work").ExtraPunch[]>(),
+    status: text("status")
+      .notNull()
+      .$type<"pending" | "approved" | "rejected">()
+      .default("pending"),
+    requestedBy: uuid("requested_by")
+      .notNull()
+      .references(() => appUsers.id),
+    requestedAt: timestamp("requested_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    decidedBy: uuid("decided_by").references(() => appUsers.id),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+  },
+  (t) => [
+    index("correction_period").on(t.employeeId, t.day),
+    uniqueIndex("correction_one_pending_day")
+      .on(t.employeeId, t.day)
+      .where(sql`${t.status}='pending'`),
+    check(
+      "correction_status",
+      sql`${t.status} in ('pending','approved','rejected')`,
+    ),
+  ],
+);
+export const dayWorkClosures = pgTable(
+  "day_work_closures",
+  {
+    orgId: uuid("org_id")
+      .notNull()
+      .references(() => organizations.id),
+    employeeId: uuid("employee_id")
+      .notNull()
+      .references(() => employees.id),
+    month: text("month").notNull(),
+    days: jsonb("days")
+      .notNull()
+      .$type<import("../../contracts/day-work").WorkDay[]>(),
+    version: text("version").notNull(),
+    closedBy: uuid("closed_by")
+      .notNull()
+      .references(() => appUsers.id),
+    closedAt: timestamp("closed_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.employeeId, t.month] })],
+);

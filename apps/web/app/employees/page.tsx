@@ -1148,7 +1148,7 @@ export default function EmployeesPage() {
             {t("초기화")}
           </ActionButton>
         </SearchPanel>
-        <div className="employeeResults">
+        <div className="employeeResults workspaceResultArea">
           <div className="employeeList">
             <GridLayout>
               <GridPanel>
@@ -1307,47 +1307,49 @@ export default function EmployeesPage() {
                     />
                   )}
                 </div>
+                <div className="workspaceMessages" aria-live="polite">
+                  {loading && (
+                    <p role="status">{t("행을 불러오고 있습니다.")}</p>
+                  )}
+                  {error && (
+                    <p className="error" role="alert">
+                      {t(error)}
+                    </p>
+                  )}
+                  {conflicts.map((item) => (
+                    <p key={item.rowId}>
+                      {t("충돌 행")}{" "}
+                      {draftRows.find((row) => row.id === item.rowId)
+                        ?.employeeNo ?? item.rowId}
+                      {t(": 현재 버전")} {item.currentVersion}
+                    </p>
+                  ))}
+                  {rowErrors.map((item, index) => (
+                    <p key={`${item.rowKey}:${item.field ?? ""}:${index}`}>
+                      {t("입력 오류")}{" "}
+                      {draftRows.find((row) => row.id === item.rowKey)
+                        ?.employeeNo ?? item.rowKey}
+                      {item.field
+                        ? ` ${item.field === "orgId" ? "조직" : (columns.find((column) => column.field === item.field)?.label ?? item.field)}`
+                        : ""}
+                      : {item.message}
+                    </p>
+                  ))}
+                  {notice && (
+                    <p className="success" role="status">
+                      {t(notice)}
+                    </p>
+                  )}
+                  {mode === "batch-edit" && !draftRows.length && !loading && (
+                    <p>
+                      {t(
+                        "조회 조건에 맞는 사원이 없습니다. 조회 조건을 바꿔 주세요.",
+                      )}
+                    </p>
+                  )}
+                </div>
               </GridPanel>
             </GridLayout>
-            <div className="workspaceMessages" aria-live="polite">
-              {loading && <p role="status">{t("행을 불러오고 있습니다.")}</p>}
-              {error && (
-                <p className="error" role="alert">
-                  {t(error)}
-                </p>
-              )}
-              {conflicts.map((item) => (
-                <p key={item.rowId}>
-                  {t("충돌 행")}{" "}
-                  {draftRows.find((row) => row.id === item.rowId)?.employeeNo ??
-                    item.rowId}
-                  {t(": 현재 버전")} {item.currentVersion}
-                </p>
-              ))}
-              {rowErrors.map((item, index) => (
-                <p key={`${item.rowKey}:${item.field ?? ""}:${index}`}>
-                  {t("입력 오류")}{" "}
-                  {draftRows.find((row) => row.id === item.rowKey)
-                    ?.employeeNo ?? item.rowKey}
-                  {item.field
-                    ? ` ${item.field === "orgId" ? "조직" : (columns.find((column) => column.field === item.field)?.label ?? item.field)}`
-                    : ""}
-                  : {item.message}
-                </p>
-              ))}
-              {notice && (
-                <p className="success" role="status">
-                  {t(notice)}
-                </p>
-              )}
-              {mode === "batch-edit" && !draftRows.length && !loading && (
-                <p>
-                  {t(
-                    "조회 조건에 맞는 사원이 없습니다. 조회 조건을 바꿔 주세요.",
-                  )}
-                </p>
-              )}
-            </div>
           </div>
           {(selectedIds.length > 0 || exportJob) && (
             <aside

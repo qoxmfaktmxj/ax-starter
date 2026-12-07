@@ -296,7 +296,7 @@ export default function ApprovalsPage() {
         {!authorized ? (
           <p role="alert">{t("이 목록에 접근할 권한이 없습니다.")}</p>
         ) : (
-          <div className="inboxColumns">
+          <div className="inboxColumns workspaceResultArea">
             <section className="inboxPanel" aria-label={t("결재 목록")}>
               <header>
                 <h2 id="approval-list-title" tabIndex={-1}>

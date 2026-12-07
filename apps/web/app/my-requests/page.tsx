@@ -574,7 +574,7 @@ export default function MyRequestsPage() {
                 />
               </SearchPanel>
             )}
-            <div className="inboxColumns">
+            <div className="inboxColumns workspaceResultArea">
               <section
                 className="inboxPanel"
                 aria-labelledby="request-list-title"

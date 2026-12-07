@@ -11,6 +11,8 @@ export type FieldGroup =
   | "discipline";
 export type FieldGrant = { read: boolean; write: boolean; export: boolean };
 export type Permission =
+  | "attendance.self"
+  | "attendance.team"
   | "chat.use"
   | "chat.retention.manage"
   | "mail.use"
@@ -50,6 +52,8 @@ export type ExecutionContext = {
 export type TransactionalContext<T> = ExecutionContext & { tx: T };
 
 const adminPermissions: Permission[] = [
+  "attendance.self",
+  "attendance.team",
   "chat.retention.manage",
   "mail.use",
   "emp.read",
@@ -69,6 +73,8 @@ const adminPermissions: Permission[] = [
   "approval.decide",
 ];
 const managerPermissions: Permission[] = [
+  "attendance.self",
+  "attendance.team",
   "mail.use",
   "emp.read",
   "emp.create",
@@ -117,17 +123,21 @@ function basePolicy(roleCode: string): {
     };
   if (roleCode === "PURCHASER")
     return {
-      permissions: new Set(["purchase.order.create", "mail.use"]),
+      permissions: new Set([
+        "purchase.order.create",
+        "mail.use",
+        "attendance.self",
+      ]),
       fieldGrants: {},
     };
   if (roleCode === "PURCHASE_REQUESTER")
     return {
-      permissions: new Set(["purchase.request", "mail.use"]),
+      permissions: new Set(["purchase.request", "mail.use", "attendance.self"]),
       fieldGrants: {},
     };
   if (roleCode === "EDUCATION_REVIEWER" || roleCode === "PURCHASE_MANAGER")
     return {
-      permissions: new Set(["approval.decide", "mail.use"]),
+      permissions: new Set(["approval.decide", "mail.use", "attendance.self"]),
       fieldGrants: {},
     };
   return { permissions: new Set(), fieldGrants: {} };
