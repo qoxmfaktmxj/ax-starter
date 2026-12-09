@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { receiptValuation } from "./inventory-valuation";
 
 const id = z.uuid();
 const code = z.string().trim().min(1).max(40);
@@ -41,12 +42,14 @@ export const manufacturingCommand = z.discriminatedUnion("action", [
     quantity,
     sourceId: id.optional(),
     targetId: id.optional(),
+    valuation: receiptValuation.optional(),
   }),
   z.object({
     ...base,
     action: z.literal("purchaseReceipt"),
     receiptId: id,
     targetId: id,
+    valuation: receiptValuation.optional(),
   }),
   z.object({
     ...base,
@@ -190,6 +193,7 @@ export type StockMovementKind =
   | "SUBCONTRACT_RECEIPT"
   | "PRODUCTION";
 export type ManufacturingSnapshot = {
+  valuationActive: boolean;
   orgId: string | null;
   organizations: { id: string; name: string }[];
   items: ManufacturingItem[];

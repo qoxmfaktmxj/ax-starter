@@ -18,6 +18,7 @@ import {
   type QualityCheck,
   type StockMovementKind,
 } from "../../contracts/manufacturing";
+import type { ReceiptValuation } from "../../contracts/inventory-valuation";
 import type { ExecutionContext } from "../../core/authz";
 import {
   approvalActor,
@@ -48,6 +49,7 @@ import {
   stockEntries,
   stockMovements,
 } from "./tables";
+import { postInventoryValuation, valuationSettings } from "./valuation-post";
 
 const Quantity = Decimal.clone({ precision: 40 });
 const invalid = (message: string) =>
@@ -175,6 +177,7 @@ export function manufacturingSnapshot(
       if (!orgId)
         return {
           orgId,
+          valuationActive: false,
           organizations: orgs,
           items: [],
           warehouses: [],
@@ -282,6 +285,7 @@ export function manufacturingSnapshot(
         .orderBy(orders.code, jobCards.ordinal);
       return {
         orgId,
+        valuationActive: Boolean(await valuationSettings(tx, orgId)),
         organizations: orgs,
         items: itemRows,
         warehouses: warehouseRows,
@@ -331,14 +335,30 @@ type Line = { itemId: string; warehouseId: string; quantity: string };
 
 async function postEntry(
   tx: ApprovalTx,
+  ctx: ExecutionContext,
   orgId: string,
   details: EntryDetails,
   lines: Line[],
+  valuation?: ReceiptValuation,
 ) {
+  const merged = new Map<string, Line>();
   for (const line of lines) {
     const change = new Quantity(line.quantity);
-    if (change.decimalPlaces() > 6)
+    if (!change.isFinite() || change.isZero() || change.decimalPlaces() > 6)
       throw invalid("자재 수량은 소수점 여섯 자리 이내로 입력하세요.");
+    const bucket =
+      line.itemId + line.warehouseId + (change.isNegative() ? "-" : "+");
+    const previous = merged.get(bucket);
+    merged.set(
+      bucket,
+      previous
+        ? { ...line, quantity: change.plus(previous.quantity).toFixed() }
+        : line,
+    );
+  }
+  const movements = [...merged.values()];
+  for (const line of movements) {
+    const change = new Quantity(line.quantity);
     if (!change.isNegative()) continue;
     const [balance] = await tx
       .select({
@@ -356,12 +376,21 @@ async function postEntry(
   }
   const [entry] = await tx
     .insert(stockEntries)
-    .values({ orgId, ...details })
-    .returning({ id: stockEntries.id });
-  await tx
+    .values({ orgId, ...details, createdAt: new Date() })
+    .returning({ id: stockEntries.id, createdAt: stockEntries.createdAt });
+  const legs = await tx
     .insert(stockMovements)
-    .values(lines.map((line) => ({ ...line, entryId: entry.id })));
-  return entry;
+    .values(movements.map((line) => ({ ...line, entryId: entry.id })))
+    .returning();
+  await postInventoryValuation(
+    tx,
+    ctx,
+    orgId,
+    { ...entry, kind: details.kind },
+    legs,
+    valuation,
+  );
+  return { id: entry.id };
 }
 
 export async function requireWarehouses(
@@ -386,6 +415,7 @@ export async function requireWarehouses(
 
 export async function postSubcontractStock(
   tx: ApprovalTx,
+  ctx: ExecutionContext,
   orgId: string,
   supplierId: string,
   custodyId: string,
@@ -411,7 +441,7 @@ export async function postSubcontractStock(
       line.warehouseId === custodyId ? [] : [line.warehouseId],
     ),
   );
-  return postEntry(tx, orgId, { kind }, lines);
+  return postEntry(tx, ctx, orgId, { kind }, lines);
 }
 
 async function itemForCode(
@@ -433,6 +463,7 @@ async function itemForCode(
 
 export async function postSalesIssue(
   tx: ApprovalTx,
+  ctx: ExecutionContext,
   orgId: string,
   deliveryId: string,
   warehouseId: string,
@@ -451,6 +482,7 @@ export async function postSalesIssue(
   }
   return postEntry(
     tx,
+    ctx,
     orgId,
     { kind: "SALES_ISSUE", salesDeliveryId: deliveryId },
     [...quantities].map(([itemId, quantity]) => ({
@@ -577,7 +609,7 @@ export function executeManufacturing(ctx: ExecutionContext, body: unknown) {
               orgId,
               lines.map((line) => line.warehouseId),
             );
-            return postEntry(tx, orgId, { kind }, lines);
+            return postEntry(tx, ctx, orgId, { kind }, lines, input.valuation);
           }
           case "purchaseReceipt": {
             const { receiptId, targetId } = input;
@@ -601,6 +633,7 @@ export function executeManufacturing(ctx: ExecutionContext, body: unknown) {
             await requireWarehouses(tx, orgId, [targetId]);
             return postEntry(
               tx,
+              ctx,
               orgId,
               { kind: "PURCHASE_RECEIPT", purchaseReceiptId: receiptId },
               [
@@ -610,6 +643,7 @@ export function executeManufacturing(ctx: ExecutionContext, body: unknown) {
                   quantity: String(receipt.quantity),
                 },
               ],
+              input.valuation,
             );
           }
           case "bom": {
@@ -681,6 +715,7 @@ export function executeManufacturing(ctx: ExecutionContext, body: unknown) {
             });
             const entry = await postEntry(
               tx,
+              ctx,
               orgId,
               { kind: "PRODUCTION", orderId: order.id },
               lines,

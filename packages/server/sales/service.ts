@@ -440,6 +440,7 @@ export function applySalesCommand(ctx: ExecutionContext, body: unknown) {
         if (input.action === "delivery")
           await postSalesIssue(
             tx,
+            ctx,
             input.orgId,
             doc.id,
             input.warehouseId,

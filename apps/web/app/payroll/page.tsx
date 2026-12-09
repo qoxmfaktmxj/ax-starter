@@ -6,6 +6,7 @@ import type {
   PayrollItemKind,
   PayrollView,
 } from "@/packages/contracts/payroll";
+import type { WithholdingApplication } from "@/packages/contracts/payroll-withholding";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import {
   ActionButton,
@@ -26,6 +27,11 @@ import {
 import { useWorkspaceUser } from "../useWorkspaceUser";
 import { Statement, currentMonth, kinds, won } from "./Statement";
 import { Register } from "./Register";
+import {
+  WithholdingLookup,
+  WithholdingSource,
+  withholdingSourceLabel,
+} from "./Withholding";
 import "./payroll.css";
 
 const endpoint = "/api/payroll";
@@ -54,12 +60,25 @@ function Management({
   const [item, setItem] = useState(initialItem);
   const [payDate, setPayDate] = useState(view.statement?.payDate ?? "");
   const [statutoryVerification, setStatutoryVerification] = useState(
-    view.statutoryVerification ?? "",
+    view.withholdingEvidence &&
+      view.statutoryVerification === withholdingSourceLabel
+      ? ""
+      : (view.statutoryVerification ?? ""),
+  );
+  const [incomeItem, setIncomeItem] = useState(
+    view.withholdingEvidence?.itemCode ?? "",
+  );
+  const [withholding, setWithholding] = useState<WithholdingApplication>();
+  const [needsTaxChoice, setNeedsTaxChoice] = useState(
+    Boolean(view.withholdingEvidence),
   );
   const [amounts, setAmounts] = useState<AmountInput[]>(() =>
     (view.statement?.amounts ?? [])
       .filter(
-        (line) => line.code !== "BASE" && !line.code.startsWith("BENEFIT_"),
+        (line) =>
+          line.code !== "BASE" &&
+          !line.code.startsWith("BENEFIT_") &&
+          line.code !== view.withholdingEvidence?.itemCode,
       )
       .map((line, id) => ({
         id,
@@ -73,6 +92,15 @@ function Management({
   const [acknowledged, setAcknowledged] = useState(false);
   const [catalog, setCatalog] = useState(view.items);
   const enabledItems = catalog.filter((i) => i.enabled);
+  const manualItems = enabledItems.filter(
+    (i) => i.code !== withholding?.itemCode,
+  );
+  const statutoryItems = enabledItems.filter(
+    (i) => i.kind === "statutoryDeduction",
+  );
+  const needsManualEvidence =
+    !withholding ||
+    amounts.some(({ code }) => statutoryItems.some((i) => i.code === code));
   const current = view.statement;
   const savedItem =
     catalog.find((entry) => item.rowVersion && entry.code === item.code) ??
@@ -117,6 +145,7 @@ function Management({
         ...refresh,
         payDate,
         statutoryVerification,
+        withholding,
         amounts: amounts.map(({ code, amount, reason }) => ({
           code,
           amount,
@@ -175,6 +204,10 @@ function Management({
                 required
                 onChange={(e) => {
                   setPayDate(e.target.value);
+                  if (withholding) {
+                    setWithholding(undefined);
+                    setNeedsTaxChoice(true);
+                  }
                   setDirty(true);
                 }}
               />
@@ -186,7 +219,7 @@ function Management({
               <TextField
                 label="법정 공제 검증 근거"
                 hint="확인한 자료명과 적용연월/버전, 또는 공제 대상이 아닌 근거를 입력하세요."
-                required
+                required={needsManualEvidence}
                 maxLength={200}
                 value={statutoryVerification}
                 onChange={(e) => {
@@ -194,6 +227,86 @@ function Management({
                   setDirty(true);
                 }}
               />
+              {statutoryItems.length > 0 && !withholding && (
+                <details className="payrollCatalog">
+                  <summary>{t("공식 간이세액 반영")}</summary>
+                  <label>
+                    {t("소득세 반영 항목")}
+                    <select
+                      value={incomeItem}
+                      onChange={(e) => setIncomeItem(e.target.value)}
+                    >
+                      <option value="">{t("항목 선택")}</option>
+                      {statutoryItems.map((option) => (
+                        <option key={option.code} value={option.code}>
+                          {option.name} / {option.code}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <p>
+                    {t(
+                      "선택한 소득세 항목을 조회 세액으로 바꿉니다. 다른 법정 공제는 근거를 확인해 별도로 입력하세요.",
+                    )}
+                  </p>
+                  <WithholdingLookup
+                    fixedPayDate={payDate}
+                    applyDisabled={
+                      !statutoryItems.some((i) => i.code === incomeItem)
+                    }
+                    onApply={(quote, inputs) => {
+                      setWithholding({
+                        inputs,
+                        itemCode: incomeItem,
+                        expectedTax: quote.incomeTax,
+                        sourceSha256: quote.sourceSha256,
+                      });
+                      setAmounts((current) =>
+                        current.filter((line) => line.code !== incomeItem),
+                      );
+                      setNeedsTaxChoice(false);
+                      setDirty(true);
+                    }}
+                  />
+                </details>
+              )}
+              {withholding && (
+                <div className="inboxActions">
+                  <p>
+                    {t("조회한 소득세")}{" "}
+                    {won(
+                      withholding.expectedTax,
+                      dateFormat.resolvedOptions().locale,
+                    )}
+                  </p>
+                  <ActionButton
+                    onClick={() => {
+                      setWithholding(undefined);
+                      setNeedsTaxChoice(false);
+                      setDirty(true);
+                    }}
+                  >
+                    {t("수기 소득세로 전환")}
+                  </ActionButton>
+                </div>
+              )}
+              {needsTaxChoice && (
+                <div className="inboxActions">
+                  <p>
+                    {t(
+                      "다시 계산할 때 간이세액을 다시 조회하거나 수기로 입력하세요.",
+                    )}
+                  </p>
+                  <ActionButton
+                    onClick={() => {
+                      setNeedsTaxChoice(false);
+                      setDirty(true);
+                    }}
+                  >
+                    {t("수기 소득세로 전환")}
+                  </ActionButton>
+                </div>
+              )}
               {view.benefits.length > 0 && (
                 <div>
                   <h3>{t("복리후생 자동 반영")}</h3>
@@ -227,7 +340,7 @@ function Management({
                             {line.code} / {t("사용 중지")}
                           </option>
                         )}
-                      {enabledItems.map((entry) => (
+                      {manualItems.map((entry) => (
                         <option
                           key={entry.code}
                           value={entry.code}
@@ -276,8 +389,7 @@ function Management({
               <div className="inboxActions">
                 <ActionButton
                   disabled={
-                    enabledItems.length <= amounts.length ||
-                    amounts.length >= 50
+                    manualItems.length <= amounts.length || amounts.length >= 50
                   }
                   onClick={() => {
                     setAmounts((previous) => [
@@ -295,7 +407,16 @@ function Management({
                   primary
                   pending={mutation.busy}
                   disabled={
-                    !view.attendanceClosed || !view.monthlySalary || itemDirty
+                    !view.attendanceClosed ||
+                    !view.monthlySalary ||
+                    itemDirty ||
+                    needsTaxChoice ||
+                    Boolean(
+                      withholding &&
+                      !statutoryItems.some(
+                        (i) => i.code === withholding.itemCode,
+                      ),
+                    )
                   }
                 >
                   {t("급여 계산")}
@@ -306,6 +427,19 @@ function Management({
         )}
       </section>
       {current && <Statement item={current} management />}
+      {current && view.withholdingEvidence && (
+        <section className="inboxPanel" aria-label={t("소득세 산정 출처")}>
+          <h2>{t("소득세 산정 출처")}</h2>
+          <p>
+            {view.withholdingEvidence.rate}% /{" "}
+            {won(
+              view.withholdingEvidence.incomeTax,
+              dateFormat.resolvedOptions().locale,
+            )}
+          </p>
+          <WithholdingSource evidence={view.withholdingEvidence} />
+        </section>
+      )}
       {current && finalized && view.statutoryVerification && (
         <section className="inboxPanel" aria-label={t("법정 공제 검증 근거")}>
           <h2>{t("법정 공제 검증 근거")}</h2>
@@ -516,9 +650,9 @@ function PayrollWorkspace({
 }) {
   const { t } = useLanguage();
   const navigate = usePurchaseNavigation();
-  const [selected, setSelected] = useState<"manage" | "self" | "register">(
-    "manage",
-  );
+  const [selected, setSelected] = useState<
+    "manage" | "self" | "register" | "withholding"
+  >("manage");
   const [initial, setInitial] = useState<{
     employeeNo: string;
     month: string;
@@ -532,6 +666,16 @@ function PayrollWorkspace({
           role="group"
           aria-label={t("급여 업무 선택")}
         >
+          <ActionButton
+            aria-pressed={mode === "withholding"}
+            primary={mode === "withholding"}
+            onClick={() => {
+              if (mode !== "withholding")
+                navigate(() => setSelected("withholding"));
+            }}
+          >
+            {t("근로소득 간이세액")}
+          </ActionButton>
           <ActionButton
             aria-pressed={mode === "manage"}
             primary={mode === "manage"}
@@ -563,7 +707,12 @@ function PayrollWorkspace({
           )}
         </div>
       )}
-      {mode === "register" ? (
+      {mode === "withholding" ? (
+        <section className="inboxPanel" aria-label={t("근로소득 간이세액")}>
+          <h2>{t("근로소득 간이세액")}</h2>
+          <WithholdingLookup />
+        </section>
+      ) : mode === "register" ? (
         <Register
           openEmployee={(target) => {
             setInitial(target);

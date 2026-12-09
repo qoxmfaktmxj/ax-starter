@@ -23,6 +23,7 @@ import {
 import { FetchState, useMutation } from "../purchasing/Workspace";
 import { Statement, currentMonth, won } from "./Statement";
 import { Payout } from "./Payout";
+import { WithholdingSource } from "./Withholding";
 
 type EmployeeLookup = { month: string; employeeNo: string };
 const labels: Record<PayrollRegisterRow["status"], string> = {
@@ -156,6 +157,9 @@ function RegisterResults({
                       <strong>{t("법정 공제 검증 근거")} </strong>
                       {row.statutoryVerification}
                     </p>
+                  )}
+                  {row.withholdingEvidence && (
+                    <WithholdingSource evidence={row.withholdingEvidence} />
                   )}
                   {row.status === "ready" && (
                     <label className="payrollCheck">

@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+  withholdingApplication,
+  type WithholdingEvidence,
+} from "./payroll-withholding";
 
 export const payrollMonth = z
   .string()
@@ -37,7 +41,8 @@ export const payrollCommand = z.discriminatedUnion("action", [
     action: z.literal("calculate"),
     ...target,
     payDate: z.iso.date(),
-    statutoryVerification: z.string().trim().min(1).max(200),
+    statutoryVerification: z.string().trim().max(200),
+    withholding: withholdingApplication.optional(),
     rowVersion: version.nullable(),
     amounts: z
       .array(
@@ -103,6 +108,7 @@ export type PayrollSnapshot = {
   employeeName: string;
   payDate: string;
   statutoryVerification: string;
+  withholdingEvidence?: WithholdingEvidence;
   benefits: PayrollBenefit[];
   attendance: {
     version: string;
@@ -117,7 +123,7 @@ export type PayrollSnapshot = {
 };
 export type PayrollStatement = Omit<
   PayrollSnapshot,
-  "statutoryVerification" | "benefits"
+  "statutoryVerification" | "benefits" | "withholdingEvidence"
 > & {
   month: string;
   status: "calculated" | "finalized";
@@ -132,6 +138,7 @@ export type PayrollView =
       attendanceClosed: boolean;
       afterRetirementMonth: boolean;
       statutoryVerification: string | null;
+      withholdingEvidence?: WithholdingEvidence;
       benefits: PayrollBenefit[];
       items: PayrollItem[];
       statement: PayrollStatement | null;
@@ -146,6 +153,7 @@ export type PayrollRegisterRow = {
   issue: string | null;
   statement: PayrollStatement | null;
   statutoryVerification: string | null;
+  withholdingEvidence?: WithholdingEvidence;
 };
 
 export type PayrollRegister = {

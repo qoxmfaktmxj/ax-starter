@@ -155,6 +155,13 @@
       "when": 1796778617205,
       "tag": "0021_hr_calendar_reconciliation",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796779815872,
+      "tag": "0022_inventory_valuation",
+      "breakpoints": true
     }
   ]
 }

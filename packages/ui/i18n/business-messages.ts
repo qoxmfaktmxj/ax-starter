@@ -2,6 +2,7 @@ import assetsMessages from "./modules/assets.json";
 import benefitsMessages from "./modules/benefits.json";
 import financeMessages from "./modules/finance.json";
 import hr_registerMessages from "./modules/hr-register.json";
+import inventoryValuationMessages from "./modules/inventory-valuation.json";
 import leaveMessages from "./modules/leave.json";
 import maintenanceMessages from "./modules/maintenance.json";
 import manufacturingMessages from "./modules/manufacturing.json";
@@ -22,6 +23,7 @@ export const businessMessages: Readonly<Record<string, string>> = {
   ...benefitsMessages,
   ...financeMessages,
   ...hr_registerMessages,
+  ...inventoryValuationMessages,
   ...leaveMessages,
   ...maintenanceMessages,
   ...manufacturingMessages,

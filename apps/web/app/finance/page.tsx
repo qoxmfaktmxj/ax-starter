@@ -263,7 +263,10 @@ function Journals({
   const request = usePurchaseNavigation();
   const editable = form.status === "DRAFT";
   const active = data.accounts.filter(
-    (account) => account.active && !["1100", "2100"].includes(account.code),
+    (account) =>
+      account.active &&
+      !account.inventoryControlled &&
+      !["1100", "2100"].includes(account.code),
   );
   const update = (fields: Partial<JournalInput>) => {
     setForm((value) => ({ ...value, ...fields }));

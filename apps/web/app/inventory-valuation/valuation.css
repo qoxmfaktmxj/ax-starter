@@ -1,0 +1,46 @@
+.valuationOpening {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+.valuationOpening fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.valuationOpening legend {
+  margin-block-end: var(--space-2);
+  font-weight: 650;
+}
+.valuationScroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.valuationInputs {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+}
+.valuationInputs :is(th, td) {
+  padding: var(--space-2);
+  text-align: start;
+  border-bottom: 1px solid var(--color-border);
+}
+.valuationInputs input {
+  min-width: 8rem;
+  font-variant-numeric: tabular-nums;
+}
+.valuationTotals {
+  display: flex;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin: 0;
+}
+.valuationTotals dd {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+.valuationActions {
+  align-items: end;
+}

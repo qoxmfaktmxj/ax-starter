@@ -98,6 +98,14 @@ const shortcuts: {
     permissions: ["manufacturing.manage"],
   },
   {
+    label: "재고 평가",
+    href: "/inventory-valuation",
+    icon: "orders",
+    detail: "창고별 재고 장부가액과 평가 근거",
+    group: "ERP",
+    permissions: ["finance.manage"],
+  },
+  {
     label: "영업/판매",
     href: "/sales",
     icon: "list",

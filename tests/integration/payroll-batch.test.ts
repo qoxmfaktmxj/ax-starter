@@ -20,10 +20,15 @@ import {
   financePeriods,
 } from "../../packages/server/finance/tables";
 import {
+  readPayroll,
   readPayrollRegister,
   writePayroll,
 } from "../../packages/server/payroll/service";
-import { payrollRuns } from "../../packages/server/payroll/tables";
+import {
+  payrollItems,
+  payrollRuns,
+} from "../../packages/server/payroll/tables";
+import { readWithholdingQuote } from "../../packages/server/payroll/withholding";
 
 const orgId = randomUUID(),
   otherOrg = randomUUID();
@@ -39,7 +44,8 @@ const people = ["01", "02", "03", "04"].map((suffix) => ({
 const [first, second, blocked, foreign] = people;
 const month = "2025-08",
   later = "2025-09",
-  collision = "2025-10";
+  collision = "2025-10",
+  withholdMonth = "2026-02";
 
 beforeAll(async () => {
   await db.transaction(async (tx) => {
@@ -78,7 +84,7 @@ beforeAll(async () => {
       })),
     );
     await tx.insert(dayWorkClosures).values(
-      [month, later, collision].flatMap((period) =>
+      [month, later, collision, withholdMonth].flatMap((period) =>
         [first, second].map((person) => ({
           orgId,
           employeeId: person.id,
@@ -115,6 +121,7 @@ afterAll(async () => {
     await tx
       .delete(dayWorkClosures)
       .where(inArray(dayWorkClosures.employeeId, staff));
+    await tx.delete(payrollItems).where(eq(payrollItems.orgId, orgId));
     await tx.delete(appUsers).where(inArray(appUsers.id, actors));
     await tx.delete(employees).where(inArray(employees.id, staff));
     await tx
@@ -296,4 +303,106 @@ it("두 번째 전표 저장에서 충돌하면 첫 번째 전표와 급여 확�
     id: command.requestId,
     finalizedIds: [a.id, b.id],
   });
+});
+
+it("지급일 공식 세액을 반영하고 가족 입력은 확정본과 본인 명세에 남기지 않는다", async () => {
+  const ctx = await resolveActorContext(manager);
+  const self = await resolveActorContext(outsider);
+  const employeeNo = first.employeeNo;
+  const payDate = "2026-03-01";
+  const inputs = {
+    taxableMonthly: "3500000",
+    familyCount: 4,
+    eligibleChildren: 2,
+    rate: 100,
+    regularResidentMain: true,
+  };
+  await expect(
+    readWithholdingQuote(self, { payDate, inputs }),
+  ).rejects.toMatchObject({ status: 403 });
+  const quote = await readWithholdingQuote(ctx, { payDate, inputs });
+  expect(quote).toMatchObject({ incomeTax: "3510", effectiveFrom: payDate });
+  for (const [code, name, kind] of [
+    ["WITHHOLDING_NTS", "근로소득세", "statutoryDeduction"],
+    ["WITHHOLDING_INS", "가상 보험료", "statutoryDeduction"],
+    ["WITHHOLDING_PAY", "가상 정기수당", "earning"],
+  ])
+    await writePayroll(ctx, {
+      action: "saveItem",
+      requestId: randomUUID(),
+      employeeNo,
+      code,
+      name,
+      kind,
+      enabled: true,
+      rowVersion: null,
+    });
+  const change = {
+    ...calculate(employeeNo, withholdMonth),
+    payDate,
+    statutoryVerification: "가상 보험료 납부내역",
+    amounts: [
+      { code: "WITHHOLDING_PAY", amount: "300000", reason: "정기수당" },
+      { code: "WITHHOLDING_INS", amount: "5000", reason: "보험료 확인" },
+    ],
+    withholding: {
+      inputs,
+      itemCode: "WITHHOLDING_NTS",
+      expectedTax: quote.incomeTax,
+      sourceSha256: quote.sourceSha256,
+    },
+  };
+  await expect(
+    writePayroll(ctx, {
+      ...change,
+      withholding: { ...change.withholding, expectedTax: "20180" },
+    }),
+  ).rejects.toMatchObject({ status: 409 });
+  await expect(
+    writePayroll(ctx, { ...change, statutoryVerification: "" }),
+  ).rejects.toMatchObject({ status: 422 });
+  await expect(
+    writePayroll(ctx, {
+      ...change,
+      amounts: [
+        ...change.amounts,
+        { code: "WITHHOLDING_NTS", amount: "1000", reason: "중복" },
+      ],
+    }),
+  ).rejects.toMatchObject({ status: 422 });
+  const run = await writePayroll(ctx, change);
+  expect(await writePayroll(ctx, change)).toEqual(run);
+  const [saved] = await db
+    .select()
+    .from(payrollRuns)
+    .where(eq(payrollRuns.id, run.id));
+  expect(saved.snapshot).toMatchObject({
+    net: "3491490",
+    withholdingEvidence: {
+      itemCode: "WITHHOLDING_NTS",
+      incomeTax: "3510",
+      effectiveFrom: payDate,
+    },
+  });
+  expect(JSON.stringify(saved.snapshot)).not.toMatch(
+    /familyCount|eligibleChildren|taxableMonthly/,
+  );
+  await writePayroll(ctx, {
+    action: "finalize",
+    requestId: randomUUID(),
+    employeeNo,
+    month: withholdMonth,
+    rowVersion: 1,
+    reviewed: true,
+  });
+  const mine = await readPayroll(
+    self,
+    new URLSearchParams({ mode: "self", month: withholdMonth }),
+  );
+  expect(mine).toMatchObject({
+    statement: { net: "3491490", status: "finalized" },
+  });
+  expect(JSON.stringify(mine)).not.toMatch(
+    /familyCount|eligibleChildren|withholdingEvidence|sourceSha256/,
+  );
 });

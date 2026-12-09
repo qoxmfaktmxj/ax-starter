@@ -71,7 +71,12 @@ export const financeReportFilter = z
 export type FinanceAccount = Omit<
   z.infer<typeof financeAccountSave>,
   "requestId" | "id" | "rowVersion" | "isBank"
-> & { id: string; rowVersion: number; isBank: boolean };
+> & {
+  id: string;
+  rowVersion: number;
+  isBank: boolean;
+  inventoryControlled?: boolean;
+};
 export type FinanceJournal = Omit<
   z.infer<typeof financeJournalSave>,
   "requestId" | "id" | "rowVersion"
@@ -131,7 +136,7 @@ export type FinanceWorkspace = {
 export const financePurchaseInvoice = z.object({
   requestId: z.uuid(),
   receiptId: z.uuid(),
-  accountId: z.uuid(),
+  accountId: z.uuid().optional(),
   reference: z.string().trim().min(1).max(100),
   postingDate: financeDate,
   unitPrice: financeMoney,
@@ -161,6 +166,9 @@ export type FinanceReceipt = {
   itemName: string;
   quantity: number;
   receivedDate: string;
+  valuationStatus: "LEGACY" | "WAITING" | "VALUED";
+  valuationAmount: string | null;
+  valuationDate: string | null;
 };
 export type FinanceReceipts = { rows: FinanceReceipt[]; hasNext: boolean };
 export type FinanceSettlement = {

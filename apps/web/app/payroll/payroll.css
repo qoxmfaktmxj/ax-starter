@@ -150,3 +150,18 @@
   text-align: end;
   font-variant-numeric: tabular-nums;
 }
+
+.payrollWithholding,
+.payrollWithholdingFields {
+  display: grid;
+  gap: var(--space-3);
+}
+.payrollWithholdingFields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+.payrollWithholdingSource {
+  overflow-wrap: anywhere;
+}
+.payrollWithholdingSource small {
+  display: block;
+}

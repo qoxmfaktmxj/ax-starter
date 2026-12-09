@@ -513,3 +513,129 @@ test("실서버 월 급여대장에서 두 사원의 급여를 확정하고 지�
     await Promise.all(contexts.map((context) => context.close()));
   }
 });
+
+test("실서버 간이세액 조회에서 지급일 버전을 확인하고 사원 급여에 적용한다", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(120_000);
+  const employeeContext = await browser.newContext({ baseURL });
+  try {
+    const employee = await employeeContext.newPage();
+    await signInWithPassword(page, "hr-admin");
+    await signInWithPassword(employee, "purchase-user");
+    await expect(page).toHaveURL("/");
+    await expect(employee).toHaveURL("/");
+    const { month, date } = await availablePeriod(page);
+    await closeAttendance(page, employee, employeeNo, date, month);
+    const code = "NTS_" + randomUUID().slice(0, 8).toUpperCase();
+    await post(page, "/api/payroll", {
+      action: "saveItem",
+      requestId: randomUUID(),
+      employeeNo,
+      code,
+      name: "공식 예시 소득세 " + code,
+      kind: "statutoryDeduction",
+      enabled: true,
+      rowVersion: null,
+    });
+    const guest = await employee.request.post("/api/payroll/withholding", {
+      headers: { origin: new URL(employee.url()).origin },
+      data: {
+        payDate: "2026-03-01",
+        inputs: {
+          taxableMonthly: "3500000",
+          familyCount: 4,
+          eligibleChildren: 2,
+          rate: 100,
+          regularResidentMain: true,
+        },
+      },
+    });
+    expect(guest.status()).toBe(403);
+    await page.goto("/payroll");
+    await page
+      .getByRole("button", { name: "근로소득 간이세액", exact: true })
+      .click();
+    const tab = page.getByRole("region", {
+      name: "근로소득 간이세액",
+      exact: true,
+    });
+    await tab.getByLabel("지급일", { exact: true }).fill("2026-02-28");
+    await tab.getByLabel("과세 월급(원)", { exact: true }).fill("3500000");
+    await tab.getByLabel("공제대상가족 수", { exact: true }).fill("4");
+    await tab.getByLabel("적격 자녀 수", { exact: true }).fill("2");
+    await tab.getByRole("checkbox", { name: /거주자의 주된 근무지/ }).check();
+    await tab.getByLabel("과세 월급(원)", { exact: true }).fill("3500000.0");
+    await expect(
+      tab.getByRole("button", { name: "간이세액 조회", exact: true }),
+    ).toBeDisabled();
+    await tab.getByLabel("과세 월급(원)", { exact: true }).fill("3500000");
+    await tab
+      .getByRole("button", { name: "간이세액 조회", exact: true })
+      .click();
+    await expect(tab.getByText("20,180", { exact: true })).toBeVisible();
+    await tab.getByLabel("지급일", { exact: true }).fill("2026-03-01");
+    await tab
+      .getByRole("button", { name: "간이세액 조회", exact: true })
+      .click();
+    await expect(tab.getByText("3,510", { exact: true })).toBeVisible();
+    await expect(
+      tab.getByRole("link", { name: "공식 세액표 XLSX" }),
+    ).toHaveAttribute("href", /2026\.03\.01\.xlsx$/);
+
+    await page.getByRole("button", { name: "급여 처리", exact: true }).click();
+    await page.getByLabel("귀속월", { exact: true }).fill(month);
+    await page.getByLabel("사번", { exact: true }).fill(employeeNo);
+    await page.getByRole("button", { name: "조회", exact: true }).click();
+    await page.getByLabel("지급일", { exact: true }).fill("2026-03-01");
+    await page
+      .locator("summary")
+      .filter({ hasText: "공식 간이세액 반영" })
+      .click();
+    await page
+      .getByRole("combobox", { name: "소득세 반영 항목" })
+      .selectOption(code);
+    await page.getByLabel("과세 월급(원)", { exact: true }).fill("1060000");
+    await page.getByRole("checkbox", { name: /거주자의 주된 근무지/ }).check();
+    await page
+      .getByRole("button", { name: "간이세액 조회", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "조회 세액을 급여에 반영", exact: true })
+      .click();
+    await page.getByRole("button", { name: "급여 계산", exact: true }).click();
+    const source = page.getByRole("region", {
+      name: "소득세 산정 출처",
+      exact: true,
+    });
+    await expect(source).toContainText("1,040 KRW");
+    await expect(
+      source.getByRole("link", { name: "공식 세액표 XLSX" }),
+    ).toHaveAttribute("href", /2026\.03\.01\.xlsx$/);
+    await page
+      .getByRole("checkbox", {
+        name: "지급일, 지급/공제액 및 법정 공제 여부를 확인했습니다.",
+      })
+      .check();
+    await page.getByRole("button", { name: "급여 확정", exact: true }).click();
+    await expect(
+      page.getByRole("heading", { name: "급여명세서", exact: true }),
+    ).toBeVisible();
+    const response = await employee.request.get("/api/payroll", {
+      params: { mode: "self", month },
+    });
+    expect(response.ok(), await response.text()).toBeTruthy();
+    const own = (await response.json()) as PayrollView;
+    expect(own).toMatchObject({
+      mode: "self",
+      statement: { deductions: "1040", status: "finalized" },
+    });
+    expect(JSON.stringify(own)).not.toMatch(
+      /familyCount|eligibleChildren|withholdingEvidence|sourceSha256/,
+    );
+  } finally {
+    await employeeContext.close();
+  }
+});

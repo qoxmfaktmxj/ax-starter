@@ -22,11 +22,7 @@ import {
   type PayrollStatement,
   type PayrollView,
 } from "../../contracts/payroll";
-import {
-  canReadField,
-  policyForRole,
-  type ExecutionContext,
-} from "../../core/authz";
+import type { ExecutionContext } from "../../core/authz";
 import { seoulDate } from "../../core/attendance";
 import { monthEnd, totals } from "../../core/day-work";
 import { ApiError } from "../auth/context";
@@ -51,10 +47,13 @@ import { postPayrollAccrual } from "../finance/service";
 import { assertFinancePostingOpen } from "../finance/posting-period";
 import { financePeriods } from "../finance/tables";
 import { benefitRequests } from "../benefits/tables";
+import { quoteWithholding, withholdingSourceForDate } from "./withholding";
 
-type Actor = Awaited<ReturnType<typeof approvalActor>>;
-const forbidden = () =>
-  new ApiError(403, "FORBIDDEN", "급여 업무 권한을 확인하세요.");
+import {
+  requireManager,
+  payrollForbidden as forbidden,
+  type PayrollActor as Actor,
+} from "./access";
 const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
 const conflict = (message: string) =>
   new ApiError(409, "PAYROLL_CONFLICT", message);
@@ -73,22 +72,6 @@ type Closure = Pick<
   typeof dayWorkClosures.$inferSelect,
   "version" | "closedAt"
 >;
-
-export function requireManager(
-  ctx: ExecutionContext,
-  actor: Actor,
-  write = false,
-) {
-  requireGrant(ctx, actor, "payroll.manage");
-  const field = policyForRole(actor.roleCode).fieldGrants.salary;
-  if (
-    !canReadField(ctx, "salary") ||
-    !field?.read ||
-    (write && (!ctx.fieldGrants.salary?.write || !field.write)) ||
-    !["ALL", "ORG"].includes(actor.dataScope)
-  )
-    throw forbidden();
-}
 
 async function personForPayroll(
   tx: ApprovalTx,
@@ -229,6 +212,13 @@ function draftIssue(
 ) {
   if (!run.snapshot.statutoryVerification)
     return "법정 공제 검증 근거를 입력하고 다시 계산하세요.";
+  const evidence = run.snapshot.withholdingEvidence;
+  if (
+    evidence &&
+    evidence.sourceSha256 !==
+      withholdingSourceForDate(run.snapshot.payDate)?.sourceSha256
+  )
+    return "간이세액표 버전이 변경되었습니다. 다시 조회하고 계산하세요.";
   if (benefitVersion(run.snapshot.benefits ?? []) !== benefitVersion(benefits))
     return "복리후생 급여 반영 내역이 변경되었습니다. 다시 계산하세요.";
   if (
@@ -377,6 +367,7 @@ export async function readPayrollRegister(
         issue,
         statement: statement(run ?? undefined),
         statutoryVerification: run?.snapshot.statutoryVerification ?? null,
+        withholdingEvidence: run?.snapshot.withholdingEvidence,
       };
     });
     if (shown.length)
@@ -594,6 +585,7 @@ export async function readPayroll(
       attendanceClosed: Boolean(closure),
       afterRetirementMonth: afterRetirementMonth(person.retiredOn, month.data),
       statutoryVerification: run?.snapshot.statutoryVerification ?? null,
+      withholdingEvidence: run?.snapshot.withholdingEvidence,
       benefits: run?.finalizedAt
         ? (run.snapshot.benefits ?? [])
         : await benefitsForPayroll(tx, person, month.data),
@@ -616,13 +608,42 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
     if (data.action === "finalizeBatch")
       return finalizeBatch(tx, ctx, actor, data);
     const person = await personForPayroll(tx, actor, data.employeeNo, true);
+    const selected = data.action === "calculate" ? data.withholding : undefined;
+    const quote =
+      selected && data.action === "calculate"
+        ? quoteWithholding(data.payDate, selected.inputs)
+        : undefined;
+    if (
+      quote &&
+      selected &&
+      (quote.incomeTax !== selected.expectedTax ||
+        quote.sourceSha256 !== selected.sourceSha256)
+    )
+      throw conflict(
+        "간이세액 결과가 변경되었습니다. 다시 조회하고 계산하세요.",
+      );
+    const withholdingEvidence =
+      quote && selected
+        ? {
+            itemCode: selected.itemCode,
+            incomeTax: quote.incomeTax,
+            rate: quote.rate,
+            effectiveFrom: quote.effectiveFrom,
+            sourceSha256: quote.sourceSha256,
+            sourceUrl: quote.sourceUrl,
+          }
+        : undefined;
+    const recorded =
+      data.action === "calculate"
+        ? { ...data, withholding: withholdingEvidence }
+        : data;
     return command(
       tx,
       ctx,
       actor,
       action,
       data.requestId,
-      data,
+      recorded,
       async () => {
         if (data.action === "saveItem") {
           const key = and(
@@ -691,11 +712,54 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
           )
           .for("share");
         const monthly = totals(closure.days);
+        const manualStatutory = data.amounts.some(({ code }) =>
+          items.some(
+            (item) => item.code === code && item.kind === "statutoryDeduction",
+          ),
+        );
+        if ((!selected || manualStatutory) && !data.statutoryVerification)
+          throw invalid("수기 법정 공제 검증 근거를 입력하세요.");
+        if (
+          selected &&
+          (!items.some(
+            (item) =>
+              item.code === selected.itemCode &&
+              item.kind === "statutoryDeduction",
+          ) ||
+            data.amounts.some(({ code }) => code === selected.itemCode))
+        )
+          throw invalid(
+            "사용 중인 소득세 항목을 지정하고 같은 항목의 수기 금액을 제거하세요.",
+          );
+        const inputsWithTax =
+          withholdingEvidence && withholdingEvidence.incomeTax !== "0"
+            ? [
+                ...data.amounts,
+                {
+                  code: withholdingEvidence.itemCode,
+                  amount: withholdingEvidence.incomeTax,
+                  reason: "국세청 근로소득 간이세액표",
+                },
+              ]
+            : data.amounts;
+        const amounts = calculateAmounts(
+          person.monthlySalary,
+          inputsWithTax,
+          items,
+          benefits,
+        );
+        if (
+          selected &&
+          BigInt(selected.inputs.taxableMonthly) > BigInt(amounts.gross)
+        )
+          throw invalid("과세 월급은 해당 급여의 지급 합계 이하여야 합니다.");
         const snapshot: PayrollSnapshot = {
           employeeNo: person.employeeNo,
           employeeName: person.name,
           payDate: data.payDate,
-          statutoryVerification: data.statutoryVerification,
+          statutoryVerification:
+            data.statutoryVerification || "국세청 근로소득 간이세액표",
+          ...(withholdingEvidence ? { withholdingEvidence } : {}),
           benefits,
           attendance: {
             version: closure.version,
@@ -703,12 +767,7 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
             plannedMinutes: monthly.planned,
             workedMinutes: monthly.worked,
           },
-          ...calculateAmounts(
-            person.monthlySalary,
-            data.amounts,
-            items,
-            benefits,
-          ),
+          ...amounts,
         };
         if (run) {
           await tx

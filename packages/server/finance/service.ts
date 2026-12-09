@@ -7,6 +7,7 @@ import {
   inArray,
   isNotNull,
   lte,
+  or,
   sql,
 } from "drizzle-orm";
 import { z } from "zod";
@@ -34,6 +35,7 @@ import {
 } from "../approvals/service";
 import { db } from "../db";
 import { auditEvents } from "../db/schema";
+import { inventoryValuationSettings } from "../manufacturing/valuation-tables";
 import { financeStatements } from "./statements";
 import { assertFinancePostingOpen } from "./posting-period";
 import {
@@ -88,8 +90,21 @@ export async function financeWorkspace(
       .orderBy(desc(journals.sequence))
       .limit(pageSize + 1)
       .offset((page - 1) * pageSize);
+    const valuation = await tx
+      .select({
+        inventory: inventoryValuationSettings.inventoryAccountId,
+        accrual: inventoryValuationSettings.receivedNotBilledAccountId,
+      })
+      .from(inventoryValuationSettings);
+    const controlled = new Set(
+      valuation.flatMap(({ inventory, accrual }) => [inventory, accrual]),
+    );
+    const chart = await tx.select().from(accounts).orderBy(asc(accounts.code));
     return {
-      accounts: await tx.select().from(accounts).orderBy(asc(accounts.code)),
+      accounts: chart.map((account) => ({
+        ...account,
+        inventoryControlled: controlled.has(account.id),
+      })),
       journals: rows.slice(0, pageSize).map(journalView),
       hasNext: rows.length > pageSize,
     };
@@ -127,6 +142,8 @@ export async function saveFinanceAccount(ctx: ExecutionContext, body: unknown) {
             throw invalid("등록한 계정의 코드와 분류는 바꿀 수 없습니다.");
           if (current.isBank && input.isBank === false)
             throw invalid("등록한 은행 계정의 분류는 해제할 수 없습니다.");
+          if (!input.active || input.isBank)
+            await assertInventoryAccountsUnrestricted(tx, [current.id], true);
           const [updated] = await tx
             .update(accounts)
             .set({
@@ -188,6 +205,37 @@ async function validateAccounts(tx: ApprovalTx, lines: FinanceLine[]) {
     throw invalid("사용 중인 계정과목을 선택하세요.");
   if (found.some(({ code }) => code === receivableCode || code === payableCode))
     throw invalid("매출채권과 매입채무는 청구/수납/지급 업무에서 전기하세요.");
+  await assertInventoryAccountsUnrestricted(tx, ids);
+}
+
+export async function assertInventoryAccountsUnrestricted(
+  tx: ApprovalTx,
+  ids: string[],
+  managingAccount = false,
+) {
+  const [configured] = await tx
+    .select({ orgId: inventoryValuationSettings.orgId })
+    .from(inventoryValuationSettings)
+    .where(
+      or(
+        inArray(inventoryValuationSettings.inventoryAccountId, ids),
+        inArray(inventoryValuationSettings.receivedNotBilledAccountId, ids),
+        managingAccount
+          ? or(
+              inArray(inventoryValuationSettings.cogsAccountId, ids),
+              inArray(inventoryValuationSettings.adjustmentAccountId, ids),
+              inArray(inventoryValuationSettings.priceVarianceAccountId, ids),
+            )
+          : undefined,
+      ),
+    )
+    .limit(1);
+  if (configured)
+    throw invalid(
+      managingAccount
+        ? "재고평가에 사용 중인 계정은 중지하거나 은행 계정으로 지정할 수 없습니다."
+        : "평가 재고자산과 미청구매입 계정은 재고/매입 업무에서 전기하세요.",
+    );
 }
 
 export function validateFinancePosting(lines: FinanceLine[]) {
@@ -250,6 +298,7 @@ export async function postFinanceSource(
 ): Promise<FinanceJournal> {
   if (ctx.principal.kind !== "user")
     throw new ApiError(403, "FORBIDDEN", "사용자 계정이 필요합니다.");
+  await assertFinancePostingOpen(tx, source.postingDate);
   const accountChoices =
     source.kind === "SALES_INVOICE"
       ? await tx
@@ -307,6 +356,11 @@ export async function postFinanceSource(
     throw invalid(
       "자산 전표에는 매출채권이나 매입채무 계정을 사용할 수 없습니다.",
     );
+  if (source.kind !== "SALES_INVOICE")
+    await assertInventoryAccountsUnrestricted(tx, [
+      debitAccount.id,
+      creditAccount.id,
+    ]);
   const lines: FinanceLine[] = [
     { accountId: debitAccount.id, debit: source.amount, credit: "0" },
     { accountId: creditAccount.id, debit: "0", credit: source.amount },
@@ -390,6 +444,7 @@ export async function postPayrollAccrual(
 ): Promise<FinanceJournal> {
   if (ctx.principal.kind !== "user")
     throw new ApiError(403, "FORBIDDEN", "사용자 계정이 필요합니다.");
+  await assertFinancePostingOpen(tx, source.postingDate);
   const gross = financeMoney.parse(source.gross);
   const deduction = financeMoney.parse(source.deduction);
   const net = financeMoney.parse(source.net);

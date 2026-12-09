@@ -1,0 +1,714 @@
+import { randomUUID } from "node:crypto";
+import { eq, inArray } from "drizzle-orm";
+import { afterAll, beforeAll, expect, it } from "vitest";
+import { resolveActorContext } from "../../packages/server/auth/context";
+import { db } from "../../packages/server/db";
+import {
+  appUsers,
+  approvalRequests,
+  commandResults,
+  employees,
+  orderLines,
+  organizations,
+  purchaseDrafts,
+  purchaseItems,
+  purchaseLines,
+  purchaseOrders,
+  purchaseReceipts,
+  purchaseSubmissions,
+  suppliers,
+} from "../../packages/server/db/schema";
+import { createPostedJournal } from "../../packages/server/finance/service";
+import { postPurchaseInvoice } from "../../packages/server/finance/settlements";
+import {
+  financeAccounts,
+  financeJournals,
+  financeLedgerEntries,
+  financeOpenItems,
+  financePeriods,
+} from "../../packages/server/finance/tables";
+import { executeManufacturing } from "../../packages/server/manufacturing/service";
+import {
+  manufacturingBoms,
+  manufacturingItems,
+  manufacturingOrders,
+  manufacturingWarehouses,
+  stockEntries,
+  stockMovements,
+} from "../../packages/server/manufacturing/tables";
+import {
+  openInventoryValuation,
+  readInventoryValuation,
+} from "../../packages/server/manufacturing/valuation";
+import { inventoryDate } from "../../packages/server/manufacturing/valuation-post";
+import {
+  inventoryValuationBalances,
+  inventoryValuationMovements,
+  inventoryValuationOpenings,
+  inventoryValuationSettings,
+} from "../../packages/server/manufacturing/valuation-tables";
+import { applySalesCommand } from "../../packages/server/sales/service";
+import {
+  salesCustomers,
+  salesDocuments,
+} from "../../packages/server/sales/tables";
+import { applySubcontractCommand } from "../../packages/server/subcontract/service";
+import {
+  subcontractOperations,
+  subcontractOrders,
+} from "../../packages/server/subcontract/tables";
+
+const orgId = randomUUID();
+const otherOrg = randomUUID();
+const maker = randomUUID();
+const finance = randomUUID();
+const reviewer = randomUUID();
+const seller = randomUUID();
+const actors = [maker, finance, reviewer, seller];
+const employeeId = randomUUID();
+const openingJournalId = randomUUID();
+const periodId = randomUUID();
+const invoiceIds: string[] = [];
+const inventoryAccountId = randomUUID();
+const receivedNotBilledAccountId = randomUUID();
+const cogsAccountId = randomUUID();
+const adjustmentAccountId = randomUUID();
+const priceVarianceAccountId = randomUUID();
+const equity = randomUUID();
+const mapping = {
+  inventoryAccountId,
+  receivedNotBilledAccountId,
+  cogsAccountId,
+  adjustmentAccountId,
+  priceVarianceAccountId,
+};
+const accounts = [...Object.values(mapping), equity];
+const purchase = {
+  item: randomUUID(),
+  approval: randomUUID(),
+  draft: randomUUID(),
+  order: randomUUID(),
+  supplier: randomUUID(),
+  line: randomUUID(),
+  receipt: randomUUID(),
+};
+
+beforeAll(async () => {
+  await db.insert(organizations).values({
+    id: otherOrg,
+    code: otherOrg.slice(0, 18),
+    name: "대사 검사 조직",
+  });
+  await db.insert(organizations).values({
+    id: orgId,
+    code: orgId.slice(0, 18),
+    name: "재고 평가 검사 조직",
+  });
+  await db.insert(appUsers).values(
+    actors.map((id) => ({
+      id,
+      issuer: "valuation-test",
+      subject: id,
+      orgId,
+      roleCode:
+        id === seller
+          ? "SALES_MANAGER"
+          : id === maker
+            ? "PRODUCTION_MANAGER"
+            : "FINANCE_MANAGER",
+      dataScope: id === seller || id === maker ? "ORG" : "ALL",
+    })),
+  );
+  await db.insert(employees).values({
+    id: employeeId,
+    orgId,
+    employeeNo: employeeId.slice(0, 18),
+    name: "검사 담당",
+    hireDate: "2025-01-01",
+  });
+  const types = [
+    "ASSET",
+    "LIABILITY",
+    "EXPENSE",
+    "EXPENSE",
+    "EXPENSE",
+    "EQUITY",
+  ] as const;
+  await db.insert(financeAccounts).values(
+    accounts.map((id, index) => ({
+      id,
+      code: "IV-" + id.slice(0, 8),
+      name: "검사 계정 " + index,
+      type: types[index],
+    })),
+  );
+});
+
+afterAll(async () => {
+  await db.delete(financePeriods).where(eq(financePeriods.id, periodId));
+  const stock = await db
+    .select({ id: stockEntries.id })
+    .from(stockEntries)
+    .where(eq(stockEntries.orgId, orgId));
+  const stockIds = stock.map((row) => row.id);
+  const subcontract = db
+    .select({ id: subcontractOrders.id })
+    .from(subcontractOrders)
+    .where(eq(subcontractOrders.orgId, orgId));
+  await db
+    .delete(subcontractOperations)
+    .where(inArray(subcontractOperations.orderId, subcontract));
+  await db.delete(subcontractOrders).where(eq(subcontractOrders.orgId, orgId));
+  await db
+    .delete(inventoryValuationMovements)
+    .where(eq(inventoryValuationMovements.orgId, orgId));
+  await db
+    .delete(inventoryValuationOpenings)
+    .where(eq(inventoryValuationOpenings.orgId, orgId));
+  await db
+    .delete(inventoryValuationBalances)
+    .where(eq(inventoryValuationBalances.orgId, orgId));
+  await db
+    .delete(inventoryValuationSettings)
+    .where(eq(inventoryValuationSettings.orgId, orgId));
+  await db
+    .delete(stockMovements)
+    .where(inArray(stockMovements.entryId, stockIds));
+  await db.delete(stockEntries).where(eq(stockEntries.orgId, orgId));
+  const journalIds = [openingJournalId, ...stockIds, ...invoiceIds];
+  await db
+    .delete(financeOpenItems)
+    .where(inArray(financeOpenItems.id, journalIds));
+  await db
+    .delete(financeLedgerEntries)
+    .where(inArray(financeLedgerEntries.journalId, journalIds));
+  await db
+    .delete(financeJournals)
+    .where(inArray(financeJournals.id, journalIds));
+  await db.delete(financeAccounts).where(inArray(financeAccounts.id, accounts));
+  const sales = await db
+    .select({ id: salesDocuments.id })
+    .from(salesDocuments)
+    .where(eq(salesDocuments.orgId, orgId))
+    .orderBy(salesDocuments.number);
+  for (const doc of sales.reverse())
+    await db.delete(salesDocuments).where(eq(salesDocuments.id, doc.id));
+  await db.delete(salesCustomers).where(eq(salesCustomers.orgId, orgId));
+  await db
+    .delete(manufacturingOrders)
+    .where(eq(manufacturingOrders.orgId, orgId));
+  await db.delete(manufacturingBoms).where(eq(manufacturingBoms.orgId, orgId));
+  await db
+    .delete(manufacturingItems)
+    .where(eq(manufacturingItems.orgId, orgId));
+  await db
+    .delete(manufacturingWarehouses)
+    .where(eq(manufacturingWarehouses.orgId, orgId));
+  await db
+    .delete(purchaseReceipts)
+    .where(eq(purchaseReceipts.id, purchase.receipt));
+  await db.delete(orderLines).where(eq(orderLines.orderId, purchase.order));
+  await db.delete(purchaseOrders).where(eq(purchaseOrders.id, purchase.order));
+  await db.delete(suppliers).where(eq(suppliers.id, purchase.supplier));
+  await db
+    .delete(purchaseLines)
+    .where(eq(purchaseLines.approvalId, purchase.approval));
+  await db.delete(purchaseItems).where(eq(purchaseItems.id, purchase.item));
+  await db
+    .delete(purchaseSubmissions)
+    .where(eq(purchaseSubmissions.approvalId, purchase.approval));
+  await db.delete(purchaseDrafts).where(eq(purchaseDrafts.id, purchase.draft));
+  await db
+    .delete(approvalRequests)
+    .where(eq(approvalRequests.id, purchase.approval));
+  await db
+    .delete(commandResults)
+    .where(inArray(commandResults.actorId, actors));
+  await db.delete(appUsers).where(inArray(appUsers.id, actors));
+  await db.delete(employees).where(eq(employees.id, employeeId));
+  await db
+    .delete(organizations)
+    .where(inArray(organizations.id, [orgId, otherOrg]));
+});
+
+async function journalLines(id: string) {
+  return db
+    .select({
+      accountId: financeLedgerEntries.accountId,
+      debit: financeLedgerEntries.debit,
+      credit: financeLedgerEntries.credit,
+    })
+    .from(financeLedgerEntries)
+    .where(eq(financeLedgerEntries.journalId, id))
+    .orderBy(financeLedgerEntries.ordinal);
+}
+
+it("개시 대사, GRNI, 이동평균, 생산 원가와 판매 원가를 수량/회계 원장에 한 번 반영한다", async () => {
+  const makerCtx = await resolveActorContext(maker);
+  const financeCtx = await resolveActorContext(finance);
+  const financePeer = await resolveActorContext(reviewer);
+  const salesCtx = await resolveActorContext(seller);
+  const payload = (input: object) => ({
+    ...input,
+    orgId,
+    requestId: randomUUID(),
+  });
+  const make = (input: object) =>
+    executeManufacturing(makerCtx, payload(input));
+  const rawCode = "M-" + orgId.slice(0, 8);
+  const { id: raw } = await make({
+    action: "item",
+    code: rawCode,
+    name: "소재",
+    unit: "EA",
+  });
+  const { id: finished } = await make({
+    action: "item",
+    code: "FG",
+    name: "완제품",
+    unit: "EA",
+  });
+  const { id: source } = await make({
+    action: "warehouse",
+    code: "S",
+    name: "구매 창고",
+  });
+  const { id: target } = await make({
+    action: "warehouse",
+    code: "T",
+    name: "생산 창고",
+  });
+  const receipt = {
+    action: "movement",
+    kind: "RECEIPT",
+    itemId: raw,
+    targetId: source,
+  };
+  const legacy = await make({ ...receipt, quantity: "10" });
+  await expect(
+    readInventoryValuation(makerCtx, orgId, 1),
+  ).rejects.toMatchObject({ status: 403 });
+  expect(await readInventoryValuation(financeCtx, orgId, 1)).toMatchObject({
+    active: false,
+    balances: [
+      { itemId: raw, warehouseId: source, quantity: "10.000000", amount: null },
+    ],
+  });
+
+  const today = inventoryDate.format(new Date());
+  await db.transaction((tx) =>
+    createPostedJournal(
+      tx,
+      {
+        id: openingJournalId,
+        postingDate: today,
+        description: "확인된 기존 재고자산",
+      },
+      [
+        { accountId: inventoryAccountId, debit: "100", credit: "0" },
+        { accountId: equity, debit: "0", credit: "100" },
+      ],
+    ),
+  );
+  const open = {
+    ...mapping,
+    action: "open",
+    reference: "대사표 A-1",
+    openingJournalId,
+  };
+  const candidates = await readInventoryValuation(financeCtx, orgId, 1);
+  expect(candidates.openingJournals).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        id: openingJournalId,
+        accountId: inventoryAccountId,
+        amount: "100",
+      }),
+    ]),
+  );
+  const initial = {
+    itemId: raw,
+    warehouseId: source,
+    quantity: "10",
+    amount: "100",
+  };
+  await expect(
+    openInventoryValuation(
+      financeCtx,
+      payload({ ...open, balances: [{ ...initial, quantity: "9" }] }),
+    ),
+  ).rejects.toMatchObject({ status: 409 });
+  await expect(
+    openInventoryValuation(
+      financeCtx,
+      payload({ ...open, balances: [{ ...initial, amount: "90" }] }),
+    ),
+  ).rejects.toMatchObject({ status: 422 });
+  const opening = payload({ ...open, balances: [initial] });
+  const opening2 = payload({ ...open, balances: [initial] });
+  const results = await Promise.allSettled([
+    openInventoryValuation(financeCtx, opening),
+    openInventoryValuation(financePeer, opening2),
+  ]);
+  expect(
+    results.filter((result) => result.status === "fulfilled"),
+  ).toHaveLength(1);
+  const result = results[0].status === "fulfilled" ? results[0] : results[1];
+  expect(result.status).toBe("fulfilled");
+  await expect(
+    results[0].status === "fulfilled"
+      ? openInventoryValuation(financeCtx, opening)
+      : openInventoryValuation(financePeer, opening2),
+  ).resolves.toEqual({ id: orgId });
+  await expect(
+    openInventoryValuation(financeCtx, {
+      ...payload(open),
+      orgId: otherOrg,
+      openingJournalId: undefined,
+      balances: [],
+    }),
+  ).rejects.toMatchObject({ status: 409 });
+  expect(
+    (await readInventoryValuation(financeCtx, otherOrg, 1)).accounts.some(
+      (row) => row.id === adjustmentAccountId,
+    ),
+  ).toBe(false);
+  expect(await journalLines(legacy.id)).toEqual([]);
+  expect((await readInventoryValuation(financeCtx, orgId, 1)).entries).toEqual(
+    [],
+  );
+  await expect(make({ ...receipt, quantity: "3" })).rejects.toMatchObject({
+    status: 400,
+  });
+  expect(() =>
+    make({
+      ...receipt,
+      quantity: "3",
+      valuation: { unitCost: "0", reference: "근거 없음" },
+    }),
+  ).toThrow("0원 취득 사유");
+
+  await db.insert(approvalRequests).values({
+    id: purchase.approval,
+    orgId,
+    ownerId: maker,
+    employeeId,
+    status: "APPROVED",
+    kind: "PURCHASE",
+    title: "구매 검사",
+    applicant: "검사",
+    organization: "검사 조직",
+  });
+  await db
+    .insert(purchaseDrafts)
+    .values({ id: purchase.draft, ownerId: maker, lines: [] });
+  await db
+    .insert(purchaseSubmissions)
+    .values({ approvalId: purchase.approval, draftId: purchase.draft });
+  await db
+    .insert(purchaseItems)
+    .values({ id: purchase.item, code: rawCode, name: "소재", unit: "EA" });
+  await db.insert(purchaseLines).values({
+    id: purchase.item,
+    approvalId: purchase.approval,
+    sourceLineId: purchase.line,
+    ordinal: 0,
+    code: rawCode,
+    name: "소재",
+    unit: "EA",
+    quantity: 2,
+  });
+  await db.insert(suppliers).values({
+    id: purchase.supplier,
+    code: purchase.supplier.slice(0, 8),
+    name: "검사 공급사",
+  });
+  await db.insert(purchaseOrders).values({
+    id: purchase.order,
+    approvalId: purchase.approval,
+    supplierId: purchase.supplier,
+    supplier: "검사 공급사",
+    createdBy: maker,
+    confirmedAt: new Date(),
+  });
+  await db.insert(orderLines).values({
+    orderId: purchase.order,
+    approvalId: purchase.approval,
+    sourceLineId: purchase.line,
+    quantity: 2,
+  });
+  await db.insert(purchaseReceipts).values({
+    id: purchase.receipt,
+    orderId: purchase.order,
+    sourceLineId: purchase.line,
+    receivedBy: maker,
+    quantity: 2,
+    location: "구매 창고",
+  });
+
+  const bill = {
+    receiptId: purchase.receipt,
+    postingDate: today,
+    unitPrice: "24",
+    reference: "거래명세 1",
+  };
+  await expect(
+    postPurchaseInvoice(financeCtx, payload(bill)),
+  ).rejects.toMatchObject({ status: 422 });
+  const purchaseStock = payload({
+    action: "purchaseReceipt",
+    receiptId: purchase.receipt,
+    targetId: source,
+    valuation: { unitCost: "20", reference: "구매계약 1" },
+  });
+  const purchased = await executeManufacturing(makerCtx, purchaseStock);
+  await expect(executeManufacturing(makerCtx, purchaseStock)).resolves.toEqual(
+    purchased,
+  );
+  await expect(make(purchaseStock)).rejects.toMatchObject({ status: 409 });
+  expect(await journalLines(purchased.id)).toEqual([
+    { accountId: inventoryAccountId, debit: "40", credit: "0" },
+    { accountId: receivedNotBilledAccountId, debit: "0", credit: "40" },
+  ]);
+  const payable = await postPurchaseInvoice(financeCtx, payload(bill));
+  invoiceIds.push(payable.id);
+  expect(await journalLines(payable.id)).toEqual(
+    expect.arrayContaining([
+      { accountId: receivedNotBilledAccountId, debit: "40", credit: "0" },
+      { accountId: priceVarianceAccountId, debit: "8", credit: "0" },
+    ]),
+  );
+  await make({
+    ...receipt,
+    quantity: "3",
+    valuation: { unitCost: "10.000000", reference: "입고 명세 2" },
+  });
+  const transfer = {
+    action: "movement",
+    kind: "TRANSFER",
+    sourceId: source,
+    targetId: target,
+    itemId: raw,
+    quantity: "5",
+  };
+  const moved = await make(transfer);
+  expect(await journalLines(moved.id)).toEqual([]);
+
+  const { id: bomId } = await make({
+    action: "bom",
+    code: "FG",
+    productId: finished,
+    materials: [{ itemId: raw, quantity: "2" }],
+  });
+  const { id: orderId } = await make({
+    action: "workOrder",
+    code: "WO",
+    sourceId: target,
+    targetId: target,
+    bomId,
+    quantity: "2",
+  });
+  const produced = await make({
+    action: "production",
+    orderId,
+    rowVersion: 1,
+    quantity: "2",
+  });
+  expect(await journalLines(produced.id)).toEqual([]);
+  const gratis = await make({
+    action: "item",
+    code: "FREE",
+    name: "무상 입고",
+    unit: "EA",
+  });
+  await make({
+    ...receipt,
+    itemId: gratis.id,
+    quantity: "1",
+    valuation: { unitCost: "0", zeroCost: true, reference: "무상 샘플 확인서" },
+  });
+
+  const [customer] = await db
+    .insert(salesCustomers)
+    .values({ orgId, code: "TEST", name: "검사 거래처", createdBy: seller })
+    .returning();
+  const lines = [
+    {
+      itemId: finished,
+      code: "FG",
+      name: "완제품",
+      unit: "EA",
+      quantity: "1",
+      unitPrice: "100",
+    },
+  ];
+  const meta = {
+    orgId,
+    customerId: customer.id,
+    customerName: customer.name,
+    title: "납품 검사",
+    createdBy: seller,
+    total: "100",
+    lines,
+  };
+  const [lead] = await db
+    .insert(salesDocuments)
+    .values({ ...meta, kind: "opportunity" })
+    .returning();
+  const [offer] = await db
+    .insert(salesDocuments)
+    .values({ ...meta, kind: "quotation", sourceId: lead.id })
+    .returning();
+  const [sale] = await db
+    .insert(salesDocuments)
+    .values({ ...meta, kind: "order", sourceId: offer.id })
+    .returning();
+  const command = payload({
+    action: "delivery",
+    sourceId: sale.id,
+    warehouseId: target,
+  });
+  const delivery = await applySalesCommand(salesCtx, command);
+  await expect(applySalesCommand(salesCtx, command)).resolves.toEqual(delivery);
+  const [saleStock] = await db
+    .select()
+    .from(stockEntries)
+    .where(eq(stockEntries.salesDeliveryId, delivery.id));
+  expect(await journalLines(saleStock.id)).toEqual([
+    { accountId: cogsAccountId, debit: "23", credit: "0" },
+    { accountId: inventoryAccountId, debit: "0", credit: "23" },
+  ]);
+  const invoice = await applySalesCommand(
+    salesCtx,
+    payload({ action: "invoice", sourceId: delivery.id }),
+  );
+  invoiceIds.push(invoice.id);
+  expect(await journalLines(invoice.id)).not.toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ accountId: cogsAccountId }),
+    ]),
+  );
+
+  const valuation = await readInventoryValuation(financeCtx, orgId, 1);
+  expect(valuation.totalAmount).toBe("147");
+  expect(valuation.balances).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        itemId: raw,
+        warehouseId: source,
+        quantity: "10.000000",
+        amount: "113",
+      }),
+      expect.objectContaining({
+        itemId: raw,
+        warehouseId: target,
+        quantity: "1.000000",
+        amount: "11",
+      }),
+      expect.objectContaining({
+        itemId: finished,
+        warehouseId: target,
+        quantity: "1.000000",
+        amount: "23",
+      }),
+    ]),
+  );
+  expect(
+    valuation.entries
+      .filter((entry) => entry.entryId === produced.id)
+      .map((entry) => entry.amount)
+      .sort(),
+  ).toEqual(["-46", "46"]);
+  expect(valuation.entries.some((entry) => entry.entryId === legacy.id)).toBe(
+    false,
+  );
+  expect(
+    valuation.entries.find((entry) => entry.itemId === gratis.id),
+  ).toMatchObject({
+    amount: "0",
+    journalId: null,
+    reference: "무상 샘플 확인서",
+  });
+
+  const outsourced = await applySubcontractCommand(
+    makerCtx,
+    payload({
+      action: "order",
+      quantity: "1",
+      supplierId: purchase.supplier,
+      bomId,
+      sourceId: source,
+      targetId: target,
+    }),
+  );
+  await applySubcontractCommand(
+    makerCtx,
+    payload({
+      action: "send",
+      quantity: "1",
+      orderId: outsourced.id,
+      rowVersion: 1,
+    }),
+  );
+  await applySubcontractCommand(
+    makerCtx,
+    payload({
+      action: "receive",
+      quantity: "1",
+      orderId: outsourced.id,
+      rowVersion: 2,
+    }),
+  );
+  const outsourcedValuation = await readInventoryValuation(
+    financeCtx,
+    orgId,
+    1,
+  );
+  expect(outsourcedValuation.totalAmount).toBe("147");
+  const outsourcedEntries = outsourcedValuation.entries.filter((entry) =>
+    entry.kind.startsWith("SUBCONTRACT"),
+  );
+  expect(outsourcedEntries.map((entry) => entry.amount).sort()).toEqual([
+    "-23",
+    "-23",
+    "23",
+    "23",
+  ]);
+  expect(outsourcedEntries.every((entry) => entry.journalId === null)).toBe(
+    true,
+  );
+  const issued = await make({
+    action: "movement",
+    kind: "ISSUE",
+    sourceId: target,
+    itemId: raw,
+    quantity: "1",
+  });
+  expect(await journalLines(issued.id)).toEqual([
+    { accountId: adjustmentAccountId, debit: "11", credit: "0" },
+    { accountId: inventoryAccountId, debit: "0", credit: "11" },
+  ]);
+  const beforeClose = await readInventoryValuation(financeCtx, orgId, 1);
+  expect(beforeClose.totalAmount).toBe("136");
+
+  await db.insert(financePeriods).values({
+    id: periodId,
+    month: today.slice(0, 7),
+    evidence: {
+      journalCount: 0,
+      ledgerCount: 0,
+      debit: "0",
+      credit: "0",
+      accounts: [],
+    },
+    reviewedBy: finance,
+    closedBy: reviewer,
+    closedAt: new Date(),
+  });
+  await expect(make({ ...transfer, quantity: "1" })).rejects.toMatchObject({
+    status: 409,
+  });
+  expect((await readInventoryValuation(financeCtx, orgId, 1)).balances).toEqual(
+    beforeClose.balances,
+  );
+});

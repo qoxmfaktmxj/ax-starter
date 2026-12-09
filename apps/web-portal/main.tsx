@@ -29,6 +29,9 @@ const routes = {
   "/training": lazy(() => import("../web/app/training/page")),
   "/finance": lazy(() => import("../web/app/finance/page")),
   "/manufacturing": lazy(() => import("../web/app/manufacturing/page")),
+  "/inventory-valuation": lazy(
+    () => import("../web/app/inventory-valuation/page"),
+  ),
   "/sales": lazy(() => import("../web/app/sales/page")),
   "/assets": lazy(() => import("../web/app/assets/page")),
 

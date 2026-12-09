@@ -81,6 +81,11 @@ function Register({
   const [operations, setOperations] = useState([0]);
   const [cardId, setCardId] = useState("");
   const [draft, setDraft] = useState<string>("");
+  const [receiptCost, setReceiptCost] = useState("");
+  const needsReceiptValuation =
+    data.valuationActive &&
+    (action === "purchaseReceipt" ||
+      (action === "movement" && kind === "RECEIPT"));
   usePurchaseDraft({
     dirty: Boolean(draft),
     busy: mutation.busy,
@@ -182,6 +187,16 @@ function Register({
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const values = Object.fromEntries(new FormData(event.currentTarget));
+    const valuation = needsReceiptValuation
+      ? {
+          unitCost: values.receiptUnitCost,
+          reference: values.receiptReference,
+          ...(values.receiptZeroCost && { zeroCost: true }),
+        }
+      : undefined;
+    delete values.receiptUnitCost;
+    delete values.receiptReference;
+    delete values.receiptZeroCost;
     const payload =
       action === "bom"
         ? {
@@ -238,7 +253,12 @@ function Register({
                     }),
                   };
     void mutation.run(async () => {
-      await mutation.send(endpoint, { orgId: data.orgId, action, ...payload });
+      await mutation.send(endpoint, {
+        orgId: data.orgId,
+        action,
+        ...payload,
+        valuation,
+      });
       setDraft("");
       onSaved();
     });
@@ -300,6 +320,33 @@ function Register({
                 options={receipts}
               />
               {target}
+            </>
+          )}
+          {needsReceiptValuation && (
+            <>
+              <TextField
+                label="입고 평가 단가(원)"
+                name="receiptUnitCost"
+                required
+                inputMode="decimal"
+                pattern="[0-9]{1,16}(\.[0-9]{1,6})?"
+                maxLength={23}
+                value={receiptCost}
+                onChange={(event) => setReceiptCost(event.target.value)}
+              />
+              <TextField
+                label="입고 평가 근거"
+                name="receiptReference"
+                maxLength={200}
+                hint="구매 전표나 취득 자료의 식별자를 입력하세요."
+                required
+              />
+              {receiptCost && /^0+(\.0+)?$/.test(receiptCost) && (
+                <label className="workField">
+                  <input type="checkbox" name="receiptZeroCost" required />
+                  {t("0원 취득 근거 확인")}
+                </label>
+              )}
             </>
           )}
           {action === "bom" && (
@@ -998,6 +1045,15 @@ function Workbench() {
         ) : (
           <>
             <section className="inboxPanel">
+              {tab === "재고" && (
+                <p>
+                  {t(
+                    data.valuationActive
+                      ? "재고 평가 적용 중"
+                      : "재고 평가 개시 전 / 수량만 기록",
+                  )}
+                </p>
+              )}
               <div className="inboxActions">
                 {actionsByTab[tab].map((key) => (
                   <ActionButton

@@ -50,8 +50,10 @@ export function PurchaseInvoices({ accounts }: { accounts: FinanceAccount[] }) {
   );
   const { busy, error, run, send, setError } = useMutation();
   const purchaseAccounts = accounts.filter(
-    ({ active, type, code }) =>
+    ({ active, type, code, inventoryControlled, isBank }) =>
       active &&
+      !inventoryControlled &&
+      !isBank &&
       ["ASSET", "EXPENSE"].includes(type) &&
       !["1010", "1100"].includes(code),
   );
@@ -62,10 +64,12 @@ export function PurchaseInvoices({ accounts }: { accounts: FinanceAccount[] }) {
   };
 
   async function save() {
-    if (!receipt) return false;
+    if (!receipt || receipt.valuationStatus === "WAITING") return false;
     const saved = await run(() =>
       send<{ number: string }>(api + "/purchase-invoices", {
         ...form,
+        accountId:
+          receipt.valuationStatus === "LEGACY" ? form.accountId : undefined,
         receiptId: receipt.id,
       }),
     );
@@ -90,6 +94,14 @@ export function PurchaseInvoices({ accounts }: { accounts: FinanceAccount[] }) {
     receipt && financeMoney.safeParse(form.unitPrice).success
       ? (BigInt(form.unitPrice) * BigInt(receipt.quantity)).toString()
       : undefined;
+  const minimumDate = receipt
+    ? [receipt.valuationDate ?? "", receipt.receivedDate].sort().at(-1)
+    : undefined;
+  const valuationLabels = {
+    LEGACY: "수량 관리",
+    WAITING: "평가 대기",
+    VALUED: "평가 완료",
+  } as const;
   return (
     <>
       {notice && <p role="status">{notice}</p>}
@@ -100,7 +112,14 @@ export function PurchaseInvoices({ accounts }: { accounts: FinanceAccount[] }) {
           ) : remote.data.rows.length ? (
             <>
               <Table
-                headers={["발주번호", "공급사", "품목", "입고수량", "입고일"]}
+                headers={[
+                  "발주번호",
+                  "공급사",
+                  "품목",
+                  "입고수량",
+                  "입고일",
+                  "재고평가",
+                ]}
               >
                 {remote.data.rows.map((row) => (
                   <tr key={row.id}>
@@ -119,10 +138,13 @@ export function PurchaseInvoices({ accounts }: { accounts: FinanceAccount[] }) {
                               reference: "",
                               unitPrice: "",
                               accountId: "",
-                              postingDate:
-                                row.receivedDate > today()
-                                  ? row.receivedDate
-                                  : today(),
+                              postingDate: [
+                                row.receivedDate,
+                                row.valuationDate ?? "",
+                                today(),
+                              ]
+                                .sort()
+                                .at(-1)!,
                             });
                             setError("");
                             setNotice("");
@@ -137,6 +159,7 @@ export function PurchaseInvoices({ accounts }: { accounts: FinanceAccount[] }) {
                     <td>{row.itemName}</td>
                     <td>{row.quantity}</td>
                     <td>{row.receivedDate}</td>
+                    <td>{t(valuationLabels[row.valuationStatus])}</td>
                   </tr>
                 ))}
               </Table>
@@ -160,84 +183,103 @@ export function PurchaseInvoices({ accounts }: { accounts: FinanceAccount[] }) {
         </GridPanel>
         <GridPanel title="매입 청구 등록">
           {receipt && remote.status !== 403 ? (
-            <form
-              className="financeForm"
-              onSubmit={(event) => {
-                event.preventDefault();
-                void save();
-              }}
-            >
-              <p>
-                {receipt.supplier} / {receipt.itemName} / {t("입고수량")}{" "}
-                {receipt.quantity}
-              </p>
-              <TextField
-                label="공급사 청구번호"
-                value={form.reference}
-                maxLength={100}
-                required
-                readOnly={busy}
-                onChange={(event) => update({ reference: event.target.value })}
-              />
-              <TextField
-                label="청구일"
-                type="date"
-                value={form.postingDate}
-                min={receipt.receivedDate}
-                required
-                readOnly={busy}
-                onChange={(event) =>
-                  update({ postingDate: event.target.value })
-                }
-              />
-              <TextField
-                label="단가 (원)"
-                value={form.unitPrice}
-                pattern="[1-9][0-9]{0,15}"
-                inputMode="numeric"
-                maxLength={16}
-                required
-                readOnly={busy}
-                onChange={(event) => update({ unitPrice: event.target.value })}
-              />
-              <label className="workField">
-                {t("자산/비용 계정")}
-                <select
-                  required
-                  value={form.accountId}
-                  disabled={busy}
-                  onChange={(event) =>
-                    update({ accountId: event.target.value })
-                  }
-                >
-                  <option value="">{t("선택")}</option>
-                  {purchaseAccounts.map((account) => (
-                    <option value={account.id} key={account.id}>
-                      {account.code} {account.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {total && (
-                <p>{formatMessage(t("청구 금액 {0}원"), [amount(total)])}</p>
-              )}
-              {error && (
-                <p role="alert" className="inboxError">
-                  {t(error)}
+            receipt.valuationStatus === "WAITING" ? (
+              <p>{t("이 조직의 구매 입고를 재고평가에 먼저 반영하세요.")}</p>
+            ) : (
+              <form
+                className="financeForm"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void save();
+                }}
+              >
+                <p>
+                  {receipt.supplier} / {receipt.itemName} / {t("입고수량")}{" "}
+                  {receipt.quantity}
                 </p>
-              )}
-              <div>
-                <ActionButton
-                  primary
-                  type="submit"
-                  pending={busy}
-                  pendingLabel={t("전기 중")}
-                  disabled={!dirty}
-                >
-                  {t("청구 전기")}
-                </ActionButton>
-              </div>
-            </form>
+                <TextField
+                  label="공급사 청구번호"
+                  value={form.reference}
+                  maxLength={100}
+                  required
+                  readOnly={busy}
+                  onChange={(event) =>
+                    update({ reference: event.target.value })
+                  }
+                />
+                <TextField
+                  label="청구일"
+                  type="date"
+                  value={form.postingDate}
+                  min={minimumDate}
+                  required
+                  readOnly={busy}
+                  onChange={(event) =>
+                    update({ postingDate: event.target.value })
+                  }
+                />
+                <TextField
+                  label="단가 (원)"
+                  value={form.unitPrice}
+                  pattern="[1-9][0-9]{0,15}"
+                  inputMode="numeric"
+                  maxLength={16}
+                  required
+                  readOnly={busy}
+                  onChange={(event) =>
+                    update({ unitPrice: event.target.value })
+                  }
+                />
+                {receipt.valuationStatus === "LEGACY" ? (
+                  <label className="workField">
+                    {t("자산/비용 계정")}
+                    <select
+                      required
+                      value={form.accountId}
+                      disabled={busy}
+                      onChange={(event) =>
+                        update({ accountId: event.target.value })
+                      }
+                    >
+                      <option value="">{t("선택")}</option>
+                      {purchaseAccounts.map((account) => (
+                        <option value={account.id} key={account.id}>
+                          {account.code} {account.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : (
+                  <p>
+                    {formatMessage(
+                      t(
+                        "입고 평가액 {0}원 / 청구 금액과의 차이는 가격차이로 전기",
+                      ),
+                      [amount(receipt.valuationAmount ?? "0")],
+                    )}
+                  </p>
+                )}
+                {total && (
+                  <p>{formatMessage(t("청구 금액 {0}원"), [amount(total)])}</p>
+                )}
+                {error && (
+                  <p role="alert" className="inboxError">
+                    {t(error)}
+                  </p>
+                )}
+                <div>
+                  <ActionButton
+                    primary
+                    type="submit"
+                    pending={busy}
+                    pendingLabel={t("전기 중")}
+                    disabled={!dirty}
+                  >
+                    {t("청구 전기")}
+                  </ActionButton>
+                </div>
+              </form>
+            )
           ) : (
             <p>{t("청구할 입고 내역을 선택하세요.")}</p>
           )}

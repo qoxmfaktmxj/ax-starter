@@ -28,7 +28,8 @@ import {
   financeLedgerEntries,
 } from "../finance/tables";
 import { renderPayrollPayout } from "./payout-report";
-import { requireManager, registerOrg } from "./service";
+import { registerOrg } from "./service";
+import { requireManager } from "./access";
 import { payrollRuns } from "./tables";
 
 const payoutPageSize = 25;

@@ -363,6 +363,7 @@ export function applySubcontractCommand(ctx: ExecutionContext, body: unknown) {
           });
         const entry = await postSubcontractStock(
           tx,
+          ctx,
           orgId,
           order.supplierId,
           order.custodyId,

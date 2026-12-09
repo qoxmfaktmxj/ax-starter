@@ -18,8 +18,22 @@ import {
 } from "../approvals/service";
 import { ApiError } from "../auth/context";
 import { db } from "../db";
-import { purchaseLines, purchaseOrders, purchaseReceipts } from "../db/schema";
 import {
+  approvalRequests,
+  purchaseLines,
+  purchaseOrders,
+  purchaseReceipts,
+} from "../db/schema";
+import { lockInventory } from "../manufacturing/service";
+import { stockEntries, stockMovements } from "../manufacturing/tables";
+import {
+  inventoryValuationMovements,
+  inventoryValuationSettings,
+} from "../manufacturing/valuation-tables";
+import { inventoryInvoiceLines, validateInventoryAccounts } from "./inventory";
+import { assertFinancePostingOpen } from "./posting-period";
+import {
+  assertInventoryAccountsUnrestricted,
   authorize,
   cashCode,
   createPostedJournal,
@@ -46,6 +60,12 @@ const receiptFields = {
   itemName: purchaseLines.name,
   quantity: purchaseReceipts.quantity,
   receivedAt: purchaseReceipts.receivedAt,
+  valuedOrg: inventoryValuationSettings.orgId,
+  valuedAmount: inventoryValuationMovements.amount,
+  valuedDate: stockEntries.createdAt,
+  receivedNotBilledAccountId:
+    inventoryValuationSettings.receivedNotBilledAccountId,
+  priceVarianceAccountId: inventoryValuationSettings.priceVarianceAccountId,
 };
 
 function receiptRows(tx: ApprovalTx) {
@@ -54,11 +74,28 @@ function receiptRows(tx: ApprovalTx) {
     .from(purchaseReceipts)
     .innerJoin(purchaseOrders, eq(purchaseReceipts.orderId, purchaseOrders.id))
     .innerJoin(
+      approvalRequests,
+      eq(approvalRequests.id, purchaseOrders.approvalId),
+    )
+    .innerJoin(
       purchaseLines,
       and(
         eq(purchaseOrders.approvalId, purchaseLines.approvalId),
         eq(purchaseReceipts.sourceLineId, purchaseLines.sourceLineId),
       ),
+    )
+    .leftJoin(
+      inventoryValuationSettings,
+      eq(inventoryValuationSettings.orgId, approvalRequests.orgId),
+    )
+    .leftJoin(
+      stockEntries,
+      eq(stockEntries.purchaseReceiptId, purchaseReceipts.id),
+    )
+    .leftJoin(stockMovements, eq(stockMovements.entryId, stockEntries.id))
+    .leftJoin(
+      inventoryValuationMovements,
+      eq(inventoryValuationMovements.movementId, stockMovements.id),
     );
 }
 
@@ -86,6 +123,9 @@ export async function billableFinanceReceipts(
             itemName,
             quantity,
             receivedAt,
+            valuedOrg,
+            valuedAmount,
+            valuedDate,
           }) => ({
             id,
             orderNumber: "PO-" + orderSequence.toString().padStart(8, "0"),
@@ -93,6 +133,17 @@ export async function billableFinanceReceipts(
             itemName,
             quantity,
             receivedDate: seoulDate.format(receivedAt),
+            valuationStatus:
+              valuedAmount !== null
+                ? "VALUED"
+                : valuedOrg
+                  ? "WAITING"
+                  : "LEGACY",
+            valuationAmount: valuedAmount,
+            valuationDate:
+              valuedAmount !== null && valuedDate
+                ? seoulDate.format(valuedDate)
+                : null,
           }),
         ),
       hasNext: rows.length > pageSize,
@@ -115,6 +166,21 @@ export async function postPurchaseInvoice(
       input.requestId,
       input,
       async () => {
+        const [source] = await tx
+          .select({ orgId: approvalRequests.orgId })
+          .from(purchaseReceipts)
+          .innerJoin(
+            purchaseOrders,
+            eq(purchaseOrders.id, purchaseReceipts.orderId),
+          )
+          .innerJoin(
+            approvalRequests,
+            eq(approvalRequests.id, purchaseOrders.approvalId),
+          )
+          .where(eq(purchaseReceipts.id, input.receiptId));
+        if (!source)
+          throw new ApiError(404, "NOT_FOUND", "입고 행을 찾을 수 없습니다.");
+        await lockInventory(tx, source.orgId);
         const [receipt] = await receiptRows(tx)
           .where(eq(purchaseReceipts.id, input.receiptId))
           .for("update", { of: purchaseReceipts });
@@ -132,12 +198,21 @@ export async function postPurchaseInvoice(
           );
         if (input.postingDate < seoulDate.format(receipt.receivedAt))
           throw invalid("매입 청구일은 입고일과 같거나 이후여야 합니다.");
+        if (receipt.valuedOrg && receipt.valuedAmount === null)
+          throw invalid("이 조직의 구매 입고를 재고평가에 먼저 반영하세요.");
+        if (
+          receipt.valuedAmount !== null &&
+          receipt.valuedDate &&
+          input.postingDate < seoulDate.format(receipt.valuedDate)
+        )
+          throw invalid("매입 청구일은 입고 평가일과 같거나 이후여야 합니다.");
+        await assertFinancePostingOpen(tx, input.postingDate);
         const accountRows = await tx
           .select()
           .from(accounts)
           .where(
             or(
-              eq(accounts.id, input.accountId),
+              input.accountId ? eq(accounts.id, input.accountId) : undefined,
               eq(accounts.code, payableCode),
             ),
           )
@@ -149,17 +224,46 @@ export async function postPurchaseInvoice(
         const credit = accountRows.find(
           (account) => account.code === payableCode,
         );
-        if (
-          !debit?.active ||
-          !["ASSET", "EXPENSE"].includes(debit.type) ||
-          [cashCode, receivableCode].includes(debit.code)
-        )
-          throw invalid("매입 청구의 자산 또는 비용 계정을 선택하세요.");
         if (!credit?.active || credit.type !== "LIABILITY")
           throw invalid("매입채무(2100) 계정의 사용 상태와 분류를 확인하세요.");
         const amount = (
           BigInt(receipt.quantity) * BigInt(input.unitPrice)
         ).toString();
+        let lines;
+        if (
+          receipt.valuedAmount !== null &&
+          receipt.receivedNotBilledAccountId &&
+          receipt.priceVarianceAccountId
+        ) {
+          if (input.accountId)
+            throw invalid(
+              "평가 입고의 매입 청구는 미청구매입과 가격차이 계정으로 전기합니다.",
+            );
+          const stockAccounts = {
+            receivedNotBilledAccountId: receipt.receivedNotBilledAccountId,
+            priceVarianceAccountId: receipt.priceVarianceAccountId,
+          };
+          await validateInventoryAccounts(tx, stockAccounts);
+          lines = inventoryInvoiceLines({
+            ...stockAccounts,
+            payableAccountId: credit.id,
+            amount,
+            receiptAmount: receipt.valuedAmount,
+          });
+        } else {
+          if (
+            !debit?.active ||
+            !["ASSET", "EXPENSE"].includes(debit.type) ||
+            debit.isBank ||
+            [cashCode, receivableCode].includes(debit.code)
+          )
+            throw invalid("매입 청구의 자산 또는 비용 계정을 선택하세요.");
+          await assertInventoryAccountsUnrestricted(tx, [debit.id]);
+          lines = [
+            { accountId: debit.id, debit: amount, credit: "0" },
+            { accountId: credit.id, debit: "0", credit: amount },
+          ];
+        }
         const journal = await createPostedJournal(
           tx,
           {
@@ -167,10 +271,7 @@ export async function postPurchaseInvoice(
             postingDate: input.postingDate,
             description: "매입 청구 " + input.reference,
           },
-          [
-            { accountId: debit.id, debit: amount, credit: "0" },
-            { accountId: credit.id, debit: "0", credit: amount },
-          ],
+          lines,
         );
         await tx.insert(items).values({
           id: journal.id,
