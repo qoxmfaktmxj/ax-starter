@@ -1,0 +1,586 @@
+import { createHash } from "node:crypto";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gte,
+  ilike,
+  inArray,
+  isNull,
+  lt,
+  lte,
+  or,
+  sql,
+} from "drizzle-orm";
+import { z } from "zod";
+import {
+  leaveQuery,
+  type LeaveBalance,
+  type LeaveCommand,
+  type LeaveOverview,
+  type LeaveStatus,
+} from "../../contracts/leave";
+import { seoulDate } from "../../core/attendance";
+import { can, policyForRole, type ExecutionContext } from "../../core/authz";
+import { serverTime, type Tx } from "../attendance/service";
+import { ApiError } from "../auth/context";
+import { db } from "../db";
+import {
+  appUsers,
+  auditEvents,
+  commandResults,
+  dayWorkClosures,
+  dayWorkPlans,
+  employees,
+} from "../db/schema";
+import { writeAudit } from "../employees/service";
+import { leaveSegments, overlap, segmentMinutes } from "./calculation";
+import { leaveGrants, leavePolicies, leaveRequests } from "./tables";
+
+const operation = "leave.change";
+const liveStatuses = ["PENDING", "APPROVED"] as const;
+const denied = () =>
+  new ApiError(
+    403,
+    "FORBIDDEN",
+    "휴가를 처리할 권한 또는 사원 연결을 확인하세요.",
+  );
+const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
+const conflict = (message: string) =>
+  new ApiError(409, "LEAVE_CONFLICT", message);
+
+async function authorize(tx: Tx, ctx: ExecutionContext, write: boolean) {
+  if (ctx.principal.kind !== "user") throw denied();
+  const query = tx
+    .select()
+    .from(appUsers)
+    .where(eq(appUsers.id, ctx.principal.actorId));
+  const [actor] = await (write ? query.for("no key update") : query);
+  if (
+    !actor?.active ||
+    actor.authzVersion !== ctx.principal.authzVersion ||
+    actor.dataScope !== ctx.dataScope
+  )
+    throw denied();
+  const current = policyForRole(actor.roleCode).permissions;
+  const canSelf =
+    can(ctx, "leave.self") &&
+    current.has("leave.self") &&
+    !!actor.employeeId &&
+    !!actor.orgId;
+  const canManage =
+    can(ctx, "leave.manage") &&
+    current.has("leave.manage") &&
+    (actor.dataScope === "ALL" || (actor.dataScope === "ORG" && !!actor.orgId));
+  if (!canSelf && !canManage) throw denied();
+  return { actor, canSelf, canManage, all: actor.dataScope === "ALL" };
+}
+
+async function readBalance(
+  tx: Tx,
+  employeeId: string,
+  policyId: string,
+): Promise<LeaveBalance> {
+  const [grant] = await tx
+    .select({
+      total: sql<number>`coalesce(sum(${leaveGrants.minutes}), 0)`.mapWith(
+        Number,
+      ),
+    })
+    .from(leaveGrants)
+    .where(
+      and(
+        eq(leaveGrants.employeeId, employeeId),
+        eq(leaveGrants.policyId, policyId),
+      ),
+    );
+  const [usage] = await tx
+    .select({
+      pending:
+        sql<number>`coalesce(sum(${leaveRequests.minutes}) filter (where ${leaveRequests.status} = 'PENDING'), 0)`.mapWith(
+          Number,
+        ),
+      used: sql<number>`coalesce(sum(${leaveRequests.minutes}) filter (where ${leaveRequests.status} = 'APPROVED'), 0)`.mapWith(
+        Number,
+      ),
+    })
+    .from(leaveRequests)
+    .where(
+      and(
+        eq(leaveRequests.employeeId, employeeId),
+        eq(leaveRequests.policyId, policyId),
+        inArray(leaveRequests.status, liveStatuses),
+      ),
+    );
+  return {
+    policyId,
+    granted: grant.total,
+    pending: usage.pending,
+    used: usage.used,
+    available: grant.total - usage.pending - usage.used,
+  };
+}
+
+export async function getLeaveOverview(
+  ctx: ExecutionContext,
+  query: z.infer<typeof leaveQuery>,
+): Promise<LeaveOverview> {
+  return db.transaction(
+    async (tx) => {
+      const { actor, canSelf, canManage, all } = await authorize(
+        tx,
+        ctx,
+        false,
+      );
+      const view =
+        query.view === "self" && !canSelf && canManage ? "manage" : query.view;
+      if (view === "manage" && !canManage) throw denied();
+      const year =
+        query.year ?? Number(seoulDate(await serverTime(tx)).slice(0, 4));
+      const policies = await tx
+        .select()
+        .from(leavePolicies)
+        .where(eq(leavePolicies.year, year))
+        .orderBy(asc(leavePolicies.code));
+      const search = query.employee.replace(/[\\%_]/g, "\\$&");
+      const targets =
+        view === "manage" && search
+          ? await tx
+              .select({
+                id: employees.id,
+                name: employees.name,
+                employeeNo: employees.employeeNo,
+              })
+              .from(employees)
+              .where(
+                and(
+                  isNull(employees.deletedAt),
+                  !all && actor.orgId
+                    ? eq(employees.orgId, actor.orgId)
+                    : undefined,
+                  or(
+                    ilike(employees.employeeNo, "%" + search + "%"),
+                    ilike(employees.name, "%" + search + "%"),
+                  ),
+                ),
+              )
+              .orderBy(asc(employees.employeeNo))
+              .limit(50)
+          : [];
+      const balances: LeaveBalance[] = [];
+      const [self] =
+        canSelf && actor.employeeId && actor.orgId
+          ? await tx
+              .select({ id: employees.id })
+              .from(employees)
+              .where(
+                and(
+                  eq(employees.id, actor.employeeId),
+                  eq(employees.orgId, actor.orgId),
+                  isNull(employees.deletedAt),
+                ),
+              )
+          : [];
+      const balanceTarget =
+        view === "self"
+          ? self
+          : query.employeeId
+            ? (
+                await tx
+                  .select({ id: employees.id })
+                  .from(employees)
+                  .where(
+                    and(
+                      eq(employees.id, query.employeeId),
+                      isNull(employees.deletedAt),
+                      !all && actor.orgId
+                        ? eq(employees.orgId, actor.orgId)
+                        : undefined,
+                    ),
+                  )
+              )[0]
+            : undefined;
+      if (query.employeeId && view === "manage" && !balanceTarget)
+        throw denied();
+      if (balanceTarget) {
+        for (const policy of policies)
+          balances.push(await readBalance(tx, balanceTarget.id, policy.id));
+      }
+      const entries =
+        view === "manage" || self
+          ? await tx
+              .select({
+                id: leaveRequests.id,
+                rowVersion: leaveRequests.rowVersion,
+                employeeId: leaveRequests.employeeId,
+                employeeName: employees.name,
+                policyId: leaveRequests.policyId,
+                date: leaveRequests.date,
+                start: leaveRequests.start,
+                end: leaveRequests.end,
+                minutes: leaveRequests.minutes,
+                status: leaveRequests.status,
+                reason: leaveRequests.reason,
+                actorId: leaveRequests.actorId,
+                requestOrgId: leaveRequests.orgId,
+                currentOrgId: employees.orgId,
+                closed: sql<boolean>`exists (
+        select 1 from ${dayWorkClosures}
+        where ${dayWorkClosures.employeeId} = ${leaveRequests.employeeId}
+          and ${dayWorkClosures.month} = left(${leaveRequests.date}::text, 7)
+      )`,
+              })
+              .from(leaveRequests)
+              .innerJoin(employees, eq(employees.id, leaveRequests.employeeId))
+              .where(
+                and(
+                  isNull(employees.deletedAt),
+                  view === "manage" && query.employeeId
+                    ? eq(leaveRequests.employeeId, query.employeeId)
+                    : undefined,
+                  gte(leaveRequests.date, year + "-01-01"),
+                  lt(leaveRequests.date, year + 1 + "-01-01"),
+                  view === "self"
+                    ? eq(leaveRequests.employeeId, self!.id)
+                    : !all
+                      ? and(
+                          eq(leaveRequests.orgId, actor.orgId!),
+                          eq(employees.orgId, actor.orgId!),
+                        )
+                      : undefined,
+                ),
+              )
+              .orderBy(desc(leaveRequests.requestedAt), desc(leaveRequests.id))
+              .limit(100)
+          : [];
+      return {
+        year,
+        policies,
+        balances,
+        employees: targets,
+        canManage,
+        canRequest: Boolean(self),
+        canCreatePolicy: canManage && all,
+        entries: entries.map(
+          ({ actorId, requestOrgId, currentOrgId, closed, ...item }) => ({
+            ...item,
+            canDecide:
+              view === "manage" &&
+              !closed &&
+              item.status === "PENDING" &&
+              item.employeeId !== actor.employeeId &&
+              actorId !== actor.id &&
+              requestOrgId === currentOrgId,
+            canCancel:
+              !closed &&
+              liveStatuses.some((status) => status === item.status) &&
+              (view === "manage" || item.employeeId === actor.employeeId),
+          }),
+        ),
+      };
+    },
+    { isolationLevel: "repeatable read", accessMode: "read only" },
+  );
+}
+
+async function lockEmployee(tx: Tx, employeeId: string) {
+  const [row] = await tx
+    .select({
+      id: employees.id,
+      orgId: employees.orgId,
+      hireDate: employees.hireDate,
+      retiredOn: employees.retiredOn,
+    })
+    .from(employees)
+    .where(and(eq(employees.id, employeeId), isNull(employees.deletedAt)))
+    .for("update");
+  if (!row) throw new ApiError(404, "NOT_FOUND", "사원을 찾을 수 없습니다.");
+  return row;
+}
+
+async function ensureOpenMonth(tx: Tx, employeeId: string, date: string) {
+  const [closed] = await tx
+    .select({ month: dayWorkClosures.month })
+    .from(dayWorkClosures)
+    .where(
+      and(
+        eq(dayWorkClosures.employeeId, employeeId),
+        eq(dayWorkClosures.month, date.slice(0, 7)),
+      ),
+    )
+    .limit(1);
+  if (closed) throw conflict("근태가 마감된 월의 휴가는 변경할 수 없습니다.");
+}
+
+async function calculate(
+  tx: Tx,
+  employeeId: string,
+  orgId: string,
+  date: string,
+  start: string,
+  end: string,
+) {
+  if (start >= end) throw invalid("종료 시각은 시작 시각보다 늦어야 합니다.");
+  const [row] = await tx
+    .select({ plan: dayWorkPlans.plan })
+    .from(dayWorkPlans)
+    .where(
+      and(
+        eq(dayWorkPlans.employeeId, employeeId),
+        eq(dayWorkPlans.orgId, orgId),
+        lte(dayWorkPlans.startDate, date),
+        gte(dayWorkPlans.endDate, date),
+      ),
+    )
+    .orderBy(asc(dayWorkPlans.startDate))
+    .limit(1);
+  const segments = leaveSegments(row?.plan, date, start, end);
+  const minutes = segmentMinutes(segments);
+  if (!minutes)
+    throw invalid("근무표의 예정 근로시간에 포함되는 구간을 선택하세요.");
+  return { minutes, segments };
+}
+
+async function apply(
+  tx: Tx,
+  access: Awaited<ReturnType<typeof authorize>>,
+  cmd: LeaveCommand,
+) {
+  const { actor, canManage, canSelf, all } = access;
+  if (cmd.action === "createPolicy") {
+    if (!canManage || !all) throw denied();
+    const [row] = await tx
+      .insert(leavePolicies)
+      .values({
+        year: cmd.year,
+        code: cmd.code,
+        name: cmd.name,
+        unit: cmd.unit,
+      })
+      .onConflictDoNothing()
+      .returning({ id: leavePolicies.id });
+    if (!row) throw conflict("같은 연도에 이미 등록된 휴가 코드입니다.");
+    return {
+      id: row.id,
+      subjectIds: [row.id],
+      changed: ["year", "code", "name", "unit"],
+    };
+  }
+
+  if (cmd.action === "grant" || cmd.action === "request") {
+    if (cmd.action === "grant" && !canManage) throw denied();
+    if (cmd.action === "request" && (!canSelf || !actor.employeeId))
+      throw denied();
+    const employee = await lockEmployee(
+      tx,
+      cmd.action === "grant" ? cmd.employeeId : actor.employeeId!,
+    );
+    if ((cmd.action === "request" || !all) && employee.orgId !== actor.orgId)
+      throw denied();
+    const [policy] = await tx
+      .select()
+      .from(leavePolicies)
+      .where(eq(leavePolicies.id, cmd.policyId));
+    if (!policy) throw invalid("휴가 기준을 다시 선택하세요.");
+    if (cmd.action === "grant") {
+      if (employee.retiredOn)
+        throw conflict("퇴직 사원에게 휴가를 부여할 수 없습니다.");
+      const [row] = await tx
+        .insert(leaveGrants)
+        .values({
+          policyId: policy.id,
+          employeeId: employee.id,
+          actorId: actor.id,
+          minutes: cmd.minutes,
+        })
+        .returning({ id: leaveGrants.id });
+      return {
+        id: row.id,
+        subjectIds: [employee.id, row.id],
+        changed: ["minutes"],
+      };
+    }
+    if (
+      Number(cmd.date.slice(0, 4)) !== policy.year ||
+      cmd.date < employee.hireDate ||
+      (employee.retiredOn && cmd.date > employee.retiredOn)
+    )
+      throw invalid("휴가 기준 연도의 입사일 이후 날짜를 선택하세요.");
+    await ensureOpenMonth(tx, employee.id, cmd.date);
+    const computed = await calculate(
+      tx,
+      employee.id,
+      employee.orgId,
+      cmd.date,
+      cmd.start,
+      cmd.end,
+    );
+    if (computed.minutes % policy.unit !== 0)
+      throw invalid("휴가 시간은 기준 사용 단위의 배수여야 합니다.");
+    const existing = await tx
+      .select({ segments: leaveRequests.segments })
+      .from(leaveRequests)
+      .where(
+        and(
+          eq(leaveRequests.employeeId, employee.id),
+          eq(leaveRequests.date, cmd.date),
+          inArray(leaveRequests.status, liveStatuses),
+        ),
+      );
+    if (existing.some((row) => overlap(row.segments, computed.segments)))
+      throw conflict("이미 신청하거나 승인된 휴가와 시간이 겹칩니다.");
+    const balance = await readBalance(tx, employee.id, policy.id);
+    if (computed.minutes > balance.available)
+      throw conflict("신청 가능한 휴가 잔액이 부족합니다.");
+    const [row] = await tx
+      .insert(leaveRequests)
+      .values({
+        policyId: policy.id,
+        employeeId: employee.id,
+        actorId: actor.id,
+        orgId: employee.orgId,
+        date: cmd.date,
+        start: cmd.start,
+        end: cmd.end,
+        reason: cmd.reason,
+        ...computed,
+      })
+      .returning({ id: leaveRequests.id });
+    return {
+      id: row.id,
+      subjectIds: [employee.id, row.id],
+      changed: ["minutes", "status"],
+    };
+  }
+
+  if (!(cmd.action === "cancel" ? canManage || canSelf : canManage))
+    throw denied();
+  const [prior] = await tx
+    .select({ employeeId: leaveRequests.employeeId })
+    .from(leaveRequests)
+    .where(eq(leaveRequests.id, cmd.leaveId));
+  if (!prior)
+    throw new ApiError(404, "NOT_FOUND", "휴가 신청을 찾을 수 없습니다.");
+  const employee = await lockEmployee(tx, prior.employeeId);
+  const [row] = await tx
+    .select()
+    .from(leaveRequests)
+    .where(eq(leaveRequests.id, cmd.leaveId));
+  const managed =
+    canManage &&
+    (all || (employee.orgId === actor.orgId && row.orgId === actor.orgId));
+  const own =
+    canSelf &&
+    employee.id === actor.employeeId &&
+    employee.orgId === actor.orgId;
+  if (
+    !(cmd.action === "cancel"
+      ? managed || own
+      : managed && !own && row.actorId !== actor.id)
+  )
+    throw denied();
+  if (row.rowVersion !== cmd.rowVersion)
+    throw conflict("휴가 상태가 변경되었습니다. 다시 조회하세요.");
+  if (
+    cmd.action === "cancel"
+      ? !liveStatuses.some((status) => row.status === status)
+      : row.status !== "PENDING"
+  )
+    throw conflict("현재 휴가 상태에서 처리할 수 없습니다.");
+  await ensureOpenMonth(tx, employee.id, row.date);
+  if (cmd.action === "approve") {
+    if (employee.retiredOn && row.date > employee.retiredOn)
+      throw conflict("퇴직일 이후 휴가는 승인할 수 없습니다.");
+    if (employee.orgId !== row.orgId)
+      throw conflict("사원의 소속이 바뀌었습니다. 신청을 다시 등록하세요.");
+    const computed = await calculate(
+      tx,
+      employee.id,
+      employee.orgId,
+      row.date,
+      row.start,
+      row.end,
+    );
+    if (
+      computed.segments.length !== row.segments.length ||
+      computed.segments.some(
+        (segment, index) =>
+          segment.start !== row.segments[index].start ||
+          segment.end !== row.segments[index].end,
+      )
+    )
+      throw conflict("근무표가 변경되었습니다. 신청을 다시 등록하세요.");
+  }
+  const status: LeaveStatus =
+    cmd.action === "cancel"
+      ? "CANCELLED"
+      : cmd.action === "approve"
+        ? "APPROVED"
+        : "REJECTED";
+  await tx
+    .update(leaveRequests)
+    .set({ status, rowVersion: row.rowVersion + 1 })
+    .where(eq(leaveRequests.id, row.id));
+  return { id: row.id, subjectIds: [employee.id, row.id], changed: ["status"] };
+}
+
+export async function changeLeave(
+  ctx: ExecutionContext,
+  command: LeaveCommand,
+): Promise<{ id: string }> {
+  const hash = createHash("sha256")
+    .update(JSON.stringify(command))
+    .digest("hex");
+  const action = "leave." + command.action;
+  try {
+    return await db.transaction(async (tx) => {
+      const access = await authorize(tx, ctx, true);
+      const [existing] = await tx
+        .select()
+        .from(commandResults)
+        .where(
+          and(
+            eq(commandResults.actorId, access.actor.id),
+            eq(commandResults.operation, operation),
+            eq(commandResults.idempotencyKey, command.requestId),
+          ),
+        );
+      if (existing) {
+        if (existing.authzVersion !== access.actor.authzVersion) throw denied();
+        if (existing.payloadHash !== hash)
+          throw conflict("요청 ID가 다른 내용에 사용되었습니다.");
+        return existing.result as { id: string };
+      }
+      const change = await apply(tx, access, command);
+      const result = { id: change.id };
+      await tx.insert(commandResults).values({
+        actorId: access.actor.id,
+        operation,
+        idempotencyKey: command.requestId,
+        payloadHash: hash,
+        authzVersion: access.actor.authzVersion,
+        httpStatus: 200,
+        result,
+      });
+      await tx.insert(auditEvents).values({
+        actorId: access.actor.id,
+        action,
+        correlationId: ctx.correlationId,
+        outcome: "SUCCESS",
+        subjectIds: change.subjectIds,
+        changedFields: change.changed,
+        source: "web",
+      });
+      return result;
+    });
+  } catch (error) {
+    if (ctx.principal.kind === "user")
+      await writeAudit(
+        ctx,
+        action,
+        error instanceof ApiError && error.status === 403 ? "DENIED" : "FAILED",
+      );
+    throw error;
+  }
+}

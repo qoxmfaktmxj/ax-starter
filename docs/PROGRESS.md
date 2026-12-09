@@ -1073,3 +1073,15 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - `pnpm check`와 `pnpm test` 단위 49개가 통과했다. 실제 포털에서 블루/그린/골드/블랙 조회 버튼의 라이트/다크, 기본/호버 대비를 다시 확인했다. 실제 Windows 앱과 웹에서 목록/상세 패널의 높이와 페이지 너비/높이를 측정했다. [창 크기와 버튼 색상 캡처](screenshots/grid-fit/README.md)
 - `pnpm test:platforms`의 첫 웹 단계에서 통합 61개가 통과했고 브라우저 111개 중 110개가 통과했다. 상단 메뉴에서 4개 그리드를 열 때 헤더가 첫 행의 클릭을 가리는 문제를 수정했다. 재검사 중 근무표 저장 성공과 조회 중 알림이 함께 떠도 배정 성공을 정확하게 검증하도록 테스트를 조정했다. 최종 격리 환경에서 통합 61개와 관련 브라우저 18개 전부 통과했다.
 - `scripts/test-clients.ps1 -Stage Devices`로 별도 환경에서 Windows WebView2 로그인/알림과 사원 수정, PWA 설치/독립 창, 모바일 편집과 오프라인 복구를 확인했다. 테스트 전용 컨테이너, 네트워크, 볼륨 및 미참조 전용 이미지를 정리했다.
+
+## 2026-12-09 HR 기준관리와 ERP/MES 확장
+
+성공 기준은 Vibe HR, 타 HR 공식 사례와 갱신한 ERPNext 기준을 대조해 모듈별 부족한 업무를 기록하고, 인사 기준/발령, 복리후생 신청, 급여명세, 회계 전표, 재고와 생산, 판매를 실제 API와 화면에서 검증하는 것이다. 도메인 간 재고/전표 반영과 권한 거절도 별도로 확인한다.
+
+- ERPNext 참조 저장소의 develop을 `60bf98aec5`까지 갱신했다. Vibe HR, Frappe HR, SAP, Oracle과 대조한 업무별 구현 범위와 남은 항목을 [HR, ERP 대조표](HR_ERP_COVERAGE.md)에 기록했다.
+- 3190 로컬 포털에 마이그레이션 0016부터 0020까지 적용하고 `pnpm seed:business`로 업무별 가상 계정과 원화 계정과목을 추가했다. 로컬 가상 계정 admin에 전체 업무 확인용 PLATFORM_ADMIN을 부여하고 감사 기록을 남겼다.
+- `node output/hr-erp/sample.mjs`로 완제품 10개 생산, 4개 납품, 300,000원 청구와 잔량 6개를 확인했다. E007의 10월 마감 근태로 급여 검토본을 계산했다. `node output/hr-erp/smoke.mjs`로 17개 업무 경로에 접속해 메뉴와 화면 표시를 확인했다. [업무 화면 6장](screenshots/hr-erp/README.md)
+- `pnpm check` 통과, 단위 검사 59개 통과. `pnpm exec drizzle-kit generate --config drizzle.config.ts`로 현재 스키마와 최신 마이그레이션이 일치하는지 확인했다.
+- `pnpm test:platforms` 웹 단계에서 격리 PostgreSQL 통합 90개, Chromium 브라우저 134개가 통과했다. 사원 타각/관리자 조회, 정정 승인 후 월 마감, 창 맞춤 그리드와 상세 패널 검사를 포함한다.
+- `node output/fit-grid/layouts.mjs`로 1440x900, 1152x736, 390x844에서 페이지 크기가 창과 일치하는지 확인했다. 사원 목록/상세 높이는 각각 615px, 416px, 387px로 일치했다. `check-blue.mjs`, `check-other-colors.mjs`로 조회 버튼의 라이트/다크 및 기본/호버 조합을 확인했다. 색상별 최소 글자 대비는 블루 4.73:1, 그린 9.26:1, 골드 6.46:1, 블랙 10.92:1이었다.
+- 같은 명령의 기기 단계에서 Windows WebView2 로그인/알림과 사원 수정 후 재조회, 설치형 PWA의 390px 터치 편집과 오프라인/재접속이 통과했다. PWA는 Windows Chrome에서 검증했다. 웹과 기기 검사 모두 종료 코드 0으로 완료했다.

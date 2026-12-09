@@ -69,6 +69,7 @@ export const employees = pgTable(
       .references(() => organizations.id),
     position: varchar("position", { length: 50 }).notNull().default(""),
     hireDate: date("hire_date").notNull(),
+    retiredOn: date("retired_on"),
     status: varchar("status", { length: 10 }).notNull().default("ACTIVE"),
     email: varchar("email", { length: 254 }).notNull().default(""),
     monthlySalary: numeric("monthly_salary", { precision: 18, scale: 2 }),
@@ -731,3 +732,19 @@ export const dayWorkClosures = pgTable(
   },
   (t) => [primaryKey({ columns: [t.orgId, t.employeeId, t.month] })],
 );
+export * from "../finance/tables";
+export * from "../benefits/tables";
+export * from "../payroll/tables";
+export * from "../hr-register/tables";
+export * from "../manufacturing/tables";
+export * from "../sales/tables";
+export * from "../assets/tables";
+export * from "../leave/tables";
+export * from "../training/tables";
+export * from "../projects/tables";
+export * from "../performance/tables";
+export * from "../recruiting/tables";
+export * from "../maintenance/tables";
+export * from "../retirement/tables";
+export * from "../subcontract/tables";
+export * from "../personnel/tables";

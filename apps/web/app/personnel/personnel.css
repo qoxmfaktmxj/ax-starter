@@ -1,0 +1,36 @@
+.personnelWorkspace .personnelActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.personnelWorkspace .personnelActions [aria-pressed="true"] {
+  background: var(--work-selection);
+}
+
+.personnelWorkspace .workspaceFilters select {
+  width: min(240px, 100%);
+}
+
+.personnelRecords {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.personnelRecords li {
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.personnelRecords dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0 0 8px;
+}
+
+.personnelRecords dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}

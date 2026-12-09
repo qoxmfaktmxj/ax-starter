@@ -11,6 +11,7 @@
     "worker": "node --import tsx apps/worker/index.ts",
     "migrate": "tsx scripts/migrate.ts",
     "seed": "tsx scripts/seed.ts",
+    "seed:business": "tsx scripts/seed-business.ts",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm architecture",
     "format:check": "prettier --check --end-of-line auto apps packages scripts tests",
     "lint": "eslint apps packages scripts tests",

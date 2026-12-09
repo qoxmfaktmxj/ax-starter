@@ -175,3 +175,7 @@ NFS와 SMB는 각각 검증한 조합만 지원한다. 실제 파일을 받기 �
 ## Vibe HR 업무 그리드 참고
 
 로컬 `vibe-hr` 커밋 `e6dac36`의 `frontend/src/components/hr/employee-master-grid.tsx`에서 식별 열 고정과 데이터별 열 폭을, `frontend/src/components/grid/grid-standard-toolbar.tsx`에서 업무 행동 묶음을, `frontend/src/app/globals.css`에서 머리글/교차 행/선택 면의 구분을 참고했다. AX Starter는 이름 기준 조회, 화면 폭에 따른 고정 해제와 기존 DataGrid 계약에 맞게 구성했다. 적용 파일은 [그리드](../packages/grid/DataGrid.tsx), [테마](../packages/grid/theme.ts), [사원관리](../apps/web/app/employees/page.tsx)다.
+
+## HR, ERP, MES 대표 업무
+
+2026-12-09 기준 ERPNext 공식 develop 소스와 로컬 Vibe HR의 업무 화면을 대조하고 Oracle HCM, SAP SuccessFactors, Frappe HR 공개 문서의 기준정보와 상태 전이를 확인했다. [기준 커밋, 제품별 원본 링크와 기능 범위](HR_ERP_COVERAGE.md)

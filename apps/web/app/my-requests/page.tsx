@@ -150,7 +150,7 @@ export default function MyRequestsPage() {
       if (z.uuid().safeParse(id).success) setSelectedId(id);
       else setDetailError("신청서를 찾을 수 없습니다.");
     } else if (params.get("new") === "1") {
-      openForm(null);
+      openForm(null, params.get("course"));
     }
   }, [permitted]);
 
@@ -228,7 +228,10 @@ export default function MyRequestsPage() {
     setSelectedId(id);
     refreshDetail((v) => v + 1);
   }
-  function openForm(saved: EducationDraft | null) {
+  function openForm(
+    saved: EducationDraft | null,
+    offering: string | null = null,
+  ) {
     lastReason.current = null;
     nextAfterSave.current = null;
     command.current = null;
@@ -238,7 +241,9 @@ export default function MyRequestsPage() {
     setNotice("");
     setEdit({
       saved,
-      courseId: saved?.course?.id ?? null,
+      courseId:
+        saved?.course?.id ??
+        (offering && /^TR[0-9a-f]{18}$/.test(offering) ? offering : null),
       reason: saved?.reason ?? "",
     });
   }
@@ -248,6 +253,7 @@ export default function MyRequestsPage() {
     if (url.searchParams.has("draft") || url.searchParams.has("new")) {
       url.searchParams.delete("draft");
       url.searchParams.delete("new");
+      url.searchParams.delete("course");
       window.history.replaceState(window.history.state, "", url);
     }
   }

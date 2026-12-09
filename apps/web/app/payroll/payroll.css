@@ -1,0 +1,124 @@
+.payrollFormRow {
+  display: grid;
+  grid-template-columns:
+    minmax(9rem, 1fr) minmax(7rem, 1fr) minmax(12rem, 2fr)
+    auto;
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.payrollForm .workField {
+  max-width: 100%;
+}
+
+.purchaseWorkspace .payrollCheck {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.purchaseWorkspace .payrollCheck input {
+  width: auto;
+  min-height: 0;
+  accent-color: var(--color-action);
+}
+
+.payrollFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  margin: 0;
+}
+
+.payrollFacts dt,
+.payrollAmounts li span {
+  color: var(--color-text-muted);
+}
+
+.payrollFacts dd {
+  margin: var(--space-1) 0 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.purchaseWorkspace .payrollAmounts,
+.purchaseWorkspace .payrollCatalogList {
+  list-style: none;
+  padding: 0;
+}
+
+.payrollAmounts li,
+.payrollCatalogList li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.payrollAmounts li p {
+  grid-column: 1 / -1;
+}
+
+.payrollAmounts li span {
+  margin-inline-start: var(--space-2);
+}
+
+.payrollTotals {
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.payrollTotals dd {
+  font-weight: 600;
+}
+
+.payrollCatalog summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.payrollCatalog summary:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: 2px;
+}
+
+.payrollCatalog form {
+  margin-block-start: var(--space-3);
+}
+
+@media (max-width: 740px) {
+  .payrollFormRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.purchaseWorkspace .payrollRegisterRows {
+  padding: 0;
+  list-style: none;
+}
+.payrollRegisterRows li + li {
+  border-block-start: 1px solid var(--color-border);
+}
+.payrollRegisterRows summary {
+  cursor: pointer;
+  padding-block: var(--space-3);
+}
+.payrollRegisterRows summary > * {
+  margin-inline-end: var(--space-3);
+}
+.payrollRegisterRows summary:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: 2px;
+}
+.payrollRegisterDetail,
+.payrollEmbeddedStatement {
+  display: grid;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+}
+.purchaseWorkspace .workspaceFilters label.payrollCheck {
+  display: flex;
+  white-space: normal;
+}

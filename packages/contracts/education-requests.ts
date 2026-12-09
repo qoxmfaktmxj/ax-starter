@@ -2,7 +2,12 @@ import type { ApprovalDetail } from "./approvals";
 import { z } from "zod";
 
 export const educationReasonMaxLength = 4000;
-export type EducationCourse = { id: string; code: string; name: string };
+export type EducationCourse = {
+  id: string;
+  code: string;
+  name: string;
+  available?: boolean;
+};
 
 // 화면 템플릿과 로컬 교육 과정 원장의 공통 가상 데이터다.
 export const exampleEducationCourses: EducationCourse[] = Array.from(

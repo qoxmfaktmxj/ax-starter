@@ -1,9 +1,6 @@
+import { employeeStatusLabel } from "../../contracts/employees";
 import { useLanguage } from "../i18n/LanguageProvider";
-export function employeeStatusLabel(value: unknown): string {
-  if (value === "ACTIVE") return "재직";
-  if (value === "LEAVE") return "휴직";
-  return String(value ?? "");
-}
+export { employeeStatusLabel };
 
 export function EmployeeStatusBadge({ status }: { status: string }) {
   const { t } = useLanguage();

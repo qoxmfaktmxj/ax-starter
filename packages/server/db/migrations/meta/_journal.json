@@ -113,6 +113,41 @@
       "when": 1796626831728,
       "tag": "0015_day_work_settlement",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796775579226,
+      "tag": "0016_hr_erp_operations",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796775646051,
+      "tag": "0017_recruiting_lifecycle",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796776055540,
+      "tag": "0018_service_subcontract_retirement",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796776210569,
+      "tag": "0019_finance_period_close",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796776972001,
+      "tag": "0020_production_plan_personnel",
+      "breakpoints": true
     }
   ]
 }

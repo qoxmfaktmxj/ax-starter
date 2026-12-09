@@ -1,3 +1,4 @@
+import { seedBusinessFixtures } from "./business-fixtures";
 import { eq } from "drizzle-orm";
 import { exampleEducationCourses } from "../packages/contracts/education-requests";
 import { hashPassword } from "better-auth/crypto";
@@ -301,6 +302,7 @@ try {
         });
     }
   });
+  await seedBusinessFixtures();
   console.log("Synthetic seed complete");
 } finally {
   await pool.end();

@@ -11,6 +11,32 @@ export type FieldGroup =
   | "discipline";
 export type FieldGrant = { read: boolean; write: boolean; export: boolean };
 export type Permission =
+  | "personnel.self"
+  | "personnel.manage"
+  | "personnel.discipline"
+  | "personnel.contact"
+  | "personnel.military"
+  | "org.master.manage"
+  | "maintenance.manage"
+  | "retirement.manage"
+  | "subcontract.manage"
+  | "projects.manage"
+  | "performance.manage"
+  | "performance.self"
+  | "recruiting.manage"
+  | "hr.register.manage"
+  | "benefits.self"
+  | "benefits.manage"
+  | "payroll.self"
+  | "payroll.manage"
+  | "finance.manage"
+  | "sales.manage"
+  | "manufacturing.manage"
+  | "assets.manage"
+  | "leave.self"
+  | "leave.manage"
+  | "training.manage"
+  | "training.self"
   | "attendance.self"
   | "attendance.team"
   | "chat.use"
@@ -52,6 +78,20 @@ export type ExecutionContext = {
 export type TransactionalContext<T> = ExecutionContext & { tx: T };
 
 const adminPermissions: Permission[] = [
+  "personnel.manage",
+  "personnel.discipline",
+  "personnel.contact",
+  "personnel.military",
+  "org.master.manage",
+
+  "retirement.manage",
+  "hr.register.manage",
+  "recruiting.manage",
+  "performance.manage",
+  "benefits.manage",
+  "payroll.manage",
+  "leave.manage",
+  "training.manage",
   "attendance.self",
   "attendance.team",
   "chat.retention.manage",
@@ -73,6 +113,8 @@ const adminPermissions: Permission[] = [
   "approval.decide",
 ];
 const managerPermissions: Permission[] = [
+  "benefits.manage",
+  "leave.manage",
   "attendance.self",
   "attendance.team",
   "mail.use",
@@ -88,6 +130,7 @@ const managerPermissions: Permission[] = [
 ];
 
 export const chatRoles = [
+  "PLATFORM_ADMIN",
   "HR_ADMIN",
   "ORG_MANAGER",
   "PURCHASER",
@@ -97,22 +140,67 @@ export const chatRoles = [
 ];
 export function policyForRole(roleCode: string) {
   const policy = basePolicy(roleCode);
-  if (chatRoles.includes(roleCode))
-    return {
-      ...policy,
-      permissions: new Set<Permission>([...policy.permissions, "chat.use"]),
-    };
+  if (policy.permissions.has("attendance.self")) {
+    const permissions = new Set<Permission>([
+      ...policy.permissions,
+      "benefits.self",
+      "payroll.self",
+      "leave.self",
+      "training.self",
+      "performance.self",
+      "personnel.self",
+    ]);
+    if (chatRoles.includes(roleCode)) permissions.add("chat.use");
+    return { ...policy, permissions };
+  }
   return policy;
 }
 function basePolicy(roleCode: string): {
   permissions: ReadonlySet<Permission>;
   fieldGrants: ExecutionContext["fieldGrants"];
 } {
+  if (roleCode === "PLATFORM_ADMIN") {
+    const hr = basePolicy("HR_ADMIN");
+    return {
+      ...hr,
+      permissions: new Set<Permission>([
+        ...hr.permissions,
+        "finance.manage",
+        "assets.manage",
+        "sales.manage",
+        "projects.manage",
+        "manufacturing.manage",
+        "maintenance.manage",
+        "subcontract.manage",
+        "purchase.order.create",
+      ]),
+    };
+  }
+  if (roleCode === "FINANCE_MANAGER")
+    return {
+      permissions: new Set(["finance.manage", "assets.manage"]),
+      fieldGrants: {},
+    };
+  if (roleCode === "PRODUCTION_MANAGER")
+    return {
+      permissions: new Set([
+        "manufacturing.manage",
+        "maintenance.manage",
+        "subcontract.manage",
+      ]),
+      fieldGrants: {},
+    };
+  if (roleCode === "SALES_MANAGER")
+    return {
+      permissions: new Set(["sales.manage", "projects.manage"]),
+      fieldGrants: {},
+    };
   if (roleCode === "HR_ADMIN")
     return {
       permissions: new Set(adminPermissions),
       fieldGrants: {
         salary: { read: true, write: true, export: true },
+        evaluation: { read: true, write: true, export: false },
         contact: { read: true, write: true, export: true },
       },
     };

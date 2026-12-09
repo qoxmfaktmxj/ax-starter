@@ -1,0 +1,159 @@
+import { z } from "zod";
+
+export const payrollMonth = z
+  .string()
+  .regex(/^(?:19\d{2}|20\d{2})-(?:0[1-9]|1[0-2])$/);
+export const payrollEmployeeNo = z.string().trim().min(1).max(20);
+export const payrollItemKinds = [
+  "earning",
+  "companyDeduction",
+  "statutoryDeduction",
+] as const;
+export type PayrollItemKind = (typeof payrollItemKinds)[number];
+
+const code = z
+  .string()
+  .trim()
+  .regex(/^[A-Z][A-Z0-9_]{1,23}$/)
+  .refine((value) => value !== "BASE" && !value.startsWith("BENEFIT_"));
+const version = z.number().int().positive();
+const target = {
+  employeeNo: payrollEmployeeNo,
+  month: payrollMonth,
+  requestId: z.uuid(),
+};
+export const payrollCommand = z.discriminatedUnion("action", [
+  z.strictObject({
+    action: z.literal("saveItem"),
+    requestId: z.uuid(),
+    employeeNo: payrollEmployeeNo,
+    code,
+    name: z.string().trim().min(1).max(60),
+    kind: z.enum(payrollItemKinds),
+    enabled: z.boolean(),
+    rowVersion: version.nullable(),
+  }),
+  z.strictObject({
+    action: z.literal("calculate"),
+    ...target,
+    payDate: z.iso.date(),
+    statutoryVerification: z.string().trim().min(1).max(200),
+    rowVersion: version.nullable(),
+    amounts: z
+      .array(
+        z.strictObject({
+          code,
+          amount: z.string().regex(/^[1-9]\d{0,13}$/),
+          reason: z.string().trim().min(1).max(200),
+        }),
+      )
+      .max(50),
+  }),
+  z.strictObject({
+    action: z.literal("finalize"),
+    ...target,
+    rowVersion: version,
+    reviewed: z.literal(true),
+  }),
+  z.strictObject({
+    action: z.literal("finalizeBatch"),
+    requestId: z.uuid(),
+    orgId: z.uuid(),
+    month: payrollMonth,
+    rows: z
+      .array(
+        z.strictObject({
+          employeeNo: payrollEmployeeNo,
+          rowVersion: version,
+          reviewed: z.literal(true),
+        }),
+      )
+      .min(1)
+      .max(20)
+      .refine(
+        (rows) =>
+          new Set(rows.map((row) => row.employeeNo)).size === rows.length,
+      ),
+  }),
+]);
+export type PayrollCommand = z.infer<typeof payrollCommand>;
+export type PayrollItem = {
+  code: string;
+  name: string;
+  kind: PayrollItemKind;
+  enabled: boolean;
+  rowVersion: number;
+};
+export type PayrollLine = {
+  code: string;
+  name: string;
+  kind: PayrollItemKind;
+  amount: string;
+  reason: string;
+};
+export type PayrollBenefit = {
+  id: string;
+  rowVersion: number;
+  name: string;
+  kind: "earning" | "companyDeduction";
+  amount: string;
+};
+export type PayrollSnapshot = {
+  employeeNo: string;
+  employeeName: string;
+  payDate: string;
+  statutoryVerification: string;
+  benefits: PayrollBenefit[];
+  attendance: {
+    version: string;
+    closedAt: string;
+    plannedMinutes: number;
+    workedMinutes: number;
+  };
+  amounts: PayrollLine[];
+  gross: string;
+  deductions: string;
+  net: string;
+};
+export type PayrollStatement = Omit<
+  PayrollSnapshot,
+  "statutoryVerification" | "benefits"
+> & {
+  month: string;
+  status: "calculated" | "finalized";
+  rowVersion: number;
+};
+export type PayrollView =
+  | {
+      mode: "manage";
+      employeeNo: string;
+      employeeName: string;
+      monthlySalary: string | null;
+      attendanceClosed: boolean;
+      afterRetirementMonth: boolean;
+      statutoryVerification: string | null;
+      benefits: PayrollBenefit[];
+      items: PayrollItem[];
+      statement: PayrollStatement | null;
+    }
+  | { mode: "self"; statement: PayrollStatement | null };
+
+export type PayrollRegisterRow = {
+  employeeNo: string;
+  employeeName: string;
+  attendanceClosed: boolean;
+  status: "blocked" | "uncalculated" | "stale" | "ready" | "finalized";
+  issue: string | null;
+  statement: PayrollStatement | null;
+  statutoryVerification: string | null;
+};
+
+export type PayrollRegister = {
+  organizations: { id: string; name: string }[];
+  rows: PayrollRegisterRow[];
+  month: string;
+  orgId: string | null;
+  page: number;
+  hasNext: boolean;
+  financeClosed: boolean;
+};

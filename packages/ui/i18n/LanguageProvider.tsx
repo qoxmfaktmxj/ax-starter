@@ -9,9 +9,13 @@ import {
 } from "react";
 import { BRAND_NAME } from "../../core/brand";
 import english from "./en.json";
+import { businessMessages } from "./business-messages";
 import { languageCookie, type Language } from "./language";
 
-const messages: Readonly<Record<string, string>> = english;
+const messages: Readonly<Record<string, string>> = {
+  ...businessMessages,
+  ...english,
+};
 const original = (text: string) => text;
 const translated = (text: string) =>
   Object.hasOwn(messages, text) ? messages[text] : text;

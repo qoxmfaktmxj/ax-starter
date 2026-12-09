@@ -1,0 +1,18 @@
+.maintenanceFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.maintenanceFields legend {
+  margin-bottom: var(--space-2);
+}
+
+.workspaceGridArea.maintenanceGrid {
+  height: 22rem;
+}
+
+.maintenanceEmpty {
+  padding: var(--space-2);
+}

@@ -1,0 +1,582 @@
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  lte,
+  sql,
+} from "drizzle-orm";
+import { z } from "zod";
+import {
+  financeAccountSave,
+  financeJournalSave,
+  financeJournalPost,
+  financeReportFilter,
+  financeMoney,
+  type FinanceJournal,
+  type FinanceLine,
+  type FinanceReports,
+  type FinanceTrialAmounts,
+  type FinanceWorkspace,
+} from "../../contracts/finance";
+import type { ExecutionContext } from "../../core/authz";
+import { ApiError } from "../auth/context";
+import {
+  approvalActor,
+  approvalWrite,
+  command,
+  conflict,
+  requireGrant,
+  type ApprovalTx,
+} from "../approvals/service";
+import { db } from "../db";
+import { auditEvents } from "../db/schema";
+import { financeStatements } from "./statements";
+import { assertFinancePostingOpen } from "./posting-period";
+import {
+  financeAccounts as accounts,
+  financeJournals as journals,
+  financeLedgerEntries as ledger,
+  financeOpenItems as openItems,
+} from "./tables";
+
+export const pageSize = 50;
+export const pageNumber = z.coerce.number().int().min(1).max(10000).default(1);
+export const receivableCode = "1100";
+export const payableCode = "2100";
+export const cashCode = "1010";
+const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
+
+export function authorize(
+  ctx: ExecutionContext,
+  actor: Awaited<ReturnType<typeof approvalActor>>,
+) {
+  requireGrant(ctx, actor, "finance.manage");
+  if (ctx.dataScope !== "ALL" || actor.dataScope !== "ALL")
+    throw new ApiError(403, "FORBIDDEN", "전체 장부 조회 권한이 필요합니다.");
+}
+
+export function journalNumber(sequence: bigint) {
+  return "JV-" + sequence.toString().padStart(8, "0");
+}
+
+function journalView(row: typeof journals.$inferSelect): FinanceJournal {
+  return {
+    id: row.id,
+    number: journalNumber(row.sequence),
+    postingDate: row.postingDate,
+    description: row.description,
+    lines: row.lines,
+    status: row.postedAt ? "POSTED" : "DRAFT",
+    rowVersion: row.rowVersion,
+  };
+}
+
+export async function financeWorkspace(
+  ctx: ExecutionContext,
+  rawPage: unknown,
+): Promise<FinanceWorkspace> {
+  return db.transaction(async (tx) => {
+    authorize(ctx, await approvalActor(tx, ctx));
+    const page = pageNumber.parse(rawPage);
+    const rows = await tx
+      .select()
+      .from(journals)
+      .orderBy(desc(journals.sequence))
+      .limit(pageSize + 1)
+      .offset((page - 1) * pageSize);
+    return {
+      accounts: await tx.select().from(accounts).orderBy(asc(accounts.code)),
+      journals: rows.slice(0, pageSize).map(journalView),
+      hasNext: rows.length > pageSize,
+    };
+  });
+}
+
+export async function saveFinanceAccount(ctx: ExecutionContext, body: unknown) {
+  return approvalWrite(ctx, "finance.account.save", async (tx, actor) => {
+    authorize(ctx, actor);
+    const input = financeAccountSave.parse(body);
+    return command(
+      tx,
+      ctx,
+      actor,
+      "finance.account.save",
+      input.requestId,
+      input,
+      async () => {
+        if (input.id) {
+          const [current] = await tx
+            .select()
+            .from(accounts)
+            .where(eq(accounts.id, input.id))
+            .for("update");
+          if (!current || current.rowVersion !== input.rowVersion)
+            throw conflict();
+          if (current.code !== input.code || current.type !== input.type)
+            throw invalid("등록한 계정의 코드와 분류는 바꿀 수 없습니다.");
+          const [updated] = await tx
+            .update(accounts)
+            .set({
+              name: input.name,
+              active: input.active,
+              rowVersion: current.rowVersion + 1,
+            })
+            .where(eq(accounts.id, current.id))
+            .returning();
+          return updated;
+        }
+        const [created] = await tx
+          .insert(accounts)
+          .values({
+            code: input.code,
+            name: input.name,
+            type: input.type,
+            active: input.active,
+          })
+          .onConflictDoNothing({ target: accounts.code })
+          .returning();
+        if (!created)
+          throw new ApiError(
+            409,
+            "DUPLICATE_ACCOUNT_CODE",
+            "이미 등록된 계정코드입니다.",
+          );
+        return created;
+      },
+      ["code", "name", "type", "active"],
+    );
+  });
+}
+
+async function openJournal(tx: ApprovalTx, id: string, rowVersion: number) {
+  const [row] = await tx
+    .select()
+    .from(journals)
+    .where(eq(journals.id, id))
+    .for("update");
+  if (!row) throw new ApiError(404, "NOT_FOUND", "전표를 찾을 수 없습니다.");
+  if (row.rowVersion !== rowVersion) throw conflict();
+  if (row.postedAt)
+    throw new ApiError(409, "ALREADY_POSTED", "이미 전기한 전표입니다.");
+  return row;
+}
+
+async function validateAccounts(tx: ApprovalTx, lines: FinanceLine[]) {
+  const ids = [...new Set(lines.map((line) => line.accountId))];
+  const found = await tx
+    .select({ id: accounts.id, active: accounts.active, code: accounts.code })
+    .from(accounts)
+    .where(inArray(accounts.id, ids))
+    .orderBy(accounts.id)
+    .for("share");
+  if (found.length !== ids.length || found.some(({ active }) => !active))
+    throw invalid("사용 중인 계정과목을 선택하세요.");
+  if (found.some(({ code }) => code === receivableCode || code === payableCode))
+    throw invalid("매출채권과 매입채무는 청구/수납/지급 업무에서 전기하세요.");
+}
+
+export function validateFinancePosting(lines: FinanceLine[]) {
+  let debit = 0n;
+  let credit = 0n;
+  for (const line of lines) {
+    const d = BigInt(line.debit);
+    const c = BigInt(line.credit);
+    if (d > 0n === c > 0n)
+      throw invalid("분개 행마다 차변과 대변 중 한쪽에만 금액을 입력하세요.");
+    debit += d;
+    credit += c;
+  }
+  if (debit !== credit)
+    throw invalid("차변 합계와 대변 합계가 같아야 전기할 수 있습니다.");
+}
+
+async function recordLedger(tx: ApprovalTx, id: string, lines: FinanceLine[]) {
+  await tx.insert(ledger).values(
+    lines.map((line, index) => ({
+      ...line,
+      journalId: id,
+      ordinal: index + 1,
+    })),
+  );
+}
+
+export async function financeSourceAccounts(tx: ApprovalTx) {
+  return tx
+    .select()
+    .from(accounts)
+    .where(eq(accounts.active, true))
+    .orderBy(accounts.code);
+}
+
+type FinanceSource = {
+  id: string;
+  postingDate: string;
+  description: string;
+  amount: string;
+} & (
+  | {
+      kind: "SALES_INVOICE";
+      partyId: string;
+      partyName: string;
+      reference: string;
+    }
+  | {
+      kind: "ASSET_ACQUISITION" | "ASSET_DEPRECIATION";
+      debitAccountId: string;
+      creditAccountId: string;
+    }
+);
+
+// The source service authorizes the business action and owns the transaction.
+export async function postFinanceSource(
+  tx: ApprovalTx,
+  ctx: ExecutionContext,
+  source: FinanceSource,
+): Promise<FinanceJournal> {
+  if (ctx.principal.kind !== "user")
+    throw new ApiError(403, "FORBIDDEN", "사용자 계정이 필요합니다.");
+  const accountChoices =
+    source.kind === "SALES_INVOICE"
+      ? await tx
+          .select()
+          .from(accounts)
+          .where(inArray(accounts.code, [receivableCode, "4100"]))
+          .orderBy(accounts.id)
+          .for("share")
+      : await tx
+          .select()
+          .from(accounts)
+          .where(
+            inArray(accounts.id, [
+              source.debitAccountId,
+              source.creditAccountId,
+            ]),
+          )
+          .orderBy(accounts.id)
+          .for("share");
+  const debitAccount = accountChoices.find((account) =>
+    source.kind === "SALES_INVOICE"
+      ? account.code === receivableCode
+      : account.id === source.debitAccountId,
+  );
+  const creditAccount = accountChoices.find((account) =>
+    source.kind === "SALES_INVOICE"
+      ? account.code === "4100"
+      : account.id === source.creditAccountId,
+  );
+  const debitType = source.kind === "ASSET_DEPRECIATION" ? "EXPENSE" : "ASSET";
+  const creditTypes =
+    source.kind === "SALES_INVOICE"
+      ? ["INCOME"]
+      : source.kind === "ASSET_ACQUISITION"
+        ? ["ASSET", "LIABILITY"]
+        : ["ASSET"];
+  if (
+    !debitAccount?.active ||
+    !creditAccount?.active ||
+    debitAccount.id === creditAccount.id ||
+    debitAccount.type !== debitType ||
+    !creditTypes.includes(creditAccount.type)
+  )
+    throw invalid(
+      source.kind === "SALES_INVOICE"
+        ? "매출채권(1100)과 매출(4100) 계정의 사용 상태와 분류를 확인하세요."
+        : "자산 전기에 사용할 계정과목의 사용 상태와 분류를 확인하세요.",
+    );
+  if (
+    source.kind !== "SALES_INVOICE" &&
+    [debitAccount, creditAccount].some(
+      ({ code }) => code === receivableCode || code === payableCode,
+    )
+  )
+    throw invalid(
+      "자산 전표에는 매출채권이나 매입채무 계정을 사용할 수 없습니다.",
+    );
+  const lines: FinanceLine[] = [
+    { accountId: debitAccount.id, debit: source.amount, credit: "0" },
+    { accountId: creditAccount.id, debit: "0", credit: source.amount },
+  ];
+  const posted = await createPostedJournal(tx, source, lines);
+  if (source.kind === "SALES_INVOICE") {
+    await tx.insert(openItems).values({
+      id: posted.id,
+      side: "AR",
+      partyId: source.partyId,
+      partyName: source.partyName,
+      reference: source.reference,
+      accountId: debitAccount.id,
+      amount: source.amount,
+    });
+  }
+  await auditSourcePosting(
+    tx,
+    ctx.principal.actorId,
+    ctx.correlationId,
+    posted.id,
+  );
+  return posted;
+}
+
+type PostingDetails = { id: string; postingDate: string; description: string };
+
+export async function createPostedJournal(
+  tx: ApprovalTx,
+  source: PostingDetails,
+  lines: FinanceLine[],
+): Promise<FinanceJournal> {
+  const fields = financeJournalSave.parse({
+    id: source.id,
+    rowVersion: 1,
+    requestId: source.id,
+    postingDate: source.postingDate,
+    description: source.description,
+    lines,
+  });
+  validateFinancePosting(fields.lines);
+  await assertFinancePostingOpen(tx, fields.postingDate);
+  const [posted] = await tx
+    .insert(journals)
+    .values({
+      id: source.id,
+      postingDate: fields.postingDate,
+      description: fields.description,
+      lines: fields.lines,
+      postedAt: new Date(),
+    })
+    .onConflictDoNothing({ target: journals.id })
+    .returning();
+  if (!posted)
+    throw new ApiError(409, "ALREADY_POSTED", "이미 원장에 반영한 거래입니다.");
+  await recordLedger(tx, posted.id, fields.lines);
+  return journalView(posted);
+}
+
+async function auditSourcePosting(
+  tx: ApprovalTx,
+  actorId: string,
+  correlationId: string,
+  id: string,
+) {
+  await tx.insert(auditEvents).values({
+    actorId,
+    correlationId,
+    action: "finance.source.post",
+    outcome: "SUCCESS",
+    subjectIds: [id],
+    changedFields: ["ledger"],
+    source: "web",
+  });
+}
+
+export async function postPayrollAccrual(
+  tx: ApprovalTx,
+  ctx: ExecutionContext,
+  source: PostingDetails & { gross: string; deduction: string; net: string },
+): Promise<FinanceJournal> {
+  if (ctx.principal.kind !== "user")
+    throw new ApiError(403, "FORBIDDEN", "사용자 계정이 필요합니다.");
+  const gross = financeMoney.parse(source.gross);
+  const deduction = financeMoney.parse(source.deduction);
+  const net = financeMoney.parse(source.net);
+  const creditParts = [
+    { code: "2200", credit: net },
+    { code: "2300", credit: deduction },
+  ].filter(({ credit }) => credit !== "0");
+  const choices = await tx
+    .select()
+    .from(accounts)
+    .where(
+      inArray(accounts.code, ["5100", ...creditParts.map(({ code }) => code)]),
+    )
+    .orderBy(accounts.id)
+    .for("share");
+  const wages = choices.find(
+    ({ code, active, type }) => code === "5100" && active && type === "EXPENSE",
+  );
+  if (!wages) throw invalid("급여(5100) 계정의 사용 상태와 분류를 확인하세요.");
+  const lines = [
+    { accountId: wages.id, debit: gross, credit: "0" },
+    ...creditParts.map((part) => {
+      const account = choices.find(
+        ({ code, active, type }) =>
+          code === part.code && active && type === "LIABILITY",
+      );
+      if (!account)
+        throw invalid(
+          "미지급급여(2200)와 예수금(2300) 계정의 사용 상태와 분류를 확인하세요.",
+        );
+      return { accountId: account.id, debit: "0", credit: part.credit };
+    }),
+  ];
+  const posted = await createPostedJournal(tx, source, lines);
+  await auditSourcePosting(
+    tx,
+    ctx.principal.actorId,
+    ctx.correlationId,
+    posted.id,
+  );
+  return posted;
+}
+
+export async function saveFinanceJournal(ctx: ExecutionContext, body: unknown) {
+  return approvalWrite(ctx, "finance.journal.save", async (tx, actor) => {
+    authorize(ctx, actor);
+    const input = financeJournalSave.parse(body);
+    return command(
+      tx,
+      ctx,
+      actor,
+      "finance.journal.save",
+      input.requestId,
+      input,
+      async () => {
+        const current = input.id
+          ? await openJournal(tx, input.id, input.rowVersion)
+          : undefined;
+        await assertFinancePostingOpen(
+          tx,
+          current?.postingDate ?? input.postingDate,
+          input.postingDate,
+        );
+        await validateAccounts(tx, input.lines);
+        const { postingDate, description, lines } = input;
+        const fields = { postingDate, description, lines };
+        const [saved] = current
+          ? await tx
+              .update(journals)
+              .set({ ...fields, rowVersion: current.rowVersion + 1 })
+              .where(eq(journals.id, current.id))
+              .returning()
+          : await tx.insert(journals).values(fields).returning();
+        return journalView(saved);
+      },
+      ["postingDate", "description", "lines"],
+    );
+  });
+}
+
+export async function postFinanceJournal(ctx: ExecutionContext, body: unknown) {
+  return approvalWrite(ctx, "finance.journal.post", async (tx, actor) => {
+    authorize(ctx, actor);
+    const input = financeJournalPost.parse(body);
+    return command(
+      tx,
+      ctx,
+      actor,
+      "finance.journal.post",
+      input.requestId,
+      input,
+      async () => {
+        const row = await openJournal(tx, input.id, input.rowVersion);
+        await assertFinancePostingOpen(tx, row.postingDate);
+        validateFinancePosting(row.lines);
+        await validateAccounts(tx, row.lines);
+        await recordLedger(tx, row.id, row.lines);
+        const [posted] = await tx
+          .update(journals)
+          .set({ postedAt: new Date(), rowVersion: row.rowVersion + 1 })
+          .where(eq(journals.id, row.id))
+          .returning();
+        return journalView(posted);
+      },
+      ["status", "ledger"],
+    );
+  });
+}
+
+export async function financeReports(
+  ctx: ExecutionContext,
+  filter: unknown,
+): Promise<FinanceReports> {
+  return db.transaction(
+    async (tx) => {
+      authorize(ctx, await approvalActor(tx, ctx));
+      const { from, to, accountId, page } = financeReportFilter.parse(filter);
+      const rows = await tx
+        .select({
+          id: ledger.id,
+          accountId: ledger.accountId,
+          debit: ledger.debit,
+          credit: ledger.credit,
+          accountCode: accounts.code,
+          accountName: accounts.name,
+          sequence: journals.sequence,
+          postingDate: journals.postingDate,
+          description: journals.description,
+        })
+        .from(ledger)
+        .innerJoin(journals, eq(ledger.journalId, journals.id))
+        .innerJoin(accounts, eq(ledger.accountId, accounts.id))
+        .where(
+          and(
+            isNotNull(journals.postedAt),
+            gte(journals.postingDate, from),
+            lte(journals.postingDate, to),
+            accountId ? eq(ledger.accountId, accountId) : undefined,
+          ),
+        )
+        .orderBy(journals.postingDate, journals.sequence, ledger.ordinal)
+        .limit(pageSize + 1)
+        .offset((page - 1) * pageSize);
+      const balances = await tx
+        .select({
+          id: accounts.id,
+          code: accounts.code,
+          name: accounts.name,
+          type: accounts.type,
+          opening: sql<string>`coalesce(sum(${ledger.debit} - ${ledger.credit}) filter (where ${journals.postingDate} < ${from}), 0)::text`,
+          debit: sql<string>`coalesce(sum(${ledger.debit}) filter (where ${journals.postingDate} >= ${from}), 0)::text`,
+          credit: sql<string>`coalesce(sum(${ledger.credit}) filter (where ${journals.postingDate} >= ${from}), 0)::text`,
+        })
+        .from(ledger)
+        .innerJoin(journals, eq(ledger.journalId, journals.id))
+        .innerJoin(accounts, eq(ledger.accountId, accounts.id))
+        .where(and(isNotNull(journals.postedAt), lte(journals.postingDate, to)))
+        .groupBy(accounts.id, accounts.code, accounts.name)
+        .orderBy(accounts.code);
+      const sums = {
+        openingDebit: 0n,
+        openingCredit: 0n,
+        debit: 0n,
+        credit: 0n,
+        closingDebit: 0n,
+        closingCredit: 0n,
+      };
+      const keys = Object.keys(sums) as (keyof FinanceTrialAmounts)[];
+      const trial = balances.map(
+        ({ id, code, name, type, opening, debit, credit }) => {
+          const closing = BigInt(opening) + BigInt(debit) - BigInt(credit);
+          const amounts = {
+            openingDebit: BigInt(opening) > 0n ? opening : "0",
+            openingCredit:
+              BigInt(opening) < 0n ? (-BigInt(opening)).toString() : "0",
+            debit,
+            credit,
+            closingDebit: closing > 0n ? closing.toString() : "0",
+            closingCredit: closing < 0n ? (-closing).toString() : "0",
+          };
+          for (const key of keys) sums[key] += BigInt(amounts[key]);
+          return { id, code, name, type, ...amounts };
+        },
+      );
+      const totals = Object.fromEntries(
+        keys.map((key) => [key, sums[key].toString()]),
+      ) as FinanceTrialAmounts;
+      return {
+        ledger: rows.slice(0, pageSize).map(({ sequence, ...row }) => ({
+          ...row,
+          number: journalNumber(sequence),
+        })),
+        hasNext: rows.length > pageSize,
+        trial,
+        totals,
+        statements: financeStatements(trial),
+      };
+    },
+    { isolationLevel: "repeatable read", accessMode: "read only" },
+  );
+}

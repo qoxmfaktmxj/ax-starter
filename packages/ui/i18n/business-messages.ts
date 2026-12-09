@@ -1,0 +1,37 @@
+import assetsMessages from "./modules/assets.json";
+import benefitsMessages from "./modules/benefits.json";
+import financeMessages from "./modules/finance.json";
+import hr_registerMessages from "./modules/hr-register.json";
+import leaveMessages from "./modules/leave.json";
+import maintenanceMessages from "./modules/maintenance.json";
+import manufacturingMessages from "./modules/manufacturing.json";
+import org_masterMessages from "./modules/org-master.json";
+import payrollMessages from "./modules/payroll.json";
+import performanceMessages from "./modules/performance.json";
+import personnelMessages from "./modules/personnel.json";
+import projectsMessages from "./modules/projects.json";
+import recruitingMessages from "./modules/recruiting.json";
+import retirementMessages from "./modules/retirement.json";
+import salesMessages from "./modules/sales.json";
+import subcontractMessages from "./modules/subcontract.json";
+import trainingMessages from "./modules/training.json";
+
+export const businessMessages: Readonly<Record<string, string>> = {
+  ...assetsMessages,
+  ...benefitsMessages,
+  ...financeMessages,
+  ...hr_registerMessages,
+  ...leaveMessages,
+  ...maintenanceMessages,
+  ...manufacturingMessages,
+  ...org_masterMessages,
+  ...payrollMessages,
+  ...performanceMessages,
+  ...personnelMessages,
+  ...projectsMessages,
+  ...recruitingMessages,
+  ...retirementMessages,
+  ...salesMessages,
+  ...subcontractMessages,
+  ...trainingMessages,
+};

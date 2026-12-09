@@ -1,0 +1,30 @@
+.projectsGrid {
+  height: clamp(17rem, 40vh, 32rem);
+}
+.projectTotals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+.projectTotals dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.purchaseWorkspace .projectTasks {
+  list-style: none;
+  padding-inline-start: 0;
+}
+.projectTasks > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+.projectLogs {
+  max-height: 14rem;
+  overflow: auto;
+}

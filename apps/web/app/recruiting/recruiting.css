@@ -1,0 +1,13 @@
+.recruitingPanels {
+  display: grid;
+  gap: 12px;
+}
+
+.recruitingCandidate {
+  padding: 10px 16px;
+  overflow-wrap: anywhere;
+}
+
+.recruitingWorkspace .workspaceFilters select {
+  width: min(260px, 100%);
+}

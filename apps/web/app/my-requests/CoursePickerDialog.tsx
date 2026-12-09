@@ -28,7 +28,8 @@ export function CoursePickerDialog({
   const term = query.trim().toLowerCase();
   const matches = courses.filter(
     (item) =>
-      item.name.includes(term) || item.code.toLowerCase().includes(term),
+      item.available !== false &&
+      (item.name.includes(term) || item.code.toLowerCase().includes(term)),
   );
   const candidate = matches.find((item) => item.id === candidateId);
 

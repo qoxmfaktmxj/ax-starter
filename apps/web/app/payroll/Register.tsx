@@ -1,0 +1,300 @@
+"use client";
+
+import { useState } from "react";
+import type {
+  PayrollRegister,
+  PayrollRegisterRow,
+} from "@/packages/contracts/payroll";
+import {
+  useLanguage,
+  formatMessage,
+} from "@/packages/ui/i18n/LanguageProvider";
+import {
+  ActionButton,
+  SearchPanel,
+  TextField,
+} from "@/packages/ui/workspace/Workspace";
+import { useRemote } from "../approvals/client";
+import {
+  usePurchaseDraft,
+  usePurchaseExpiry,
+  usePurchaseNavigation,
+} from "../purchasing/PurchaseNavigation";
+import { FetchState, useMutation } from "../purchasing/Workspace";
+import { Statement, currentMonth, won } from "./Statement";
+
+type EmployeeLookup = { month: string; employeeNo: string };
+const labels: Record<PayrollRegisterRow["status"], string> = {
+  blocked: "처리 조건 미충족",
+  uncalculated: "계산 전",
+  stale: "재계산 필요",
+  ready: "검토 대기",
+  finalized: "확정",
+};
+
+function RegisterResults({
+  data,
+  openEmployee,
+  move,
+  refreshed,
+}: {
+  data: PayrollRegister;
+  openEmployee: (input: EmployeeLookup) => void;
+  move: (page: number) => void;
+  refreshed: (count: number) => void;
+}) {
+  const { t, dateFormat } = useLanguage();
+  const navigate = usePurchaseNavigation();
+  const mutation = useMutation();
+  const [selected, setSelected] = useState<string[]>([]);
+  const locale = dateFormat.resolvedOptions().locale;
+  const orgName = data.organizations.find((org) => org.id === data.orgId)?.name;
+  const error = mutation.error?.match(/^([^/]+) \/ (.+)$/);
+  const errorMessage =
+    error && data.rows.some((row) => row.employeeNo === error[1])
+      ? error[1] + " / " + t(error[2])
+      : t(mutation.error);
+  usePurchaseDraft({ dirty: selected.length > 0, busy: mutation.busy });
+
+  function finalize() {
+    void mutation.run(async () => {
+      const rows = data.rows.flatMap((row) =>
+        selected.includes(row.employeeNo) &&
+        row.status === "ready" &&
+        row.statement
+          ? [
+              {
+                employeeNo: row.employeeNo,
+                rowVersion: row.statement.rowVersion,
+                reviewed: true,
+              },
+            ]
+          : [],
+      );
+      const result = await mutation.send<{ finalizedIds: string[] }>(
+        "/api/payroll",
+        {
+          action: "finalizeBatch",
+          orgId: data.orgId,
+          month: data.month,
+          rows,
+        },
+      );
+      setSelected([]);
+      refreshed(result.finalizedIds.length);
+    });
+  }
+
+  return (
+    <section className="inboxPanel" aria-label={t("월 급여대장")}>
+      <h2>{t("월 급여대장")}</h2>
+      <p>
+        {data.month} / {orgName}
+      </p>
+      {data.financeClosed && (
+        <p role="status">
+          {t("회계 월마감으로 이 귀속월의 급여를 확정할 수 없습니다.")}
+        </p>
+      )}
+      {mutation.error && (
+        <p className="inboxError" role="alert">
+          {errorMessage}
+        </p>
+      )}
+      {data.rows.length ? (
+        <ul className="payrollRegisterRows">
+          {data.rows.map((row) => (
+            <li key={row.employeeNo}>
+              <details>
+                <summary>
+                  <strong>
+                    {row.employeeName} / {row.employeeNo}
+                  </strong>
+                  <span>
+                    {t(
+                      selected.includes(row.employeeNo)
+                        ? "검토 확인"
+                        : labels[row.status],
+                    )}
+                  </span>
+                  {row.statement && (
+                    <span>{won(row.statement.net, locale)}</span>
+                  )}
+                </summary>
+                <div className="payrollRegisterDetail">
+                  {row.issue && <p>{t(row.issue)}</p>}
+                  <p>{t(row.attendanceClosed ? "근태 마감" : "근태 미마감")}</p>
+                  {row.statement && (
+                    <Statement item={row.statement} management embedded />
+                  )}
+                  {row.statutoryVerification && (
+                    <p>
+                      <strong>{t("법정 공제 검증 근거")} </strong>
+                      {row.statutoryVerification}
+                    </p>
+                  )}
+                  {row.status === "ready" && (
+                    <label className="payrollCheck">
+                      <input
+                        type="checkbox"
+                        checked={selected.includes(row.employeeNo)}
+                        disabled={mutation.busy || data.financeClosed}
+                        onChange={(event) => {
+                          const checked = event.target.checked;
+                          setSelected((current) =>
+                            checked
+                              ? [...current, row.employeeNo]
+                              : current.filter((no) => no !== row.employeeNo),
+                          );
+                        }}
+                      />
+                      {t("이 사원의 지급/공제 내역을 검토했습니다.")}
+                    </label>
+                  )}
+                  {row.status !== "finalized" && (
+                    <div className="inboxActions">
+                      <ActionButton
+                        onClick={() =>
+                          navigate(() =>
+                            openEmployee({
+                              month: data.month,
+                              employeeNo: row.employeeNo,
+                            }),
+                          )
+                        }
+                      >
+                        {t("사원별 급여 열기")}
+                      </ActionButton>
+                    </div>
+                  )}
+                </div>
+              </details>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p role="status">{t("조회 조건에 해당하는 사원이 없습니다.")}</p>
+      )}
+      <div className="inboxActions">
+        <ActionButton
+          primary
+          pending={mutation.busy}
+          pendingLabel={t("급여 확정 중")}
+          disabled={!selected.length || data.financeClosed}
+          onClick={finalize}
+        >
+          {formatMessage(t("{0}명 급여 일괄 확정"), [selected.length])}
+        </ActionButton>
+        {data.page > 1 && (
+          <ActionButton onClick={() => navigate(() => move(data.page - 1))}>
+            {t("이전")}
+          </ActionButton>
+        )}
+        {data.hasNext && (
+          <ActionButton onClick={() => navigate(() => move(data.page + 1))}>
+            {t("다음")}
+          </ActionButton>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function Register({
+  openEmployee,
+}: {
+  openEmployee: (input: EmployeeLookup) => void;
+}) {
+  const { t } = useLanguage();
+  const navigate = usePurchaseNavigation();
+  const unauthorized = usePurchaseExpiry();
+  const [month, setMonth] = useState(currentMonth);
+  const [orgId, setOrgId] = useState("");
+  const [closedOnly, setClosedOnly] = useState(false);
+  const [query, setQuery] = useState(() =>
+    new URLSearchParams({ month }).toString(),
+  );
+  const [finalizedCount, setFinalizedCount] = useState<number | null>(null);
+  const view = useRemote<PayrollRegister>(
+    "/api/payroll/register?" + query,
+    unauthorized,
+  );
+  const loading = !view.data && !view.error;
+  const orgs = view.data?.organizations ?? [];
+  const selectedOrg = orgId || (orgs.length === 1 ? orgs[0].id : "");
+  return (
+    <>
+      <SearchPanel
+        aria-label={t("월 급여대장 조회 조건")}
+        pending={loading}
+        onSubmit={(event) => {
+          event.preventDefault();
+          navigate(() => {
+            setFinalizedCount(null);
+            const next = new URLSearchParams({
+              month,
+              orgId: selectedOrg,
+              closedOnly: closedOnly ? "1" : "0",
+            }).toString();
+            if (next === query) view.reload();
+            else setQuery(next);
+          });
+        }}
+      >
+        <TextField
+          label="귀속월"
+          type="month"
+          required
+          value={month}
+          onChange={(event) => setMonth(event.target.value)}
+        />
+        <label>
+          {t("조직")}
+          <select
+            required
+            value={selectedOrg}
+            onChange={(event) => setOrgId(event.target.value)}
+          >
+            <option value="">{t("조직 선택")}</option>
+            {orgs.map((org) => (
+              <option value={org.id} key={org.id}>
+                {org.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="payrollCheck">
+          <input
+            type="checkbox"
+            checked={closedOnly}
+            onChange={(event) => setClosedOnly(event.target.checked)}
+          />
+          {t("근태 마감 사원만")}
+        </label>
+      </SearchPanel>
+      {finalizedCount !== null && (
+        <p role="status">
+          {formatMessage(t("{0}명의 급여를 확정했습니다."), [finalizedCount])}
+        </p>
+      )}
+      {!view.data && <FetchState {...view} />}
+      {view.data?.orgId && (
+        <RegisterResults
+          key={query}
+          data={view.data}
+          openEmployee={openEmployee}
+          move={(page) => {
+            const next = new URLSearchParams(query);
+            next.set("page", String(page));
+            setFinalizedCount(null);
+            setQuery(next.toString());
+          }}
+          refreshed={(count) => {
+            setFinalizedCount(count);
+            view.reload();
+          }}
+        />
+      )}
+    </>
+  );
+}

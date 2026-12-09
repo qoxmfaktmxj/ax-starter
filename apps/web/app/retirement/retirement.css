@@ -1,0 +1,40 @@
+.retirementPanels {
+  display: grid;
+  gap: 12px;
+}
+
+.retirementWorkspace .workspaceFilters select {
+  width: min(260px, 100%);
+}
+
+.retirementWorkspace .retirementCheck {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.retirementWorkspace .retirementCheck input {
+  width: 16px;
+  height: 16px;
+}
+
+.retirementDetail,
+.retirementItems {
+  padding: 10px 16px;
+  overflow-wrap: anywhere;
+}
+
+.retirementItems {
+  margin: 0;
+  list-style: none;
+}
+
+.retirementItems li + li {
+  margin-top: 6px;
+}
+
+.retirementActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

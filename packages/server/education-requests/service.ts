@@ -21,6 +21,10 @@ import {
   employees,
 } from "../db/schema";
 import { writeAudit } from "../employees/service";
+import { serverTime } from "../attendance/service";
+import { seoulDate } from "../../core/attendance";
+import { reservedSeats } from "../training/enrollment";
+import { trainingCourses, trainingOfferings } from "../training/tables";
 
 import { assertOpenDraft } from "./approval";
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -106,9 +110,26 @@ export async function listEducationDrafts(
     async (tx) => {
       const actor = await getActor(tx, ctx);
       const rows = await draftSummaries(tx, actor.id);
-      const courses = await tx
-        .select()
+      const today = seoulDate(await serverTime(tx));
+      const catalog = await tx
+        .select({
+          id: educationCourses.id,
+          code: educationCourses.code,
+          name: educationCourses.name,
+          acceptingRequests: educationCourses.acceptingRequests,
+          offering: trainingOfferings,
+          courseActive: trainingCourses.active,
+          reserved: reservedSeats,
+        })
         .from(educationCourses)
+        .leftJoin(
+          trainingOfferings,
+          eq(trainingOfferings.educationCourseId, educationCourses.id),
+        )
+        .leftJoin(
+          trainingCourses,
+          eq(trainingCourses.id, trainingOfferings.courseId),
+        )
         .orderBy(asc(educationCourses.code));
       const [employee] =
         actor.employeeId && actor.orgId
@@ -128,7 +149,33 @@ export async function listEducationDrafts(
           : [];
       return {
         drafts: rows.map(toSummary),
-        courses,
+        courses: catalog.map(
+          ({
+            id,
+            code,
+            name,
+            offering,
+            courseActive,
+            reserved,
+            acceptingRequests,
+          }) => ({
+            id,
+            code,
+            name,
+            acceptingRequests,
+            ...(offering
+              ? {
+                  available: Boolean(
+                    courseActive &&
+                    offering.open &&
+                    today >= offering.enrollFrom &&
+                    today <= offering.enrollThrough &&
+                    reserved < offering.capacity,
+                  ),
+                }
+              : {}),
+          }),
+        ),
         applicant: { account: actor.subject, employee: employee ?? null },
       };
     },

@@ -12,6 +12,26 @@ import "@/packages/ui/base.css";
 
 import { ChatSession } from "./chat/live";
 const routes = {
+  "/org-master": lazy(() => import("../web/app/org-master/page")),
+  "/personnel": lazy(() => import("../web/app/personnel/page")),
+  "/maintenance": lazy(() => import("../web/app/maintenance/page")),
+  "/retirement": lazy(() => import("../web/app/retirement/page")),
+  "/subcontract": lazy(() => import("../web/app/subcontract/page")),
+
+  "/projects": lazy(() => import("../web/app/projects/page")),
+  "/performance": lazy(() => import("../web/app/performance/page")),
+  "/recruiting": lazy(() => import("../web/app/recruiting/page")),
+
+  "/hr-register": lazy(() => import("../web/app/hr-register/page")),
+  "/benefits": lazy(() => import("../web/app/benefits/page")),
+  "/payroll": lazy(() => import("../web/app/payroll/page")),
+  "/leave": lazy(() => import("../web/app/leave/page")),
+  "/training": lazy(() => import("../web/app/training/page")),
+  "/finance": lazy(() => import("../web/app/finance/page")),
+  "/manufacturing": lazy(() => import("../web/app/manufacturing/page")),
+  "/sales": lazy(() => import("../web/app/sales/page")),
+  "/assets": lazy(() => import("../web/app/assets/page")),
+
   "/chat": lazy(() => import("./chat/Chat")),
   "/": lazy(() => import("./Home")),
   "/my-profile": lazy(() => import("./Profile")),

@@ -1,6 +1,14 @@
 import { z } from "zod";
 
 const dateString = z.iso.date();
+export const employeeStatuses = ["ACTIVE", "LEAVE", "RETIRED"] as const;
+export type EmployeeStatus = (typeof employeeStatuses)[number];
+export function employeeStatusLabel(value: unknown): string {
+  if (value === "ACTIVE") return "재직";
+  if (value === "LEAVE") return "휴직";
+  if (value === "RETIRED") return "퇴직";
+  return String(value ?? "");
+}
 const salary = z.union([
   z.null(),
   z.string().regex(/^(0|[1-9]\d{0,15})(\.\d{1,2})?$/),
@@ -90,7 +98,7 @@ export const employeeQuery = z
         employeeNo: z.string().max(20).optional(),
         name: z.string().max(80).optional(),
         orgId: z.uuid().optional(),
-        status: z.enum(["ACTIVE", "LEAVE"]).optional(),
+        status: z.enum(employeeStatuses).optional(),
       })
       .strict()
       .default({}),
@@ -128,7 +136,8 @@ export type EmployeeRow = {
   orgName: string;
   position: string;
   hireDate: string;
-  status: "ACTIVE" | "LEAVE";
+  status: EmployeeStatus;
+  retiredOn?: string;
   rowVersion: number;
   email?: string;
   monthlySalary?: string | null;

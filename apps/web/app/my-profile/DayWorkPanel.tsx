@@ -27,6 +27,7 @@ const labels: Record<DayStatus, string> = {
   unscheduled: "휴무일 근무",
   review: "확인 필요",
   complete: "기록 완료",
+  leave: "휴가",
 };
 const kinds = {
   IN: "출근",
@@ -302,7 +303,7 @@ function Report({ days }: { days: WorkDay[] }) {
         <tbody>
           {days.map((d) => {
             const actual = Math.floor(d.workedMs / 60000),
-              diff = actual - d.planned;
+              diff = actual - (d.planned - (d.leaveMinutes ?? 0));
             return (
               <tr key={d.date}>
                 <th scope="row">{d.date.slice(5)}</th>
@@ -316,6 +317,7 @@ function Report({ days }: { days: WorkDay[] }) {
                     ? time(d.first) + " - " + time(d.last)
                     : "-"}
                   {d.scheduled &&
+                    !d.leaveMinutes &&
                     d.plan &&
                     (deviation(d.date, d.plan.start, d.first) ||
                       deviation(d.date, d.plan.end, d.last)) && (
@@ -336,6 +338,12 @@ function Report({ days }: { days: WorkDay[] }) {
                 </td>
                 <td data-label={t("예정 / 실제 (분)")}>
                   {d.planned} / {actual}
+                  {!!d.leaveMinutes && (
+                    <small className="dayWorkDeviation">
+                      {t("인정 휴가")} {d.leaveMinutes}
+                      {t("분")}
+                    </small>
+                  )}
                 </td>
                 <td data-label={t("차이 (분)")}>
                   {diff > 0 ? "+" : ""}
@@ -527,6 +535,9 @@ export function DayWorkPanel({
                 {[
                   ["예정 근무", hours(total.planned)],
                   ["타각 근무", hours(total.worked)],
+                  ...(total.leaveMinutes
+                    ? [["인정 휴가", hours(total.leaveMinutes)]]
+                    : []),
                   ["미확정 일수", String(total.issues)],
                 ].map(([k, v]) => (
                   <div key={k}>

@@ -32,6 +32,7 @@ import {
 } from "../../../../packages/grid/DataGrid";
 import { formatDecimal } from "../../../../packages/ui/formatDecimal";
 import { EmployeeStatusBadge } from "../../../../packages/ui/workspace/EmployeeStatusBadge";
+import { employeeStatusLabel } from "@/packages/contracts/employees";
 import { EmployeeEditor } from "./EmployeeEditor";
 import { jsonPost } from "./employee-http";
 import "./employee-workspace.css";
@@ -258,6 +259,7 @@ export default function EmployeesPage() {
     const current = new Map(draftRows.map((row) => [row.id, row]));
     const result: BatchSaveRequest["changes"] = [];
     for (const row of draftRows) {
+      if (row.status === "RETIRED") continue;
       if (row.id.startsWith("new-")) {
         result.push({
           kind: "insert",
@@ -454,10 +456,13 @@ export default function EmployeesPage() {
         if (signal.aborted) return;
         if (status !== 200)
           throw new Error(data.message ?? "편집할 행을 불러오지 못했습니다");
-        setBaseRows(data.rows);
+        const editableRows = data.rows.filter(
+          (row) => row.status !== "RETIRED",
+        );
+        setBaseRows(editableRows);
         setCount(data.cappedCount);
         setCountCapped(data.countCapped);
-        dispatchDraft({ type: "reset", rows: data.rows });
+        dispatchDraft({ type: "reset", rows: editableRows });
         setError("");
         setRowErrors([]);
         setSelectedIds([]);
@@ -618,7 +623,7 @@ export default function EmployeesPage() {
           ...(draftFilter.name ? { name: draftFilter.name } : {}),
           ...(draftFilter.orgId ? { orgId: draftFilter.orgId } : {}),
           ...(draftFilter.status
-            ? { status: draftFilter.status as "ACTIVE" | "LEAVE" }
+            ? { status: draftFilter.status as EmployeeRow["status"] }
             : {}),
         },
         offset: 0,
@@ -1037,7 +1042,7 @@ export default function EmployeesPage() {
     employeeNo && `사번 ${employeeNo}`,
     name && `이름 ${name}`,
     organizations.find((org) => org.id === orgId)?.name,
-    status && (status === "ACTIVE" ? "재직" : "휴직"),
+    status && employeeStatusLabel(status),
   ].filter(Boolean);
 
   return (
@@ -1133,6 +1138,7 @@ export default function EmployeesPage() {
               <option value="">{t("전체")}</option>
               <option value="ACTIVE">{t("재직")}</option>
               <option value="LEAVE">{t("휴직")}</option>
+              <option value="RETIRED">{t("퇴직")}</option>
             </select>
           </label>
           <ActionButton
@@ -1364,6 +1370,7 @@ export default function EmployeesPage() {
                   {mode === "browse" &&
                     canEdit &&
                     currentEmployee &&
+                    currentEmployee.status !== "RETIRED" &&
                     selectedIds.length === 1 && (
                       <EmployeeEditor
                         key={currentEmployee.id}
@@ -1437,6 +1444,12 @@ export default function EmployeesPage() {
                         <dt>{t("입사일")}</dt>
                         <dd>{currentEmployee.hireDate}</dd>
                       </div>
+                      {currentEmployee.retiredOn && (
+                        <div>
+                          <dt>{t("퇴직일")}</dt>
+                          <dd>{currentEmployee.retiredOn}</dd>
+                        </div>
+                      )}
                       {me.fields.contact?.read && (
                         <div>
                           <dt>{t("이메일")}</dt>

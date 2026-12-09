@@ -66,6 +66,7 @@ export type DayStatus =
   | "rest"
   | "planned"
   | "missing"
+  | "leave"
   | "open"
   | "unscheduled"
   | "review"
@@ -75,13 +76,19 @@ export type WorkDay = {
   plan: Plan | null;
   scheduled: boolean;
   planned: number;
+  leaveMinutes?: number;
   workedMs: number;
   first: string | null;
   last: string | null;
   status: DayStatus;
   events: { at: string; kind: PunchKind; corrected: boolean }[];
 };
-export type WorkTotals = { planned: number; worked: number; issues: number };
+export type WorkTotals = {
+  planned: number;
+  worked: number;
+  issues: number;
+  leaveMinutes?: number;
+};
 export type Correction = {
   id: string;
   day: string;

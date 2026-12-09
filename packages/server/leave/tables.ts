@@ -1,0 +1,91 @@
+import { sql } from "drizzle-orm";
+import {
+  check,
+  date,
+  index,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  timestamp,
+  unique,
+  uuid,
+  varchar,
+} from "drizzle-orm/pg-core";
+import { leaveStatuses, type LeaveSegment } from "../../contracts/leave";
+import { appUsers, employees, organizations } from "../db/schema";
+
+export const leaveStatus = pgEnum("leave_status", leaveStatuses);
+export const leavePolicies = pgTable(
+  "leave_policies",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    year: integer("year").notNull(),
+    code: varchar("code", { length: 20 }).notNull(),
+    name: varchar("name", { length: 50 }).notNull(),
+    unit: integer("unit").notNull(),
+  },
+  (t) => [
+    unique("leave_policy_year_code_key").on(t.year, t.code),
+    check("leave_policy_valid_unit", sql`${t.unit} between 1 and 720`),
+  ],
+);
+
+export const leaveGrants = pgTable(
+  "leave_grants",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    policyId: uuid("policy_id")
+      .notNull()
+      .references(() => leavePolicies.id),
+    employeeId: uuid("employee_id")
+      .notNull()
+      .references(() => employees.id),
+    actorId: uuid("actor_id")
+      .notNull()
+      .references(() => appUsers.id),
+    minutes: integer("minutes").notNull(),
+    grantedAt: timestamp("granted_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("leave_grants_employee_policy_idx").on(t.employeeId, t.policyId),
+    check("leave_grant_positive", sql`${t.minutes} > 0`),
+  ],
+);
+
+export const leaveRequests = pgTable(
+  "leave_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    policyId: uuid("policy_id")
+      .notNull()
+      .references(() => leavePolicies.id),
+    employeeId: uuid("employee_id")
+      .notNull()
+      .references(() => employees.id),
+    orgId: uuid("org_id")
+      .notNull()
+      .references(() => organizations.id),
+    actorId: uuid("actor_id")
+      .notNull()
+      .references(() => appUsers.id),
+    date: date("leave_date").notNull(),
+    start: varchar("start", { length: 5 }).notNull(),
+    end: varchar("end", { length: 5 }).notNull(),
+    minutes: integer("minutes").notNull(),
+    segments: jsonb("segments").$type<LeaveSegment[]>().notNull(),
+    reason: varchar("reason", { length: 300 }).notNull(),
+    status: leaveStatus("status").notNull().default("PENDING"),
+    rowVersion: integer("row_version").notNull().default(1),
+    requestedAt: timestamp("requested_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("leave_requests_employee_date_idx").on(t.employeeId, t.date),
+    index("leave_requests_org_date_idx").on(t.orgId, t.date),
+    check("leave_request_positive", sql`${t.minutes} > 0`),
+  ],
+);

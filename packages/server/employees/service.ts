@@ -121,6 +121,7 @@ export async function queryEmployees(
         position: employee.position,
         hireDate: employee.hireDate,
         status: employee.status as EmployeeRow["status"],
+        ...(employee.retiredOn ? { retiredOn: employee.retiredOn } : {}),
         email: employee.email,
         monthlySalary: employee.monthlySalary,
         rowVersion: employee.rowVersion,
@@ -165,6 +166,7 @@ export async function getEmployee(
       position: row.employee.position,
       hireDate: row.employee.hireDate,
       status: row.employee.status as EmployeeRow["status"],
+      ...(row.employee.retiredOn ? { retiredOn: row.employee.retiredOn } : {}),
       email: row.employee.email,
       monthlySalary: row.employee.monthlySalary,
       rowVersion: row.employee.rowVersion,
@@ -321,6 +323,12 @@ export async function saveBatch(
       for (const change of request.changes) {
         if (change.kind !== "insert") {
           const row = targetRows.get(change.rowId)!;
+          if (row.status === "RETIRED")
+            rowErrors.push({
+              rowKey: row.id,
+              field: "status",
+              message: "퇴직 사원 원장은 변경할 수 없습니다.",
+            });
           if (row.rowVersion !== change.rowVersion)
             conflicts.push({ rowId: row.id, currentVersion: row.rowVersion });
         }

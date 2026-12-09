@@ -1,0 +1,37 @@
+.manufacturingFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.manufacturingForm {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.manufacturingForm legend {
+  margin-bottom: var(--space-2);
+  font-weight: 600;
+}
+
+.purchaseWorkspace .manufacturingToolbar {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+}
+
+.workspaceGridArea.manufacturingGrid {
+  height: 22rem;
+  min-width: 0;
+}
+
+.manufacturingPages,
+.manufacturingEmpty {
+  padding: var(--space-2);
+}
+
+@media (max-width: 660px) {
+  .purchaseWorkspace .manufacturingToolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

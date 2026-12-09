@@ -1,0 +1,61 @@
+.performanceColumns,
+.performanceCriteria {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.performanceCriteria {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  align-items: end;
+}
+.performanceForm {
+  max-width: 52rem;
+}
+.performanceReview {
+  border-block-start: 1px solid var(--color-border);
+  padding-block: var(--space-2);
+  overflow-wrap: anywhere;
+}
+.performanceReview summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.performanceReview summary:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: 2px;
+}
+.performanceReview > * + * {
+  margin-block-start: var(--space-3);
+}
+.performanceScores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+.performanceScores dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.performanceReview textarea {
+  min-height: 6rem;
+  width: 100%;
+  padding: var(--space-2);
+  resize: vertical;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+.performanceReview textarea:focus-visible {
+  outline: 2px solid var(--color-action);
+}
+.performanceFeedback {
+  white-space: pre-wrap;
+}
+@media (max-width: 640px) {
+  .performanceColumns,
+  .performanceCriteria {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

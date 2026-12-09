@@ -105,3 +105,17 @@ pnpm test:platforms
 ## 다음 작업의 기준
 
 새 기능은 [웹 우선 개발 순서](MIGRATION_PLAN.md)를 따른다. 서버 이관은 기존 권한과 업무 규칙의 동등성을 먼저 검증한다.
+
+## HR, ERP 전용 가상 계정
+
+로컬/테스트 프로필에서 기본 데이터가 있는 DB에 `pnpm migrate` 후 `pnpm seed:business`를 실행하면 ERP 전용 가상 계정과 원화 계정과목을 추가한다. 기존 직원 계정/비밀번호는 이 명령으로 갱신하지 않는다. 새 DB에서는 기존 `pnpm seed`에 포함된다. 전용 계정은 환경의 LOCAL_FIXTURE_PASSWORD로 로그인한다.
+
+| 계정 | 업무 |
+| --- | --- |
+| hr-admin | HR 기준, 조직, 급여, 휴가, 복리후생, 교육, 평가, 채용과 퇴직 |
+| finance-manager, finance-closer | 회계/고정자산. 회계 월 검토자와 확정자를 분리한다. |
+| production-manager | 재고, 생산/MES, 품질, 외주가공, 설비보전 |
+| sales-manager | CRM, 견적/수주/납품/청구, 프로젝트 원가 |
+| purchase-user | 본인 휴가/급여/복리후생/교육/평가 등 직원 셀프서비스 |
+
+3190 로컬 포털의 가상 계정 `admin`에는 전체 업무를 확인하도록 `PLATFORM_ADMIN`을 부여했다. 위 전용 계정은 역할별 검증에 사용한다.

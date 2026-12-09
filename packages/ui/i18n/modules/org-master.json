@@ -1,0 +1,22 @@
+{
+  "조직 기준관리": "Department administration",
+  "전사 조직 기준을 관리할 권한이 없습니다.": "Company-wide department administration permission is required.",
+  "부서 코드, 이름, 상위 부서를 확인하세요.": "Check the department code, name, and parent.",
+  "이미 등록된 부서 코드입니다.": "This department code is already in use.",
+  "변경할 부서를 찾을 수 없습니다.": "Department not found.",
+  "부서 정보가 변경되었습니다. 목록을 다시 조회하세요.": "The department changed. Refresh the list.",
+  "자기 부서 또는 하위 부서를 상위 부서로 지정할 수 없습니다.": "Select a parent outside this department and its descendants.",
+  "상위 부서를 찾을 수 없습니다.": "Parent department not found.",
+  "직접 소속 {0}명": "{0} direct members",
+  "부서 수정": "Edit department",
+  "부서 등록": "Add department",
+  "부서 코드": "Department code",
+  "부서 이름": "Department name",
+  "상위 부서": "Parent department",
+  "최상위 부서": "Top level",
+  "새 부서": "New department",
+  "책임자/계정 연결": "Managers and account links",
+  "부서 정보를 저장했습니다.": "Department saved.",
+  "조직도": "Organization chart",
+  "등록된 부서가 없습니다.": "No departments have been added."
+}

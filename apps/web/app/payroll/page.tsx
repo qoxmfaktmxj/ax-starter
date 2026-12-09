@@ -1,0 +1,597 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import type {
+  PayrollItem,
+  PayrollItemKind,
+  PayrollView,
+} from "@/packages/contracts/payroll";
+import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
+import {
+  ActionButton,
+  SearchPanel,
+  TextField,
+} from "@/packages/ui/workspace/Workspace";
+import { useRemote } from "../approvals/client";
+import {
+  usePurchaseDraft,
+  usePurchaseExpiry,
+  usePurchaseNavigation,
+} from "../purchasing/PurchaseNavigation";
+import {
+  FetchState,
+  PurchaseShell,
+  useMutation,
+} from "../purchasing/Workspace";
+import { useWorkspaceUser } from "../useWorkspaceUser";
+import { Statement, currentMonth, kinds, won } from "./Statement";
+import { Register } from "./Register";
+import "./payroll.css";
+
+const endpoint = "/api/payroll";
+const kindKeys = Object.keys(kinds) as PayrollItemKind[];
+const initialItem: PayrollItem = {
+  code: "",
+  name: "",
+  kind: "earning",
+  enabled: true,
+  rowVersion: 0,
+};
+type ManagementView = Extract<PayrollView, { mode: "manage" }>;
+type AmountInput = { id: number; code: string; amount: string; reason: string };
+
+function Management({
+  view,
+  month,
+  reload,
+}: {
+  view: ManagementView;
+  month: string;
+  reload: () => void;
+}) {
+  const { t, dateFormat } = useLanguage();
+  const mutation = useMutation();
+  const [item, setItem] = useState(initialItem);
+  const [payDate, setPayDate] = useState(view.statement?.payDate ?? "");
+  const [statutoryVerification, setStatutoryVerification] = useState(
+    view.statutoryVerification ?? "",
+  );
+  const [amounts, setAmounts] = useState<AmountInput[]>(() =>
+    (view.statement?.amounts ?? [])
+      .filter(
+        (line) => line.code !== "BASE" && !line.code.startsWith("BENEFIT_"),
+      )
+      .map((line, id) => ({
+        id,
+        code: line.code,
+        amount: line.amount,
+        reason: line.reason,
+      })),
+  );
+  const [nextId, setNextId] = useState(amounts.length);
+  const [dirty, setDirty] = useState(false);
+  const [acknowledged, setAcknowledged] = useState(false);
+  const [catalog, setCatalog] = useState(view.items);
+  const enabledItems = catalog.filter((i) => i.enabled);
+  const current = view.statement;
+  const savedItem =
+    catalog.find((entry) => item.rowVersion && entry.code === item.code) ??
+    initialItem;
+  const itemDirty =
+    item.code !== savedItem.code ||
+    item.name !== savedItem.name ||
+    item.kind !== savedItem.kind ||
+    item.enabled !== savedItem.enabled;
+  usePurchaseDraft({ dirty: dirty || itemDirty, busy: mutation.busy });
+  const finalized = current?.status === "finalized";
+  const employeeNo = view.employeeNo;
+  const refresh = {
+    employeeNo,
+    month,
+    rowVersion: current?.rowVersion ?? null,
+  };
+
+  function saveItem(e: FormEvent) {
+    e.preventDefault();
+    void mutation.run(async () => {
+      await mutation.send(endpoint, {
+        action: "saveItem",
+        employeeNo,
+        ...item,
+        rowVersion: item.rowVersion || null,
+      });
+      setCatalog((current) =>
+        [
+          ...current.filter((entry) => entry.code !== item.code),
+          { ...item, rowVersion: item.rowVersion + 1 },
+        ].sort((a, b) => a.code.localeCompare(b.code)),
+      );
+      setItem(initialItem);
+    });
+  }
+  function calculate(e: FormEvent) {
+    e.preventDefault();
+    void mutation.run(async () => {
+      await mutation.send(endpoint, {
+        action: "calculate",
+        ...refresh,
+        payDate,
+        statutoryVerification,
+        amounts: amounts.map(({ code, amount, reason }) => ({
+          code,
+          amount,
+          reason,
+        })),
+      });
+      setDirty(false);
+      reload();
+    });
+  }
+  function finalize() {
+    void mutation.run(async () => {
+      await mutation.send(endpoint, {
+        action: "finalize",
+        ...refresh,
+        reviewed: acknowledged,
+      });
+      reload();
+    });
+  }
+  function changeLine(id: number, update: Partial<Omit<AmountInput, "id">>) {
+    setDirty(true);
+    setAmounts((previous) =>
+      previous.map((line) => (line.id === id ? { ...line, ...update } : line)),
+    );
+  }
+
+  return (
+    <>
+      {mutation.error && (
+        <p role="alert" className="inboxError">
+          {t(mutation.error)}
+        </p>
+      )}
+      <section className="inboxPanel" aria-label={t("급여 계산")}>
+        <h2>
+          {view.employeeName} / {employeeNo}
+        </h2>
+        <p>
+          {t("월 기본급")}{" "}
+          {view.monthlySalary
+            ? won(view.monthlySalary, dateFormat.resolvedOptions().locale)
+            : t("미등록")}{" "}
+          / {t(view.attendanceClosed ? "근태 마감" : "근태 미마감")}
+        </p>
+        {!finalized && view.afterRetirementMonth && (
+          <p>{t("퇴직월 이후의 급여는 처리할 수 없습니다.")}</p>
+        )}
+        {!finalized && !view.afterRetirementMonth && (
+          <form className="payrollForm" onSubmit={calculate}>
+            <fieldset disabled={mutation.busy}>
+              <TextField
+                label="지급일"
+                type="date"
+                value={payDate}
+                required
+                onChange={(e) => {
+                  setPayDate(e.target.value);
+                  setDirty(true);
+                }}
+              />
+              <p>
+                {t(
+                  "근태는 검토에 사용합니다. 지급/공제액과 산정 근거를 입력하고, 법정 공제에는 별도로 확인한 금액을 입력하세요.",
+                )}
+              </p>
+              <TextField
+                label="법정 공제 검증 근거"
+                hint="확인한 자료명과 적용연월/버전, 또는 공제 대상이 아닌 근거를 입력하세요."
+                required
+                maxLength={200}
+                value={statutoryVerification}
+                onChange={(e) => {
+                  setStatutoryVerification(e.target.value);
+                  setDirty(true);
+                }}
+              />
+              {view.benefits.length > 0 && (
+                <div>
+                  <h3>{t("복리후생 자동 반영")}</h3>
+                  <ul>
+                    {view.benefits.map((entry) => (
+                      <li key={entry.id}>
+                        {entry.name} / {t(kinds[entry.kind])} /{" "}
+                        {won(entry.amount, dateFormat.resolvedOptions().locale)}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {amounts.map((line, index) => (
+                <div className="payrollFormRow" key={line.id}>
+                  <label>
+                    {t("급여 항목")} {index + 1}
+                    <select
+                      value={line.code}
+                      onChange={(e) =>
+                        changeLine(line.id, { code: e.target.value })
+                      }
+                      required
+                    >
+                      <option value="">{t("항목 선택")}</option>
+                      {line.code &&
+                        !enabledItems.some(
+                          (entry) => entry.code === line.code,
+                        ) && (
+                          <option value={line.code}>
+                            {line.code} / {t("사용 중지")}
+                          </option>
+                        )}
+                      {enabledItems.map((entry) => (
+                        <option
+                          key={entry.code}
+                          value={entry.code}
+                          disabled={amounts.some(
+                            (other) =>
+                              other.id !== line.id && other.code === entry.code,
+                          )}
+                        >
+                          {entry.name} / {t(kinds[entry.kind])}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <TextField
+                    label="금액(원)"
+                    inputMode="numeric"
+                    required
+                    pattern="[1-9][0-9]{0,13}"
+                    value={line.amount}
+                    onChange={(e) =>
+                      changeLine(line.id, { amount: e.target.value })
+                    }
+                  />
+                  <TextField
+                    label="산정 근거"
+                    required
+                    maxLength={200}
+                    value={line.reason}
+                    onChange={(e) =>
+                      changeLine(line.id, { reason: e.target.value })
+                    }
+                  />
+                  <ActionButton
+                    aria-label={t("급여 항목 삭제") + " " + (index + 1)}
+                    onClick={() => {
+                      setAmounts((previous) =>
+                        previous.filter((entry) => entry.id !== line.id),
+                      );
+                      setDirty(true);
+                    }}
+                  >
+                    {t("삭제")}
+                  </ActionButton>
+                </div>
+              ))}
+              <div className="inboxActions">
+                <ActionButton
+                  disabled={
+                    enabledItems.length <= amounts.length ||
+                    amounts.length >= 50
+                  }
+                  onClick={() => {
+                    setAmounts((previous) => [
+                      ...previous,
+                      { id: nextId, code: "", amount: "", reason: "" },
+                    ]);
+                    setNextId(nextId + 1);
+                    setDirty(true);
+                  }}
+                >
+                  {t("항목 추가")}
+                </ActionButton>
+                <ActionButton
+                  type="submit"
+                  primary
+                  pending={mutation.busy}
+                  disabled={
+                    !view.attendanceClosed || !view.monthlySalary || itemDirty
+                  }
+                >
+                  {t("급여 계산")}
+                </ActionButton>
+              </div>
+            </fieldset>
+          </form>
+        )}
+      </section>
+      {current && <Statement item={current} management />}
+      {current && finalized && view.statutoryVerification && (
+        <section className="inboxPanel" aria-label={t("법정 공제 검증 근거")}>
+          <h2>{t("법정 공제 검증 근거")}</h2>
+          <p>{view.statutoryVerification}</p>
+        </section>
+      )}
+      {current && !finalized && !view.afterRetirementMonth && (
+        <section className="inboxPanel" aria-label={t("급여 확정")}>
+          {dirty && (
+            <p>{t("변경한 내용을 다시 계산한 뒤 확정할 수 있습니다.")}</p>
+          )}
+          <label className="payrollCheck">
+            <input
+              type="checkbox"
+              checked={acknowledged}
+              disabled={dirty || mutation.busy}
+              onChange={(e) => setAcknowledged(e.target.checked)}
+            />
+            {t("지급일, 지급/공제액 및 법정 공제 여부를 확인했습니다.")}
+          </label>
+          <div className="inboxActions">
+            <ActionButton
+              primary
+              pending={mutation.busy}
+              disabled={dirty || itemDirty || !acknowledged}
+              onClick={finalize}
+            >
+              {t("급여 확정")}
+            </ActionButton>
+          </div>
+        </section>
+      )}
+      <details className="inboxPanel payrollCatalog">
+        <summary>{t("지급/공제 항목 관리")}</summary>
+        {catalog.length > 0 && (
+          <ul className="payrollCatalogList">
+            {catalog.map((entry) => (
+              <li key={entry.code}>
+                <span>
+                  {entry.name} / {entry.code} / {t(kinds[entry.kind])} /{" "}
+                  {t(entry.enabled ? "사용" : "사용 중지")}
+                </span>
+                <ActionButton
+                  aria-label={entry.name + " " + t("수정")}
+                  onClick={() => setItem(entry)}
+                  disabled={mutation.busy || itemDirty}
+                >
+                  {t("수정")}
+                </ActionButton>
+              </li>
+            ))}
+          </ul>
+        )}
+        <form className="payrollForm" onSubmit={saveItem}>
+          <fieldset disabled={mutation.busy}>
+            <legend>{t(item.rowVersion ? "항목 수정" : "새 항목 등록")}</legend>
+            <div className="payrollFormRow">
+              <TextField
+                label="항목 코드"
+                required
+                pattern="[A-Z][A-Z0-9_]{1,23}"
+                maxLength={24}
+                readOnly={Boolean(item.rowVersion)}
+                value={item.code}
+                onChange={(e) =>
+                  setItem({ ...item, code: e.target.value.toUpperCase() })
+                }
+              />
+              <TextField
+                label="항목 이름"
+                required
+                maxLength={60}
+                value={item.name}
+                onChange={(e) => setItem({ ...item, name: e.target.value })}
+              />
+              <label>
+                {t("항목 구분")}
+                <select
+                  value={item.kind}
+                  onChange={(e) =>
+                    setItem({
+                      ...item,
+                      kind: e.target.value as PayrollItemKind,
+                    })
+                  }
+                >
+                  {kindKeys.map((kind) => (
+                    <option key={kind} value={kind}>
+                      {t(kinds[kind])}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="payrollCheck">
+                <input
+                  type="checkbox"
+                  checked={item.enabled}
+                  onChange={(e) =>
+                    setItem({ ...item, enabled: e.target.checked })
+                  }
+                />
+                {t("사용")}
+              </label>
+            </div>
+            <div className="inboxActions">
+              {(item.rowVersion > 0 || itemDirty) && (
+                <ActionButton onClick={() => setItem(initialItem)}>
+                  {t("편집 취소")}
+                </ActionButton>
+              )}
+              <ActionButton primary type="submit" pending={mutation.busy}>
+                {t("항목 저장")}
+              </ActionButton>
+            </div>
+          </fieldset>
+        </form>
+      </details>
+    </>
+  );
+}
+
+function Payroll({
+  mode,
+  initial,
+}: {
+  mode: "manage" | "self";
+  initial?: { employeeNo: string; month: string };
+}) {
+  const { t } = useLanguage();
+  const navigate = usePurchaseNavigation();
+  const unauthorized = usePurchaseExpiry();
+  const [month, setMonth] = useState(() => initial?.month ?? currentMonth());
+  const [employeeNo, setEmployeeNo] = useState(initial?.employeeNo ?? "");
+  const [query, setQuery] = useState<string | null>(() =>
+    mode === "manage"
+      ? initial
+        ? new URLSearchParams({ ...initial, mode }).toString()
+        : null
+      : new URLSearchParams({ month, mode }).toString(),
+  );
+  const view = useRemote<PayrollView>(
+    query ? endpoint + "?" + query : null,
+    unauthorized,
+  );
+  const loading = query !== null && !view.data && !view.error;
+  const queriedMonth = query
+    ? (new URLSearchParams(query).get("month") ?? month)
+    : month;
+  return (
+    <>
+      <SearchPanel
+        aria-label={t("급여 조회 조건")}
+        pending={loading}
+        onSubmit={(e) => {
+          e.preventDefault();
+          const next = new URLSearchParams({ month, mode });
+          if (mode === "manage") next.set("employeeNo", employeeNo.trim());
+          navigate(() => {
+            if (next.toString() === query) view.reload();
+            else setQuery(next.toString());
+          });
+        }}
+      >
+        <TextField
+          label="귀속월"
+          type="month"
+          value={month}
+          required
+          onChange={(e) => setMonth(e.target.value)}
+        />
+        {mode === "manage" && (
+          <TextField
+            label="사번"
+            value={employeeNo}
+            maxLength={20}
+            required
+            onChange={(e) => setEmployeeNo(e.target.value)}
+          />
+        )}
+      </SearchPanel>
+      {query && !view.data && <FetchState {...view} />}
+      {view.data?.mode === "manage" && (
+        <Management
+          key={query}
+          view={view.data}
+          month={queriedMonth}
+          reload={view.reload}
+        />
+      )}
+      {view.data?.mode === "self" &&
+        (view.data.statement ? (
+          <Statement item={view.data.statement} management={false} />
+        ) : (
+          <p className="inboxPanel" role="status">
+            {t("선택한 월에 확정된 급여명세서가 없습니다.")}
+          </p>
+        ))}
+    </>
+  );
+}
+
+function PayrollWorkspace({
+  manager,
+  self,
+}: {
+  manager: boolean;
+  self: boolean;
+}) {
+  const { t } = useLanguage();
+  const navigate = usePurchaseNavigation();
+  const [selected, setSelected] = useState<"manage" | "self" | "register">(
+    "manage",
+  );
+  const [initial, setInitial] = useState<{
+    employeeNo: string;
+    month: string;
+  }>();
+  const mode = manager ? selected : "self";
+  return (
+    <>
+      {manager && (
+        <div
+          className="inboxActions"
+          role="group"
+          aria-label={t("급여 업무 선택")}
+        >
+          <ActionButton
+            aria-pressed={mode === "manage"}
+            primary={mode === "manage"}
+            onClick={() => {
+              if (mode !== "manage") navigate(() => setSelected("manage"));
+            }}
+          >
+            {t("급여 처리")}
+          </ActionButton>
+          <ActionButton
+            aria-pressed={mode === "register"}
+            primary={mode === "register"}
+            onClick={() => {
+              if (mode !== "register") navigate(() => setSelected("register"));
+            }}
+          >
+            {t("월 급여대장")}
+          </ActionButton>
+          {self && (
+            <ActionButton
+              aria-pressed={mode === "self"}
+              primary={mode === "self"}
+              onClick={() => {
+                if (mode !== "self") navigate(() => setSelected("self"));
+              }}
+            >
+              {t("내 급여명세서")}
+            </ActionButton>
+          )}
+        </div>
+      )}
+      {mode === "register" ? (
+        <Register
+          openEmployee={(target) => {
+            setInitial(target);
+            setSelected("manage");
+          }}
+        />
+      ) : (
+        <Payroll
+          key={mode}
+          mode={mode}
+          initial={mode === "manage" ? initial : undefined}
+        />
+      )}
+    </>
+  );
+}
+
+export default function Page() {
+  const { me } = useWorkspaceUser();
+  const manager = me?.permissions.includes("payroll.manage") ?? false;
+  const self = me?.permissions.includes("payroll.self") ?? false;
+  return (
+    <PurchaseShell
+      title="급여"
+      currentHref="/payroll"
+      permission={manager ? "payroll.manage" : "payroll.self"}
+    >
+      <PayrollWorkspace manager={manager} self={self} />
+    </PurchaseShell>
+  );
+}

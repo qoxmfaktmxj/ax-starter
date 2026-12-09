@@ -1,0 +1,105 @@
+.orgMasterActions,
+.orgMasterBranch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.orgMasterActions {
+  margin-block-end: var(--space-4);
+}
+
+.orgMasterColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.orgMasterTree,
+.orgMasterTree ul {
+  list-style: none;
+  margin: 0;
+  padding-inline-start: 0;
+}
+
+.orgMasterTree {
+  padding: var(--space-4);
+  max-height: min(64dvh, 42rem);
+  overflow: auto;
+}
+
+.orgMasterTree ul {
+  margin-inline-start: var(--space-3);
+  padding-inline-start: var(--space-2);
+  border-inline-start: 1px solid var(--color-border);
+}
+
+.orgMasterBranch {
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  min-height: var(--control-large);
+  padding: var(--space-2);
+  width: 100%;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.orgMasterBranch[aria-pressed="true"] {
+  background: var(--work-selection);
+  box-shadow: inset 3px 0 var(--color-action);
+}
+
+.orgMasterBranch span {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.orgMasterForm,
+.orgMasterMessage {
+  padding: var(--space-4);
+}
+
+.orgMasterForm {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.orgMasterForm .workField,
+.orgMasterForm .workField input,
+.orgMasterField {
+  width: 100%;
+  min-width: 0;
+}
+
+.orgMasterField {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.orgMasterField select {
+  width: 100%;
+  min-height: var(--control-regular);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  padding: var(--space-2);
+  color: var(--color-text);
+  background: var(--color-surface);
+  font: inherit;
+}
+
+@media (max-width: 900px) {
+  .orgMasterColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .orgMasterTree ul {
+    margin-inline-start: var(--space-2);
+    padding-inline-start: var(--space-1);
+  }
+}

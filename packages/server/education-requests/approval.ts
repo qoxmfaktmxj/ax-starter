@@ -9,6 +9,7 @@ import {
   educationSubmissions,
 } from "../db/schema";
 import { ApiError } from "../auth/context";
+import { checkTrainingSeat } from "../training/enrollment";
 import {
   approvalActor,
   approvalWrite,
@@ -64,6 +65,12 @@ async function reviewData(
     .for("share");
   if (!course?.acceptingRequests)
     throw invalid("모집 중인 교육 과정을 선택하세요.");
+  const training = await checkTrainingSeat(
+    tx,
+    course.id,
+    actor.employeeId,
+    writing,
+  );
   const { line, identity, policyVersionId } = await resolvePolicy(
     tx,
     actor,
@@ -91,6 +98,7 @@ async function reviewData(
       header,
       line,
       policyVersionId,
+      training,
     }),
   };
   return { review, line, header, snapshot, policyVersionId };

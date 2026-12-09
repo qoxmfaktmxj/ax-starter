@@ -1,0 +1,90 @@
+.benefitViews {
+  margin-block-end: var(--space-4);
+}
+
+.benefitColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.benefitColumns:not(:has(> :nth-child(2))) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.benefitForm,
+.benefitDetail {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.benefitForm,
+.benefitPaging,
+.benefitHint {
+  padding: var(--space-4);
+}
+
+.benefitForm .benefitHint,
+.benefitDecision {
+  padding: 0;
+}
+
+.benefitForm .workField,
+.benefitForm .workField label,
+.benefitForm .workField input,
+.benefitControl,
+.benefitDetail,
+.benefitDetail > section {
+  width: 100%;
+  min-width: 0;
+}
+
+.benefitControl,
+.benefitCheck {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.benefitControl select,
+.benefitControl textarea {
+  width: 100%;
+  min-height: var(--control-regular);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  padding: var(--space-2);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.benefitControl textarea {
+  min-height: 5rem;
+  resize: vertical;
+}
+
+.benefitCheck {
+  grid-auto-flow: column;
+  align-items: center;
+}
+
+.benefitRows button {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-block: var(--space-2);
+}
+
+.benefitRows span,
+.benefitRows time {
+  font-variant-numeric: tabular-nums;
+}
+
+.benefitPaging {
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  .benefitColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

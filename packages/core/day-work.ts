@@ -75,7 +75,12 @@ export function compareDay(
   };
 }
 export function totals(days: WorkDay[]): WorkTotals {
+  const leaveMinutes = days.reduce(
+    (sum, day) => sum + (day.leaveMinutes ?? 0),
+    0,
+  );
   return {
+    ...(leaveMinutes > 0 ? { leaveMinutes } : {}),
     planned: days.reduce((s, d) => s + d.planned, 0),
     worked: Math.floor(days.reduce((s, d) => s + d.workedMs, 0) / 60000),
     issues: days.filter((d) => ["open", "missing", "review"].includes(d.status))

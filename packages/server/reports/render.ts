@@ -4,7 +4,10 @@ import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { BRAND_NAME } from "../../core/brand";
-import type { EmployeeRow } from "../../contracts/employees";
+import {
+  employeeStatusLabel,
+  type EmployeeRow,
+} from "../../contracts/employees";
 
 export interface EmployeeListReportData {
   rows: EmployeeRow[];
@@ -74,7 +77,7 @@ async function renderXlsx(data: EmployeeListReportData): Promise<Buffer> {
       orgName: row.orgName,
       position: row.position,
       hireDate: row.hireDate,
-      status: row.status === "ACTIVE" ? "재직" : "휴직",
+      status: employeeStatusLabel(row.status),
       ...(includeEmail ? { email: row.email ?? "" } : {}),
       ...(includeSalary ? { monthlySalary: row.monthlySalary ?? "" } : {}),
     });
@@ -129,7 +132,7 @@ export async function renderEmployeeXlsxToFile(
       employee.orgName,
       employee.position,
       employee.hireDate,
-      employee.status === "ACTIVE" ? "재직" : "휴직",
+      employeeStatusLabel(employee.status),
       ...(fields.email ? [employee.email ?? ""] : []),
       ...(fields.salary ? [employee.monthlySalary ?? ""] : []),
     ];
@@ -171,7 +174,7 @@ function renderPdfHtml(
           <td>${escapeHtml(row.orgName)}</td>
           <td>${escapeHtml(row.position)}</td>
           <td>${escapeHtml(row.hireDate)}</td>
-          <td>${row.status === "ACTIVE" ? "재직" : "휴직"}</td>
+          <td>${escapeHtml(employeeStatusLabel(row.status))}</td>
           ${includeEmail ? `<td class="email">${escapeHtml(reportValue(row.email))}</td>` : ""}
           ${includeSalary ? `<td class="salary">${escapeHtml(reportValue(row.monthlySalary))}</td>` : ""}
         </tr>`,

@@ -33,6 +33,7 @@ import {
   type ExtraPunch,
 } from "../../contracts/day-work";
 import type { PunchKind } from "../../contracts/attendance";
+import { getSettlementLeaves, reflectApprovedLeave } from "../leave/settlement";
 
 function conflict(msg: string): never {
   throw new ApiError(409, "WORK_CONFLICT", msg);
@@ -46,6 +47,7 @@ type Person = {
   name: string;
   employeeNo: string;
   hireDate: string;
+  retiredOn: string | null;
 };
 async function subject(
   tx: Tx,
@@ -66,6 +68,7 @@ async function subject(
       name: employees.name,
       employeeNo: employees.employeeNo,
       hireDate: employees.hireDate,
+      retiredOn: employees.retiredOn,
     })
     .from(employees)
     .where(
@@ -160,6 +163,13 @@ async function sheet(
       ),
     )
     .orderBy(asc(punches.at), asc(punches.seq));
+  const leaves = await getSettlementLeaves(
+    tx,
+    target.id,
+    target.orgId,
+    from,
+    to,
+  );
   const days: WorkDay[] = [];
   let prior: PunchKind | undefined =
     before?.orgId === target.orgId ? before.kind : undefined;
@@ -169,8 +179,9 @@ async function sheet(
     while (cursor < history.length && seoulDate(history[cursor].at) === day)
       rows.push(history[cursor++]);
     const plan =
-      schedule.find((p) => p.startDate <= day && day <= p.endDate)?.plan ??
-      null;
+      (!target.retiredOn || day <= target.retiredOn
+        ? schedule.find((p) => p.startDate <= day && day <= p.endDate)?.plan
+        : null) ?? null;
     // 전 소속 구간은 현재 소속 집계의 경계로만 사용한다.
     const timeline = rows.map((r) => ({
       at: r.at.toISOString(),
@@ -190,6 +201,12 @@ async function sheet(
             : "unassigned";
     }
     if (rows.length) prior = timeline.at(-1)!.kind;
+    reflectApprovedLeave(
+      d,
+      leaves
+        .filter((leave) => leave.date === day && leave.status === "APPROVED")
+        .flatMap((leave) => leave.segments),
+    );
     days.push(fixed.get(day) ?? d);
   }
   const monthlyDays = days.filter((d) => d.date.startsWith(month)),
@@ -211,13 +228,26 @@ async function sheet(
     weekly: totals(week),
     month: monthlyDays,
     monthly,
-    plans: schedule.map((p) => p.plan),
+    plans: schedule
+      .filter((p) => !target.retiredOn || p.startDate <= target.retiredOn)
+      .map((p) =>
+        target.retiredOn && p.endDate > target.retiredOn
+          ? {
+              ...p.plan,
+              to: target.retiredOn,
+              daysOff: p.plan.daysOff.filter((day) => day <= target.retiredOn!),
+            }
+          : p.plan,
+      ),
     corrections,
     closedAt: closed?.closedAt.toISOString() ?? null,
     version: closed?.version ?? version,
     canClose:
       !closed &&
       !pending &&
+      !leaves.some(
+        (leave) => leave.status === "PENDING" && leave.date.startsWith(month),
+      ) &&
       monthly.issues === 0 &&
       monthlyDays.some((d) => d.scheduled) &&
       monthLast < seoulDate(now),
@@ -372,6 +402,8 @@ export async function changeWork(ctx: ExecutionContext, input: unknown) {
         conflict("요청 ID가 이미 사용되었습니다.");
       }
       if (p.from < target.hireDate) invalid("입사일 이후 기간을 선택하세요.");
+      if (target.retiredOn && p.to > target.retiredOn)
+        invalid("퇴직일 이후 근무표는 등록할 수 없습니다.");
       await ensureUnlocked(tx, target, p.from, p.to);
       const [overlap] = await tx
         .select({ id: plans.id })
@@ -413,7 +445,11 @@ export async function changeWork(ctx: ExecutionContext, input: unknown) {
           return { ok: true };
         conflict("요청 ID가 이미 사용되었습니다.");
       }
-      if (cmd.day > seoulDate(now) || cmd.day < target.hireDate)
+      if (
+        cmd.day > seoulDate(now) ||
+        cmd.day < target.hireDate ||
+        (target.retiredOn && cmd.day > target.retiredOn)
+      )
         invalid("정정 가능한 근무일을 선택하세요.");
       await ensureUnlocked(tx, target, cmd.day);
       const [pending] = await tx
@@ -467,6 +503,8 @@ export async function changeWork(ctx: ExecutionContext, input: unknown) {
       }
       await ensureUnlocked(tx, target, fix.day);
       if (cmd.approve) {
+        if (target.retiredOn && fix.day > target.retiredOn)
+          invalid("퇴직일 이후 타각 정정을 승인할 수 없습니다.");
         const additions = await supplement(
           tx,
           target,

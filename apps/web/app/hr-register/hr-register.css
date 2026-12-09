@@ -1,0 +1,24 @@
+.hrRegister .hrRegisterActions,
+.hrRegister .hrRegisterForm {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hrRegister .hrRegisterActions [aria-pressed="true"] {
+  background: var(--work-selection);
+}
+
+.hrRegister .workField select {
+  display: block;
+  width: 100%;
+  min-width: 9rem;
+  min-height: var(--control-regular);
+  padding-inline: 10px;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+}

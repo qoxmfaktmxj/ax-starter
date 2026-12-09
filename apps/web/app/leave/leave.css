@@ -1,0 +1,41 @@
+.leaveWorkspace .leaveForms,
+.leaveWorkspace .leaveActions {
+  display: flex;
+  gap: 8px;
+}
+
+.leaveWorkspace .leaveForms {
+  flex-direction: column;
+}
+
+.leaveWorkspace .leaveActions {
+  flex-wrap: wrap;
+}
+
+.leaveWorkspace .leaveActions [aria-pressed="true"] {
+  background: var(--work-selection);
+}
+
+.leaveWorkspace .leaveTable {
+  overflow-x: auto;
+}
+
+.leaveTable table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.leaveTable th,
+.leaveTable td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.leaveTable .leaveReason {
+  min-width: 150px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { EmployeeStatus } from "./employees";
 
 export const organizationUpdate = z
   .object({
@@ -22,7 +23,7 @@ export type DirectoryEmployee = {
   employeeNo: string;
   name: string;
   orgId: string;
-  status: "ACTIVE" | "LEAVE";
+  status: EmployeeStatus;
 };
 export type OrganizationManagement = {
   accounts: {

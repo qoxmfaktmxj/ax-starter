@@ -1,0 +1,61 @@
+.financeForm {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.financeNavigation [aria-pressed="true"],
+.financeTable [aria-pressed="true"] {
+  background: var(--work-selection);
+}
+
+.purchaseWorkspace fieldset.financeLine {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.purchaseWorkspace .financeCheckbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.purchaseWorkspace .financeCheckbox input {
+  width: auto;
+  min-height: 0;
+}
+
+.financeLine > :nth-child(2) {
+  grid-column: 1 / -1;
+}
+
+.financeTable {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.financeTable table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.financeTable th,
+.financeTable td {
+  padding: var(--space-2);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.financeTable .financeAmount {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.financeTable .financeTotal {
+  border-top: 1px solid var(--color-border);
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .purchaseWorkspace fieldset.financeLine {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
