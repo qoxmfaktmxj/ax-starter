@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Decimal from "decimal.js";
 import type {
   ManufacturingCommand,
   ManufacturingSnapshot,
@@ -20,6 +21,11 @@ import {
 } from "../purchasing/Workspace";
 import { column, SelectField, Table } from "./Fields";
 import { Planning } from "./Planning";
+import {
+  LotFields,
+  movementFields,
+  type LotOptions,
+} from "../lot-trace/LotFields";
 import "./manufacturing.css";
 
 const endpoint = "/api/manufacturing";
@@ -82,6 +88,22 @@ function Register({
   const [cardId, setCardId] = useState("");
   const [draft, setDraft] = useState<string>("");
   const [receiptCost, setReceiptCost] = useState("");
+  const [lotItemId, setLotItemId] = useState("");
+  const [sourceId, setSourceId] = useState("");
+  const [targetId, setTargetId] = useState("");
+  const [receiptId, setReceiptId] = useState("");
+  const [movementQuantity, setMovementQuantity] = useState("");
+  const lotRelevant = ["movement", "purchaseReceipt", "production"].includes(
+    action,
+  );
+  const unauthorized = usePurchaseExpiry();
+  const lotOptions = useRemote<LotOptions>(
+    lotRelevant && data.orgId
+      ? "/api/manufacturing/lots/options?" +
+          new URLSearchParams({ orgId: data.orgId, purpose: "manufacturing" })
+      : null,
+    unauthorized,
+  );
   const needsReceiptValuation =
     data.valuationActive &&
     (action === "purchaseReceipt" ||
@@ -143,6 +165,57 @@ function Register({
       row.location,
   }));
   const order = openOrders.find((row) => row.id === selectedOrder);
+  const productionBom = data.boms.find((row) => row.id === order?.bomId);
+  const selectedReceipt = data.purchaseReceipts.find(
+    (row) => row.id === receiptId,
+  );
+  const receiptItem = data.items.find(
+    (row) => row.id === selectedReceipt?.itemId,
+  );
+  const itemLabel = (id: string) =>
+    items.find((item) => item.id === id)?.label ?? id;
+  const requirements =
+    action === "movement"
+      ? [
+          {
+            itemId: lotItemId,
+            warehouseId: kind === "RECEIPT" ? targetId : sourceId,
+            direction: kind === "RECEIPT" ? ("IN" as const) : ("OUT" as const),
+            label: itemLabel(lotItemId),
+            quantity: movementQuantity,
+          },
+        ]
+      : action === "purchaseReceipt" && selectedReceipt && receiptItem
+        ? [
+            {
+              itemId: receiptItem.id,
+              warehouseId: targetId,
+              direction: "IN" as const,
+              label: itemLabel(receiptItem.id),
+              quantity: String(selectedReceipt.quantity),
+            },
+          ]
+        : action === "production" && order && productionBom
+          ? [
+              ...productionBom.materials.map((row) => ({
+                itemId: row.itemId,
+                warehouseId: order.sourceId,
+                direction: "OUT" as const,
+                label: itemLabel(row.itemId),
+                quantity: /^\d+(\.\d+)?$/.test(movementQuantity)
+                  ? new Decimal(row.quantity).mul(movementQuantity).toFixed()
+                  : undefined,
+              })),
+              {
+                itemId: productionBom.productId,
+                warehouseId: order.targetId,
+                direction: "IN" as const,
+                label: itemLabel(productionBom.productId),
+                quantity: movementQuantity,
+                single: true,
+              },
+            ]
+          : [];
   const inspected = new Set(data.inspections.map((row) => row.entryId));
   const pendingInspection = data.productionRecords.filter(
     (row) =>
@@ -161,13 +234,27 @@ function Register({
       inputMode="decimal"
       required
       pattern="[0-9]{1,12}(\.[0-9]{1,6})?"
+      value={movementQuantity}
+      onChange={(event) => setMovementQuantity(event.target.value)}
     />
   );
   const source = (
-    <SelectField label="출발 창고" name="sourceId" options={warehouses} />
+    <SelectField
+      label="출발 창고"
+      name="sourceId"
+      options={warehouses}
+      value={sourceId}
+      onChange={setSourceId}
+    />
   );
   const target = (
-    <SelectField label="도착 창고" name="targetId" options={warehouses} />
+    <SelectField
+      label="도착 창고"
+      name="targetId"
+      options={warehouses}
+      value={targetId}
+      onChange={setTargetId}
+    />
   );
   const prerequisites = {
     item: true,
@@ -186,7 +273,8 @@ function Register({
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const values = Object.fromEntries(new FormData(event.currentTarget));
+    if (lotRelevant && !lotOptions.data) return;
+    const { values, lotAllocations } = movementFields(event.currentTarget);
     const valuation = needsReceiptValuation
       ? {
           unitCost: values.receiptUnitCost,
@@ -258,6 +346,7 @@ function Register({
         action,
         ...payload,
         valuation,
+        lotAllocations,
       });
       setDraft("");
       onSaved();
@@ -306,7 +395,13 @@ function Register({
                   .slice(0, warehouses.length > 1 ? 3 : 2)
                   .map(([id, label]) => ({ id, label: t(label) }))}
               />
-              <SelectField label="품목" name="itemId" options={items} />
+              <SelectField
+                label="품목"
+                name="itemId"
+                options={items}
+                value={lotItemId}
+                onChange={setLotItemId}
+              />
               {kind !== "RECEIPT" && source}
               {kind !== "ISSUE" && target}
               {quantityField}
@@ -318,6 +413,8 @@ function Register({
                 label="미반영 구매 입고"
                 name="receiptId"
                 options={receipts}
+                value={receiptId}
+                onChange={setReceiptId}
               />
               {target}
             </>
@@ -654,6 +751,17 @@ function Register({
               />
             </div>
           ))}
+        {lotRelevant &&
+          (lotOptions.data ? (
+            <LotFields
+              options={lotOptions.data}
+              requirements={requirements.filter(({ warehouseId }) =>
+                Boolean(warehouseId),
+              )}
+            />
+          ) : (
+            <FetchState {...lotOptions} />
+          ))}
         {mutation.error && (
           <p role="alert" className="inboxError">
             {t(mutation.error)}
@@ -665,6 +773,7 @@ function Register({
             primary
             pending={mutation.busy}
             disabled={
+              (lotRelevant && !lotOptions.data) ||
               (action === "inspection" && !standard) ||
               (action === "jobCard" && !selectedCard)
             }

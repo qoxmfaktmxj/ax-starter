@@ -27,6 +27,7 @@ import {
 import { useWorkspaceUser } from "../useWorkspaceUser";
 import { Statement, currentMonth, kinds, won } from "./Statement";
 import { Register } from "./Register";
+import { RegimeBasis } from "./RegimeBasis";
 import {
   WithholdingLookup,
   WithholdingSource,
@@ -191,6 +192,7 @@ function Management({
             : t("미등록")}{" "}
           / {t(view.attendanceClosed ? "근태 마감" : "근태 미마감")}
         </p>
+        <RegimeBasis periods={view.workRegimes} />
         {!finalized && view.afterRetirementMonth && (
           <p>{t("퇴직월 이후의 급여는 처리할 수 없습니다.")}</p>
         )}

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, it, beforeAll, afterAll } from "vitest";
-import { inArray, eq } from "drizzle-orm";
+import { and, inArray, eq } from "drizzle-orm";
 import { db } from "../../packages/server/db";
 import {
   organizations,
@@ -244,4 +244,56 @@ it("자기 정정 승인과 대기 중 마감을 막고 주 집계는 월 경계
     planned: 480,
     workedMs: 540 * 60000,
   });
+});
+
+it("과거 월마감의 승인 휴가 합계로 시간 구간을 다시 만들지 않는다", async () => {
+  const manager = await resolveActorContext(boss);
+  const archivedDate = "2025-11-03";
+  const archivedMonth = "2025-11";
+  const version = "a".repeat(64);
+  const oldDays = [
+    {
+      date: archivedDate,
+      plan: null,
+      planned: 480,
+      scheduled: true,
+      workedMs: 6 * 60 * 60 * 1000,
+      leaveMinutes: 120,
+      first: null,
+      last: null,
+      status: "complete" as const,
+      events: [],
+    },
+  ];
+  await db.insert(dayWorkClosures).values({
+    employeeId: worker,
+    orgId: org,
+    month: archivedMonth,
+    version,
+    days: oldDays,
+    closedBy: boss,
+  });
+  const read = await readWork(manager, no, archivedDate);
+  expect(read.version).toBe(version);
+  expect(read.month.find((day) => day.date === archivedDate)).toEqual(
+    oldDays[0],
+  );
+  await expect(
+    changeWork(manager, {
+      type: "close",
+      employeeNo: no,
+      month: archivedMonth,
+      version,
+    }),
+  ).resolves.toEqual({ ok: true });
+  const stored = await db
+    .select({ days: dayWorkClosures.days, version: dayWorkClosures.version })
+    .from(dayWorkClosures)
+    .where(
+      and(
+        eq(dayWorkClosures.employeeId, worker),
+        eq(dayWorkClosures.month, archivedMonth),
+      ),
+    );
+  expect(stored).toEqual([{ days: oldDays, version }]);
 });

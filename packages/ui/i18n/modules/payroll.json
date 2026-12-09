@@ -141,5 +141,15 @@
   "지방소득세, 보험료, 의제지급과 분할 지급은 별도로 확인하세요.": "Verify local income tax, social insurance, deemed payments, and split payments separately.",
   "조정 후 소득세가 1,000원 미만이어서 소액 부징수를 적용했습니다.": "The adjusted income tax is below KRW 1,000, so no tax is withheld.",
   "금액과 인원은 정수로 입력하세요.": "Enter whole numbers for amounts and counts.",
-  "적격 자녀 수는 본인을 포함한 공제대상가족 수보다 작아야 합니다.": "The qualifying child count must be smaller than the family count, which includes the employee."
+  "적격 자녀 수는 본인을 포함한 공제대상가족 수보다 작아야 합니다.": "The qualifying child count must be smaller than the family count, which includes the employee.",
+  "근무제별 월 근태 근거": "Monthly attendance by work regime",
+  "월 근태 마감에서 가져온 시간입니다. 근무제 기간 정산과 수당 검토는 별도로 진행합니다.": "These times come from closed monthly attendance. Review the work-regime period and overtime pay separately.",
+  "합의 표준근로시간(분)": "Agreed standard workday (minutes)",
+  "월 예정(분)": "Monthly planned minutes",
+  "월 실근로(분)": "Monthly actual work minutes",
+  "승인 휴가(분)": "Approved leave (minutes)",
+  "근무제 배정 ID": "Work regime assignment ID",
+  "근무제 정산이 확정된 기간입니다.": "The work-regime settlement for this period is final.",
+  "배정된 근무제와 기본 근무표 기간이 겹칩니다.": "The existing work regime overlaps the basic schedule.",
+  "근무제 정산이 확정된 날짜의 휴가는 변경할 수 없습니다.": "Leave cannot be changed on a date covered by a finalized work regime."
 }

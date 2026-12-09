@@ -46,6 +46,7 @@ export type OrganizationOverview = {
   self: {
     employee: DirectoryEmployee | null;
     organization: DirectoryOrg | null;
+    corporation?: { code: string; name: string };
     manager: DirectoryEmployee | null;
   };
   management: OrganizationManagement | null;

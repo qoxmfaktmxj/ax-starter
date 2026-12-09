@@ -162,6 +162,13 @@
       "when": 1796779815872,
       "tag": "0022_inventory_valuation",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796781523124,
+      "tag": "0023_work_regimes_lots_corporations",
+      "breakpoints": true
     }
   ]
 }

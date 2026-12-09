@@ -31,19 +31,22 @@ export async function getSettlementLeaves(
 }
 
 export function reflectApprovedLeave(day: WorkDay, approved: LeaveSegment[]) {
+  day.approvedAbsenceSegments = [];
   if (!day.planned || !approved.length) return;
   const planned = leaveSegments(day.plan, day.date, "00:00", "23:59");
-  const minutes = segmentMinutes(
-    planned.flatMap((work) =>
-      approved
-        .map((leave) => ({
-          start: Math.max(work.start, leave.start),
-          end: Math.min(work.end, leave.end),
-        }))
-        .filter(({ start, end }) => start < end),
-    ),
+  const segments = planned.flatMap((work) =>
+    approved
+      .map((leave) => ({
+        start: Math.max(work.start, leave.start),
+        end: Math.min(work.end, leave.end),
+      }))
+      .filter(({ start, end }) => start < end),
   );
+  const minutes = segmentMinutes(segments);
   if (!minutes) return;
+  day.approvedAbsenceSegments = segments.sort(
+    (first, second) => first.start - second.start || first.end - second.end,
+  );
   day.leaveMinutes = minutes;
   if (
     minutes === day.planned &&

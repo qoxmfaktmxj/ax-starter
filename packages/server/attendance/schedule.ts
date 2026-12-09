@@ -1,8 +1,13 @@
 import { and, asc, eq, gte, lte, sql } from "drizzle-orm";
-import type { Plan, WorkCalendarMark } from "../../contracts/day-work";
+import type {
+  Plan,
+  WorkCalendarMark,
+  WorkRegimeDay,
+} from "../../contracts/day-work";
 import { dayWorkPlans } from "../db/schema";
 import { workCalendarDays } from "./calendar-tables";
 import type { Tx } from "./service";
+import { listRegimePlans } from "./regime-plans";
 
 export async function lockWorkCalendar(tx: Tx, orgId: string) {
   await tx.execute(
@@ -49,12 +54,19 @@ export function loadWorkCalendar(
     .orderBy(workCalendarDays.date);
 }
 
-export async function readEffectiveWorkPlan(
+export async function readEffectiveWorkSchedule(
   tx: Tx,
   employeeId: string,
   orgId: string,
   date: string,
-) {
+): Promise<{ plan: Plan | null; regime?: WorkRegimeDay }> {
+  const regime = (
+    await listRegimePlans(tx, { employeeId, orgId, from: date, to: date })
+  ).get(date);
+  if (regime) {
+    const { plan, ...basis } = regime;
+    return { plan, regime: basis };
+  }
   const [row] = await tx
     .select({ plan: dayWorkPlans.plan })
     .from(dayWorkPlans)
@@ -68,7 +80,7 @@ export async function readEffectiveWorkPlan(
     )
     .orderBy(asc(dayWorkPlans.startDate))
     .limit(1);
-  if (!row) return null;
+  if (!row) return { plan: null };
   const [mark] = await loadWorkCalendar(tx, orgId, date, date);
-  return effectiveWorkPlan(row.plan, date, mark);
+  return { plan: effectiveWorkPlan(row.plan, date, mark) };
 }

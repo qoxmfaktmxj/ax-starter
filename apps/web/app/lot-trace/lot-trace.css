@@ -1,0 +1,39 @@
+.lotAllocationFields,
+.lotRequirement,
+.lotOpeningForm {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.lotAllocationRow,
+.lotOpeningRow {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  align-items: end;
+}
+
+.lotAllocationRow > *,
+.lotOpeningRow > * {
+  min-inline-size: 0;
+}
+
+.lotRequirement legend {
+  font-weight: 600;
+}
+
+.lotWorkspace,
+.lotFilters {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--space-3);
+}
+
+.lotFilters {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.lotLinks li {
+  overflow-wrap: anywhere;
+}

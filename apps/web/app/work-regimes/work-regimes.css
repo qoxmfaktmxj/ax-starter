@@ -1,0 +1,76 @@
+.regimeForm,
+.regimeEmployee {
+  display: grid;
+  gap: var(--space-3);
+}
+.regimeForm fieldset {
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+}
+.regimeForm legend {
+  margin-block-end: var(--space-2);
+  font-weight: 650;
+}
+.regimeFields,
+.regimeMetrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-2);
+}
+.regimeMetrics {
+  margin: 0;
+}
+.regimeMetrics dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.regimeEvidence {
+  display: grid;
+  gap: var(--space-2);
+}
+.regimeEvidence dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.regimeWeekdays {
+  display: flex;
+  flex-wrap: wrap;
+  margin-block: var(--space-2);
+  gap: var(--space-2);
+}
+.purchaseWorkspace :is(.regimeCheck, .regimeWeekdays label) {
+  display: flex;
+  align-items: center;
+}
+.purchaseWorkspace :is(.regimeCheck, .regimeWeekdays label) input {
+  min-height: auto;
+  width: auto;
+}
+.regimeTableScroll {
+  max-width: 100%;
+  overflow: auto;
+}
+.regimeTable {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+}
+.regimeTable :is(th, td) {
+  padding: var(--space-2);
+  text-align: start;
+  border-bottom: 1px solid var(--color-border);
+}
+.regimeMonth {
+  margin: var(--space-2);
+  max-width: 14rem;
+}
+.regimeList {
+  display: grid;
+  list-style: none;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+}

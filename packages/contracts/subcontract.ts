@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { lotAllocations } from "./inventory-lot";
 import type { ManufacturingMaster } from "./manufacturing";
 
 const id = z.uuid();
@@ -22,6 +23,7 @@ export const subcontractCommand = z.discriminatedUnion("action", [
     action: z.enum(["send", "receive"]),
     orderId: id,
     rowVersion: z.number().int().min(1),
+    lotAllocations,
   }),
 ]);
 export const subcontractQuery = z.object({
@@ -45,6 +47,9 @@ export type SubcontractOrder = {
   source: string;
   custody: string;
   target: string;
+  sourceId: string;
+  custodyId: string;
+  targetId: string;
   quantity: string;
   sent: string;
   received: string;

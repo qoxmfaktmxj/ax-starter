@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { and, asc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, lte, ne, sql } from "drizzle-orm";
 import type {
   DirectoryEmployee,
   OrganizationOverview,
@@ -16,6 +16,7 @@ import {
   organizations,
 } from "../db/schema";
 import { writeAudit } from "../employees/service";
+import { corporations, corporationAssignments } from "../org-master/tables";
 
 type DirectoryTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Account = typeof appUsers.$inferSelect;
@@ -95,6 +96,26 @@ export async function getOrganizationOverview(
         if (profile) {
           self.employee = profile.employee;
           self.organization = profile.organization;
+          const [entity] = await tx
+            .select({ code: corporations.code, name: corporations.name })
+            .from(corporationAssignments)
+            .innerJoin(
+              corporations,
+              eq(corporations.id, corporationAssignments.corporationId),
+            )
+            .where(
+              and(
+                eq(corporationAssignments.orgId, profile.organization.id),
+                isNull(corporationAssignments.cancelledAt),
+                lte(
+                  corporationAssignments.startsOn,
+                  sql`(now() at time zone 'Asia/Seoul')::date`,
+                ),
+              ),
+            )
+            .orderBy(desc(corporationAssignments.startsOn))
+            .limit(1);
+          if (entity) self.corporation = entity;
           if (profile.managerId) {
             const [manager] = await tx
               .select(employeeFields)

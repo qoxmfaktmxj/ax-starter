@@ -62,6 +62,10 @@ export function ProfileView({ data }: { data: MyProfile }) {
                 <dd>{profile.organization ?? t("미지정")}</dd>
               </div>
               <div>
+                <dt>{t("부서 소속 법인")}</dt>
+                <dd>{profile.corporation ?? t("법인 미배정")}</dd>
+              </div>
+              <div>
                 <dt>{t("조직 책임자")}</dt>
                 <dd>{profile.manager ?? t("공석")}</dd>
               </div>

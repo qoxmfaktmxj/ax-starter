@@ -38,7 +38,10 @@ import {
   effectiveWorkPlan,
   loadWorkCalendar,
   lockWorkCalendar,
+  readEffectiveWorkSchedule,
 } from "./schedule";
+import { hasRegimeSettlement, listRegimePlans } from "./regime-plans";
+import { workRegimeAssignments } from "./regime-tables";
 
 function conflict(msg: string): never {
   throw new ApiError(409, "WORK_CONFLICT", msg);
@@ -123,6 +126,12 @@ async function sheet(
       ({ date, kind, name }) => [date, { kind, name }] as const,
     ),
   );
+  const regimePlans = await listRegimePlans(tx, {
+    employeeId: target.id,
+    orgId: target.orgId,
+    from,
+    to,
+  });
   const closures = await tx
     .select()
     .from(closes)
@@ -188,19 +197,39 @@ async function sheet(
     const rows: typeof history = [];
     while (cursor < history.length && seoulDate(history[cursor].at) === day)
       rows.push(history[cursor++]);
+    const isEmployed =
+      day >= target.hireDate && (!target.retiredOn || day <= target.retiredOn);
     const dayPlan =
-      (!target.retiredOn || day <= target.retiredOn
+      (isEmployed
         ? schedule.find((p) => p.startDate <= day && day <= p.endDate)?.plan
         : null) ?? null;
-    const mark = calendar.get(day);
-    const plan = effectiveWorkPlan(dayPlan, day, mark);
+    const assigned = isEmployed ? regimePlans.get(day) : undefined;
+    const mark = assigned ? undefined : calendar.get(day);
+    const plan = assigned
+      ? assigned.plan
+      : effectiveWorkPlan(dayPlan, day, mark);
     // 전 소속 구간은 현재 소속 집계의 경계로만 사용한다.
     const timeline = rows.map((r) => ({
       at: r.at.toISOString(),
       kind: r.orgId === target.orgId ? r.kind : ("OUT" as const),
       corrected: !!r.correctionId,
     }));
-    const d = compareDay(day, plan, timeline, prior, now);
+    const d = compareDay(
+      day,
+      plan,
+      timeline,
+      prior,
+      now,
+      assigned
+        ? {
+            assignmentId: assigned.assignmentId,
+            kind: assigned.kind,
+            ...(assigned.standardDayMinutes
+              ? { standardDayMinutes: assigned.standardDayMinutes }
+              : {}),
+          }
+        : undefined,
+    );
     if (mark) d.calendar = mark;
     if (rows.some((r) => r.orgId !== target.orgId)) {
       d.events = timeline.filter((_, i) => rows[i].orgId === target.orgId);
@@ -209,7 +238,7 @@ async function sheet(
       d.status =
         d.events.length || d.workedMs || d.scheduled
           ? "review"
-          : plan
+          : plan || assigned
             ? "rest"
             : "unassigned";
     }
@@ -262,7 +291,7 @@ async function sheet(
         (leave) => leave.status === "PENDING" && leave.date.startsWith(month),
       ) &&
       monthly.issues === 0 &&
-      monthlyDays.some((d) => d.scheduled) &&
+      monthlyDays.some((d) => d.scheduled || d.regime) &&
       monthLast < seoulDate(now),
     self,
   };
@@ -301,6 +330,8 @@ async function ensureUnlocked(tx: Tx, p: Person, from: string, to = from) {
     )
     .limit(1);
   if (closed) conflict("이미 마감된 월입니다.");
+  if (await hasRegimeSettlement(tx, p.id, from, to))
+    conflict("근무제 정산이 확정된 기간입니다.");
 }
 async function supplement(
   tx: Tx,
@@ -334,19 +365,13 @@ async function supplement(
       stateAfter(previous.kind) !== "off")
   )
     invalid("소속 변경일의 정정은 처리할 수 없습니다.");
-  const [plan] = await tx
-    .select({ id: plans.id })
-    .from(plans)
-    .where(
-      and(
-        eq(plans.employeeId, target.id),
-        eq(plans.orgId, target.orgId),
-        lte(plans.startDate, day),
-        gte(plans.endDate, day),
-      ),
-    )
-    .limit(1);
-  if (!plan && !rows.length)
+  const { plan, regime } = await readEffectiveWorkSchedule(
+    tx,
+    target.id,
+    target.orgId,
+    day,
+  );
+  if (!plan && !regime && !rows.length)
     invalid("근무표 또는 원래 타각이 있는 날짜를 선택하세요.");
   const merged = rows.map((r) => ({
     at: r.at,
@@ -418,6 +443,18 @@ export async function changeWork(ctx: ExecutionContext, input: unknown) {
       if (target.retiredOn && p.to > target.retiredOn)
         invalid("퇴직일 이후 근무표는 등록할 수 없습니다.");
       await ensureUnlocked(tx, target, p.from, p.to);
+      const [assigned] = await tx
+        .select({ id: workRegimeAssignments.id })
+        .from(workRegimeAssignments)
+        .where(
+          and(
+            eq(workRegimeAssignments.employeeId, target.id),
+            lte(workRegimeAssignments.from, p.to),
+            gte(workRegimeAssignments.to, p.from),
+          ),
+        )
+        .limit(1);
+      if (assigned) conflict("배정된 근무제와 기본 근무표 기간이 겹칩니다.");
       const [overlap] = await tx
         .select({ id: plans.id })
         .from(plans)

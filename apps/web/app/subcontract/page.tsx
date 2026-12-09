@@ -7,6 +7,7 @@ import {
   useState,
   type FormEvent,
 } from "react";
+import Decimal from "decimal.js";
 import type {
   SubcontractOrder,
   SubcontractWorkspace,
@@ -19,6 +20,11 @@ import {
   TextField,
 } from "@/packages/ui/workspace/Workspace";
 import { useRemote } from "../approvals/client";
+import {
+  LotFields,
+  movementFields,
+  type LotOptions,
+} from "../lot-trace/LotFields";
 import {
   usePurchaseDraft,
   usePurchaseExpiry,
@@ -106,6 +112,20 @@ function Editor({
   const navigate = usePurchaseNavigation();
   const mutation = useMutation();
   const [recovery, setRecovery] = useState("");
+  const [quantity, setQuantity] = useState("");
+  const unauthorized = usePurchaseExpiry();
+  const lotOptions = useRemote<LotOptions>(
+    order && action !== "order" && data.orgId
+      ? "/api/manufacturing/lots/options?" +
+          new URLSearchParams({
+            purpose:
+              action === "send" ? "subcontractSend" : "subcontractReceive",
+            orgId: data.orgId,
+            orderId: order.id,
+          })
+      : null,
+    unauthorized,
+  );
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   usePurchaseDraft({ dirty: Boolean(recovery), busy: mutation.busy, recovery });
@@ -115,7 +135,8 @@ function Editor({
   }));
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const values = Object.fromEntries(new FormData(event.currentTarget));
+    if (action !== "order" && !lotOptions.data) return;
+    const { values, lotAllocations } = movementFields(event.currentTarget);
     void mutation.run(async () => {
       const result = await mutation.send<{ number: string }>(url, {
         ...values,
@@ -123,6 +144,7 @@ function Editor({
         orgId: data.orgId,
         orderId: order?.id,
         rowVersion: order?.rowVersion,
+        lotAllocations,
       });
       saved(result.number);
     });
@@ -198,8 +220,43 @@ function Editor({
             name="quantity"
             inputMode="decimal"
             pattern="[0-9]{1,12}(\.[0-9]{1,6})?"
+            value={quantity}
+            onChange={(event) => setQuantity(event.target.value)}
             required
           />
+          {action !== "order" &&
+            order &&
+            (lotOptions.data ? (
+              <LotFields
+                options={lotOptions.data}
+                requirements={[
+                  ...order.materials.map((row) => ({
+                    itemId: row.itemId,
+                    warehouseId:
+                      action === "send" ? order.sourceId : order.custodyId,
+                    label: row.label,
+                    direction: "OUT" as const,
+                    quantity: /^\d+(\.\d+)?$/.test(quantity)
+                      ? new Decimal(row.perUnit).mul(quantity).toFixed()
+                      : undefined,
+                  })),
+                  ...(action === "receive"
+                    ? [
+                        {
+                          itemId: order.product.itemId,
+                          warehouseId: order.targetId,
+                          label: order.product.label,
+                          direction: "IN" as const,
+                          quantity,
+                          single: true,
+                        },
+                      ]
+                    : []),
+                ]}
+              />
+            ) : (
+              <FetchState {...lotOptions} />
+            ))}
           <div className="inboxActions">
             <ActionButton onClick={() => navigate(close)}>
               {t("닫기")}
@@ -209,6 +266,7 @@ function Editor({
               primary
               pending={mutation.busy}
               pendingLabel={t("처리 중")}
+              disabled={action !== "order" && !lotOptions.data}
             >
               {t(labels[action])}
             </ActionButton>

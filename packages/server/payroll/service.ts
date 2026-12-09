@@ -48,6 +48,7 @@ import { assertFinancePostingOpen } from "../finance/posting-period";
 import { financePeriods } from "../finance/tables";
 import { benefitRequests } from "../benefits/tables";
 import { quoteWithholding, withholdingSourceForDate } from "./withholding";
+import { payrollRegimeBasis } from "./regime-basis";
 
 import {
   requireManager,
@@ -368,6 +369,7 @@ export async function readPayrollRegister(
         statement: statement(run ?? undefined),
         statutoryVerification: run?.snapshot.statutoryVerification ?? null,
         withholdingEvidence: run?.snapshot.withholdingEvidence,
+        workRegimes: run?.snapshot.workRegimes,
       };
     });
     if (shown.length)
@@ -549,7 +551,7 @@ export async function readPayroll(
     if (!no.success) throw invalid("사번을 입력하세요.");
     const person = await personForPayroll(tx, actor, no.data, false);
     const [closure] = await tx
-      .select({ version: dayWorkClosures.version })
+      .select({ version: dayWorkClosures.version, days: dayWorkClosures.days })
       .from(dayWorkClosures)
       .where(forClosure(person, month.data));
     const items = await tx
@@ -586,6 +588,11 @@ export async function readPayroll(
       afterRetirementMonth: afterRetirementMonth(person.retiredOn, month.data),
       statutoryVerification: run?.snapshot.statutoryVerification ?? null,
       withholdingEvidence: run?.snapshot.withholdingEvidence,
+      workRegimes: run
+        ? run.snapshot.workRegimes
+        : closure
+          ? payrollRegimeBasis(closure.days)
+          : undefined,
       benefits: run?.finalizedAt
         ? (run.snapshot.benefits ?? [])
         : await benefitsForPayroll(tx, person, month.data),
@@ -760,6 +767,7 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
           statutoryVerification:
             data.statutoryVerification || "국세청 근로소득 간이세액표",
           ...(withholdingEvidence ? { withholdingEvidence } : {}),
+          workRegimes: payrollRegimeBasis(closure.days),
           benefits,
           attendance: {
             version: closure.version,

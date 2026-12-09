@@ -18,3 +18,7 @@
 - [다단계 생산계획](multilevel-plan.png)에서 제어반 2대에 들어가는 제어 유닛 4개 중 보유 재고 1개를 차감했다. 유닛 3개 생산에 배선 하네스 9개가 필요하고 창고에 있는 5개를 제외한 부족량은 4개다.
 - 재고 평가의 [웹](inventory-valuation.png), [Windows 앱](valuation-windows.png), [설치형 PWA](valuation-pwa.png) 화면은 기존 운영 자료와 분리한 가상 원가검증실의 장부다. 센서 기판 10개를 1,300원에 취득하고 모듈 2개에 520원을 배부했다. 한 개를 판매한 뒤 기판 780원과 남은 모듈 260원을 합한 장부가는 1,040원이다.
 - 정기급여 간이세액의 지급일을 바꿔 각 버전의 금액과 공식 출처를 확인했다. [웹](withholding-web.png), [Windows 앱](withholding-windows.png), [설치형 PWA](withholding-pwa.png)
+
+- E007의 선택근로 기간을 2025년 4월 28일부터 5월 4일까지 배정했다. 실제 근무는 4월 480분, 5월 480분이며 기간 확정 후 본인 계정에서 월을 전환했다. [웹](work-regime-web.png), [Windows 앱](work-regime-windows.png), [설치형 PWA](work-regime-pwa.png)
+- 통신 기판 10개 중 6개를 사용해 통신 카드 3개를 생산하고 그중 2개를 납품했다. 양방향 추적에서 원료/완제품 로트와 납품 문서를 대조했다. [웹](lot-trace-web.png), [Windows 앱](lot-trace-windows.png), [설치형 PWA](lot-trace-pwa.png)
+- [선택근로의 의무시간대 이탈](work-regime-reviewed.png)에서 직원은 11:17부터 11:18까지 발생한 실제 공백과 기간 확정 상태를 확인한다. 급여 검토 메모는 담당자 화면에서만 조회한다.

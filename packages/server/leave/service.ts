@@ -21,12 +21,15 @@ import {
   type LeaveStatus,
 } from "../../contracts/leave";
 import { seoulDate } from "../../core/attendance";
+import { planMinutes } from "../../core/day-work";
 import { can, policyForRole, type ExecutionContext } from "../../core/authz";
 import { serverTime, type Tx } from "../attendance/service";
 import {
   lockWorkCalendar,
-  readEffectiveWorkPlan,
+  readEffectiveWorkSchedule,
 } from "../attendance/schedule";
+import { hasRegimeSettlement } from "../attendance/regime-plans";
+import { workRegimeSettlements } from "../attendance/regime-tables";
 import { ApiError } from "../auth/context";
 import { db } from "../db";
 import {
@@ -347,6 +350,11 @@ export async function getLeaveOverview(
         select 1 from ${dayWorkClosures}
         where ${dayWorkClosures.employeeId} = ${leaveRequests.employeeId}
           and ${dayWorkClosures.month} = left(${leaveRequests.date}::text, 7)
+      ) or exists (
+        select 1 from ${workRegimeSettlements}
+        where ${workRegimeSettlements.employeeId} = ${leaveRequests.employeeId}
+          and ${workRegimeSettlements.from} <= ${leaveRequests.date}
+          and ${workRegimeSettlements.to} >= ${leaveRequests.date}
       )`,
               })
               .from(leaveRequests)
@@ -432,6 +440,8 @@ async function ensureOpenMonth(tx: Tx, employeeId: string, date: string) {
     )
     .limit(1);
   if (closed) throw conflict("근태가 마감된 월의 휴가는 변경할 수 없습니다.");
+  if (await hasRegimeSettlement(tx, employeeId, date))
+    throw conflict("근무제 정산이 확정된 날짜의 휴가는 변경할 수 없습니다.");
 }
 
 async function calculate(
@@ -444,11 +454,20 @@ async function calculate(
 ) {
   if (start >= end) throw invalid("종료 시각은 시작 시각보다 늦어야 합니다.");
   await lockWorkCalendar(tx, orgId);
-  const plan = await readEffectiveWorkPlan(tx, employeeId, orgId, date);
+  const { plan, regime } = await readEffectiveWorkSchedule(
+    tx,
+    employeeId,
+    orgId,
+    date,
+  );
   const segments = leaveSegments(plan, date, start, end);
-  const minutes = segmentMinutes(segments);
-  if (!minutes)
+  const coveredMinutes = segmentMinutes(segments);
+  if (!coveredMinutes)
     throw invalid("근무표의 예정 근로시간에 포함되는 구간을 선택하세요.");
+  const minutes =
+    plan && regime?.standardDayMinutes && coveredMinutes === planMinutes(plan)
+      ? regime.standardDayMinutes
+      : coveredMinutes;
   return { minutes, segments };
 }
 
@@ -684,6 +703,7 @@ async function apply(
       row.end,
     );
     if (
+      computed.minutes !== row.minutes ||
       computed.segments.length !== row.segments.length ||
       computed.segments.some(
         (segment, index) =>

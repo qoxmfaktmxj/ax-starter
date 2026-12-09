@@ -16,6 +16,7 @@ export async function myProfile(ctx: ExecutionContext) {
           name: self.employee.name,
           status: self.employee.status,
           organization: self.organization?.name ?? null,
+          corporation: self.corporation?.name ?? null,
           manager: self.manager?.name ?? null,
         }
       : null,

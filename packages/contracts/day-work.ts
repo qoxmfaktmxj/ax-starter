@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { punchKinds, type PunchKind } from "./attendance";
+import type { WorkRegimeAssignment } from "./work-regimes";
+import type { LeaveSegment } from "./leave";
 const day = z.iso.date().refine((d) => d >= "1900-01-01" && d <= "9998-12-31");
 const time = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
 export const planFields = z
@@ -101,14 +103,21 @@ export type WorkDay = {
   date: string;
   plan: Plan | null;
   calendar?: WorkCalendarMark;
+  regime?: WorkRegimeDay;
   scheduled: boolean;
   planned: number;
   leaveMinutes?: number;
+  approvedAbsenceSegments?: LeaveSegment[];
   workedMs: number;
   first: string | null;
   last: string | null;
   status: DayStatus;
   events: { at: string; kind: PunchKind; corrected: boolean }[];
+};
+export type WorkRegimeDay = {
+  assignmentId: string;
+  kind: WorkRegimeAssignment["kind"];
+  standardDayMinutes?: number;
 };
 export type WorkTotals = {
   planned: number;

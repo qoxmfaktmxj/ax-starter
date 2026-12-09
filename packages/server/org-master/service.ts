@@ -13,6 +13,13 @@ import { employees, organizations } from "../db/schema";
 
 const forbidden = () =>
   new ApiError(403, "FORBIDDEN", "전사 조직 기준을 관리할 권한이 없습니다.");
+export function requireOrgMaster(
+  ctx: ExecutionContext,
+  actor: Awaited<ReturnType<typeof approvalActor>>,
+) {
+  if (actor.dataScope !== "ALL" || ctx.dataScope !== "ALL") throw forbidden();
+  requireGrant(ctx, actor, "org.master.manage");
+}
 const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
 const duplicate = () =>
   new ApiError(409, "CONFLICT", "이미 등록된 부서 코드입니다.");
@@ -30,9 +37,7 @@ export async function listDepartments(
   return db.transaction(
     async (tx) => {
       const actor = await approvalActor(tx, ctx);
-      if (actor.dataScope !== "ALL" || ctx.dataScope !== "ALL")
-        throw forbidden();
-      requireGrant(ctx, actor, "org.master.manage");
+      requireOrgMaster(ctx, actor);
       return tx
         .select({
           ...departmentFields,
@@ -61,8 +66,7 @@ export async function saveDepartment(ctx: ExecutionContext, raw: unknown) {
   const { id, rowVersion, requestId, ...values } = parsed.data;
   const action = "org.master.save";
   return approvalWrite(ctx, action, async (tx, actor) => {
-    if (actor.dataScope !== "ALL" || ctx.dataScope !== "ALL") throw forbidden();
-    requireGrant(ctx, actor, "org.master.manage");
+    requireOrgMaster(ctx, actor);
     return command(
       tx,
       ctx,

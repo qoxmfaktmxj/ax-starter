@@ -750,3 +750,6 @@ export * from "../subcontract/tables";
 export * from "../personnel/tables";
 export * from "../attendance/calendar-tables";
 export * from "../manufacturing/valuation-tables";
+export * from "../org-master/tables";
+export * from "../manufacturing/lot-tables";
+export * from "../attendance/regime-tables";

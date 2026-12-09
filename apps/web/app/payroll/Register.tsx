@@ -23,6 +23,7 @@ import {
 import { FetchState, useMutation } from "../purchasing/Workspace";
 import { Statement, currentMonth, won } from "./Statement";
 import { Payout } from "./Payout";
+import { RegimeBasis } from "./RegimeBasis";
 import { WithholdingSource } from "./Withholding";
 
 type EmployeeLookup = { month: string; employeeNo: string };
@@ -161,6 +162,7 @@ function RegisterResults({
                   {row.withholdingEvidence && (
                     <WithholdingSource evidence={row.withholdingEvidence} />
                   )}
+                  <RegimeBasis periods={row.workRegimes} />
                   {row.status === "ready" && (
                     <label className="payrollCheck">
                       <input

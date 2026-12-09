@@ -4,6 +4,7 @@ import financeMessages from "./modules/finance.json";
 import hr_registerMessages from "./modules/hr-register.json";
 import inventoryValuationMessages from "./modules/inventory-valuation.json";
 import leaveMessages from "./modules/leave.json";
+import lotTraceMessages from "./modules/lot-trace.json";
 import maintenanceMessages from "./modules/maintenance.json";
 import manufacturingMessages from "./modules/manufacturing.json";
 import org_masterMessages from "./modules/org-master.json";
@@ -17,6 +18,7 @@ import salesMessages from "./modules/sales.json";
 import subcontractMessages from "./modules/subcontract.json";
 import trainingMessages from "./modules/training.json";
 import workCalendarMessages from "./modules/work-calendar.json";
+import workRegimeMessages from "./modules/work-regimes.json";
 
 export const businessMessages: Readonly<Record<string, string>> = {
   ...assetsMessages,
@@ -25,6 +27,7 @@ export const businessMessages: Readonly<Record<string, string>> = {
   ...hr_registerMessages,
   ...inventoryValuationMessages,
   ...leaveMessages,
+  ...lotTraceMessages,
   ...maintenanceMessages,
   ...manufacturingMessages,
   ...org_masterMessages,
@@ -38,4 +41,5 @@ export const businessMessages: Readonly<Record<string, string>> = {
   ...subcontractMessages,
   ...trainingMessages,
   ...workCalendarMessages,
+  ...workRegimeMessages,
 };

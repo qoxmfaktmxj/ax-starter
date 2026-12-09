@@ -1,6 +1,11 @@
 import { dayBounds, stateAfter } from "./attendance";
 import type { PunchKind } from "../contracts/attendance";
-import type { Plan, WorkDay, WorkTotals } from "../contracts/day-work";
+import type {
+  Plan,
+  WorkDay,
+  WorkRegimeDay,
+  WorkTotals,
+} from "../contracts/day-work";
 export function shiftDay(day: string, delta: number) {
   const d = new Date(day + "T00:00:00Z");
   d.setUTCDate(d.getUTCDate() + delta);
@@ -30,6 +35,7 @@ export function compareDay(
   events: WorkDay["events"],
   prior: PunchKind | undefined,
   now: Date,
+  regime?: WorkRegimeDay,
 ): WorkDay {
   const { start } = dayBounds(date);
   const scheduled =
@@ -50,21 +56,22 @@ export function compareDay(
   const last = events.filter((e) => e.kind === "OUT").at(-1)?.at ?? null;
   let status: WorkDay["status"];
   if (+start > +now)
-    status = scheduled ? "planned" : plan ? "rest" : "unassigned";
+    status = scheduled ? "planned" : plan || regime ? "rest" : "unassigned";
   else if (stateAfter(prior) !== "off" && (scheduled || events.length))
     status = "review";
   else if (state !== "off" && events.length) status = "open";
   else if (events.length)
-    status = scheduled ? "complete" : plan ? "unscheduled" : "review";
+    status = scheduled ? "complete" : plan || regime ? "unscheduled" : "review";
   else if (scheduled)
     status =
       +now >= Date.parse(date + "T" + plan!.end + ":00+09:00")
         ? "missing"
         : "planned";
-  else status = plan ? "rest" : "unassigned";
+  else status = plan || regime ? "rest" : "unassigned";
   return {
     date,
     plan,
+    ...(regime ? { regime } : {}),
     scheduled,
     planned: scheduled ? planMinutes(plan!) : 0,
     workedMs,

@@ -445,6 +445,7 @@ export function applySalesCommand(ctx: ExecutionContext, body: unknown) {
             doc.id,
             input.warehouseId,
             lines,
+            input.lotAllocations,
           );
         if (input.action === "invoice")
           await postFinanceSource(tx, ctx, {

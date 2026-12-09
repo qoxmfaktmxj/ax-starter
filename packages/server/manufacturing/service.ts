@@ -19,6 +19,7 @@ import {
   type StockMovementKind,
 } from "../../contracts/manufacturing";
 import type { ReceiptValuation } from "../../contracts/inventory-valuation";
+import type { LotAllocation } from "../../contracts/inventory-lot";
 import type { ExecutionContext } from "../../core/authz";
 import {
   approvalActor,
@@ -50,6 +51,7 @@ import {
   stockMovements,
 } from "./tables";
 import { postInventoryValuation, valuationSettings } from "./valuation-post";
+import { writeLotMovements } from "./lot-post";
 
 const Quantity = Decimal.clone({ precision: 40 });
 const invalid = (message: string) =>
@@ -73,6 +75,7 @@ function receiptRows(tx: ApprovalTx, orgId: string) {
   return tx
     .select({
       id: purchaseReceipts.id,
+      itemId: sql<string | null>`${items.id}`.as("manufacturing_item_id"),
       quantity: purchaseReceipts.quantity,
       location: purchaseReceipts.location,
       code: purchaseLines.code,
@@ -90,6 +93,14 @@ function receiptRows(tx: ApprovalTx, orgId: string) {
       and(
         eq(purchaseLines.approvalId, purchaseOrders.approvalId),
         eq(purchaseLines.sourceLineId, purchaseReceipts.sourceLineId),
+      ),
+    )
+    .leftJoin(
+      items,
+      and(
+        eq(items.orgId, approvalRequests.orgId),
+        eq(items.code, purchaseLines.code),
+        eq(items.unit, purchaseLines.unit),
       ),
     )
     .leftJoin(
@@ -340,6 +351,7 @@ async function postEntry(
   details: EntryDetails,
   lines: Line[],
   valuation?: ReceiptValuation,
+  lots?: LotAllocation[],
 ) {
   const merged = new Map<string, Line>();
   for (const line of lines) {
@@ -382,6 +394,13 @@ async function postEntry(
     .insert(stockMovements)
     .values(movements.map((line) => ({ ...line, entryId: entry.id })))
     .returning();
+  await writeLotMovements(
+    tx,
+    orgId,
+    { ...entry, kind: details.kind },
+    legs,
+    lots,
+  );
   await postInventoryValuation(
     tx,
     ctx,
@@ -421,6 +440,7 @@ export async function postSubcontractStock(
   custodyId: string,
   kind: "SUBCONTRACT_SEND" | "SUBCONTRACT_RECEIPT",
   lines: Line[],
+  lots?: LotAllocation[],
 ) {
   await lockInventory(tx, orgId);
   const [custody] = await tx
@@ -441,7 +461,7 @@ export async function postSubcontractStock(
       line.warehouseId === custodyId ? [] : [line.warehouseId],
     ),
   );
-  return postEntry(tx, ctx, orgId, { kind }, lines);
+  return postEntry(tx, ctx, orgId, { kind }, lines, undefined, lots);
 }
 
 async function itemForCode(
@@ -468,6 +488,7 @@ export async function postSalesIssue(
   deliveryId: string,
   warehouseId: string,
   lines: { code: string; unit: string; quantity: string }[],
+  lots?: LotAllocation[],
 ) {
   await lockInventory(tx, orgId);
   await requireWarehouses(tx, orgId, [warehouseId]);
@@ -490,6 +511,8 @@ export async function postSalesIssue(
       warehouseId,
       quantity: quantity.toFixed(),
     })),
+    undefined,
+    lots,
   );
 }
 
@@ -609,7 +632,15 @@ export function executeManufacturing(ctx: ExecutionContext, body: unknown) {
               orgId,
               lines.map((line) => line.warehouseId),
             );
-            return postEntry(tx, ctx, orgId, { kind }, lines, input.valuation);
+            return postEntry(
+              tx,
+              ctx,
+              orgId,
+              { kind },
+              lines,
+              input.valuation,
+              input.lotAllocations,
+            );
           }
           case "purchaseReceipt": {
             const { receiptId, targetId } = input;
@@ -644,6 +675,7 @@ export function executeManufacturing(ctx: ExecutionContext, body: unknown) {
                 },
               ],
               input.valuation,
+              input.lotAllocations,
             );
           }
           case "bom": {
@@ -719,6 +751,8 @@ export function executeManufacturing(ctx: ExecutionContext, body: unknown) {
               orgId,
               { kind: "PRODUCTION", orderId: order.id },
               lines,
+              undefined,
+              input.lotAllocations,
             );
             await tx
               .update(orders)

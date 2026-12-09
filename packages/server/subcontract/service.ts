@@ -184,6 +184,9 @@ export function subcontractWorkspace(
               source: from,
               custody: at,
               target: to,
+              sourceId: order.sourceId,
+              custodyId: order.custodyId,
+              targetId: order.targetId,
               product: order.product,
               materials: order.materials.map((material) => ({
                 ...material,
@@ -369,6 +372,7 @@ export function applySubcontractCommand(ctx: ExecutionContext, body: unknown) {
           order.custodyId,
           sending ? "SUBCONTRACT_SEND" : "SUBCONTRACT_RECEIPT",
           lines,
+          input.lotAllocations,
         );
         const [posted] = await tx
           .insert(operations)

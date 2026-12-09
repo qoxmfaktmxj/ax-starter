@@ -215,6 +215,7 @@ it("확정 구매 입고 수량을 원본 그대로 재고에 한 번 반영한�
   expect(snapshot.purchaseReceipts).toEqual([
     {
       id: purchaseReceipt,
+      itemId: null,
       code: purchasedCode,
       name: "구매 자재",
       unit: "EA",

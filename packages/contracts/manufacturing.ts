@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { receiptValuation } from "./inventory-valuation";
+import { lotAllocations } from "./inventory-lot";
 
 const id = z.uuid();
 const code = z.string().trim().min(1).max(40);
@@ -43,6 +44,7 @@ export const manufacturingCommand = z.discriminatedUnion("action", [
     sourceId: id.optional(),
     targetId: id.optional(),
     valuation: receiptValuation.optional(),
+    lotAllocations,
   }),
   z.object({
     ...base,
@@ -50,6 +52,7 @@ export const manufacturingCommand = z.discriminatedUnion("action", [
     receiptId: id,
     targetId: id,
     valuation: receiptValuation.optional(),
+    lotAllocations,
   }),
   z.object({
     ...base,
@@ -77,6 +80,7 @@ export const manufacturingCommand = z.discriminatedUnion("action", [
     orderId: id,
     quantity,
     rowVersion: z.int().positive(),
+    lotAllocations,
   }),
   z.object({
     ...base,
@@ -215,6 +219,7 @@ export type ManufacturingSnapshot = {
   }[];
   purchaseReceipts: {
     id: string;
+    itemId: string | null;
     code: string;
     name: string;
     unit: string;

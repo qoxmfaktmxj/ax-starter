@@ -13,6 +13,7 @@ import {
 } from "@/packages/ui/workspace/Workspace";
 import { useRemote } from "../approvals/client";
 import { leaveWorkspace } from "../leaveWorkspace";
+import { Corporations } from "./Corporations";
 import {
   usePurchaseDraft,
   usePurchaseExpiry,
@@ -255,6 +256,34 @@ function OrgMaster() {
   );
 }
 
+function DirectoryViews() {
+  const [view, setView] = useState("부서");
+  const { t } = useLanguage();
+  const navigate = usePurchaseNavigation();
+  return (
+    <>
+      <div className="orgMasterActions">
+        {["부서", "법인 기준", "부서 법인 소속"].map((label) => (
+          <ActionButton
+            key={label}
+            aria-pressed={label === view}
+            primary={label === view}
+            onClick={() => {
+              if (label !== view) navigate(() => setView(label));
+            }}
+          >
+            {t(label)}
+          </ActionButton>
+        ))}
+      </div>
+      {view === "부서" ? (
+        <OrgMaster />
+      ) : (
+        <Corporations key={view} assignment={view === "부서 법인 소속"} />
+      )}
+    </>
+  );
+}
 export default function Page() {
   return (
     <PurchaseShell
@@ -262,7 +291,7 @@ export default function Page() {
       title="조직 기준관리"
       permission="org.master.manage"
     >
-      <OrgMaster />
+      <DirectoryViews />
     </PurchaseShell>
   );
 }

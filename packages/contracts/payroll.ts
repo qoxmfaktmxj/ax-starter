@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { WorkRegimeDay } from "./day-work";
 import {
   withholdingApplication,
   type WithholdingEvidence,
@@ -103,12 +104,20 @@ export type PayrollBenefit = {
   kind: "earning" | "companyDeduction";
   amount: string;
 };
+export type PayrollRegimeBasis = WorkRegimeDay & {
+  from: string;
+  to: string;
+  plannedMinutes: number;
+  workedMinutes: number;
+  approvedLeaveMinutes: number;
+};
 export type PayrollSnapshot = {
   employeeNo: string;
   employeeName: string;
   payDate: string;
   statutoryVerification: string;
   withholdingEvidence?: WithholdingEvidence;
+  workRegimes?: PayrollRegimeBasis[];
   benefits: PayrollBenefit[];
   attendance: {
     version: string;
@@ -123,7 +132,7 @@ export type PayrollSnapshot = {
 };
 export type PayrollStatement = Omit<
   PayrollSnapshot,
-  "statutoryVerification" | "benefits" | "withholdingEvidence"
+  "statutoryVerification" | "benefits" | "withholdingEvidence" | "workRegimes"
 > & {
   month: string;
   status: "calculated" | "finalized";
@@ -139,6 +148,7 @@ export type PayrollView =
       afterRetirementMonth: boolean;
       statutoryVerification: string | null;
       withholdingEvidence?: WithholdingEvidence;
+      workRegimes?: PayrollRegimeBasis[];
       benefits: PayrollBenefit[];
       items: PayrollItem[];
       statement: PayrollStatement | null;
@@ -154,6 +164,7 @@ export type PayrollRegisterRow = {
   statement: PayrollStatement | null;
   statutoryVerification: string | null;
   withholdingEvidence?: WithholdingEvidence;
+  workRegimes?: PayrollRegimeBasis[];
 };
 
 export type PayrollRegister = {

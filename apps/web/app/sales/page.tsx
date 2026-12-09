@@ -22,6 +22,11 @@ import {
 import { useRemote } from "../approvals/client";
 import { clientUuid } from "../clientUuid";
 import {
+  LotFields,
+  movementFields,
+  type LotOptions,
+} from "../lot-trace/LotFields";
+import {
   FetchState,
   PurchaseShell,
   useMutation,
@@ -99,18 +104,36 @@ function Editor({
   const [lines, setLines] = useState(() => [newLine()]);
   const [recovery, setRecovery] = useState("");
   const [stage, setStage] = useState("OPEN");
+  const [warehouseId, setWarehouseId] = useState("");
+  const unauthorized = usePurchaseExpiry();
+  const lotOptions = useRemote<LotOptions>(
+    action === "delivery" && source && warehouseId && data.orgId
+      ? "/api/manufacturing/lots/options?" +
+          new URLSearchParams({
+            purpose: "sales",
+            orgId: data.orgId,
+            sourceId: source.id,
+            warehouseId,
+          })
+      : null,
+    unauthorized,
+  );
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   usePurchaseDraft({ dirty, busy: mutation.busy, recovery });
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const fields = Object.fromEntries(new FormData(event.currentTarget));
+    if (action === "delivery" && !lotOptions.data) return;
+    const { values: fields, lotAllocations } = movementFields(
+      event.currentTarget,
+    );
     const payload = {
       ...fields,
       action,
       orgId: data.orgId,
       sourceId: source?.id,
       rowVersion: source?.pipeline?.rowVersion,
+      lotAllocations,
       ...(action === "quotation"
         ? {
             lines: lines.map((line) => ({
@@ -326,7 +349,12 @@ function Editor({
           {action === "delivery" && (
             <label>
               {t("출고 창고")}
-              <select name="warehouseId" required defaultValue="">
+              <select
+                name="warehouseId"
+                required
+                value={warehouseId}
+                onChange={(event) => setWarehouseId(event.target.value)}
+              >
                 <option value="" disabled>
                   {t("선택")}
                 </option>
@@ -338,6 +366,35 @@ function Editor({
               </select>
             </label>
           )}
+          {action === "delivery" &&
+            source &&
+            warehouseId &&
+            (lotOptions.data ? (
+              <LotFields
+                options={lotOptions.data}
+                requirements={Array.from(
+                  new Set(source.lines.map((line) => line.itemId)),
+                ).map((itemId) => {
+                  const lines = source.lines.filter(
+                    (line) => line.itemId === itemId,
+                  );
+                  return {
+                    itemId,
+                    warehouseId,
+                    direction: "OUT",
+                    label: lines[0].code + " / " + lines[0].name,
+                    quantity: lines
+                      .reduce(
+                        (quantity, line) => quantity + BigInt(line.quantity),
+                        0n,
+                      )
+                      .toString(),
+                  };
+                })}
+              />
+            ) : (
+              <FetchState {...lotOptions} />
+            ))}
           <div className="inboxActions">
             <ActionButton onClick={() => navigate(onClose)}>
               {t("닫기")}
@@ -347,6 +404,7 @@ function Editor({
               primary
               pending={mutation.busy}
               pendingLabel={t("처리 중")}
+              disabled={action === "delivery" && !lotOptions.data}
             >
               {t(actionLabel[action])}
             </ActionButton>

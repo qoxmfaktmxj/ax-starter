@@ -29,6 +29,15 @@ import {
 } from "../../packages/server/finance/tables";
 import { executeManufacturing } from "../../packages/server/manufacturing/service";
 import {
+  openLotTracking,
+  readLotOptions,
+} from "../../packages/server/manufacturing/lot";
+import {
+  inventoryLotMovements,
+  inventoryLots,
+  inventoryLotTracking,
+} from "../../packages/server/manufacturing/lot-tables";
+import {
   manufacturingBoms,
   manufacturingItems,
   manufacturingOrders,
@@ -151,6 +160,17 @@ afterAll(async () => {
     .from(stockEntries)
     .where(eq(stockEntries.orgId, orgId));
   const stockIds = stock.map((row) => row.id);
+  const lotIds = db
+    .select({ id: inventoryLots.id })
+    .from(inventoryLots)
+    .where(eq(inventoryLots.orgId, orgId));
+  await db
+    .delete(inventoryLotMovements)
+    .where(inArray(inventoryLotMovements.lotId, lotIds));
+  await db.delete(inventoryLots).where(eq(inventoryLots.orgId, orgId));
+  await db
+    .delete(inventoryLotTracking)
+    .where(eq(inventoryLotTracking.orgId, orgId));
   const subcontract = db
     .select({ id: subcontractOrders.id })
     .from(subcontractOrders)
@@ -521,12 +541,41 @@ it("개시 대사, GRNI, 이동평균, 생산 원가와 판매 원가를 수량/
     name: "무상 입고",
     unit: "EA",
   });
-  await make({
+  await openLotTracking(
+    makerCtx,
+    payload({
+      action: "open",
+      itemId: gratis.id,
+      balances: [],
+      reference: "무상 품목 추적 개시",
+    }),
+  );
+  const freeReceipt = {
     ...receipt,
     itemId: gratis.id,
     quantity: "1",
+    lotAllocations: [
+      {
+        itemId: gratis.id,
+        warehouseId: source,
+        direction: "IN",
+        quantity: "1",
+        newLot: { code: "FREE-LOT", manufacturedOn: today },
+      },
+    ],
+  };
+  await expect(make(freeReceipt)).rejects.toMatchObject({ status: 400 });
+  expect(
+    (await readLotOptions(makerCtx, orgId, { purpose: "manufacturing" })).lots,
+  ).toEqual([]);
+  await make({
+    ...freeReceipt,
     valuation: { unitCost: "0", zeroCost: true, reference: "무상 샘플 확인서" },
   });
+  expect(
+    (await readLotOptions(makerCtx, orgId, { purpose: "manufacturing" }))
+      .balances,
+  ).toMatchObject([{ warehouseId: source, quantity: "1.000000" }]);
 
   const [customer] = await db
     .insert(salesCustomers)
