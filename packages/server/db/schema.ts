@@ -748,3 +748,4 @@ export * from "../maintenance/tables";
 export * from "../retirement/tables";
 export * from "../subcontract/tables";
 export * from "../personnel/tables";
+export * from "../attendance/calendar-tables";

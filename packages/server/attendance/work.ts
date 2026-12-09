@@ -34,6 +34,11 @@ import {
 } from "../../contracts/day-work";
 import type { PunchKind } from "../../contracts/attendance";
 import { getSettlementLeaves, reflectApprovedLeave } from "../leave/settlement";
+import {
+  effectiveWorkPlan,
+  loadWorkCalendar,
+  lockWorkCalendar,
+} from "./schedule";
 
 function conflict(msg: string): never {
   throw new ApiError(409, "WORK_CONFLICT", msg);
@@ -113,6 +118,11 @@ async function sheet(
       ),
     )
     .orderBy(asc(plans.startDate));
+  const calendar = new Map(
+    (await loadWorkCalendar(tx, target.orgId, from, to)).map(
+      ({ date, kind, name }) => [date, { kind, name }] as const,
+    ),
+  );
   const closures = await tx
     .select()
     .from(closes)
@@ -178,10 +188,12 @@ async function sheet(
     const rows: typeof history = [];
     while (cursor < history.length && seoulDate(history[cursor].at) === day)
       rows.push(history[cursor++]);
-    const plan =
+    const dayPlan =
       (!target.retiredOn || day <= target.retiredOn
         ? schedule.find((p) => p.startDate <= day && day <= p.endDate)?.plan
         : null) ?? null;
+    const mark = calendar.get(day);
+    const plan = effectiveWorkPlan(dayPlan, day, mark);
     // 전 소속 구간은 현재 소속 집계의 경계로만 사용한다.
     const timeline = rows.map((r) => ({
       at: r.at.toISOString(),
@@ -189,6 +201,7 @@ async function sheet(
       corrected: !!r.correctionId,
     }));
     const d = compareDay(day, plan, timeline, prior, now);
+    if (mark) d.calendar = mark;
     if (rows.some((r) => r.orgId !== target.orgId)) {
       d.events = timeline.filter((_, i) => rows[i].orgId === target.orgId);
       d.first = d.events.find((e) => e.kind === "IN")?.at ?? null;
@@ -529,6 +542,7 @@ export async function changeWork(ctx: ExecutionContext, input: unknown) {
       auditId = fix.id;
     } else {
       const date = workDate.parse(cmd.month + "-01");
+      await lockWorkCalendar(tx, target.orgId);
       const result = await sheet(tx, target, date, now, self);
       if (result.version !== cmd.version)
         conflict("집계가 변경되었습니다. 다시 조회하세요.");

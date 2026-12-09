@@ -41,6 +41,18 @@ export const leaveCommand = z.discriminatedUnion("action", [
     .strict(),
   z
     .object({
+      action: z.literal("carry"),
+      requestId,
+      employeeId: id,
+      sourcePolicyId: id,
+      targetPolicyId: id,
+      minutes: z.number().int().min(1).max(525600),
+      limitMinutes: z.number().int().min(1).max(525600),
+      validThrough: z.iso.date(),
+    })
+    .strict(),
+  z
+    .object({
       action: z.literal("request"),
       requestId,
       policyId: id,
@@ -80,6 +92,27 @@ export type LeaveBalance = {
   pending: number;
   used: number;
   available: number;
+  regularAvailable: number;
+  carriedIn: number;
+  carriedOut: number;
+  carryPending: number;
+  carryUsed: number;
+  carryExpired: number;
+  carryValidThrough: string | null;
+};
+export type LeaveCarryOption = {
+  sourcePolicy: LeavePolicy;
+  targetPolicy: LeavePolicy;
+  source: LeaveBalance;
+};
+export type LeaveCarryRecord = {
+  id: string;
+  code: string;
+  sourceYear: number;
+  targetYear: number;
+  minutes: number;
+  limitMinutes: number;
+  validThrough: string;
 };
 export type LeaveEntry = {
   id: string;
@@ -91,6 +124,7 @@ export type LeaveEntry = {
   start: string;
   end: string;
   minutes: number;
+  carryMinutes: number;
   reason: string;
   status: LeaveStatus;
   canDecide: boolean;
@@ -98,11 +132,14 @@ export type LeaveEntry = {
 };
 export type LeaveOverview = {
   year: number;
+  today: string;
   canManage: boolean;
   canRequest: boolean;
   canCreatePolicy: boolean;
   policies: LeavePolicy[];
   balances: LeaveBalance[];
+  carryOptions: LeaveCarryOption[];
+  carryHistory: LeaveCarryRecord[];
   entries: LeaveEntry[];
   employees: { id: string; name: string; employeeNo: string }[];
 };

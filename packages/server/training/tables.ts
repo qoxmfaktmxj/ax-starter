@@ -6,10 +6,16 @@ import {
   index,
   integer,
   pgTable,
+  unique,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
-import { educationCourses } from "../db/schema";
+import {
+  appUsers,
+  educationCourses,
+  employees,
+  organizations,
+} from "../db/schema";
 
 export const trainingCourses = pgTable("training_courses", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -18,6 +24,57 @@ export const trainingCourses = pgTable("training_courses", {
   active: boolean("active").notNull().default(true),
   rowVersion: integer("row_version").notNull().default(1),
 });
+
+export const trainingRequirements = pgTable(
+  "training_requirements",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => trainingCourses.id),
+    orgId: uuid("org_id")
+      .notNull()
+      .references(() => organizations.id),
+    year: integer("year").notNull(),
+    dueOn: date("due_on").notNull(),
+    assignedOn: date("assigned_on").notNull(),
+  },
+  (t) => [
+    unique("training_requirement_org_course_year").on(
+      t.orgId,
+      t.courseId,
+      t.year,
+    ),
+    check(
+      "training_requirement_dates",
+      sql`${t.assignedOn} <= ${t.dueOn} and extract(year from ${t.dueOn}) = ${t.year}`,
+    ),
+  ],
+);
+
+export const trainingTargets = pgTable(
+  "training_targets",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    requirementId: uuid("requirement_id")
+      .notNull()
+      .references(() => trainingRequirements.id),
+    employeeId: uuid("employee_id")
+      .notNull()
+      .references(() => employees.id),
+    completedOn: date("completed_on"),
+    evidence: varchar("evidence", { length: 120 }),
+    recordedBy: uuid("recorded_by").references(() => appUsers.id),
+  },
+  (t) => [
+    unique("training_target_once").on(t.requirementId, t.employeeId),
+    index("training_target_self").on(t.employeeId),
+    check(
+      "training_target_evidence",
+      sql`(${t.completedOn} is null and ${t.evidence} is null and ${t.recordedBy} is null) or (${t.completedOn} is not null and ${t.evidence} is not null and ${t.recordedBy} is not null)`,
+    ),
+  ],
+);
 
 export const trainingOfferings = pgTable(
   "training_offerings",

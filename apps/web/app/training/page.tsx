@@ -26,12 +26,14 @@ import {
 } from "../purchasing/Workspace";
 import { useWorkspaceUser } from "../useWorkspaceUser";
 import "../benefits/benefits.css";
+import { RequiredTraining } from "./RequiredTraining";
 
-type Mode = "applications" | "courses" | "offerings";
+type Mode = "applications" | "courses" | "offerings" | "requirements";
 const titles = {
   applications: "교육 신청과 이력",
   courses: "교육 과정 관리",
   offerings: "교육 회차 관리",
+  requirements: "필수교육",
 };
 const codePattern = "[A-Z0-9_\\-]{1,20}";
 
@@ -270,8 +272,8 @@ function Training() {
   const course = data.courses.find((item) => item.id === selected);
   const offering = data.offerings.find((item) => item.id === selected);
   const modes: Mode[] = data.canManage
-    ? ["applications", "courses", "offerings"]
-    : ["applications"];
+    ? ["applications", "courses", "offerings", "requirements"]
+    : ["applications", "requirements"];
   const choose = (id: string) => {
     if (id !== selected)
       navigate(() => {
@@ -321,7 +323,9 @@ function Training() {
           {t(notice)}
         </p>
       )}
-      {mode === "courses" && data.canManage ? (
+      {mode === "requirements" ? (
+        <RequiredTraining data={data} />
+      ) : mode === "courses" && data.canManage ? (
         <div className="benefitColumns">
           <GridPanel title="교육 과정">
             <div className="benefitPaging">

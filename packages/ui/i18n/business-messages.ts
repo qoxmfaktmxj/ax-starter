@@ -15,6 +15,7 @@ import retirementMessages from "./modules/retirement.json";
 import salesMessages from "./modules/sales.json";
 import subcontractMessages from "./modules/subcontract.json";
 import trainingMessages from "./modules/training.json";
+import workCalendarMessages from "./modules/work-calendar.json";
 
 export const businessMessages: Readonly<Record<string, string>> = {
   ...assetsMessages,
@@ -34,4 +35,5 @@ export const businessMessages: Readonly<Record<string, string>> = {
   ...salesMessages,
   ...subcontractMessages,
   ...trainingMessages,
+  ...workCalendarMessages,
 };

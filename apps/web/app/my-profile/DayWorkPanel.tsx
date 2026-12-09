@@ -16,6 +16,7 @@ import type {
 import { punchKinds } from "@/packages/contracts/attendance";
 import { postJson, useRemote } from "../approvals/client";
 import { clientUuid } from "../clientUuid";
+import { calendarLabels } from "./WorkCalendarPanel";
 import "./day-work.css";
 
 const labels: Record<DayStatus, string> = {
@@ -351,6 +352,11 @@ function Report({ days }: { days: WorkDay[] }) {
                 </td>
                 <td data-label={t("상태")}>
                   {t(labels[d.status])}
+                  {d.calendar && (
+                    <small className="dayWorkDeviation">
+                      {t(calendarLabels[d.calendar.kind])} / {d.calendar.name}
+                    </small>
+                  )}
                   {!!d.events.length && (
                     <details>
                       <summary>{t("기록")}</summary>
@@ -627,7 +633,9 @@ export function DayWorkPanel({
                   monthView
                     ? allDays
                       ? sheet.month
-                      : sheet.month.filter((d) => d.status !== "unassigned")
+                      : sheet.month.filter(
+                          (d) => d.status !== "unassigned" || d.calendar,
+                        )
                     : sheet.week
                 }
               />

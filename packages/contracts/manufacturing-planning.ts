@@ -7,10 +7,15 @@ const qty = z
   .regex(/^\d{1,12}(\.\d{1,6})?$/)
   .refine((value) => Number(value) > 0);
 const selection = { bomId: id, routingId: id.optional() };
+const subassemblies = z
+  .array(z.object({ itemId: id, bomId: id }))
+  .max(100)
+  .optional();
 
 export const planDemand = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("MANUAL"),
+    subassemblies,
     lines: z
       .array(z.object({ ...selection, quantity: qty }))
       .min(1)
@@ -18,6 +23,7 @@ export const planDemand = z.discriminatedUnion("kind", [
   }),
   z.object({
     kind: z.literal("SALES"),
+    subassemblies,
     orderId: id,
     lines: z
       .array(z.object({ ...selection, itemId: id }))
@@ -43,6 +49,9 @@ export const planningCommand = z.discriminatedUnion("action", [
 ]);
 
 export type PlanDemand = z.infer<typeof planDemand>;
+export type SubassemblyChoice = NonNullable<
+  PlanDemand["subassemblies"]
+>[number];
 export type PlanningCommand = z.infer<typeof planningCommand>;
 export type PlanningState = "DRAFT" | "CONVERTED" | "CANCELLED";
 export type ProductNeed = {
@@ -63,9 +72,14 @@ export type MaterialNeed = {
   committed: string;
   shortage: string;
 };
+export type SubassemblyNeed = MaterialNeed & {
+  bomId: string;
+  toProduce: string;
+};
 export type PlanCalculation = {
   products: ProductNeed[];
   materials: MaterialNeed[];
+  subassemblies?: SubassemblyNeed[];
 };
 export type ProductionPlan = {
   id: string;
@@ -78,7 +92,7 @@ export type ProductionPlan = {
   calculation: PlanCalculation;
   status: PlanningState;
   rowVersion: number;
-  workOrders: { id: string; code: string }[];
+  workOrders: { id: string; code: string; targetId: string }[];
 };
 export type PlanningRegister = {
   salesOrders: {

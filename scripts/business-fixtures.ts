@@ -56,7 +56,7 @@ export async function seedBusinessFixtures() {
     await tx
       .insert(financeAccounts)
       .values([
-        { code: "1010", name: "보통예금", type: "ASSET" },
+        { code: "1010", name: "보통예금", type: "ASSET", isBank: true },
         { code: "1100", name: "매출채권", type: "ASSET" },
         { code: "1500", name: "기계장치", type: "ASSET" },
         { code: "1510", name: "감가상각누계액", type: "ASSET" },

@@ -22,6 +22,7 @@ import {
 } from "../purchasing/PurchaseNavigation";
 import { FetchState, useMutation } from "../purchasing/Workspace";
 import { Statement, currentMonth, won } from "./Statement";
+import { Payout } from "./Payout";
 
 type EmployeeLookup = { month: string; employeeNo: string };
 const labels: Record<PayrollRegisterRow["status"], string> = {
@@ -47,6 +48,7 @@ function RegisterResults({
   const navigate = usePurchaseNavigation();
   const mutation = useMutation();
   const [selected, setSelected] = useState<string[]>([]);
+  const [payoutOpen, setPayoutOpen] = useState(false);
   const locale = dateFormat.resolvedOptions().locale;
   const orgName = data.organizations.find((org) => org.id === data.orgId)?.name;
   const error = mutation.error?.match(/^([^/]+) \/ (.+)$/);
@@ -55,6 +57,15 @@ function RegisterResults({
       ? error[1] + " / " + t(error[2])
       : t(mutation.error);
   usePurchaseDraft({ dirty: selected.length > 0, busy: mutation.busy });
+
+  if (payoutOpen && data.orgId)
+    return (
+      <Payout
+        orgId={data.orgId}
+        month={data.month}
+        back={() => setPayoutOpen(false)}
+      />
+    );
 
   function finalize() {
     void mutation.run(async () => {
@@ -88,6 +99,19 @@ function RegisterResults({
   return (
     <section className="inboxPanel" aria-label={t("월 급여대장")}>
       <h2>{t("월 급여대장")}</h2>
+      <div className="inboxActions">
+        <ActionButton
+          disabled={mutation.busy}
+          onClick={() =>
+            navigate(() => {
+              setSelected([]);
+              setPayoutOpen(true);
+            })
+          }
+        >
+          {t("급여 지급 대사")}
+        </ActionButton>
+      </div>
       <p>
         {data.month} / {orgName}
       </p>

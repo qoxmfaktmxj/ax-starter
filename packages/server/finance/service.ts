@@ -108,6 +108,13 @@ export async function saveFinanceAccount(ctx: ExecutionContext, body: unknown) {
       input.requestId,
       input,
       async () => {
+        if (
+          input.isBank &&
+          (input.type !== "ASSET" || input.code === receivableCode)
+        )
+          throw invalid(
+            "매출채권을 제외한 자산 계정을 은행 계정으로 지정하세요.",
+          );
         if (input.id) {
           const [current] = await tx
             .select()
@@ -118,11 +125,14 @@ export async function saveFinanceAccount(ctx: ExecutionContext, body: unknown) {
             throw conflict();
           if (current.code !== input.code || current.type !== input.type)
             throw invalid("등록한 계정의 코드와 분류는 바꿀 수 없습니다.");
+          if (current.isBank && input.isBank === false)
+            throw invalid("등록한 은행 계정의 분류는 해제할 수 없습니다.");
           const [updated] = await tx
             .update(accounts)
             .set({
               name: input.name,
               active: input.active,
+              isBank: input.isBank ?? current.isBank,
               rowVersion: current.rowVersion + 1,
             })
             .where(eq(accounts.id, current.id))
@@ -136,6 +146,7 @@ export async function saveFinanceAccount(ctx: ExecutionContext, body: unknown) {
             name: input.name,
             type: input.type,
             active: input.active,
+            isBank: input.isBank ?? false,
           })
           .onConflictDoNothing({ target: accounts.code })
           .returning();
@@ -147,7 +158,7 @@ export async function saveFinanceAccount(ctx: ExecutionContext, body: unknown) {
           );
         return created;
       },
-      ["code", "name", "type", "active"],
+      ["code", "name", "type", "active", "isBank"],
     );
   });
 }

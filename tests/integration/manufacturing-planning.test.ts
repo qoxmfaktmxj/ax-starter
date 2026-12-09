@@ -348,3 +348,237 @@ it("현 재고/기존 지시로 소요를 계산하고 최신 조회 후에만 �
     { onHand: "2", incoming: "7", committed: "8", toProduce: "7" },
   ]);
 });
+
+it("공유 반제품 수요를 합산하고 창고 재고와 입고 예정을 한 번만 사용한다", async () => {
+  const ctx = await resolveActorContext(manager);
+  const mfg = (input: object) =>
+    executeManufacturing(ctx, {
+      ...input,
+      orgId: org,
+      requestId: randomUUID(),
+    });
+  const plan = (input: object) =>
+    executePlanning(ctx, { ...input, orgId: org, requestId: randomUUID() });
+  const item = async (code: string) =>
+    (await mfg({ action: "item", code, name: code, unit: "EA" })).id;
+  const raw = await item("TREE-RAW");
+  const minor = await item("TREE-MINOR");
+  const shared = await item("TREE-SHARED");
+  const a = await item("TREE-A");
+  const b = await item("TREE-B");
+  const { id: sourceId } = await mfg({
+    action: "warehouse",
+    code: "TREE-MAT",
+    name: "트리 자재 창고",
+  });
+  const { id: targetId } = await mfg({
+    action: "warehouse",
+    code: "TREE-FG",
+    name: "트리 완제품 창고",
+  });
+  const component = (itemId: string, quantity: string) => ({
+    itemId,
+    quantity,
+  });
+  const bom = async (
+    code: string,
+    productId: string,
+    materials: { itemId: string; quantity: string }[],
+  ) => (await mfg({ action: "bom", code, productId, materials })).id;
+  const minorBom = await bom("TREE-MINOR", minor, [component(raw, "3")]);
+  const sharedBom = await bom("TREE-SHARED", shared, [
+    component(minor, "2"),
+    component(raw, "1"),
+  ]);
+  await bom("TREE-ALTERNATIVE", shared, [component(raw, "1")]);
+  const aBom = await bom("TREE-A", a, [
+    component(shared, "2"),
+    component(raw, "1"),
+  ]);
+  const bBom = await bom("TREE-B", b, [
+    component(shared, "1"),
+    component(minor, "1"),
+  ]);
+  const receive = (itemId: string, quantity: string) =>
+    mfg({
+      action: "movement",
+      kind: "RECEIPT",
+      itemId,
+      quantity,
+      targetId: sourceId,
+    });
+  await receive(raw, "10");
+  await receive(minor, "5");
+  await receive(shared, "2");
+  const open = await mfg({
+    action: "workOrder",
+    code: "TREE-OPEN",
+    bomId: sharedBom,
+    sourceId,
+    targetId: sourceId,
+    quantity: "1",
+  });
+  const lines = [
+    { bomId: aBom, quantity: "2" },
+    { bomId: bBom, quantity: "3" },
+  ];
+  const draft = { action: "create", code: "TREE", sourceId, targetId };
+  await expect(
+    plan({ ...draft, demand: { kind: "MANUAL", lines } }),
+  ).rejects.toThrow("BOM이 여러 개인 반제품");
+  await expect(
+    plan({
+      ...draft,
+      demand: {
+        kind: "MANUAL",
+        lines,
+        subassemblies: [{ itemId: shared, bomId: aBom }],
+      },
+    }),
+  ).rejects.toThrow("반제품마다 해당 품목의 BOM");
+  const subassemblies = [{ itemId: shared, bomId: sharedBom }];
+  const record = await plan({
+    ...draft,
+    demand: { kind: "MANUAL", lines, subassemblies },
+  });
+  const register = await readPlanning(ctx, org);
+  const calculation = register.plans.find(
+    (row) => row.id === record.id,
+  )!.calculation;
+  expect(calculation.subassemblies).toEqual([
+    {
+      itemId: shared,
+      bomId: sharedBom,
+      required: "7",
+      onHand: "2",
+      incoming: "1",
+      committed: "0",
+      shortage: "4",
+      toProduce: "4",
+    },
+    {
+      itemId: minor,
+      bomId: minorBom,
+      required: "11",
+      onHand: "5",
+      incoming: "0",
+      committed: "2",
+      shortage: "8",
+      toProduce: "8",
+    },
+  ]);
+  expect(calculation.materials).toEqual([
+    {
+      itemId: raw,
+      required: "30",
+      onHand: "10",
+      incoming: "0",
+      committed: "1",
+      shortage: "21",
+    },
+  ]);
+  const generated = await plan({
+    action: "convert",
+    planId: record.id,
+    rowVersion: 1,
+  });
+  expect("workOrderIds" in generated && generated.workOrderIds).toHaveLength(4);
+  const rows = await db
+    .select()
+    .from(manufacturingOrders)
+    .where(eq(manufacturingOrders.planId, record.id))
+    .orderBy(manufacturingOrders.code);
+  expect(rows[0]).toMatchObject({
+    bomId: minorBom,
+    targetId: sourceId,
+    quantity: "8.000000",
+  });
+  expect(rows[1]).toMatchObject({
+    bomId: sharedBom,
+    targetId: sourceId,
+    quantity: "4.000000",
+  });
+  expect(rows.slice(2)).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ bomId: aBom, targetId, quantity: "2.000000" }),
+      expect.objectContaining({ bomId: bBom, targetId, quantity: "3.000000" }),
+    ]),
+  );
+  const post = (orderId: string, quantity: string) =>
+    mfg({ action: "production", orderId, rowVersion: 1, quantity });
+  await expect(
+    post(rows.find((row) => row.bomId === aBom)!.id, "2"),
+  ).rejects.toMatchObject({ status: 409 });
+  await receive(raw, "21");
+  await post(open.id, "1");
+  for (const row of rows) await post(row.id, row.quantity);
+  const movements = await db
+    .select({ item: stockMovements.itemId, quantity: stockMovements.quantity })
+    .from(stockMovements)
+    .innerJoin(stockEntries, eq(stockMovements.entryId, stockEntries.id))
+    .where(eq(stockEntries.orgId, org));
+  for (const itemId of [raw, minor, shared])
+    expect(
+      movements
+        .filter((row) => row.item === itemId)
+        .reduce((sum, row) => sum + Number(row.quantity), 0),
+    ).toBe(0);
+
+  const split = await plan({
+    ...draft,
+    code: "TREE-SPLIT",
+    demand: {
+      kind: "MANUAL",
+      lines: [
+        { bomId: sharedBom, quantity: "1" },
+        { bomId: aBom, quantity: "3" },
+      ],
+    },
+  });
+  await plan({ action: "convert", planId: split.id, rowVersion: 1 });
+  const splitWork = await db
+    .select()
+    .from(manufacturingOrders)
+    .where(eq(manufacturingOrders.planId, split.id));
+  expect(splitWork.filter((row) => row.bomId === sharedBom)).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ targetId, quantity: "1.000000" }),
+      expect.objectContaining({ targetId: sourceId, quantity: "2.000000" }),
+    ]),
+  );
+  const merged = await plan({
+    ...draft,
+    code: "TREE-MERGE",
+    targetId: sourceId,
+    demand: {
+      kind: "MANUAL",
+      lines: [
+        { bomId: sharedBom, quantity: "1" },
+        { bomId: aBom, quantity: "2" },
+      ],
+    },
+  });
+  await plan({ action: "convert", planId: merged.id, rowVersion: 1 });
+  const mergedWork = await db
+    .select()
+    .from(manufacturingOrders)
+    .where(eq(manufacturingOrders.planId, merged.id));
+  expect(mergedWork.filter((row) => row.bomId === sharedBom)).toMatchObject([
+    { targetId: sourceId, quantity: "5.000000" },
+  ]);
+
+  const first = await item("CYCLE-A");
+  const second = await item("CYCLE-B");
+  const firstBom = await bom("CYCLE-A", first, [component(second, "1")]);
+  await bom("CYCLE-B", second, [component(first, "1")]);
+  await expect(
+    plan({
+      ...draft,
+      code: "CYCLE",
+      demand: { kind: "MANUAL", lines: [{ bomId: firstBom, quantity: "1" }] },
+    }),
+  ).rejects.toThrow("BOM에 순환 참조");
+  expect(
+    (await readPlanning(ctx, org)).plans.some((row) => row.code === "CYCLE"),
+  ).toBe(false);
+});

@@ -76,6 +76,7 @@ export const leaveRequests = pgTable(
     end: varchar("end", { length: 5 }).notNull(),
     minutes: integer("minutes").notNull(),
     segments: jsonb("segments").$type<LeaveSegment[]>().notNull(),
+    carryMinutes: integer("carry_minutes").notNull().default(0),
     reason: varchar("reason", { length: 300 }).notNull(),
     status: leaveStatus("status").notNull().default("PENDING"),
     rowVersion: integer("row_version").notNull().default(1),
@@ -87,5 +88,52 @@ export const leaveRequests = pgTable(
     index("leave_requests_employee_date_idx").on(t.employeeId, t.date),
     index("leave_requests_org_date_idx").on(t.orgId, t.date),
     check("leave_request_positive", sql`${t.minutes} > 0`),
+    check(
+      "leave_request_valid_carry",
+      sql`${t.carryMinutes} between 0 and ${t.minutes}`,
+    ),
+  ],
+);
+
+export const leaveCarryovers = pgTable(
+  "leave_carryovers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    employeeId: uuid("employee_id")
+      .notNull()
+      .references(() => employees.id),
+    sourcePolicyId: uuid("source_policy_id")
+      .notNull()
+      .references(() => leavePolicies.id),
+    targetPolicyId: uuid("target_policy_id")
+      .notNull()
+      .references(() => leavePolicies.id),
+    minutes: integer("minutes").notNull(),
+    limitMinutes: integer("limit_minutes").notNull(),
+    validThrough: date("valid_through").notNull(),
+    actorId: uuid("actor_id")
+      .notNull()
+      .references(() => appUsers.id),
+    executedAt: timestamp("executed_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    unique("leave_carryover_employee_source_key").on(
+      t.employeeId,
+      t.sourcePolicyId,
+    ),
+    unique("leave_carryover_employee_target_key").on(
+      t.employeeId,
+      t.targetPolicyId,
+    ),
+    check(
+      "leave_carryover_valid_minutes",
+      sql`${t.minutes} > 0 and ${t.minutes} <= ${t.limitMinutes}`,
+    ),
+    check(
+      "leave_carryover_distinct_policies",
+      sql`${t.sourcePolicyId} <> ${t.targetPolicyId}`,
+    ),
   ],
 );

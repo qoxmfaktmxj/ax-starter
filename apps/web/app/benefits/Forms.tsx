@@ -25,6 +25,41 @@ export function useWon() {
   });
 }
 
+export function WithdrawButton({
+  row,
+  complete,
+}: {
+  row: BenefitRequest;
+  complete: () => void;
+}) {
+  const { t } = useLanguage();
+  const mutation = useMutation();
+  usePurchaseDraft({ dirty: false, busy: mutation.busy });
+  return (
+    <div className="inboxActions">
+      <ActionButton
+        pending={mutation.busy}
+        pendingLabel={t("회수 중")}
+        onClick={() => {
+          void mutation.run(async () => {
+            await mutation.send("/api/benefits/" + row.id + "/withdraw", {
+              rowVersion: row.rowVersion,
+            });
+            complete();
+          });
+        }}
+      >
+        {t("신청 회수")}
+      </ActionButton>
+      {mutation.error && (
+        <p role="alert" className="inboxError">
+          {t(mutation.error)}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function ApplyForm({
   data,
   complete,

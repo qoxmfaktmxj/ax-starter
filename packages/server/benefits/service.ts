@@ -20,6 +20,7 @@ import {
   benefitDecisionCommand,
   benefitPolicyCommand,
   benefitRequestCommand,
+  benefitWithdrawCommand,
   type BenefitsWorkspace,
 } from "../../contracts/benefits";
 import { can, policyForRole, type ExecutionContext } from "../../core/authz";
@@ -120,6 +121,7 @@ function requestRows(tx: Tx, where: SQL | undefined, page: number) {
       reason: requests.reason,
       rowVersion: requests.rowVersion,
       submittedAt: requests.submittedAt,
+      decidedAt: requests.decidedAt,
     })
     .from(requests)
     .innerJoin(employees, eq(employees.id, requests.employeeId))
@@ -129,9 +131,13 @@ function requestRows(tx: Tx, where: SQL | undefined, page: number) {
     .limit(pageSize)
     .offset((page - 1) * pageSize)
     .then((rows) =>
-      rows.map((row) => ({
+      rows.map(({ decidedAt, ...row }) => ({
         ...row,
         submittedAt: row.submittedAt.toISOString(),
+        withdrawnAt:
+          row.status === "WITHDRAWN"
+            ? (decidedAt?.toISOString() ?? null)
+            : null,
       })),
     );
 }
@@ -574,6 +580,56 @@ export async function decideBenefit(
           cmd.decision === "APPROVED" ? "approvedAmount" : "reason",
           ...(payrollMonth ? ["payrollMonth"] : []),
         ];
+      },
+    );
+  });
+}
+
+export async function withdrawBenefit(
+  ctx: ExecutionContext,
+  id: string,
+  raw: unknown,
+) {
+  const parsed = benefitWithdrawCommand.safeParse(raw);
+  if (!parsed.success) throw validation("회수할 신청 정보를 확인하세요.");
+  const cmd = parsed.data;
+  return db.transaction(async (tx) => {
+    const actor = await identity(tx, ctx, true);
+    if (!actor.employeeId) throw forbidden();
+    const [request] = await tx
+      .select({ status: requests.status, rowVersion: requests.rowVersion })
+      .from(requests)
+      .where(
+        and(eq(requests.id, id), eq(requests.employeeId, actor.employeeId)),
+      )
+      .for("update");
+    if (!request) throw notFound();
+    return perform(
+      tx,
+      ctx,
+      actor.actorId,
+      cmd,
+      "benefits.request.withdraw",
+      id,
+      id,
+      async () => {
+        if (
+          request.status !== "PENDING" ||
+          request.rowVersion !== cmd.rowVersion
+        )
+          throw conflict(
+            "회수하려는 신청 상태가 변경되었습니다. 다시 조회하세요.",
+          );
+        await tx
+          .update(requests)
+          .set({
+            status: "WITHDRAWN",
+            rowVersion: request.rowVersion + 1,
+            decidedAt: sql`clock_timestamp()`,
+            decidedBy: actor.actorId,
+          })
+          .where(eq(requests.id, id));
+        return ["status", "decidedAt", "decidedBy"];
       },
     );
   });

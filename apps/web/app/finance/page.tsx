@@ -40,6 +40,7 @@ import { amount, api, Pages, Table, today } from "./controls";
 import { PurchaseInvoices, Receivables } from "./Receivables";
 import { FinancialStatements } from "./FinancialStatements";
 import { PeriodClose } from "./PeriodClose";
+import { BankReconciliation } from "./BankReconciliation";
 import "./finance.css";
 
 const accountTypes: Record<FinanceAccountType, string> = {
@@ -56,6 +57,7 @@ const newAccount = (): AccountInput => ({
   name: "",
   type: "ASSET",
   active: true,
+  isBank: false,
 });
 type EditableLine = FinanceLine & { key: string };
 type JournalInput = Omit<FinanceJournal, "id" | "rowVersion" | "lines"> &
@@ -142,7 +144,7 @@ function Accounts({
                   </ActionButton>
                 </td>
                 <td>{row.name}</td>
-                <td>{t(accountTypes[row.type])}</td>
+                <td>{t(row.isBank ? "은행 계정" : accountTypes[row.type])}</td>
                 <td>{t(row.active ? "사용" : "중지")}</td>
               </tr>
             ))}
@@ -183,7 +185,10 @@ function Accounts({
               value={form.type}
               disabled={!!form.id || busy}
               onChange={(event) =>
-                update({ type: event.target.value as FinanceAccountType })
+                update({
+                  type: event.target.value as FinanceAccountType,
+                  isBank: event.target.value === "ASSET" && form.isBank,
+                })
               }
             >
               {financeAccountTypes.map((type) => (
@@ -193,6 +198,20 @@ function Accounts({
               ))}
             </select>
           </label>
+          {form.type === "ASSET" && form.code !== "1100" && (
+            <label className="financeCheckbox">
+              <input
+                type="checkbox"
+                checked={form.isBank}
+                disabled={
+                  busy ||
+                  data.accounts.some((row) => row.id === form.id && row.isBank)
+                }
+                onChange={(event) => update({ isBank: event.target.checked })}
+              />
+              {t("은행 계정")}
+            </label>
+          )}
           <label className="financeCheckbox">
             <input
               type="checkbox"
@@ -673,6 +692,7 @@ function Finance() {
     | "reports"
     | "statements"
     | "period"
+    | "bank"
     | "purchase"
     | "settlements"
   >("journals");
@@ -730,6 +750,12 @@ function Finance() {
           {t("재무제표")}
         </ActionButton>
         <ActionButton
+          aria-pressed={view === "bank"}
+          onClick={() => request(() => setView("bank"))}
+        >
+          {t("은행 대사")}
+        </ActionButton>
+        <ActionButton
           aria-pressed={view === "period"}
           onClick={() => request(() => setView("period"))}
         >
@@ -767,6 +793,9 @@ function Finance() {
         <PurchaseInvoices accounts={current.accounts} />
       )}
       {current && view === "settlements" && <Receivables />}
+      {current && view === "bank" && (
+        <BankReconciliation accounts={current.accounts} />
+      )}
     </>
   );
 }

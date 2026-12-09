@@ -22,7 +22,13 @@ import {
 } from "../purchasing/PurchaseNavigation";
 import { FetchState } from "../purchasing/Workspace";
 import { scopeLabel, useWorkspaceUser } from "../useWorkspaceUser";
-import { ApplyForm, DecisionForm, PolicyForm, useWon } from "./Forms";
+import {
+  ApplyForm,
+  DecisionForm,
+  PolicyForm,
+  useWon,
+  WithdrawButton,
+} from "./Forms";
 import "../my-requests/inbox.css";
 import "./benefits.css";
 
@@ -32,7 +38,12 @@ const titles = {
   inbox: "복리후생 신청 처리",
   policies: "지원 기준",
 };
-const statuses = { PENDING: "접수", APPROVED: "승인", REJECTED: "반려" };
+const statuses = {
+  PENDING: "접수",
+  APPROVED: "승인",
+  REJECTED: "반려",
+  WITHDRAWN: "회수",
+};
 
 function RequestDetail({
   row,
@@ -95,8 +106,20 @@ function RequestDetail({
               <dd>{row.reason}</dd>
             </>
           )}
+          {row.withdrawnAt && (
+            <>
+              <dt>{t("회수 일시")}</dt>
+              <dd>{dateFormat.format(new Date(row.withdrawnAt))}</dd>
+            </>
+          )}
         </dl>
-        {review && <DecisionForm row={row} today={today} complete={complete} />}
+        {review ? (
+          <DecisionForm row={row} today={today} complete={complete} />
+        ) : (
+          row.status === "PENDING" && (
+            <WithdrawButton row={row} complete={complete} />
+          )
+        )}
       </div>
     </GridPanel>
   );
@@ -313,7 +336,13 @@ function Benefits({ self }: { self: boolean }) {
                 row={chosen}
                 review={review}
                 today={data.today}
-                complete={() => complete("신청을 처리했습니다.")}
+                complete={() => {
+                  if (review) complete("신청을 처리했습니다.");
+                  else {
+                    setNotice("신청을 회수했습니다.");
+                    remote.reload();
+                  }
+                }}
               />
             </div>
           ) : !review && data.canApply ? (

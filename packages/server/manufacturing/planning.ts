@@ -13,10 +13,8 @@ import {
 } from "drizzle-orm";
 import {
   planningCommand,
-  type PlanCalculation,
   type PlanDemand,
   type PlanningRegister,
-  type ProductNeed,
 } from "../../contracts/manufacturing-planning";
 import type { ExecutionContext } from "../../core/authz";
 import {
@@ -26,6 +24,7 @@ import {
   type ApprovalTx,
 } from "../approvals/service";
 import { ApiError } from "../auth/context";
+import { expandPlanning, Qty, addQuantity, quantityAt } from "./planning-bom";
 import { db } from "../db";
 import { organizations } from "../db/schema";
 import { salesDocuments } from "../sales/tables";
@@ -44,7 +43,6 @@ import {
   stockMovements,
 } from "./tables";
 
-const Qty = Decimal.clone({ precision: 40 });
 const conflict = (message: string) =>
   new ApiError(409, "PRODUCTION_PLAN_CONFLICT", message);
 const invalid = (message: string) =>
@@ -119,7 +117,12 @@ export async function readPlanning(
         .where(pendingSale(tx, orgId))
         .orderBy(desc(salesDocuments.number));
       const generated = await tx
-        .select({ id: orders.id, code: orders.code, planId: orders.planId })
+        .select({
+          id: orders.id,
+          code: orders.code,
+          planId: orders.planId,
+          targetId: orders.targetId,
+        })
         .from(orders)
         .where(and(eq(orders.orgId, orgId), isNotNull(orders.planId)))
         .orderBy(orders.code);
@@ -130,7 +133,7 @@ export async function readPlanning(
             salesNumber === null ? null : saleNumber(salesNumber),
           workOrders: generated
             .filter((order) => order.planId === plan.id)
-            .map(({ id, code }) => ({ id, code })),
+            .map(({ id, code, targetId }) => ({ id, code, targetId })),
         })),
         salesOrders: salesRows
           .filter((row) => !unavailable.has(row.id))
@@ -148,30 +151,12 @@ export async function readPlanning(
   );
 }
 
-function add(rows: Map<string, Decimal>, key: string, quantity: Decimal.Value) {
-  rows.set(key, (rows.get(key) ?? new Qty(0)).plus(quantity));
-}
-function at(rows: Map<string, Decimal>, key: string) {
-  return rows.get(key) ?? new Qty(0);
-}
-
 async function selectedProducts(
   tx: ApprovalTx,
   orgId: string,
   demand: PlanDemand,
 ) {
-  const bomRows = await tx
-    .select()
-    .from(boms)
-    .where(
-      and(
-        eq(boms.orgId, orgId),
-        inArray(
-          boms.id,
-          demand.lines.map((line) => line.bomId),
-        ),
-      ),
-    );
+  const bomRows = await tx.select().from(boms).where(eq(boms.orgId, orgId));
   const routingRows = await tx
     .select()
     .from(routings)
@@ -213,16 +198,15 @@ async function selectedProducts(
     new Set(products.map(({ bom }) => bom.productId)).size !== products.length
   )
     throw invalid("계획에 같은 완제품을 중복 입력할 수 없습니다.");
-  return products.sort((a, b) =>
-    a.bom.productId.localeCompare(b.bom.productId),
-  );
+  return {
+    products: products.sort((a, b) =>
+      a.bom.productId.localeCompare(b.bom.productId),
+    ),
+    bomRows,
+  };
 }
 
-async function calculate(
-  tx: ApprovalTx,
-  orgId: string,
-  plan: PlanSource,
-): Promise<PlanCalculation> {
+async function calculate(tx: ApprovalTx, orgId: string, plan: PlanSource) {
   await requireWarehouses(tx, orgId, [plan.sourceId, plan.targetId]);
   const selected = await selectedProducts(tx, orgId, plan.demand);
   const stamped = await tx
@@ -258,9 +242,9 @@ async function calculate(
     .where(and(eq(orders.orgId, orgId), lt(orders.completed, orders.quantity)));
   for (const { order, bom } of open) {
     const outstanding = new Qty(order.quantity).minus(order.completed);
-    add(incoming, key(order.targetId, bom.productId), outstanding);
+    addQuantity(incoming, key(order.targetId, bom.productId), outstanding);
     for (const material of bom.materials)
-      add(
+      addQuantity(
         committed,
         key(order.sourceId, material.itemId),
         outstanding.times(material.quantity),
@@ -284,14 +268,18 @@ async function calculate(
   for (const other of confirmed) {
     if (other.id === plan.id) continue;
     for (const product of other.calculation.products)
-      add(committed, key(other.targetId, product.itemId), product.demand);
+      addQuantity(
+        committed,
+        key(other.targetId, product.itemId),
+        product.demand,
+      );
   }
 
   function amounts(warehouse: string, item: string) {
     const bucket = key(warehouse, item);
-    const onHand = at(stock, bucket);
-    const arriving = at(incoming, bucket);
-    const allocated = at(committed, bucket);
+    const onHand = quantityAt(stock, bucket);
+    const arriving = quantityAt(incoming, bucket);
+    const allocated = quantityAt(committed, bucket);
     return {
       onHand,
       incoming: arriving,
@@ -299,44 +287,17 @@ async function calculate(
       available: Qty.max(0, onHand.plus(arriving).minus(allocated)),
     };
   }
-  const products: ProductNeed[] = [];
-  const required = new Map<string, Decimal>();
-  for (const { bom, quantity, routingId } of selected) {
-    const balance = amounts(plan.targetId, bom.productId);
-    const toProduce = Qty.max(0, new Qty(quantity).minus(balance.available));
-    products.push({
-      itemId: bom.productId,
-      bomId: bom.id,
-      ...(routingId ? { routingId } : {}),
-      demand: new Qty(quantity).toFixed(),
-      onHand: balance.onHand.toFixed(),
-      incoming: balance.incoming.toFixed(),
-      committed: balance.committed.toFixed(),
-      toProduce: toProduce.toFixed(),
-    });
-    add(committed, key(plan.targetId, bom.productId), quantity);
-    if (toProduce.isZero()) continue;
-    for (const material of bom.materials) {
-      const need = toProduce.times(material.quantity);
-      if (need.decimalPlaces() > 6)
-        throw invalid("BOM 전개 수량이 소수점 여섯 자리를 초과합니다.");
-      add(required, material.itemId, need);
-    }
-  }
-  const materials = [...required]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([itemId, need]) => {
-      const balance = amounts(plan.sourceId, itemId);
-      return {
-        itemId,
-        required: need.toFixed(),
-        onHand: balance.onHand.toFixed(),
-        incoming: balance.incoming.toFixed(),
-        committed: balance.committed.toFixed(),
-        shortage: Qty.max(0, need.minus(balance.available)).toFixed(),
-      };
-    });
-  return { products, materials };
+  return expandPlanning(
+    selected.products,
+    selected.bomRows,
+    plan.demand.subassemblies ?? [],
+    plan.sourceId,
+    plan.targetId,
+    amounts,
+    (warehouseId, itemId, quantity) => {
+      addQuantity(committed, key(warehouseId, itemId), quantity);
+    },
+  );
 }
 
 export function executePlanning(ctx: ExecutionContext, body: unknown) {
@@ -376,7 +337,7 @@ export function executePlanning(ctx: ExecutionContext, body: unknown) {
       async () => {
         if (input.action === "create") {
           const id = crypto.randomUUID();
-          const calculation = await calculate(tx, orgId, { ...input, id });
+          const { calculation } = await calculate(tx, orgId, { ...input, id });
           const [row] = await tx
             .insert(plans)
             .values({ ...input, id, salesOrderId: orderId, calculation })
@@ -403,7 +364,7 @@ export function executePlanning(ctx: ExecutionContext, body: unknown) {
             .where(eq(plans.id, plan.id));
           return { id: plan.id };
         }
-        const calculation = await calculate(tx, orgId, plan);
+        const { calculation, work } = await calculate(tx, orgId, plan);
         if (input.action === "refresh") {
           await tx
             .update(plans)
@@ -416,8 +377,7 @@ export function executePlanning(ctx: ExecutionContext, body: unknown) {
             "수요 또는 가용 수량이 바뀌었습니다. 소요를 다시 계산하세요.",
           );
         const workOrderIds = [];
-        for (const product of calculation.products) {
-          if (product.toProduce === "0") continue;
+        for (const job of work) {
           const order = await createWorkOrder(tx, orgId, {
             planId: plan.id,
             code:
@@ -425,11 +385,8 @@ export function executePlanning(ctx: ExecutionContext, body: unknown) {
               plan.id.replaceAll("-", "") +
               "-" +
               (workOrderIds.length + 1),
-            bomId: product.bomId,
-            routingId: product.routingId,
+            ...job,
             sourceId: plan.sourceId,
-            targetId: plan.targetId,
-            quantity: product.toProduce,
           });
           workOrderIds.push(order.id);
         }

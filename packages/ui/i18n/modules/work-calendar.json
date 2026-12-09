@@ -1,0 +1,18 @@
+{
+  "조직 근무 달력": "Organization work calendar",
+  "조직 휴무일": "Organization holiday",
+  "대체 근무일": "Make-up workday",
+  "소속 근태로": "Back to team attendance",
+  "조회 월": "View month",
+  "달력 항목 등록": "Add calendar entry",
+  "달력 항목 수정": "Edit calendar entry",
+  "표시 이름": "Display name",
+  "조직 근무 달력을 저장했습니다.": "The organization work calendar was saved.",
+  "등록된 달력 항목이 없습니다.": "There are no calendar entries.",
+  "개인 근무표의 지정 휴무일을 먼저 적용합니다. 대체 근무일은 배정된 근무표의 시각과 휴게를 사용합니다.": "Personal days off take precedence. Make-up workdays use the assigned schedule's hours and breaks.",
+  "조직 근무 달력을 관리할 권한이 필요합니다.": "Permission is required to manage the organization work calendar.",
+  "관리할 조직을 찾을 수 없습니다.": "The organization was not found.",
+  "이미 마감한 근태가 있는 월의 달력은 바꿀 수 없습니다.": "The calendar cannot be changed in a month with closed attendance.",
+  "신청 또는 승인된 휴가가 있는 날짜의 달력은 바꿀 수 없습니다.": "The calendar cannot be changed on a date with pending or approved leave.",
+  "달력 항목이 변경됐습니다. 다시 조회하세요.": "The calendar entry has changed. Refresh and try again."
+}

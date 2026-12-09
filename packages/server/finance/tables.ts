@@ -57,12 +57,17 @@ export const financeAccounts = pgTable(
     name: varchar("name", { length: 100 }).notNull(),
     type: varchar("type", { length: 10, enum: financeAccountTypes }).notNull(),
     active: boolean("active").notNull().default(true),
+    isBank: boolean("is_bank").notNull().default(false),
     rowVersion: integer("row_version").notNull().default(1),
   },
   (table) => [
     check(
       "finance_account_type",
       sql`${table.type} in ('ASSET', 'LIABILITY', 'EQUITY', 'INCOME', 'EXPENSE')`,
+    ),
+    check(
+      "finance_account_bank_type",
+      sql`not ${table.isBank} or (${table.type} = 'ASSET' and ${table.code} <> '1100')`,
     ),
   ],
 );
@@ -97,6 +102,45 @@ export const financeLedgerEntries = pgTable(
     check(
       "finance_ledger_amounts",
       sql`(${table.debit} > 0 and ${table.credit} = 0) or (${table.credit} > 0 and ${table.debit} = 0)`,
+    ),
+  ],
+);
+
+export const financeBankTransactions = pgTable(
+  "finance_bank_transactions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    accountId: uuid("account_id")
+      .notNull()
+      .references(() => financeAccounts.id),
+    transactionDate: date("transaction_date").notNull(),
+    reference: varchar("reference", { length: 100 }).notNull(),
+    direction: varchar("direction", {
+      length: 10,
+      enum: ["DEPOSIT", "WITHDRAWAL"],
+    }).notNull(),
+    amount: numeric("amount", { precision: 16, scale: 0 }).notNull(),
+    ledgerId: uuid("ledger_id")
+      .unique()
+      .references(() => financeLedgerEntries.id),
+    matchedBy: uuid("matched_by").references(() => appUsers.id),
+    matchedAt: timestamp("matched_at", { withTimezone: true }),
+    rowVersion: integer("row_version").notNull().default(1),
+  },
+  (table) => [
+    unique("finance_bank_reference_unique").on(
+      table.accountId,
+      table.transactionDate,
+      table.reference,
+    ),
+    check(
+      "finance_bank_direction",
+      sql`${table.direction} in ('DEPOSIT', 'WITHDRAWAL')`,
+    ),
+    check("finance_bank_amount", sql`${table.amount} > 0`),
+    check(
+      "finance_bank_match_complete",
+      sql`(${table.ledgerId} is null and ${table.matchedBy} is null and ${table.matchedAt} is null) or (${table.ledgerId} is not null and ${table.matchedBy} is not null and ${table.matchedAt} is not null)`,
     ),
   ],
 );

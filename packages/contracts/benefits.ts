@@ -1,6 +1,11 @@
 import { z } from "zod";
 
-export const benefitStatuses = ["PENDING", "APPROVED", "REJECTED"] as const;
+export const benefitStatuses = [
+  "PENDING",
+  "APPROVED",
+  "REJECTED",
+  "WITHDRAWN",
+] as const;
 export type BenefitStatus = (typeof benefitStatuses)[number];
 export const benefitPayrollKinds = ["earning", "companyDeduction"] as const;
 export type BenefitPayrollKind = (typeof benefitPayrollKinds)[number];
@@ -44,6 +49,7 @@ const decisionFields = {
   requestId: z.uuid(),
   rowVersion: z.number().int().positive(),
 };
+export const benefitWithdrawCommand = z.strictObject(decisionFields);
 export const benefitDecisionCommand = z.discriminatedUnion("decision", [
   z.strictObject({
     ...decisionFields,
@@ -91,6 +97,7 @@ export type BenefitRequest = {
   reason: string | null;
   rowVersion: number;
   submittedAt: string;
+  withdrawnAt: string | null;
 };
 
 export type BenefitsWorkspace = {

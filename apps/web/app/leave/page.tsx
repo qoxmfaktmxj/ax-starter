@@ -82,6 +82,7 @@ export default function LeavePage() {
   const [data, setData] = useState<LeaveOverview>();
   const [year, setYear] = useState("");
   const [search, setSearch] = useState("");
+  const [carryPolicyId, setCarryPolicyId] = useState("");
   const [pending, setPending] = useState(false);
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -176,7 +177,11 @@ export default function LeavePage() {
         form.reset();
         setDirty(false);
       }
-      setNotice("휴가 정보를 저장했습니다.");
+      setNotice(
+        command.action === "carry"
+          ? "휴가를 이월했습니다."
+          : "휴가 정보를 저장했습니다.",
+      );
       await load(criteria);
     } catch (failure) {
       setError(
@@ -191,12 +196,31 @@ export default function LeavePage() {
 
   function submit(
     event: FormEvent<HTMLFormElement>,
-    action: "createPolicy" | "grant" | "request",
+    action: "createPolicy" | "grant" | "request" | "carry",
   ) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
     const field = (key: string) => String(fields.get(key) ?? "");
     const policyId = field("policyId");
+    if (action === "carry") {
+      const option = data?.carryOptions.find(
+        (entry) => entry.targetPolicy.id === policyId,
+      );
+      if (!option || !criteria.employeeId) return;
+      void change(
+        {
+          action,
+          employeeId: criteria.employeeId,
+          sourcePolicyId: option.sourcePolicy.id,
+          targetPolicyId: policyId,
+          minutes: Number(field("minutes")),
+          limitMinutes: Number(field("limitMinutes")),
+          validThrough: field("validThrough"),
+        },
+        event.currentTarget,
+      );
+      return;
+    }
     const command =
       action === "createPolicy"
         ? ({
@@ -231,6 +255,14 @@ export default function LeavePage() {
       </p>
     );
   const manage = criteria.view === "manage";
+  const carryOptions =
+    data?.carryOptions.filter(
+      (option) =>
+        option.source.regularAvailable > 0 && !option.source.carriedOut,
+    ) ?? [];
+  const carryOption = carryOptions.find(
+    (option) => option.targetPolicy.id === carryPolicyId,
+  );
   const policyLabel = (id: string) =>
     data?.policies.find((policy) => policy.id === id)?.name ?? "";
   return (
@@ -420,6 +452,93 @@ export default function LeavePage() {
                   )}
                 </GridPanel>
               )}
+              {manage &&
+                data.canCreatePolicy &&
+                criteria.employeeId &&
+                data.year === Number(data.today.slice(0, 4)) && (
+                  <GridPanel title="전년도 휴가 이월">
+                    {!carryOptions.length ? (
+                      <p className="workEmpty">
+                        {t("이월할 수 있는 전년도 휴가가 없습니다.")}
+                      </p>
+                    ) : (
+                      <form
+                        className="workspaceFilters"
+                        onSubmit={(event) => submit(event, "carry")}
+                      >
+                        <label>
+                          {t("이월 대상 기준")}
+                          <select
+                            name="policyId"
+                            required
+                            value={carryOption?.targetPolicy.id ?? ""}
+                            onChange={(event) =>
+                              setCarryPolicyId(event.target.value)
+                            }
+                            disabled={busy}
+                          >
+                            <option value="">{t("선택하세요")}</option>
+                            {carryOptions.map(
+                              ({ sourcePolicy, targetPolicy }) => (
+                                <option
+                                  key={targetPolicy.id}
+                                  value={targetPolicy.id}
+                                >
+                                  {sourcePolicy.name} ({sourcePolicy.code})
+                                </option>
+                              ),
+                            )}
+                          </select>
+                        </label>
+                        {carryOption && (
+                          <p className="leaveCarryPreview">
+                            {carryOption.sourcePolicy.year} →{" "}
+                            {carryOption.targetPolicy.year} / {t("전년도 가용")}{" "}
+                            {carryOption.source.regularAvailable}
+                            {t("분")}
+                            {" / "}
+                            {t("전년도 예약")} {carryOption.source.pending}
+                            {t("분")}
+                          </p>
+                        )}
+                        <TextField
+                          label="이월 한도 (분)"
+                          name="limitMinutes"
+                          type="number"
+                          min={1}
+                          max={525600}
+                          required
+                          disabled={busy}
+                        />
+                        <TextField
+                          label="이월 시간 (분)"
+                          name="minutes"
+                          type="number"
+                          min={1}
+                          max={carryOption?.source.regularAvailable ?? 525600}
+                          required
+                          disabled={busy}
+                        />
+                        <TextField
+                          label="이월 유효기한"
+                          name="validThrough"
+                          type="date"
+                          min={data.today}
+                          max={data.year + "-12-31"}
+                          required
+                          disabled={busy}
+                        />
+                        <ActionButton
+                          type="submit"
+                          primary
+                          disabled={busy || !carryOption}
+                        >
+                          {t("휴가 이월 실행")}
+                        </ActionButton>
+                      </form>
+                    )}
+                  </GridPanel>
+                )}
               {!manage && data.canRequest && (
                 <GridPanel title="휴가 신청">
                   <form
@@ -488,6 +607,10 @@ export default function LeavePage() {
                                 "부여 (분)",
                                 "예약 (분)",
                                 "사용 (분)",
+                                "이월 입액 (분)",
+                                "이월 차감 (분)",
+                                "이월 만료 (분)",
+                                "이월 유효기한",
                                 "잔여 (분)",
                               ]
                             : []),
@@ -513,6 +636,10 @@ export default function LeavePage() {
                                 <td>{balance.granted}</td>
                                 <td>{balance.pending}</td>
                                 <td>{balance.used}</td>
+                                <td>{balance.carriedIn}</td>
+                                <td>{balance.carriedOut}</td>
+                                <td>{balance.carryExpired}</td>
+                                <td>{balance.carryValidThrough ?? "-"}</td>
                                 <td>{balance.available}</td>
                               </>
                             )}
@@ -524,6 +651,42 @@ export default function LeavePage() {
                 </div>
               )}
             </GridPanel>
+            {!!data.carryHistory.length && (
+              <GridPanel title="휴가 이월 내역">
+                <div className="leaveTable">
+                  <table>
+                    <thead>
+                      <tr>
+                        {[
+                          "코드",
+                          "원본 연도",
+                          "귀속 연도",
+                          "이월 시간 (분)",
+                          "이월 한도 (분)",
+                          "이월 유효기한",
+                        ].map((heading) => (
+                          <th key={heading} scope="col">
+                            {t(heading)}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.carryHistory.map((entry) => (
+                        <tr key={entry.id}>
+                          <th scope="row">{entry.code}</th>
+                          <td>{entry.sourceYear}</td>
+                          <td>{entry.targetYear}</td>
+                          <td>{entry.minutes}</td>
+                          <td>{entry.limitMinutes}</td>
+                          <td>{entry.validThrough}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </GridPanel>
+            )}
             <GridPanel title="휴가 신청 내역">
               {!data.entries.length ? (
                 <p className="workEmpty">{t("조회된 휴가 신청이 없습니다.")}</p>
@@ -557,7 +720,15 @@ export default function LeavePage() {
                           <td>
                             {entry.start} - {entry.end}
                           </td>
-                          <td>{entry.minutes}</td>
+                          <td>
+                            {entry.minutes}
+                            {entry.carryMinutes > 0 && (
+                              <small className="leaveCarryUsage">
+                                {t("이월 사용분")} {entry.carryMinutes}
+                                {t("분")}
+                              </small>
+                            )}
+                          </td>
                           <td className="leaveReason">{entry.reason}</td>
                           <td>{t(statusLabels[entry.status])}</td>
                           <td>

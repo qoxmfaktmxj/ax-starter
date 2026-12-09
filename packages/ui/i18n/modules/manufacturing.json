@@ -165,5 +165,12 @@
   "작업지시 전환": "Generate work orders",
   "전환 완료": "Converted",
   "취소 확정": "Confirm cancellation",
-  "현재 재고": "Stock on hand"
+  "현재 재고": "Stock on hand",
+  "반제품 BOM 선택": "Select subassembly BOM",
+  "반제품 소요": "Subassembly requirements",
+  "반제품마다 해당 품목의 BOM을 하나만 선택하세요.": "Select one BOM for each matching subassembly item.",
+  "BOM이 여러 개인 반제품의 BOM을 선택하세요.": "Select a BOM for each subassembly with multiple BOMs.",
+  "계획에 포함된 반제품의 BOM을 선택하세요.": "Select only BOMs for subassemblies this plan requires.",
+  "BOM에 순환 참조가 있습니다. 구성 품목을 확인하세요.": "The BOM has a circular dependency. Check its components.",
+  "작업지시 수량의 정수부는 18자리 이하여야 합니다.": "Work order quantities must have at most 18 digits before the decimal point."
 }

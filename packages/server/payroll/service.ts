@@ -74,7 +74,11 @@ type Closure = Pick<
   "version" | "closedAt"
 >;
 
-function requireManager(ctx: ExecutionContext, actor: Actor, write = false) {
+export function requireManager(
+  ctx: ExecutionContext,
+  actor: Actor,
+  write = false,
+) {
   requireGrant(ctx, actor, "payroll.manage");
   const field = policyForRole(actor.roleCode).fieldGrants.salary;
   if (
@@ -244,14 +248,19 @@ const registerFilter = z.object({
 });
 const registerSize = 20;
 
-async function registerOrg(tx: ApprovalTx, actor: Actor, orgId: string) {
+export async function registerOrg(tx: ApprovalTx, actor: Actor, orgId: string) {
   if (actor.dataScope === "ORG" && orgId !== actor.orgId) throw forbidden();
   const [org] = await tx
-    .select({ id: organizations.id })
+    .select({
+      id: organizations.id,
+      code: organizations.code,
+      name: organizations.name,
+    })
     .from(organizations)
     .where(eq(organizations.id, orgId));
   if (!org)
     throw new ApiError(404, "NOT_FOUND", "급여 처리 조직을 찾을 수 없습니다.");
+  return org;
 }
 
 export async function readPayrollRegister(

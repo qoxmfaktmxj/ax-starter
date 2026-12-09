@@ -29,6 +29,32 @@ export const planFields = z
   );
 export type Plan = z.infer<typeof planFields>;
 export const workDate = day;
+export const workCalendarKinds = ["HOLIDAY", "WORKDAY"] as const;
+export type WorkCalendarKind = (typeof workCalendarKinds)[number];
+export const workCalendarMonth = z
+  .string()
+  .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+  .refine((month) => day.safeParse(month + "-01").success);
+export const workCalendarCommand = z.strictObject({
+  requestId: z.uuid(),
+  orgId: z.uuid(),
+  date: day,
+  kind: z.enum(workCalendarKinds),
+  name: z.string().trim().min(1).max(120),
+  rowVersion: z.number().int().min(1).optional(),
+});
+export type WorkCalendarMark = { kind: WorkCalendarKind; name: string };
+export type WorkCalendarDay = WorkCalendarMark & {
+  id: string;
+  date: string;
+  rowVersion: number;
+};
+export type WorkCalendar = {
+  orgId: string | null;
+  organizations: { id: string; name: string }[];
+  days: WorkCalendarDay[];
+  closed: boolean;
+};
 export const workCommand = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal("assign"),
@@ -74,6 +100,7 @@ export type DayStatus =
 export type WorkDay = {
   date: string;
   plan: Plan | null;
+  calendar?: WorkCalendarMark;
   scheduled: boolean;
   planned: number;
   leaveMinutes?: number;

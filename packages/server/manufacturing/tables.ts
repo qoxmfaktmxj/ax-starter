@@ -129,7 +129,7 @@ export const manufacturingOrders = pgTable(
   },
   (t) => [
     unique().on(t.orgId, t.code),
-    unique().on(t.planId, t.bomId),
+    unique().on(t.planId, t.bomId, t.targetId),
     check(
       "manufacturing_order_quantities",
       sql`${t.quantity} > 0 and ${t.completed} >= 0 and ${t.completed} <= ${t.quantity}`,

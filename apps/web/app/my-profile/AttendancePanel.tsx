@@ -17,6 +17,7 @@ import { clientUuid } from "../clientUuid";
 import { postJson, useRemote } from "../approvals/client";
 
 import { DayWorkPanel } from "./DayWorkPanel";
+import { WorkCalendarPanel } from "./WorkCalendarPanel";
 
 const actions: Record<PunchKind, string> = {
   IN: "출근",
@@ -72,6 +73,7 @@ export function AttendancePanel({ teamAllowed }: { teamAllowed: boolean }) {
       requestId: string;
     } | null>(null);
   const [reviewDate, setReviewDate] = useState<string | null>(null);
+  const [calendar, setCalendar] = useState(false);
   const [workTarget, setWorkTarget] = useState<string | null | undefined>(
     undefined,
   );
@@ -80,7 +82,7 @@ export function AttendancePanel({ teamAllowed }: { teamAllowed: boolean }) {
     team || workTarget !== undefined ? null : "/api/attendance" + query,
   );
   const group = useRemote<TeamAttendance>(
-    team && teamAllowed && workTarget === undefined
+    team && teamAllowed && workTarget === undefined && !calendar
       ? "/api/attendance/team?page=" +
           page +
           (date ? "&date=" + encodeURIComponent(date) : "")
@@ -130,6 +132,10 @@ export function AttendancePanel({ teamAllowed }: { teamAllowed: boolean }) {
   const row = self.data,
     roster = group.data,
     err = team ? group.error : self.error;
+  if (calendar && teamAllowed)
+    return (
+      <WorkCalendarPanel initialDate={date} onBack={() => setCalendar(false)} />
+    );
   if (workTarget !== undefined)
     return (
       <DayWorkPanel
@@ -184,6 +190,11 @@ export function AttendancePanel({ teamAllowed }: { teamAllowed: boolean }) {
         {!team && (
           <ActionButton onClick={() => setWorkTarget(null)}>
             {t("근무표와 정산")}
+          </ActionButton>
+        )}
+        {team && teamAllowed && (
+          <ActionButton onClick={() => setCalendar(true)}>
+            {t("조직 근무 달력")}
           </ActionButton>
         )}
       </div>

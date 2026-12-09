@@ -1,7 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import type { ManufacturingSnapshot } from "@/packages/contracts/manufacturing";
+import type {
+  ManufacturingBom,
+  ManufacturingSnapshot,
+} from "@/packages/contracts/manufacturing";
 import type {
   PlanDemand,
   PlanningRegister,
@@ -30,15 +33,16 @@ function DemandLine({
   id,
   itemLabel,
   data,
-  initialBomId,
+  bomId,
+  onBomChange,
 }: {
   id: string;
   itemLabel?: string;
   data: ManufacturingSnapshot;
-  initialBomId?: string;
+  bomId: string;
+  onBomChange: (id: string) => void;
 }) {
   const { t } = useLanguage();
-  const [bomId, setBomId] = useState(initialBomId ?? "");
   const [routingId, setRoutingId] = useState("");
   const boms = data.boms.filter((bom) => !itemLabel || bom.productId === id);
   return (
@@ -48,7 +52,7 @@ function DemandLine({
         name={"bom" + id}
         value={bomId}
         onChange={(next) => {
-          setBomId(next);
+          onBomChange(next);
           setRoutingId("");
         }}
         options={boms.map((bom) => ({
@@ -84,6 +88,32 @@ function DemandLine({
   );
 }
 
+function subassemblyOptions(
+  catalog: ManufacturingBom[],
+  rootIds: string[],
+  choices: Record<string, string>,
+) {
+  const roots = catalog.filter((bom) => rootIds.includes(bom.id));
+  const visited = new Set(roots.map((bom) => bom.productId));
+  const frontier = roots.flatMap((bom) =>
+    bom.materials.map((material) => material.itemId),
+  );
+  const options: { itemId: string; boms: ManufacturingBom[] }[] = [];
+  for (const itemId of frontier) {
+    if (visited.has(itemId)) continue;
+    visited.add(itemId);
+    const boms = catalog.filter((bom) => bom.productId === itemId);
+    if (boms.length > 1) options.push({ itemId, boms });
+    const selected =
+      boms.length === 1
+        ? boms[0]
+        : boms.find((bom) => bom.id === choices[itemId]);
+    if (selected)
+      frontier.push(...selected.materials.map((material) => material.itemId));
+  }
+  return options;
+}
+
 function PlanForm({
   data,
   sources,
@@ -99,12 +129,29 @@ function PlanForm({
   const [orderId, setOrderId] = useState("");
   const [manual, setManual] = useState([0]);
   const [draft, setDraft] = useState("");
+  const [rootBoms, setRootBoms] = useState<Record<string, string>>({});
+  const [subassemblyBoms, setSubassemblyBoms] = useState<
+    Record<string, string>
+  >({});
   usePurchaseDraft({
     dirty: Boolean(draft),
     busy: mutation.busy,
     recovery: draft,
   });
   const order = sources.find((row) => row.id === orderId);
+  function salesBom(itemId: string) {
+    const matching = data.boms.filter((bom) => bom.productId === itemId);
+    return rootBoms[itemId] ?? (matching.length === 1 ? matching[0].id : "");
+  }
+  const chosenRoots =
+    kind === "MANUAL"
+      ? manual.map((id) => rootBoms[id] ?? "")
+      : (order?.lines.map(({ itemId }) => salesBom(itemId)) ?? []);
+  const subOptions = subassemblyOptions(
+    data.boms,
+    chosenRoots,
+    subassemblyBoms,
+  );
   const warehouses = data.warehouses
     .filter((row) => !row.custodySupplierId)
     .map((row) => ({ id: row.id, label: row.code + " / " + row.name }));
@@ -134,6 +181,11 @@ function PlanForm({
             })),
           };
     if (!demand) return;
+    if (subOptions.length > 0)
+      demand.subassemblies = subOptions.map(({ itemId }) => ({
+        itemId,
+        bomId: String(fields.get("subassembly" + itemId) ?? ""),
+      }));
     void mutation.run(async () => {
       const result = await mutation.send<{ id: string }>(endpoint, {
         action: "create",
@@ -198,7 +250,14 @@ function PlanForm({
           <div className="manufacturingForm">
             {manual.map((id) => (
               <div className="manufacturingForm" key={id}>
-                <DemandLine id={String(id)} data={data} />
+                <DemandLine
+                  id={String(id)}
+                  data={data}
+                  bomId={rootBoms[id] ?? ""}
+                  onBomChange={(value) =>
+                    setRootBoms({ ...rootBoms, [id]: value })
+                  }
+                />
                 {manual.length > 1 && (
                   <div>
                     <ActionButton
@@ -224,9 +283,6 @@ function PlanForm({
         ) : (
           order?.lines.map(({ itemId, quantity }) => {
             const item = data.items.find((row) => row.id === itemId);
-            const matching = data.boms.filter(
-              (bom) => bom.productId === itemId,
-            );
             return (
               <DemandLine
                 key={order.id + itemId}
@@ -239,12 +295,38 @@ function PlanForm({
                   " " +
                   (item?.unit ?? "")
                 }
-                initialBomId={
-                  matching.length === 1 ? matching[0].id : undefined
+                bomId={salesBom(itemId)}
+                onBomChange={(value) =>
+                  setRootBoms({ ...rootBoms, [itemId]: value })
                 }
               />
             );
           })
+        )}
+        {subOptions.length > 0 && (
+          <section
+            className="manufacturingForm"
+            aria-label={t("반제품 BOM 선택")}
+          >
+            <h3>{t("반제품 BOM 선택")}</h3>
+            <div className="manufacturingFields">
+              {subOptions.map(({ itemId, boms }) => (
+                <SelectField
+                  key={itemId}
+                  label={
+                    data.items.find((item) => item.id === itemId)?.name ??
+                    itemId
+                  }
+                  name={"subassembly" + itemId}
+                  value={subassemblyBoms[itemId] ?? ""}
+                  onChange={(value) =>
+                    setSubassemblyBoms({ ...subassemblyBoms, [itemId]: value })
+                  }
+                  options={boms.map(({ id, code }) => ({ id, label: code }))}
+                />
+              ))}
+            </div>
+          </section>
         )}
         {kind === "SALES" && sources.length === 0 && (
           <p>{t("계획 대상 미납 수주가 없습니다.")}</p>
@@ -391,7 +473,9 @@ export function Planning({ data }: { data: ManufacturingSnapshot }) {
             {plan.workOrders.length > 0 && (
               <p>
                 {t("생성된 작업지시")} /{" "}
-                {plan.workOrders.map((row) => row.code).join(", ")}
+                {plan.workOrders
+                  .map((row) => row.code + " / " + warehouses.get(row.targetId))
+                  .join(", ")}
               </p>
             )}
             {plan.status === "DRAFT" && (
@@ -453,6 +537,24 @@ export function Planning({ data }: { data: ManufacturingSnapshot }) {
               item: items.get(row.itemId),
             }))}
           />
+          {Boolean(plan.calculation.subassemblies?.length) && (
+            <Table
+              title="반제품 소요"
+              columns={[
+                column("item", "품목"),
+                column("bom", "BOM"),
+                column("required", "소요 수량"),
+                ...stockColumns,
+                column("toProduce", "생산 필요 수량"),
+              ]}
+              rows={(plan.calculation.subassemblies ?? []).map((row) => ({
+                ...row,
+                id: row.itemId,
+                item: items.get(row.itemId),
+                bom: data.boms.find((bom) => bom.id === row.bomId)?.code,
+              }))}
+            />
+          )}
           <Table
             title="자재 소요/부족"
             columns={[

@@ -9,7 +9,6 @@ import {
   inArray,
   isNull,
   lt,
-  lte,
   or,
   sql,
 } from "drizzle-orm";
@@ -24,6 +23,10 @@ import {
 import { seoulDate } from "../../core/attendance";
 import { can, policyForRole, type ExecutionContext } from "../../core/authz";
 import { serverTime, type Tx } from "../attendance/service";
+import {
+  lockWorkCalendar,
+  readEffectiveWorkPlan,
+} from "../attendance/schedule";
 import { ApiError } from "../auth/context";
 import { db } from "../db";
 import {
@@ -31,12 +34,16 @@ import {
   auditEvents,
   commandResults,
   dayWorkClosures,
-  dayWorkPlans,
   employees,
 } from "../db/schema";
 import { writeAudit } from "../employees/service";
 import { leaveSegments, overlap, segmentMinutes } from "./calculation";
-import { leaveGrants, leavePolicies, leaveRequests } from "./tables";
+import {
+  leaveCarryovers,
+  leaveGrants,
+  leavePolicies,
+  leaveRequests,
+} from "./tables";
 
 const operation = "leave.change";
 const liveStatuses = ["PENDING", "APPROVED"] as const;
@@ -81,6 +88,7 @@ async function readBalance(
   tx: Tx,
   employeeId: string,
   policyId: string,
+  today: string,
 ): Promise<LeaveBalance> {
   const [grant] = await tx
     .select({
@@ -104,6 +112,14 @@ async function readBalance(
       used: sql<number>`coalesce(sum(${leaveRequests.minutes}) filter (where ${leaveRequests.status} = 'APPROVED'), 0)`.mapWith(
         Number,
       ),
+      carryPending:
+        sql<number>`coalesce(sum(${leaveRequests.carryMinutes}) filter (where ${leaveRequests.status} = 'PENDING'), 0)`.mapWith(
+          Number,
+        ),
+      carryUsed:
+        sql<number>`coalesce(sum(${leaveRequests.carryMinutes}) filter (where ${leaveRequests.status} = 'APPROVED'), 0)`.mapWith(
+          Number,
+        ),
     })
     .from(leaveRequests)
     .where(
@@ -113,12 +129,47 @@ async function readBalance(
         inArray(leaveRequests.status, liveStatuses),
       ),
     );
+  const transfers = await tx
+    .select()
+    .from(leaveCarryovers)
+    .where(
+      and(
+        eq(leaveCarryovers.employeeId, employeeId),
+        or(
+          eq(leaveCarryovers.sourcePolicyId, policyId),
+          eq(leaveCarryovers.targetPolicyId, policyId),
+        ),
+      ),
+    );
+  const outgoing = transfers.find(
+    (transfer) => transfer.sourcePolicyId === policyId,
+  );
+  const incoming = transfers.find(
+    (transfer) => transfer.targetPolicyId === policyId,
+  );
+  const carriedIn = incoming?.minutes ?? 0;
+  const carriedOut = outgoing?.minutes ?? 0;
+  const carryUnused = carriedIn - usage.carryPending - usage.carryUsed;
+  const carryExpired =
+    incoming && today > incoming.validThrough ? carryUnused : 0;
+  const regularAvailable =
+    grant.total -
+    carriedOut -
+    (usage.pending - usage.carryPending) -
+    (usage.used - usage.carryUsed);
   return {
     policyId,
     granted: grant.total,
     pending: usage.pending,
     used: usage.used,
-    available: grant.total - usage.pending - usage.used,
+    available: regularAvailable + carryUnused - carryExpired,
+    regularAvailable,
+    carriedIn,
+    carriedOut,
+    carryExpired,
+    carryPending: usage.carryPending,
+    carryUsed: usage.carryUsed,
+    carryValidThrough: incoming?.validThrough ?? null,
   };
 }
 
@@ -136,8 +187,8 @@ export async function getLeaveOverview(
       const view =
         query.view === "self" && !canSelf && canManage ? "manage" : query.view;
       if (view === "manage" && !canManage) throw denied();
-      const year =
-        query.year ?? Number(seoulDate(await serverTime(tx)).slice(0, 4));
+      const today = seoulDate(await serverTime(tx));
+      const year = query.year ?? Number(today.slice(0, 4));
       const policies = await tx
         .select()
         .from(leavePolicies)
@@ -172,7 +223,7 @@ export async function getLeaveOverview(
       const [self] =
         canSelf && actor.employeeId && actor.orgId
           ? await tx
-              .select({ id: employees.id })
+              .select({ id: employees.id, retiredOn: employees.retiredOn })
               .from(employees)
               .where(
                 and(
@@ -188,7 +239,7 @@ export async function getLeaveOverview(
           : query.employeeId
             ? (
                 await tx
-                  .select({ id: employees.id })
+                  .select({ id: employees.id, retiredOn: employees.retiredOn })
                   .from(employees)
                   .where(
                     and(
@@ -203,9 +254,75 @@ export async function getLeaveOverview(
             : undefined;
       if (query.employeeId && view === "manage" && !balanceTarget)
         throw denied();
+      const carryOptions: LeaveOverview["carryOptions"] = [];
+      const carryHistory: LeaveOverview["carryHistory"] = [];
       if (balanceTarget) {
         for (const policy of policies)
-          balances.push(await readBalance(tx, balanceTarget.id, policy.id));
+          balances.push(
+            await readBalance(tx, balanceTarget.id, policy.id, today),
+          );
+        if (policies.length) {
+          const policyIds = policies.map((policy) => policy.id);
+          const transfers = await tx
+            .select()
+            .from(leaveCarryovers)
+            .where(
+              and(
+                eq(leaveCarryovers.employeeId, balanceTarget.id),
+                or(
+                  inArray(leaveCarryovers.sourcePolicyId, policyIds),
+                  inArray(leaveCarryovers.targetPolicyId, policyIds),
+                ),
+              ),
+            )
+            .orderBy(
+              desc(leaveCarryovers.executedAt),
+              desc(leaveCarryovers.id),
+            );
+          for (const transfer of transfers) {
+            const source = policies.find(
+              (policy) => policy.id === transfer.sourcePolicyId,
+            );
+            const target = policies.find(
+              (policy) => policy.id === transfer.targetPolicyId,
+            );
+            const policy = source ?? target;
+            if (!policy) continue;
+            carryHistory.push({
+              id: transfer.id,
+              code: policy.code,
+              sourceYear: source ? year : year - 1,
+              targetYear: target ? year : year + 1,
+              minutes: transfer.minutes,
+              limitMinutes: transfer.limitMinutes,
+              validThrough: transfer.validThrough,
+            });
+          }
+        }
+        if (
+          view === "manage" &&
+          all &&
+          !balanceTarget.retiredOn &&
+          Number(today.slice(0, 4)) === year
+        ) {
+          const priorPolicies = await tx
+            .select()
+            .from(leavePolicies)
+            .where(eq(leavePolicies.year, year - 1));
+          for (const targetPolicy of policies) {
+            const sourcePolicy = priorPolicies.find(
+              (policy) => policy.code === targetPolicy.code,
+            );
+            if (!sourcePolicy) continue;
+            const source = await readBalance(
+              tx,
+              balanceTarget.id,
+              sourcePolicy.id,
+              today,
+            );
+            carryOptions.push({ sourcePolicy, targetPolicy, source });
+          }
+        }
       }
       const entries =
         view === "manage" || self
@@ -220,6 +337,7 @@ export async function getLeaveOverview(
                 start: leaveRequests.start,
                 end: leaveRequests.end,
                 minutes: leaveRequests.minutes,
+                carryMinutes: leaveRequests.carryMinutes,
                 status: leaveRequests.status,
                 reason: leaveRequests.reason,
                 actorId: leaveRequests.actorId,
@@ -256,8 +374,11 @@ export async function getLeaveOverview(
           : [];
       return {
         year,
+        today,
         policies,
         balances,
+        carryOptions,
+        carryHistory,
         employees: targets,
         canManage,
         canRequest: Boolean(self),
@@ -322,20 +443,9 @@ async function calculate(
   end: string,
 ) {
   if (start >= end) throw invalid("종료 시각은 시작 시각보다 늦어야 합니다.");
-  const [row] = await tx
-    .select({ plan: dayWorkPlans.plan })
-    .from(dayWorkPlans)
-    .where(
-      and(
-        eq(dayWorkPlans.employeeId, employeeId),
-        eq(dayWorkPlans.orgId, orgId),
-        lte(dayWorkPlans.startDate, date),
-        gte(dayWorkPlans.endDate, date),
-      ),
-    )
-    .orderBy(asc(dayWorkPlans.startDate))
-    .limit(1);
-  const segments = leaveSegments(row?.plan, date, start, end);
+  await lockWorkCalendar(tx, orgId);
+  const plan = await readEffectiveWorkPlan(tx, employeeId, orgId, date);
+  const segments = leaveSegments(plan, date, start, end);
   const minutes = segmentMinutes(segments);
   if (!minutes)
     throw invalid("근무표의 예정 근로시간에 포함되는 구간을 선택하세요.");
@@ -365,6 +475,65 @@ async function apply(
       id: row.id,
       subjectIds: [row.id],
       changed: ["year", "code", "name", "unit"],
+    };
+  }
+
+  if (cmd.action === "carry") {
+    if (!canManage || !all) throw denied();
+    const employee = await lockEmployee(tx, cmd.employeeId);
+    if (employee.retiredOn)
+      throw conflict("퇴직 사원에게 휴가를 이월할 수 없습니다.");
+    const policies = await tx
+      .select()
+      .from(leavePolicies)
+      .where(
+        inArray(leavePolicies.id, [cmd.sourcePolicyId, cmd.targetPolicyId]),
+      );
+    const source = policies.find((policy) => policy.id === cmd.sourcePolicyId);
+    const target = policies.find((policy) => policy.id === cmd.targetPolicyId);
+    const today = seoulDate(await serverTime(tx));
+    if (
+      !source ||
+      !target ||
+      source.code !== target.code ||
+      source.year + 1 !== target.year ||
+      target.year !== Number(today.slice(0, 4))
+    )
+      throw invalid("같은 코드의 전년도 기준과 현재 연도 기준을 선택하세요.");
+    if (cmd.validThrough < today || cmd.validThrough > target.year + "-12-31")
+      throw invalid("이월 유효기한은 오늘부터 대상 연도 말일까지입니다.");
+    if (cmd.minutes > cmd.limitMinutes)
+      throw invalid("이월할 시간이 입력한 한도를 초과합니다.");
+    const remaining = await readBalance(tx, employee.id, source.id, today);
+    if (remaining.carriedOut)
+      throw conflict("이 직원의 해당 전년도 휴가는 이미 이월했습니다.");
+    if (cmd.minutes > remaining.regularAvailable)
+      throw conflict("이월 가능한 전년도 부여 잔액이 부족합니다.");
+    const [transfer] = await tx
+      .insert(leaveCarryovers)
+      .values({
+        employeeId: employee.id,
+        sourcePolicyId: source.id,
+        targetPolicyId: target.id,
+        minutes: cmd.minutes,
+        limitMinutes: cmd.limitMinutes,
+        validThrough: cmd.validThrough,
+        actorId: actor.id,
+      })
+      .onConflictDoNothing()
+      .returning({ id: leaveCarryovers.id });
+    if (!transfer)
+      throw conflict("이 직원의 해당 전년도 휴가는 이미 이월했습니다.");
+    return {
+      id: transfer.id,
+      subjectIds: [employee.id, source.id, target.id, transfer.id],
+      changed: [
+        "sourcePolicyId",
+        "targetPolicyId",
+        "minutes",
+        "limitMinutes",
+        "validThrough",
+      ],
     };
   }
 
@@ -430,9 +599,18 @@ async function apply(
       );
     if (existing.some((row) => overlap(row.segments, computed.segments)))
       throw conflict("이미 신청하거나 승인된 휴가와 시간이 겹칩니다.");
-    const balance = await readBalance(tx, employee.id, policy.id);
-    if (computed.minutes > balance.available)
+    const today = seoulDate(await serverTime(tx));
+    const balance = await readBalance(tx, employee.id, policy.id, today);
+    const fromCarry =
+      balance.carryValidThrough && cmd.date <= balance.carryValidThrough
+        ? balance.carriedIn -
+          balance.carryPending -
+          balance.carryUsed -
+          balance.carryExpired
+        : 0;
+    if (computed.minutes > balance.regularAvailable + fromCarry)
       throw conflict("신청 가능한 휴가 잔액이 부족합니다.");
+    const carryMinutes = Math.min(computed.minutes, fromCarry);
     const [row] = await tx
       .insert(leaveRequests)
       .values({
@@ -444,13 +622,16 @@ async function apply(
         start: cmd.start,
         end: cmd.end,
         reason: cmd.reason,
+        carryMinutes,
         ...computed,
       })
       .returning({ id: leaveRequests.id });
     return {
       id: row.id,
       subjectIds: [employee.id, row.id],
-      changed: ["minutes", "status"],
+      changed: carryMinutes
+        ? ["minutes", "carryMinutes", "status"]
+        : ["minutes", "status"],
     };
   }
 
@@ -536,6 +717,8 @@ export async function changeLeave(
   try {
     return await db.transaction(async (tx) => {
       const access = await authorize(tx, ctx, true);
+      if (command.action === "carry" && (!access.canManage || !access.all))
+        throw denied();
       const [existing] = await tx
         .select()
         .from(commandResults)

@@ -39,6 +39,7 @@ export const financeAccountSave = z
     name: z.string().trim().min(1).max(100),
     type: z.enum(financeAccountTypes),
     active: z.boolean(),
+    isBank: z.boolean().optional(),
   })
   .and(revision);
 export const financeLine = z.object({
@@ -69,8 +70,8 @@ export const financeReportFilter = z
   );
 export type FinanceAccount = Omit<
   z.infer<typeof financeAccountSave>,
-  "requestId" | "id" | "rowVersion"
-> & { id: string; rowVersion: number };
+  "requestId" | "id" | "rowVersion" | "isBank"
+> & { id: string; rowVersion: number; isBank: boolean };
 export type FinanceJournal = Omit<
   z.infer<typeof financeJournalSave>,
   "requestId" | "id" | "rowVersion"
@@ -202,4 +203,72 @@ export type FinancePeriod = {
   closedAt: string | null;
   rowVersion: number | null;
   canClose: boolean;
+};
+
+export const financeBankDirections = ["DEPOSIT", "WITHDRAWAL"] as const;
+export type FinanceBankDirection = (typeof financeBankDirections)[number];
+export const financeBankSave = z.object({
+  accountId: z.uuid(),
+  requestId: z.uuid(),
+  transactionDate: financeDate,
+  reference: z.string().trim().min(1).max(100),
+  direction: z.enum(financeBankDirections),
+  amount: financeMoney.refine(
+    (value) => value !== "0",
+    "거래 금액은 0원보다 커야 합니다.",
+  ),
+});
+export const financeBankMatch = financeJournalPost.extend({
+  ledgerId: z.uuid(),
+});
+export const financeBankFilter = z
+  .object({
+    accountId: z.uuid(),
+    from: financeDate,
+    to: financeDate,
+    page: z.coerce.number().int().min(1).max(10000).default(1),
+  })
+  .refine(
+    ({ from, to }) => from <= to,
+    "조회 시작일은 종료일보다 늦을 수 없습니다.",
+  );
+export type FinanceBankTransaction = {
+  id: string;
+  accountId: string;
+  transactionDate: string;
+  reference: string;
+  direction: FinanceBankDirection;
+  amount: string;
+  ledgerId: string | null;
+  journalNumber: string | null;
+  postingDate: string | null;
+  matchedAt: string | null;
+  rowVersion: number;
+};
+export type FinanceBankSummary = {
+  deposit: string;
+  withdrawal: string;
+  net: string;
+  count: number;
+};
+export type FinanceBankWorkspace = {
+  rows: FinanceBankTransaction[];
+  hasNext: boolean;
+  bankUnmatched: FinanceBankSummary;
+  ledgerUnmatched: FinanceBankSummary;
+  ledgerBalance: string;
+  difference: string;
+};
+export type FinanceBankCandidate = {
+  id: string;
+  number: string;
+  postingDate: string;
+  description: string;
+  ordinal: number;
+  debit: string;
+  credit: string;
+};
+export type FinanceBankCandidates = {
+  rows: FinanceBankCandidate[];
+  hasNext: boolean;
 };

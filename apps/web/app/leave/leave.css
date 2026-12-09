@@ -39,3 +39,11 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+.leaveTable .leaveCarryUsage {
+  display: block;
+}
+
+.leaveCarryPreview {
+  flex-basis: 100%;
+}

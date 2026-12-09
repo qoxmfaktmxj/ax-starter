@@ -122,3 +122,31 @@
   display: flex;
   white-space: normal;
 }
+
+.payrollPayoutTable {
+  min-width: 0;
+  overflow-x: auto;
+}
+.payrollPayoutTable:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: 2px;
+}
+.payrollPayoutTable table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+.payrollPayoutTable th,
+.payrollPayoutTable td {
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+  text-align: start;
+  white-space: nowrap;
+}
+.payrollPayoutTable thead {
+  background: var(--color-surface-raised, var(--color-surface));
+}
+.payrollPayoutTable .payrollPayoutAmount {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}

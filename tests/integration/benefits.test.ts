@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { resolveActorContext } from "../../packages/server/auth/context";
 import {
@@ -7,6 +7,7 @@ import {
   readBenefits,
   saveBenefitPolicy,
   submitBenefit,
+  withdrawBenefit,
 } from "../../packages/server/benefits/service";
 import {
   benefitCommands,
@@ -127,6 +128,9 @@ it("급여 반영 유형은 신청 시점으로 고정하고 확정된 월의 �
     decideBenefit(reviewer, id, { ...approval, payrollMonth: "2099-12" }),
   ).rejects.toMatchObject({ status: 409 });
   await decideBenefit(reviewer, id, { ...approval, payrollMonth: "2100-01" });
+  await expect(
+    withdrawBenefit(applicant, id, { requestId: randomUUID(), rowVersion: 2 }),
+  ).rejects.toMatchObject({ status: 409 });
   expect(
     (await readBenefits(applicant)).history.find((row) => row.id === id),
   ).toMatchObject({
@@ -278,4 +282,113 @@ it("신청 당시 기준을 보존하며 조직 범위, 동시 중복, 승인과
     "benefits.request.decide",
     "benefits.request.submit",
   ]);
+});
+
+it("본인 접수 건만 회수하고 과거 신청과 급여 기준을 보존한 채 재신청한다", async () => {
+  const reviewer = await resolveActorContext(manager);
+  const applicant = await resolveActorContext(employee);
+  const foreign = await resolveActorContext(outsider);
+  const policy = {
+    requestId: randomUUID(),
+    id: null,
+    rowVersion: null,
+    orgId: org,
+    code: "WITHDRAW",
+    name: "회수 검사 지원",
+    limitAmount: 100_000,
+    startsOn: "2020-01-01",
+    endsOn: "2099-12-31",
+    active: true,
+    payrollKind: "earning",
+  };
+  const { id: policyId } = await saveBenefitPolicy(reviewer, policy);
+  const initial = {
+    requestId: randomUUID(),
+    policyId,
+    policyVersion: 1,
+    amount: 90_000,
+    description: "처음 신청 사유",
+  };
+  const { id } = await submitBenefit(applicant, initial);
+  const original = (await readBenefits(applicant)).history.find(
+    (row) => row.id === id,
+  );
+  const withdrawal = { requestId: randomUUID(), rowVersion: 1 };
+  await expect(withdrawBenefit(reviewer, id, withdrawal)).rejects.toMatchObject(
+    { status: 404 },
+  );
+  await expect(withdrawBenefit(foreign, id, withdrawal)).rejects.toMatchObject({
+    status: 404,
+  });
+  await expect(
+    withdrawBenefit(applicant, id, { ...withdrawal, rowVersion: 2 }),
+  ).rejects.toMatchObject({ status: 409 });
+  expect(
+    (await readBenefits(applicant)).policies.some((row) => row.id === policyId),
+  ).toBe(false);
+  const results = await Promise.all([
+    withdrawBenefit(applicant, id, withdrawal),
+    withdrawBenefit(applicant, id, withdrawal),
+  ]);
+  expect(results).toEqual([{ id }, { id }]);
+  await expect(
+    withdrawBenefit(applicant, id, { requestId: randomUUID(), rowVersion: 2 }),
+  ).rejects.toMatchObject({ status: 409 });
+  await expect(
+    decideBenefit(reviewer, id, {
+      requestId: randomUUID(),
+      rowVersion: 1,
+      decision: "APPROVED",
+      approvedAmount: 80_000,
+      payrollMonth: "2099-10",
+    }),
+  ).rejects.toMatchObject({ status: 409 });
+  expect(
+    (await readBenefits(reviewer)).inbox.some((row) => row.id === id),
+  ).toBe(false);
+  const after = await readBenefits(applicant);
+  expect(after.policies).toContainEqual(
+    expect.objectContaining({ id: policyId }),
+  );
+  expect(after.history.find((row) => row.id === id)).toEqual({
+    ...original,
+    status: "WITHDRAWN",
+    rowVersion: 2,
+    withdrawnAt: expect.any(String),
+  });
+  const later = await submitBenefit(applicant, {
+    ...initial,
+    requestId: randomUUID(),
+    description: "다시 신청",
+  });
+  expect(later.id).not.toBe(id);
+  const competing = await Promise.allSettled([
+    withdrawBenefit(applicant, later.id, {
+      requestId: randomUUID(),
+      rowVersion: 1,
+    }),
+    decideBenefit(reviewer, later.id, {
+      requestId: randomUUID(),
+      rowVersion: 1,
+      decision: "APPROVED",
+      approvedAmount: 80_000,
+      payrollMonth: "2099-10",
+    }),
+  ]);
+  expect(
+    competing.filter((value) => value.status === "fulfilled"),
+  ).toHaveLength(1);
+  expect(competing.find((value) => value.status === "rejected")).toMatchObject({
+    reason: { status: 409 },
+  });
+  const event = await db
+    .select()
+    .from(auditEvents)
+    .where(
+      and(
+        eq(auditEvents.action, "benefits.request.withdraw"),
+        eq(auditEvents.correlationId, applicant.correlationId),
+      ),
+    );
+  expect(event.filter((item) => item.subjectIds?.includes(id))).toHaveLength(1);
 });

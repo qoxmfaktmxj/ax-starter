@@ -10,3 +10,7 @@
 | [재무회계](finance.png) | 원화 장부와 재무제표 |
 | [생산/MES](manufacturing.png) | 품목, 작업지시, 공정 실적과 재고 |
 | [영업](sales.png) | 완제품 4개 납품 후 300,000원 청구 |
+
+조직별 필수교육에 가상조직A 재직자 11명을 배정한 뒤 E007의 수료 근거를 기록했다. [웹 관리자](training-web.png)에서는 1/11명, [Windows 앱](training-windows.png)과 [설치형 PWA](training-pwa.png)의 직원 계정에서는 본인 1/1명을 확인할 수 있다. PWA는 Windows Chrome 독립 창에서 390x844 터치 화면으로 확인했다.
+
+[은행 대사 화면](bank-reconciliation.png)에서는 2025년 1월 1일 검사장비 취득 전표의 100,000원 출금과 1월 2일 은행 거래를 연결했다. 1월 말 미대사 순차이는 0원이다.

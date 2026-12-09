@@ -106,6 +106,7 @@ export const benefitRequests = pgTable(
     (${t.status} = 'PENDING' and ${t.approvedAmount} is null and ${t.reason} is null and ${t.decidedAt} is null and ${t.decidedBy} is null)
     or (${t.status} = 'APPROVED' and ${t.approvedAmount} is not null and ${t.approvedAmount} between 1 and ${t.amount} and ${t.reason} is null and ${t.decidedAt} is not null and ${t.decidedBy} is not null)
     or (${t.status} = 'REJECTED' and ${t.approvedAmount} is null and ${t.reason} is not null and ${t.decidedAt} is not null and ${t.decidedBy} is not null)
+    or (${t.status} = 'WITHDRAWN' and ${t.approvedAmount} is null and ${t.reason} is null and ${t.decidedAt} is not null and ${t.decidedBy} is not null)
   `,
     ),
   ],

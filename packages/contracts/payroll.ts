@@ -157,3 +157,45 @@ export type PayrollRegister = {
   hasNext: boolean;
   financeClosed: boolean;
 };
+
+export const payrollPayoutFilter = z.object({
+  orgId: z.uuid(),
+  month: payrollMonth,
+  page: z.coerce.number().int().min(1).max(1000).default(1),
+});
+export const payrollPayoutDownload = z.object({
+  orgId: z.uuid(),
+  month: payrollMonth,
+  version: z.string().regex(/^[a-f0-9]{64}$/),
+});
+export const payrollPayoutWorkbookType =
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+export type PayrollPayoutRow = {
+  employeeNo: string;
+  employeeName: string;
+  payDate: string;
+  gross: string;
+  deductions: string;
+  net: string;
+  journalNo: string | null;
+  postingDate: string | null;
+  ledgerPayable: string | null;
+  reconciliation: "matched" | "unposted" | "mismatch";
+};
+export type PayrollPayout = {
+  organization: { id: string; code: string; name: string };
+  month: string;
+  version: string;
+  totals: {
+    count: number;
+    gross: string;
+    deductions: string;
+    net: string;
+    ledgerPayable: string;
+    unmatched: number;
+  };
+  rows: PayrollPayoutRow[];
+  page: number;
+  hasNext: boolean;
+  mayDownload: boolean;
+};

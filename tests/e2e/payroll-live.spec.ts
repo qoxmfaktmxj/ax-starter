@@ -1,10 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
+import ExcelJS from "exceljs";
 import { Pool } from "pg";
 import type { WorkSheet } from "../../packages/contracts/day-work";
 import type { FinanceReports } from "../../packages/contracts/finance";
 import type {
   PayrollRegister,
+  PayrollPayout,
   PayrollView,
 } from "../../packages/contracts/payroll";
 import { signInWithPassword } from "./login";
@@ -352,7 +354,7 @@ test("실서버에서 근태와 복리후생을 급여에 반영하고 회계 �
   }
 });
 
-test("실서버 월 급여대장에서 검토한 두 사원의 급여를 한 번에 확정한다", async ({
+test("실서버 월 급여대장에서 두 사원의 급여를 확정하고 지급 대사표를 내려받는다", async ({
   page,
   browser,
   baseURL,
@@ -455,6 +457,58 @@ test("실서버 월 급여대장에서 검토한 두 사원의 급여를 한 번
         statement: { status: "finalized", employeeNo: no },
       });
     }
+    await register
+      .getByRole("button", { name: "급여 지급 대사", exact: true })
+      .click();
+    const payout = page.getByRole("region", {
+      name: "급여 지급 대사",
+      exact: true,
+    });
+    const details = payout.getByRole("region", { name: "사원별 지급 대사" });
+    await expect(details.getByRole("row")).toHaveCount(3);
+    for (const [, no] of people)
+      await expect(
+        details.getByRole("row").filter({ hasText: no }),
+      ).toContainText(/JV-\d+/);
+    const preview = await page.request.get("/api/payroll/payout", {
+      params: { orgId: orgId!, month },
+    });
+    expect(preview.ok(), await preview.text()).toBeTruthy();
+    const data = (await preview.json()) as PayrollPayout;
+    expect(data.totals).toMatchObject({
+      count: 2,
+      unmatched: 0,
+      ledgerPayable: data.totals.net,
+    });
+    await expect(
+      payout
+        .getByText(Number(data.totals.net).toLocaleString("ko-KR"), {
+          exact: true,
+        })
+        .first(),
+    ).toBeVisible();
+    const denied = await first.request.get("/api/payroll/payout/content", {
+      params: { orgId: orgId!, month, version: data.version },
+    });
+    expect(denied.status()).toBe(403);
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      payout
+        .getByRole("button", { name: "지급 대사표 다운로드", exact: true })
+        .click(),
+    ]);
+    expect(download.suggestedFilename()).toBe(
+      "payroll-reconciliation-" + month + ".xlsx",
+    );
+    const downloadedPath = await download.path();
+    expect(downloadedPath).toBeTruthy();
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.readFile(downloadedPath!);
+    const sheet = workbook.getWorksheet("급여 지급 대사표")!;
+    expect(sheet.getCell("D6").value).toBe(Number(data.totals.net));
+    expect(sheet.getCell("A9").value).toBe(employeeNo);
+    expect(sheet.getCell("A10").value).toBe("E008");
+    expect(sheet.getCell("G9").value).toBe(data.rows[0].journalNo);
   } finally {
     await Promise.all(contexts.map((context) => context.close()));
   }
