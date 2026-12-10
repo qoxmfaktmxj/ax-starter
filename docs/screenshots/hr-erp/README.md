@@ -22,3 +22,7 @@
 - E007의 선택근로 기간을 2025년 4월 28일부터 5월 4일까지 배정했다. 실제 근무는 4월 480분, 5월 480분이며 기간 확정 후 본인 계정에서 월을 전환했다. [웹](work-regime-web.png), [Windows 앱](work-regime-windows.png), [설치형 PWA](work-regime-pwa.png)
 - 통신 기판 10개 중 6개를 사용해 통신 카드 3개를 생산하고 그중 2개를 납품했다. 양방향 추적에서 원료/완제품 로트와 납품 문서를 대조했다. [웹](lot-trace-web.png), [Windows 앱](lot-trace-windows.png), [설치형 PWA](lot-trace-pwa.png)
 - [선택근로의 의무시간대 이탈](work-regime-reviewed.png)에서 직원은 11:17부터 11:18까지 발생한 실제 공백과 기간 확정 상태를 확인한다. 급여 검토 메모는 담당자 화면에서만 조회한다.
+
+- E007의 2026-08-15 발생 연차 7,200분은 2027-08-14까지 유효하다. 다음 해 1월에 120분을 예약한 뒤 남은 7,080분을 확인했다. [웹](leave-entitlement-web.png), [Windows 앱](leave-entitlement-windows.png), [설치형 PWA](leave-entitlement-pwa.png)
+- 2026년 9월 고지와 소급 환급을 반영한 E007의 급여 명세다. 총지급 3,070,000원, 순공제 74,340원, 실지급 2,995,660원이다. [웹](social-insurance-web.png), [Windows 앱](social-insurance-windows.png), [설치형 PWA](social-insurance-pwa.png)
+- 장부가 55,000원인 가상 광학검사기를 순매각대금 70,000원과 별도 확인한 부가세 7,000원에 매각했다. 재무 담당자는 15,000원 이익과 원장 전표를 대조할 수 있다. [웹](asset-disposal-web.png), [Windows 앱](asset-disposal-windows.png), [설치형 PWA](asset-disposal-pwa.png)

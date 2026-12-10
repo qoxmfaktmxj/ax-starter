@@ -51,3 +51,17 @@
 .assetDetail p {
   padding-block: 8px;
 }
+.assetDisposalAmounts {
+  display: grid;
+  gap: var(--space-2);
+}
+.assetDisposalAmounts > div {
+  display: grid;
+  grid-template-columns: minmax(8rem, auto) minmax(0, 1fr);
+  gap: var(--space-2);
+}
+.assetDisposalAmounts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}

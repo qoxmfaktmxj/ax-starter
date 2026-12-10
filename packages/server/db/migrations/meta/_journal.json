@@ -169,6 +169,27 @@
       "when": 1796781523124,
       "tag": "0023_work_regimes_lots_corporations",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796783452503,
+      "tag": "0024_statutory_hr_asset_disposal",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796783915641,
+      "tag": "0025_statutory_manual_balance_transfer",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796784056200,
+      "tag": "0026_asset_disposal_vat",
+      "breakpoints": true
     }
   ]
 }

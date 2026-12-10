@@ -4,6 +4,7 @@ import type {
   PayrollLine,
   PayrollSnapshot,
 } from "../../contracts/payroll";
+import { financeMoney } from "../../contracts/finance";
 import { ApiError } from "../auth/context";
 
 export const wholeWonSalary = (salary: string | null) =>
@@ -65,10 +66,22 @@ export function calculateAmounts(
       "PAYROLL_DEDUCTION",
       "공제 합계는 지급 합계 이하여야 합니다.",
     );
+  const net = gross - deductions;
+  const absDeduction = deductions < 0n ? -deductions : deductions;
+  if (
+    ![gross, absDeduction, net].every(
+      (amount) => financeMoney.safeParse(amount.toString()).success,
+    )
+  )
+    throw new ApiError(
+      422,
+      "PAYROLL_AMOUNT_LIMIT",
+      "급여 전표의 원 단위 금액 범위를 초과했습니다.",
+    );
   return {
     amounts,
     gross: gross.toString(),
     deductions: deductions.toString(),
-    net: (gross - deductions).toString(),
+    net: net.toString(),
   };
 }

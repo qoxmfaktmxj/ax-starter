@@ -1,4 +1,6 @@
+import { sql } from "drizzle-orm";
 import {
+  check,
   date,
   integer,
   numeric,
@@ -53,4 +55,38 @@ export const assetCharges = pgTable(
     journalId: uuid("journal_id").references(() => financeJournals.id),
   },
   (t) => [unique("asset_charge_period").on(t.assetId, t.period)],
+);
+export const assetDisposals = pgTable(
+  "asset_disposals",
+  {
+    assetId: uuid("asset_id")
+      .primaryKey()
+      .references(() => fixedAssets.id),
+    kind: varchar("kind", { length: 6, enum: ["SALE", "SCRAP"] }).notNull(),
+    date: date("date").notNull(),
+    proceeds: numeric("proceeds", { precision: 16, scale: 0 }).notNull(),
+    vatAmount: numeric("vat_amount", { precision: 16, scale: 0 })
+      .notNull()
+      .default("0"),
+    carryingValue: numeric("carrying_value", {
+      precision: 16,
+      scale: 0,
+    }).notNull(),
+    gainLoss: numeric("gain_loss", { precision: 16, scale: 0 }).notNull(),
+    reference: varchar("reference", { length: 160 }).notNull(),
+    journalId: uuid("journal_id")
+      .notNull()
+      .unique()
+      .references(() => financeJournals.id),
+  },
+  (t) => [
+    check(
+      "asset_disposal_vat",
+      sql`${t.vatAmount} >= 0 and (${t.kind} = 'SALE' or ${t.vatAmount} = 0)`,
+    ),
+    check(
+      "asset_disposal_amounts",
+      sql`${t.carryingValue} >= 0 and ${t.gainLoss} = ${t.proceeds} - ${t.carryingValue} and ((${t.kind} = 'SALE' and ${t.proceeds} > 0) or (${t.kind} = 'SCRAP' and ${t.proceeds} = 0))`,
+    ),
+  ],
 );

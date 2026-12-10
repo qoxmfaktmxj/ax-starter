@@ -23,6 +23,10 @@ import {
   type PayrollView,
 } from "../../contracts/payroll";
 import type { ExecutionContext } from "../../core/authz";
+import type {
+  PayrollInsuranceEvidence,
+  PayrollInsuranceNotice,
+} from "../../contracts/payroll-insurance";
 import { seoulDate } from "../../core/attendance";
 import { monthEnd, totals } from "../../core/day-work";
 import { ApiError } from "../auth/context";
@@ -49,6 +53,7 @@ import { financePeriods } from "../finance/tables";
 import { benefitRequests } from "../benefits/tables";
 import { quoteWithholding, withholdingSourceForDate } from "./withholding";
 import { payrollRegimeBasis } from "./regime-basis";
+import { currentInsuranceNotices, saveInsuranceNotice } from "./insurance";
 
 import {
   requireManager,
@@ -210,6 +215,7 @@ function draftIssue(
   person: Staff,
   closure: Closure,
   benefits: PayrollBenefit[],
+  insuranceNotices: PayrollInsuranceNotice[],
 ) {
   if (!run.snapshot.statutoryVerification)
     return "법정 공제 검증 근거를 입력하고 다시 계산하세요.";
@@ -222,6 +228,13 @@ function draftIssue(
     return "간이세액표 버전이 변경되었습니다. 다시 조회하고 계산하세요.";
   if (benefitVersion(run.snapshot.benefits ?? []) !== benefitVersion(benefits))
     return "복리후생 급여 반영 내역이 변경되었습니다. 다시 계산하세요.";
+  if (
+    run.snapshot.insuranceEvidence?.some(
+      ({ notice }) =>
+        !insuranceNotices.some((current) => current.id === notice.id),
+    )
+  )
+    return "사회보험 고지가 변경되었습니다. 다시 계산하세요.";
   if (
     run.snapshot.attendance.version !== closure.version ||
     run.snapshot.attendance.closedAt !== closure.closedAt.toISOString() ||
@@ -344,6 +357,17 @@ export async function readPayrollRegister(
         .map(({ person }) => person.id),
       month,
     );
+    const insuranceNotices = await currentInsuranceNotices(
+      tx,
+      orgId,
+      shown
+        .filter(
+          ({ run }) =>
+            run && !run.finalizedAt && run.snapshot.insuranceEvidence?.length,
+        )
+        .map(({ person }) => person.id),
+      month,
+    );
     result.hasNext = people.length > registerSize;
     result.financeClosed = Boolean(period?.closedAt);
     result.rows = shown.map(({ person, closure, run }): PayrollRegisterRow => {
@@ -357,7 +381,13 @@ export async function readPayrollRegister(
         issue = "사원관리에서 월 기본급을 원 단위로 등록하세요.";
       else if (!run) status = "uncalculated";
       else {
-        issue = draftIssue(run, person, closure, benefits.get(person.id) ?? []);
+        issue = draftIssue(
+          run,
+          person,
+          closure,
+          benefits.get(person.id) ?? [],
+          insuranceNotices.get(person.id) ?? [],
+        );
         status = issue ? "stale" : "ready";
       }
       return {
@@ -369,6 +399,7 @@ export async function readPayrollRegister(
         statement: statement(run ?? undefined),
         statutoryVerification: run?.snapshot.statutoryVerification ?? null,
         withholdingEvidence: run?.snapshot.withholdingEvidence,
+        insuranceEvidence: run?.snapshot.insuranceEvidence,
         workRegimes: run?.snapshot.workRegimes,
       };
     });
@@ -412,15 +443,24 @@ async function lockPayrollInputs(
     run,
     closure,
     benefits: await benefitsForPayroll(tx, person, month),
+    insuranceNotices:
+      (await currentInsuranceNotices(tx, person.orgId, [person.id], month)).get(
+        person.id,
+      ) ?? [],
   };
 }
 
 function validateFinalization(
-  { run, closure, benefits }: Awaited<ReturnType<typeof lockPayrollInputs>>,
+  {
+    run,
+    closure,
+    benefits,
+    insuranceNotices,
+  }: Awaited<ReturnType<typeof lockPayrollInputs>>,
   person: Staff,
 ) {
   if (!run) throw conflict("급여를 계산하고 검토하세요.");
-  const issue = draftIssue(run, person, closure, benefits);
+  const issue = draftIssue(run, person, closure, benefits, insuranceNotices);
   if (issue) throw conflict(issue);
   return run;
 }
@@ -588,6 +628,16 @@ export async function readPayroll(
       afterRetirementMonth: afterRetirementMonth(person.retiredOn, month.data),
       statutoryVerification: run?.snapshot.statutoryVerification ?? null,
       withholdingEvidence: run?.snapshot.withholdingEvidence,
+      insuranceEvidence: run?.snapshot.insuranceEvidence,
+      insuranceNotices:
+        (
+          await currentInsuranceNotices(
+            tx,
+            person.orgId,
+            [person.id],
+            month.data,
+          )
+        ).get(person.id) ?? [],
       workRegimes: run
         ? run.snapshot.workRegimes
         : closure
@@ -652,6 +702,8 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
       data.requestId,
       recorded,
       async () => {
+        if (data.action === "saveInsuranceNotice")
+          return saveInsuranceNotice(tx, actor, person, data);
         if (data.action === "saveItem") {
           const key = and(
             eq(payrollItems.orgId, person.orgId),
@@ -698,7 +750,7 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
         if (data.action === "finalize")
           return finalizeRun(tx, ctx, validateFinalization(inputs, person));
 
-        const { run, closure, benefits } = inputs;
+        const { run, closure, benefits, insuranceNotices } = inputs;
         if (
           data.month < person.hireDate.slice(0, 7) ||
           data.month > seoulDate(new Date()).slice(0, 7) ||
@@ -719,12 +771,43 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
           )
           .for("share");
         const monthly = totals(closure.days);
+        const selections = data.insurance ?? [];
+        const usedCodes = new Set(data.amounts.map(({ code }) => code));
+        if (selected) usedCodes.add(selected.itemCode);
+        const appliedNotices = new Set<string>();
+        const insuranceEvidence: PayrollInsuranceEvidence[] = [];
+        for (const { noticeId, itemCode } of selections) {
+          const notice = insuranceNotices.find(
+            (entry) => entry.id === noticeId,
+          );
+          if (!notice)
+            throw conflict(
+              "현재 사회보험 고지가 변경되었습니다. 다시 조회하고 계산하세요.",
+            );
+          if (
+            appliedNotices.has(noticeId) ||
+            usedCodes.has(itemCode) ||
+            !items.some(
+              ({ code, kind }) =>
+                code === itemCode && kind === "statutoryDeduction",
+            )
+          )
+            throw invalid(
+              "보험 고지는 사용 중인 공제 항목에 중복 없이 반영하세요.",
+            );
+          appliedNotices.add(noticeId);
+          usedCodes.add(itemCode);
+          insuranceEvidence.push({ itemCode, notice });
+        }
         const manualStatutory = data.amounts.some(({ code }) =>
           items.some(
             (item) => item.code === code && item.kind === "statutoryDeduction",
           ),
         );
-        if ((!selected || manualStatutory) && !data.statutoryVerification)
+        if (
+          ((!selected && !insuranceEvidence.length) || manualStatutory) &&
+          !data.statutoryVerification
+        )
           throw invalid("수기 법정 공제 검증 근거를 입력하세요.");
         if (
           selected &&
@@ -751,7 +834,20 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
             : data.amounts;
         const amounts = calculateAmounts(
           person.monthlySalary,
-          inputsWithTax,
+          [
+            ...inputsWithTax,
+            ...insuranceEvidence.flatMap(({ itemCode, notice }) =>
+              notice.totalAmount !== "0"
+                ? [
+                    {
+                      code: itemCode,
+                      amount: notice.totalAmount,
+                      reason: "사회보험 고지 반영",
+                    },
+                  ]
+                : [],
+            ),
+          ],
           items,
           benefits,
         );
@@ -765,8 +861,10 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
           employeeName: person.name,
           payDate: data.payDate,
           statutoryVerification:
-            data.statutoryVerification || "국세청 근로소득 간이세액표",
+            data.statutoryVerification ||
+            (selected ? "국세청 근로소득 간이세액표" : "사회보험 고지 반영"),
           ...(withholdingEvidence ? { withholdingEvidence } : {}),
+          ...(insuranceEvidence.length ? { insuranceEvidence } : {}),
           workRegimes: payrollRegimeBasis(closure.days),
           benefits,
           attendance: {
@@ -795,7 +893,11 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
           .returning({ id: payrollRuns.id });
         return created;
       },
-      data.action === "saveItem" ? ["payrollItem"] : ["payrollStatus"],
+      data.action === "saveItem"
+        ? ["payrollItem"]
+        : data.action === "saveInsuranceNotice"
+          ? ["insuranceBasis", "insuranceNotice"]
+          : ["payrollStatus"],
     );
   });
 }

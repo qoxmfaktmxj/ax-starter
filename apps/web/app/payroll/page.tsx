@@ -7,13 +7,14 @@ import type {
   PayrollView,
 } from "@/packages/contracts/payroll";
 import type { WithholdingApplication } from "@/packages/contracts/payroll-withholding";
+import type { PayrollInsuranceNotice } from "@/packages/contracts/payroll-insurance";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import {
   ActionButton,
   SearchPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
+import { RequestFailure, requestJson, useRemote } from "../approvals/client";
 import {
   usePurchaseDraft,
   usePurchaseExpiry,
@@ -33,6 +34,13 @@ import {
   WithholdingSource,
   withholdingSourceLabel,
 } from "./Withholding";
+import {
+  InsuranceAmount,
+  InsuranceEvidence,
+  InsuranceNoticeEditor,
+  insuranceNames,
+  SocialInsuranceEstimatePanel,
+} from "./SocialInsurance";
 import "./payroll.css";
 
 const endpoint = "/api/payroll";
@@ -58,6 +66,7 @@ function Management({
 }) {
   const { t, dateFormat } = useLanguage();
   const mutation = useMutation();
+  const unauthorized = usePurchaseExpiry();
   const [item, setItem] = useState(initialItem);
   const [payDate, setPayDate] = useState(view.statement?.payDate ?? "");
   const [statutoryVerification, setStatutoryVerification] = useState(
@@ -73,13 +82,40 @@ function Management({
   const [needsTaxChoice, setNeedsTaxChoice] = useState(
     Boolean(view.withholdingEvidence),
   );
+  const [insuranceNotices, setInsuranceNotices] = useState(
+    view.insuranceNotices ?? [],
+  );
+  const [insuranceChoices, setInsuranceChoices] = useState<
+    Record<string, string>
+  >(() =>
+    Object.fromEntries(
+      (view.insuranceEvidence ?? []).map(({ itemCode, notice }) => [
+        notice.id,
+        itemCode,
+      ]),
+    ),
+  );
+  const insurance = insuranceNotices.flatMap((notice) =>
+    insuranceChoices[notice.id]
+      ? [{ noticeId: notice.id, itemCode: insuranceChoices[notice.id] }]
+      : [],
+  );
+  const staleInsurance = Boolean(
+    view.insuranceEvidence?.some(
+      ({ notice }) =>
+        !insuranceNotices.some((current) => current.id === notice.id),
+    ),
+  );
   const [amounts, setAmounts] = useState<AmountInput[]>(() =>
     (view.statement?.amounts ?? [])
       .filter(
         (line) =>
           line.code !== "BASE" &&
           !line.code.startsWith("BENEFIT_") &&
-          line.code !== view.withholdingEvidence?.itemCode,
+          line.code !== view.withholdingEvidence?.itemCode &&
+          !view.insuranceEvidence?.some(
+            ({ itemCode }) => itemCode === line.code,
+          ),
       )
       .map((line, id) => ({
         id,
@@ -94,13 +130,18 @@ function Management({
   const [catalog, setCatalog] = useState(view.items);
   const enabledItems = catalog.filter((i) => i.enabled);
   const manualItems = enabledItems.filter(
-    (i) => i.code !== withholding?.itemCode,
+    (i) =>
+      i.code !== withholding?.itemCode &&
+      !insurance.some(({ itemCode }) => itemCode === i.code),
   );
   const statutoryItems = enabledItems.filter(
     (i) => i.kind === "statutoryDeduction",
   );
+  const withholdingItems = statutoryItems.filter(
+    (i) => !insurance.some(({ itemCode }) => itemCode === i.code),
+  );
   const needsManualEvidence =
-    !withholding ||
+    (!withholding && !insurance.length) ||
     amounts.some(({ code }) => statutoryItems.some((i) => i.code === code));
   const current = view.statement;
   const savedItem =
@@ -119,6 +160,38 @@ function Management({
     month,
     rowVersion: current?.rowVersion ?? null,
   };
+  const insuranceEnabled = view.insuranceNotices !== undefined;
+  const selectionInvalid = insurance.some(
+    ({ itemCode }) => !statutoryItems.some((item) => item.code === itemCode),
+  );
+  async function refreshNotices() {
+    const query = new URLSearchParams({ mode: "manage", month, employeeNo });
+    const next = await requestJson<ManagementView>(
+      endpoint + "?" + query,
+      {},
+      unauthorized,
+    );
+    const latest = next.insuranceNotices ?? [];
+    const ids = new Set(latest.map((notice) => notice.id));
+    if (insurance.some(({ noticeId }) => !ids.has(noticeId))) setDirty(true);
+    setInsuranceChoices((previous) =>
+      Object.fromEntries(
+        Object.entries(previous).filter(([id]) => ids.has(id)),
+      ),
+    );
+    setInsuranceNotices(latest);
+    setAcknowledged(false);
+  }
+
+  function chooseInsurance(notice: PayrollInsuranceNotice, itemCode: string) {
+    setInsuranceChoices({ ...insuranceChoices, [notice.id]: itemCode });
+    setAmounts((previous) =>
+      previous.filter((line) => line.code !== itemCode || !itemCode),
+    );
+    setDirty(true);
+    setAcknowledged(false);
+    mutation.setError("");
+  }
 
   function saveItem(e: FormEvent) {
     e.preventDefault();
@@ -141,29 +214,50 @@ function Management({
   function calculate(e: FormEvent) {
     e.preventDefault();
     void mutation.run(async () => {
-      await mutation.send(endpoint, {
-        action: "calculate",
-        ...refresh,
-        payDate,
-        statutoryVerification,
-        withholding,
-        amounts: amounts.map(({ code, amount, reason }) => ({
-          code,
-          amount,
-          reason,
-        })),
-      });
+      try {
+        await mutation.send(endpoint, {
+          action: "calculate",
+          ...refresh,
+          payDate,
+          statutoryVerification,
+          withholding,
+          ...(insuranceEnabled ? { insurance } : {}),
+          amounts: amounts.map(({ code, amount, reason }) => ({
+            code,
+            amount,
+            reason,
+          })),
+        });
+      } catch (error) {
+        if (
+          error instanceof RequestFailure &&
+          error.status === 409 &&
+          insuranceEnabled
+        )
+          await refreshNotices();
+        throw error;
+      }
       setDirty(false);
       reload();
     });
   }
   function finalize() {
     void mutation.run(async () => {
-      await mutation.send(endpoint, {
-        action: "finalize",
-        ...refresh,
-        reviewed: acknowledged,
-      });
+      try {
+        await mutation.send(endpoint, {
+          action: "finalize",
+          ...refresh,
+          reviewed: acknowledged,
+        });
+      } catch (error) {
+        if (
+          error instanceof RequestFailure &&
+          error.status === 409 &&
+          insuranceEnabled
+        )
+          await refreshNotices();
+        throw error;
+      }
       reload();
     });
   }
@@ -180,6 +274,16 @@ function Management({
         <p role="alert" className="inboxError">
           {t(mutation.error)}
         </p>
+      )}
+      {insuranceEnabled && (
+        <InsuranceNoticeEditor
+          employeeNo={employeeNo}
+          month={month}
+          notices={insuranceNotices}
+          readOnly={finalized || view.afterRetirementMonth}
+          disabled={mutation.busy}
+          refreshNotices={refreshNotices}
+        />
       )}
       <section className="inboxPanel" aria-label={t("급여 계산")}>
         <h2>
@@ -229,7 +333,7 @@ function Management({
                   setDirty(true);
                 }}
               />
-              {statutoryItems.length > 0 && !withholding && (
+              {withholdingItems.length > 0 && !withholding && (
                 <details className="payrollCatalog">
                   <summary>{t("공식 간이세액 반영")}</summary>
                   <label>
@@ -239,7 +343,7 @@ function Management({
                       onChange={(e) => setIncomeItem(e.target.value)}
                     >
                       <option value="">{t("항목 선택")}</option>
-                      {statutoryItems.map((option) => (
+                      {withholdingItems.map((option) => (
                         <option key={option.code} value={option.code}>
                           {option.name} / {option.code}
                         </option>
@@ -254,7 +358,7 @@ function Management({
                   <WithholdingLookup
                     fixedPayDate={payDate}
                     applyDisabled={
-                      !statutoryItems.some((i) => i.code === incomeItem)
+                      !withholdingItems.some((i) => i.code === incomeItem)
                     }
                     onApply={(quote, inputs) => {
                       setWithholding({
@@ -308,6 +412,75 @@ function Management({
                     {t("수기 소득세로 전환")}
                   </ActionButton>
                 </div>
+              )}
+              {insuranceEnabled && (
+                <section
+                  className="payrollInsuranceNotice"
+                  aria-label={t("사회보험 고지 적용")}
+                >
+                  <h3>{t("사회보험 고지 적용")}</h3>
+                  {staleInsurance && (
+                    <p role="status">
+                      {t(
+                        "변경된 사회보험 고지를 확인하고 공제 항목을 다시 선택하세요.",
+                      )}
+                    </p>
+                  )}
+                  {!insuranceNotices.length && (
+                    <p>{t("이 사원의 귀속월 사회보험 고지가 없습니다.")}</p>
+                  )}
+                  {insuranceNotices.map((notice) => {
+                    const applied = insuranceChoices[notice.id] ?? "";
+                    return (
+                      <div key={notice.id} className="payrollWithholdingFields">
+                        <div>
+                          <strong>{t(insuranceNames[notice.kind])}</strong>
+                          <p>
+                            <InsuranceAmount amount={notice.totalAmount} /> /{" "}
+                            {notice.reference}
+                          </p>
+                        </div>
+                        <label>
+                          {t(insuranceNames[notice.kind])} {t("공제 항목")}
+                          <select
+                            value={applied}
+                            onChange={(event) =>
+                              chooseInsurance(notice, event.target.value)
+                            }
+                          >
+                            <option value="">
+                              {t("급여에 반영하지 않음")}
+                            </option>
+                            {applied &&
+                              !statutoryItems.some(
+                                ({ code }) => code === applied,
+                              ) && (
+                                <option value={applied}>
+                                  {applied} / {t("사용 중지")}
+                                </option>
+                              )}
+                            {statutoryItems.map((item) => (
+                              <option
+                                key={item.code}
+                                value={item.code}
+                                disabled={
+                                  item.code === withholding?.itemCode ||
+                                  insurance.some(
+                                    (row) =>
+                                      row.noticeId !== notice.id &&
+                                      row.itemCode === item.code,
+                                  )
+                                }
+                              >
+                                {item.name} / {item.code}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      </div>
+                    );
+                  })}
+                </section>
               )}
               {view.benefits.length > 0 && (
                 <div>
@@ -412,6 +585,7 @@ function Management({
                     !view.attendanceClosed ||
                     !view.monthlySalary ||
                     itemDirty ||
+                    selectionInvalid ||
                     needsTaxChoice ||
                     Boolean(
                       withholding &&
@@ -429,6 +603,9 @@ function Management({
         )}
       </section>
       {current && <Statement item={current} management />}
+      {current && Boolean(view.insuranceEvidence?.length) && (
+        <InsuranceEvidence evidence={view.insuranceEvidence ?? []} />
+      )}
       {current && view.withholdingEvidence && (
         <section className="inboxPanel" aria-label={t("소득세 산정 출처")}>
           <h2>{t("소득세 산정 출처")}</h2>
@@ -450,14 +627,14 @@ function Management({
       )}
       {current && !finalized && !view.afterRetirementMonth && (
         <section className="inboxPanel" aria-label={t("급여 확정")}>
-          {dirty && (
+          {(dirty || staleInsurance) && (
             <p>{t("변경한 내용을 다시 계산한 뒤 확정할 수 있습니다.")}</p>
           )}
           <label className="payrollCheck">
             <input
               type="checkbox"
               checked={acknowledged}
-              disabled={dirty || mutation.busy}
+              disabled={dirty || staleInsurance || mutation.busy}
               onChange={(e) => setAcknowledged(e.target.checked)}
             />
             {t("지급일, 지급/공제액 및 법정 공제 여부를 확인했습니다.")}
@@ -466,7 +643,7 @@ function Management({
             <ActionButton
               primary
               pending={mutation.busy}
-              disabled={dirty || itemDirty || !acknowledged}
+              disabled={dirty || staleInsurance || itemDirty || !acknowledged}
               onClick={finalize}
             >
               {t("급여 확정")}
@@ -653,7 +830,7 @@ function PayrollWorkspace({
   const { t } = useLanguage();
   const navigate = usePurchaseNavigation();
   const [selected, setSelected] = useState<
-    "manage" | "self" | "register" | "withholding"
+    "manage" | "self" | "register" | "withholding" | "insurance"
   >("manage");
   const [initial, setInitial] = useState<{
     employeeNo: string;
@@ -677,6 +854,16 @@ function PayrollWorkspace({
             }}
           >
             {t("근로소득 간이세액")}
+          </ActionButton>
+          <ActionButton
+            aria-pressed={mode === "insurance"}
+            primary={mode === "insurance"}
+            onClick={() => {
+              if (mode !== "insurance")
+                navigate(() => setSelected("insurance"));
+            }}
+          >
+            {t("사회보험 예상액")}
           </ActionButton>
           <ActionButton
             aria-pressed={mode === "manage"}
@@ -714,6 +901,8 @@ function PayrollWorkspace({
           <h2>{t("근로소득 간이세액")}</h2>
           <WithholdingLookup />
         </section>
+      ) : mode === "insurance" ? (
+        <SocialInsuranceEstimatePanel />
       ) : mode === "register" ? (
         <Register
           openEmployee={(target) => {

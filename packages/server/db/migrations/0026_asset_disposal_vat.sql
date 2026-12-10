@@ -1,0 +1,2 @@
+ALTER TABLE "asset_disposals" ADD COLUMN "vat_amount" numeric(16, 0) DEFAULT '0' NOT NULL;--> statement-breakpoint
+ALTER TABLE "asset_disposals" ADD CONSTRAINT "asset_disposal_vat" CHECK ("asset_disposals"."vat_amount" >= 0 and ("asset_disposals"."kind" = 'SALE' or "asset_disposals"."vat_amount" = 0));

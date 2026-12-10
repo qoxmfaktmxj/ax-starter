@@ -16,6 +16,7 @@ import {
   usePurchaseNavigation,
 } from "../purchasing/PurchaseNavigation";
 import "./assets.css";
+import { DisposalForm } from "./DisposalForm";
 
 function Money({ value }: { value: string }) {
   const { language } = useLanguage();
@@ -139,6 +140,7 @@ function Assets() {
                         "취득가액",
                         "장부가액",
                         "상각 회차",
+                        "상태",
                       ].map((h) => (
                         <th key={h}>{t(h)}</th>
                       ))}
@@ -151,7 +153,10 @@ function Assets() {
                         <td>
                           <button
                             className="assetLink"
-                            onClick={() => setSelected(a.id)}
+                            onClick={() => {
+                              if (selected !== a.id)
+                                navigate(() => setSelected(a.id));
+                            }}
                           >
                             {a.name}
                           </button>
@@ -166,6 +171,15 @@ function Assets() {
                         <td>
                           {a.posted} / {a.months}
                         </td>
+                        <td>
+                          {t(
+                            a.disposal
+                              ? a.disposal.kind === "SALE"
+                                ? "매각 완료"
+                                : "폐기 완료"
+                              : "보유",
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -178,14 +192,14 @@ function Assets() {
               <div className="inboxActions">
                 <ActionButton
                   disabled={page <= 1}
-                  onClick={() => setPage(page - 1)}
+                  onClick={() => navigate(() => setPage(page - 1))}
                 >
                   {t("이전")}
                 </ActionButton>
                 <span>{page}</span>
                 <ActionButton
                   disabled={!data.hasNext}
-                  onClick={() => setPage(page + 1)}
+                  onClick={() => navigate(() => setPage(page + 1))}
                 >
                   {t("다음")}
                 </ActionButton>
@@ -205,15 +219,18 @@ function Assets() {
                     primary
                     disabled={mut.busy || asset.nextDate > data.today}
                     onClick={() =>
-                      void mut.run(async () => {
-                        await mut.send("/api/assets", {
-                          type: "depreciate",
-                          assetId: asset.id,
-                          expectedPeriod: asset.posted + 1,
-                        });
-                        setNotice(t("상각 결과를 반영했습니다."));
-                        read.reload();
-                      })
+                      navigate(
+                        () =>
+                          void mut.run(async () => {
+                            await mut.send("/api/assets", {
+                              type: "depreciate",
+                              assetId: asset.id,
+                              expectedPeriod: asset.posted + 1,
+                            });
+                            setNotice(t("상각 결과를 반영했습니다."));
+                            read.reload();
+                          }),
+                      )
                     }
                   >
                     {asset.nextDate} {t("상각 전기")}
@@ -228,6 +245,16 @@ function Assets() {
                       </li>
                     ))}
                 </ol>
+                <DisposalForm
+                  key={asset.id}
+                  asset={asset}
+                  accounts={data.accounts}
+                  today={data.today}
+                  done={() => {
+                    setNotice(t("처분 전표를 전기했습니다."));
+                    read.reload();
+                  }}
+                />
               </div>
             </GridPanel>
           )}

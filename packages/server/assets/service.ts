@@ -1,7 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { asc, desc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
-import { assetCommand, type AssetView } from "../../contracts/assets";
+import {
+  assetCommand,
+  disposalInput,
+  type AssetView,
+} from "../../contracts/assets";
+import type { FinanceLine } from "../../contracts/finance";
 import { depreciationThrough, depreciationDate } from "../../core/assets";
 import { seoulDate } from "../../core/attendance";
 import type { ExecutionContext } from "../../core/authz";
@@ -11,11 +16,24 @@ import {
   approvalWrite,
   command,
   requireGrant,
+  type ApprovalTx,
 } from "../approvals/service";
 import { ApiError } from "../auth/context";
-import { postFinanceSource, financeSourceAccounts } from "../finance/service";
+import {
+  postFinanceSource,
+  financeSourceAccounts,
+  createPostedJournal,
+  journalNumber,
+  assertInventoryAccountsUnrestricted,
+} from "../finance/service";
+import { financeAccounts, financeJournals } from "../finance/tables";
 import { assertFinancePostingOpen } from "../finance/posting-period";
-import { fixedAssets, assetCharges, assetClasses } from "./tables";
+import {
+  fixedAssets,
+  assetCharges,
+  assetClasses,
+  assetDisposals,
+} from "./tables";
 
 function authorize(
   ctx: ExecutionContext,
@@ -48,29 +66,52 @@ export async function assetView(
         .from(assetClasses)
         .orderBy(asc(assetClasses.code));
       const raw = await tx
-        .select({ asset: fixedAssets, className: assetClasses.name })
+        .select({
+          asset: fixedAssets,
+          className: assetClasses.name,
+          disposal: assetDisposals,
+          journalSequence: financeJournals.sequence,
+        })
         .from(fixedAssets)
         .innerJoin(assetClasses, eq(fixedAssets.classId, assetClasses.id))
+        .leftJoin(assetDisposals, eq(assetDisposals.assetId, fixedAssets.id))
+        .leftJoin(
+          financeJournals,
+          eq(financeJournals.id, assetDisposals.journalId),
+        )
         .orderBy(desc(fixedAssets.acquired), asc(fixedAssets.code))
         .limit(26)
         .offset((page - 1) * 25);
-      const assets = raw.slice(0, 25).map(({ asset, className }) => ({
-        ...asset,
-        className,
-        bookValue: (
-          BigInt(asset.cost) -
-          depreciationThrough(
-            asset.cost,
-            asset.residual,
-            asset.months,
-            asset.posted,
-          )
-        ).toString(),
-        nextDate:
-          asset.posted < asset.months
-            ? depreciationDate(asset.available, asset.posted + 1)
+      const assets = raw
+        .slice(0, 25)
+        .map(({ asset, className, disposal, journalSequence }) => ({
+          ...asset,
+          className,
+          disposal: disposal
+            ? {
+                ...disposal,
+                journalNo:
+                  journalSequence !== null
+                    ? journalNumber(journalSequence)
+                    : null,
+              }
             : null,
-      }));
+          bookValue: disposal
+            ? "0"
+            : (
+                BigInt(asset.cost) -
+                depreciationThrough(
+                  asset.cost,
+                  asset.residual,
+                  asset.months,
+                  asset.posted,
+                )
+              ).toString(),
+          nextDate:
+            !disposal && asset.posted < asset.months
+              ? depreciationDate(asset.available, asset.posted + 1)
+              : null,
+        }));
       const charges = assets.length
         ? await tx
             .select()
@@ -214,6 +255,13 @@ export async function writeAsset(ctx: ExecutionContext, body: unknown) {
           .for("update");
         if (!asset)
           throw new ApiError(404, "NOT_FOUND", "자산을 찾을 수 없습니다.");
+        const [disposed] = await tx
+          .select({ id: assetDisposals.assetId })
+          .from(assetDisposals)
+          .where(eq(assetDisposals.assetId, asset.id));
+        if (disposed)
+          throw new ApiError(409, "ASSET_DISPOSED", "이미 처분한 자산입니다.");
+        if (input.type === "dispose") return disposeAsset(tx, asset, input);
         const period = asset.posted + 1;
         if (input.expectedPeriod !== period || period > asset.months)
           throw new ApiError(
@@ -273,4 +321,140 @@ export async function writeAsset(ctx: ExecutionContext, body: unknown) {
       [input.type],
     );
   });
+}
+
+async function disposeAsset(
+  tx: ApprovalTx,
+  asset: typeof fixedAssets.$inferSelect,
+  input: z.infer<typeof disposalInput>,
+) {
+  if (asset.posted !== input.expectedPosted)
+    throw new ApiError(
+      409,
+      "VERSION_CONFLICT",
+      "상각 회차가 바뀌었습니다. 다시 조회하세요.",
+    );
+  const latest = asset.posted
+    ? depreciationDate(asset.available, asset.posted)
+    : asset.acquired;
+  if (input.date < latest || input.date > seoulDate(new Date()))
+    throw invalid(
+      "처분일은 취득일 및 마지막 상각일 이후부터 오늘까지 입력하세요.",
+    );
+  if (
+    asset.posted < asset.months &&
+    depreciationDate(asset.available, asset.posted + 1) <= input.date
+  )
+    throw invalid("처분일까지 도래한 월말 상각을 먼저 전기하세요.");
+  const proceeds = BigInt(input.proceeds);
+  const vat = BigInt(input.vatAmount ?? "0");
+  const deposit = proceeds + vat;
+  if (
+    vat > 0n !== Boolean(input.vatAccount) ||
+    (input.kind === "SCRAP" && vat !== 0n) ||
+    deposit.toString().length > 16
+  )
+    throw invalid("매각 부가세와 부채 계정, 총 입금액을 확인하세요.");
+  if (
+    input.kind === "SALE"
+      ? proceeds <= 0n || !input.bankAccount
+      : proceeds !== 0n || input.bankAccount !== null
+  )
+    throw invalid("매각 대금과 입금 계정을 확인하세요. 폐기 대금은 0원입니다.");
+  const accumulated = depreciationThrough(
+    asset.cost,
+    asset.residual,
+    asset.months,
+    asset.posted,
+  );
+  const carryingValue = BigInt(asset.cost) - accumulated;
+  const gainLoss = proceeds - carryingValue;
+  if ((gainLoss !== 0n) !== Boolean(input.gainLossAccount))
+    throw invalid("처분손익에 해당하는 계정을 선택하세요.");
+  await assertFinancePostingOpen(tx, input.date);
+  const [category] = await tx
+    .select()
+    .from(assetClasses)
+    .where(eq(assetClasses.id, asset.classId));
+  const ids = [
+    category.assetAccount,
+    category.accumulatedAccount,
+    ...(input.bankAccount ? [input.bankAccount] : []),
+    ...(input.gainLossAccount ? [input.gainLossAccount] : []),
+    ...(input.vatAccount ? [input.vatAccount] : []),
+  ];
+  if (new Set(ids).size !== ids.length)
+    throw invalid("처분 계정은 서로 달라야 합니다.");
+  const accounts = await tx
+    .select()
+    .from(financeAccounts)
+    .where(inArray(financeAccounts.id, ids))
+    .orderBy(financeAccounts.id)
+    .for("share");
+  await assertInventoryAccountsUnrestricted(tx, ids);
+  const account = (id: string | null) =>
+    accounts.find((a) => a.id === id && a.active);
+  if (
+    account(category.assetAccount)?.type !== "ASSET" ||
+    account(category.accumulatedAccount)?.type !== "ASSET" ||
+    (input.bankAccount && !account(input.bankAccount)?.isBank) ||
+    (input.vatAccount &&
+      (account(input.vatAccount)?.type !== "LIABILITY" ||
+        account(input.vatAccount)?.code === "2100")) ||
+    (input.gainLossAccount &&
+      account(input.gainLossAccount)?.type !==
+        (gainLoss > 0n ? "INCOME" : "EXPENSE"))
+  )
+    throw invalid("처분 계정의 분류와 사용 상태를 확인하세요.");
+  const lines: FinanceLine[] = [
+    { accountId: category.assetAccount, debit: "0", credit: asset.cost },
+  ];
+  if (accumulated)
+    lines.push({
+      accountId: category.accumulatedAccount,
+      debit: accumulated.toString(),
+      credit: "0",
+    });
+  if (input.bankAccount)
+    lines.push({
+      accountId: input.bankAccount,
+      debit: deposit.toString(),
+      credit: "0",
+    });
+  if (input.gainLossAccount)
+    lines.push({
+      accountId: input.gainLossAccount,
+      debit: gainLoss < 0n ? (-gainLoss).toString() : "0",
+      credit: gainLoss > 0n ? gainLoss.toString() : "0",
+    });
+  if (input.vatAccount)
+    lines.push({
+      accountId: input.vatAccount,
+      credit: vat.toString(),
+      debit: "0",
+    });
+  const journal = await createPostedJournal(
+    tx,
+    {
+      id: randomUUID(),
+      postingDate: input.date,
+      description:
+        asset.code +
+        " / " +
+        (input.kind === "SALE" ? "고정자산 매각" : "고정자산 폐기"),
+    },
+    lines,
+  );
+  await tx.insert(assetDisposals).values({
+    assetId: asset.id,
+    date: input.date,
+    kind: input.kind,
+    proceeds: input.proceeds,
+    vatAmount: vat.toString(),
+    carryingValue: carryingValue.toString(),
+    gainLoss: gainLoss.toString(),
+    reference: input.reference,
+    journalId: journal.id,
+  });
+  return { id: asset.id, journalId: journal.id };
 }

@@ -99,6 +99,9 @@ export type LeaveBalance = {
   carryUsed: number;
   carryExpired: number;
   carryValidThrough: string | null;
+  statutoryAvailable?: number;
+  statutoryPending?: number;
+  statutoryUsed?: number;
 };
 export type LeaveCarryOption = {
   sourcePolicy: LeavePolicy;

@@ -82,6 +82,14 @@ const shortcuts: {
     permissions: ["leave.self", "leave.manage"],
   },
   {
+    label: "연차 발생",
+    href: "/leave-accrual",
+    icon: "list",
+    detail: "법정 연차 발생, 사용 기한과 잔액",
+    group: "HR",
+    permissions: ["leave.self", "leave.manage"],
+  },
+  {
     label: "교육",
     href: "/training",
     icon: "people",

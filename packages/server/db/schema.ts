@@ -753,3 +753,5 @@ export * from "../manufacturing/valuation-tables";
 export * from "../org-master/tables";
 export * from "../manufacturing/lot-tables";
 export * from "../attendance/regime-tables";
+export * from "../payroll/insurance-tables";
+export * from "../leave/accrual-tables";

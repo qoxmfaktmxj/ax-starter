@@ -16,8 +16,13 @@ export const currentMonth = () =>
     year: "numeric",
     month: "2-digit",
   }).format(new Date());
-export const won = (v: string, locale: string) =>
-  Number(v).toLocaleString(locale) + " KRW";
+export const won = (v: string, locale: string) => {
+  const whole = v.replace(/\.0+$/, "");
+  return (
+    (/^-?\d+$/.test(whole) ? BigInt(whole) : Number(v)).toLocaleString(locale) +
+    " KRW"
+  );
+};
 
 export function Statement({
   item,
@@ -85,11 +90,17 @@ export function Statement({
           <li key={line.code}>
             <div>
               <strong>{line.code === "BASE" ? t(line.name) : line.name}</strong>
-              <span>{t(kinds[line.kind])}</span>
+              <span>
+                {t(kinds[line.kind])}
+                {line.kind === "statutoryDeduction" &&
+                  line.amount.startsWith("-") && <> / {t("반환")}</>}
+              </span>
             </div>
             <strong>{won(line.amount, locale)}</strong>
             <p>
-              {line.code === "BASE" || line.code.startsWith("BENEFIT_")
+              {line.code === "BASE" ||
+              line.code.startsWith("BENEFIT_") ||
+              line.reason === "사회보험 고지 반영"
                 ? t(line.reason)
                 : line.reason}
             </p>

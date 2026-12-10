@@ -18,6 +18,7 @@ import {
   type LeaveBalance,
   type LeaveCommand,
   type LeaveOverview,
+  type LeavePolicy,
   type LeaveStatus,
 } from "../../contracts/leave";
 import { seoulDate } from "../../core/attendance";
@@ -41,6 +42,12 @@ import {
 } from "../db/schema";
 import { writeAudit } from "../employees/service";
 import { leaveSegments, overlap, segmentMinutes } from "./calculation";
+import {
+  allocatedByLegacyPolicy,
+  getStatutoryLots,
+  statutoryTransfersFromLegacy,
+} from "./accrual-ledger";
+import { leaveStatutoryAllocations } from "./accrual-tables";
 import {
   leaveCarryovers,
   leaveGrants,
@@ -87,12 +94,13 @@ async function authorize(tx: Tx, ctx: ExecutionContext, write: boolean) {
   return { actor, canSelf, canManage, all: actor.dataScope === "ALL" };
 }
 
-async function readBalance(
+export async function readBalance(
   tx: Tx,
   employeeId: string,
-  policyId: string,
+  policy: LeavePolicy,
   today: string,
 ): Promise<LeaveBalance> {
+  const { id: policyId } = policy;
   const [grant] = await tx
     .select({
       total: sql<number>`coalesce(sum(${leaveGrants.minutes}), 0)`.mapWith(
@@ -155,17 +163,31 @@ async function readBalance(
   const carryUnused = carriedIn - usage.carryPending - usage.carryUsed;
   const carryExpired =
     incoming && today > incoming.validThrough ? carryUnused : 0;
+  const allocated = await allocatedByLegacyPolicy(tx, employeeId, policyId);
+  const transferred = await statutoryTransfersFromLegacy(
+    tx,
+    employeeId,
+    policyId,
+  );
+  const statutoryAvailable =
+    Number(today.slice(0, 4)) === policy.year
+      ? (
+          await getStatutoryLots(tx, employeeId, policy.code, today, today)
+        ).reduce((sum, lot) => sum + lot.available, 0)
+      : 0;
   const regularAvailable =
     grant.total -
+    transferred -
     carriedOut -
-    (usage.pending - usage.carryPending) -
-    (usage.used - usage.carryUsed);
+    (usage.pending - usage.carryPending - allocated.pending) -
+    (usage.used - usage.carryUsed - allocated.used);
   return {
     policyId,
     granted: grant.total,
     pending: usage.pending,
     used: usage.used,
-    available: regularAvailable + carryUnused - carryExpired,
+    available:
+      regularAvailable + carryUnused - carryExpired + statutoryAvailable,
     regularAvailable,
     carriedIn,
     carriedOut,
@@ -173,6 +195,9 @@ async function readBalance(
     carryPending: usage.carryPending,
     carryUsed: usage.carryUsed,
     carryValidThrough: incoming?.validThrough ?? null,
+    statutoryAvailable,
+    statutoryPending: allocated.pending,
+    statutoryUsed: allocated.used,
   };
 }
 
@@ -261,9 +286,7 @@ export async function getLeaveOverview(
       const carryHistory: LeaveOverview["carryHistory"] = [];
       if (balanceTarget) {
         for (const policy of policies)
-          balances.push(
-            await readBalance(tx, balanceTarget.id, policy.id, today),
-          );
+          balances.push(await readBalance(tx, balanceTarget.id, policy, today));
         if (policies.length) {
           const policyIds = policies.map((policy) => policy.id);
           const transfers = await tx
@@ -320,7 +343,7 @@ export async function getLeaveOverview(
             const source = await readBalance(
               tx,
               balanceTarget.id,
-              sourcePolicy.id,
+              sourcePolicy,
               today,
             );
             carryOptions.push({ sourcePolicy, targetPolicy, source });
@@ -523,7 +546,7 @@ async function apply(
       throw invalid("이월 유효기한은 오늘부터 대상 연도 말일까지입니다.");
     if (cmd.minutes > cmd.limitMinutes)
       throw invalid("이월할 시간이 입력한 한도를 초과합니다.");
-    const remaining = await readBalance(tx, employee.id, source.id, today);
+    const remaining = await readBalance(tx, employee.id, source, today);
     if (remaining.carriedOut)
       throw conflict("이 직원의 해당 전년도 휴가는 이미 이월했습니다.");
     if (cmd.minutes > remaining.regularAvailable)
@@ -619,7 +642,7 @@ async function apply(
     if (existing.some((row) => overlap(row.segments, computed.segments)))
       throw conflict("이미 신청하거나 승인된 휴가와 시간이 겹칩니다.");
     const today = seoulDate(await serverTime(tx));
-    const balance = await readBalance(tx, employee.id, policy.id, today);
+    const balance = await readBalance(tx, employee.id, policy, today);
     const fromCarry =
       balance.carryValidThrough && cmd.date <= balance.carryValidThrough
         ? balance.carriedIn -
@@ -627,9 +650,44 @@ async function apply(
           balance.carryUsed -
           balance.carryExpired
         : 0;
-    if (computed.minutes > balance.regularAvailable + fromCarry)
+    const lots = await getStatutoryLots(
+      tx,
+      employee.id,
+      policy.code,
+      cmd.date,
+      today,
+    );
+    if (
+      computed.minutes >
+      balance.regularAvailable +
+        fromCarry +
+        lots.reduce((sum, lot) => sum + lot.available, 0)
+    )
       throw conflict("신청 가능한 휴가 잔액이 부족합니다.");
-    const carryMinutes = Math.min(computed.minutes, fromCarry);
+    const sources = [
+      ...lots,
+      ...(fromCarry > 0 && balance.carryValidThrough
+        ? [
+            {
+              id: null,
+              available: fromCarry,
+              validThrough: balance.carryValidThrough,
+            },
+          ]
+        : []),
+    ].sort((left, right) =>
+      left.validThrough.localeCompare(right.validThrough),
+    );
+    let unallocated = computed.minutes;
+    let carryMinutes = 0;
+    const statutory: { entitlementId: string; minutes: number }[] = [];
+    for (const source of sources) {
+      const minutes = Math.min(unallocated, source.available);
+      if (!minutes) continue;
+      if (source.id) statutory.push({ entitlementId: source.id, minutes });
+      else carryMinutes = minutes;
+      unallocated -= minutes;
+    }
     const [row] = await tx
       .insert(leaveRequests)
       .values({
@@ -645,12 +703,19 @@ async function apply(
         ...computed,
       })
       .returning({ id: leaveRequests.id });
+    if (statutory.length)
+      await tx
+        .insert(leaveStatutoryAllocations)
+        .values(statutory.map((part) => ({ ...part, requestId: row.id })));
     return {
       id: row.id,
       subjectIds: [employee.id, row.id],
-      changed: carryMinutes
-        ? ["minutes", "carryMinutes", "status"]
-        : ["minutes", "status"],
+      changed: [
+        "minutes",
+        "status",
+        ...(carryMinutes ? ["carryMinutes"] : []),
+        ...(statutory.length ? ["statutoryAllocations"] : []),
+      ],
     };
   }
 

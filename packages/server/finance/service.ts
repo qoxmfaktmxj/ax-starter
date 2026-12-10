@@ -437,6 +437,26 @@ async function auditSourcePosting(
   });
 }
 
+export function payrollPostingAmounts(
+  gross: string,
+  deduction: string,
+  net: string,
+) {
+  const creditOrDebit = financeMoney.parse(
+    deduction.startsWith("-") ? deduction.slice(1) : deduction,
+  );
+  const refund = deduction.startsWith("-");
+  return [
+    { code: "5100", debit: financeMoney.parse(gross), credit: "0" },
+    { code: "2200", debit: "0", credit: financeMoney.parse(net) },
+    {
+      code: "2300",
+      debit: refund ? creditOrDebit : "0",
+      credit: refund ? "0" : creditOrDebit,
+    },
+  ].filter(({ debit, credit }) => debit !== "0" || credit !== "0");
+}
+
 export async function postPayrollAccrual(
   tx: ApprovalTx,
   ctx: ExecutionContext,
@@ -445,39 +465,38 @@ export async function postPayrollAccrual(
   if (ctx.principal.kind !== "user")
     throw new ApiError(403, "FORBIDDEN", "사용자 계정이 필요합니다.");
   await assertFinancePostingOpen(tx, source.postingDate);
-  const gross = financeMoney.parse(source.gross);
-  const deduction = financeMoney.parse(source.deduction);
-  const net = financeMoney.parse(source.net);
-  const creditParts = [
-    { code: "2200", credit: net },
-    { code: "2300", credit: deduction },
-  ].filter(({ credit }) => credit !== "0");
+  const amounts = payrollPostingAmounts(
+    source.gross,
+    source.deduction,
+    source.net,
+  );
   const choices = await tx
     .select()
     .from(accounts)
     .where(
-      inArray(accounts.code, ["5100", ...creditParts.map(({ code }) => code)]),
+      inArray(
+        accounts.code,
+        amounts.map(({ code }) => code),
+      ),
     )
     .orderBy(accounts.id)
     .for("share");
-  const wages = choices.find(
-    ({ code, active, type }) => code === "5100" && active && type === "EXPENSE",
-  );
-  if (!wages) throw invalid("급여(5100) 계정의 사용 상태와 분류를 확인하세요.");
-  const lines = [
-    { accountId: wages.id, debit: gross, credit: "0" },
-    ...creditParts.map((part) => {
-      const account = choices.find(
-        ({ code, active, type }) =>
-          code === part.code && active && type === "LIABILITY",
+  const lines = amounts.map((part) => {
+    const wage = part.code === "5100";
+    const account = choices.find(
+      ({ code, active, type }) =>
+        code === part.code &&
+        active &&
+        type === (wage ? "EXPENSE" : "LIABILITY"),
+    );
+    if (!account)
+      throw invalid(
+        wage
+          ? "급여(5100) 계정의 사용 상태와 분류를 확인하세요."
+          : "미지급급여(2200)와 예수금(2300) 계정의 사용 상태와 분류를 확인하세요.",
       );
-      if (!account)
-        throw invalid(
-          "미지급급여(2200)와 예수금(2300) 계정의 사용 상태와 분류를 확인하세요.",
-        );
-      return { accountId: account.id, debit: "0", credit: part.credit };
-    }),
-  ];
+    return { accountId: account.id, debit: part.debit, credit: part.credit };
+  });
   const posted = await createPostedJournal(tx, source, lines);
   await auditSourcePosting(
     tx,

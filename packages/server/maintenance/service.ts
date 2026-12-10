@@ -11,7 +11,7 @@ import {
   requireGrant,
   type ApprovalTx,
 } from "../approvals/service";
-import { fixedAssets } from "../assets/tables";
+import { fixedAssets, assetDisposals } from "../assets/tables";
 import { ApiError } from "../auth/context";
 import { db } from "../db";
 import { employees, organizations } from "../db/schema";
@@ -90,7 +90,11 @@ export function readMaintenance(
             })
             .from(fixedAssets)
             .leftJoin(equipment, eq(fixedAssets.id, equipment.assetId))
-            .where(isNull(equipment.id))
+            .leftJoin(
+              assetDisposals,
+              eq(fixedAssets.id, assetDisposals.assetId),
+            )
+            .where(and(isNull(equipment.id), isNull(assetDisposals.assetId)))
             .orderBy(fixedAssets.code)
         : [];
       const assignees = await tx
@@ -217,6 +221,11 @@ export function executeMaintenance(ctx: ExecutionContext, body: unknown) {
                 .where(eq(fixedAssets.id, input.assetId))
                 .for("share");
               if (!asset) throw invalid("등록된 고정자산을 선택하세요.");
+              const [disposal] = await tx
+                .select({ id: assetDisposals.assetId })
+                .from(assetDisposals)
+                .where(eq(assetDisposals.assetId, asset.id));
+              if (disposal) throw invalid("이미 처분한 자산입니다.");
             }
             const [row] = await tx
               .insert(equipment)

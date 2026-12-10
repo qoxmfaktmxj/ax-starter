@@ -28,10 +28,25 @@ export const depreciationInput = z.strictObject({
   assetId: z.uuid(),
   expectedPeriod: z.int().min(1).max(600),
 });
+export const disposalInput = z.strictObject({
+  type: z.literal("dispose"),
+  requestId: z.uuid(),
+  assetId: z.uuid(),
+  expectedPosted: z.int().min(0).max(600),
+  kind: z.enum(["SALE", "SCRAP"]),
+  date: z.iso.date(),
+  proceeds: financeMoney,
+  vatAmount: financeMoney.optional(),
+  vatAccount: z.uuid().nullable().optional(),
+  bankAccount: z.uuid().nullable(),
+  gainLossAccount: z.uuid().nullable(),
+  reference: z.string().trim().min(1).max(160),
+});
 export const assetCommand = z.discriminatedUnion("type", [
   assetClassInput,
   assetInput,
   depreciationInput,
+  disposalInput,
 ]);
 export type AssetClass = {
   id: string;
@@ -52,6 +67,17 @@ export type AssetRow = {
   bookValue: string;
   nextDate: string | null;
   acquisitionJournalId: string;
+  disposal: {
+    kind: "SALE" | "SCRAP";
+    date: string;
+    proceeds: string;
+    vatAmount: string;
+    carryingValue: string;
+    gainLoss: string;
+    reference: string;
+    journalId: string;
+    journalNo: string | null;
+  } | null;
 };
 export type AssetCharge = {
   id: string;

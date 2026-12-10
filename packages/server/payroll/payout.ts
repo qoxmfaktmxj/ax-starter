@@ -21,7 +21,7 @@ import { ApiError } from "../auth/context";
 import { db } from "../db";
 import { auditEvents } from "../db/schema";
 import { lockFinanceMonth } from "../finance/posting-period";
-import { journalNumber } from "../finance/service";
+import { journalNumber, payrollPostingAmounts } from "../finance/service";
 import {
   financeAccounts,
   financeJournals,
@@ -124,11 +124,7 @@ async function payoutSnapshot(
             0n,
           )
       : null;
-    const expected = [
-      { code: "5100", debit: gross, credit: "0" },
-      { code: "2200", debit: "0", credit: net },
-      { code: "2300", debit: "0", credit: deductions },
-    ].filter(({ debit, credit }) => debit !== "0" || credit !== "0");
+    const expected = payrollPostingAmounts(gross, deductions, net);
     const matched =
       journal?.postedAt &&
       journal.postingDate === monthEnd(month + "-01") &&

@@ -12,7 +12,7 @@
 	}
 	@trailing path_regexp trailing ^(/[a-z][a-z-]*)/$
 	redir @trailing {re.trailing.1}{portal_query} 308
-	@portal path / /org-master /personnel /maintenance /retirement /subcontract /projects /performance /recruiting /hr-register /benefits /payroll /leave /training /work-regimes /lot-trace /finance /inventory-valuation /manufacturing /sales /assets /chat /my-profile /desktop-link /employees /purchase-receipts /purchase-orders /purchasing /my-requests /approvals /approval-policies /mail /audit /organization /design-system /login
+	@portal path / /org-master /personnel /maintenance /retirement /subcontract /projects /performance /recruiting /hr-register /benefits /payroll /leave /leave-accrual /training /work-regimes /lot-trace /finance /inventory-valuation /manufacturing /sales /assets /chat /my-profile /desktop-link /employees /purchase-receipts /purchase-orders /purchasing /my-requests /approvals /approval-policies /mail /audit /organization /design-system /login
 	handle @portal {
 		root * /srv
 		header Cache-Control "private, no-store"

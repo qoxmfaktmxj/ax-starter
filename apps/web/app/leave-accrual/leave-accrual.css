@@ -1,0 +1,66 @@
+.accrualSearch,
+.accrualForm {
+  display: grid;
+  gap: var(--space-3);
+}
+.accrualSearch,
+.accrualSelector {
+  max-width: 32rem;
+}
+.accrualForm fieldset {
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.accrualForm legend {
+  margin-block-end: var(--space-2);
+  font-weight: 650;
+}
+.accrualFields,
+.accrualTotals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--space-3);
+  align-items: end;
+}
+.accrualTotals {
+  margin: 0;
+}
+.accrualTotals dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.accrualExplanation {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.accrualScroll {
+  max-width: 100%;
+  overflow: auto;
+}
+.accrualTable {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: collapse;
+}
+.accrualTable :is(th, td) {
+  padding: var(--space-2);
+  text-align: start;
+  border-bottom: 1px solid var(--color-border);
+}
+.accrualTable input[type="number"] {
+  min-width: 4rem;
+}
+.purchaseWorkspace label.accrualCheck {
+  display: flex;
+  align-items: center;
+}
+.purchaseWorkspace label.accrualCheck input {
+  width: auto;
+  min-height: auto;
+}
+.accrualForm .accrualMonth {
+  margin-block: var(--space-3);
+}

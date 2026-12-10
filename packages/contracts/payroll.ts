@@ -1,6 +1,12 @@
 import { z } from "zod";
 import type { WorkRegimeDay } from "./day-work";
 import {
+  payrollInsuranceApplication,
+  payrollInsuranceNoticeFields,
+  type PayrollInsuranceEvidence,
+  type PayrollInsuranceNotice,
+} from "./payroll-insurance";
+import {
   withholdingApplication,
   type WithholdingEvidence,
 } from "./payroll-withholding";
@@ -29,6 +35,11 @@ const target = {
 };
 export const payrollCommand = z.discriminatedUnion("action", [
   z.strictObject({
+    action: z.literal("saveInsuranceNotice"),
+    ...target,
+    ...payrollInsuranceNoticeFields,
+  }),
+  z.strictObject({
     action: z.literal("saveItem"),
     requestId: z.uuid(),
     employeeNo: payrollEmployeeNo,
@@ -44,6 +55,7 @@ export const payrollCommand = z.discriminatedUnion("action", [
     payDate: z.iso.date(),
     statutoryVerification: z.string().trim().max(200),
     withholding: withholdingApplication.optional(),
+    insurance: z.array(payrollInsuranceApplication).max(4).optional(),
     rowVersion: version.nullable(),
     amounts: z
       .array(
@@ -117,6 +129,7 @@ export type PayrollSnapshot = {
   payDate: string;
   statutoryVerification: string;
   withholdingEvidence?: WithholdingEvidence;
+  insuranceEvidence?: PayrollInsuranceEvidence[];
   workRegimes?: PayrollRegimeBasis[];
   benefits: PayrollBenefit[];
   attendance: {
@@ -132,7 +145,11 @@ export type PayrollSnapshot = {
 };
 export type PayrollStatement = Omit<
   PayrollSnapshot,
-  "statutoryVerification" | "benefits" | "withholdingEvidence" | "workRegimes"
+  | "statutoryVerification"
+  | "benefits"
+  | "withholdingEvidence"
+  | "insuranceEvidence"
+  | "workRegimes"
 > & {
   month: string;
   status: "calculated" | "finalized";
@@ -148,6 +165,8 @@ export type PayrollView =
       afterRetirementMonth: boolean;
       statutoryVerification: string | null;
       withholdingEvidence?: WithholdingEvidence;
+      insuranceEvidence?: PayrollInsuranceEvidence[];
+      insuranceNotices?: PayrollInsuranceNotice[];
       workRegimes?: PayrollRegimeBasis[];
       benefits: PayrollBenefit[];
       items: PayrollItem[];
@@ -164,6 +183,7 @@ export type PayrollRegisterRow = {
   statement: PayrollStatement | null;
   statutoryVerification: string | null;
   withholdingEvidence?: WithholdingEvidence;
+  insuranceEvidence?: PayrollInsuranceEvidence[];
   workRegimes?: PayrollRegimeBasis[];
 };
 

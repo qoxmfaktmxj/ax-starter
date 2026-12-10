@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type BrowserContext } from "@playwright/test";
-import { fixturePassword } from "./login";
+import { signInWithPassword } from "./login";
 
 test("group chat keeps the inviter's per-invitation history choice after a new login", async ({
   browser,
@@ -13,10 +13,10 @@ test("group chat keeps the inviter's per-invitation history choice after a new l
       extraHTTPHeaders: { Origin: baseURL! },
     });
     contexts.push(c);
-    const r = await c.request.post("/api/auth/sign-in/username", {
-      data: { username, password: fixturePassword() },
-    });
-    expect(r.ok()).toBeTruthy();
+    const page = await c.newPage();
+    await signInWithPassword(page, username);
+    await expect(page).toHaveURL("/");
+    await page.close();
     return c;
   }
   async function change(c: BrowserContext, cmd: Record<string, unknown>) {

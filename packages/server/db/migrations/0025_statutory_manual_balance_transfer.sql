@@ -1,0 +1,2 @@
+ALTER TABLE "leave_statutory_manual_matches" ADD COLUMN "transferred_minutes" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+ALTER TABLE "leave_statutory_manual_matches" ADD CONSTRAINT "statutory_manual_match_transferred_valid" CHECK ("leave_statutory_manual_matches"."transferred_minutes" between 0 and "leave_statutory_manual_matches"."minutes");
