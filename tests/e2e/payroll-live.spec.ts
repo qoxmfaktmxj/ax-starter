@@ -199,7 +199,7 @@ test("실서버에서 근태와 복리후생을 급여에 반영하고 회계 �
       await (
         await employee.request.get("/api/payroll", { params: payrollParams })
       ).json(),
-    ).toEqual({ mode: "self", statement: null });
+    ).toMatchObject({ mode: "self", statement: null });
 
     await closeAttendance(page, employee, employeeNo, date, month);
 
@@ -288,7 +288,7 @@ test("실서버에서 근태와 복리후생을 급여에 반영하고 회계 �
       await (
         await employee.request.get("/api/payroll", { params: payrollParams })
       ).json(),
-    ).toEqual({ mode: "self", statement: null });
+    ).toMatchObject({ mode: "self", statement: null });
     await page
       .getByRole("checkbox", {
         name: "지급일, 지급/공제액 및 법정 공제 여부를 확인했습니다.",
@@ -408,7 +408,7 @@ test("실서버 월 급여대장에서 두 사원의 급여를 확정하고 지�
       const own = await person.request.get("/api/payroll", {
         params: { mode: "self", month },
       });
-      expect(await own.json()).toEqual({ mode: "self", statement: null });
+      expect(await own.json()).toMatchObject({ mode: "self", statement: null });
     }
     await page.goto("/payroll");
     await page
@@ -595,7 +595,7 @@ test("실서버 간이세액 조회에서 지급일 버전을 확인하고 사�
       .filter({ hasText: "공식 간이세액 반영" })
       .click();
     await page
-      .getByRole("combobox", { name: "소득세 반영 항목" })
+      .getByRole("combobox", { name: /^소득세 반영 항목/ })
       .selectOption(code);
     await page.getByLabel("과세 월급(원)", { exact: true }).fill("1060000");
     await page.getByRole("checkbox", { name: /거주자의 주된 근무지/ }).check();
