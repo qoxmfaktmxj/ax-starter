@@ -765,3 +765,4 @@ export * from "../sales/tax-invoice-tables";
 export * from "../org-master/reorganization-tables";
 export * from "../manufacturing/nonconformance-tables";
 export * from "../leave/promotion-tables";
+export * from "../purchasing/tables";

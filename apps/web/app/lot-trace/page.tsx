@@ -40,6 +40,7 @@ const kinds: Record<string, string> = {
   PRODUCTION: "생산 실적",
   SALES_ISSUE: "판매 출고",
   SALES_RETURN: "판매 반품",
+  PURCHASE_RETURN: "구매 반품",
   SUBCONTRACT_SEND: "외주 자재 지급",
   SUBCONTRACT_RECEIPT: "외주 완성품 입고",
   QUARANTINE: "부적합 격리",

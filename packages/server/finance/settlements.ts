@@ -30,6 +30,7 @@ import {
   inventoryValuationMovements,
   inventoryValuationSettings,
 } from "../manufacturing/valuation-tables";
+import { purchaseReturns } from "../purchasing/tables";
 import { inventoryInvoiceLines, validateInventoryAccounts } from "./inventory";
 import { assertFinancePostingOpen } from "./posting-period";
 import {
@@ -66,7 +67,12 @@ const receiptFields = {
   receivedNotBilledAccountId:
     inventoryValuationSettings.receivedNotBilledAccountId,
   priceVarianceAccountId: inventoryValuationSettings.priceVarianceAccountId,
+  // 청구 전 구매 반품은 청구할 수량과 미청구매입 상계액을 줄인다.
+  returnedQuantity: sql<number>`(select coalesce(sum(${purchaseReturns.quantity}), 0)::int from ${purchaseReturns} where ${purchaseReturns.receiptId} = ${purchaseReceipts.id} and ${purchaseReturns.invoiceId} is null)`,
+  returnedCost: sql<string>`(select coalesce(sum(${purchaseReturns.cost}), 0)::text from ${purchaseReturns} where ${purchaseReturns.receiptId} = ${purchaseReceipts.id} and ${purchaseReturns.invoiceId} is null)`,
 };
+const netValuation = (amount: string | null, returned: string) =>
+  amount === null ? null : (BigInt(amount) - BigInt(returned)).toString();
 
 function receiptRows(tx: ApprovalTx) {
   return tx
@@ -108,7 +114,12 @@ export async function billableFinanceReceipts(
     const page = pageNumber.parse(rawPage);
     const rows = await receiptRows(tx)
       .leftJoin(items, eq(items.receiptId, purchaseReceipts.id))
-      .where(isNull(items.id))
+      .where(
+        and(
+          isNull(items.id),
+          sql`${purchaseReceipts.quantity} > ${receiptFields.returnedQuantity}`,
+        ),
+      )
       .orderBy(desc(purchaseReceipts.receivedAt), purchaseReceipts.id)
       .limit(pageSize + 1)
       .offset((page - 1) * pageSize);
@@ -126,12 +137,14 @@ export async function billableFinanceReceipts(
             valuedOrg,
             valuedAmount,
             valuedDate,
+            returnedQuantity,
+            returnedCost,
           }) => ({
             id,
             orderNumber: "PO-" + orderSequence.toString().padStart(8, "0"),
             supplier,
             itemName,
-            quantity,
+            quantity: quantity - returnedQuantity,
             receivedDate: seoulDate.format(receivedAt),
             valuationStatus:
               valuedAmount !== null
@@ -139,7 +152,7 @@ export async function billableFinanceReceipts(
                 : valuedOrg
                   ? "WAITING"
                   : "LEGACY",
-            valuationAmount: valuedAmount,
+            valuationAmount: netValuation(valuedAmount, returnedCost),
             valuationDate:
               valuedAmount !== null && valuedDate
                 ? seoulDate.format(valuedDate)
@@ -226,9 +239,14 @@ export async function postPurchaseInvoice(
         );
         if (!credit?.active || credit.type !== "LIABILITY")
           throw invalid("매입채무(2100) 계정의 사용 상태와 분류를 확인하세요.");
-        const amount = (
-          BigInt(receipt.quantity) * BigInt(input.unitPrice)
-        ).toString();
+        const billable = receipt.quantity - receipt.returnedQuantity;
+        if (billable <= 0)
+          throw new ApiError(
+            409,
+            "ALREADY_RETURNED",
+            "전량 반품한 입고 행은 청구할 수 없습니다.",
+          );
+        const amount = (BigInt(billable) * BigInt(input.unitPrice)).toString();
         let lines;
         if (
           receipt.valuedAmount !== null &&
@@ -248,7 +266,10 @@ export async function postPurchaseInvoice(
             ...stockAccounts,
             payableAccountId: credit.id,
             amount,
-            receiptAmount: receipt.valuedAmount,
+            receiptAmount: netValuation(
+              receipt.valuedAmount,
+              receipt.returnedCost,
+            )!,
           });
         } else {
           if (
