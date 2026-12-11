@@ -24,6 +24,11 @@ import {
   type FinanceWorkspace,
 } from "../../contracts/finance";
 import type { ExecutionContext } from "../../core/authz";
+import type { PayrollLine } from "../../contracts/payroll";
+import {
+  payrollJournalLines,
+  type PayrollJournalRole,
+} from "../../core/payroll-tax";
 import { ApiError } from "../auth/context";
 import {
   approvalActor,
@@ -437,30 +442,52 @@ async function auditSourcePosting(
   });
 }
 
+export const payrollAccountTypes: Record<PayrollJournalRole, string[]> = {
+  earning: ["EXPENSE"],
+  payable: ["LIABILITY"],
+  deduction: ["LIABILITY", "ASSET"],
+};
+// 급여 명세 줄의 계정별 전표. 줄이 없으면 지급/공제 합계를 기본 계정으로 나눈다.
 export function payrollPostingAmounts(
   gross: string,
   deduction: string,
   net: string,
+  lines?: Pick<PayrollLine, "kind" | "amount" | "accountCode">[],
 ) {
-  const creditOrDebit = financeMoney.parse(
-    deduction.startsWith("-") ? deduction.slice(1) : deduction,
-  );
-  const refund = deduction.startsWith("-");
-  return [
-    { code: "5100", debit: financeMoney.parse(gross), credit: "0" },
-    { code: "2200", debit: "0", credit: financeMoney.parse(net) },
-    {
-      code: "2300",
-      debit: refund ? creditOrDebit : "0",
-      credit: refund ? "0" : creditOrDebit,
-    },
-  ].filter(({ debit, credit }) => debit !== "0" || credit !== "0");
+  try {
+    const parts = payrollJournalLines(
+      lines ?? [
+        { kind: "earning", amount: gross },
+        { kind: "statutoryDeduction", amount: deduction },
+      ],
+      net,
+    );
+    const earned = parts
+      .filter(({ role }) => role === "earning")
+      .reduce(
+        (sum, { debit, credit }) => sum + BigInt(debit) - BigInt(credit),
+        0n,
+      );
+    if (earned.toString() !== gross) throw new RangeError();
+    return parts.map((part) => ({
+      ...part,
+      debit: financeMoney.parse(part.debit),
+      credit: financeMoney.parse(part.credit),
+    }));
+  } catch {
+    throw invalid("급여 지급/공제 합계와 실지급액을 확인하세요.");
+  }
 }
 
 export async function postPayrollAccrual(
   tx: ApprovalTx,
   ctx: ExecutionContext,
-  source: PostingDetails & { gross: string; deduction: string; net: string },
+  source: PostingDetails & {
+    gross: string;
+    deduction: string;
+    net: string;
+    lines?: Pick<PayrollLine, "kind" | "amount" | "accountCode">[];
+  },
 ): Promise<FinanceJournal> {
   if (ctx.principal.kind !== "user")
     throw new ApiError(403, "FORBIDDEN", "사용자 계정이 필요합니다.");
@@ -469,6 +496,7 @@ export async function postPayrollAccrual(
     source.gross,
     source.deduction,
     source.net,
+    source.lines,
   );
   const choices = await tx
     .select()
@@ -482,18 +510,23 @@ export async function postPayrollAccrual(
     .orderBy(accounts.id)
     .for("share");
   const lines = amounts.map((part) => {
-    const wage = part.code === "5100";
     const account = choices.find(
       ({ code, active, type }) =>
         code === part.code &&
         active &&
-        type === (wage ? "EXPENSE" : "LIABILITY"),
+        payrollAccountTypes[part.role].includes(type),
     );
     if (!account)
       throw invalid(
-        wage
-          ? "급여(5100) 계정의 사용 상태와 분류를 확인하세요."
-          : "미지급급여(2200)와 예수금(2300) 계정의 사용 상태와 분류를 확인하세요.",
+        part.role === "earning"
+          ? "급여 지급 계정(" +
+              part.code +
+              ")의 사용 상태와 비용 분류를 확인하세요."
+          : part.role === "payable"
+            ? "미지급급여(2200) 계정의 사용 상태와 분류를 확인하세요."
+            : "급여 공제 계정(" +
+              part.code +
+              ")의 사용 상태와 부채/자산 분류를 확인하세요.",
       );
     return { accountId: account.id, debit: part.debit, credit: part.credit };
   });

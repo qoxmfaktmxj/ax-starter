@@ -8,7 +8,11 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
-import type { PayrollItemKind, PayrollSnapshot } from "../../contracts/payroll";
+import type {
+  PayrollItemKind,
+  PayrollNonTaxableKind,
+  PayrollSnapshot,
+} from "../../contracts/payroll";
 import { employees, organizations } from "../db/schema";
 
 export const payrollItems = pgTable(
@@ -23,6 +27,8 @@ export const payrollItems = pgTable(
     kind: text("kind").$type<PayrollItemKind>().notNull(),
     enabled: boolean("enabled").notNull(),
     rowVersion: integer("row_version").notNull().default(1),
+    accountCode: text("account_code"),
+    nonTaxable: text("non_taxable").$type<PayrollNonTaxableKind>(),
   },
   (t) => [unique().on(t.orgId, t.code)],
 );

@@ -63,6 +63,25 @@ import {
 } from "./salary-basis";
 import { readPayDateSuggestion } from "./pay-schedule";
 import { currentInsuranceNotices, saveInsuranceNotice } from "./insurance";
+import {
+  localIncomeTax,
+  localIncomeTaxRule,
+  localIncomeTaxSource,
+  nonTaxableAmount,
+  payrollDefaultAccounts,
+  payrollJournalLines,
+} from "../../core/payroll-tax";
+import type {
+  LocalIncomeTaxEvidence,
+  WithholdingEvidence,
+} from "../../contracts/payroll-withholding";
+import { financeAccounts } from "../db/schema";
+import { payrollAccountTypes } from "../finance/service";
+import {
+  taxProfileAt,
+  taxProfileScopeIssue,
+  taxProfileSummary,
+} from "../payroll-tax-profiles/service";
 
 import {
   requireManager,
@@ -83,6 +102,15 @@ const staffFields = {
 };
 type Staff = Pick<typeof employees.$inferSelect, keyof typeof staffFields>;
 type Run = typeof payrollRuns.$inferSelect;
+type TaxProfile = Awaited<ReturnType<typeof taxProfileAt>>;
+const profileTaxReason = "과세 프로필 기준 국세청 근로소득 간이세액표";
+const localTaxReason = "지방소득세 특별징수(소득세의 10%)";
+
+// 확정 전 계산분이 과세 프로필을 썼다면 같은 지급일의 현재 프로필과 비교한다.
+const taxProfileForRun = (tx: ApprovalTx, person: Staff, run?: Run | null) =>
+  run && !run.finalizedAt && run.snapshot.withholdingEvidence?.taxProfileId
+    ? taxProfileAt(tx, person.id, run.snapshot.payDate)
+    : Promise.resolve(undefined);
 type Closure = Pick<
   typeof dayWorkClosures.$inferSelect,
   "version" | "closedAt"
@@ -226,6 +254,7 @@ function draftIssue(
   benefits: PayrollBenefit[],
   insuranceNotices: PayrollInsuranceNotice[],
   salaryBasis: PayrollSalaryBasis,
+  taxProfile?: TaxProfile,
 ) {
   if (!run.snapshot.statutoryVerification)
     return "법정 공제 검증 근거를 입력하고 다시 계산하세요.";
@@ -236,6 +265,12 @@ function draftIssue(
       withholdingSourceForDate(run.snapshot.payDate)?.sourceSha256
   )
     return "간이세액표 버전이 변경되었습니다. 다시 조회하고 계산하세요.";
+  if (
+    evidence?.taxProfileId &&
+    (taxProfile?.id !== evidence.taxProfileId ||
+      taxProfile.rowVersion !== evidence.taxProfileRowVersion)
+  )
+    return "과세 프로필이 변경되었습니다. 다시 계산하세요.";
   if (benefitVersion(run.snapshot.benefits ?? []) !== benefitVersion(benefits))
     return "복리후생 급여 반영 내역이 변경되었습니다. 다시 계산하세요.";
   if (
@@ -433,6 +468,7 @@ export async function readPayrollRegister(
           benefits.get(person.id) ?? [],
           insuranceNotices.get(person.id) ?? [],
           salaryBasis!,
+          await taxProfileForRun(tx, person, run),
         );
         status = issue ? "stale" : "ready";
       }
@@ -510,6 +546,7 @@ async function lockPayrollInputs(
       (await currentInsuranceNotices(tx, person.orgId, [person.id], month)).get(
         person.id,
       ) ?? [],
+    taxProfile: await taxProfileForRun(tx, person, run),
   };
 }
 
@@ -520,6 +557,7 @@ function validateFinalization(
     benefits,
     insuranceNotices,
     salaryBasis,
+    taxProfile,
   }: Awaited<ReturnType<typeof lockPayrollInputs>>,
   person: Staff,
 ) {
@@ -531,6 +569,7 @@ function validateFinalization(
     benefits,
     insuranceNotices,
     salaryBasis,
+    taxProfile,
   );
   if (issue) throw conflict(issue);
   return run;
@@ -545,6 +584,7 @@ async function finalizeRun(tx: ApprovalTx, ctx: ExecutionContext, run: Run) {
     gross,
     deduction: deductions,
     net,
+    lines: run.snapshot.amounts,
   });
   await tx
     .update(payrollRuns)
@@ -656,7 +696,16 @@ export async function readPayroll(
             isNotNull(payrollRuns.finalizedAt),
           ),
         );
-      return { mode, statement: statement(run) };
+      const own = await taxProfileAt(
+        tx,
+        actor.employeeId,
+        seoulDate(new Date()),
+      );
+      return {
+        mode,
+        statement: statement(run),
+        taxProfile: own ? taxProfileSummary(own) : null,
+      };
     }
     requireManager(ctx, actor);
     const no = payrollEmployeeNo.safeParse(params.get("employeeNo"));
@@ -673,6 +722,8 @@ export async function readPayroll(
         kind: payrollItems.kind,
         enabled: payrollItems.enabled,
         rowVersion: payrollItems.rowVersion,
+        accountCode: payrollItems.accountCode,
+        nonTaxable: payrollItems.nonTaxable,
       })
       .from(payrollItems)
       .where(eq(payrollItems.orgId, person.orgId))
@@ -730,6 +781,18 @@ export async function readPayroll(
       subjectIds: [person.id],
       source: "web",
     });
+    const suggestedPayDate = await readPayDateSuggestion(
+      tx,
+      person.orgId,
+      month.data,
+    );
+    const profile = await taxProfileAt(
+      tx,
+      person.id,
+      run?.snapshot.payDate ??
+        suggestedPayDate?.payDate ??
+        monthEnd(month.data + "-01"),
+    );
     return {
       mode,
       employeeNo: person.employeeNo,
@@ -741,15 +804,16 @@ export async function readPayroll(
         : person.monthlySalary,
       salaryBasis: run?.finalizedAt ? undefined : salaryBasis,
       salaryBasisEvidence: run?.snapshot.salaryBasisEvidence,
-      suggestedPayDate: await readPayDateSuggestion(
-        tx,
-        person.orgId,
-        month.data,
-      ),
+      suggestedPayDate,
       attendanceClosed: Boolean(closure),
       afterRetirementMonth: afterRetirementMonth(person.retiredOn, month.data),
       statutoryVerification: run?.snapshot.statutoryVerification ?? null,
       withholdingEvidence: run?.snapshot.withholdingEvidence,
+      localIncomeTaxEvidence: run?.snapshot.localIncomeTaxEvidence,
+      taxProfile:
+        profile && (!scopedOrg || profile.orgId === scopedOrg)
+          ? taxProfileSummary(profile)
+          : null,
       insuranceEvidence: run?.snapshot.insuranceEvidence,
       insuranceNotices:
         (
@@ -787,7 +851,11 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
     if (data.action === "finalizeBatch")
       return finalizeBatch(tx, ctx, actor, data);
     const person = await personForPayroll(tx, actor, data.employeeNo, true);
-    const selected = data.action === "calculate" ? data.withholding : undefined;
+    const requested =
+      data.action === "calculate" ? data.withholding : undefined;
+    const selected = requested && "inputs" in requested ? requested : undefined;
+    const fromProfile =
+      requested && "source" in requested ? requested : undefined;
     const quote =
       selected && data.action === "calculate"
         ? quoteWithholding(data.payDate, selected.inputs)
@@ -801,7 +869,7 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
       throw conflict(
         "간이세액 결과가 변경되었습니다. 다시 조회하고 계산하세요.",
       );
-    const withholdingEvidence =
+    const manualEvidence: WithholdingEvidence | undefined =
       quote && selected
         ? {
             itemCode: selected.itemCode,
@@ -810,11 +878,24 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
             effectiveFrom: quote.effectiveFrom,
             sourceSha256: quote.sourceSha256,
             sourceUrl: quote.sourceUrl,
+            source: "manual",
+            ...(selected.overrideReason
+              ? { overrideReason: selected.overrideReason }
+              : {}),
           }
         : undefined;
+    let withholdingEvidence = manualEvidence;
     const recorded =
       data.action === "calculate"
-        ? { ...data, withholding: withholdingEvidence }
+        ? {
+            ...data,
+            withholding: manualEvidence
+              ? {
+                  ...manualEvidence,
+                  localTaxItemCode: selected?.localTaxItemCode,
+                }
+              : data.withholding,
+          }
         : data;
     return command(
       tx,
@@ -840,10 +921,39 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
             throw conflict(
               "급여 항목의 기준이 변경되었습니다. 다시 조회하세요.",
             );
+          const accountCode =
+            data.accountCode === undefined
+              ? (item?.accountCode ?? null)
+              : data.accountCode;
+          const nonTaxable =
+            data.nonTaxable === undefined
+              ? (item?.nonTaxable ?? null)
+              : data.nonTaxable;
+          if (nonTaxable && data.kind !== "earning")
+            throw invalid("비과세 구분은 지급 항목에만 지정하세요.");
+          if (accountCode) {
+            const [account] = await tx
+              .select()
+              .from(financeAccounts)
+              .where(eq(financeAccounts.code, accountCode))
+              .for("share");
+            if (
+              !account?.active ||
+              account.code === payrollDefaultAccounts.payable ||
+              !payrollAccountTypes[
+                data.kind === "earning" ? "earning" : "deduction"
+              ].includes(account.type)
+            )
+              throw invalid(
+                "지급 항목은 사용 중인 비용 계정을, 공제 항목은 미지급급여(2200)가 아닌 사용 중인 부채/자산 계정을 지정하세요.",
+              );
+          }
           const values = {
             name: data.name,
             kind: data.kind,
             enabled: data.enabled,
+            accountCode,
+            nonTaxable,
           };
           if (item) {
             await tx
@@ -898,7 +1008,54 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
         const monthly = totals(closure.days);
         const selections = data.insurance ?? [];
         const usedCodes = new Set(data.amounts.map(({ code }) => code));
-        if (selected) usedCodes.add(selected.itemCode);
+        const taxItemCode = selected?.itemCode ?? fromProfile?.itemCode;
+        const localItemCode =
+          selected?.localTaxItemCode ?? fromProfile?.localTaxItemCode;
+        const statutoryItem = (code: string) =>
+          items.some(
+            (item) => item.code === code && item.kind === "statutoryDeduction",
+          );
+        if (
+          taxItemCode &&
+          (!statutoryItem(taxItemCode) ||
+            usedCodes.has(taxItemCode) ||
+            (localItemCode &&
+              (!statutoryItem(localItemCode) ||
+                localItemCode === taxItemCode ||
+                usedCodes.has(localItemCode))))
+        )
+          throw invalid(
+            "사용 중인 소득세와 지방소득세 항목을 서로 다르게 지정하고 같은 항목의 수기 금액을 제거하세요.",
+          );
+        if (taxItemCode) usedCodes.add(taxItemCode);
+        if (localItemCode) usedCodes.add(localItemCode);
+        const scoped = actor.dataScope === "ORG" ? person.orgId : undefined;
+        const found = await taxProfileAt(tx, person.id, data.payDate);
+        if (fromProfile && found && scoped && found.orgId !== scoped)
+          throw conflict(taxProfileScopeIssue);
+        const profile =
+          found && (!scoped || found.orgId === scoped) ? found : undefined;
+        if (fromProfile && !profile)
+          throw conflict(
+            "지급일에 효력이 있는 과세 프로필이 없습니다. 과세 프로필을 등록하거나 간이세액을 직접 조회하세요.",
+          );
+        if (
+          selected &&
+          profile &&
+          (selected.inputs.familyCount !== profile.familyCount ||
+            selected.inputs.eligibleChildren !== profile.eligibleChildren ||
+            selected.inputs.rate !== profile.rate) &&
+          !selected.overrideReason
+        )
+          throw invalid(
+            "과세 프로필과 다른 공제대상가족 수, 자녀 수, 원천징수 비율로 계산하려면 변경 사유를 입력하세요.",
+          );
+        if (withholdingEvidence && profile)
+          withholdingEvidence = {
+            ...withholdingEvidence,
+            taxProfileId: profile.id,
+            taxProfileRowVersion: profile.rowVersion,
+          };
         const appliedNotices = new Set<string>();
         const insuranceEvidence: PayrollInsuranceEvidence[] = [];
         for (const { noticeId, itemCode } of selections) {
@@ -930,55 +1087,127 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
           ),
         );
         if (
-          ((!selected && !insuranceEvidence.length) || manualStatutory) &&
+          ((!taxItemCode && !insuranceEvidence.length) || manualStatutory) &&
           !data.statutoryVerification
         )
           throw invalid("수기 법정 공제 검증 근거를 입력하세요.");
-        if (
-          selected &&
-          (!items.some(
-            (item) =>
-              item.code === selected.itemCode &&
-              item.kind === "statutoryDeduction",
-          ) ||
-            data.amounts.some(({ code }) => code === selected.itemCode))
-        )
-          throw invalid(
-            "사용 중인 소득세 항목을 지정하고 같은 항목의 수기 금액을 제거하세요.",
+        const insuranceLines = insuranceEvidence.flatMap(
+          ({ itemCode, notice }) =>
+            notice.totalAmount !== "0"
+              ? [
+                  {
+                    code: itemCode,
+                    amount: notice.totalAmount,
+                    reason: "사회보험 고지 반영",
+                  },
+                ]
+              : [],
+        );
+        const baseReason =
+          salaryBasisEvidence.method === "single"
+            ? "적용일 기준 월 기본급"
+            : "확인한 월중 기본급";
+        const catalog = new Map(items.map((item) => [item.code, item]));
+        if (fromProfile && profile) {
+          // 공제 전 지급 합계에서 비과세 식대를 뺀 금액이 간이세액표 과세 월급이다.
+          const draft = calculateAmounts(
+            salaryBasisEvidence.baseAmount,
+            [...data.amounts, ...insuranceLines],
+            items,
+            benefits,
+            baseReason,
           );
-        const inputsWithTax =
-          withholdingEvidence && withholdingEvidence.incomeTax !== "0"
+          const nonTaxable = nonTaxableAmount(
+            draft.amounts.map((line) => ({
+              ...line,
+              nonTaxable: catalog.get(line.code)?.nonTaxable ?? null,
+            })),
+            profile.mealExempt,
+          );
+          const taxableMonthly = (
+            BigInt(draft.gross) - BigInt(nonTaxable)
+          ).toString();
+          const profileQuote = quoteWithholding(data.payDate, {
+            taxableMonthly,
+            familyCount: profile.familyCount,
+            eligibleChildren: profile.eligibleChildren,
+            rate: profile.rate,
+            regularResidentMain: true,
+          });
+          withholdingEvidence = {
+            itemCode: fromProfile.itemCode,
+            incomeTax: profileQuote.incomeTax,
+            rate: profileQuote.rate,
+            effectiveFrom: profileQuote.effectiveFrom,
+            sourceSha256: profileQuote.sourceSha256,
+            sourceUrl: profileQuote.sourceUrl,
+            source: "profile",
+            taxableMonthly,
+            nonTaxableAmount: nonTaxable,
+            taxProfileId: profile.id,
+            taxProfileRowVersion: profile.rowVersion,
+          };
+        }
+        const localIncomeTaxEvidence: LocalIncomeTaxEvidence | undefined =
+          withholdingEvidence && localItemCode
+            ? {
+                itemCode: localItemCode,
+                incomeTaxItemCode: withholdingEvidence.itemCode,
+                incomeTax: withholdingEvidence.incomeTax,
+                amount: localIncomeTax(withholdingEvidence.incomeTax),
+                rule: localIncomeTaxRule,
+                sourceUrl: localIncomeTaxSource,
+              }
+            : undefined;
+        const inputsWithTax = [
+          ...data.amounts,
+          ...(withholdingEvidence && withholdingEvidence.incomeTax !== "0"
             ? [
-                ...data.amounts,
                 {
                   code: withholdingEvidence.itemCode,
                   amount: withholdingEvidence.incomeTax,
-                  reason: "국세청 근로소득 간이세액표",
+                  reason: fromProfile
+                    ? profileTaxReason
+                    : "국세청 근로소득 간이세액표",
                 },
               ]
-            : data.amounts;
-        const amounts = calculateAmounts(
+            : []),
+          ...(localIncomeTaxEvidence && localIncomeTaxEvidence.amount !== "0"
+            ? [
+                {
+                  code: localIncomeTaxEvidence.itemCode,
+                  amount: localIncomeTaxEvidence.amount,
+                  reason: localTaxReason,
+                },
+              ]
+            : []),
+        ];
+        const calculated = calculateAmounts(
           salaryBasisEvidence.baseAmount,
-          [
-            ...inputsWithTax,
-            ...insuranceEvidence.flatMap(({ itemCode, notice }) =>
-              notice.totalAmount !== "0"
-                ? [
-                    {
-                      code: itemCode,
-                      amount: notice.totalAmount,
-                      reason: "사회보험 고지 반영",
-                    },
-                  ]
-                : [],
-            ),
-          ],
+          [...inputsWithTax, ...insuranceLines],
           items,
           benefits,
-          salaryBasisEvidence.method === "single"
-            ? "적용일 기준 월 기본급"
-            : "확인한 월중 기본급",
+          baseReason,
         );
+        // 계산 시점의 계정 매핑을 줄에 남겨 검토한 내용 그대로 전기한다.
+        const amounts = {
+          ...calculated,
+          amounts: calculated.amounts.map((line) => ({
+            ...line,
+            accountCode:
+              catalog.get(line.code)?.accountCode ??
+              (line.code === localIncomeTaxEvidence?.itemCode
+                ? payrollDefaultAccounts.localIncomeTax
+                : line.kind === "earning"
+                  ? payrollDefaultAccounts.earning
+                  : payrollDefaultAccounts.deduction),
+          })),
+        };
+        try {
+          payrollJournalLines(amounts.amounts, amounts.net);
+        } catch {
+          throw invalid("급여 항목의 계정 매핑을 확인하세요.");
+        }
         if (
           selected &&
           BigInt(selected.inputs.taxableMonthly) > BigInt(amounts.gross)
@@ -991,8 +1220,9 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
           salaryBasisEvidence,
           statutoryVerification:
             data.statutoryVerification ||
-            (selected ? "국세청 근로소득 간이세액표" : "사회보험 고지 반영"),
+            (taxItemCode ? "국세청 근로소득 간이세액표" : "사회보험 고지 반영"),
           ...(withholdingEvidence ? { withholdingEvidence } : {}),
+          ...(localIncomeTaxEvidence ? { localIncomeTaxEvidence } : {}),
           ...(insuranceEvidence.length ? { insuranceEvidence } : {}),
           workRegimes: payrollRegimeBasis(closure.days),
           benefits,

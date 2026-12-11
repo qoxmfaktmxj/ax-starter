@@ -759,6 +759,7 @@ export * from "../leave/accrual-tables";
 export * from "../retirement/severance-tables";
 export * from "../payroll/pay-schedule-tables";
 export * from "../payroll-profiles/tables";
+export * from "../payroll-tax-profiles/tables";
 export * from "../sales/return-tables";
 export * from "../sales/tax-invoice-tables";
 export * from "../org-master/reorganization-tables";

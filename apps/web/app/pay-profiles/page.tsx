@@ -19,6 +19,7 @@ import {
 } from "../purchasing/Workspace";
 import { useWorkspaceUser } from "../useWorkspaceUser";
 import { PaySchedulePanel } from "./PaySchedulePanel";
+import { TaxProfilePanel } from "./TaxProfilePanel";
 import "../manufacturing/manufacturing.css";
 import "./pay-profiles.css";
 
@@ -404,6 +405,12 @@ function Profiles({ canWrite }: { canWrite: boolean }) {
               cancelled={() => saved("급여 기준 예약을 취소했습니다.")}
             />
           )}
+          <TaxProfilePanel
+            key={"tax-profile/" + data.selected.id}
+            employeeId={data.selected.id}
+            asOf={data.asOf}
+            canWrite={Boolean(writeAllowed)}
+          />
         </>
       )}
     </>
