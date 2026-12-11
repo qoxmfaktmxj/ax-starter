@@ -79,7 +79,6 @@ export default function LoginScreen({
 
   return (
     <main className="loginPage">
-      <span aria-hidden="true" className="loginBand" />
       <div className="loginLayout">
         <div className="loginArtwork">
           <img

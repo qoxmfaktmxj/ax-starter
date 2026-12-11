@@ -33,18 +33,11 @@ for (const [width, height] of [
         /\/login-scene\/|\.glb\b|draco|three\.module/i.test(url),
       ),
     ).toEqual([]);
-    const transition = await page.locator(".loginBand").evaluate((band) => {
-      const style = getComputedStyle(band, "::after");
-      return [style.width, style.backgroundImage];
-    });
-    expect(transition[0]).toBe("28px");
-    expect(transition[1]).toContain("110deg");
-    expect(transition[1]).toContain("rgb(221, 235, 198)");
     await page.screenshot({ path: `output/isu-login/login-${width}.png` });
   });
 }
 
-test("CI 띠가 전체 상단에 닿고 공식 심볼과 슬로건 조합이 표시된다", async ({
+test("CI 매뉴얼에 없는 띠와 테두리 없이 공식 심볼과 슬로건 조합이 표시된다", async ({
   page,
 }) => {
   await page.goto("/login");
@@ -67,11 +60,7 @@ test("CI 띠가 전체 상단에 닿고 공식 심볼과 슬로건 조합이 표
     ]);
   });
   expect(colors).toEqual([["#99CA3C"], ["#008FD4"]]);
-  const main = await page.locator(".loginPage").boundingBox();
-  const band = await page.locator(".loginBand").boundingBox();
-  expect(band!.x).toBe(main!.x);
-  expect(band!.y).toBe(main!.y);
-  expect(band!.width).toBe(main!.width);
+  await expect(page.locator(".loginBand")).toHaveCount(0);
   const artwork = page.locator(".loginArtwork");
   await expect(artwork).toHaveCSS("background-image", "none");
   expect(
@@ -82,6 +71,6 @@ test("CI 띠가 전체 상단에 닿고 공식 심볼과 슬로건 조합이 표
   expect(
     await page
       .locator(".loginPage")
-      .evaluate((el) => getComputedStyle(el, "::before").borderBottomWidth),
-  ).toBe("1px");
+      .evaluate((el) => getComputedStyle(el, "::before").content),
+  ).toBe("none");
 });

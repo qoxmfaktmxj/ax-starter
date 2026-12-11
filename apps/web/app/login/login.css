@@ -15,41 +15,6 @@
   background: var(--color-surface);
   font-family: "AX Entry Sans", var(--font-sans);
 }
-.loginPage::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border: solid 1px;
-  border-image: linear-gradient(
-      90deg,
-      var(--brand-isu-blue) 87%,
-      var(--brand-isu-green) 89%
-    )
-    1;
-}
-.loginBand {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 5px;
-  background: linear-gradient(
-    90deg,
-    var(--brand-isu-blue) 88%,
-    var(--brand-isu-green) 88%
-  );
-}
-.loginBand::after {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 calc(88% - 14px);
-  width: 28px;
-  background: linear-gradient(
-    110deg,
-    var(--brand-isu-blue) 0 25%,
-    var(--brand-isu-band-highlight) 50%,
-    var(--brand-isu-green) 75% 100%
-  );
-}
 .loginLayout {
   display: grid;
   width: min(100%, 1450px);
