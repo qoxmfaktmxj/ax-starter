@@ -481,9 +481,13 @@ test("개시 잔량, 생산, 외주, 납품의 로트를 연결하고 작은 화
       ),
     ),
   ).toBe(true);
-  await expect(history).not.toContainText(
-    /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/,
-  );
+  // 원천 문서 열은 내부 ID가 아니라 문서 번호를 보여 준다. 외주 수탁 창고 코드는 시스템 생성값이라 제외한다.
+  for (const text of await history
+    .locator('[role="gridcell"][col-id="source"]')
+    .allInnerTexts())
+    expect(text).not.toMatch(
+      /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/,
+    );
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);

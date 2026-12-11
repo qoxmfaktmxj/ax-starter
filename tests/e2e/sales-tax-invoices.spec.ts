@@ -170,17 +170,14 @@ test("390px에서 청구 세금계산서를 작성, 발행하고 대사 상태�
     for (const name of ["청구별 세금계산서 대사", "세금계산서"]) {
       const panel = sales.getByRole("region", { name, exact: true });
       await expect(panel.locator(".ag-row").first()).toBeVisible();
+      // 가로 스크롤 영역이 넘치지 않으면 모든 열이 패널 안에 있다.
       expect(
         await panel
-          .locator(".ag-center-cols-viewport")
+          .locator(".ag-body-horizontal-scroll-viewport")
           .first()
-          .evaluate((viewport) => {
-            const columns = viewport.querySelector(".ag-center-cols-container");
-            return (
-              !!columns &&
-              columns.getBoundingClientRect().width <= viewport.clientWidth + 1
-            );
-          }),
+          .evaluate(
+            (viewport) => viewport.scrollWidth <= viewport.clientWidth + 1,
+          ),
       ).toBe(true);
     }
     await expect(
