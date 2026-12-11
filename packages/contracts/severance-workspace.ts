@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { severanceEvidence, type SeveranceResult } from "./severance";
+import { severancePayout, type SeveranceSettlement } from "./severance-tax";
 
 const money = z.string().regex(/^(0|[1-9][0-9]{0,15})$/);
 const doc = z.string().trim().min(1).max(160);
@@ -41,6 +42,13 @@ export const severanceCommand = z.discriminatedUnion("action", [
     action: z.literal("finalize"),
     rowVersion,
     reviewed: z.literal(true),
+  }),
+  z.strictObject({
+    ...target,
+    action: z.literal("settle"),
+    rowVersion,
+    reviewed: z.literal(true),
+    payout: severancePayout,
   }),
 ]);
 export type SeveranceDraftEvidence = z.output<typeof severanceDraftEvidence>;
@@ -85,6 +93,7 @@ export type SeveranceWorkspace = {
       evidence: SeveranceDraftEvidence;
       result: SeveranceResult;
       finalizedAt: string | null;
+      settlement: SeveranceSettlement | null;
     };
   };
 };

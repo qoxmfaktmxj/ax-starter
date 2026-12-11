@@ -47,4 +47,6 @@ AX의 확정 퇴직일자는 마지막 재직일로 쓰고, 평균임금 산정 
 
 DB형 급여의 하한이 유사해도 연금사업자 적립금 및 사용자 부족분 지급을 대사한다. DC형은 연간 임금총액 1/12 이상의 부담금과 납입/운용 근거를 확인한다. IRP 이전 원칙 및 예외, 실제 퇴직금 지급, 퇴직소득세/과세이연은 이 세전 산식 범위에서 분리한다. [DB형 급여수준](https://law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1016105257), [DC형 부담금](https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1030452237), [IRP 지급 원칙](https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1023689761), [국세청 퇴직소득세](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7880&mi=6600)
 
+확정 후 퇴직소득세, IRP 과세이연과 지급 전표는 [퇴직소득세와 퇴직금 지급 전표](SEVERANCE_TAX.md)에서 다룬다.
+
 계속근로 제외 검증이 포함된 산식은 `KR-STATUTORY-SEVERANCE-2026-12-v2`다. 기존 확정본은 당시 일수/금액과 버전을 보존한다. 기존 초안에 별도 근속 제외가 없으면 계속근로 제외일을 0일로 계산하고, 새 확정은 현행 규칙으로 대사한 결과를 사용한다.
