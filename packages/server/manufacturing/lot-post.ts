@@ -168,8 +168,12 @@ export async function writeLotMovements(
   const itemIds = new Set(tracked.map((row) => row.itemId));
   const activeLegs = legs.filter((leg) => itemIds.has(leg.itemId));
   if (!activeLegs.length && !submitted.length) return;
-  const transfer =
-    entry.kind === "TRANSFER" || entry.kind === "SUBCONTRACT_SEND";
+  const transfer = [
+    "TRANSFER",
+    "SUBCONTRACT_SEND",
+    "QUARANTINE",
+    "QUARANTINE_RELEASE",
+  ].includes(entry.kind);
   const expected = new Map(
     activeLegs.map((leg) => [
       legKey(
@@ -252,8 +256,9 @@ export async function writeLotMovements(
     }
   }
 
-  const production =
-    entry.kind === "PRODUCTION" || entry.kind === "SUBCONTRACT_RECEIPT";
+  const production = ["PRODUCTION", "SUBCONTRACT_RECEIPT", "REWORK"].includes(
+    entry.kind,
+  );
   const changes: (typeof movements.$inferInsert)[] = [];
   const inputLots = new Set<string>();
   const outputLots = new Set<string>();

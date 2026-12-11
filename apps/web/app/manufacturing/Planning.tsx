@@ -153,7 +153,7 @@ function PlanForm({
     subassemblyBoms,
   );
   const warehouses = data.warehouses
-    .filter((row) => !row.custodySupplierId)
+    .filter((row) => !row.custodySupplierId && !row.quarantine)
     .map((row) => ({ id: row.id, label: row.code + " / " + row.name }));
 
   function submit(event: FormEvent<HTMLFormElement>) {

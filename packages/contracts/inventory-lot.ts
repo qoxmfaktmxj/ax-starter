@@ -92,6 +92,20 @@ export type LotTrace = {
     subcontractOrderId: string | null;
     sourceReference: string | null;
   }[];
+  quality: {
+    lotId: string;
+    nonconformanceId: string;
+    code: string;
+    event:
+      | "QUARANTINE"
+      | "REWORK"
+      | "REINSPECTION_PASS"
+      | "REINSPECTION_FAIL"
+      | "SCRAP"
+      | "RELEASE";
+    quantity: string;
+    createdAt: string;
+  }[];
 };
 export type InventoryLotWorkspace = LotOptions & {
   orgId: string | null;

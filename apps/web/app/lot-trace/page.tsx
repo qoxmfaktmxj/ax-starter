@@ -1,7 +1,10 @@
 "use client";
 
 import { useCallback, useState, type FormEvent } from "react";
-import type { InventoryLotWorkspace as Workspace } from "@/packages/contracts/inventory-lot";
+import type {
+  InventoryLotWorkspace as Workspace,
+  LotTrace,
+} from "@/packages/contracts/inventory-lot";
 import { DataGrid } from "@/packages/grid/DataGrid";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import {
@@ -39,6 +42,10 @@ const kinds: Record<string, string> = {
   SALES_RETURN: "판매 반품",
   SUBCONTRACT_SEND: "외주 자재 지급",
   SUBCONTRACT_RECEIPT: "외주 완성품 입고",
+  QUARANTINE: "부적합 격리",
+  QUARANTINE_RELEASE: "격리 해제",
+  REWORK: "재작업",
+  SCRAP: "폐기",
 };
 const masterLabel = (row?: Master) => (row ? row.code + " / " + row.name : "");
 
@@ -235,6 +242,21 @@ const movementColumns = [
   column("date", "처리 시각"),
   column("source", "원천 문서"),
 ];
+const qualityEvents = {
+  QUARANTINE: "부적합 격리",
+  REWORK: "재작업",
+  REINSPECTION_PASS: "재검사 합격",
+  REINSPECTION_FAIL: "재검사 부적합",
+  SCRAP: "폐기",
+  RELEASE: "격리 해제",
+} satisfies Record<LotTrace["quality"][number]["event"], string>;
+const qualityColumns = [
+  column("lot", "로트 번호"),
+  column("event", "품질 처리"),
+  column("code", "부적합/재작업 코드"),
+  column("quantity", "수량"),
+  column("date", "처리 시각"),
+];
 const edgeColumns = [
   column("source", "원천 로트"),
   column("target", "산출 로트"),
@@ -376,6 +398,20 @@ function Trace({
                 row.entryId,
             }))}
           />
+          {trace.quality.length > 0 && (
+            <Table
+              title="품질 이력"
+              columns={qualityColumns}
+              rows={trace.quality.map((row, index) => ({
+                id: row.nonconformanceId + ":" + index,
+                lot: label(row.lotId),
+                event: t(qualityEvents[row.event]),
+                code: row.code,
+                quantity: lotQuantity(row.quantity),
+                date: dateFormat.format(new Date(row.createdAt)),
+              }))}
+            />
+          )}
         </>
       ) : (
         <FetchState {...remote} />
