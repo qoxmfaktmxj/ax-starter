@@ -1,16 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import Decimal from "decimal.js";
-import { alias } from "drizzle-orm/pg-core";
-import {
-  and,
-  desc,
-  eq,
-  inArray,
-  isNotNull,
-  lt,
-  notExists,
-  sql,
-} from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, lt, sql } from "drizzle-orm";
 import {
   planningCommand,
   type PlanDemand,
@@ -28,6 +18,7 @@ import { expandPlanning, Qty, addQuantity, quantityAt } from "./planning-bom";
 import { db } from "../db";
 import { organizations } from "../db/schema";
 import { salesDocuments } from "../sales/tables";
+import { pendingSalesLines } from "./sales-demand";
 import {
   createWorkOrder,
   lockInventory,
@@ -66,23 +57,8 @@ async function requireOrg(tx: ApprovalTx, access: Access, orgId: string) {
   if (!org) throw forbidden();
 }
 
-const deliveries = alias(salesDocuments, "delivered_order");
-function pendingSale(tx: ApprovalTx, orgId: string) {
-  return and(
-    eq(salesDocuments.orgId, orgId),
-    eq(salesDocuments.kind, "order"),
-    notExists(
-      tx
-        .select({ id: deliveries.id })
-        .from(deliveries)
-        .where(
-          and(
-            eq(deliveries.sourceId, salesDocuments.id),
-            eq(deliveries.kind, "delivery"),
-          ),
-        ),
-    ),
-  );
+function saleOrder(orgId: string) {
+  return and(eq(salesDocuments.orgId, orgId), eq(salesDocuments.kind, "order"));
 }
 
 export async function readPlanning(
@@ -114,8 +90,9 @@ export async function readPlanning(
           lines: salesDocuments.lines,
         })
         .from(salesDocuments)
-        .where(pendingSale(tx, orgId))
+        .where(saleOrder(orgId))
         .orderBy(desc(salesDocuments.number));
+      const pending = await pendingSalesLines(tx, orgId, salesRows);
       const generated = await tx
         .select({
           id: orders.id,
@@ -136,11 +113,13 @@ export async function readPlanning(
             .map(({ id, code, targetId }) => ({ id, code, targetId })),
         })),
         salesOrders: salesRows
-          .filter((row) => !unavailable.has(row.id))
+          .filter(
+            (row) => !unavailable.has(row.id) && pending.get(row.id)?.length,
+          )
           .map((row) => ({
             id: row.id,
             number: saleNumber(row.number),
-            lines: row.lines.map(({ itemId, quantity }) => ({
+            lines: (pending.get(row.id) ?? []).map(({ itemId, quantity }) => ({
               itemId,
               quantity,
             })),
@@ -155,6 +134,7 @@ async function selectedProducts(
   tx: ApprovalTx,
   orgId: string,
   demand: PlanDemand,
+  allowFulfilled: boolean,
 ) {
   const bomRows = await tx.select().from(boms).where(eq(boms.orgId, orgId));
   const routingRows = await tx
@@ -164,21 +144,26 @@ async function selectedProducts(
   const quantityByItem = new Map<string, string>();
   if (demand.kind === "SALES") {
     const [sale] = await tx
-      .select({ lines: salesDocuments.lines })
+      .select({ id: salesDocuments.id, lines: salesDocuments.lines })
       .from(salesDocuments)
-      .where(
-        and(pendingSale(tx, orgId), eq(salesDocuments.id, demand.orderId)),
-      );
-    if (!sale)
+      .where(and(saleOrder(orgId), eq(salesDocuments.id, demand.orderId)));
+    const remaining = sale
+      ? ((await pendingSalesLines(tx, orgId, [sale])).get(sale.id) ?? [])
+      : [];
+    if (!remaining.length)
       throw conflict(
         "수주가 이미 납품되었거나 이 조직의 미납 수주가 아닙니다.",
       );
-    for (const line of sale.lines)
+    for (const line of remaining)
       quantityByItem.set(line.itemId, line.quantity);
-    if (demand.lines.length !== quantityByItem.size)
-      throw conflict("수주 품목이 변경되었습니다. 새 계획을 등록하세요.");
   }
-  const products = demand.lines.map((line) => {
+  const activeLines =
+    demand.kind === "SALES" && allowFulfilled
+      ? demand.lines.filter((line) => quantityByItem.has(line.itemId))
+      : demand.lines;
+  if (demand.kind === "SALES" && activeLines.length !== quantityByItem.size)
+    throw conflict("수주 품목이 변경되었습니다. 새 계획을 등록하세요.");
+  const products = activeLines.map((line) => {
     const bom = bomRows.find((row) => row.id === line.bomId);
     if (!bom) throw invalid("이 조직의 BOM을 선택하세요.");
     if (
@@ -206,9 +191,19 @@ async function selectedProducts(
   };
 }
 
-async function calculate(tx: ApprovalTx, orgId: string, plan: PlanSource) {
+async function calculate(
+  tx: ApprovalTx,
+  orgId: string,
+  plan: PlanSource,
+  allowFulfilled = false,
+) {
   await requireWarehouses(tx, orgId, [plan.sourceId, plan.targetId]);
-  const selected = await selectedProducts(tx, orgId, plan.demand);
+  const selected = await selectedProducts(
+    tx,
+    orgId,
+    plan.demand,
+    allowFulfilled,
+  );
   const stamped = await tx
     .select({
       itemId: stockMovements.itemId,
@@ -255,6 +250,7 @@ async function calculate(tx: ApprovalTx, orgId: string, plan: PlanSource) {
       id: plans.id,
       targetId: plans.targetId,
       calculation: plans.calculation,
+      salesOrder: { id: salesDocuments.id, lines: salesDocuments.lines },
     })
     .from(plans)
     .innerJoin(salesDocuments, eq(plans.salesOrderId, salesDocuments.id))
@@ -262,17 +258,30 @@ async function calculate(tx: ApprovalTx, orgId: string, plan: PlanSource) {
       and(
         eq(plans.orgId, orgId),
         eq(plans.status, "CONVERTED"),
-        pendingSale(tx, orgId),
+        saleOrder(orgId),
       ),
     );
+  const pending = await pendingSalesLines(
+    tx,
+    orgId,
+    confirmed.map(({ salesOrder }) => salesOrder),
+  );
   for (const other of confirmed) {
     if (other.id === plan.id) continue;
-    for (const product of other.calculation.products)
-      addQuantity(
-        committed,
-        key(other.targetId, product.itemId),
-        product.demand,
-      );
+    const remaining = new Map(
+      pending
+        .get(other.salesOrder.id)
+        ?.map((row) => [row.itemId, row.quantity]),
+    );
+    for (const product of other.calculation.products) {
+      const outstanding = remaining.get(product.itemId);
+      if (outstanding)
+        addQuantity(
+          committed,
+          key(other.targetId, product.itemId),
+          Qty.min(product.demand, outstanding),
+        );
+    }
   }
 
   function amounts(warehouse: string, item: string) {
@@ -297,6 +306,8 @@ async function calculate(tx: ApprovalTx, orgId: string, plan: PlanSource) {
     (warehouseId, itemId, quantity) => {
       addQuantity(committed, key(warehouseId, itemId), quantity);
     },
+    plan.demand.kind === "SALES" &&
+      selected.products.length < plan.demand.lines.length,
   );
 }
 
@@ -364,7 +375,7 @@ export function executePlanning(ctx: ExecutionContext, body: unknown) {
             .where(eq(plans.id, plan.id));
           return { id: plan.id };
         }
-        const { calculation, work } = await calculate(tx, orgId, plan);
+        const { calculation, work } = await calculate(tx, orgId, plan, true);
         if (input.action === "refresh") {
           await tx
             .update(plans)

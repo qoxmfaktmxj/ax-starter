@@ -14,7 +14,11 @@ import {
   WorkspaceShell,
 } from "@/packages/ui/workspace/Workspace";
 import { clientUuid } from "../clientUuid";
-import { availableShortcuts, groupwareMenu } from "../home/navigation";
+import {
+  availableShortcuts,
+  canSeeSeverance,
+  groupwareMenu,
+} from "../home/navigation";
 import { leaveWorkspace } from "../leaveWorkspace";
 import { useDiscardGuard } from "../useDiscardGuard";
 import { scopeLabel, useWorkspaceUser } from "../useWorkspaceUser";
@@ -210,7 +214,10 @@ export default function RetirementPage() {
       onNavigate={(href) => {
         if (href !== "/retirement") guard.navigate(href);
       }}
-      menu={groupwareMenu(availableShortcuts(me.permissions), "/retirement")}
+      menu={groupwareMenu(
+        availableShortcuts(me.permissions, me),
+        "/retirement",
+      )}
     >
       <section className="workspaceMain retirementWorkspace">
         <header className="workspaceHeader">
@@ -397,6 +404,17 @@ export default function RetirementPage() {
                       <p>
                         {t("퇴직 사유")} / {selected.reason}
                       </p>
+                      {selected.status === "CONFIRMED" &&
+                        me &&
+                        canSeeSeverance(me.permissions, me) && (
+                          <ActionButton
+                            onClick={() =>
+                              guard.navigate("/severance?caseId=" + selected.id)
+                            }
+                          >
+                            {t("퇴직금 산정 열기")}
+                          </ActionButton>
+                        )}
                       <ul className="retirementItems">
                         {selected.items.map((item) => (
                           <li key={item.id}>

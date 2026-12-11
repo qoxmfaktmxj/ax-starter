@@ -88,3 +88,15 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.benefitBudget {
+  margin: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: var(--space-3);
+}
+.benefitBudget dd {
+  margin: var(--space-1) 0 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

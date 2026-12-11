@@ -250,7 +250,7 @@ export default function ApprovalsPage() {
       onSignOut={guard.signOut}
       onNavigate={guard.navigate}
       menu={groupwareMenu(
-        availableShortcuts(me.permissions),
+        availableShortcuts(me.permissions, me),
         "/approvals?box=" + (box === "mine" ? "mine" : "pending"),
       )}
     >

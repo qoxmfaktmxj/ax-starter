@@ -1,0 +1,43 @@
+.severanceForm {
+  display: grid;
+  gap: var(--space-3);
+}
+.severanceForm fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.severanceForm legend {
+  margin-block-end: var(--space-2);
+  font-weight: 650;
+}
+.severanceFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--space-3);
+  align-items: start;
+}
+.severanceTotals {
+  margin: 0;
+}
+.severanceTotals dd {
+  margin: 0;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.severanceForm .severanceRow {
+  margin-block: var(--space-3);
+  padding-block-end: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+.purchaseWorkspace label.severanceCheck {
+  display: flex;
+  align-items: center;
+  margin-block: var(--space-2);
+}
+.purchaseWorkspace label.severanceCheck input {
+  width: auto;
+  min-height: auto;
+}

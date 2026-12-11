@@ -127,7 +127,7 @@ export default function Chat() {
     <WorkspaceShell
       currentLabel="채팅"
       scopeLabel={scopeLabel(me.dataScope)}
-      menu={groupwareMenu(availableShortcuts(me.permissions), "/chat")}
+      menu={groupwareMenu(availableShortcuts(me.permissions, me), "/chat")}
       onSignOut={signOutWorkspace}
     >
       <section className="workspaceMain chatWorkspace">

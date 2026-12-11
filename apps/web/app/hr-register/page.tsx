@@ -272,7 +272,10 @@ export default function HrRegisterPage() {
       onNavigate={(href) => {
         if (href !== "/hr-register") guard.navigate(href);
       }}
-      menu={groupwareMenu(availableShortcuts(me.permissions), "/hr-register")}
+      menu={groupwareMenu(
+        availableShortcuts(me.permissions, me),
+        "/hr-register",
+      )}
     >
       <section className="workspaceMain hrRegister">
         <header className="workspaceHeader">

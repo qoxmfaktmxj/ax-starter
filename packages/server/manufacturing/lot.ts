@@ -18,6 +18,7 @@ import { ApiError } from "../auth/context";
 import { db } from "../db";
 import { organizations, purchaseOrders, purchaseReceipts } from "../db/schema";
 import { salesDocuments } from "../sales/tables";
+import { pendingSalesLines } from "./sales-demand";
 import {
   subcontractOperations,
   subcontractOrders,
@@ -59,7 +60,12 @@ const denied = () =>
 type Scope = { itemIds: string[]; warehouseId: string; inboundItemId?: string };
 export type OptionsSource =
   | { purpose: "manufacturing" }
-  | { purpose: "sales"; sourceId: string; warehouseId: string }
+  | {
+      purpose: "sales";
+      sourceId: string;
+      warehouseId: string;
+      itemIds?: string[];
+    }
   | { purpose: "subcontractSend" | "subcontractReceive"; orderId: string };
 
 function ownsOrganization(
@@ -151,7 +157,7 @@ export function readLotOptions(
         case "sales": {
           requireGrant(ctx, actor, "sales.manage");
           const [order] = await tx
-            .select({ lines: salesDocuments.lines })
+            .select({ id: salesDocuments.id, lines: salesDocuments.lines })
             .from(salesDocuments)
             .where(
               and(
@@ -171,8 +177,18 @@ export function readLotOptions(
               ),
             );
           if (!order || !warehouse) throw missing();
+          const remaining =
+            (await pendingSalesLines(tx, orgId, [order])).get(order.id) ?? [];
+          const selectedItemIds =
+            source.itemIds ?? remaining.map(({ itemId }) => itemId);
+          if (
+            selectedItemIds.some(
+              (id) => !remaining.some(({ itemId }) => itemId === id),
+            )
+          )
+            throw missing();
           return options(tx, orgId, {
-            itemIds: order.lines.map((line) => line.itemId),
+            itemIds: selectedItemIds,
             warehouseId: warehouse.id,
           });
         }

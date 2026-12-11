@@ -1,4 +1,8 @@
-import type { Permission } from "@/packages/core/authz";
+import type {
+  DataScope,
+  ExecutionContext,
+  Permission,
+} from "@/packages/core/authz";
 import type { WorkspaceIconName } from "@/packages/ui/workspace/WorkspaceIcon";
 
 const shortcuts: {
@@ -186,6 +190,14 @@ const shortcuts: {
     permissions: ["retirement.manage"],
   },
   {
+    label: "퇴직금",
+    href: "/severance",
+    icon: "people",
+    detail: "퇴직금 산정 근거와 확정 이력",
+    group: "HR",
+    permissions: ["retirement.manage", "payroll.manage"],
+  },
+  {
     label: "외주가공",
     href: "/subcontract",
     icon: "orders",
@@ -283,9 +295,30 @@ const shortcuts: {
   },
 ];
 
-export function availableShortcuts(permissions: readonly Permission[]) {
+type ShortcutAccess = {
+  dataScope: DataScope;
+  fields?: Pick<ExecutionContext["fieldGrants"], "salary">;
+  salaryRead?: boolean;
+};
+export function canSeeSeverance(
+  permissions: readonly Permission[],
+  access?: ShortcutAccess,
+) {
+  return (
+    access?.dataScope === "ALL" &&
+    (access.salaryRead ?? access.fields?.salary?.read) === true &&
+    permissions.includes("retirement.manage") &&
+    permissions.includes("payroll.manage")
+  );
+}
+export function availableShortcuts(
+  permissions: readonly Permission[],
+  access?: ShortcutAccess,
+) {
   return shortcuts.filter((item) =>
-    item.permissions.some((permission) => permissions.includes(permission)),
+    item.href === "/severance"
+      ? canSeeSeverance(permissions, access)
+      : item.permissions.some((permission) => permissions.includes(permission)),
   );
 }
 

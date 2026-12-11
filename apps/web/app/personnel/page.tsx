@@ -320,7 +320,7 @@ export default function PersonnelPage() {
       onNavigate={(href) => {
         if (href !== "/personnel") guard.navigate(href);
       }}
-      menu={groupwareMenu(availableShortcuts(me.permissions), "/personnel")}
+      menu={groupwareMenu(availableShortcuts(me.permissions, me), "/personnel")}
     >
       <section className="workspaceMain personnelWorkspace">
         <header className="workspaceHeader">

@@ -1,10 +1,11 @@
-import { can, type ExecutionContext } from "../../core/authz";
+import { can, canReadField, type ExecutionContext } from "../../core/authz";
 import { getOrganizationOverview } from "./service";
 
 export async function myProfile(ctx: ExecutionContext) {
   const account = {
     permissions: [...ctx.permissions],
     dataScope: ctx.dataScope,
+    salaryRead: canReadField(ctx, "salary"),
   };
   if (!can(ctx, "emp.read")) return { ...account, profile: null };
   const { self } = await getOrganizationOverview(ctx, "self");

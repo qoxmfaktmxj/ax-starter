@@ -1,7 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { benefitPayrollLabels } from "@/packages/contracts/benefits";
+import {
+  benefitCycleLabels,
+  benefitPayrollLabels,
+} from "@/packages/contracts/benefits";
 import type {
   BenefitPolicy,
   BenefitRequest,
@@ -117,13 +120,35 @@ export function ApplyForm({
               {t("신청 기간")} {policy.startsOn} ~ {policy.endsOn}
             </p>
           )}
+          {policy && policy.cycle !== "ONCE" && (
+            <dl aria-label={t("이번 기간 한도 현황")} className="benefitBudget">
+              <div>
+                <dt>{t(benefitCycleLabels[policy.cycle])}</dt>
+                <dd>
+                  {data.today.slice(0, policy.cycle === "MONTHLY" ? 7 : 4)}
+                </dd>
+              </div>
+              <div>
+                <dt>{t("심사 중 금액")}</dt>
+                <dd>{won.format(policy.pendingAmount)}</dd>
+              </div>
+              <div>
+                <dt>{t("승인 누계")}</dt>
+                <dd>{won.format(policy.approvedTotal)}</dd>
+              </div>
+              <div>
+                <dt>{t("신청 가능 잔액")}</dt>
+                <dd>{won.format(policy.availableAmount)}</dd>
+              </div>
+            </dl>
+          )}
           <TextField
             required
             label="신청 금액"
             type="number"
             min={1}
             step={1}
-            max={policy?.limitAmount}
+            max={policy?.availableAmount}
             value={amount}
             onChange={(event) => setAmount(event.target.value)}
           />
@@ -146,7 +171,7 @@ export function ApplyForm({
             primary
             pending={mutation.busy}
             pendingLabel={t("신청 중")}
-            disabled={!policy}
+            disabled={!policy || policy.availableAmount === 0}
           >
             {t("신청")}
           </ActionButton>
@@ -184,6 +209,7 @@ export function PolicyForm({
         code: policy?.code ?? fields.get("code"),
         name: fields.get("name"),
         limitAmount: Number(fields.get("limitAmount")),
+        cycle: policy?.cycle ?? fields.get("cycle"),
         startsOn: fields.get("startsOn"),
         endsOn: fields.get("endsOn"),
         active: fields.get("active") === "on",
@@ -244,6 +270,20 @@ export function PolicyForm({
           step={1}
           defaultValue={policy?.limitAmount}
         />
+        <label className="benefitControl">
+          {t("한도 주기")}
+          <select
+            name="cycle"
+            defaultValue={policy?.cycle ?? "ONCE"}
+            disabled={Boolean(policy)}
+          >
+            {Object.entries(benefitCycleLabels).map(([key, label]) => (
+              <option key={key} value={key}>
+                {t(label)}
+              </option>
+            ))}
+          </select>
+        </label>
         <TextField
           required
           label="시작일"

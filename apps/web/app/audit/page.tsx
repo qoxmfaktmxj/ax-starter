@@ -74,7 +74,9 @@ export default function AuditPage() {
   return (
     <WorkspaceShell
       menu={
-        me ? groupwareMenu(availableShortcuts(me.permissions), "/audit") : []
+        me
+          ? groupwareMenu(availableShortcuts(me.permissions, me), "/audit")
+          : []
       }
       scopeLabel={
         me

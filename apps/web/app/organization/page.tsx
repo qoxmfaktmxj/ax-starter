@@ -467,7 +467,10 @@ export default function OrganizationPage() {
           });
         else guard.navigate(href);
       }}
-      menu={groupwareMenu(availableShortcuts(me.permissions), "/organization")}
+      menu={groupwareMenu(
+        availableShortcuts(me.permissions, me),
+        "/organization",
+      )}
     >
       <section className="workspaceMain orgWorkspace">
         <header className="workspaceHeader">

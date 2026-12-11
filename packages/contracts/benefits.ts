@@ -14,6 +14,13 @@ export const benefitPayrollLabels = {
   companyDeduction: "급여 공제",
 } satisfies Record<BenefitPayrollKind, string>;
 const money = z.number().int().min(1).max(1_000_000_000);
+export const benefitCycles = ["ONCE", "MONTHLY", "ANNUAL"] as const;
+export type BenefitCycle = (typeof benefitCycles)[number];
+export const benefitCycleLabels = {
+  ONCE: "기간 중 1회",
+  MONTHLY: "매월 합산",
+  ANNUAL: "매년 합산",
+} satisfies Record<BenefitCycle, string>;
 
 export const benefitPolicyCommand = z
   .strictObject({
@@ -27,6 +34,7 @@ export const benefitPolicyCommand = z
       .regex(/^[A-Z0-9_-]{1,24}$/),
     name: z.string().trim().min(1).max(120),
     limitAmount: money,
+    cycle: z.enum(benefitCycles).optional(),
     startsOn: z.iso.date(),
     endsOn: z.iso.date(),
     active: z.boolean(),
@@ -74,6 +82,7 @@ export type BenefitPolicy = {
   code: string;
   name: string;
   limitAmount: number;
+  cycle: BenefitCycle;
   startsOn: string;
   endsOn: string;
   active: boolean;
@@ -88,6 +97,7 @@ export type BenefitRequest = {
   employeeName: string;
   orgName: string;
   limitAmount: number;
+  budgetPeriod: string | null;
   amount: number;
   description: string;
   status: BenefitStatus;
@@ -106,7 +116,11 @@ export type BenefitsWorkspace = {
   canManage: boolean;
   canManageGlobal: boolean;
   organizations: { id: string; name: string }[];
-  policies: BenefitPolicy[];
+  policies: (BenefitPolicy & {
+    availableAmount: number;
+    pendingAmount: number;
+    approvedTotal: number;
+  })[];
   manageablePolicies: BenefitPolicy[];
   history: BenefitRequest[];
   inbox: BenefitRequest[];

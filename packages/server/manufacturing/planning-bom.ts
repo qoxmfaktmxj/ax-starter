@@ -46,6 +46,7 @@ function buildGraph(
   products: PlanProduct[],
   catalog: ManufacturingBom[],
   selected: SubassemblyChoice[],
+  ignoreUnusedSubassemblies: boolean,
 ) {
   const byItem = new Map<string, ManufacturingBom[]>();
   const byId = new Map(catalog.map((bom) => [bom.id, bom]));
@@ -78,7 +79,10 @@ function buildGraph(
       incomingEdges.set(child, (incomingEdges.get(child) ?? 0) + 1);
     }
   }
-  if (selected.some(({ itemId }) => !graph.has(itemId)))
+  if (
+    !ignoreUnusedSubassemblies &&
+    selected.some(({ itemId }) => !graph.has(itemId))
+  )
     throw invalid("계획에 포함된 반제품의 BOM을 선택하세요.");
 
   // Aggregate every parent's requirement before expanding a shared child.
@@ -113,8 +117,14 @@ export function expandPlanning(
   targetId: string,
   amounts: (warehouseId: string, itemId: string) => Balance,
   reserve: (warehouseId: string, itemId: string, quantity: string) => void,
+  ignoreUnusedSubassemblies = false,
 ): { calculation: PlanCalculation; work: Work[] } {
-  const { graph, ordered } = buildGraph(selected, catalog, subassemblyChoices);
+  const { graph, ordered } = buildGraph(
+    selected,
+    catalog,
+    subassemblyChoices,
+    ignoreUnusedSubassemblies,
+  );
   const root = new Map<string, ProductNeed>();
   const products = selected.map(({ bom, quantity, routingId }) => {
     const balance = amounts(targetId, bom.productId);

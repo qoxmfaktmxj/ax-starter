@@ -17,6 +17,14 @@ const orgId = id;
 const money = z.string().regex(/^[1-9]\d{0,8}$/);
 const quantity = z.string().regex(/^[1-9]\d{0,5}$/);
 const source = { requestId, sourceId, orgId };
+const fulfillmentLines = z
+  .array(z.strictObject({ itemId: id, quantity }))
+  .min(1)
+  .max(20)
+  .refine(
+    (lines) => new Set(lines.map((line) => line.itemId)).size === lines.length,
+  )
+  .optional();
 
 export const salesCommand = z.discriminatedUnion("action", [
   z.object({
@@ -70,8 +78,13 @@ export const salesCommand = z.discriminatedUnion("action", [
     ...source,
     warehouseId: id,
     lotAllocations,
+    lines: fulfillmentLines,
   }),
-  z.object({ action: z.literal("invoice"), ...source }),
+  z.object({
+    action: z.literal("invoice"),
+    ...source,
+    lines: fulfillmentLines,
+  }),
 ]);
 
 export const salesQuery = z.object({
@@ -104,7 +117,9 @@ export type SalesDocument = {
   title: string;
   sourceNumber: string | null;
   nextNumber: string | null;
+  nextNumbers: string[];
   lines: SalesLine[];
+  remainingLines: SalesLine[];
   total: string;
   warehouseId: string | null;
   createdAt: string;

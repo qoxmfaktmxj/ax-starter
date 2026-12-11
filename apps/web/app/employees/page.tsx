@@ -1047,7 +1047,7 @@ export default function EmployeesPage() {
 
   return (
     <WorkspaceShell
-      menu={groupwareMenu(availableShortcuts(me.permissions), "/employees")}
+      menu={groupwareMenu(availableShortcuts(me.permissions, me), "/employees")}
       onNavigate={(href) =>
         void requestAction(href === "/employees" ? "browse" : { href })
       }

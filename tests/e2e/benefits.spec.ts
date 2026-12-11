@@ -3,6 +3,58 @@ import { expect, test } from "@playwright/test";
 import { signInWithPassword } from "./login";
 import { openWorkspacePage } from "./workspace-navigation";
 
+test("월별 복리후생의 심사 중 금액과 남은 한도를 모바일에서 확인한다", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const employeeContext = await browser.newContext({
+    baseURL,
+    viewport: { width: 390, height: 844 },
+  });
+  try {
+    const employee = await employeeContext.newPage(),
+      code = "MONTH-" + randomUUID().slice(0, 8).toUpperCase();
+    await signInWithPassword(page, "org-manager");
+    await expect(page).toHaveURL("/");
+    await page.goto("/benefits");
+    await page.getByRole("button", { name: "지원 기준", exact: true }).click();
+    const form = page.getByRole("region", { name: "지원 기준 등록" });
+    await form.getByLabel("지원 코드").fill(code);
+    await form.getByLabel("지원항목 이름").fill(code);
+    await form.getByLabel("지원 한도").fill("100000");
+    await form.getByLabel("한도 주기").selectOption("MONTHLY");
+    await form.getByLabel("종료일").fill("2099-12-31");
+    await form.getByRole("button", { name: "저장", exact: true }).click();
+    await expect(page.getByText("지원 기준을 저장했습니다.")).toBeVisible();
+    await signInWithPassword(employee, "purchase-user");
+    await expect(employee).toHaveURL("/");
+    await employee.goto("/benefits");
+    const apply = employee.getByRole("region", { name: "복리후생 신청" }),
+      select = apply.getByRole("combobox", { name: "지원항목", exact: true });
+    await select.selectOption({ label: code + " (" + code + ")" });
+    await apply.getByLabel("신청 금액").fill("60000");
+    await apply.getByLabel("신청 사유").fill("가상 도서 구입");
+    await apply.getByRole("button", { name: "신청", exact: true }).click();
+    await expect(employee.getByText("신청을 접수했습니다.")).toBeVisible();
+    await select.selectOption({ label: code + " (" + code + ")" });
+    await expect(apply.getByLabel("신청 금액")).toHaveAttribute("max", "40000");
+    await expect(apply.getByLabel("이번 기간 한도 현황")).toContainText(
+      "60,000",
+    );
+    await expect(apply.getByLabel("이번 기간 한도 현황")).toContainText(
+      "40,000",
+    );
+    expect(
+      await employee.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  } finally {
+    await employeeContext.close();
+  }
+});
+
 test("좁은 화면에서 신청을 회수하고 다시 신청한 건을 조직 관리자가 승인한다", async ({
   page,
   browser,
@@ -62,7 +114,10 @@ test("좁은 화면에서 신청을 회수하고 다시 신청한 건을 조직 
       .click();
     await page.getByRole("button", { name: "새로고침", exact: true }).click();
     const inbox = page.getByRole("region", { name: "처리 대기" });
-    await expect(inbox.getByText("처리할 신청이 없습니다.")).toBeVisible();
+    await expect(inbox).toBeVisible();
+    await expect(
+      inbox.getByRole("button", { name: new RegExp(code) }),
+    ).toHaveCount(0);
     await employee.getByRole("button", { name: "상세 닫기" }).click();
     await submit("합성 복리후생 신청");
     await page.getByRole("button", { name: "새로고침", exact: true }).click();

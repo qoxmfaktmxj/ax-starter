@@ -205,7 +205,7 @@ export default function Mail() {
       onNavigate={guard.navigate}
       onHome={() => guard.navigate("/")}
       onSignOut={guard.signOut}
-      menu={groupwareMenu(availableShortcuts(me.permissions), "/mail")}
+      menu={groupwareMenu(availableShortcuts(me.permissions, me), "/mail")}
     >
       <section className="workspaceMain mailWorkspace">
         <header className="workspaceHeader">

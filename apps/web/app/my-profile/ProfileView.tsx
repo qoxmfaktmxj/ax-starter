@@ -17,7 +17,10 @@ export function ProfileView({ data }: { data: MyProfile }) {
     <WorkspaceShell
       menu={
         data
-          ? groupwareMenu(availableShortcuts(data.permissions), "/my-profile")
+          ? groupwareMenu(
+              availableShortcuts(data.permissions, data),
+              "/my-profile",
+            )
           : []
       }
       currentLabel="내 인사정보"

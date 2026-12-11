@@ -70,6 +70,7 @@ const columns: GridColumn[] = [
     label: "문서번호",
     kind: "text",
     display: "identifier",
+    minWidth: 132,
     editable: false,
   },
   { field: "type", label: "문서 유형", kind: "text", editable: false },
@@ -82,6 +83,13 @@ const columns: GridColumn[] = [
 
 function newLine() {
   return { key: clientUuid(), itemId: "", quantity: "1", unitPrice: "" };
+}
+
+function remainingQuantity(document: SalesDocument, itemId: string) {
+  return (
+    document.remainingLines.find((line) => line.itemId === itemId)?.quantity ??
+    "0"
+  );
 }
 
 function Editor({
@@ -105,15 +113,47 @@ function Editor({
   const [recovery, setRecovery] = useState("");
   const [stage, setStage] = useState("OPEN");
   const [warehouseId, setWarehouseId] = useState("");
+  const partial = action === "delivery" || action === "invoice";
+  const [quantities, setQuantities] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      (partial ? (source?.remainingLines ?? []) : []).map((line) => [
+        line.itemId,
+        line.quantity,
+      ]),
+    ),
+  );
+  const remaining = partial ? (source?.remainingLines ?? []) : [];
+  const valid = remaining.every((line) => {
+    const value = quantities[line.itemId] ?? "";
+    return (
+      !value ||
+      (/^(0|[1-9]\d{0,5})$/.test(value) &&
+        BigInt(value) <= BigInt(line.quantity))
+    );
+  });
+  const selected = valid
+    ? remaining
+        .filter((line) => BigInt(quantities[line.itemId] || "0") > 0n)
+        .map((line) => ({ ...line, quantity: quantities[line.itemId] }))
+    : [];
+  const partialTotal = selected.reduce(
+    (sum, line) => sum + BigInt(line.quantity) * BigInt(line.unitPrice),
+    0n,
+  );
   const unauthorized = usePurchaseExpiry();
   const lotOptions = useRemote<LotOptions>(
-    action === "delivery" && source && warehouseId && data.orgId
+    action === "delivery" &&
+      source &&
+      warehouseId &&
+      data.orgId &&
+      selected.length
       ? "/api/manufacturing/lots/options?" +
           new URLSearchParams({
             purpose: "sales",
             orgId: data.orgId,
             sourceId: source.id,
             warehouseId,
+            itemIds: selected.map((line) => line.itemId).join(","),
           })
       : null,
     unauthorized,
@@ -123,7 +163,11 @@ function Editor({
   usePurchaseDraft({ dirty, busy: mutation.busy, recovery });
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (action === "delivery" && !lotOptions.data) return;
+    if (
+      (action === "delivery" && !lotOptions.data) ||
+      (partial && !selected.length)
+    )
+      return;
     const { values: fields, lotAllocations } = movementFields(
       event.currentTarget,
     );
@@ -142,7 +186,14 @@ function Editor({
               unitPrice: line.unitPrice,
             })),
           }
-        : {}),
+        : partial
+          ? {
+              lines: selected.map(({ itemId, quantity }) => ({
+                itemId,
+                quantity,
+              })),
+            }
+          : {}),
     };
     void mutation.run(async () => {
       const result = await mutation.send<{ number: string }>(url, payload);
@@ -170,13 +221,10 @@ function Editor({
           {source.number} / {source.title}
         </p>
       )}
-      {source && action !== "quotation" && (
+      {source && action !== "quotation" && !partial && (
         <p>
           {t("공급가액(KRW)")} {source.total}
         </p>
-      )}
-      {action === "delivery" && (
-        <p>{t("확정 시 선택한 창고에서 수주 수량 전부를 출고합니다.")}</p>
       )}
       {action === "invoice" && (
         <p>{t("확정 시 매출채권과 매출을 분개합니다.")}</p>
@@ -346,6 +394,53 @@ function Editor({
               </div>
             </>
           )}
+          {partial && source && (
+            <>
+              {remaining.map((line) => (
+                <div className="salesPartialLine" key={line.itemId}>
+                  <p>
+                    <strong>
+                      {line.code} / {line.name}
+                    </strong>
+                  </p>
+                  <p>
+                    {t("기처리량")}{" "}
+                    {(
+                      BigInt(
+                        source.lines.find(
+                          (original) => original.itemId === line.itemId,
+                        )?.quantity ?? line.quantity,
+                      ) - BigInt(line.quantity)
+                    ).toString()}{" "}
+                    {line.unit}
+                    {" / "}
+                    {t("잔량")} {line.quantity} {line.unit}
+                  </p>
+                  <TextField
+                    label={t("이번 수량") + " " + line.code}
+                    inputMode="numeric"
+                    value={quantities[line.itemId] ?? ""}
+                    onChange={(event) => {
+                      const quantity = event.target.value;
+                      setQuantities((previous) => ({
+                        ...previous,
+                        [line.itemId]: quantity,
+                      }));
+                      setDirty(true);
+                    }}
+                  />
+                </div>
+              ))}
+              {!valid && (
+                <p role="alert">
+                  {t("이번 수량은 잔량 이하의 정수로 입력하세요.")}
+                </p>
+              )}
+              <p role="status">
+                {t("이번 공급가액(KRW)")} {partialTotal.toString()}
+              </p>
+            </>
+          )}
           {action === "delivery" && (
             <label>
               {t("출고 창고")}
@@ -369,28 +464,20 @@ function Editor({
           {action === "delivery" &&
             source &&
             warehouseId &&
+            selected.length > 0 &&
             (lotOptions.data ? (
               <LotFields
                 options={lotOptions.data}
-                requirements={Array.from(
-                  new Set(source.lines.map((line) => line.itemId)),
-                ).map((itemId) => {
-                  const lines = source.lines.filter(
-                    (line) => line.itemId === itemId,
-                  );
-                  return {
-                    itemId,
-                    warehouseId,
-                    direction: "OUT",
-                    label: lines[0].code + " / " + lines[0].name,
-                    quantity: lines
-                      .reduce(
-                        (quantity, line) => quantity + BigInt(line.quantity),
-                        0n,
-                      )
-                      .toString(),
-                  };
-                })}
+                key={selected
+                  .map((line) => line.itemId + ":" + line.quantity)
+                  .join(",")}
+                requirements={selected.map((line) => ({
+                  itemId: line.itemId,
+                  warehouseId,
+                  direction: "OUT",
+                  label: line.code + " / " + line.name,
+                  quantity: line.quantity,
+                }))}
               />
             ) : (
               <FetchState {...lotOptions} />
@@ -404,7 +491,10 @@ function Editor({
               primary
               pending={mutation.busy}
               pendingLabel={t("처리 중")}
-              disabled={action === "delivery" && !lotOptions.data}
+              disabled={
+                (action === "delivery" && !lotOptions.data) ||
+                (partial && !selected.length)
+              }
             >
               {t(actionLabel[action])}
             </ActionButton>
@@ -480,9 +570,9 @@ function Documents({
               {t("원본 문서")} {document.sourceNumber}
             </p>
           )}
-          {document.nextNumber && (
+          {document.nextNumbers.length > 0 && (
             <p>
-              {t("다음 문서")} {document.nextNumber}
+              {t("다음 문서")} {document.nextNumbers.join(", ")}
             </p>
           )}
           {document.lines.length > 0 && (
@@ -491,6 +581,18 @@ function Documents({
                 <li key={line.itemId}>
                   {line.code} / {line.name}, {line.quantity} {line.unit},{" "}
                   {t("단가(KRW)")} {line.unitPrice}
+                  {(document.kind === "order" ||
+                    document.kind === "delivery") && (
+                    <p>
+                      {t("기처리량")}{" "}
+                      {(
+                        BigInt(line.quantity) -
+                        BigInt(remainingQuantity(document, line.itemId))
+                      ).toString()}{" "}
+                      {line.unit} / {t("잔량")}{" "}
+                      {remainingQuantity(document, line.itemId)} {line.unit}
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>
@@ -528,7 +630,11 @@ function SalesDesk() {
     return <p role="status">{t("판매 업무를 처리할 조직이 없습니다.")}</p>;
   const doc = data.documents.find((value) => value.id === selected);
   const followUp =
-    doc && !doc.nextNumber && doc.pipeline?.stage !== "LOST"
+    doc &&
+    (doc.kind === "order" || doc.kind === "delivery"
+      ? doc.remainingLines.length > 0
+      : !doc.nextNumber) &&
+    doc.pipeline?.stage !== "LOST"
       ? next[doc.kind]
       : null;
   const canAdvance =

@@ -6,6 +6,7 @@ import type {
 } from "../../packages/contracts/inventory-lot";
 import type { ManufacturingSnapshot } from "../../packages/contracts/manufacturing";
 import type { SalesWorkspace } from "../../packages/contracts/sales";
+import type { FinanceReports } from "../../packages/contracts/finance";
 import type { SubcontractWorkspace } from "../../packages/contracts/subcontract";
 import { signInWithPassword } from "./login";
 
@@ -23,7 +24,7 @@ test("개시 잔량, 생산, 외주, 납품의 로트를 연결하고 작은 화
   browser,
   baseURL,
 }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   const suffix = randomUUID().slice(0, 8);
   const made = "2025-04-01";
   const rawCode = "LOT-R-" + suffix;
@@ -139,7 +140,7 @@ test("개시 잔량, 생산, 외주, 납품의 로트를 연결하고 작은 화
     bomId,
     sourceId: source.id,
     targetId: target.id,
-    quantity: "2",
+    quantity: "5",
   });
   await page.goto("/manufacturing");
   await page.getByRole("button", { name: "생산", exact: true }).click();
@@ -153,7 +154,7 @@ test("개시 잔량, 생산, 외주, 납품의 로트를 연결하고 작은 화
   await production
     .getByRole("combobox", { name: "작업지시", exact: true })
     .selectOption(workOrder);
-  await production.getByLabel("수량", { exact: true }).fill("2");
+  await production.getByLabel("수량", { exact: true }).fill("5");
   const lotPath = "/api/manufacturing/lots?orgId=" + orgId;
   const lots: InventoryLotWorkspace = await (
     await page.request.get(lotPath)
@@ -163,7 +164,7 @@ test("개시 잔량, 생산, 외주, 납품의 로트를 연결하고 작은 화
     .getByRole("group", { name: /검사 소재.*출고 로트/ })
     .getByRole("combobox", { name: "로트 선택 1" })
     .selectOption(openingId);
-  await production.getByLabel("배부 수량", { exact: true }).fill("2");
+  await production.getByLabel("배부 수량", { exact: true }).fill("5");
   await production.getByLabel("로트 번호", { exact: true }).fill(productionLot);
   await production.getByLabel("제조일").fill(made);
   await production
@@ -197,7 +198,7 @@ test("개시 잔량, 생산, 외주, 납품의 로트를 연결하고 작은 화
     const quotation = await salesWrite<{ id: string }>({
       action: "quotation",
       sourceId: opportunity.id,
-      lines: [{ itemId: product.id, quantity: "1", unitPrice: "500" }],
+      lines: [{ itemId: product.id, quantity: "4", unitPrice: "500" }],
     });
     const order = await salesWrite<{ id: string; number: string }>({
       action: "order",
@@ -219,30 +220,155 @@ test("개시 잔량, 생산, 외주, 납품의 로트를 연결하고 작은 화
     expect(
       options.balances.every(({ warehouseId }) => warehouseId === target.id),
     ).toBe(true);
+    await sales.setViewportSize({ width: 390, height: 844 });
     await sales.goto("/sales");
-    await sales
-      .getByRole("region", { name: "판매 문서" })
-      .getByRole("row")
-      .filter({ hasText: order.number })
-      .click();
+    const choose = (number: string) =>
+      sales
+        .getByRole("region", { name: "판매 문서" })
+        .getByRole("gridcell", { name: number, exact: true })
+        .click();
+    await choose(order.number);
     await sales.getByRole("button", { name: "납품 확정", exact: true }).click();
     const delivery = sales.getByRole("region", {
       name: "납품 확정",
       exact: true,
     });
+    await delivery.getByLabel("이번 수량 " + finishedCode).fill("5");
+    await expect(
+      delivery.getByRole("button", { name: "납품 확정", exact: true }),
+    ).toBeDisabled();
+    await delivery.getByLabel("이번 수량 " + finishedCode).fill("3");
+    await expect(delivery.getByText("이번 공급가액(KRW) 1500")).toBeVisible();
     await delivery
       .getByRole("combobox", { name: "출고 창고", exact: true })
       .selectOption(target.id);
     await delivery
       .getByRole("combobox", { name: "로트 선택 1" })
       .selectOption(options.lots[0].id);
-    await delivery.getByLabel("배부 수량").fill("1");
+    await expect(delivery.getByLabel("배부 수량")).toHaveValue("3");
     await delivery
       .getByRole("button", { name: "납품 확정", exact: true })
       .click();
     await expect(
       sales.getByRole("status").filter({ hasText: "저장했습니다." }),
     ).toBeVisible();
+    const workspace = async (): Promise<SalesWorkspace> =>
+      (await sales.request.get("/api/sales")).json();
+    const firstDelivery = (await workspace()).documents.find(
+      (doc) => doc.kind === "delivery" && doc.sourceNumber === order.number,
+    )!;
+    await choose(order.number);
+    await expect(sales.getByText("기처리량 3 EA / 잔량 1 EA")).toBeVisible();
+    await sales.getByRole("button", { name: "납품 확정", exact: true }).click();
+    await expect(delivery.getByLabel("이번 수량 " + finishedCode)).toHaveValue(
+      "1",
+    );
+    await delivery
+      .getByRole("combobox", { name: "출고 창고", exact: true })
+      .selectOption(target.id);
+    await delivery
+      .getByRole("combobox", { name: "로트 선택 1" })
+      .selectOption(options.lots[0].id);
+    await delivery
+      .getByRole("button", { name: "납품 확정", exact: true })
+      .click();
+    await expect(delivery).toHaveCount(0);
+    const deliveries = (await workspace()).documents.filter(
+      (doc) => doc.kind === "delivery" && doc.sourceNumber === order.number,
+    );
+    expect(deliveries.map(({ total }) => total).sort()).toEqual([
+      "1500",
+      "500",
+    ]);
+    await choose(order.number);
+    for (const { number } of deliveries)
+      await expect(sales.locator(".salesDetail")).toContainText(number);
+    await expect(
+      sales.getByRole("button", { name: "납품 확정", exact: true }),
+    ).toHaveCount(0);
+    const invoice = sales.getByRole("region", {
+      name: "청구 확정",
+      exact: true,
+    });
+    async function bill(number: string, amount: string) {
+      await choose(number);
+      await sales
+        .getByRole("button", { name: "청구 확정", exact: true })
+        .click();
+      await invoice.getByLabel("이번 수량 " + finishedCode).fill(amount);
+      await invoice
+        .getByRole("button", { name: "청구 확정", exact: true })
+        .click();
+      await expect(invoice).toHaveCount(0);
+    }
+    await bill(firstDelivery.number, "1");
+    await choose(firstDelivery.number);
+    await expect(sales.getByText("기처리량 1 EA / 잔량 2 EA")).toBeVisible();
+    await bill(firstDelivery.number, "2");
+    await bill(
+      deliveries.find((doc) => doc.id !== firstDelivery.id)!.number,
+      "1",
+    );
+    const invoiced = (await workspace()).documents.filter(
+      (doc) =>
+        doc.kind === "invoice" &&
+        deliveries.some(({ number }) => number === doc.sourceNumber),
+    );
+    expect(invoiced.map(({ total }) => total).sort()).toEqual([
+      "1000",
+      "500",
+      "500",
+    ]);
+    const financeContext = await browser.newContext({ baseURL });
+    try {
+      const finance = await financeContext.newPage();
+      await signInWithPassword(finance, "finance-manager");
+      await expect(finance).toHaveURL("/");
+      const postingDate = new Intl.DateTimeFormat("sv-SE", {
+        timeZone: "Asia/Seoul",
+      }).format(new Date(invoiced[0].createdAt));
+      const matched = [];
+      for (
+        let number = 1;
+        number <= 10 && matched.length < invoiced.length * 2;
+        number++
+      ) {
+        const response = await finance.request.get("/api/finance/reports", {
+          params: { from: postingDate, to: postingDate, page: number },
+        });
+        expect(response.ok(), await response.text()).toBe(true);
+        const report = (await response.json()) as FinanceReports;
+        matched.push(
+          ...report.ledger.filter((line) =>
+            invoiced.some(({ number }) => number === line.description),
+          ),
+        );
+        if (!report.hasNext) break;
+      }
+      for (const { number, total } of invoiced) {
+        expect(matched.filter((line) => line.description === number)).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              accountCode: "1100",
+              debit: total,
+              credit: "0",
+            }),
+            expect.objectContaining({
+              accountCode: "4100",
+              debit: "0",
+              credit: total,
+            }),
+          ]),
+        );
+      }
+    } finally {
+      await financeContext.close();
+    }
+    await choose(firstDelivery.number);
+    await expect(sales.getByText("기처리량 3 EA / 잔량 0 EA")).toBeVisible();
+    expect(
+      await sales.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(390);
   } finally {
     await salesContext.close();
   }

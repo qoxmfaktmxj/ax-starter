@@ -15,6 +15,7 @@ import { appUsers, employees, organizations } from "../db/schema";
 import type {
   BenefitPayrollKind,
   BenefitStatus,
+  BenefitCycle,
 } from "../../contracts/benefits";
 
 export const benefitPolicies = pgTable(
@@ -25,6 +26,7 @@ export const benefitPolicies = pgTable(
     code: text("code").notNull(),
     name: text("name").notNull(),
     limitAmount: integer("limit_amount").notNull(),
+    cycle: text("budget_cycle").$type<BenefitCycle>().notNull().default("ONCE"),
     startsOn: date("starts_on").notNull(),
     endsOn: date("ends_on").notNull(),
     active: boolean("active").notNull().default(true),
@@ -43,6 +45,10 @@ export const benefitPolicies = pgTable(
       sql`${t.startsOn} <= ${t.endsOn} and ${t.limitAmount} between 1 and 1000000000`,
     ),
     check(
+      "benefit_policy_cycle",
+      sql`${t.cycle} in ('ONCE','MONTHLY','ANNUAL')`,
+    ),
+    check(
       "benefit_policy_payroll_kind_valid",
       sql`${t.payrollKind} in ('earning', 'companyDeduction')`,
     ),
@@ -57,6 +63,7 @@ export const benefitRequests = pgTable(
       .notNull()
       .references(() => benefitPolicies.id),
     policyVersion: integer("policy_version").notNull(),
+    budgetPeriod: text("budget_period"),
     benefitName: text("benefit_name").notNull(),
     employeeId: uuid("employee_id")
       .notNull()
@@ -82,7 +89,18 @@ export const benefitRequests = pgTable(
   (t) => [
     uniqueIndex("benefit_request_live_policy")
       .on(t.employeeId, t.policyId)
-      .where(sql`${t.status} in ('PENDING', 'APPROVED')`),
+      .where(
+        sql`${t.budgetPeriod} is null and ${t.status} in ('PENDING', 'APPROVED')`,
+      ),
+    index("benefit_request_budget_usage").on(
+      t.employeeId,
+      t.policyId,
+      t.budgetPeriod,
+    ),
+    check(
+      "benefit_request_budget_period",
+      sql`${t.budgetPeriod} is null or ${t.budgetPeriod} ~ '^[0-9]{4}(-(0[1-9]|1[0-2]))?$'`,
+    ),
     index("benefit_request_org_queue").on(t.orgId, t.status, t.submittedAt),
     index("benefit_request_employee_history").on(t.employeeId, t.submittedAt),
     index("benefit_request_payroll_month")

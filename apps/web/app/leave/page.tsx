@@ -273,7 +273,7 @@ export default function LeavePage() {
       onNavigate={(href) => {
         if (href !== "/leave") guard.navigate(href);
       }}
-      menu={groupwareMenu(availableShortcuts(me.permissions), "/leave")}
+      menu={groupwareMenu(availableShortcuts(me.permissions, me), "/leave")}
     >
       <section className="workspaceMain leaveWorkspace">
         <header className="workspaceHeader">

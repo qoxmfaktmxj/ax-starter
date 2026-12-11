@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { benefitPayrollLabels } from "@/packages/contracts/benefits";
+import {
+  benefitCycleLabels,
+  benefitPayrollLabels,
+} from "@/packages/contracts/benefits";
 import type {
   BenefitRequest,
   BenefitsWorkspace,
@@ -78,6 +81,12 @@ function RequestDetail({
           <dd>{t(statuses[row.status])}</dd>
           <dt>{t("지원 한도")}</dt>
           <dd>{won.format(row.limitAmount)}</dd>
+          {row.budgetPeriod && (
+            <>
+              <dt>{t("한도 귀속기간")}</dt>
+              <dd>{row.budgetPeriod}</dd>
+            </>
+          )}
           <dt>{t("신청 금액")}</dt>
           <dd>{won.format(row.amount)}</dd>
           <dt>{t("신청 사유")}</dt>
@@ -261,7 +270,10 @@ function Benefits({ self }: { self: boolean }) {
                             )?.name
                           : t("전사")}
                       </span>
-                      <span>{won.format(item.limitAmount)}</span>
+                      <span>
+                        {won.format(item.limitAmount)} /{" "}
+                        {t(benefitCycleLabels[item.cycle])}
+                      </span>
                       <span>
                         {item.startsOn} ~ {item.endsOn} /{" "}
                         {t(item.active ? "접수 허용" : "접수 중지")}
@@ -297,9 +309,18 @@ function Benefits({ self }: { self: boolean }) {
                         {item.benefitName}
                         {review ? " / " + item.employeeName : ""}
                       </strong>
-                      <span>{won.format(item.amount)}</span>
                       <span>
-                        {review ? item.orgName : t(statuses[item.status])}
+                        {won.format(item.approvedAmount ?? item.amount)}
+                      </span>
+                      <span>
+                        {review
+                          ? item.orgName
+                          : t(
+                              item.status === "APPROVED" &&
+                                item.approvedAmount !== item.amount
+                                ? "부분 승인"
+                                : statuses[item.status],
+                            )}
                       </span>
                       <time dateTime={item.submittedAt}>
                         {dateFormat.format(new Date(item.submittedAt))}
@@ -387,7 +408,10 @@ export default function Page() {
           onHome={() => request(() => leaveWorkspace("/"))}
           onNavigate={(href) => request(() => leaveWorkspace(href))}
           onSignOut={() => request(() => signOutWorkspace(onUncertainExpired))}
-          menu={groupwareMenu(availableShortcuts(me.permissions), "/benefits")}
+          menu={groupwareMenu(
+            availableShortcuts(me.permissions, me),
+            "/benefits",
+          )}
         >
           <section
             className="workspaceMain inboxWorkspace"

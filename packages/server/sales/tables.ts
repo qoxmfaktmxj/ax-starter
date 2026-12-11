@@ -10,6 +10,7 @@ import {
   pgTable,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
@@ -44,7 +45,7 @@ export const salesDocuments = pgTable(
       .references(() => organizations.id),
     number: bigserial("number", { mode: "bigint" }).notNull().unique(),
     kind: varchar("kind", { length: 16 }).notNull().$type<SalesKind>(),
-    sourceId: uuid("source_id").unique(),
+    sourceId: uuid("source_id"),
     customerId: uuid("customer_id").notNull(),
     customerName: varchar("customer_name", { length: 120 }).notNull(),
     title: varchar("title", { length: 120 }).notNull(),
@@ -71,6 +72,10 @@ export const salesDocuments = pgTable(
       foreignColumns: [t.orgId, t.id],
     }),
     index("sales_documents_org_number_idx").on(t.orgId, t.number),
+    index("sales_documents_source_idx").on(t.orgId, t.sourceId, t.kind),
+    uniqueIndex("sales_documents_single_conversion_key")
+      .on(t.sourceId)
+      .where(sql`${t.kind} in ('quotation', 'order')`),
     check(
       "sales_documents_kind_check",
       sql`${t.kind} in ('opportunity', 'quotation', 'order', 'delivery', 'invoice')`,

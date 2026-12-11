@@ -49,5 +49,10 @@
   "실주한 영업 기회입니다.": "This opportunity was marked lost.",
   "영업 기회 상태가 변경됐습니다. 다시 조회하세요.": "The opportunity has changed. Refresh and try again.",
   "견적 공급가액은 16자리 이하의 원 단위 정수여야 합니다.": "The quotation net amount must be a whole KRW amount of up to 16 digits.",
-  "이 문서는 이미 다음 단계로 전환됐습니다.": "The next document has already been created."
+  "이 문서는 이미 다음 단계로 전환됐습니다.": "The next document has already been created.",
+  "잔량": "Remaining",
+  "기처리량": "Previously processed",
+  "이번 수량": "Quantity this time",
+  "이번 공급가액(KRW)": "Net amount this time (KRW)",
+  "이번 수량은 잔량 이하의 정수로 입력하세요.": "Enter a whole number within the remaining quantity."
 }

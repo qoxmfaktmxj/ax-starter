@@ -755,3 +755,4 @@ export * from "../manufacturing/lot-tables";
 export * from "../attendance/regime-tables";
 export * from "../payroll/insurance-tables";
 export * from "../leave/accrual-tables";
+export * from "../retirement/severance-tables";

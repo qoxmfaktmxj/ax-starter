@@ -16,6 +16,7 @@ import projectsMessages from "./modules/projects.json";
 import recruitingMessages from "./modules/recruiting.json";
 import retirementMessages from "./modules/retirement.json";
 import salesMessages from "./modules/sales.json";
+import severanceMessages from "./modules/severance.json";
 import socialInsuranceMessages from "./modules/social-insurance.json";
 import subcontractMessages from "./modules/subcontract.json";
 import trainingMessages from "./modules/training.json";
@@ -41,6 +42,7 @@ export const businessMessages: Readonly<Record<string, string>> = {
   ...recruitingMessages,
   ...retirementMessages,
   ...salesMessages,
+  ...severanceMessages,
   ...socialInsuranceMessages,
   ...subcontractMessages,
   ...trainingMessages,

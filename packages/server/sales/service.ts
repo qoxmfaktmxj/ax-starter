@@ -24,6 +24,7 @@ import {
   manufacturingWarehouses,
 } from "../manufacturing/tables";
 import { postSalesIssue } from "../manufacturing/service";
+import { remainingSalesLines } from "./fulfillment";
 import { salesCustomers, salesDocuments, salesOpportunities } from "./tables";
 
 const seoulDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" });
@@ -83,174 +84,219 @@ export async function salesWorkspace(
   ctx: ExecutionContext,
   query: unknown,
 ): Promise<SalesWorkspace> {
-  return db.transaction(async (tx) => {
-    const actor = await approvalActor(tx, ctx);
-    requireGrant(ctx, actor, "sales.manage");
-    const {
-      orgId: requestedOrg,
-      page,
-      opportunity: opportunityFilter,
-    } = salesQuery.parse(query);
-    if (requestedOrg && !permittedOrg(ctx, actor, requestedOrg))
-      throw missing();
-    const all = ctx.dataScope === "ALL" && actor.dataScope === "ALL";
-    const scopedOrg =
-      actor.orgId && permittedOrg(ctx, actor, actor.orgId) ? actor.orgId : null;
-    if (!all && !scopedOrg)
-      throw new ApiError(
-        403,
-        "FORBIDDEN",
-        "판매 업무를 처리할 조직 권한이 필요합니다.",
-      );
-    const allowed = await tx
-      .select({ id: organizations.id, name: organizations.name })
-      .from(organizations)
-      .where(!all && scopedOrg ? eq(organizations.id, scopedOrg) : undefined)
-      .orderBy(asc(organizations.code));
-    const orgId = requestedOrg ?? scopedOrg ?? allowed[0]?.id ?? null;
-    if (!orgId)
+  return db.transaction(
+    async (tx) => {
+      const actor = await approvalActor(tx, ctx);
+      requireGrant(ctx, actor, "sales.manage");
+      const {
+        orgId: requestedOrg,
+        page,
+        opportunity: opportunityFilter,
+      } = salesQuery.parse(query);
+      if (requestedOrg && !permittedOrg(ctx, actor, requestedOrg))
+        throw missing();
+      const all = ctx.dataScope === "ALL" && actor.dataScope === "ALL";
+      const scopedOrg =
+        actor.orgId && permittedOrg(ctx, actor, actor.orgId)
+          ? actor.orgId
+          : null;
+      if (!all && !scopedOrg)
+        throw new ApiError(
+          403,
+          "FORBIDDEN",
+          "판매 업무를 처리할 조직 권한이 필요합니다.",
+        );
+      const allowed = await tx
+        .select({ id: organizations.id, name: organizations.name })
+        .from(organizations)
+        .where(!all && scopedOrg ? eq(organizations.id, scopedOrg) : undefined)
+        .orderBy(asc(organizations.code));
+      const orgId = requestedOrg ?? scopedOrg ?? allowed[0]?.id ?? null;
+      if (!orgId)
+        return {
+          orgId,
+          organizations: allowed,
+          customers: [],
+          employees: [],
+          items: [],
+          warehouses: [],
+          documents: [],
+          hasNext: false,
+        };
+      if (!allowed.some((org) => org.id === orgId)) throw missing();
+
+      const prior = alias(salesDocuments, "prior");
+      const next = alias(salesDocuments, "next");
+      const rows = await tx
+        .select({
+          document: salesDocuments,
+          sourceKind: prior.kind,
+          sourceNumber: prior.number,
+          nextKind: next.kind,
+          opportunity: salesOpportunities,
+          owner: employees.name,
+        })
+        .from(salesDocuments)
+        .leftJoin(prior, eq(prior.id, salesDocuments.sourceId))
+        .leftJoin(
+          next,
+          and(eq(next.sourceId, salesDocuments.id), eq(next.kind, "quotation")),
+        )
+        .leftJoin(
+          salesOpportunities,
+          eq(salesOpportunities.documentId, salesDocuments.id),
+        )
+        .leftJoin(employees, eq(employees.id, salesOpportunities.ownerId))
+        .where(
+          and(
+            eq(salesDocuments.orgId, orgId),
+            opportunityFilter
+              ? eq(salesDocuments.kind, "opportunity")
+              : undefined,
+            opportunityFilter === "QUOTED"
+              ? eq(next.kind, "quotation")
+              : undefined,
+            opportunityFilter === "OPEN" || opportunityFilter === "LOST"
+              ? and(
+                  eq(salesOpportunities.stage, opportunityFilter),
+                  isNull(next.id),
+                )
+              : undefined,
+          ),
+        )
+        .orderBy(desc(salesDocuments.number))
+        .limit(31)
+        .offset((page - 1) * 30);
+      const documents = rows.slice(0, 30);
+      const children = await tx
+        .select({
+          sourceId: salesDocuments.sourceId,
+          kind: salesDocuments.kind,
+          number: salesDocuments.number,
+          lines: salesDocuments.lines,
+        })
+        .from(salesDocuments)
+        .where(
+          and(
+            eq(salesDocuments.orgId, orgId),
+            inArray(
+              salesDocuments.sourceId,
+              documents.map(({ document }) => document.id),
+            ),
+          ),
+        )
+        .orderBy(asc(salesDocuments.number));
+
       return {
         orgId,
         organizations: allowed,
-        customers: [],
-        employees: [],
-        items: [],
-        warehouses: [],
-        documents: [],
-        hasNext: false,
-      };
-    if (!allowed.some((org) => org.id === orgId)) throw missing();
-
-    const prior = alias(salesDocuments, "prior");
-    const next = alias(salesDocuments, "next");
-    const rows = await tx
-      .select({
-        document: salesDocuments,
-        sourceKind: prior.kind,
-        sourceNumber: prior.number,
-        nextKind: next.kind,
-        nextNumber: next.number,
-        opportunity: salesOpportunities,
-        owner: employees.name,
-      })
-      .from(salesDocuments)
-      .leftJoin(prior, eq(prior.id, salesDocuments.sourceId))
-      .leftJoin(next, eq(next.sourceId, salesDocuments.id))
-      .leftJoin(
-        salesOpportunities,
-        eq(salesOpportunities.documentId, salesDocuments.id),
-      )
-      .leftJoin(employees, eq(employees.id, salesOpportunities.ownerId))
-      .where(
-        and(
-          eq(salesDocuments.orgId, orgId),
-          opportunityFilter
-            ? eq(salesDocuments.kind, "opportunity")
-            : undefined,
-          opportunityFilter === "QUOTED"
-            ? eq(next.kind, "quotation")
-            : undefined,
-          opportunityFilter === "OPEN" || opportunityFilter === "LOST"
-            ? and(
-                eq(salesOpportunities.stage, opportunityFilter),
-                isNull(next.id),
-              )
-            : undefined,
-        ),
-      )
-      .orderBy(desc(salesDocuments.number))
-      .limit(31)
-      .offset((page - 1) * 30);
-
-    return {
-      orgId,
-      organizations: allowed,
-      employees: await tx
-        .select({
-          id: employees.id,
-          name: employees.name,
-          employeeNo: employees.employeeNo,
-        })
-        .from(employees)
-        .where(currentEmployee(orgId))
-        .orderBy(employees.employeeNo),
-      customers: await tx
-        .select({
-          id: salesCustomers.id,
-          code: salesCustomers.code,
-          name: salesCustomers.name,
-        })
-        .from(salesCustomers)
-        .where(eq(salesCustomers.orgId, orgId))
-        .orderBy(salesCustomers.code),
-      items: await tx
-        .select({
-          id: manufacturingItems.id,
-          code: manufacturingItems.code,
-          name: manufacturingItems.name,
-          unit: manufacturingItems.unit,
-        })
-        .from(manufacturingItems)
-        .where(eq(manufacturingItems.orgId, orgId))
-        .orderBy(manufacturingItems.code),
-      warehouses: await tx
-        .select({
-          id: manufacturingWarehouses.id,
-          code: manufacturingWarehouses.code,
-          name: manufacturingWarehouses.name,
-        })
-        .from(manufacturingWarehouses)
-        .where(
-          and(
-            eq(manufacturingWarehouses.orgId, orgId),
-            isNull(manufacturingWarehouses.custodySupplierId),
-          ),
-        )
-        .orderBy(manufacturingWarehouses.code),
-      documents: rows
-        .slice(0, 30)
-        .map(
+        employees: await tx
+          .select({
+            id: employees.id,
+            name: employees.name,
+            employeeNo: employees.employeeNo,
+          })
+          .from(employees)
+          .where(currentEmployee(orgId))
+          .orderBy(employees.employeeNo),
+        customers: await tx
+          .select({
+            id: salesCustomers.id,
+            code: salesCustomers.code,
+            name: salesCustomers.name,
+          })
+          .from(salesCustomers)
+          .where(eq(salesCustomers.orgId, orgId))
+          .orderBy(salesCustomers.code),
+        items: await tx
+          .select({
+            id: manufacturingItems.id,
+            code: manufacturingItems.code,
+            name: manufacturingItems.name,
+            unit: manufacturingItems.unit,
+          })
+          .from(manufacturingItems)
+          .where(eq(manufacturingItems.orgId, orgId))
+          .orderBy(manufacturingItems.code),
+        warehouses: await tx
+          .select({
+            id: manufacturingWarehouses.id,
+            code: manufacturingWarehouses.code,
+            name: manufacturingWarehouses.name,
+          })
+          .from(manufacturingWarehouses)
+          .where(
+            and(
+              eq(manufacturingWarehouses.orgId, orgId),
+              isNull(manufacturingWarehouses.custodySupplierId),
+            ),
+          )
+          .orderBy(manufacturingWarehouses.code),
+        documents: documents.map(
           ({
             document: row,
             sourceKind,
             sourceNumber,
             nextKind,
-            nextNumber,
             opportunity,
             owner,
-          }) => ({
-            id: row.id,
-            number: numberOf(row.kind, row.number),
-            kind: row.kind,
-            customerId: row.customerId,
-            customerName: row.customerName,
-            title: row.title,
-            lines: row.lines,
-            total: row.total,
-            warehouseId: row.warehouseId,
-            createdAt: row.createdAt.toISOString(),
-            sourceNumber:
-              sourceKind && sourceNumber
-                ? numberOf(sourceKind, sourceNumber)
-                : null,
-            nextNumber:
-              nextKind && nextNumber ? numberOf(nextKind, nextNumber) : null,
-            pipeline:
-              opportunity && owner
-                ? {
-                    ownerId: opportunity.ownerId,
-                    owner,
-                    stage:
-                      nextKind === "quotation" ? "QUOTED" : opportunity.stage,
-                    lossReason: opportunity.lossReason,
-                    rowVersion: opportunity.rowVersion,
-                  }
-                : null,
-          }),
+          }) => {
+            const nextDocs = children.filter(
+              (child) => child.sourceId === row.id,
+            );
+            const nextNumbers = nextDocs.map((child) =>
+              numberOf(child.kind, child.number),
+            );
+            const downstream =
+              row.kind === "order"
+                ? "delivery"
+                : row.kind === "delivery"
+                  ? "invoice"
+                  : null;
+            return {
+              id: row.id,
+              number: numberOf(row.kind, row.number),
+              kind: row.kind,
+              customerId: row.customerId,
+              customerName: row.customerName,
+              title: row.title,
+              lines: row.lines,
+              total: row.total,
+              warehouseId: row.warehouseId,
+              createdAt: row.createdAt.toISOString(),
+              sourceNumber:
+                sourceKind && sourceNumber
+                  ? numberOf(sourceKind, sourceNumber)
+                  : null,
+              nextNumber: nextNumbers[0] ?? null,
+              nextNumbers,
+              remainingLines: downstream
+                ? remainingSalesLines(
+                    row.lines,
+                    nextDocs
+                      .filter((child) => child.kind === downstream)
+                      .map((child) => child.lines),
+                  )
+                : [],
+              pipeline:
+                opportunity && owner
+                  ? {
+                      ownerId: opportunity.ownerId,
+                      owner,
+                      stage:
+                        nextKind === "quotation" ? "QUOTED" : opportunity.stage,
+                      lossReason: opportunity.lossReason,
+                      rowVersion: opportunity.rowVersion,
+                    }
+                  : null,
+            };
+          },
         ),
-      hasNext: rows.length > 30,
-    };
-  });
+        hasNext: rows.length > 30,
+      };
+    },
+    { isolationLevel: "repeatable read" },
+  );
 }
 
 export function applySalesCommand(ctx: ExecutionContext, body: unknown) {
@@ -414,6 +460,49 @@ export function applySalesCommand(ctx: ExecutionContext, body: unknown) {
               "견적 공급가액은 16자리 이하의 원 단위 정수여야 합니다.",
             );
         }
+        if (input.action === "delivery" || input.action === "invoice") {
+          const children = await tx
+            .select({ lines: salesDocuments.lines })
+            .from(salesDocuments)
+            .where(
+              and(
+                eq(salesDocuments.orgId, input.orgId),
+                eq(salesDocuments.sourceId, source.id),
+                eq(salesDocuments.kind, input.action),
+              ),
+            );
+          const remaining = remainingSalesLines(
+            source.lines,
+            children.map((child) => child.lines),
+          );
+          lines = input.lines
+            ? input.lines.map((selection) => {
+                const line = remaining.find(
+                  (row) => row.itemId === selection.itemId,
+                );
+                if (!line || BigInt(selection.quantity) > BigInt(line.quantity))
+                  throw new ApiError(
+                    409,
+                    "VERSION_CONFLICT",
+                    "요청 수량이 원천 문서의 미처리 수량을 초과했습니다. 다시 조회하세요.",
+                  );
+                return { ...line, quantity: selection.quantity };
+              })
+            : remaining;
+          if (!lines.length)
+            throw new ApiError(
+              409,
+              "VERSION_CONFLICT",
+              "처리할 잔여 수량이 없습니다.",
+            );
+          total = lines
+            .reduce(
+              (sum, line) =>
+                sum + BigInt(line.quantity) * BigInt(line.unitPrice),
+              0n,
+            )
+            .toString();
+        }
         const warehouseId =
           input.action === "delivery" ? input.warehouseId : source.warehouseId;
         const [doc] = await tx
@@ -429,7 +518,7 @@ export function applySalesCommand(ctx: ExecutionContext, body: unknown) {
             total,
             warehouseId,
           })
-          .onConflictDoNothing({ target: salesDocuments.sourceId })
+          .onConflictDoNothing()
           .returning();
         if (!doc)
           throw new ApiError(

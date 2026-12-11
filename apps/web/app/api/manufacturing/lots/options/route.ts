@@ -9,6 +9,11 @@ const querySchema = z.discriminatedUnion("purpose", [
     orgId: z.uuid(),
     sourceId: z.uuid(),
     warehouseId: z.uuid(),
+    itemIds: z
+      .string()
+      .transform((value) => value.split(","))
+      .pipe(z.array(z.uuid()).min(1).max(20))
+      .optional(),
   }),
   z.object({
     purpose: z.enum(["subcontractSend", "subcontractReceive"]),

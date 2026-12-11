@@ -366,7 +366,10 @@ export default function DesignSystemPage() {
       layout={layout}
       scopeLabel={t(scopeLabel(me.dataScope))}
       onSignOut={signOutWorkspace}
-      menu={groupwareMenu(availableShortcuts(me.permissions), "/design-system")}
+      menu={groupwareMenu(
+        availableShortcuts(me.permissions, me),
+        "/design-system",
+      )}
     >
       <Tabs.Root
         className="workspaceMain workCatalog"

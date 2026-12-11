@@ -1,4 +1,4 @@
-import { can, type ExecutionContext } from "../../core/authz";
+import { can, canReadField, type ExecutionContext } from "../../core/authz";
 import { ApiError } from "../auth/context";
 import { getLatestEducationDraft } from "../education-requests/service";
 import { listApprovals } from "../approvals/service";
@@ -40,6 +40,7 @@ export async function workspaceHome(
     initialMode,
     permissions: [...ctx.permissions],
     dataScope: ctx.dataScope,
+    salaryRead: canReadField(ctx, "salary"),
     latestDraft: latestDraft.data,
     failed: {
       education: latestDraft.failed,

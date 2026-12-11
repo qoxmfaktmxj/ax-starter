@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   availableShortcuts,
+  canSeeSeverance,
   groupwareMenu,
 } from "../../apps/web/app/home/navigation";
 
@@ -32,5 +33,33 @@ describe("권한별 업무 목적지", () => {
           .map((row) => row.href),
       ).toEqual(["/approvals?box=pending"]);
     }
+  });
+  it("퇴직금은 전사 범위와 급여 읽기, 두 업무 권한이 모두 필요하다", () => {
+    const permissions = ["retirement.manage", "payroll.manage"] as const;
+    const salary = { read: true, write: false, export: false };
+    const account = { dataScope: "ALL" as const, fields: { salary } };
+    const otherLinks = ["/payroll", "/retirement"];
+    expect(availableShortcuts(permissions).map(({ href }) => href)).toEqual(
+      otherLinks,
+    );
+    expect(
+      availableShortcuts(permissions, { ...account, dataScope: "ORG" }).map(
+        ({ href }) => href,
+      ),
+    ).toEqual(otherLinks);
+    expect(
+      availableShortcuts(permissions, {
+        dataScope: "ALL",
+        salaryRead: false,
+      }).map(({ href }) => href),
+    ).toEqual(otherLinks);
+    expect(
+      availableShortcuts(permissions, account).map(({ href }) => href),
+    ).toEqual([...otherLinks, "/severance"]);
+    expect(
+      canSeeSeverance(permissions, { dataScope: "ALL", salaryRead: true }),
+    ).toBe(true);
+    expect(canSeeSeverance(["payroll.manage"], account)).toBe(false);
+    expect(canSeeSeverance(["retirement.manage"], account)).toBe(false);
   });
 });

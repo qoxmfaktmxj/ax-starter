@@ -26,3 +26,7 @@
 - E007의 2026-08-15 발생 연차 7,200분은 2027-08-14까지 유효하다. 다음 해 1월에 120분을 예약한 뒤 남은 7,080분을 확인했다. [웹](leave-entitlement-web.png), [Windows 앱](leave-entitlement-windows.png), [설치형 PWA](leave-entitlement-pwa.png)
 - 2026년 9월 고지와 소급 환급을 반영한 E007의 급여 명세다. 총지급 3,070,000원, 순공제 74,340원, 실지급 2,995,660원이다. [웹](social-insurance-web.png), [Windows 앱](social-insurance-windows.png), [설치형 PWA](social-insurance-pwa.png)
 - 장부가 55,000원인 가상 광학검사기를 순매각대금 70,000원과 별도 확인한 부가세 7,000원에 매각했다. 재무 담당자는 15,000원 이익과 원장 전표를 대조할 수 있다. [웹](asset-disposal-web.png), [Windows 앱](asset-disposal-windows.png), [설치형 PWA](asset-disposal-pwa.png)
+
+- 가상 사원의 근속 1,080일과 평균임금 산정기간 92일을 대조해 일반 퇴직금 7,868,434원을 확정했다. [웹](severance-web.png), [Windows 앱](severance-windows.png), [설치형 PWA](severance-pwa.png)
+- 제어카드 10개 수주를 4개와 3개로 나눠 납품했다. 청구는 각각 1개, 3개, 2개로 총 1,200원이며 미납 3개와 납품 후 미청구 1개가 남는다. [웹](partial-sales-web.png), [Windows 앱](partial-sales-windows.png), [설치형 PWA](partial-sales-pwa.png)
+- 월 100,000원 도서비 한도에 60,000원 신청/40,000원 부분 승인 후 20,000원을 추가 신청했다. 직원 화면에는 심사 중 20,000원, 승인 누계 40,000원, 신청 가능 잔액 40,000원이 표시된다. [웹](benefit-budget-web.png), [Windows 앱](benefit-budget-windows.png), [설치형 PWA](benefit-budget-pwa.png)

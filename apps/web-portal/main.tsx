@@ -16,6 +16,7 @@ const routes = {
   "/personnel": lazy(() => import("../web/app/personnel/page")),
   "/maintenance": lazy(() => import("../web/app/maintenance/page")),
   "/retirement": lazy(() => import("../web/app/retirement/page")),
+  "/severance": lazy(() => import("../web/app/severance/page")),
   "/subcontract": lazy(() => import("../web/app/subcontract/page")),
 
   "/projects": lazy(() => import("../web/app/projects/page")),

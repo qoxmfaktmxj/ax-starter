@@ -23,6 +23,7 @@ export default function WorkspaceHome({
   failed,
   initialMode,
   dataScope,
+  salaryRead,
   permissions,
   latestDraft,
   organization,
@@ -32,6 +33,7 @@ export default function WorkspaceHome({
   pendingApprovals: { id: string; receipt: string; title: string }[];
   initialMode: HomeMode;
   dataScope: DataScope;
+  salaryRead: boolean;
   permissions: Permission[];
   latestDraft: EducationDraftSummary | null;
   organization: OrganizationOverview["self"];
@@ -42,7 +44,7 @@ export default function WorkspaceHome({
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
   const inFlight = useRef<Promise<void> | null>(null);
-  const available = availableShortcuts(permissions);
+  const available = availableShortcuts(permissions, { dataScope, salaryRead });
   const canWriteDraft = permissions.includes("education.draft");
   const canReadOrganization = permissions.includes("emp.read");
 

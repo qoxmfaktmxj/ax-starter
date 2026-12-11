@@ -25,3 +25,16 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.salesPartialLine {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 660px) {
+  .salesPartialLine {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -37,8 +37,10 @@ const teammate = randomUUID();
 const otherOrg = randomUUID();
 const visitor = randomUUID();
 const itemId = randomUUID();
+const otherItemId = randomUUID();
 const warehouseId = randomUUID();
 const receiptId = randomUUID();
+const splitReceiptId = randomUUID();
 const key = randomUUID().slice(0, 8).toUpperCase();
 const ownerId = "00000000-0000-4000-8000-000000000001";
 const nextOwnerId = "00000000-0000-4000-8000-000000000002";
@@ -55,9 +57,10 @@ beforeAll(async () => {
       dataScope: "ORG",
     })),
   );
-  await db
-    .insert(manufacturingItems)
-    .values({ id: itemId, orgId, code: key, name: "가상 제품", unit: "EA" });
+  await db.insert(manufacturingItems).values([
+    { id: itemId, orgId, code: key, name: "가상 제품", unit: "EA" },
+    { id: otherItemId, orgId, code: key + "-2", name: "가상 부품", unit: "EA" },
+  ]);
   await db
     .insert(manufacturingWarehouses)
     .values({ id: warehouseId, orgId, code: key, name: "가상 창고" });
@@ -86,11 +89,15 @@ afterAll(async () => {
       .delete(financeLedgerEntries)
       .where(inArray(financeLedgerEntries.journalId, ids));
     await tx.delete(financeJournals).where(inArray(financeJournals.id, ids));
-    await tx.delete(stockMovements).where(eq(stockMovements.itemId, itemId));
+    await tx
+      .delete(stockMovements)
+      .where(inArray(stockMovements.itemId, [itemId, otherItemId]));
     await tx
       .delete(stockEntries)
       .where(inArray(stockEntries.salesDeliveryId, ids));
-    await tx.delete(stockEntries).where(eq(stockEntries.id, receiptId));
+    await tx
+      .delete(stockEntries)
+      .where(inArray(stockEntries.id, [receiptId, splitReceiptId]));
     for (const doc of docs.reverse())
       await tx.delete(salesDocuments).where(eq(salesDocuments.id, doc.id));
     await tx
@@ -101,7 +108,7 @@ afterAll(async () => {
       .where(inArray(commandResults.actorId, actors));
     await tx
       .delete(manufacturingItems)
-      .where(eq(manufacturingItems.id, itemId));
+      .where(inArray(manufacturingItems.id, [itemId, otherItemId]));
     await tx
       .delete(manufacturingWarehouses)
       .where(eq(manufacturingWarehouses.id, warehouseId));
@@ -372,4 +379,173 @@ it("거래처부터 청구까지 재고와 회계에 한 번만 반영한다", a
         event.action === "sales.delivery" && event.outcome === "FAILED",
     ),
   ).toHaveLength(2);
+});
+
+it("부분 납품과 청구의 원천 품목별 잔량을 잠금 안에서 대사한다", async () => {
+  const ctx = await resolveActorContext(seller);
+  const peer = await resolveActorContext(teammate);
+  const foreign = await resolveActorContext(otherOrg);
+  const payload = (input: object) => ({
+    ...input,
+    orgId,
+    requestId: randomUUID(),
+  });
+  const submit = (input: object) => applySalesCommand(ctx, payload(input));
+  await db
+    .insert(stockEntries)
+    .values({ id: splitReceiptId, orgId, kind: "RECEIPT" });
+  await db.insert(stockMovements).values([
+    { entryId: splitReceiptId, itemId, warehouseId, quantity: "8" },
+    {
+      entryId: splitReceiptId,
+      itemId: otherItemId,
+      warehouseId,
+      quantity: "2",
+    },
+  ]);
+  const customer = await submit({
+    action: "customer",
+    code: "SPLIT-" + key,
+    name: "부분이행 가상 거래처",
+  });
+  const lead = await submit({
+    action: "opportunity",
+    customerId: customer.id,
+    ownerId,
+    title: "부분 이행",
+  });
+  const quote = await submit({
+    action: "quotation",
+    sourceId: lead.id,
+    lines: [
+      { itemId, quantity: "6", unitPrice: "1100" },
+      { itemId: otherItemId, quantity: "2", unitPrice: "350" },
+    ],
+  });
+  const order = await submit({ action: "order", sourceId: quote.id });
+  const ship = { action: "delivery", sourceId: order.id, warehouseId };
+  const firstRequest = payload({ ...ship, lines: [{ itemId, quantity: "2" }] });
+  const delivery = await applySalesCommand(ctx, firstRequest);
+  await expect(applySalesCommand(ctx, firstRequest)).resolves.toEqual(delivery);
+  await expect(applySalesCommand(foreign, payload(ship))).rejects.toMatchObject(
+    { status: 404 },
+  );
+  const task = { ...ship, lines: [{ itemId, quantity: "3" }] };
+  const shipments = await Promise.allSettled([
+    submit(task),
+    applySalesCommand(peer, payload(task)),
+  ]);
+  expect(shipments.filter((row) => row.status === "fulfilled")).toHaveLength(1);
+  expect(shipments.find((row) => row.status === "rejected")).toMatchObject({
+    reason: { status: 409 },
+  });
+  const remaining = (await salesWorkspace(ctx, {})).documents.find(
+    (row) => row.id === order.id,
+  );
+  expect(remaining?.remainingLines).toMatchObject([
+    { itemId, quantity: "1" },
+    { itemId: otherItemId, quantity: "2" },
+  ]);
+  const finalShipment = await submit(ship);
+  await expect(submit(ship)).rejects.toMatchObject({ status: 409 });
+
+  const bill = {
+    action: "invoice",
+    sourceId: delivery.id,
+    lines: [{ itemId, quantity: "1" }],
+  };
+  const billRequest = payload(bill);
+  const invoice = await applySalesCommand(ctx, billRequest);
+  await expect(applySalesCommand(ctx, billRequest)).resolves.toEqual(invoice);
+  await expect(
+    submit({ ...bill, lines: [{ itemId: otherItemId, quantity: "1" }] }),
+  ).rejects.toMatchObject({ status: 409 });
+  const invoices = await Promise.allSettled([
+    submit(bill),
+    applySalesCommand(peer, payload(bill)),
+  ]);
+  const otherInvoice = invoices.find((row) => row.status === "fulfilled");
+  expect(invoices.filter((row) => row.status === "fulfilled")).toHaveLength(1);
+  expect(invoices.find((row) => row.status === "rejected")).toMatchObject({
+    reason: { status: 409 },
+  });
+  await expect(
+    submit({ action: "invoice", sourceId: delivery.id }),
+  ).rejects.toMatchObject({ status: 409 });
+  const legacy = await submit({
+    action: "invoice",
+    sourceId: finalShipment.id,
+  });
+
+  const register = await salesWorkspace(ctx, {});
+  expect(new Set(register.documents.map((row) => row.id)).size).toBe(
+    register.documents.length,
+  );
+  expect(register.documents.find((row) => row.id === order.id)).toMatchObject({
+    nextNumber: delivery.number,
+    nextNumbers: expect.arrayContaining([
+      delivery.number,
+      finalShipment.number,
+    ]),
+    remainingLines: [],
+    total: "7300",
+  });
+  expect(
+    register.documents.find((row) => row.id === delivery.id),
+  ).toMatchObject({
+    remainingLines: [],
+    nextNumbers: [invoice.number, otherInvoice?.value.number],
+    total: "2200",
+  });
+  expect(register.documents.find((row) => row.id === legacy.id)).toMatchObject({
+    sourceNumber: finalShipment.number,
+    total: "1800",
+    lines: [
+      { itemId, quantity: "1", unitPrice: "1100" },
+      { itemId: otherItemId, quantity: "2", unitPrice: "350" },
+    ],
+  });
+  const openItems = await db
+    .select({ amount: financeOpenItems.amount })
+    .from(financeOpenItems)
+    .where(
+      inArray(financeOpenItems.id, [
+        invoice.id,
+        otherInvoice!.value.id,
+        legacy.id,
+      ]),
+    );
+  expect(openItems.map((row) => row.amount).sort()).toEqual([
+    "1100",
+    "1100",
+    "1800",
+  ]);
+  const stock = await db
+    .select({
+      deliveryId: stockEntries.salesDeliveryId,
+      itemId: stockMovements.itemId,
+      quantity: stockMovements.quantity,
+    })
+    .from(stockEntries)
+    .innerJoin(stockMovements, eq(stockMovements.entryId, stockEntries.id))
+    .where(
+      inArray(stockEntries.salesDeliveryId, [
+        delivery.id,
+        finalShipment.id,
+        invoice.id,
+        legacy.id,
+      ]),
+    );
+  expect(stock).toEqual(
+    expect.arrayContaining([
+      { deliveryId: delivery.id, itemId, quantity: "-2.000000" },
+      { deliveryId: finalShipment.id, itemId, quantity: "-1.000000" },
+      {
+        deliveryId: finalShipment.id,
+        itemId: otherItemId,
+        quantity: "-2.000000",
+      },
+    ]),
+  );
+  expect(stock).toHaveLength(3);
 });

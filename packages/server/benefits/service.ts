@@ -10,7 +10,6 @@ import {
   isNull,
   lte,
   ne,
-  notExists,
   or,
   sql,
   type SQL,
@@ -112,6 +111,7 @@ function requestRows(tx: Tx, where: SQL | undefined, page: number) {
       employeeName: employees.name,
       orgName: organizations.name,
       limitAmount: requests.limitAmount,
+      budgetPeriod: requests.budgetPeriod,
       amount: requests.amount,
       description: requests.description,
       status: requests.status,
@@ -142,6 +142,46 @@ function requestRows(tx: Tx, where: SQL | undefined, page: number) {
     );
 }
 
+function budgetPeriod(cycle: "ONCE" | "ANNUAL" | "MONTHLY", date: string) {
+  return cycle === "ONCE" ? null : date.slice(0, cycle === "ANNUAL" ? 4 : 7);
+}
+async function currentBudgetUsage(
+  tx: Tx,
+  employeeId: string,
+  today: string,
+  policyId?: string,
+) {
+  const rows = await tx
+    .select({
+      policyId: requests.policyId,
+      pendingAmount:
+        sql<number>`coalesce(sum(${requests.amount}) filter (where ${requests.status}='PENDING'),0)`.mapWith(
+          Number,
+        ),
+      approvedTotal:
+        sql<number>`coalesce(sum(${requests.approvedAmount}) filter (where ${requests.status}='APPROVED'),0)`.mapWith(
+          Number,
+        ),
+    })
+    .from(requests)
+    .where(
+      and(
+        eq(requests.employeeId, employeeId),
+        policyId ? eq(requests.policyId, policyId) : undefined,
+        inArray(requests.status, ["PENDING", "APPROVED"]),
+        or(
+          isNull(requests.budgetPeriod),
+          inArray(requests.budgetPeriod, [
+            today.slice(0, 4),
+            today.slice(0, 7),
+          ]),
+        ),
+      ),
+    )
+    .groupBy(requests.policyId);
+  return new Map(rows.map((row) => [row.policyId, row]));
+}
+
 export async function readBenefits(
   ctx: ExecutionContext,
   historyPage: string | null = null,
@@ -162,22 +202,14 @@ export async function readBenefits(
                   eq(policies.active, true),
                   lte(policies.startsOn, today),
                   gte(policies.endsOn, today),
-                  notExists(
-                    tx
-                      .select({ id: requests.id })
-                      .from(requests)
-                      .where(
-                        and(
-                          eq(requests.employeeId, actor.employeeId),
-                          eq(requests.policyId, policies.id),
-                          inArray(requests.status, ["PENDING", "APPROVED"]),
-                        ),
-                      ),
-                  ),
                 ),
               )
               .orderBy(asc(policies.name), asc(policies.code))
           : [];
+      const usage =
+        available.length && actor.employeeId
+          ? await currentBudgetUsage(tx, actor.employeeId, today)
+          : new Map<string, { pendingAmount: number; approvedTotal: number }>();
       const manageable = actor.canManage
         ? await tx
             .select()
@@ -234,7 +266,23 @@ export async function readBenefits(
               )
               .orderBy(asc(organizations.name))
           : [],
-        policies: available,
+        policies: available.flatMap((policy) => {
+          const used = usage.get(policy.id);
+          if (policy.cycle === "ONCE" && used) return [];
+          const pendingAmount = used?.pendingAmount ?? 0,
+            approvedTotal = used?.approvedTotal ?? 0;
+          return [
+            {
+              ...policy,
+              pendingAmount,
+              approvedTotal,
+              availableAmount: Math.max(
+                0,
+                policy.limitAmount - pendingAmount - approvedTotal,
+              ),
+            },
+          ];
+        }),
         manageablePolicies: manageable,
         history: historyWhere
           ? await requestRows(
@@ -360,7 +408,11 @@ export async function saveBenefitPolicy(ctx: ExecutionContext, raw: unknown) {
         if (existing && (existing.code !== code || existing.orgId !== orgId)) {
           throw validation("등록한 지원항목의 코드와 대상 조직은 고정됩니다.");
         }
+        const cycle = cmd.cycle ?? existing?.cycle ?? "ONCE";
+        if (existing && existing.cycle !== cycle)
+          throw validation("등록한 지원항목의 한도 주기는 변경할 수 없습니다.");
         const values = {
+          cycle,
           orgId,
           code,
           name,
@@ -373,6 +425,29 @@ export async function saveBenefitPolicy(ctx: ExecutionContext, raw: unknown) {
         if (existing) {
           if (existing.rowVersion !== cmd.rowVersion)
             throw conflict("기준이 변경되었습니다. 목록을 다시 조회하세요.");
+          if (cycle !== "ONCE" && limitAmount < existing.limitAmount) {
+            const today = seoulDate(await serverTime(tx));
+            const period = budgetPeriod(cycle, today)!;
+            const [over] = await tx
+              .select({ employeeId: requests.employeeId })
+              .from(requests)
+              .where(
+                and(
+                  eq(requests.policyId, id),
+                  eq(requests.budgetPeriod, period),
+                  inArray(requests.status, ["PENDING", "APPROVED"]),
+                ),
+              )
+              .groupBy(requests.employeeId)
+              .having(
+                sql`sum(case when ${requests.status}='PENDING' then ${requests.amount} else ${requests.approvedAmount} end) > ${limitAmount}`,
+              )
+              .limit(1);
+            if (over)
+              throw conflict(
+                "이번 기간의 심사 중 금액과 승인 누계보다 한도를 낮출 수 없습니다.",
+              );
+          }
           await tx
             .update(policies)
             .set({
@@ -430,6 +505,22 @@ export async function submitBenefit(ctx: ExecutionContext, raw: unknown) {
           throw validation("신청 가능한 기간을 확인하세요.");
         if (cmd.amount > policy.limitAmount)
           throw validation("신청 금액은 지원 한도 이하여야 합니다.");
+        const period = budgetPeriod(policy.cycle, today);
+        if (period) {
+          await tx.execute(
+            sql`select pg_advisory_xact_lock(hashtextextended(${"benefits.budget/" + employeeId + "/" + policy.id + "/" + period},0))`,
+          );
+          const used = (
+            await currentBudgetUsage(tx, employeeId, today, policy.id)
+          ).get(policy.id);
+          if (
+            cmd.amount +
+              (used?.pendingAmount ?? 0) +
+              (used?.approvedTotal ?? 0) >
+            policy.limitAmount
+          )
+            throw conflict("신청 금액이 이번 기간의 남은 한도를 초과합니다.");
+        }
         const [created] = await tx
           .insert(requests)
           .values({
@@ -439,6 +530,7 @@ export async function submitBenefit(ctx: ExecutionContext, raw: unknown) {
             policyId: policy.id,
             policyVersion: policy.rowVersion,
             benefitName: policy.name,
+            budgetPeriod: period,
             limitAmount: policy.limitAmount,
             payrollKind: policy.payrollKind,
             amount: cmd.amount,

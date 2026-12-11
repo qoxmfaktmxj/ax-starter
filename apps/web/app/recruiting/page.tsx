@@ -233,7 +233,10 @@ export default function RecruitingPage() {
       onNavigate={(href) => {
         if (href !== "/recruiting") guard.navigate(href);
       }}
-      menu={groupwareMenu(availableShortcuts(me.permissions), "/recruiting")}
+      menu={groupwareMenu(
+        availableShortcuts(me.permissions, me),
+        "/recruiting",
+      )}
     >
       <section className="workspaceMain recruitingWorkspace">
         <header className="workspaceHeader">

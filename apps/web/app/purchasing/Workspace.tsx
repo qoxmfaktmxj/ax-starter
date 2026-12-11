@@ -48,7 +48,10 @@ export function PurchaseShell({
           onHome={() => request(() => leaveWorkspace("/"))}
           onNavigate={(href) => request(() => leaveWorkspace(href))}
           onSignOut={() => request(() => signOutWorkspace(onUncertainExpired))}
-          menu={groupwareMenu(availableShortcuts(me.permissions), currentHref)}
+          menu={groupwareMenu(
+            availableShortcuts(me.permissions, me),
+            currentHref,
+          )}
         >
           <section
             className="workspaceMain inboxWorkspace purchaseWorkspace"

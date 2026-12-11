@@ -29,6 +29,10 @@ import {
 } from "../../packages/server/finance/tables";
 import { executeManufacturing } from "../../packages/server/manufacturing/service";
 import {
+  executePlanning,
+  readPlanning,
+} from "../../packages/server/manufacturing/planning";
+import {
   openLotTracking,
   readLotOptions,
 } from "../../packages/server/manufacturing/lot";
@@ -41,6 +45,7 @@ import {
   manufacturingBoms,
   manufacturingItems,
   manufacturingOrders,
+  manufacturingPlans,
   manufacturingWarehouses,
   stockEntries,
   stockMovements,
@@ -206,6 +211,9 @@ afterAll(async () => {
     .delete(financeJournals)
     .where(inArray(financeJournals.id, journalIds));
   await db.delete(financeAccounts).where(inArray(financeAccounts.id, accounts));
+  await db
+    .delete(manufacturingPlans)
+    .where(eq(manufacturingPlans.orgId, orgId));
   const sales = await db
     .select({ id: salesDocuments.id })
     .from(salesDocuments)
@@ -737,8 +745,218 @@ it("개시 대사, GRNI, 이동평균, 생산 원가와 판매 원가를 수량/
     { accountId: adjustmentAccountId, debit: "11", credit: "0" },
     { accountId: inventoryAccountId, debit: "0", credit: "11" },
   ]);
+  expect((await readInventoryValuation(financeCtx, orgId, 1)).totalAmount).toBe(
+    "136",
+  );
+
+  const partialItem = await make({
+    action: "item",
+    code: "PARTIAL",
+    name: "부분 납품 검사품",
+    unit: "EA",
+  });
+  const partialBom = await make({
+    action: "bom",
+    code: "PARTIAL",
+    productId: partialItem.id,
+    materials: [{ itemId: raw, quantity: "1" }],
+  });
+  await openLotTracking(
+    makerCtx,
+    payload({
+      action: "open",
+      itemId: partialItem.id,
+      balances: [],
+      reference: "부분납품 검사용 로트",
+    }),
+  );
+  await make({
+    action: "movement",
+    kind: "RECEIPT",
+    targetId: target,
+    itemId: partialItem.id,
+    quantity: "10",
+    valuation: { unitCost: "20", reference: "부분납품 원가 근거" },
+    lotAllocations: [
+      {
+        itemId: partialItem.id,
+        warehouseId: target,
+        direction: "IN",
+        quantity: "10",
+        newLot: { code: "PARTIAL", manufacturedOn: today },
+      },
+    ],
+  });
+  const partialLine = {
+    itemId: partialItem.id,
+    code: "PARTIAL",
+    name: "부분 납품 검사품",
+    unit: "EA",
+    quantity: "10",
+    unitPrice: "100",
+  };
+  const partialMeta = {
+    ...meta,
+    title: "부분납품 검사",
+    total: "1000",
+    lines: [partialLine],
+  };
+  const [partialLead] = await db
+    .insert(salesDocuments)
+    .values({ ...partialMeta, kind: "opportunity" })
+    .returning();
+  const [partialOffer] = await db
+    .insert(salesDocuments)
+    .values({ ...partialMeta, kind: "quotation", sourceId: partialLead.id })
+    .returning();
+  const [partialOrder] = await db
+    .insert(salesDocuments)
+    .values({ ...partialMeta, kind: "order", sourceId: partialOffer.id })
+    .returning();
+  const lotScope = {
+    purpose: "sales",
+    sourceId: partialOrder.id,
+    warehouseId: target,
+  } as const;
+  const [lot] = (
+    await readLotOptions(salesCtx, orgId, {
+      ...lotScope,
+      itemIds: [partialItem.id],
+    })
+  ).lots;
+  expect(lot).toMatchObject({ code: "PARTIAL" });
+  await expect(
+    readLotOptions(salesCtx, otherOrg, lotScope),
+  ).rejects.toMatchObject({ status: 403 });
+  await expect(
+    readLotOptions(salesCtx, orgId, { ...lotScope, itemIds: [gratis.id] }),
+  ).rejects.toMatchObject({ status: 404 });
+  const demand = {
+    kind: "SALES",
+    orderId: partialOrder.id,
+    lines: [{ itemId: partialItem.id, bomId: partialBom.id }],
+  };
+  const plan = await executePlanning(
+    makerCtx,
+    payload({
+      action: "create",
+      code: "PARTIAL",
+      sourceId: source,
+      targetId: target,
+      demand,
+    }),
+  );
+
+  const partialDelivery = async (quantity: string) =>
+    applySalesCommand(
+      salesCtx,
+      payload({
+        action: "delivery",
+        sourceId: partialOrder.id,
+        warehouseId: target,
+        lines: [{ itemId: partialItem.id, quantity }],
+        lotAllocations: [
+          {
+            itemId: partialItem.id,
+            warehouseId: target,
+            direction: "OUT",
+            quantity,
+            lotId: lot.id,
+          },
+        ],
+      }),
+    );
+  const firstPart = await partialDelivery("4");
+  expect(
+    (await readLotOptions(salesCtx, orgId, lotScope)).balances,
+  ).toMatchObject([{ lotId: lot.id, quantity: "6.000000" }]);
+  await expect(
+    executePlanning(
+      makerCtx,
+      payload({ action: "convert", planId: plan.id, rowVersion: 1 }),
+    ),
+  ).rejects.toMatchObject({ status: 409 });
+  await executePlanning(
+    makerCtx,
+    payload({ action: "refresh", planId: plan.id, rowVersion: 1 }),
+  );
+  expect(
+    (await readPlanning(makerCtx, orgId)).plans.find(({ id }) => id === plan.id)
+      ?.calculation.products,
+  ).toMatchObject([{ itemId: partialItem.id, demand: "6", onHand: "6" }]);
+  await executePlanning(
+    makerCtx,
+    payload({ action: "cancel", planId: plan.id, rowVersion: 2 }),
+  );
+  expect(
+    (await readPlanning(makerCtx, orgId)).salesOrders.find(
+      ({ id }) => id === partialOrder.id,
+    )?.lines,
+  ).toEqual([{ itemId: partialItem.id, quantity: "6" }]);
+  const secondPart = await partialDelivery("6");
+  expect(
+    (await readPlanning(makerCtx, orgId)).salesOrders.some(
+      ({ id }) => id === partialOrder.id,
+    ),
+  ).toBe(false);
+  expect((await readLotOptions(salesCtx, orgId, lotScope)).balances).toEqual(
+    [],
+  );
+  for (const [part, amount] of [
+    [firstPart, "80"],
+    [secondPart, "120"],
+  ] as const) {
+    const [stock] = await db
+      .select()
+      .from(stockEntries)
+      .where(eq(stockEntries.salesDeliveryId, part.id));
+    expect(await journalLines(stock.id)).toEqual([
+      { accountId: cogsAccountId, debit: amount, credit: "0" },
+      { accountId: inventoryAccountId, debit: "0", credit: amount },
+    ]);
+  }
+  const [ar, revenue] = await Promise.all(
+    ["1100", "4100"].map(async (code) => {
+      const [account] = await db
+        .select({ id: financeAccounts.id })
+        .from(financeAccounts)
+        .where(eq(financeAccounts.code, code));
+      return account.id;
+    }),
+  );
+  const valuationBeforeBilling = await readInventoryValuation(
+    financeCtx,
+    orgId,
+    1,
+  );
+  for (const [part, quantity] of [
+    [firstPart, "2"],
+    [firstPart, "2"],
+    [secondPart, "6"],
+  ] as const) {
+    const invoiceCommand = payload({
+      action: "invoice",
+      sourceId: part.id,
+      lines: [{ itemId: partialItem.id, quantity }],
+    });
+    const billed = await applySalesCommand(salesCtx, invoiceCommand);
+    invoiceIds.push(billed.id);
+    expect(await applySalesCommand(salesCtx, invoiceCommand)).toEqual(billed);
+    const amount = (BigInt(quantity) * 100n).toString();
+    expect(await journalLines(billed.id)).toEqual([
+      { accountId: ar, debit: amount, credit: "0" },
+      { accountId: revenue, debit: "0", credit: amount },
+    ]);
+    const [open] = await db
+      .select()
+      .from(financeOpenItems)
+      .where(eq(financeOpenItems.id, billed.id));
+    expect(open).toMatchObject({ amount, paid: "0" });
+  }
+  expect(await readInventoryValuation(financeCtx, orgId, 1)).toEqual(
+    valuationBeforeBilling,
+  );
   const beforeClose = await readInventoryValuation(financeCtx, orgId, 1);
-  expect(beforeClose.totalAmount).toBe("136");
 
   await db.insert(financePeriods).values({
     id: periodId,

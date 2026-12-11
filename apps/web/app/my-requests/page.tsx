@@ -452,7 +452,10 @@ export default function MyRequestsPage() {
       scopeLabel={scopeLabel(me.dataScope)}
       onHome={() => navigate("/")}
       onSignOut={() => navigate("logout")}
-      menu={groupwareMenu(availableShortcuts(me.permissions), "/my-requests")}
+      menu={groupwareMenu(
+        availableShortcuts(me.permissions, me),
+        "/my-requests",
+      )}
       onNavigate={(href) => navigate(href === "/my-requests" ? "list" : href)}
     >
       <section
