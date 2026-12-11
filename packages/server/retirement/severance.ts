@@ -37,6 +37,7 @@ import { db } from "../db";
 import { appUsers, employees } from "../db/schema";
 import { requireManager } from "../payroll/access";
 import { payrollRuns } from "../payroll/tables";
+import { settleSeverance } from "./severance-settlement";
 import { severanceCases } from "./severance-tables";
 import { retirementCases } from "./tables";
 
@@ -328,6 +329,7 @@ export async function readSeverance(
                 evidence: draft.snapshot.evidence,
                 result: draft.snapshot.result,
                 finalizedAt: draft.finalizedAt?.toISOString() ?? null,
+                settlement: draft.settlement,
               }
             : null,
         },
@@ -353,6 +355,8 @@ export async function changeSeverance(ctx: ExecutionContext, raw: unknown) {
       input.requestId,
       input,
       async () => {
+        if (input.action === "settle")
+          return settleSeverance(tx, ctx, actor, input);
         const item = await employment(tx, input.caseId, true);
         const [draft] = await tx
           .select()
@@ -427,9 +431,11 @@ export async function changeSeverance(ctx: ExecutionContext, raw: unknown) {
           });
         return saved;
       },
-      input.action === "finalize"
-        ? ["finalizedBy", "finalizedAt", "rowVersion"]
-        : ["snapshot", "rowVersion"],
+      input.action === "settle"
+        ? ["settlement", "journalId", "settledBy", "settledAt", "rowVersion"]
+        : input.action === "finalize"
+          ? ["finalizedBy", "finalizedAt", "rowVersion"]
+          : ["snapshot", "rowVersion"],
     );
   });
 }

@@ -30,6 +30,7 @@ import {
   severanceUrl,
   type Detail,
 } from "./EvidenceForm";
+import { SettlementPanel } from "./SettlementPanel";
 import "../manufacturing/manufacturing.css";
 import "./severance.css";
 
@@ -165,11 +166,13 @@ function Result({
   draft,
   edit,
   refresh,
+  settled,
 }: {
   detail: Detail;
   draft: NonNullable<Detail["draft"]>;
   edit: () => void;
   refresh: () => void;
+  settled: () => void;
 }) {
   const { t, dateFormat } = useLanguage();
   const mutation = useMutation();
@@ -294,6 +297,7 @@ function Result({
           </div>
         )}
       </section>
+      <SettlementPanel detail={detail} draft={draft} refresh={settled} />
       <SavedEvidence detail={detail} draft={draft} />
     </>
   );
@@ -485,6 +489,10 @@ function Desk() {
               edit={() => setEdit(true)}
               refresh={() => {
                 setNotice("퇴직금 산정을 확정했습니다.");
+                remote.reload();
+              }}
+              settled={() => {
+                setNotice("퇴직소득세와 지급 전표를 확정했습니다.");
                 remote.reload();
               }}
             />

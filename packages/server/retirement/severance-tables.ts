@@ -8,7 +8,9 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import type { SeveranceStoredDraft } from "../../contracts/severance-workspace";
+import type { SeveranceSettlement } from "../../contracts/severance-tax";
 import { appUsers, employees } from "../db/schema";
+import { financeJournals } from "../finance/tables";
 import { retirementCases } from "./tables";
 
 export const severanceCases = pgTable(
@@ -33,11 +35,21 @@ export const severanceCases = pgTable(
       .defaultNow(),
     finalizedBy: uuid("finalized_by").references(() => appUsers.id),
     finalizedAt: timestamp("finalized_at", { withTimezone: true }),
+    settlement: jsonb("settlement").$type<SeveranceSettlement>(),
+    journalId: uuid("journal_id")
+      .unique()
+      .references(() => financeJournals.id),
+    settledBy: uuid("settled_by").references(() => appUsers.id),
+    settledAt: timestamp("settled_at", { withTimezone: true }),
   },
   (t) => [
     check(
       "severance_finalization_pair",
       sql`(${t.finalizedAt} is null) = (${t.finalizedBy} is null)`,
+    ),
+    check(
+      "severance_settlement_complete",
+      sql`(${t.settledAt} is null) = (${t.settledBy} is null) and (${t.settledAt} is null) = (${t.journalId} is null) and (${t.settledAt} is null) = (${t.settlement} is null) and (${t.settledAt} is null or ${t.finalizedAt} is not null)`,
     ),
   ],
 );
