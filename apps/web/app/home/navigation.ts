@@ -102,6 +102,14 @@ const shortcuts: {
     permissions: ["leave.self", "leave.manage"],
   },
   {
+    label: "연차 사용촉진",
+    href: "/leave-promotion",
+    icon: "list",
+    detail: "사용촉진 통보, 사용 계획과 지정",
+    group: "HR",
+    permissions: ["leave.self", "leave.manage"],
+  },
+  {
     label: "교육",
     href: "/training",
     icon: "people",

@@ -29,6 +29,7 @@ const routes = {
   "/pay-profiles": lazy(() => import("../web/app/pay-profiles/page")),
   "/leave": lazy(() => import("../web/app/leave/page")),
   "/leave-accrual": lazy(() => import("../web/app/leave-accrual/page")),
+  "/leave-promotion": lazy(() => import("../web/app/leave-promotion/page")),
   "/work-regimes": lazy(() => import("../web/app/work-regimes/page")),
   "/lot-trace": lazy(() => import("../web/app/lot-trace/page")),
   "/nonconformance": lazy(() => import("../web/app/nonconformance/page")),
