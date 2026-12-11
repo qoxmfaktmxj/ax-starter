@@ -38,6 +38,9 @@ const routes = {
     () => import("../web/app/inventory-valuation/page"),
   ),
   "/sales": lazy(() => import("../web/app/sales/page")),
+  "/sales-tax-invoices": lazy(
+    () => import("../web/app/sales-tax-invoices/page"),
+  ),
   "/assets": lazy(() => import("../web/app/assets/page")),
 
   "/chat": lazy(() => import("./chat/Chat")),
