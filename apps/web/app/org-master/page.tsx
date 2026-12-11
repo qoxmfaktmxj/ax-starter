@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import type { Department } from "@/packages/contracts/org-master";
+import type { OrgChart } from "@/packages/contracts/reorganization";
 import {
   formatMessage,
   useLanguage,
@@ -14,6 +15,8 @@ import {
 import { useRemote } from "../approvals/client";
 import { leaveWorkspace } from "../leaveWorkspace";
 import { Corporations } from "./Corporations";
+import { OrgChartTree } from "./OrgChartTree";
+import { Reorganizations } from "./Reorganizations";
 import {
   usePurchaseDraft,
   usePurchaseExpiry,
@@ -186,8 +189,18 @@ function EditDepartment({
   );
 }
 
+function DatedChart({ asOf }: { asOf: string }) {
+  const remote = useRemote<OrgChart>(
+    "/api/org-master/chart?asOf=" + asOf,
+    usePurchaseExpiry(),
+  );
+  if (!remote.data) return <FetchState {...remote} />;
+  return <OrgChartTree nodes={remote.data.departments} label="기준일 조직도" />;
+}
+
 function OrgMaster() {
   const { t } = useLanguage();
+  const [asOf, setAsOf] = useState("");
   const navigate = usePurchaseNavigation();
   const unauthorized = usePurchaseExpiry();
   const remote = useRemote<Department[]>("/api/org-master", unauthorized);
@@ -235,7 +248,23 @@ function OrgMaster() {
       )}
       <div className="orgMasterColumns">
         <GridPanel title="조직도">
-          {departments.length ? (
+          <div className="orgMasterForm">
+            <TextField
+              type="date"
+              label="조회 기준일"
+              value={asOf}
+              hint="비우면 현재 조직도를 수정할 수 있습니다. 기준일 조직도는 예약한 개편안을 반영해 조회만 합니다."
+              onChange={(event) => setAsOf(event.target.value)}
+            />
+            {asOf && (
+              <ActionButton onClick={() => setAsOf("")}>
+                {t("현재 조직도")}
+              </ActionButton>
+            )}
+          </div>
+          {asOf ? (
+            <DatedChart asOf={asOf} />
+          ) : departments.length ? (
             <DepartmentTree
               departments={departments}
               selected={id}
@@ -263,7 +292,7 @@ function DirectoryViews() {
   return (
     <>
       <div className="orgMasterActions">
-        {["부서", "법인 기준", "부서 법인 소속"].map((label) => (
+        {["부서", "법인 기준", "부서 법인 소속", "조직개편안"].map((label) => (
           <ActionButton
             key={label}
             aria-pressed={label === view}
@@ -278,6 +307,8 @@ function DirectoryViews() {
       </div>
       {view === "부서" ? (
         <OrgMaster />
+      ) : view === "조직개편안" ? (
+        <Reorganizations />
       ) : (
         <Corporations key={view} assignment={view === "부서 법인 소속"} />
       )}

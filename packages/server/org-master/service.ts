@@ -10,6 +10,10 @@ import {
 import { ApiError } from "../auth/context";
 import { db } from "../db";
 import { employees, organizations } from "../db/schema";
+import {
+  reorganizationChanges,
+  reorganizations,
+} from "./reorganization-tables";
 
 const forbidden = () =>
   new ApiError(403, "FORBIDDEN", "전사 조직 기준을 관리할 권한이 없습니다.");
@@ -52,6 +56,7 @@ export async function listDepartments(
             inArray(employees.status, ["ACTIVE", "LEAVE"]),
           ),
         )
+        .where(isNull(organizations.closedOn))
         .groupBy(organizations.id)
         .orderBy(asc(organizations.code));
     },
@@ -98,7 +103,44 @@ export async function saveDepartment(ctx: ExecutionContext, raw: unknown) {
             "VERSION_CONFLICT",
             "부서 정보가 변경되었습니다. 목록을 다시 조회하세요.",
           );
-        const hierarchy = await tx.select(departmentFields).from(organizations);
+        // 예약한 조직개편안이 바꾸거나 참조하는 부서는 직접 바꾸지 않는다.
+        const reserved = await tx
+          .select({ change: reorganizationChanges.change })
+          .from(reorganizationChanges)
+          .innerJoin(
+            reorganizations,
+            eq(reorganizations.id, reorganizationChanges.planId),
+          )
+          .where(eq(reorganizations.status, "CONFIRMED"));
+        const touched = new Set(
+          reserved.flatMap(({ change }) =>
+            "parentId" in change && change.parentId
+              ? [change.orgId, change.parentId]
+              : [change.orgId],
+          ),
+        );
+        if (
+          (id && touched.has(id)) ||
+          (values.parentId && touched.has(values.parentId))
+        )
+          throw new ApiError(
+            409,
+            "CONFLICT",
+            "조직개편 예약에 포함된 부서는 개편안을 취소하거나 적용한 뒤 변경하세요.",
+          );
+        const hierarchy = await tx
+          .select({ ...departmentFields, closedOn: organizations.closedOn })
+          .from(organizations);
+        if (
+          hierarchy.some(
+            (row) =>
+              row.closedOn !== null &&
+              (row.id === id || row.id === values.parentId),
+          )
+        )
+          throw invalid(
+            "폐지한 부서는 변경하거나 상위 부서로 지정할 수 없습니다.",
+          );
         if (hierarchy.some((row) => row.code === values.code && row.id !== id))
           throw duplicate();
         const parents = new Map(hierarchy.map((row) => [row.id, row.parentId]));

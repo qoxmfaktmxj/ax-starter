@@ -225,6 +225,13 @@
       "when": 1796964873851,
       "tag": "0031_sales_tax_invoices",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796964965240,
+      "tag": "0032_org_reorganization_plans",
+      "breakpoints": true
     }
   ]
 }

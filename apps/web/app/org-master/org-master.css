@@ -93,6 +93,33 @@
   font: inherit;
 }
 
+.orgMasterChanges {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding-inline-start: var(--space-4);
+}
+
+.orgMasterChanges li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.orgMasterReview {
+  display: grid;
+  gap: var(--space-4);
+  margin-block-start: var(--space-4);
+}
+
+.orgMasterReview ul {
+  margin: var(--space-2) 0 0;
+}
+
 @media (max-width: 900px) {
   .orgMasterColumns {
     grid-template-columns: minmax(0, 1fr);

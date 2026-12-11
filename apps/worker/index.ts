@@ -7,11 +7,13 @@ import {
 import { pool } from "../../packages/server/db";
 import { logger } from "../../packages/server/logger";
 import { pruneExpiredChat } from "../../packages/server/chat/service";
+import { applyDueReorganizations } from "../../packages/server/org-master/reorganization";
 import { startChatGateway } from "./chat-gateway";
 
 let stopping = false;
 let busy = false;
 let nextChatCleanup = 0;
+let nextReorganization = 0;
 await startExportWorker();
 const stopChatGateway = await startChatGateway();
 
@@ -24,6 +26,10 @@ async function tick() {
     if (Date.now() >= nextChatCleanup) {
       const removed = await pruneExpiredChat();
       nextChatCleanup = Date.now() + (removed === 1000 ? 5000 : 60000);
+    }
+    if (Date.now() >= nextReorganization) {
+      await applyDueReorganizations();
+      nextReorganization = Date.now() + 60000;
     }
   } catch (error) {
     logger.error(

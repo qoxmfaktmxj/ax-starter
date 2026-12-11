@@ -117,6 +117,7 @@ export async function getHrRegister(
           name: organizations.name,
         })
         .from(organizations)
+        .where(isNull(organizations.closedOn))
         .orderBy(asc(organizations.code));
       const search = query.employee.replace(/[\\%_]/g, "\\$&");
       const results = search
@@ -232,7 +233,9 @@ async function applyAppointment(
   const [org] = await tx
     .select({ id: organizations.id, name: organizations.name })
     .from(organizations)
-    .where(eq(organizations.id, request.orgId));
+    .where(
+      and(eq(organizations.id, request.orgId), isNull(organizations.closedOn)),
+    );
   if (!org)
     throw new ApiError(422, "VALIDATION", "발령 조직을 다시 선택하세요");
 

@@ -33,6 +33,7 @@ export const organizations = pgTable("organizations", {
     (): AnyPgColumn => employees.id,
   ),
   rowVersion: integer("row_version").notNull().default(1),
+  closedOn: date("closed_on"),
 });
 
 export const homeModeEnum = pgEnum("home_mode", homeModes);
@@ -760,3 +761,4 @@ export * from "../payroll/pay-schedule-tables";
 export * from "../payroll-profiles/tables";
 export * from "../sales/return-tables";
 export * from "../sales/tax-invoice-tables";
+export * from "../org-master/reorganization-tables";
