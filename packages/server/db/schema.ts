@@ -762,3 +762,4 @@ export * from "../payroll-profiles/tables";
 export * from "../sales/return-tables";
 export * from "../sales/tax-invoice-tables";
 export * from "../org-master/reorganization-tables";
+export * from "../manufacturing/nonconformance-tables";

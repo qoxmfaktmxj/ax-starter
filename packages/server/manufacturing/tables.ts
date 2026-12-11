@@ -54,6 +54,7 @@ export const manufacturingWarehouses = pgTable(
     custodySupplierId: uuid("custody_supplier_id").references(
       () => suppliers.id,
     ),
+    quarantine: boolean("quarantine").notNull().default(false),
   },
   (t) => [
     unique().on(t.orgId, t.code),

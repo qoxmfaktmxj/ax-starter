@@ -1,0 +1,13 @@
+.nonconformanceFacts {
+  margin: 0;
+}
+
+.nonconformanceFacts dt {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.nonconformanceFacts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

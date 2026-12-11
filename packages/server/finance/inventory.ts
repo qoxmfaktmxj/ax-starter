@@ -33,9 +33,11 @@ type InventoryAccountingSource = {
     | "ISSUE"
     | "SALE"
     | "SALE_RETURN"
+    | "SCRAP"
     | "NO_GL";
   amount: string;
   accounts: InventoryAccountingAccounts;
+  lossAccountId?: string;
 };
 
 export const inventoryAccountTypes = {
@@ -80,6 +82,25 @@ export async function validateInventoryAccounts(
     )
       throw invalid("재고평가 계정의 분류와 사용 상태를 확인하세요.");
   }
+}
+
+// Scrap losses post to an active expense account outside the valuation control roles.
+async function validateLossAccount(
+  tx: ApprovalTx,
+  mapping: InventoryAccountingAccounts,
+  id: string | undefined,
+) {
+  const [row] = id
+    ? await tx.select().from(accounts).where(eq(accounts.id, id)).for("share")
+    : [];
+  if (
+    !row?.active ||
+    row.type !== "EXPENSE" ||
+    row.isBank ||
+    Object.values(mapping).includes(row.id) ||
+    [payableCode, receivableCode].includes(row.code)
+  )
+    throw invalid("폐기 손실은 사용 중인 비용 계정을 선택하세요.");
 }
 
 export async function inventoryLedgerBalance(
@@ -179,6 +200,8 @@ export async function postInventoryAccounting(
     .parse(source.postingDate);
   const amount = financeMoney.parse(source.amount);
   await assertFinancePostingOpen(tx, date);
+  if (source.kind === "SCRAP")
+    await validateLossAccount(tx, source.accounts, source.lossAccountId);
   if (source.kind === "NO_GL" || amount === "0") {
     return null;
   }
@@ -195,6 +218,7 @@ export async function postInventoryAccounting(
     ISSUE: [adjustmentAccountId, inventoryAccountId],
     SALE: [cogsAccountId, inventoryAccountId],
     SALE_RETURN: [inventoryAccountId, cogsAccountId],
+    SCRAP: [source.lossAccountId!, inventoryAccountId],
   }[source.kind];
   const posted = await createPostedJournal(tx, source, [
     { accountId: debit, debit: amount, credit: "0" },

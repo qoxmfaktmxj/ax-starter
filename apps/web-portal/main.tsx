@@ -31,6 +31,7 @@ const routes = {
   "/leave-accrual": lazy(() => import("../web/app/leave-accrual/page")),
   "/work-regimes": lazy(() => import("../web/app/work-regimes/page")),
   "/lot-trace": lazy(() => import("../web/app/lot-trace/page")),
+  "/nonconformance": lazy(() => import("../web/app/nonconformance/page")),
   "/training": lazy(() => import("../web/app/training/page")),
   "/finance": lazy(() => import("../web/app/finance/page")),
   "/manufacturing": lazy(() => import("../web/app/manufacturing/page")),

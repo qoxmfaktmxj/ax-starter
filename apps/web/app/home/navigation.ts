@@ -134,6 +134,14 @@ const shortcuts: {
     permissions: ["manufacturing.manage"],
   },
   {
+    label: "부적합 관리",
+    href: "/nonconformance",
+    icon: "orders",
+    detail: "부적합 격리, 재작업, 재검사와 폐기",
+    group: "ERP",
+    permissions: ["manufacturing.manage"],
+  },
+  {
     label: "재고 평가",
     href: "/inventory-valuation",
     icon: "orders",

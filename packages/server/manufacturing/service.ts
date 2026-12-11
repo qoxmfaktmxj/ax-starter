@@ -138,7 +138,7 @@ function productionRows(tx: ApprovalTx, orgId: string) {
     );
 }
 
-function evaluateChecks(
+export function evaluateChecks(
   checks: QualityCheck[],
   readings: Omit<InspectionFinding, "passed">[],
 ) {
@@ -344,7 +344,7 @@ type EntryDetails = {
 };
 type Line = { itemId: string; warehouseId: string; quantity: string };
 
-async function postEntry(
+export async function postEntry(
   tx: ApprovalTx,
   ctx: ExecutionContext,
   orgId: string,
@@ -353,6 +353,7 @@ async function postEntry(
   valuation?: ReceiptValuation,
   lots?: LotAllocation[],
   returnCosts?: ReadonlyMap<string, string>,
+  lossAccountId?: string,
 ) {
   const merged = new Map<string, Line>();
   for (const line of lines) {
@@ -410,6 +411,7 @@ async function postEntry(
     legs,
     valuation,
     returnCosts,
+    lossAccountId,
   );
   return { id: entry.id };
 }
@@ -428,6 +430,7 @@ export async function requireWarehouses(
         eq(warehouses.orgId, orgId),
         inArray(warehouses.id, keys),
         isNull(warehouses.custodySupplierId),
+        eq(warehouses.quarantine, false),
       ),
     );
   if (rows.length !== keys.length)

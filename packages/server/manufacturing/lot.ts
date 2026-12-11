@@ -1,5 +1,5 @@
 import Decimal from "decimal.js";
-import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import {
   inventoryLotCommand,
   type InventoryLotWorkspace,
@@ -43,6 +43,11 @@ import {
 } from "./lot-tables";
 import { lockInventory, manufacturingScope } from "./service";
 import {
+  manufacturingDispositions as dispositions,
+  manufacturingNonconformances as nonconformances,
+} from "./nonconformance-tables";
+import {
+  manufacturingInspections as inspections,
   manufacturingItems as items,
   manufacturingOrders,
   manufacturingWarehouses as warehouses,
@@ -175,6 +180,7 @@ export function readLotOptions(
                 eq(warehouses.id, source.warehouseId),
                 eq(warehouses.orgId, orgId),
                 isNull(warehouses.custodySupplierId),
+                eq(warehouses.quarantine, false),
               ),
             );
           if (!order || !warehouse) throw missing();
@@ -327,6 +333,83 @@ async function readTrace(
       movements.lotId,
       movements.movementId,
     );
+  const quarantined = await tx
+    .select({
+      id: nonconformances.id,
+      code: nonconformances.code,
+      lotId: sql<string>`${nonconformances.lotId}`,
+      quantity: nonconformances.quantity,
+      createdAt: nonconformances.createdAt,
+    })
+    .from(nonconformances)
+    .where(
+      and(
+        eq(nonconformances.orgId, orgId),
+        inArray(nonconformances.lotId, related),
+      ),
+    );
+  const disposed = await tx
+    .select({
+      disposition: dispositions,
+      code: nonconformances.code,
+      lotId: nonconformances.lotId,
+      passed: inspections.passed,
+      inspectedAt: inspections.createdAt,
+    })
+    .from(dispositions)
+    .innerJoin(
+      nonconformances,
+      eq(dispositions.nonconformanceId, nonconformances.id),
+    )
+    .leftJoin(inspections, eq(inspections.id, dispositions.inspectionId))
+    .where(
+      and(
+        eq(dispositions.orgId, orgId),
+        or(
+          inArray(nonconformances.lotId, related),
+          inArray(dispositions.outputLotId, related),
+        ),
+      ),
+    );
+  const quality: LotTrace["quality"] = quarantined.map((row) => ({
+    lotId: row.lotId,
+    nonconformanceId: row.id,
+    code: row.code,
+    event: "QUARANTINE",
+    quantity: row.quantity,
+    createdAt: row.createdAt.toISOString(),
+  }));
+  for (const { disposition, code, lotId, passed, inspectedAt } of disposed) {
+    const event = {
+      nonconformanceId: disposition.nonconformanceId,
+      code: disposition.code ?? code,
+      quantity: disposition.quantity,
+    };
+    if (lotId && related.includes(lotId))
+      quality.push({
+        ...event,
+        lotId,
+        event: disposition.kind,
+        createdAt: disposition.createdAt.toISOString(),
+      });
+    const output = disposition.outputLotId;
+    if (!output || !related.includes(output) || !inspectedAt) continue;
+    const at = inspectedAt.toISOString();
+    quality.push({
+      ...event,
+      lotId: output,
+      event: passed ? "REINSPECTION_PASS" : "REINSPECTION_FAIL",
+      createdAt: at,
+    });
+    if (passed)
+      quality.push({
+        ...event,
+        lotId: output,
+        event: "RELEASE",
+        createdAt: at,
+      });
+  }
+  quality.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   return {
     rootLotId,
     upstreamLotIds,
@@ -363,6 +446,7 @@ async function readTrace(
             : null),
       }),
     ),
+    quality,
   };
 }
 

@@ -34,7 +34,13 @@ export const manufacturingCommand = z.discriminatedUnion("action", [
     name,
     unit: z.string().trim().min(1).max(20),
   }),
-  z.object({ ...base, action: z.literal("warehouse"), code, name }),
+  z.object({
+    ...base,
+    action: z.literal("warehouse"),
+    code,
+    name,
+    quarantine: z.boolean().optional(),
+  }),
   z.object({
     ...base,
     action: z.literal("movement"),
@@ -196,13 +202,22 @@ export type StockMovementKind =
   | "SALES_RETURN"
   | "SUBCONTRACT_SEND"
   | "SUBCONTRACT_RECEIPT"
-  | "PRODUCTION";
+  | "PRODUCTION"
+  | "QUARANTINE"
+  | "QUARANTINE_RELEASE"
+  | "REWORK"
+  | "SCRAP";
 export type ManufacturingSnapshot = {
   valuationActive: boolean;
   orgId: string | null;
   organizations: { id: string; name: string }[];
   items: ManufacturingItem[];
-  warehouses: Array<ManufacturingMaster & { custodySupplierId: string | null }>;
+  warehouses: Array<
+    ManufacturingMaster & {
+      custodySupplierId: string | null;
+      quarantine: boolean;
+    }
+  >;
   boms: ManufacturingBom[];
   orders: WorkOrder[];
   balances: { itemId: string; warehouseId: string; quantity: string }[];

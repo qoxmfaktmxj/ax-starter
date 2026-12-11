@@ -56,6 +56,10 @@ const movementNames = {
   SUBCONTRACT_SEND: "외주 자재 지급",
   SUBCONTRACT_RECEIPT: "외주 완성품 입고",
   PRODUCTION: "생산 실적",
+  QUARANTINE: "부적합 격리",
+  QUARANTINE_RELEASE: "격리 해제",
+  REWORK: "재작업",
+  SCRAP: "폐기",
 };
 type RegisterTab = Exclude<Tab, "생산계획">;
 const actionsByTab: Record<RegisterTab, Action[]> = {
@@ -119,7 +123,7 @@ function Register({
     label: item.code + " / " + item.name + " / " + item.unit,
   }));
   const warehouses = data.warehouses
-    .filter((row) => !row.custodySupplierId)
+    .filter((row) => !row.custodySupplierId && !row.quarantine)
     .map((row) => ({
       id: row.id,
       label: row.code + " / " + row.name,
@@ -340,6 +344,9 @@ function Register({
                     ...(action === "workOrder" && {
                       routingId: routingId || undefined,
                     }),
+                    ...(action === "warehouse" && {
+                      quarantine: values.quarantine === "on",
+                    }),
                   };
     void mutation.run(async () => {
       await mutation.send(endpoint, {
@@ -382,6 +389,12 @@ function Register({
               <TextField label="명칭" name="name" maxLength={120} required />
               {action === "item" && (
                 <TextField label="단위" name="unit" maxLength={20} required />
+              )}
+              {action === "warehouse" && (
+                <label className="workField">
+                  <input type="checkbox" name="quarantine" />
+                  {t("부적합 격리 창고")}
+                </label>
               )}
             </>
           )}
@@ -920,8 +933,15 @@ function RegisterArea({
         />
         <Table
           title="창고"
-          columns={[column("code", "코드"), column("name", "명칭")]}
-          rows={data.warehouses}
+          columns={[
+            column("code", "코드"),
+            column("name", "명칭"),
+            column("purpose", "용도"),
+          ]}
+          rows={data.warehouses.map((row) => ({
+            ...row,
+            purpose: t(row.quarantine ? "부적합 격리" : "가용 재고"),
+          }))}
         />
         <Table
           title="작업장"

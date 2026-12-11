@@ -50,6 +50,7 @@ export async function postInventoryValuation(
   legs: Leg[],
   receipt?: ReceiptValuation,
   returnCosts?: ReadonlyMap<string, string>,
+  lossAccountId?: string,
 ) {
   const config = await valuationSettings(tx, orgId);
   const receivesCost =
@@ -57,7 +58,8 @@ export async function postInventoryValuation(
   const postingDate = inventoryDate.format(entry.createdAt);
   const returning = entry.kind === "SALES_RETURN";
   if (!config) {
-    if (receipt) throw invalid("먼저 이 조직의 재고평가를 개시하세요.");
+    if (receipt || lossAccountId)
+      throw invalid("먼저 이 조직의 재고평가를 개시하세요.");
     if (returning) await assertFinancePostingOpen(tx, postingDate);
     return;
   }
@@ -128,7 +130,7 @@ export async function postInventoryValuation(
   );
   if (
     !receivesCost &&
-    ["PRODUCTION", "SUBCONTRACT_RECEIPT"].includes(entry.kind) &&
+    ["PRODUCTION", "SUBCONTRACT_RECEIPT", "REWORK"].includes(entry.kind) &&
     inward.length !== 1
   )
     throw invalid("생산 또는 외주 입고 전표에는 완제품 한 행이 필요합니다.");
@@ -166,7 +168,14 @@ export async function postInventoryValuation(
       if (restored === undefined)
         throw conflict("원출고 평가원가를 확인할 수 없습니다.");
       value = new InventoryNumber(restored);
-    } else if (entry.kind === "TRANSFER" || entry.kind === "SUBCONTRACT_SEND") {
+    } else if (
+      [
+        "TRANSFER",
+        "SUBCONTRACT_SEND",
+        "QUARANTINE",
+        "QUARANTINE_RELEASE",
+      ].includes(entry.kind)
+    ) {
       const cost = outgoingByItem.get(leg.itemId);
       if (!cost) throw conflict("이동 입고와 대응하는 출고 원가가 없습니다.");
       outgoingByItem.delete(leg.itemId);
@@ -181,7 +190,8 @@ export async function postInventoryValuation(
       ? "SALE"
       : returning
         ? "SALE_RETURN"
-        : entry.kind === "ISSUE" ||
+        : entry.kind === "SCRAP" ||
+            entry.kind === "ISSUE" ||
             entry.kind === "RECEIPT" ||
             entry.kind === "PURCHASE_RECEIPT"
           ? entry.kind
@@ -213,6 +223,7 @@ export async function postInventoryValuation(
     kind,
     amount: (receivesCost || returning ? incoming : outgoing).toFixed(),
     accounts: config,
+    lossAccountId,
   });
   await tx
     .insert(values)
