@@ -55,3 +55,6 @@ Vibe HR 커밋 `e6dac36`에서 `frontend/src/app` 아래 인사 업무 8개 디�
 기본급 원장은 변경 효력일과 증빙을 보존한다. 전환 전의 월급을 과거 지급 근거로 추정하지 않는다. 월중 변경은 재직 달력일수로 계산한 후보와 담당자의 확정 금액/근거를 함께 보존한다. 지급일은 당월/익월의 지정일 또는 말일에 조직 근무달력의 근무일 보정을 적용해 추천하며 실제 지급일은 담당자가 확인한다. [Vibe HR 지급일정](../../vibe-hr/frontend/src/components/payroll/pay-payment-schedule-manager.tsx), [Frappe HR 급여 구조 배정](https://docs.frappe.io/hr/how-to-process-payroll-in-frappehr)
 
 실물 반품은 반품일의 재고만 복귀하고 기청구 반품의 별도 크레딧이 매출과 채권을 조정한다. 원청구의 실제 수납액은 유지한다. 미배부 크레딧을 동일 고객 청구에 배부하거나 은행으로 환불할 수 있고, 일반 반품은 새로운 납품 의무를 만들지 않는다. [ERPNext 반품](https://docs.frappe.io/erpnext/sales-return), [크레딧 배부](https://docs.frappe.io/erpnext/allocating-credit-note-and-payment)
+
+
+사원 과세 프로필, 지방소득세 특별징수, 급여 항목별 계정 매핑은 지원 범위와 근거를 [과세 프로필과 지방소득세](payroll/LOCAL_INCOME_TAX.md)에 둔다. 위 표의 해당 후속 표기보다 이 문서가 우선한다.

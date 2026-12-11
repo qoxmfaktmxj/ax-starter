@@ -7,9 +7,11 @@ import {
   type PayrollInsuranceNotice,
 } from "./payroll-insurance";
 import {
-  withholdingApplication,
+  payrollWithholding,
+  type LocalIncomeTaxEvidence,
   type WithholdingEvidence,
 } from "./payroll-withholding";
+import type { PayrollTaxProfileSummary } from "./payroll-tax-profiles";
 
 export const payrollMonth = z
   .string()
@@ -21,6 +23,13 @@ export const payrollItemKinds = [
   "statutoryDeduction",
 ] as const;
 export type PayrollItemKind = (typeof payrollItemKinds)[number];
+// 비과세 구분. MEAL은 식사를 제공받지 않는 근로자의 월 20만원 이하 식사대다.
+export const payrollNonTaxableKinds = ["MEAL"] as const;
+export type PayrollNonTaxableKind = (typeof payrollNonTaxableKinds)[number];
+export const payrollAccountCode = z
+  .string()
+  .trim()
+  .regex(/^[0-9]{3,12}$/);
 
 const code = z
   .string()
@@ -49,6 +58,9 @@ export const payrollCommand = z.discriminatedUnion("action", [
     kind: z.enum(payrollItemKinds),
     enabled: z.boolean(),
     rowVersion: version.nullable(),
+    // 생략하면 기존 값을 유지하고 null이면 기본 계정/과세로 되돌린다.
+    accountCode: payrollAccountCode.nullable().optional(),
+    nonTaxable: z.enum(payrollNonTaxableKinds).nullable().optional(),
   }),
   z.strictObject({
     action: z.literal("calculate"),
@@ -63,7 +75,7 @@ export const payrollCommand = z.discriminatedUnion("action", [
       })
       .optional(),
     statutoryVerification: z.string().trim().max(200),
-    withholding: withholdingApplication.optional(),
+    withholding: payrollWithholding.optional(),
     insurance: z.array(payrollInsuranceApplication).max(4).optional(),
     rowVersion: version.nullable(),
     amounts: z
@@ -110,6 +122,8 @@ export type PayrollItem = {
   kind: PayrollItemKind;
   enabled: boolean;
   rowVersion: number;
+  accountCode?: string | null;
+  nonTaxable?: PayrollNonTaxableKind | null;
 };
 export type PayrollLine = {
   code: string;
@@ -117,6 +131,8 @@ export type PayrollLine = {
   kind: PayrollItemKind;
   amount: string;
   reason: string;
+  // 계산 시점의 전기 계정. 이전 확정본에는 없고 기본 계정으로 전기했다.
+  accountCode?: string;
 };
 export type PayrollBenefit = {
   id: string;
@@ -162,6 +178,7 @@ export type PayrollSnapshot = {
   salaryBasisEvidence?: PayrollSalaryBasisEvidence;
   statutoryVerification: string;
   withholdingEvidence?: WithholdingEvidence;
+  localIncomeTaxEvidence?: LocalIncomeTaxEvidence;
   insuranceEvidence?: PayrollInsuranceEvidence[];
   workRegimes?: PayrollRegimeBasis[];
   benefits: PayrollBenefit[];
@@ -185,6 +202,7 @@ export type PayrollStatement = Omit<
   | "statutoryVerification"
   | "benefits"
   | "withholdingEvidence"
+  | "localIncomeTaxEvidence"
   | "insuranceEvidence"
   | "workRegimes"
   | "salaryBasisEvidence"
@@ -210,6 +228,9 @@ export type PayrollView =
       afterRetirementMonth: boolean;
       statutoryVerification: string | null;
       withholdingEvidence?: WithholdingEvidence;
+      localIncomeTaxEvidence?: LocalIncomeTaxEvidence;
+      // 확정 전에는 기준 지급일(계산 지급일, 추천 지급일, 귀속월 말일 순)의 과세 프로필.
+      taxProfile?: PayrollTaxProfileSummary | null;
       insuranceEvidence?: PayrollInsuranceEvidence[];
       insuranceNotices?: PayrollInsuranceNotice[];
       workRegimes?: PayrollRegimeBasis[];
@@ -217,7 +238,12 @@ export type PayrollView =
       items: PayrollItem[];
       statement: PayrollStatement | null;
     }
-  | { mode: "self"; statement: PayrollStatement | null };
+  | {
+      mode: "self";
+      statement: PayrollStatement | null;
+      // 오늘 효력이 있는 본인 과세 프로필 요약. 내부 변경 사유는 없다.
+      taxProfile?: PayrollTaxProfileSummary | null;
+    };
 
 export type PayrollRegisterRow = {
   employeeNo: string;

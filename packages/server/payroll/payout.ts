@@ -124,7 +124,12 @@ async function payoutSnapshot(
             0n,
           )
       : null;
-    const expected = payrollPostingAmounts(gross, deductions, net);
+    const expected = payrollPostingAmounts(
+      gross,
+      deductions,
+      net,
+      snapshot.amounts,
+    );
     const matched =
       journal?.postedAt &&
       journal.postingDate === monthEnd(month + "-01") &&

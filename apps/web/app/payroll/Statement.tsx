@@ -100,7 +100,10 @@ export function Statement({
             <p>
               {line.code === "BASE" ||
               line.code.startsWith("BENEFIT_") ||
-              line.reason === "사회보험 고지 반영"
+              line.reason === "사회보험 고지 반영" ||
+              line.reason === "지방소득세 특별징수(소득세의 10%)" ||
+              line.reason === "과세 프로필 기준 국세청 근로소득 간이세액표" ||
+              line.reason === "국세청 근로소득 간이세액표"
                 ? t(line.reason)
                 : line.reason}
             </p>

@@ -6,7 +6,7 @@ import type {
   PayrollItemKind,
   PayrollView,
 } from "@/packages/contracts/payroll";
-import type { WithholdingApplication } from "@/packages/contracts/payroll-withholding";
+import type { PayrollWithholding } from "@/packages/contracts/payroll-withholding";
 import type { PayrollInsuranceNotice } from "@/packages/contracts/payroll-insurance";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import {
@@ -42,6 +42,7 @@ import {
   insuranceNames,
   SocialInsuranceEstimatePanel,
 } from "./SocialInsurance";
+import { TaxProfileFacts } from "./TaxProfile";
 import "./payroll.css";
 
 const endpoint = "/api/payroll";
@@ -52,6 +53,8 @@ const initialItem: PayrollItem = {
   kind: "earning",
   enabled: true,
   rowVersion: 0,
+  accountCode: null,
+  nonTaxable: null,
 };
 type ManagementView = Extract<PayrollView, { mode: "manage" }>;
 type AmountInput = { id: number; code: string; amount: string; reason: string };
@@ -94,10 +97,36 @@ function Management({
   const [incomeItem, setIncomeItem] = useState(
     view.withholdingEvidence?.itemCode ?? "",
   );
-  const [withholding, setWithholding] = useState<WithholdingApplication>();
+  const savedProfileTax =
+    view.withholdingEvidence?.source === "profile" &&
+    view.localIncomeTaxEvidence
+      ? ({
+          source: "profile",
+          itemCode: view.withholdingEvidence.itemCode,
+          localTaxItemCode: view.localIncomeTaxEvidence.itemCode,
+        } as const)
+      : undefined;
+  const [withholding, setWithholding] = useState<
+    PayrollWithholding | undefined
+  >(savedProfileTax);
   const [needsTaxChoice, setNeedsTaxChoice] = useState(
-    Boolean(view.withholdingEvidence),
+    Boolean(view.withholdingEvidence) && !savedProfileTax,
   );
+  const [localItem, setLocalItem] = useState(
+    view.localIncomeTaxEvidence?.itemCode ?? "",
+  );
+  const [overrideReason, setOverrideReason] = useState(
+    view.withholdingEvidence?.overrideReason ?? "",
+  );
+  const [profileIncomeItem, setProfileIncomeItem] = useState(
+    view.withholdingEvidence?.itemCode ?? "",
+  );
+  const [profileLocalItem, setProfileLocalItem] = useState(
+    view.localIncomeTaxEvidence?.itemCode ?? "",
+  );
+  const taxCodes = withholding
+    ? [withholding.itemCode, withholding.localTaxItemCode].filter(Boolean)
+    : [];
   const [insuranceNotices, setInsuranceNotices] = useState(
     view.insuranceNotices ?? [],
   );
@@ -129,6 +158,7 @@ function Management({
           line.code !== "BASE" &&
           !line.code.startsWith("BENEFIT_") &&
           line.code !== view.withholdingEvidence?.itemCode &&
+          line.code !== view.localIncomeTaxEvidence?.itemCode &&
           !view.insuranceEvidence?.some(
             ({ itemCode }) => itemCode === line.code,
           ),
@@ -147,7 +177,7 @@ function Management({
   const enabledItems = catalog.filter((i) => i.enabled);
   const manualItems = enabledItems.filter(
     (i) =>
-      i.code !== withholding?.itemCode &&
+      !taxCodes.includes(i.code) &&
       !insurance.some(({ itemCode }) => itemCode === i.code),
   );
   const statutoryItems = enabledItems.filter(
@@ -167,7 +197,9 @@ function Management({
     item.code !== savedItem.code ||
     item.name !== savedItem.name ||
     item.kind !== savedItem.kind ||
-    item.enabled !== savedItem.enabled;
+    item.enabled !== savedItem.enabled ||
+    (item.accountCode || null) !== (savedItem.accountCode || null) ||
+    (item.nonTaxable ?? null) !== (savedItem.nonTaxable ?? null);
   usePurchaseDraft({ dirty: dirty || itemDirty, busy: mutation.busy });
   const finalized = current?.status === "finalized";
   const displayedSalary = finalized
@@ -235,17 +267,22 @@ function Management({
 
   function saveItem(e: FormEvent) {
     e.preventDefault();
+    const saved = {
+      ...item,
+      accountCode: item.accountCode?.trim() || null,
+      nonTaxable: item.kind === "earning" ? (item.nonTaxable ?? null) : null,
+    };
     void mutation.run(async () => {
       await mutation.send(endpoint, {
         action: "saveItem",
         employeeNo,
-        ...item,
+        ...saved,
         rowVersion: item.rowVersion || null,
       });
       setCatalog((current) =>
         [
           ...current.filter((entry) => entry.code !== item.code),
-          { ...item, rowVersion: item.rowVersion + 1 },
+          { ...saved, rowVersion: item.rowVersion + 1 },
         ].sort((a, b) => a.code.localeCompare(b.code)),
       );
       setItem(initialItem);
@@ -293,7 +330,7 @@ function Management({
   }
   function changePayDate(date: string) {
     setPayDate(date);
-    if (withholding) {
+    if (withholding && "inputs" in withholding) {
       setWithholding(undefined);
       setNeedsTaxChoice(true);
     }
@@ -442,23 +479,144 @@ function Management({
                   setDirty(true);
                 }}
               />
+              <section
+                className="payrollInsuranceNotice"
+                aria-label={t("과세 프로필")}
+              >
+                <h3>{t("과세 프로필")}</h3>
+                {view.taxProfile ? (
+                  <TaxProfileFacts profile={view.taxProfile} />
+                ) : (
+                  <p>
+                    {t(
+                      "기준 지급일에 적용되는 과세 프로필이 없습니다. 사원별 급여 기준에서 등록하거나 간이세액을 직접 조회하세요.",
+                    )}
+                  </p>
+                )}
+                {view.taxProfile &&
+                  withholdingItems.length > 1 &&
+                  !withholding && (
+                    <div className="payrollWithholdingFields">
+                      <label>
+                        {t("소득세 반영 항목")}
+                        <select
+                          value={profileIncomeItem}
+                          onChange={(e) => setProfileIncomeItem(e.target.value)}
+                        >
+                          <option value="">{t("항목 선택")}</option>
+                          {withholdingItems.map((option) => (
+                            <option
+                              key={option.code}
+                              value={option.code}
+                              disabled={option.code === profileLocalItem}
+                            >
+                              {option.name} / {option.code}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        {t("지방소득세 반영 항목")}
+                        <select
+                          value={profileLocalItem}
+                          onChange={(e) => setProfileLocalItem(e.target.value)}
+                        >
+                          <option value="">{t("항목 선택")}</option>
+                          {withholdingItems.map((option) => (
+                            <option
+                              key={option.code}
+                              value={option.code}
+                              disabled={option.code === profileIncomeItem}
+                            >
+                              {option.name} / {option.code}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <div>
+                        <ActionButton
+                          disabled={
+                            !withholdingItems.some(
+                              (i) => i.code === profileIncomeItem,
+                            ) ||
+                            !withholdingItems.some(
+                              (i) => i.code === profileLocalItem,
+                            ) ||
+                            profileIncomeItem === profileLocalItem
+                          }
+                          onClick={() => {
+                            setWithholding({
+                              source: "profile",
+                              itemCode: profileIncomeItem,
+                              localTaxItemCode: profileLocalItem,
+                            });
+                            setAmounts((current) =>
+                              current.filter(
+                                (line) =>
+                                  line.code !== profileIncomeItem &&
+                                  line.code !== profileLocalItem,
+                              ),
+                            );
+                            setNeedsTaxChoice(false);
+                            setDirty(true);
+                          }}
+                        >
+                          {t("과세 프로필로 소득세/지방소득세 계산")}
+                        </ActionButton>
+                      </div>
+                    </div>
+                  )}
+              </section>
               {withholdingItems.length > 0 && !withholding && (
                 <details className="payrollCatalog">
                   <summary>{t("공식 간이세액 반영")}</summary>
-                  <label>
-                    {t("소득세 반영 항목")}
-                    <select
-                      value={incomeItem}
-                      onChange={(e) => setIncomeItem(e.target.value)}
-                    >
-                      <option value="">{t("항목 선택")}</option>
-                      {withholdingItems.map((option) => (
-                        <option key={option.code} value={option.code}>
-                          {option.name} / {option.code}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <div className="payrollWithholdingFields">
+                    <label>
+                      {t("소득세 반영 항목")}
+                      <select
+                        value={incomeItem}
+                        onChange={(e) => setIncomeItem(e.target.value)}
+                      >
+                        <option value="">{t("항목 선택")}</option>
+                        {withholdingItems.map((option) => (
+                          <option
+                            key={option.code}
+                            value={option.code}
+                            disabled={option.code === localItem}
+                          >
+                            {option.name} / {option.code}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      {t("지방소득세 반영 항목")}
+                      <select
+                        value={localItem}
+                        onChange={(e) => setLocalItem(e.target.value)}
+                      >
+                        <option value="">{t("반영하지 않음")}</option>
+                        {withholdingItems.map((option) => (
+                          <option
+                            key={option.code}
+                            value={option.code}
+                            disabled={option.code === incomeItem}
+                          >
+                            {option.name} / {option.code}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {view.taxProfile && (
+                      <TextField
+                        label="과세 프로필과 다른 값의 변경 사유"
+                        hint="공제대상가족 수, 자녀 수, 비율이 과세 프로필과 다를 때 입력하세요."
+                        maxLength={200}
+                        value={overrideReason}
+                        onChange={(e) => setOverrideReason(e.target.value)}
+                      />
+                    )}
+                  </div>
                   <p>
                     {t(
                       "선택한 소득세 항목을 조회 세액으로 바꿉니다. 다른 법정 공제는 근거를 확인해 별도로 입력하세요.",
@@ -467,17 +625,39 @@ function Management({
                   <WithholdingLookup
                     fixedPayDate={payDate}
                     applyDisabled={
-                      !withholdingItems.some((i) => i.code === incomeItem)
+                      !withholdingItems.some((i) => i.code === incomeItem) ||
+                      localItem === incomeItem
                     }
                     onApply={(quote, inputs) => {
+                      const profile = view.taxProfile;
+                      const differs = Boolean(
+                        profile &&
+                        (profile.familyCount !== inputs.familyCount ||
+                          profile.eligibleChildren !==
+                            inputs.eligibleChildren ||
+                          profile.rate !== inputs.rate),
+                      );
+                      const reason = overrideReason.trim();
+                      if (differs && !reason) {
+                        mutation.setError(
+                          "과세 프로필과 다른 공제대상가족 수, 자녀 수, 원천징수 비율로 계산하려면 변경 사유를 입력하세요.",
+                        );
+                        return;
+                      }
+                      mutation.setError("");
                       setWithholding({
                         inputs,
                         itemCode: incomeItem,
                         expectedTax: quote.incomeTax,
                         sourceSha256: quote.sourceSha256,
+                        ...(localItem ? { localTaxItemCode: localItem } : {}),
+                        ...(differs ? { overrideReason: reason } : {}),
                       });
                       setAmounts((current) =>
-                        current.filter((line) => line.code !== incomeItem),
+                        current.filter(
+                          (line) =>
+                            line.code !== incomeItem && line.code !== localItem,
+                        ),
                       );
                       setNeedsTaxChoice(false);
                       setDirty(true);
@@ -488,10 +668,16 @@ function Management({
               {withholding && (
                 <div className="inboxActions">
                   <p>
-                    {t("조회한 소득세")}{" "}
-                    {won(
-                      withholding.expectedTax,
-                      dateFormat.resolvedOptions().locale,
+                    {"expectedTax" in withholding ? (
+                      <>
+                        {t("조회한 소득세")}{" "}
+                        {won(
+                          withholding.expectedTax,
+                          dateFormat.resolvedOptions().locale,
+                        )}
+                      </>
+                    ) : (
+                      t("과세 프로필로 소득세와 지방소득세를 계산합니다.")
                     )}
                   </p>
                   <ActionButton
@@ -573,7 +759,7 @@ function Management({
                                 key={item.code}
                                 value={item.code}
                                 disabled={
-                                  item.code === withholding?.itemCode ||
+                                  taxCodes.includes(item.code) ||
                                   insurance.some(
                                     (row) =>
                                       row.noticeId !== notice.id &&
@@ -696,11 +882,8 @@ function Management({
                     itemDirty ||
                     selectionInvalid ||
                     needsTaxChoice ||
-                    Boolean(
-                      withholding &&
-                      !statutoryItems.some(
-                        (i) => i.code === withholding.itemCode,
-                      ),
+                    taxCodes.some(
+                      (code) => !statutoryItems.some((i) => i.code === code),
                     )
                   }
                 >
@@ -727,6 +910,52 @@ function Management({
             )}
           </p>
           <WithholdingSource evidence={view.withholdingEvidence} />
+          {view.withholdingEvidence.source === "profile" &&
+            view.withholdingEvidence.taxableMonthly && (
+              <dl className="payrollFacts">
+                <div>
+                  <dt>{t("과세 월급(원)")}</dt>
+                  <dd>
+                    {won(
+                      view.withholdingEvidence.taxableMonthly,
+                      dateFormat.resolvedOptions().locale,
+                    )}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{t("비과세 식대(원)")}</dt>
+                  <dd>
+                    {won(
+                      view.withholdingEvidence.nonTaxableAmount ?? "0",
+                      dateFormat.resolvedOptions().locale,
+                    )}
+                  </dd>
+                </div>
+              </dl>
+            )}
+          {view.withholdingEvidence.overrideReason && (
+            <p>
+              {t("과세 프로필과 다른 값의 변경 사유")}:{" "}
+              {view.withholdingEvidence.overrideReason}
+            </p>
+          )}
+          {view.localIncomeTaxEvidence && (
+            <p className="payrollWithholdingSource">
+              {t("지방소득세")}{" "}
+              {won(
+                view.localIncomeTaxEvidence.amount,
+                dateFormat.resolvedOptions().locale,
+              )}{" "}
+              / {t(view.localIncomeTaxEvidence.rule)} /{" "}
+              <a
+                href={view.localIncomeTaxEvidence.sourceUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t("지방세법 제103조의13")}
+              </a>
+            </p>
+          )}
         </section>
       )}
       {current && finalized && view.statutoryVerification && (
@@ -775,7 +1004,11 @@ function Management({
               <li key={entry.code}>
                 <span>
                   {entry.name} / {entry.code} / {t(kinds[entry.kind])} /{" "}
-                  {t(entry.enabled ? "사용" : "사용 중지")}
+                  {t(entry.enabled ? "사용" : "사용 중지")} /{" "}
+                  {entry.accountCode
+                    ? t("계정") + " " + entry.accountCode
+                    : t("기본 계정")}
+                  {entry.nonTaxable === "MEAL" && <> / {t("식대 비과세")}</>}
                 </span>
                 <ActionButton
                   aria-label={entry.name + " " + t("수정")}
@@ -826,6 +1059,33 @@ function Management({
                       {t(kinds[kind])}
                     </option>
                   ))}
+                </select>
+              </label>
+              <TextField
+                label="전기 계정 코드"
+                hint="비우면 지급은 급여(5100), 공제는 예수금(2300), 지방소득세는 2310 계정을 씁니다."
+                pattern="[0-9]{3,12}"
+                maxLength={12}
+                inputMode="numeric"
+                value={item.accountCode ?? ""}
+                onChange={(e) =>
+                  setItem({ ...item, accountCode: e.target.value || null })
+                }
+              />
+              <label>
+                {t("비과세 구분")}
+                <select
+                  value={item.kind === "earning" ? (item.nonTaxable ?? "") : ""}
+                  disabled={item.kind !== "earning"}
+                  onChange={(e) =>
+                    setItem({
+                      ...item,
+                      nonTaxable: e.target.value === "MEAL" ? "MEAL" : null,
+                    })
+                  }
+                >
+                  <option value="">{t("과세")}</option>
+                  <option value="MEAL">{t("식대 비과세")}</option>
                 </select>
               </label>
               <label className="payrollCheck">
@@ -923,6 +1183,16 @@ function Payroll({
           month={queriedMonth}
           reload={view.reload}
         />
+      )}
+      {view.data?.mode === "self" && (
+        <section className="inboxPanel" aria-label={t("내 과세 프로필")}>
+          <h2>{t("내 과세 프로필")}</h2>
+          {view.data.taxProfile ? (
+            <TaxProfileFacts profile={view.data.taxProfile} />
+          ) : (
+            <p role="status">{t("오늘 적용되는 과세 프로필이 없습니다.")}</p>
+          )}
+        </section>
       )}
       {view.data?.mode === "self" &&
         (view.data.statement ? (
