@@ -71,7 +71,7 @@ async function requireOwner(tx: ApprovalTx, orgId: string, ownerId: string) {
   if (!owner) throw missing();
 }
 
-function permittedOrg(
+export function permittedOrg(
   ctx: ExecutionContext,
   actor: typeof appUsers.$inferSelect,
   orgId: string,

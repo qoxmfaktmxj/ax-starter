@@ -759,3 +759,4 @@ export * from "../retirement/severance-tables";
 export * from "../payroll/pay-schedule-tables";
 export * from "../payroll-profiles/tables";
 export * from "../sales/return-tables";
+export * from "../sales/tax-invoice-tables";

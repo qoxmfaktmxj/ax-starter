@@ -150,6 +150,14 @@ const shortcuts: {
     permissions: ["sales.manage"],
   },
   {
+    label: "매출 세금계산서",
+    href: "/sales-tax-invoices",
+    icon: "list",
+    detail: "청구별 세금계산서, 수정분과 대사",
+    group: "ERP",
+    permissions: ["sales.manage"],
+  },
+  {
     label: "고정자산",
     href: "/assets",
     icon: "orders",
