@@ -239,6 +239,13 @@
       "when": 1796965045567,
       "tag": "0033_mes_nonconformance",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796969574627,
+      "tag": "0034_leave_promotion",
+      "breakpoints": true
     }
   ]
 }

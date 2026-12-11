@@ -5,6 +5,7 @@ import hr_registerMessages from "./modules/hr-register.json";
 import inventoryValuationMessages from "./modules/inventory-valuation.json";
 import leaveMessages from "./modules/leave.json";
 import leaveAccrualMessages from "./modules/leave-accrual.json";
+import leavePromotionMessages from "./modules/leave-promotion.json";
 import lotTraceMessages from "./modules/lot-trace.json";
 import maintenanceMessages from "./modules/maintenance.json";
 import manufacturingMessages from "./modules/manufacturing.json";
@@ -34,6 +35,7 @@ export const businessMessages: Readonly<Record<string, string>> = {
   ...inventoryValuationMessages,
   ...leaveMessages,
   ...leaveAccrualMessages,
+  ...leavePromotionMessages,
   ...lotTraceMessages,
   ...maintenanceMessages,
   ...manufacturingMessages,
