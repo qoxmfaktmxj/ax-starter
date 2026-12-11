@@ -468,6 +468,22 @@ test("개시 잔량, 생산, 외주, 납품의 로트를 연결하고 작은 화
       .getByRole("region", { name: "현재 로트 잔량" })
       .getByRole("gridcell", { name: "1", exact: true }),
   ).toBeVisible();
+  const history = page.getByRole("region", { name: "로트 수불 이력" });
+  const lotCell = history
+    .getByRole("gridcell", { name: productionLot, exact: true })
+    .first();
+  await expect(lotCell).toBeVisible();
+  // 390px에서도 로트 번호가 말줄임 없이 끝자리까지 보인다.
+  expect(
+    await lotCell.evaluate((cell) =>
+      [cell, ...cell.querySelectorAll("*")].every(
+        (el) => el.scrollWidth <= el.clientWidth + 1,
+      ),
+    ),
+  ).toBe(true);
+  await expect(history).not.toContainText(
+    /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/,
+  );
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);

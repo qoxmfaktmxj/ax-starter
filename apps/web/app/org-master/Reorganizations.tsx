@@ -290,7 +290,11 @@ function PlanEditor({
           min={nextDay(data.today)}
           value={effectiveOn}
           readOnly={!editable}
-          hint="효력일 전날까지 예약을 취소할 수 있습니다."
+          hint={
+            !plan || cancellable
+              ? "효력일 전날까지 예약을 취소할 수 있습니다."
+              : undefined
+          }
           onChange={(event) => {
             setEffectiveOn(event.target.value);
             setDirty(true);

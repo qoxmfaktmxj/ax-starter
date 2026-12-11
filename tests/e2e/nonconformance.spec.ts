@@ -96,8 +96,31 @@ test("부적합 판정 수량을 격리하고 특채 사용으로 해제한 뒤 
     readings: [{ code: "V", value: "FAIL", note: "도장 불량" }],
   });
 
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/nonconformance");
   const create = page.getByRole("region", { name: "부적합 격리" });
+  const inset = async (region: typeof create) => {
+    const panel = (await region.boundingBox())!;
+    const form = (await region.locator("form").first().boundingBox())!;
+    return form.x - panel.x;
+  };
+  expect(await inset(create)).toBeGreaterThanOrEqual(12);
+  const select = create.getByRole("combobox", { name: "부적합 판정 검사" });
+  await select.selectOption({
+    label: "NC-F-" + suffix + " / 부적합 완성품 / 미격리 5",
+  });
+  // 1440px에서 선택한 품목 이름이 선택 상자 안에 들어간다.
+  expect(
+    await select.evaluate((el: HTMLSelectElement) => {
+      const probe = document.createElement("span");
+      probe.style.font = getComputedStyle(el).font;
+      probe.textContent = el.selectedOptions[0].text;
+      document.body.append(probe);
+      const width = probe.getBoundingClientRect().width;
+      probe.remove();
+      return width < el.clientWidth - 24;
+    }),
+  ).toBe(true);
   await create
     .getByRole("combobox", { name: "부적합 판정 검사" })
     .selectOption({ label: "NC-F-" + suffix + " / 부적합 완성품 / 미격리 5" });
@@ -115,11 +138,28 @@ test("부적합 판정 수량을 격리하고 특채 사용으로 해제한 뒤 
     page.getByText("부적합 수량을 격리했습니다.", { exact: true }),
   ).toBeVisible();
 
-  await page.getByRole("gridcell", { name: "NC-" + suffix }).click();
+  const codeCell = page.getByRole("gridcell", { name: "NC-" + suffix });
+  expect(
+    await codeCell.evaluate((cell) =>
+      [cell, ...cell.querySelectorAll("*")].every(
+        (el) => el.scrollWidth <= el.clientWidth + 1,
+      ),
+    ),
+  ).toBe(true);
+  await codeCell.click();
   const detail = page.getByRole("region", {
     name: "부적합 상세 / NC-" + suffix,
   });
   await expect(detail).toContainText("처리 대기");
+  expect(await inset(detail)).toBeGreaterThanOrEqual(12);
+  await detail
+    .getByRole("combobox", { name: "처리 구분" })
+    .selectOption({ label: "재작업" });
+  await detail.getByRole("button", { name: "자재 추가" }).click();
+  const remove = detail.getByRole("button", { name: "제거", exact: true });
+  // 행 삭제 버튼은 열 전체로 늘어나지 않고 글자 너비만 차지한다.
+  expect((await remove.boundingBox())!.width).toBeLessThan(120);
+  await remove.click();
   await detail
     .getByRole("combobox", { name: "처리 구분" })
     .selectOption({ label: "특채 사용" });

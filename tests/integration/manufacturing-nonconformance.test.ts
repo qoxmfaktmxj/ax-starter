@@ -569,6 +569,18 @@ it("격리, 폐기, 재작업, 재검사 합격을 수량/로트/평가/전표�
       "QUARANTINE_RELEASE",
     ]),
   );
+  // 부적합 수불은 UUID 대신 부적합 코드나 재작업 코드를 원천 문서로 표시한다.
+  const sources = new Map(
+    forward.movements
+      .filter((row) => row.lotId === l1 || row.lotId === output.id)
+      .map((row) => [row.kind, row.sourceReference]),
+  );
+  expect(Object.fromEntries(sources)).toMatchObject({
+    QUARANTINE: "NC-1",
+    SCRAP: "NC-1",
+    REWORK: "RW-1",
+    QUARANTINE_RELEASE: "RW-1",
+  });
   expect(forward.quality.map((row) => row.event).sort()).toEqual(
     ["QUARANTINE", "REINSPECTION_PASS", "RELEASE", "REWORK", "SCRAP"].sort(),
   );

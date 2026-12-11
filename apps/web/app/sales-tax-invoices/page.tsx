@@ -47,6 +47,8 @@ const matchLabel: Record<TaxInvoiceReconciliationStatus, string> = {
   MISSING: "미발행",
   MISMATCH: "불일치",
 };
+// 1440px의 반쪽 패널 안에 들어가도록 목록에는 판단에 필요한 열만 두고,
+// 크레딧, 발행분, 부가세, 작성일자, 승인번호는 선택한 행의 상세에 표시한다.
 const invoiceColumns: GridColumn[] = [
   {
     field: "invoiceNumber",
@@ -57,35 +59,11 @@ const invoiceColumns: GridColumn[] = [
     editable: false,
   },
   { field: "customerName", label: "거래처", kind: "text", editable: false },
-  { field: "invoiceDate", label: "청구일", kind: "date", editable: false },
   {
     field: "invoiceSupply",
     label: "청구 공급가액(KRW)",
     kind: "decimal",
-    editable: false,
-  },
-  {
-    field: "creditedSupply",
-    label: "반품 크레딧(KRW)",
-    kind: "decimal",
-    editable: false,
-  },
-  {
-    field: "expectedVat",
-    label: "기대 부가세(KRW)",
-    kind: "decimal",
-    editable: false,
-  },
-  {
-    field: "issuedSupply",
-    label: "발행 공급가액(KRW)",
-    kind: "decimal",
-    editable: false,
-  },
-  {
-    field: "issuedVat",
-    label: "발행 부가세(KRW)",
-    kind: "decimal",
+    minWidth: 150,
     editable: false,
   },
   { field: "match", label: "대사 상태", kind: "text", editable: false },
@@ -99,28 +77,27 @@ const taxColumns: GridColumn[] = [
     minWidth: 120,
     editable: false,
   },
-  { field: "type", label: "구분", kind: "text", editable: false },
-  { field: "state", label: "상태", kind: "text", editable: false },
-  { field: "issueDate", label: "작성일자", kind: "date", editable: false },
+  {
+    field: "type",
+    label: "구분",
+    kind: "text",
+    minWidth: 112,
+    editable: false,
+  },
+  {
+    field: "state",
+    label: "상태",
+    kind: "text",
+    minWidth: 128,
+    editable: false,
+  },
   {
     field: "supplyAmount",
     label: "공급가액(KRW)",
     kind: "decimal",
+    minWidth: 120,
     editable: false,
   },
-  {
-    field: "vatAmount",
-    label: "부가세(KRW)",
-    kind: "decimal",
-    editable: false,
-  },
-  {
-    field: "totalAmount",
-    label: "합계(KRW)",
-    kind: "decimal",
-    editable: false,
-  },
-  { field: "approvalNo", label: "승인번호", kind: "text", editable: false },
 ];
 
 function buyerFrom(fields: FormData, prefix = "") {
@@ -191,10 +168,12 @@ function Amendment({
 }) {
   const { t } = useLanguage();
   const [reason, setReason] = useState<TaxInvoiceAmendReason>("RETURN");
-  const credits = data.credits.filter(
-    (credit) =>
-      credit.invoiceId === invoice.invoiceId && !credit.linkedTaxInvoiceId,
+  const invoiceCredits = data.credits.filter(
+    (credit) => credit.invoiceId === invoice.invoiceId,
   );
+  const credits = invoiceCredits.filter((credit) => !credit.linkedTaxInvoiceId);
+  // 연결할 크레딧이 없는 환입은 작성할 수 없으므로 입력 칸 대신 이유만 보여준다.
+  const blocked = reason === "RETURN" && !credits.length;
   function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
@@ -238,6 +217,14 @@ function Amendment({
           </p>
           <BuyerFields defaults={original.buyer} />
         </>
+      ) : blocked ? (
+        <p role="status">
+          {t(
+            invoiceCredits.length
+              ? "이 청구의 반품 크레딧은 모두 환입 수정세금계산서에 연결했습니다."
+              : "연결할 반품 크레딧이 없습니다. 재무회계에서 반품 크레딧을 먼저 발행하세요.",
+          )}
+        </p>
       ) : (
         <TextField
           name="issueDate"
@@ -253,28 +240,21 @@ function Amendment({
           required
         />
       )}
-      {reason === "RETURN" &&
-        (credits.length ? (
-          <label className="workField">
-            {t("반품 크레딧")}
-            <select name="creditId" required defaultValue="">
-              <option value="" disabled>
-                {t("선택")}
+      {reason === "RETURN" && !blocked && (
+        <label className="workField">
+          {t("반품 크레딧")}
+          <select name="creditId" required defaultValue="">
+            <option value="" disabled>
+              {t("선택")}
+            </option>
+            {credits.map((credit) => (
+              <option key={credit.id} value={credit.id}>
+                {credit.postingDate} / {credit.amount} KRW
               </option>
-              {credits.map((credit) => (
-                <option key={credit.id} value={credit.id}>
-                  {credit.postingDate} / {credit.amount} KRW
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : (
-          <p role="status">
-            {t(
-              "연결할 반품 크레딧이 없습니다. 재무회계에서 반품 크레딧을 먼저 발행하세요.",
-            )}
-          </p>
-        ))}
+            ))}
+          </select>
+        </label>
+      )}
       {reason === "PRICE_CHANGE" && (
         <TextField
           name="supplyAmount"
@@ -288,15 +268,13 @@ function Amendment({
       {reason === "CONTRACT_CANCEL" && (
         <p>{t("남은 공급가액과 부가세 전액을 음(-)의 표시로 취소합니다.")}</p>
       )}
-      <div className="inboxActions">
-        <ActionButton
-          primary
-          type="submit"
-          disabled={reason === "RETURN" && !credits.length}
-        >
-          {t("수정세금계산서 작성")}
-        </ActionButton>
-      </div>
+      {!blocked && (
+        <div className="inboxActions">
+          <ActionButton primary type="submit">
+            {t("수정세금계산서 작성")}
+          </ActionButton>
+        </div>
+      )}
     </form>
   );
 }
@@ -339,9 +317,7 @@ function TaxInvoiceDesk() {
         .slice(start, end)
         .map((row) => ({
           ...row,
-          type: row.reason
-            ? t(reasonLabel[row.reason]) + " / " + (row.originalNumber ?? "")
-            : t("당초"),
+          type: row.reason ? t(reasonLabel[row.reason]) : t("당초"),
           state: t(statusLabel[row.status]),
         })),
       total: (data?.taxInvoices ?? []).filter(
@@ -406,7 +382,7 @@ function TaxInvoiceDesk() {
             ))}
           </select>
         </label>
-        <label>
+        <label className="salesCheck">
           <input
             type="checkbox"
             checked={mismatch}
@@ -493,8 +469,17 @@ function TaxInvoiceDesk() {
                   {invoice.invoiceNumber} / {invoice.customerName}
                 </h3>
                 <p>
+                  {t("청구일")} {invoice.invoiceDate} /{" "}
+                  {t("청구 공급가액(KRW)")} {invoice.invoiceSupply} /{" "}
+                  {t("반품 크레딧(KRW)")} {invoice.creditedSupply}
+                </p>
+                <p>
                   {t("기대 공급가액(KRW)")} {invoice.expectedSupply} /{" "}
                   {t("기대 부가세(KRW)")} {invoice.expectedVat}
+                </p>
+                <p>
+                  {t("발행 공급가액(KRW)")} {invoice.issuedSupply} /{" "}
+                  {t("발행 부가세(KRW)")} {invoice.issuedVat}
                 </p>
                 <p>
                   {t("대사 상태")} {t(matchLabel[invoice.status])} /{" "}
@@ -528,9 +513,25 @@ function TaxInvoiceDesk() {
                     {tax.buyer.representative}
                     {tax.buyer.address && " / " + tax.buyer.address}
                   </p>
+                  <p>
+                    {t("작성일자")} {tax.issueDate} / {t("공급가액(KRW)")}{" "}
+                    {tax.supplyAmount} / {t("부가세(KRW)")} {tax.vatAmount} /{" "}
+                    {t("합계(KRW)")} {tax.totalAmount}
+                  </p>
+                  {tax.reason && (
+                    <p>
+                      {t(reasonLabel[tax.reason])} / {t("당초")}{" "}
+                      {tax.originalNumber}
+                    </p>
+                  )}
                   {tax.originalIssueDate && (
                     <p>
                       {t("당초 작성일자")} {tax.originalIssueDate}
+                    </p>
+                  )}
+                  {tax.approvalNo && (
+                    <p>
+                      {t("승인번호")} {tax.approvalNo}
                     </p>
                   )}
                   <div className="inboxActions">

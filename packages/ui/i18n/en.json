@@ -1111,5 +1111,7 @@
   "격리 해제": "Quarantine release",
   "부적합 격리 창고": "Quarantine warehouse for nonconformance",
   "용도": "Purpose",
-  "가용 재고": "Available stock"
+  "가용 재고": "Available stock",
+  "이 청구의 반품 크레딧은 모두 환입 수정세금계산서에 연결했습니다.": "All return credits for this invoice are linked to return amendments.",
+  "격리/미처리": "Quarantined / open"
 }

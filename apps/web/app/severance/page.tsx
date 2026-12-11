@@ -7,7 +7,11 @@ import {
   formatMessage,
   useLanguage,
 } from "@/packages/ui/i18n/LanguageProvider";
-import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
+import {
+  ActionButton,
+  GridPanel,
+  TextField,
+} from "@/packages/ui/workspace/Workspace";
 import { formatDecimal } from "@/packages/ui/formatDecimal";
 import { useRemote } from "../approvals/client";
 import { SelectField, Table, column } from "../manufacturing/Fields";
@@ -468,19 +472,31 @@ function Desk() {
               </p>
             )}
           </section>
-          <Table
-            title="확정 급여 근거"
-            columns={[
-              column("month", "귀속월"),
-              column("gross", "총지급액(원)"),
-              column("closed", "급여 확정 시각"),
-            ]}
-            rows={detail.payroll.map((row) => ({
-              ...row,
-              gross: amount(row.gross),
-              closed: dateFormat.format(new Date(row.finalizedAt)),
-            }))}
-          />
+          {detail.payroll.length ? (
+            <Table
+              title="확정 급여 근거"
+              columns={[
+                column("month", "귀속월"),
+                column("gross", "총지급액(원)"),
+                column("closed", "급여 확정 시각"),
+              ]}
+              rows={detail.payroll.map((row) => ({
+                ...row,
+                gross: amount(row.gross),
+                closed: dateFormat.format(new Date(row.finalizedAt)),
+              }))}
+            />
+          ) : (
+            <GridPanel title="확정 급여 근거">
+              <p className="manufacturingEmpty">
+                {t(
+                  detail.draft
+                    ? "산정 기간에 확정된 급여가 없어 직접 증빙으로 귀속 임금을 산정했습니다."
+                    : "산정 기간에 확정된 급여가 없습니다. 귀속 임금은 직접 증빙으로 입력합니다.",
+                )}
+              </p>
+            </GridPanel>
+          )}
           {detail.draft && !edit && (
             <Result
               key={detail.draft.rowVersion}
