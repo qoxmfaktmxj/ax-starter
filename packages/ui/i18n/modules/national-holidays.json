@@ -1,0 +1,22 @@
+{
+  "국가 공휴일 반영": "Apply national holidays",
+  "이미 있음": "Already set",
+  "충돌": "Conflict",
+  "마감됨": "Closed",
+  "이전 버전": "Previous version",
+  "공휴일": "Public holiday",
+  "대체공휴일": "Substitute holiday",
+  "선거일": "Election day",
+  "임시공휴일": "Temporary holiday",
+  "수동 등록": "Entered manually",
+  "국가 공휴일 {0}건을 반영했습니다.": "Applied {0} national holidays.",
+  "다시 미리 보기": "Refresh preview",
+  "데이터 버전": "Dataset version",
+  "조직에 등록한 항목이 우선합니다. 근태 마감, 급여 확정, 휴가 신청이 있는 날짜는 바꾸지 않습니다.": "Entries set for the organization take precedence. Dates with closed attendance, finalized payroll or leave requests are not changed.",
+  "{0}건 반영": "Apply {0}",
+  "반영할 국가 공휴일이 없습니다.": "There are no national holidays to apply.",
+  "적용일": "Date",
+  "해당 연도의 국가 공휴일 데이터가 없습니다.": "There is no national holiday data for that year.",
+  "국가 공휴일 데이터 버전이 바뀌었습니다. 다시 미리 보세요.": "The national holiday dataset changed. Refresh the preview.",
+  "미리 본 뒤 달력이 바뀌었습니다. 다시 미리 보세요.": "The calendar changed after the preview. Refresh the preview."
+}

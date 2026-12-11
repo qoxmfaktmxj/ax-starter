@@ -8,6 +8,7 @@ import leaveAccrualMessages from "./modules/leave-accrual.json";
 import lotTraceMessages from "./modules/lot-trace.json";
 import maintenanceMessages from "./modules/maintenance.json";
 import manufacturingMessages from "./modules/manufacturing.json";
+import nationalHolidayMessages from "./modules/national-holidays.json";
 import org_masterMessages from "./modules/org-master.json";
 import payrollMessages from "./modules/payroll.json";
 import payScheduleMessages from "./modules/pay-schedule.json";
@@ -37,6 +38,7 @@ export const businessMessages: Readonly<Record<string, string>> = {
   ...lotTraceMessages,
   ...maintenanceMessages,
   ...manufacturingMessages,
+  ...nationalHolidayMessages,
   ...org_masterMessages,
   ...payrollMessages,
   ...payScheduleMessages,
