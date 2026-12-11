@@ -7,6 +7,7 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  smallint,
   timestamp,
   unique,
   uuid,
@@ -74,6 +75,9 @@ export const leaveRequests = pgTable(
     date: date("leave_date").notNull(),
     start: varchar("start", { length: 5 }).notNull(),
     end: varchar("end", { length: 5 }).notNull(),
+    // 근무일 기준 익일 여부. 익일 퇴근 근무의 자정 이후 휴가에만 1이다.
+    startDayOffset: smallint("start_day_offset").notNull().default(0),
+    endDayOffset: smallint("end_day_offset").notNull().default(0),
     minutes: integer("minutes").notNull(),
     segments: jsonb("segments").$type<LeaveSegment[]>().notNull(),
     carryMinutes: integer("carry_minutes").notNull().default(0),
@@ -88,6 +92,10 @@ export const leaveRequests = pgTable(
     index("leave_requests_employee_date_idx").on(t.employeeId, t.date),
     index("leave_requests_org_date_idx").on(t.orgId, t.date),
     check("leave_request_positive", sql`${t.minutes} > 0`),
+    check(
+      "leave_request_day_offsets",
+      sql`${t.startDayOffset} in (0, 1) and ${t.endDayOffset} in (0, 1)`,
+    ),
     check(
       "leave_request_valid_carry",
       sql`${t.carryMinutes} between 0 and ${t.minutes}`,

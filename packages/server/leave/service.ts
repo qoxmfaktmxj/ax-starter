@@ -22,7 +22,12 @@ import {
   type LeaveStatus,
 } from "../../contracts/leave";
 import { seoulDate } from "../../core/attendance";
-import { planMinutes } from "../../core/day-work";
+import {
+  isOvernight,
+  planClock,
+  planMinutes,
+  shiftDay,
+} from "../../core/day-work";
 import { can, policyForRole, type ExecutionContext } from "../../core/authz";
 import { serverTime, type Tx } from "../attendance/service";
 import {
@@ -362,6 +367,8 @@ export async function getLeaveOverview(
                 date: leaveRequests.date,
                 start: leaveRequests.start,
                 end: leaveRequests.end,
+                startDayOffset: leaveRequests.startDayOffset,
+                endDayOffset: leaveRequests.endDayOffset,
                 minutes: leaveRequests.minutes,
                 carryMinutes: leaveRequests.carryMinutes,
                 status: leaveRequests.status,
@@ -372,7 +379,10 @@ export async function getLeaveOverview(
                 closed: sql<boolean>`exists (
         select 1 from ${dayWorkClosures}
         where ${dayWorkClosures.employeeId} = ${leaveRequests.employeeId}
-          and ${dayWorkClosures.month} = left(${leaveRequests.date}::text, 7)
+          and ${dayWorkClosures.month} in (
+            left(${leaveRequests.date}::text, 7),
+            left((${leaveRequests.date} + ${leaveRequests.endDayOffset})::text, 7)
+          )
       ) or exists (
         select 1 from ${workRegimeSettlements}
         where ${workRegimeSettlements.employeeId} = ${leaveRequests.employeeId}
@@ -451,14 +461,23 @@ async function lockEmployee(tx: Tx, employeeId: string) {
   return row;
 }
 
-async function ensureOpenMonth(tx: Tx, employeeId: string, date: string) {
+// 익일 휴가는 다음 날 달력월의 근태에도 반영되므로 두 달을 모두 확인한다.
+async function ensureOpenMonth(
+  tx: Tx,
+  employeeId: string,
+  date: string,
+  endDayOffset = 0,
+) {
   const [closed] = await tx
     .select({ month: dayWorkClosures.month })
     .from(dayWorkClosures)
     .where(
       and(
         eq(dayWorkClosures.employeeId, employeeId),
-        eq(dayWorkClosures.month, date.slice(0, 7)),
+        inArray(dayWorkClosures.month, [
+          date.slice(0, 7),
+          shiftDay(date, endDayOffset).slice(0, 7),
+        ]),
       ),
     )
     .limit(1);
@@ -474,8 +493,11 @@ async function calculate(
   date: string,
   start: string,
   end: string,
+  startDayOffset: 0 | 1 = 0,
+  endDayOffset: 0 | 1 = 0,
 ) {
-  if (start >= end) throw invalid("종료 시각은 시작 시각보다 늦어야 합니다.");
+  if (planClock(start, startDayOffset) >= planClock(end, endDayOffset))
+    throw invalid("종료 시각은 시작 시각보다 늦어야 합니다.");
   await lockWorkCalendar(tx, orgId);
   const { plan, regime } = await readEffectiveWorkSchedule(
     tx,
@@ -483,7 +505,18 @@ async function calculate(
     orgId,
     date,
   );
-  const segments = leaveSegments(plan, date, start, end);
+  if ((startDayOffset || endDayOffset) && !isOvernight(plan))
+    throw invalid(
+      "익일 시각은 익일 퇴근 근무표가 있는 날짜만 선택할 수 있습니다.",
+    );
+  const segments = leaveSegments(
+    plan,
+    date,
+    start,
+    end,
+    startDayOffset,
+    endDayOffset,
+  );
   const coveredMinutes = segmentMinutes(segments);
   if (!coveredMinutes)
     throw invalid("근무표의 예정 근로시간에 포함되는 구간을 선택하세요.");
@@ -618,7 +651,9 @@ async function apply(
       (employee.retiredOn && cmd.date > employee.retiredOn)
     )
       throw invalid("휴가 기준 연도의 입사일 이후 날짜를 선택하세요.");
-    await ensureOpenMonth(tx, employee.id, cmd.date);
+    const startDayOffset = cmd.startDayOffset ?? 0,
+      endDayOffset = cmd.endDayOffset ?? 0;
+    await ensureOpenMonth(tx, employee.id, cmd.date, endDayOffset);
     const computed = await calculate(
       tx,
       employee.id,
@@ -626,6 +661,8 @@ async function apply(
       cmd.date,
       cmd.start,
       cmd.end,
+      startDayOffset,
+      endDayOffset,
     );
     if (computed.minutes % policy.unit !== 0)
       throw invalid("휴가 시간은 기준 사용 단위의 배수여야 합니다.");
@@ -698,6 +735,8 @@ async function apply(
         date: cmd.date,
         start: cmd.start,
         end: cmd.end,
+        startDayOffset,
+        endDayOffset,
         reason: cmd.reason,
         carryMinutes,
         ...computed,
@@ -753,7 +792,7 @@ async function apply(
       : row.status !== "PENDING"
   )
     throw conflict("현재 휴가 상태에서 처리할 수 없습니다.");
-  await ensureOpenMonth(tx, employee.id, row.date);
+  await ensureOpenMonth(tx, employee.id, row.date, row.endDayOffset);
   if (cmd.action === "approve") {
     if (employee.retiredOn && row.date > employee.retiredOn)
       throw conflict("퇴직일 이후 휴가는 승인할 수 없습니다.");
@@ -766,6 +805,8 @@ async function apply(
       row.date,
       row.start,
       row.end,
+      row.startDayOffset as 0 | 1,
+      row.endDayOffset as 0 | 1,
     );
     if (
       computed.minutes !== row.minutes ||

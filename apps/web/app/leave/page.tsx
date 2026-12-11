@@ -57,6 +57,28 @@ async function overview(
   return result.json();
 }
 
+// 익일 퇴근 근무에서 자정 이후 시각을 고를 때 쓴다. 서버가 근무표로 다시 판정한다.
+function DayOffsetSelect({
+  label,
+  name,
+  disabled,
+}: {
+  label: string;
+  name: string;
+  disabled: boolean;
+}) {
+  const { t } = useLanguage();
+  return (
+    <label className="workField">
+      {t(label)}
+      <select name={name} defaultValue="0" disabled={disabled}>
+        <option value="0">{t("근무일 당일")}</option>
+        <option value="1">{t("익일")}</option>
+      </select>
+    </label>
+  );
+}
+
 function PolicySelect({ policies }: { policies: LeavePolicy[] }) {
   const { t } = useLanguage();
   return (
@@ -243,6 +265,12 @@ export default function LeavePage() {
               date: field("date"),
               start: field("start"),
               end: field("end"),
+              ...(field("startDayOffset") === "1"
+                ? { startDayOffset: 1 as const }
+                : {}),
+              ...(field("endDayOffset") === "1"
+                ? { endDayOffset: 1 as const }
+                : {}),
               reason: field("reason"),
             } as const);
     void change(command, event.currentTarget);
@@ -555,12 +583,22 @@ export default function LeavePage() {
                       disabled={busy}
                       required
                     />
+                    <DayOffsetSelect
+                      label="시작 시각 일자"
+                      name="startDayOffset"
+                      disabled={busy}
+                    />
                     <TextField
                       label="시작 시각"
                       name="start"
                       type="time"
                       disabled={busy}
                       required
+                    />
+                    <DayOffsetSelect
+                      label="종료 시각 일자"
+                      name="endDayOffset"
+                      disabled={busy}
                     />
                     <TextField
                       label="종료 시각"
@@ -718,7 +756,10 @@ export default function LeavePage() {
                           <td>{policyLabel(entry.policyId)}</td>
                           <th scope="row">{entry.date}</th>
                           <td>
-                            {entry.start} - {entry.end}
+                            {entry.startDayOffset ? t("익일") + " " : ""}
+                            {entry.start} -{" "}
+                            {entry.endDayOffset ? t("익일") + " " : ""}
+                            {entry.end}
                           </td>
                           <td>
                             {entry.minutes}

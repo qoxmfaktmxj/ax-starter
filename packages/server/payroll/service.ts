@@ -1001,6 +1001,16 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
             closedAt: closure.closedAt.toISOString(),
             plannedMinutes: monthly.planned,
             workedMinutes: monthly.worked,
+            ...(monthly.nightWorkedMinutes !== undefined
+              ? { nightWorkedMinutes: monthly.nightWorkedMinutes }
+              : {}),
+            ...(monthly.calendarWorkedMinutes !== undefined
+              ? {
+                  calendarWorkedMinutes: monthly.calendarWorkedMinutes,
+                  calendarNightWorkedMinutes:
+                    monthly.calendarNightWorkedMinutes,
+                }
+              : {}),
           },
           ...amounts,
         };

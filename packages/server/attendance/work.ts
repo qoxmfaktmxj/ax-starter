@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { and, asc, desc, eq, gte, lt, lte, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lt, lte, isNull, or } from "drizzle-orm";
 import { db } from "../db";
 import {
   attendancePunches as punches,
@@ -19,8 +19,12 @@ import {
   nextPunches,
 } from "../../core/attendance";
 import {
+  applyCalendarDays,
+  assignShiftDates,
   compareDay,
+  isOvernight,
   monthEnd,
+  planClock,
   shiftDay,
   weekStart,
   totals,
@@ -28,6 +32,8 @@ import {
 import {
   workCommand,
   workDate,
+  type Plan,
+  type WorkCalendarMark,
   type WorkDay,
   type WorkSheet,
   type ExtraPunch,
@@ -40,7 +46,11 @@ import {
   lockWorkCalendar,
   readEffectiveWorkSchedule,
 } from "./schedule";
-import { hasRegimeSettlement, listRegimePlans } from "./regime-plans";
+import {
+  hasRegimeSettlement,
+  listRegimePlans,
+  type RegimePlan,
+} from "./regime-plans";
 import { workRegimeAssignments } from "./regime-tables";
 
 function conflict(msg: string): never {
@@ -107,8 +117,10 @@ async function sheet(
     weekLast = shiftDay(weekFirst, 6);
   const from = weekFirst < monthFirst ? weekFirst : monthFirst,
     to = weekLast > monthLast ? weekLast : monthLast;
-  const start = dayBounds(from).start,
-    end = dayBounds(to).end;
+  // 전날의 익일 근무가 첫날로 넘어오고, 마지막 날의 익일 근무는 다음 날 타각으로 끝난다.
+  const lead = shiftDay(from, -1);
+  const start = dayBounds(lead).start,
+    end = dayBounds(shiftDay(to, 1)).end;
   const schedule = await tx
     .select()
     .from(plans)
@@ -117,19 +129,19 @@ async function sheet(
         eq(plans.employeeId, target.id),
         eq(plans.orgId, target.orgId),
         lte(plans.startDate, to),
-        gte(plans.endDate, from),
+        gte(plans.endDate, lead),
       ),
     )
     .orderBy(asc(plans.startDate));
   const calendar = new Map(
-    (await loadWorkCalendar(tx, target.orgId, from, to)).map(
+    (await loadWorkCalendar(tx, target.orgId, lead, to)).map(
       ({ date, kind, name }) => [date, { kind, name }] as const,
     ),
   );
   const regimePlans = await listRegimePlans(tx, {
     employeeId: target.id,
     orgId: target.orgId,
-    from,
+    from: lead,
     to,
   });
   const closures = await tx
@@ -139,14 +151,15 @@ async function sheet(
       and(
         eq(closes.employeeId, target.id),
         eq(closes.orgId, target.orgId),
-        gte(closes.month, from.slice(0, 7)),
+        gte(closes.month, lead.slice(0, 7)),
         lte(closes.month, to.slice(0, 7)),
       ),
     );
   const fixed = new Map(
     closures.flatMap((c) => c.days.map((d) => [d.date, d] as const)),
   );
-  const corrections = await tx
+  const monthLead = shiftDay(monthFirst, -1);
+  const allCorrections = await tx
     .select({
       id: fixes.id,
       day: fixes.day,
@@ -159,11 +172,12 @@ async function sheet(
       and(
         eq(fixes.employeeId, target.id),
         eq(fixes.orgId, target.orgId),
-        gte(fixes.day, monthFirst),
+        gte(fixes.day, monthLead),
         lte(fixes.day, monthLast),
       ),
     )
     .orderBy(desc(fixes.requestedAt));
+  const corrections = allCorrections.filter((c) => c.day >= monthFirst);
   const [before] = await tx
     .select()
     .from(punches)
@@ -186,17 +200,14 @@ async function sheet(
     tx,
     target.id,
     target.orgId,
-    from,
+    lead,
     to,
   );
-  const days: WorkDay[] = [];
-  let prior: PunchKind | undefined =
-    before?.orgId === target.orgId ? before.kind : undefined;
-  let cursor = 0;
-  for (let day = from; day <= to; day = shiftDay(day, 1)) {
-    const rows: typeof history = [];
-    while (cursor < history.length && seoulDate(history[cursor].at) === day)
-      rows.push(history[cursor++]);
+  const schedules = new Map<
+    string,
+    { plan: Plan | null; assigned?: RegimePlan; mark?: WorkCalendarMark }
+  >();
+  for (let day = lead; day <= to; day = shiftDay(day, 1)) {
     const isEmployed =
       day >= target.hireDate && (!target.retiredOn || day <= target.retiredOn);
     const dayPlan =
@@ -205,20 +216,48 @@ async function sheet(
         : null) ?? null;
     const assigned = isEmployed ? regimePlans.get(day) : undefined;
     const mark = assigned ? undefined : calendar.get(day);
-    const plan = assigned
-      ? assigned.plan
-      : effectiveWorkPlan(dayPlan, day, mark);
-    // 전 소속 구간은 현재 소속 집계의 경계로만 사용한다.
-    const timeline = rows.map((r) => ({
-      at: r.at.toISOString(),
-      kind: r.orgId === target.orgId ? r.kind : ("OUT" as const),
-      corrected: !!r.correctionId,
-    }));
+    schedules.set(day, {
+      plan: assigned ? assigned.plan : effectiveWorkPlan(dayPlan, day, mark),
+      assigned,
+      mark,
+    });
+  }
+  const overnight = (day: string) => isOvernight(schedules.get(day)?.plan);
+  // 전 소속 구간은 현재 소속 집계의 경계로만 사용한다.
+  const timelineOf = (r: (typeof history)[number]) => ({
+    at: r.at.toISOString(),
+    kind: r.orgId === target.orgId ? r.kind : ("OUT" as const),
+    corrected: !!r.correctionId,
+  });
+  let prior: PunchKind | undefined =
+    before?.orgId === target.orgId ? before.kind : undefined;
+  let priorShift = before ? seoulDate(before.at) : undefined;
+  const owners = assignShiftDates(
+    history.map(timelineOf),
+    { kind: prior, date: priorShift },
+    overnight,
+  );
+  const days: WorkDay[] = [];
+  const archived = new Set<WorkDay>();
+  let cursor = 0;
+  for (let day = lead; day <= to; day = shiftDay(day, 1)) {
+    const rows: typeof history = [];
+    while (cursor < history.length && owners[cursor] === day)
+      rows.push(history[cursor++]);
+    const { plan, assigned, mark } = schedules.get(day)!;
+    const timeline = rows.map(timelineOf);
+    // 전날 익일 근무가 아직 열려 있으면 전날의 미확정으로만 본다.
+    const carried =
+      stateAfter(prior) !== "off" &&
+      priorShift === shiftDay(day, -1) &&
+      overnight(priorShift)
+        ? undefined
+        : prior;
     const d = compareDay(
       day,
       plan,
       timeline,
-      prior,
+      carried,
       now,
       assigned
         ? {
@@ -242,15 +281,21 @@ async function sheet(
             ? "rest"
             : "unassigned";
     }
-    if (rows.length) prior = timeline.at(-1)!.kind;
+    if (rows.length) {
+      prior = timeline.at(-1)!.kind;
+      priorShift = day;
+    }
     reflectApprovedLeave(
       d,
       leaves
         .filter((leave) => leave.date === day && leave.status === "APPROVED")
         .flatMap((leave) => leave.segments),
     );
-    days.push(fixed.get(day) ?? d);
+    const kept = fixed.get(day);
+    if (kept) archived.add(kept);
+    days.push(kept ?? d);
   }
+  applyCalendarDays(days, (day) => archived.has(day));
   const monthlyDays = days.filter((d) => d.date.startsWith(month)),
     week = days.filter((d) => weekFirst <= d.date && d.date <= weekLast);
   const closed = closures.find((c) => c.month === month);
@@ -258,6 +303,15 @@ async function sheet(
     pending = corrections.some(
       (c) => c.status === "pending" && c.day.startsWith(month),
     );
+  // 전월 말일의 익일 근무가 끝나지 않았거나 정정 중이면 이번 달 달력 시간이 정해지지 않았다.
+  const spill = days.find((d) => d.date === monthLead);
+  const spillOpen =
+    !!spill &&
+    isOvernight(spill.plan) &&
+    (spill.status === "open" ||
+      allCorrections.some(
+        (c) => c.day === monthLead && c.status === "pending",
+      ));
   const version = createHash("sha256")
     .update(JSON.stringify(monthlyDays))
     .digest("hex");
@@ -287,6 +341,7 @@ async function sheet(
     canClose:
       !closed &&
       !pending &&
+      !spillOpen &&
       !leaves.some(
         (leave) => leave.status === "PENDING" && leave.date.startsWith(month),
       ) &&
@@ -333,6 +388,11 @@ async function ensureUnlocked(tx: Tx, p: Person, from: string, to = from) {
   if (await hasRegimeSettlement(tx, p.id, from, to))
     conflict("근무제 정산이 확정된 기간입니다.");
 }
+// 익일 퇴근 근무일은 다음 날까지 같은 교대이므로 두 달력월의 마감을 모두 확인한다.
+async function shiftLastDay(tx: Tx, p: Person, day: string) {
+  const { plan } = await readEffectiveWorkSchedule(tx, p.id, p.orgId, day);
+  return isOvernight(plan) ? shiftDay(day, 1) : day;
+}
 async function supplement(
   tx: Tx,
   target: Person,
@@ -340,7 +400,17 @@ async function supplement(
   entries: ExtraPunch[],
   now: Date,
 ) {
-  const { start, end } = dayBounds(day);
+  const { plan, regime } = await readEffectiveWorkSchedule(
+    tx,
+    target.id,
+    target.orgId,
+    day,
+  );
+  const overnight = isOvernight(plan);
+  if (!overnight && entries.some((e) => e.dayOffset === 1))
+    invalid("익일 퇴근 근무표가 있는 근무일만 익일 타각을 입력할 수 있습니다.");
+  const { start } = dayBounds(day),
+    { end } = dayBounds(overnight ? shiftDay(day, 1) : day);
   const [previous] = await tx
     .select()
     .from(punches)
@@ -365,12 +435,6 @@ async function supplement(
       stateAfter(previous.kind) !== "off")
   )
     invalid("소속 변경일의 정정은 처리할 수 없습니다.");
-  const { plan, regime } = await readEffectiveWorkSchedule(
-    tx,
-    target.id,
-    target.orgId,
-    day,
-  );
   if (!plan && !regime && !rows.length)
     invalid("근무표 또는 원래 타각이 있는 날짜를 선택하세요.");
   const merged = rows.map((r) => ({
@@ -380,7 +444,9 @@ async function supplement(
     added: false,
   }));
   for (const entry of entries) {
-    const at = new Date(day + "T" + entry.time + ":00+09:00");
+    const at = new Date(
+      shiftDay(day, entry.dayOffset ?? 0) + "T" + entry.time + ":00+09:00",
+    );
     if (at > now || merged.some((r) => +r.at === +at))
       invalid("미래 시각 또는 중복된 타각입니다.");
     merged.push({ at, kind: entry.kind, id: randomUUID(), added: true });
@@ -405,8 +471,27 @@ async function supplement(
     .limit(1);
   if (next && !nextPunches[stateAfter(last)].includes(next.kind))
     conflict("다음 근무 기록과 연결되지 않습니다.");
-  if (day < seoulDate(now) && stateAfter(last) !== "off" && !next)
+  if (+end <= +now && stateAfter(last) !== "off" && !next)
     conflict("지난 근무일의 퇴근 시각도 입력하세요.");
+  // 추가 타각이 다른 근무일의 교대로 귀속되면 원장과 근무일 집계가 어긋난다.
+  const yesterday = shiftDay(day, -1);
+  const overnightBefore = isOvernight(
+    (await readEffectiveWorkSchedule(tx, target.id, target.orgId, yesterday))
+      .plan,
+  );
+  const owners = assignShiftDates(
+    merged.map((e) => ({ at: e.at.toISOString(), kind: e.kind })),
+    {
+      kind: previous?.kind,
+      date: previous ? seoulDate(previous.at) : undefined,
+    },
+    (date) =>
+      date === day ? overnight : date === yesterday && overnightBefore,
+  );
+  if (merged.some((e, i) => e.added && owners[i] !== day))
+    invalid(
+      "다른 근무일의 교대에 속한 타각입니다. 출근한 근무일로 신청하세요.",
+    );
   return additions;
 }
 export async function changeWork(ctx: ExecutionContext, input: unknown) {
@@ -442,7 +527,38 @@ export async function changeWork(ctx: ExecutionContext, input: unknown) {
       if (p.from < target.hireDate) invalid("입사일 이후 기간을 선택하세요.");
       if (target.retiredOn && p.to > target.retiredOn)
         invalid("퇴직일 이후 근무표는 등록할 수 없습니다.");
-      await ensureUnlocked(tx, target, p.from, p.to);
+      await ensureUnlocked(
+        tx,
+        target,
+        p.from,
+        isOvernight(p) ? shiftDay(p.to, 1) : p.to,
+      );
+      const neighbors = await tx
+        .select({
+          startDate: plans.startDate,
+          endDate: plans.endDate,
+          plan: plans.plan,
+        })
+        .from(plans)
+        .where(
+          and(
+            eq(plans.employeeId, target.id),
+            eq(plans.orgId, target.orgId),
+            or(
+              eq(plans.endDate, shiftDay(p.from, -1)),
+              eq(plans.startDate, shiftDay(p.to, 1)),
+            ),
+          ),
+        );
+      // 요일과 휴무일을 따지지 않고 앞뒤 근무표의 시각만으로 보수적으로 판정한다.
+      if (
+        neighbors.some((n) =>
+          n.startDate > p.to
+            ? isOvernight(p) && planClock(p.end) > planClock(n.plan.start)
+            : isOvernight(n.plan) && planClock(n.plan.end) > planClock(p.start),
+        )
+      )
+        conflict("앞뒤 근무표의 익일 퇴근 시각과 출근 시각이 겹칩니다.");
       const [assigned] = await tx
         .select({ id: workRegimeAssignments.id })
         .from(workRegimeAssignments)
@@ -489,7 +605,9 @@ export async function changeWork(ctx: ExecutionContext, input: unknown) {
           same.entries.length === cmd.entries.length &&
           same.entries.every(
             (e, i) =>
-              e.kind === cmd.entries[i].kind && e.time === cmd.entries[i].time,
+              e.kind === cmd.entries[i].kind &&
+              e.time === cmd.entries[i].time &&
+              (e.dayOffset ?? 0) === (cmd.entries[i].dayOffset ?? 0),
           )
         )
           return { ok: true };
@@ -501,7 +619,12 @@ export async function changeWork(ctx: ExecutionContext, input: unknown) {
         (target.retiredOn && cmd.day > target.retiredOn)
       )
         invalid("정정 가능한 근무일을 선택하세요.");
-      await ensureUnlocked(tx, target, cmd.day);
+      await ensureUnlocked(
+        tx,
+        target,
+        cmd.day,
+        await shiftLastDay(tx, target, cmd.day),
+      );
       const [pending] = await tx
         .select({ id: fixes.id })
         .from(fixes)
@@ -551,7 +674,12 @@ export async function changeWork(ctx: ExecutionContext, input: unknown) {
           return { ok: true };
         conflict("이미 처리된 정정 신청입니다.");
       }
-      await ensureUnlocked(tx, target, fix.day);
+      await ensureUnlocked(
+        tx,
+        target,
+        fix.day,
+        await shiftLastDay(tx, target, fix.day),
+      );
       if (cmd.approve) {
         if (target.retiredOn && fix.day > target.retiredOn)
           invalid("퇴직일 이후 타각 정정을 승인할 수 없습니다.");

@@ -6,6 +6,7 @@ import {
 } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton } from "@/packages/ui/workspace/Workspace";
 import { shiftDay } from "@/packages/core/day-work";
+import { seoulDate } from "@/packages/core/attendance";
 import type {
   WorkSheet,
   WorkCommand,
@@ -59,7 +60,8 @@ function Assignment({
   const { t } = useLanguage();
   const [off, setOff] = useState<string[]>([]),
     [offDate, setOffDate] = useState(""),
-    [hasBreak, setHasBreak] = useState(true);
+    [hasBreak, setHasBreak] = useState(true),
+    [overnight, setOvernight] = useState(false);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget),
@@ -76,6 +78,21 @@ function Assignment({
         end: v("end"),
         breakStart: hasBreak ? v("breakStart") : null,
         breakEnd: hasBreak ? v("breakEnd") : null,
+        ...(overnight
+          ? {
+              endDayOffset: 1 as const,
+              ...(hasBreak && {
+                breakStartDayOffset:
+                  f.get("breakStartDayOffset") === "1"
+                    ? (1 as const)
+                    : (0 as const),
+                breakEndDayOffset:
+                  f.get("breakEndDayOffset") === "1"
+                    ? (1 as const)
+                    : (0 as const),
+              }),
+            }
+          : {}),
         daysOff: off,
       },
     });
@@ -120,6 +137,21 @@ function Assignment({
       <label>
         <input
           type="checkbox"
+          checked={overnight}
+          onChange={(event) => setOvernight(event.target.checked)}
+        />{" "}
+        {t("퇴근이 익일입니다.")}
+      </label>
+      {overnight && (
+        <p className="dayWorkNote">
+          {t(
+            "근무일은 출근 예정일입니다. 자정을 넘는 휴게는 시작일과 종료일을 각각 선택하세요.",
+          )}
+        </p>
+      )}
+      <label>
+        <input
+          type="checkbox"
           checked={hasBreak}
           onChange={(e) => setHasBreak(e.target.checked)}
         />{" "}
@@ -127,6 +159,19 @@ function Assignment({
       </label>
       {hasBreak && (
         <div className="dayWorkFields">
+          {overnight && (
+            <label>
+              {t("휴게 시작일 구분")}{" "}
+              <select
+                name="breakStartDayOffset"
+                aria-label={t("휴게 시작일 구분")}
+                defaultValue="0"
+              >
+                <option value="0">{t("근무일 당일")}</option>
+                <option value="1">{t("익일")}</option>
+              </select>
+            </label>
+          )}
           <label>
             {t("휴게 시작 시각")}
             <input
@@ -136,6 +181,19 @@ function Assignment({
               defaultValue="12:00"
             />
           </label>
+          {overnight && (
+            <label>
+              {t("휴게 종료일 구분")}{" "}
+              <select
+                name="breakEndDayOffset"
+                aria-label={t("휴게 종료일 구분")}
+                defaultValue="0"
+              >
+                <option value="0">{t("근무일 당일")}</option>
+                <option value="1">{t("익일")}</option>
+              </select>
+            </label>
+          )}
           <label>
             {t("휴게 종료 시각")}
             <input name="breakEnd" type="time" required defaultValue="13:00" />
@@ -177,17 +235,23 @@ function Assignment({
 }
 function CorrectionForm({
   date,
+  plan,
   save,
   busy,
 }: {
   date: string;
+  plan: WorkDay["plan"];
   save: Save;
   busy: boolean;
 }) {
   const { t } = useLanguage();
-  const [entries, setEntries] = useState<ExtraPunch[]>([
-      { kind: "OUT", time: "18:00" },
-    ]),
+  const overnight = plan?.endDayOffset === 1;
+  const defaultEntry: ExtraPunch = {
+    kind: "OUT",
+    time: plan?.end ?? "18:00",
+    ...(overnight && { dayOffset: 1 as const }),
+  };
+  const [entries, setEntries] = useState<ExtraPunch[]>([defaultEntry]),
     [reason, setReason] = useState("");
   return (
     <form
@@ -229,6 +293,30 @@ function CorrectionForm({
               ))}
             </select>
           </label>
+          {overnight && (
+            <label>
+              {t("타각 날짜")}
+              <select
+                aria-label={t("타각 날짜")}
+                value={entry.dayOffset ?? 0}
+                onChange={(event) => {
+                  const dayOffset = event.target.value === "1" ? 1 : 0;
+                  setEntries(
+                    entries.map((value, j) =>
+                      i === j ? { ...value, dayOffset } : value,
+                    ),
+                  );
+                }}
+              >
+                <option value="0">
+                  {date} / {t("근무일 당일")}
+                </option>
+                <option value="1">
+                  {shiftDay(date, 1)} / {t("익일")}
+                </option>
+              </select>
+            </label>
+          )}
           <label>
             {t("누락 시각")}
             <input
@@ -255,7 +343,7 @@ function CorrectionForm({
       ))}
       <ActionButton
         disabled={entries.length >= 12}
-        onClick={() => setEntries([...entries, { kind: "OUT", time: "18:00" }])}
+        onClick={() => setEntries([...entries, defaultEntry])}
       >
         {t("타각 추가")}
       </ActionButton>
@@ -274,12 +362,23 @@ function CorrectionForm({
     </form>
   );
 }
-function Report({ days }: { days: WorkDay[] }) {
+function Report({ days, monthView }: { days: WorkDay[]; monthView: boolean }) {
   const { t } = useLanguage();
-  function deviation(date: string, expected: string, actual: string | null) {
+  function displayedClock(original: string, value: string | null) {
+    if (!value) return "-";
+    const date = seoulDate(new Date(value));
+    return (date === original ? "" : date + " ") + time(value);
+  }
+  function deviation(
+    date: string,
+    expected: string,
+    actual: string | null,
+    offset = 0,
+  ) {
     if (!actual) return "";
     const diff = Math.trunc(
-      (Date.parse(actual) - Date.parse(date + "T" + expected + ":00+09:00")) /
+      (Date.parse(actual) -
+        Date.parse(shiftDay(date, offset) + "T" + expected + ":00+09:00")) /
         60000,
     );
     return diff === 0 ? "" : (diff > 0 ? "+" : "") + diff;
@@ -310,22 +409,37 @@ function Report({ days }: { days: WorkDay[] }) {
                 <th scope="row">{d.date.slice(5)}</th>
                 <td data-label={t("예정 출퇴근")}>
                   {d.plan && d.scheduled
-                    ? d.plan.start + " - " + d.plan.end
+                    ? d.plan.start +
+                      " - " +
+                      (d.plan.endDayOffset === 1 ? t("익일") + " " : "") +
+                      d.plan.end
                     : "-"}
                 </td>
                 <td data-label={t("실제 출퇴근")}>
                   {d.first || d.last
-                    ? time(d.first) + " - " + time(d.last)
+                    ? displayedClock(d.date, d.first) +
+                      " - " +
+                      displayedClock(d.date, d.last)
                     : "-"}
                   {d.scheduled &&
                     !d.leaveMinutes &&
                     d.plan &&
                     (deviation(d.date, d.plan.start, d.first) ||
-                      deviation(d.date, d.plan.end, d.last)) && (
+                      deviation(
+                        d.date,
+                        d.plan.end,
+                        d.last,
+                        d.plan.endDayOffset,
+                      )) && (
                       <small className="dayWorkDeviation">
                         {[
                           deviation(d.date, d.plan.start, d.first),
-                          deviation(d.date, d.plan.end, d.last),
+                          deviation(
+                            d.date,
+                            d.plan.end,
+                            d.last,
+                            d.plan.endDayOffset,
+                          ),
                         ]
                           .map((v, i) =>
                             v
@@ -338,7 +452,33 @@ function Report({ days }: { days: WorkDay[] }) {
                     )}
                 </td>
                 <td data-label={t("예정 / 실제 (분)")}>
-                  {d.planned} / {actual}
+                  <span>
+                    {d.planned} / {actual}
+                  </span>
+                  {d.nightWorkedMs != null && (
+                    <small className="dayWorkDeviation">
+                      {t("근무일 야간")} {Math.floor(d.nightWorkedMs / 60000)}
+                      {t("분")}
+                    </small>
+                  )}
+                  {monthView && d.calendarWorkedMs != null && (
+                    <small className="dayWorkDeviation">
+                      {t("달력일 실제 근무")}{" "}
+                      {Math.floor(d.calendarWorkedMs / 60000)}
+                      {t("분")}
+                      {d.calendarNightWorkedMs != null &&
+                        " / " +
+                          t("달력일 야간") +
+                          " " +
+                          Math.floor(d.calendarNightWorkedMs / 60000) +
+                          t("분")}
+                    </small>
+                  )}
+                  {d.sourceWorkDates?.some((value) => value !== d.date) && (
+                    <small className="dayWorkDeviation">
+                      {t("원 근무일")} {d.sourceWorkDates.join(", ")}
+                    </small>
+                  )}
                   {!!d.leaveMinutes && (
                     <small className="dayWorkDeviation">
                       {t("인정 휴가")} {d.leaveMinutes}
@@ -362,7 +502,7 @@ function Report({ days }: { days: WorkDay[] }) {
                       <summary>{t("기록")}</summary>
                       {d.events.map((e, i) => (
                         <div key={i}>
-                          {time(e.at)} {t(kinds[e.kind])}
+                          {displayedClock(d.date, e.at)} {t(kinds[e.kind])}
                           {e.corrected ? " (" + t("승인 정정") + ")" : ""}
                         </div>
                       ))}
@@ -454,6 +594,8 @@ export function DayWorkPanel({
     ).length ?? 0;
   const monthView = tab === "월 마감";
   const total = sheet && (monthView ? sheet.monthly : sheet.weekly);
+  const correctionPlan =
+    sheet?.week.find((day) => day.date === sheet.date)?.plan ?? null;
   function hours(n: number) {
     return formatMessage(t("{0}시간 {1}분"), [Math.floor(n / 60), n % 60]);
   }
@@ -541,6 +683,15 @@ export function DayWorkPanel({
                 {[
                   ["예정 근무", hours(total.planned)],
                   ["타각 근무", hours(total.worked)],
+                  ...(total.nightWorkedMinutes == null
+                    ? []
+                    : [["근무일 야간", hours(total.nightWorkedMinutes)]]),
+                  ...(monthView && total.calendarWorkedMinutes != null
+                    ? [["달력일 실제 근무", hours(total.calendarWorkedMinutes)]]
+                    : []),
+                  ...(monthView && total.calendarNightWorkedMinutes != null
+                    ? [["달력일 야간", hours(total.calendarNightWorkedMinutes)]]
+                    : []),
                   ...(total.leaveMinutes
                     ? [["인정 휴가", hours(total.leaveMinutes)]]
                     : []),
@@ -629,12 +780,16 @@ export function DayWorkPanel({
                 {t("실제 시간은 종료가 확인된 근무 구간만 합산합니다.")}
               </p>
               <Report
+                monthView={monthView}
                 days={
                   monthView
                     ? allDays
                       ? sheet.month
                       : sheet.month.filter(
-                          (d) => d.status !== "unassigned" || d.calendar,
+                          (d) =>
+                            d.status !== "unassigned" ||
+                            d.calendar ||
+                            (d.calendarWorkedMs ?? 0) > 0,
                         )
                     : sheet.week
                 }
@@ -649,13 +804,16 @@ export function DayWorkPanel({
                   <p key={p.from}>
                     {p.from} ~ {p.to} /{" "}
                     {p.weekdays.map((n) => t(weekdays[n - 1])).join(", ")} /{" "}
-                    {p.start} - {p.end}
+                    {p.start} - {p.endDayOffset === 1 ? t("익일") + " " : ""}
+                    {p.end}
                     {p.breakStart
                       ? " / " +
                         t("휴게") +
                         " " +
+                        (p.breakStartDayOffset === 1 ? t("익일") + " " : "") +
                         p.breakStart +
                         " - " +
+                        (p.breakEndDayOffset === 1 ? t("익일") + " " : "") +
                         p.breakEnd
                       : ""}
                     {p.daysOff.length
@@ -694,7 +852,15 @@ export function DayWorkPanel({
                     </strong>
                     <p>
                       {c.entries
-                        .map((e) => t(kinds[e.kind]) + " " + e.time)
+                        .map(
+                          (e) =>
+                            t(kinds[e.kind]) +
+                            " " +
+                            (e.dayOffset === 1
+                              ? shiftDay(c.day, 1) + " "
+                              : "") +
+                            e.time,
+                        )
                         .join(", ")}
                     </p>
                     <p>{c.reason}</p>
@@ -743,6 +909,7 @@ export function DayWorkPanel({
                   <CorrectionForm
                     key={sheet.date}
                     date={sheet.date}
+                    plan={correctionPlan}
                     save={save}
                     busy={busy}
                   />

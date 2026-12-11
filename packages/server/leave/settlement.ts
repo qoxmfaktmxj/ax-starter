@@ -33,7 +33,7 @@ export async function getSettlementLeaves(
 export function reflectApprovedLeave(day: WorkDay, approved: LeaveSegment[]) {
   day.approvedAbsenceSegments = [];
   if (!day.planned || !approved.length) return;
-  const planned = leaveSegments(day.plan, day.date, "00:00", "23:59");
+  const planned = leaveSegments(day.plan, day.date, "00:00", "23:59", 0, 1);
   const segments = planned.flatMap((work) =>
     approved
       .map((leave) => ({

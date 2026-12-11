@@ -59,6 +59,9 @@ export const leaveCommand = z.discriminatedUnion("action", [
       date: z.iso.date(),
       start: clock,
       end: clock,
+      // 익일 퇴근 근무에서 자정 이후 시각을 고를 때 1이다.
+      startDayOffset: z.union([z.literal(0), z.literal(1)]).optional(),
+      endDayOffset: z.union([z.literal(0), z.literal(1)]).optional(),
       reason: z.string().trim().min(1).max(300),
     })
     .strict(),
@@ -126,6 +129,8 @@ export type LeaveEntry = {
   date: string;
   start: string;
   end: string;
+  startDayOffset: number;
+  endDayOffset: number;
   minutes: number;
   carryMinutes: number;
   reason: string;

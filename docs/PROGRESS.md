@@ -1149,3 +1149,17 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - `git ls-remote origin refs/heads/main`으로 제품 커밋 `da692f8`을 대조했다. 교대 화면 초안 한 파일을 로컬 브랜치 `codex/wip-overnight-handoff-20261211`의 `8f62ed1`에 보존했다. `git diff --exit-code da692f8 -- apps packages crates tests scripts`로 main의 해당 경로가 제품 기준과 일치하는지 확인했다.
 - 인계 시점에 `pnpm check`(아키텍처 417개 소스 포함), `pnpm test`(21개 파일 130건), `pnpm build`가 통과했다. 빌드 중 의존성의 `use client` 지시문 경고가 출력됐다. 직전 플랫폼 로그에서 DB 135건, Chromium 157건과 Windows/PWA 단계 결과를 대조했다.
 - `docker compose ls`에서 로컬 시연 서비스 7개가 실행 중이었다. `Invoke-WebRequest`로 3190 로그인 페이지, 가상 관리자 로그인, 해당 세션의 본인 조회와 로그아웃에서 각각 HTTP 200을 확인했다. [Claude 인계서](CLAUDE_HANDOFF_2026-12-11.md)
+
+## 2026-12-11 자정을 넘는 교대의 근무일/달력일 추적
+
+성공 기준은 익일 퇴근 근무표를 배정하고, 익일 타각 정정/승인, 주/월 집계, 두 달력월의 마감, 휴가와 급여 근거에서 같은 교대를 근무일 기준과 서울 달력일 기준으로 각각 추적하는 것이다. 기존 근무표와 마감 스냅샷, 확정 급여는 그대로 읽혀야 한다.
+
+- 근무표 계약에 `endDayOffset`, `breakStartDayOffset`, `breakEndDayOffset`(0 또는 1, 생략 가능)을 추가했다. 교대 길이는 최대 24시간이다. 정정 타각은 `dayOffset`, 휴가 신청은 `startDayOffset`/`endDayOffset`을 받는다. 0029 마이그레이션은 휴가 신청에 두 열과 0/1 검사만 추가한다.
+- 같은 교대의 타각은 출근일에 귀속한다. 자정 이후 타각은 전날 근무표가 익일 퇴근일 때만 전날 교대로 묶고, 그 밖에는 기존처럼 검토 대상으로 남긴다. 야간 시간은 실근로 중 서울 22:00~06:00에 속한 분이다. 근무일 집계와 다를 때만 `calendarWorkedMs`, `calendarNightWorkedMs`, `sourceWorkDates`를 기록하므로 주간근무만 있는 기존 월의 집계 버전은 바뀌지 않는다.
+- 익일 퇴근 근무일의 정정/승인과 근무표 배정은 두 달력월의 마감을 모두 확인한다. 다른 근무일의 교대에 속하는 정정 타각, 익일 근무표가 없는 날의 익일 타각, 앞뒤 근무표의 퇴근/출근 시각이 겹치는 배정을 거절한다. 전월 말일 교대가 열려 있거나 정정 대기 중이면 다음 달 마감도 막는다.
+- 급여 계산 스냅샷의 근태 근거에 `nightWorkedMinutes`, `calendarWorkedMinutes`, `calendarNightWorkedMinutes`를 선택 필드로 남긴다. 수당 산식은 정하지 않았다.
+- 인수 사례 기대값/실제값: 21:00~익일 06:00, 휴게 00:30~01:30은 실근로 480분, 시작일 180분/익일 300분, 야간 420분. 12월 31일 22:00~1월 1일 06:00, 휴게 02:00~02:30은 실근로 450분, 12월 120분/1월 330분, 퇴근 전 12월 마감 409. 예정 휴게 01:00~02:00과 승인 휴가 00:30~02:30은 인정 휴가 60분, 실근로 420분, 야간 360분. 모두 단위/통합 검사의 실제값과 일치했다.
+- 격리 PostgreSQL 통합 2건에서 12월 31일 교대의 익일 퇴근 정정, 같은 요청 재전송과 동시 승인 시 정정 타각 1건, 다른 조직 404, 본인 승인 403, 1월 먼저 마감 후 12월 31일 정정 409, 두 달 마감 스냅샷, 1월 급여 근거(근무일 450분, 달력일 780분, 야간 780분), 익일 휴가 신청/승인과 마감 후 취소 409를 확인했다.
+- 실행 결과: `pnpm check` 통과(아키텍처 417개 소스). `pnpm test` 22개 파일 138건 통과(신규 8건). `pnpm build` 통과. 별도 Compose 프로젝트의 `pnpm test:integration` 53개 파일 137건 통과. `scripts/test-clients.ps1 -Stage Web`에서 PostgreSQL 137건과 Chromium 158건이 통과했다(신규 월말 익일 교대 E2E 포함). [통합 로그](../output/overnight/integration.log), [Web 단계 로그](../output/overnight/web-platforms.log)
+- `pnpm api:check`는 Rust `ax-server` OpenAPI 비교용이며 이 셸에 cargo가 없어 실행하지 못했다. 이번 변경은 Rust 경로를 바꾸지 않았다.
+- 남은 항목: 3190 로컬 포털 반영과 Windows 실창/390px PWA의 교대 화면 캡처, 소속 근태의 일별 타각 화면(달력일 기준 표시)에서 익일 교대 구분, 근무제(선택/탄력) 배정의 익일 근무, 야간/연장 수당 산식, 4시간 휴게 미사용 요청 이력.

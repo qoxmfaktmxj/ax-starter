@@ -170,6 +170,10 @@ export type PayrollSnapshot = {
     closedAt: string;
     plannedMinutes: number;
     workedMinutes: number;
+    // 수당 산식과 별개인 근거값. 이전 확정본에는 없다.
+    nightWorkedMinutes?: number;
+    calendarWorkedMinutes?: number;
+    calendarNightWorkedMinutes?: number;
   };
   amounts: PayrollLine[];
   gross: string;

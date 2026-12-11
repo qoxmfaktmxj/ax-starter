@@ -908,5 +908,18 @@
   "세션이 만료되었습니다. 입력을 복사한 뒤 다시 로그인하세요.": "Your session has expired. Copy your changes, then sign in again.",
   "최신 정보 보기": "View latest details",
   "사원 정보 수정": "Edit employee",
-  "수정한 내용을 버릴까요?": "Discard your changes?"
+  "수정한 내용을 버릴까요?": "Discard your changes?",
+  "퇴근이 익일입니다.": "Shift ends the next day.",
+  "근무일은 출근 예정일입니다. 자정을 넘는 휴게는 시작일과 종료일을 각각 선택하세요.": "The work date is the scheduled start date. For a break that crosses midnight, choose the day of its start and end.",
+  "휴게 시작일 구분": "Break start day",
+  "휴게 종료일 구분": "Break end day",
+  "근무일 당일": "Work date",
+  "익일": "Next day",
+  "타각 날짜": "Punch date",
+  "근무일 야간": "Night work (work date)",
+  "달력일 실제 근무": "Actual work (calendar day)",
+  "달력일 야간": "Night work (calendar day)",
+  "원 근무일": "Source work date",
+  "시작 시각 일자": "Start time day",
+  "종료 시각 일자": "End time day"
 }

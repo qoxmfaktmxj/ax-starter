@@ -1,14 +1,15 @@
 import type { Plan } from "../../contracts/day-work";
 import type { LeaveSegment } from "../../contracts/leave";
+import { planClock } from "../../core/day-work";
 
-const minutes = (clock: string) =>
-  Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3));
-
+// 구간 값은 근무일 0시부터의 분이다. 익일 시각은 1440 이상이다.
 export function leaveSegments(
   plan: Plan | undefined | null,
   date: string,
   start: string,
   end: string,
+  startDayOffset: 0 | 1 = 0,
+  endDayOffset: 0 | 1 = 0,
 ): LeaveSegment[] {
   if (
     !plan ||
@@ -17,17 +18,19 @@ export function leaveSegments(
   )
     return [];
 
+  const from = planClock(plan.start),
+    to = planClock(plan.end, plan.endDayOffset);
   const blocks =
     plan.breakStart && plan.breakEnd
       ? [
-          [plan.start, plan.breakStart],
-          [plan.breakEnd, plan.end],
+          [from, planClock(plan.breakStart, plan.breakStartDayOffset)],
+          [planClock(plan.breakEnd, plan.breakEndDayOffset), to],
         ]
-      : [[plan.start, plan.end]];
+      : [[from, to]];
   return blocks
-    .map(([from, to]) => ({
-      start: Math.max(minutes(from), minutes(start)),
-      end: Math.min(minutes(to), minutes(end)),
+    .map(([blockStart, blockEnd]) => ({
+      start: Math.max(blockStart, planClock(start, startDayOffset)),
+      end: Math.min(blockEnd, planClock(end, endDayOffset)),
     }))
     .filter((block) => block.start < block.end);
 }

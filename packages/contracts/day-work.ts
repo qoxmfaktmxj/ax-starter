@@ -4,6 +4,12 @@ import type { WorkRegimeAssignment } from "./work-regimes";
 import type { LeaveSegment } from "./leave";
 const day = z.iso.date().refine((d) => d >= "1900-01-01" && d <= "9998-12-31");
 const time = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
+// 근무일(출근 예정일) 기준 익일 여부. 기존 근무표와 마감 스냅샷에는 값이 없다.
+const dayOffset = z.union([z.literal(0), z.literal(1)]).optional();
+const at = (clock: string, offset?: 0 | 1) =>
+  (offset ?? 0) * 1440 +
+  Number(clock.slice(0, 2)) * 60 +
+  Number(clock.slice(3));
 export const planFields = z
   .strictObject({
     from: day,
@@ -12,23 +18,37 @@ export const planFields = z
     daysOff: z.array(day).max(370).default([]),
     start: time,
     end: time,
+    endDayOffset: dayOffset,
     breakStart: time.nullable(),
+    breakStartDayOffset: dayOffset,
     breakEnd: time.nullable(),
+    breakEndDayOffset: dayOffset,
   })
-  .refine(
-    (p) =>
+  .refine((p) => {
+    const start = at(p.start),
+      end = at(p.end, p.endDayOffset);
+    const breakStart =
+        p.breakStart === null ? null : at(p.breakStart, p.breakStartDayOffset),
+      breakEnd =
+        p.breakEnd === null ? null : at(p.breakEnd, p.breakEndDayOffset);
+    return (
       p.from <= p.to &&
       p.daysOff.every((d) => p.from <= d && d <= p.to) &&
-      p.start < p.end &&
+      start < end &&
+      end - start <= 1440 &&
       new Set(p.weekdays).size === p.weekdays.length &&
-      ((p.breakStart === null && p.breakEnd === null) ||
-        (p.breakStart !== null &&
-          p.breakEnd !== null &&
-          p.start <= p.breakStart &&
-          p.breakStart < p.breakEnd &&
-          p.breakEnd <= p.end &&
-          !(p.start === p.breakStart && p.end === p.breakEnd))),
-  );
+      ((p.breakStart === null &&
+        p.breakEnd === null &&
+        p.breakStartDayOffset === undefined &&
+        p.breakEndDayOffset === undefined) ||
+        (breakStart !== null &&
+          breakEnd !== null &&
+          start <= breakStart &&
+          breakStart < breakEnd &&
+          breakEnd <= end &&
+          !(start === breakStart && end === breakEnd)))
+    );
+  });
 export type Plan = z.infer<typeof planFields>;
 export const workDate = day;
 export const workCalendarKinds = ["HOLIDAY", "WORKDAY"] as const;
@@ -70,7 +90,7 @@ export const workCommand = z.discriminatedUnion("type", [
     day,
     reason: z.string().trim().min(1).max(500),
     entries: z
-      .array(z.strictObject({ time, kind: z.enum(punchKinds) }))
+      .array(z.strictObject({ time, kind: z.enum(punchKinds), dayOffset }))
       .min(1)
       .max(12),
   }),
@@ -88,7 +108,7 @@ export const workCommand = z.discriminatedUnion("type", [
   }),
 ]);
 export type WorkCommand = z.infer<typeof workCommand>;
-export type ExtraPunch = { time: string; kind: PunchKind };
+export type ExtraPunch = { time: string; kind: PunchKind; dayOffset?: 0 | 1 };
 export type DayStatus =
   | "unassigned"
   | "rest"
@@ -109,6 +129,12 @@ export type WorkDay = {
   leaveMinutes?: number;
   approvedAbsenceSegments?: LeaveSegment[];
   workedMs: number;
+  // 근무일 실근로 중 22:00~06:00(서울)에 속한 시간. 0이면 생략한다.
+  nightWorkedMs?: number;
+  // 서울 달력일에 실제로 일한 시간. 근무일 집계와 다를 때만 기록한다.
+  calendarWorkedMs?: number;
+  calendarNightWorkedMs?: number;
+  sourceWorkDates?: string[];
   first: string | null;
   last: string | null;
   status: DayStatus;
@@ -124,6 +150,9 @@ export type WorkTotals = {
   worked: number;
   issues: number;
   leaveMinutes?: number;
+  nightWorkedMinutes?: number;
+  calendarWorkedMinutes?: number;
+  calendarNightWorkedMinutes?: number;
 };
 export type Correction = {
   id: string;
