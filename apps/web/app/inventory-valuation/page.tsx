@@ -47,6 +47,7 @@ const kinds: Record<string, string> = {
   ISSUE: "출고",
   SALES_ISSUE: "판매 출고",
   SALES_RETURN: "판매 반품",
+  PURCHASE_RETURN: "구매 반품",
   TRANSFER: "이동",
   PRODUCTION: "생산 실적",
   SUBCONTRACT_SEND: "외주 자재 지급",

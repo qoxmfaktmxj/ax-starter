@@ -1,0 +1,32 @@
+.rfqFacts {
+  margin: 0;
+}
+
+.rfqFacts dt {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.rfqFacts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.purchaseWorkspace .rfqSuppliers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-2);
+}
+
+.purchaseWorkspace .rfqCheck {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.purchaseWorkspace .rfqCheck input {
+  width: auto;
+  min-height: 0;
+  flex: none;
+}

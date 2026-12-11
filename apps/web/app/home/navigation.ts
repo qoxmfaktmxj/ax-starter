@@ -270,6 +270,22 @@ const shortcuts: {
     permissions: ["purchase.order.create"],
   },
   {
+    label: "공급사 견적 비교",
+    group: "ERP",
+    href: "/purchase-rfqs",
+    icon: "orders",
+    detail: "공급사별 견적 비교, 선정 사유와 발주 전환",
+    permissions: ["purchase.order.create"],
+  },
+  {
+    label: "구매 반품",
+    group: "ERP",
+    href: "/purchase-returns",
+    icon: "orders",
+    detail: "입고 행과 로트별 반품, 매입 채무 감소",
+    permissions: ["purchase.order.create"],
+  },
+  {
     label: "상신한 건",
     href: "/approvals?box=mine",
     icon: "inbox",

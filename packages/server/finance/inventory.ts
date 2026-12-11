@@ -22,6 +22,7 @@ export type InventoryAccountingAccounts = {
   receivedNotBilledAccountId: string;
   cogsAccountId: string;
   adjustmentAccountId: string;
+  priceVarianceAccountId?: string;
 };
 type InventoryAccountingSource = {
   id: string;
@@ -33,11 +34,13 @@ type InventoryAccountingSource = {
     | "ISSUE"
     | "SALE"
     | "SALE_RETURN"
+    | "PURCHASE_RETURN"
     | "SCRAP"
     | "NO_GL";
   amount: string;
   accounts: InventoryAccountingAccounts;
   lossAccountId?: string;
+  clearingAmount?: string;
 };
 
 export const inventoryAccountTypes = {
@@ -202,6 +205,8 @@ export async function postInventoryAccounting(
   await assertFinancePostingOpen(tx, date);
   if (source.kind === "SCRAP")
     await validateLossAccount(tx, source.accounts, source.lossAccountId);
+  if (source.kind === "PURCHASE_RETURN")
+    return postPurchaseReturnAccounting(tx, ctx, source, amount);
   if (source.kind === "NO_GL" || amount === "0") {
     return null;
   }
@@ -224,6 +229,50 @@ export async function postInventoryAccounting(
     { accountId: debit, debit: amount, credit: "0" },
     { accountId: credit, debit: "0", credit: amount },
   ]);
+  await tx.insert(auditEvents).values({
+    actorId: ctx.principal.actorId,
+    correlationId: ctx.correlationId,
+    action: "finance.inventory.post",
+    outcome: "SUCCESS",
+    subjectIds: [posted.id],
+    changedFields: ["ledger"],
+    source: "web",
+  });
+  return posted;
+}
+
+// 미청구매입 차변은 원입고 평가액, 재고자산 대변은 실제 감소액이며 차액은 매입가격차이로 보낸다.
+async function postPurchaseReturnAccounting(
+  tx: ApprovalTx,
+  ctx: ExecutionContext,
+  source: InventoryAccountingSource,
+  amount: string,
+) {
+  const clearing = financeMoney.parse(source.clearingAmount ?? amount);
+  const {
+    inventoryAccountId,
+    receivedNotBilledAccountId,
+    priceVarianceAccountId,
+  } = source.accounts;
+  const variance = BigInt(clearing) - BigInt(amount);
+  if (variance !== 0n && !priceVarianceAccountId)
+    throw invalid("매입가격차이 계정을 확인하세요.");
+  const lines: FinanceLine[] = [
+    { accountId: receivedNotBilledAccountId, debit: clearing, credit: "0" },
+    { accountId: inventoryAccountId, debit: "0", credit: amount },
+  ];
+  if (variance !== 0n)
+    lines.push({
+      accountId: priceVarianceAccountId!,
+      debit: variance < 0n ? (-variance).toString() : "0",
+      credit: variance > 0n ? variance.toString() : "0",
+    });
+  const posting = lines.filter(
+    (line) => line.debit !== "0" || line.credit !== "0",
+  );
+  if (!posting.length) return null;
+  await validateInventoryAccounts(tx, source.accounts);
+  const posted = await createPostedJournal(tx, source, posting);
   await tx.insert(auditEvents).values({
     actorId: ctx.principal.actorId,
     correlationId: ctx.correlationId,

@@ -243,7 +243,7 @@ export async function submitPurchase(
     );
   });
 }
-const poNumber = (n: bigint) => "PO-" + n.toString().padStart(8, "0");
+export const poNumber = (n: bigint) => "PO-" + n.toString().padStart(8, "0");
 export async function purchaseSnapshot(
   tx: ApprovalTx,
   id: string,
@@ -293,13 +293,13 @@ export async function purchaseSnapshot(
     orders: [...views.values()],
   };
 }
-function orderScope(actor: Actor) {
+export function orderScope(actor: Actor) {
   if (actor.dataScope === "ALL") return undefined;
   if (actor.dataScope === "ORG" && actor.orgId)
     return eq(approvalRequests.orgId, actor.orgId);
   throw new ApiError(403, "FORBIDDEN", "발주 담당 조직이 필요합니다.");
 }
-async function approvedSource(
+export async function approvedSource(
   tx: ApprovalTx,
   actor: Actor,
   id: string,
@@ -385,6 +385,54 @@ export function orderSource(ctx: ExecutionContext, id: string) {
     { isolationLevel: "repeatable read", accessMode: "read only" },
   );
 }
+// 공급사 견적 선정과 직접 배정이 같은 발주 생성 규칙을 사용한다.
+export async function insertOrder(
+  tx: ApprovalTx,
+  actor: Actor,
+  source: OrderSource,
+  supplierId: string,
+  lines: { sourceLineId: string; quantity: number }[],
+) {
+  const [supplier] = await tx
+    .select()
+    .from(suppliers)
+    .where(and(eq(suppliers.id, supplierId), eq(suppliers.active, true)))
+    .for("share");
+  if (!supplier) throw invalid("활성 공급사를 선택하세요.");
+  if (new Set(lines.map((l) => l.sourceLineId)).size !== lines.length)
+    throw invalid("같은 요청 행을 두 번 배정할 수 없습니다.");
+  for (const l of lines) {
+    const item = source.lines.find(
+      (row) => row.sourceLineId === l.sourceLineId,
+    );
+    if (!item) throw invalid("원요청의 품목 행을 확인하세요.");
+    if (l.quantity > item.remaining)
+      throw new ApiError(
+        409,
+        "INSUFFICIENT_REMAINING",
+        "발주 가능 수량이 변경되었습니다. 최신 잔량을 확인하세요.",
+      );
+  }
+  const [order] = await tx
+    .insert(purchaseOrders)
+    .values({
+      approvalId: source.id,
+      supplierId: supplier.id,
+      supplier: supplier.code + " / " + supplier.name,
+      createdBy: actor.id,
+    })
+    .returning();
+  await tx
+    .insert(orderLines)
+    .values(
+      lines.map((l) => ({ ...l, approvalId: source.id, orderId: order.id })),
+    );
+  return {
+    id: order.id,
+    number: poNumber(order.number),
+    approvalId: source.id,
+  };
+}
 export async function makeOrder(
   ctx: ExecutionContext,
   id: string,
@@ -404,45 +452,7 @@ export async function makeOrder(
       "purchase.order.create",
       input.requestId,
       { id, supplierId: input.supplierId, lines },
-      async () => {
-        const [supplier] = await tx
-          .select()
-          .from(suppliers)
-          .where(
-            and(eq(suppliers.id, input.supplierId), eq(suppliers.active, true)),
-          )
-          .for("share");
-        if (!supplier) throw invalid("활성 공급사를 선택하세요.");
-        if (new Set(lines.map((l) => l.sourceLineId)).size !== lines.length)
-          throw invalid("같은 요청 행을 두 번 배정할 수 없습니다.");
-        for (const l of lines) {
-          const item = source.lines.find(
-            (row) => row.sourceLineId === l.sourceLineId,
-          );
-          if (!item) throw invalid("원요청의 품목 행을 확인하세요.");
-          if (l.quantity > item.remaining)
-            throw new ApiError(
-              409,
-              "INSUFFICIENT_REMAINING",
-              "발주 가능 수량이 변경되었습니다. 최신 잔량을 확인하세요.",
-            );
-        }
-        const [order] = await tx
-          .insert(purchaseOrders)
-          .values({
-            approvalId: id,
-            supplierId: supplier.id,
-            supplier: supplier.code + " / " + supplier.name,
-            createdBy: actor.id,
-          })
-          .returning();
-        await tx
-          .insert(orderLines)
-          .values(
-            lines.map((l) => ({ ...l, approvalId: id, orderId: order.id })),
-          );
-        return { id: order.id, number: poNumber(order.number), approvalId: id };
-      },
+      () => insertOrder(tx, actor, source, input.supplierId, lines),
       ["supplier", "lines"],
     );
   });

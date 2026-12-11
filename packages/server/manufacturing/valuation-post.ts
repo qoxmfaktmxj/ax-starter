@@ -57,10 +57,12 @@ export async function postInventoryValuation(
     entry.kind === "RECEIPT" || entry.kind === "PURCHASE_RECEIPT";
   const postingDate = inventoryDate.format(entry.createdAt);
   const returning = entry.kind === "SALES_RETURN";
+  const purchaseReturn = entry.kind === "PURCHASE_RETURN";
   if (!config) {
     if (receipt || lossAccountId)
       throw invalid("먼저 이 조직의 재고평가를 개시하세요.");
-    if (returning) await assertFinancePostingOpen(tx, postingDate);
+    if (returning || purchaseReturn)
+      await assertFinancePostingOpen(tx, postingDate);
     return;
   }
   if (receivesCost && !receipt) throw invalid("입고 단가와 근거를 입력하세요.");
@@ -72,6 +74,7 @@ export async function postInventoryValuation(
   const outgoingByItem = new Map<string, Decimal>();
   let outgoing = new InventoryNumber(0);
   let incoming = new InventoryNumber(0);
+  let clearing = new InventoryNumber(0);
   const computed: (typeof values.$inferInsert)[] = [];
   async function record(
     leg: Leg,
@@ -142,9 +145,18 @@ export async function postInventoryValuation(
     const quantity = new InventoryNumber(before.quantity);
     if (quantity.lt(change.abs()))
       throw conflict("평가 잔액과 실제 재고 수량을 대사하세요.");
-    const cost = quantity.eq(change.abs())
+    let cost = quantity.eq(change.abs())
       ? amount
       : amount.times(change.abs()).div(quantity).toDecimalPlaces(0);
+    // 구매 반품은 원입고 평가액으로 환원한다. 잔량이 비거나 평가액이 모자라면 남은 금액만 줄이고 차액은 가격차이로 보낸다.
+    if (purchaseReturn) {
+      const restored = returnCosts?.get(leg.itemId);
+      if (restored === undefined)
+        throw conflict("원입고 평가원가를 확인할 수 없습니다.");
+      clearing = clearing.plus(restored);
+      if (!quantity.eq(change.abs()))
+        cost = InventoryNumber.min(amount, restored);
+    }
     outgoing = outgoing.plus(cost);
     outgoingByItem.set(
       leg.itemId,
@@ -190,12 +202,14 @@ export async function postInventoryValuation(
       ? "SALE"
       : returning
         ? "SALE_RETURN"
-        : entry.kind === "SCRAP" ||
-            entry.kind === "ISSUE" ||
-            entry.kind === "RECEIPT" ||
-            entry.kind === "PURCHASE_RECEIPT"
-          ? entry.kind
-          : "NO_GL";
+        : purchaseReturn
+          ? "PURCHASE_RETURN"
+          : entry.kind === "SCRAP" ||
+              entry.kind === "ISSUE" ||
+              entry.kind === "RECEIPT" ||
+              entry.kind === "PURCHASE_RECEIPT"
+            ? entry.kind
+            : "NO_GL";
   if (kind === "NO_GL" && !incoming.eq(outgoing))
     throw conflict("입출고 원가 합계가 일치하지 않습니다.");
   const touched = new Map(
@@ -224,6 +238,7 @@ export async function postInventoryValuation(
     amount: (receivesCost || returning ? incoming : outgoing).toFixed(),
     accounts: config,
     lossAccountId,
+    clearingAmount: purchaseReturn ? clearing.toFixed() : undefined,
   });
   await tx
     .insert(values)

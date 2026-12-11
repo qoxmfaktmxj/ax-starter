@@ -551,6 +551,38 @@ export async function postSalesReturnStock(
   );
 }
 
+// 구매 반품은 원입고 창고에서 출고하고 원입고 평가액(cost)으로 재고 가치를 줄인다.
+export async function postPurchaseReturnStock(
+  tx: ApprovalTx,
+  ctx: ExecutionContext,
+  orgId: string,
+  line: {
+    itemId: string;
+    warehouseId: string;
+    quantity: number;
+    cost: string | null;
+  },
+  lots?: LotAllocation[],
+) {
+  await lockInventory(tx, orgId);
+  return postEntry(
+    tx,
+    ctx,
+    orgId,
+    { kind: "PURCHASE_RETURN" },
+    [
+      {
+        itemId: line.itemId,
+        warehouseId: line.warehouseId,
+        quantity: "-" + line.quantity,
+      },
+    ],
+    undefined,
+    lots,
+    line.cost === null ? undefined : new Map([[line.itemId, line.cost]]),
+  );
+}
+
 export async function createWorkOrder(
   tx: ApprovalTx,
   orgId: string,

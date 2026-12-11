@@ -177,7 +177,7 @@ export const financeOpenItems = pgTable(
     ),
     check(
       "finance_open_item_amount",
-      sql`${table.amount} > 0 and ${table.paid} >= 0 and ${table.credited} >= 0 and ${table.paid} + ${table.credited} <= ${table.amount} and (${table.side} = 'AR' or ${table.credited} = 0)`,
+      sql`${table.amount} > 0 and ${table.paid} >= 0 and ${table.credited} >= 0 and ${table.paid} + ${table.credited} <= ${table.amount}`,
     ),
   ],
 );
