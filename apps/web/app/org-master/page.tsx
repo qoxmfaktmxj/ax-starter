@@ -97,10 +97,12 @@ function EditDepartment({
   department,
   departments,
   saved,
+  locked,
 }: {
   department?: Department;
   departments: Department[];
   saved: (id: string) => void;
+  locked: boolean;
 }) {
   const { t } = useLanguage();
   const mutation = useMutation();
@@ -140,12 +142,20 @@ function EditDepartment({
         onChange={() => setDirty(true)}
         onSubmit={submit}
       >
+        {locked && (
+          <p role="status">
+            {t(
+              "기준일 조직도를 보는 동안에는 부서를 등록하거나 수정할 수 없습니다. 현재 조직도로 돌아가면 입력할 수 있습니다.",
+            )}
+          </p>
+        )}
         <TextField
           name="code"
           label="부서 코드"
           maxLength={20}
           pattern="[A-Z0-9_\\-]{1,20}"
           required
+          disabled={locked}
           defaultValue={department?.code}
           hint="영문 대문자, 숫자, 밑줄, 하이픈을 사용할 수 있습니다."
         />
@@ -154,6 +164,7 @@ function EditDepartment({
           label="부서 이름"
           maxLength={120}
           required
+          disabled={locked}
           defaultValue={department?.name}
         />
         <div className="orgMasterField">
@@ -161,6 +172,7 @@ function EditDepartment({
           <select
             id="org-master-parent"
             name="parentId"
+            disabled={locked}
             defaultValue={department?.parentId ?? ""}
           >
             <option value="">{t("최상위 부서")}</option>
@@ -181,6 +193,7 @@ function EditDepartment({
           pending={mutation.busy}
           pendingLabel={t("저장 중")}
           type="submit"
+          disabled={locked}
         >
           {t("저장")}
         </ActionButton>
@@ -279,6 +292,7 @@ function OrgMaster() {
           department={department}
           departments={departments}
           saved={saved}
+          locked={Boolean(asOf)}
         />
       </div>
     </>

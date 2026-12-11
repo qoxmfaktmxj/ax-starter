@@ -126,6 +126,8 @@ export function SettlementPanel({
           irpTransfer: irpAmount || "0",
         })
       : null;
+  // 자동 산정 범위가 아닌 건은 확인과 확정을 모두 막고 이유를 행동 옆에 둔다.
+  const blocked = preview?.status === "REVIEW_REQUIRED";
   const ready =
     preview?.status === "CALCULATED" &&
     payoutDate >= detail.retiredOn &&
@@ -181,7 +183,8 @@ export function SettlementPanel({
       <label className="severanceCheck">
         <input
           type="checkbox"
-          checked={reviewed}
+          checked={reviewed && !blocked}
+          disabled={blocked}
           onChange={(event) => setReviewed(event.target.checked)}
         />
         {t("지급일, IRP 이전액과 세액을 확인했습니다.")}
@@ -191,6 +194,7 @@ export function SettlementPanel({
           primary
           pending={mutation.busy}
           disabled={!ready || !reviewed}
+          aria-describedby={blocked ? "severance-settle-blocked" : undefined}
           onClick={() =>
             void mutation.run(async () => {
               await mutation.send(severanceUrl, {
@@ -212,6 +216,11 @@ export function SettlementPanel({
         >
           {t("퇴직소득세 확정 및 전표 생성")}
         </ActionButton>
+        {blocked && (
+          <p id="severance-settle-blocked">
+            {preview.issues.map((issue) => t(issue.message)).join(" ")}
+          </p>
+        )}
       </div>
     </section>
   );

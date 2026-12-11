@@ -225,8 +225,13 @@ function OpeningForm({
   );
 }
 
+// 로트 번호는 끝자리까지 읽도록 열 너비를 확보하고, 품목은 별도 열에 둔다.
+const lotColumn = (field: string) => ({
+  ...column(field, "로트 번호"),
+  minWidth: 160,
+});
 const masterColumns = [
-  column("code", "로트 번호"),
+  lotColumn("code"),
   column("item", "품목"),
   column("manufacturedOn", "제조일"),
   column("expiresOn", "유효기한"),
@@ -236,7 +241,8 @@ const balanceColumns = [
   column("warehouse", "창고"),
 ];
 const movementColumns = [
-  column("lot", "로트 번호"),
+  lotColumn("lot"),
+  column("item", "품목"),
   column("kind", "구분"),
   column("warehouse", "창고"),
   column("quantity", "수량"),
@@ -252,7 +258,8 @@ const qualityEvents = {
   RELEASE: "격리 해제",
 } satisfies Record<LotTrace["quality"][number]["event"], string>;
 const qualityColumns = [
-  column("lot", "로트 번호"),
+  lotColumn("lot"),
+  column("item", "품목"),
   column("event", "품질 처리"),
   column("code", "부적합/재작업 코드"),
   column("quantity", "수량"),
@@ -264,7 +271,8 @@ const edgeColumns = [
   column("entry", "수불 ID"),
 ];
 const openingColumns = [
-  column("lot", "로트 번호"),
+  lotColumn("lot"),
+  column("item", "품목"),
   column("warehouse", "창고"),
   column("quantity", "개시 수량"),
   column("date", "처리 시각"),
@@ -296,6 +304,12 @@ function Trace({
           " / " +
           masterLabel(data.items.find((item) => item.id === lot.itemId))
       : id;
+  };
+  const lotCode = (id: string) =>
+    data.lots.find((row) => row.id === id)?.code ?? id;
+  const lotItem = (id: string) => {
+    const lot = data.lots.find((row) => row.id === id);
+    return masterLabel(data.items.find((item) => item.id === lot?.itemId));
   };
   const warehouse = (id: string) =>
     masterLabel(data.warehouses.find((row) => row.id === id)) || id;
@@ -360,7 +374,8 @@ function Trace({
               columns={openingColumns}
               rows={trace.openings.map((row) => ({
                 id: row.lotId + ":" + row.warehouseId,
-                lot: label(row.lotId),
+                lot: lotCode(row.lotId),
+                item: lotItem(row.lotId),
                 warehouse: warehouse(row.warehouseId),
                 quantity: lotQuantity(row.quantity),
                 date: dateFormat.format(new Date(row.openedAt)),
@@ -385,18 +400,16 @@ function Trace({
               id: [row.entryId, row.lotId, row.warehouseId, row.quantity].join(
                 ":",
               ),
-              lot: label(row.lotId),
+              lot: lotCode(row.lotId),
+              item: masterLabel(
+                data.items.find((item) => item.id === row.itemId),
+              ),
               kind: t(kinds[row.kind] ?? row.kind),
               warehouse: warehouse(row.warehouseId),
               quantity: lotQuantity(row.quantity),
               date: dateFormat.format(new Date(row.createdAt)),
-              source:
-                row.sourceReference ??
-                row.purchaseReceiptId ??
-                row.salesDeliveryId ??
-                row.subcontractOrderId ??
-                row.orderId ??
-                row.entryId,
+              // 원천 문서가 없는 직접 수불은 내부 ID 대신 '-'로 표시한다.
+              source: row.sourceReference ?? "-",
             }))}
           />
           {trace.quality.length > 0 && (
@@ -405,7 +418,8 @@ function Trace({
               columns={qualityColumns}
               rows={trace.quality.map((row, index) => ({
                 id: row.nonconformanceId + ":" + index,
-                lot: label(row.lotId),
+                lot: lotCode(row.lotId),
+                item: lotItem(row.lotId),
                 event: t(qualityEvents[row.event]),
                 code: row.code,
                 quantity: lotQuantity(row.quantity),

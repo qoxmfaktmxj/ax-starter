@@ -1204,5 +1204,7 @@
   "청구에 사용한 매입채무 계정의 사용 상태를 확인하세요.": "Check that the payable account used on the invoice is active.",
   "원청구의 차변 계정을 확인할 수 없습니다.": "The debit account of the original invoice cannot be found.",
   "전량 반품한 입고 행은 청구할 수 없습니다.": "A fully returned receipt line cannot be invoiced.",
-  "매입가격차이 계정을 확인하세요.": "Check the purchase price variance account."
+  "매입가격차이 계정을 확인하세요.": "Check the purchase price variance account.",
+  "이 청구의 반품 크레딧은 모두 환입 수정세금계산서에 연결했습니다.": "All return credits for this invoice are linked to return amendments.",
+  "격리/미처리": "Quarantined / open"
 }

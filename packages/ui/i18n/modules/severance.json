@@ -200,5 +200,7 @@
   "지급할 퇴직금 확정액이 없습니다.": "There is no finalized severance amount to pay.",
   "지급일은 마지막 재직일과 같거나 그 이후여야 합니다.": "The payout date must be on or after the last day of employment.",
   "퇴직소득세 산정 조건을 확인하세요.": "Check the retirement income tax conditions.",
-  "퇴직급여(5110), 예수금(2300), 미지급퇴직금(2210), 퇴직연금 이전 미지급금(2220) 계정의 사용 상태와 분류를 확인하세요.": "Check that the retirement benefits (5110), withholdings (2300), severance payable (2210) and pension transfer payable (2220) accounts are active and correctly classified."
+  "퇴직급여(5110), 예수금(2300), 미지급퇴직금(2210), 퇴직연금 이전 미지급금(2220) 계정의 사용 상태와 분류를 확인하세요.": "Check that the retirement benefits (5110), withholdings (2300), severance payable (2210) and pension transfer payable (2220) accounts are active and correctly classified.",
+  "산정 기간에 확정된 급여가 없어 직접 증빙으로 귀속 임금을 산정했습니다.": "No payroll was finalized in the calculation period, so wages were calculated from direct evidence.",
+  "산정 기간에 확정된 급여가 없습니다. 귀속 임금은 직접 증빙으로 입력합니다.": "No payroll was finalized in the calculation period. Enter wages from direct evidence."
 }

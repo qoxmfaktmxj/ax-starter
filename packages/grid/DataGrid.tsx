@@ -83,7 +83,7 @@ export interface GridColumn {
   label: string;
   kind: GridColumnKind;
   display?: "person" | "identifier";
-  /** 전체 식별값을 읽어야 하는 열의 최소 표시 너비(px). */
+  /** 열의 최소 표시 너비(px). 지정하면 열 종류의 기본 최소 너비 대신 사용한다. */
   minWidth?: number;
   sortable?: boolean;
   editable: boolean;
@@ -374,14 +374,13 @@ export function DataGrid<TRow extends { id: string }>(
             );
           },
         },
-        minWidth: Math.max(
-          column.minWidth ?? 0,
-          props.mode === "browse"
+        minWidth:
+          column.minWidth ??
+          (props.mode === "browse"
             ? browseMinWidth[column.display ?? column.kind]
             : column.field === "email"
               ? 196
-              : editMinWidth[column.display ?? column.kind],
-        ),
+              : editMinWidth[column.display ?? column.kind]),
         initialWidth:
           column.display === "person" ? editMinWidth.person : undefined,
         tooltipField: column.field as ColDef<TRow>["field"],

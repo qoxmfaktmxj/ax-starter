@@ -51,12 +51,12 @@ const resultNames = {
   FAILED: "재검사 부적합",
   DONE: "완료",
 } satisfies Record<DispositionStatus, string>;
+// 1440px 반쪽 패널에서 부적합 코드를 끝자리까지 읽도록 수량 두 열을 한 열로 합친다.
 const listColumns = [
-  column("code", "부적합 코드"),
+  { ...column("code", "부적합 코드"), minWidth: 136 },
   column("item", "품목"),
   column("lot", "로트 번호"),
-  column("quantity", "격리 수량"),
-  column("open", "미처리 수량"),
+  { ...column("quantity", "격리/미처리"), minWidth: 104 },
   column("state", "상태"),
 ];
 const dispositionColumns = [
@@ -434,7 +434,7 @@ function DispositionForm({
           <div className="manufacturingForm">
             <h3>{t("추가 투입 자재")}</h3>
             {components.map((row) => (
-              <div className="manufacturingFields" key={row.key}>
+              <div className="nonconformanceComponent" key={row.key}>
                 <SelectField
                   label="자재"
                   options={materials}
@@ -547,7 +547,9 @@ function Detail({
   if (!record)
     return (
       <GridPanel title="부적합 상세">
-        <p>{t("처리할 부적합을 목록에서 선택하세요.")}</p>
+        <p className="nonconformanceBody">
+          {t("처리할 부적합을 목록에서 선택하세요.")}
+        </p>
       </GridPanel>
     );
   const parent = data.nonconformances.find((row) =>
@@ -574,25 +576,27 @@ function Detail({
   return (
     <>
       <GridPanel title={t("부적합 상세") + " / " + record.code}>
-        <dl className="manufacturingFields nonconformanceFacts">
-          {facts.map(([label, value]) => (
-            <div key={label}>
-              <dt>{t(label)}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-        <DispositionForm
-          key={[
-            record.id,
-            record.rowVersion,
-            ...record.dispositions.map((row) => row.rowVersion),
-          ].join(":")}
-          data={data}
-          record={record}
-          labels={labels}
-          saved={saved}
-        />
+        <div className="nonconformanceBody">
+          <dl className="manufacturingFields nonconformanceFacts">
+            {facts.map(([label, value]) => (
+              <div key={label}>
+                <dt>{t(label)}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <DispositionForm
+            key={[
+              record.id,
+              record.rowVersion,
+              ...record.dispositions.map((row) => row.rowVersion),
+            ].join(":")}
+            data={data}
+            record={record}
+            labels={labels}
+            saved={saved}
+          />
+        </div>
       </GridPanel>
       <Table
         title="처리 이력"
@@ -638,8 +642,7 @@ function Content() {
           code: row.code,
           item: labels.item(row.itemId),
           lot: labels.lot(row.lotId),
-          quantity: lotQuantity(row.quantity),
-          open: lotQuantity(row.open),
+          quantity: lotQuantity(row.quantity) + " / " + lotQuantity(row.open),
           state: t(statusNames[row.status]),
         }));
       return { rows: rows.slice(start, end), total: rows.length };
@@ -727,12 +730,14 @@ function Content() {
           )}
         </GridPanel>
         <GridPanel title="부적합 격리">
-          <CreateForm
-            key={data.orgId}
-            data={data}
-            labels={labels}
-            saved={(id) => reload("부적합 수량을 격리했습니다.", id)}
-          />
+          <div className="nonconformanceBody">
+            <CreateForm
+              key={data.orgId}
+              data={data}
+              labels={labels}
+              saved={(id) => reload("부적합 수량을 격리했습니다.", id)}
+            />
+          </div>
         </GridPanel>
       </GridLayout>
       <Detail

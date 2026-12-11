@@ -144,6 +144,49 @@ test("390px에서 청구 세금계산서를 작성, 발행하고 대사 상태�
         () => document.documentElement.scrollWidth <= window.innerWidth,
       ),
     ).toBe(true);
+
+    // 1440px에서는 두 표의 열이 패널 안에 들어가고 상태 문구가 잘리지 않는다.
+    await sales.setViewportSize({ width: 1440, height: 900 });
+    await sales.reload();
+    const filter = sales.getByRole("checkbox", {
+      name: "미발행/불일치 청구만 보기",
+    });
+    const box = (await filter.boundingBox())!;
+    expect(box.width).toBeLessThanOrEqual(24);
+    expect(box.height).toBeLessThanOrEqual(24);
+    await sales
+      .getByRole("gridcell")
+      .filter({ hasText: invoice.number })
+      .first()
+      .click();
+    const fullyVisible = (selector: string) =>
+      sales.evaluate((query) => {
+        const nodes = [...document.querySelectorAll(query)];
+        return (
+          nodes.length > 0 &&
+          nodes.every((el) => el.scrollWidth <= el.clientWidth + 1)
+        );
+      }, selector);
+    for (const name of ["청구별 세금계산서 대사", "세금계산서"]) {
+      const panel = sales.getByRole("region", { name, exact: true });
+      await expect(panel.locator(".ag-row").first()).toBeVisible();
+      expect(
+        await panel
+          .locator(".ag-center-cols-viewport")
+          .first()
+          .evaluate((viewport) => {
+            const columns = viewport.querySelector(".ag-center-cols-container");
+            return (
+              !!columns &&
+              columns.getBoundingClientRect().width <= viewport.clientWidth + 1
+            );
+          }),
+      ).toBe(true);
+    }
+    await expect(
+      sales.getByRole("gridcell", { name: "발행(전송 대기)", exact: true }),
+    ).toBeVisible();
+    expect(await fullyVisible('[role="gridcell"][col-id="state"]')).toBe(true);
   } finally {
     await salesContext.close();
   }

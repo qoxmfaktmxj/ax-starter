@@ -1,5 +1,6 @@
 import Decimal from "decimal.js";
 import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import {
   inventoryLotCommand,
   type InventoryLotWorkspace,
@@ -278,6 +279,9 @@ async function readTrace(
         inArray(links.targetLotId, related),
       ),
     );
+  // 부적합 격리와 처리 수불의 원천 문서는 부적합 코드나 재작업 코드다.
+  const quarantine = alias(nonconformances, "quarantine_source");
+  const disposedFrom = alias(nonconformances, "disposition_source");
   const events = await tx
     .select({
       lotId: movements.lotId,
@@ -298,6 +302,10 @@ async function readTrace(
       returnSequence: salesReturns.number,
       subcontractNumber: subcontractOrders.number,
       purchaseNumber: purchaseOrders.number,
+      quarantineCode: quarantine.code,
+      dispositionCode: sql<
+        string | null
+      >`coalesce(${dispositions.code}, ${disposedFrom.code})`,
     })
     .from(movements)
     .innerJoin(stockMovements, eq(movements.movementId, stockMovements.id))
@@ -324,6 +332,15 @@ async function readTrace(
       eq(purchaseReceipts.id, stockEntries.purchaseReceiptId),
     )
     .leftJoin(purchaseOrders, eq(purchaseOrders.id, purchaseReceipts.orderId))
+    .leftJoin(quarantine, eq(quarantine.entryId, stockEntries.id))
+    .leftJoin(
+      dispositions,
+      or(
+        eq(dispositions.entryId, stockEntries.id),
+        eq(dispositions.releaseEntryId, stockEntries.id),
+      ),
+    )
+    .leftJoin(disposedFrom, eq(disposedFrom.id, dispositions.nonconformanceId))
     .where(
       and(eq(stockEntries.orgId, orgId), inArray(movements.lotId, related)),
     )
@@ -426,6 +443,8 @@ async function readTrace(
         returnSequence,
         subcontractNumber,
         purchaseNumber,
+        quarantineCode,
+        dispositionCode,
         ...row
       }) => ({
         ...row,
@@ -443,7 +462,9 @@ async function readTrace(
             : null) ??
           (purchaseNumber !== null
             ? "PO-" + String(purchaseNumber).padStart(8, "0")
-            : null),
+            : null) ??
+          quarantineCode ??
+          dispositionCode,
       }),
     ),
     quality,
