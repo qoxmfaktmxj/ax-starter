@@ -317,7 +317,7 @@ test("이름과 사번으로 검색하고 작성 중 입력을 지키며 다른 
   const fixtures = Array.from({ length: 27 }, (_, index) => ({
     caseId: randomUUID(),
     employeeId: randomUUID(),
-    employeeNo: "SP-" + tag + "-" + String(index + 1),
+    employeeNo: "SP-" + tag + "-" + String(index + 1).padStart(2, "0"),
     employeeName: name + " " + String(index + 1),
   }));
   try {

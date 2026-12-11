@@ -6,6 +6,17 @@ import {
 } from "../../apps/web/app/home/navigation";
 
 describe("권한별 업무 목적지", () => {
+  it("급여 기준은 읽기 권한이 있는 조직 또는 전사 급여 담당자에게 표시한다", () => {
+    const visible = (scope: "SELF" | "ORG" | "ALL", salaryRead: boolean) =>
+      availableShortcuts(["payroll.manage"], {
+        dataScope: scope,
+        salaryRead,
+      }).some((item) => item.href === "/pay-profiles");
+    expect(visible("SELF", true)).toBe(false);
+    expect(visible("ORG", false)).toBe(false);
+    expect(visible("ORG", true)).toBe(true);
+    expect(visible("ALL", true)).toBe(true);
+  });
   it("구매 신청자는 교육 초안과 결재 처리를 보지 않고 상신한 요청을 조회한다", () => {
     const rows = availableShortcuts(["purchase.request", "mail.use"]);
     expect(rows.map((row) => row.href)).toEqual([
@@ -39,6 +50,7 @@ describe("권한별 업무 목적지", () => {
     const salary = { read: true, write: false, export: false };
     const account = { dataScope: "ALL" as const, fields: { salary } };
     const otherLinks = ["/payroll", "/retirement"];
+    const payrollLinks = ["/payroll", "/pay-profiles", "/retirement"];
     expect(availableShortcuts(permissions).map(({ href }) => href)).toEqual(
       otherLinks,
     );
@@ -46,7 +58,7 @@ describe("권한별 업무 목적지", () => {
       availableShortcuts(permissions, { ...account, dataScope: "ORG" }).map(
         ({ href }) => href,
       ),
-    ).toEqual(otherLinks);
+    ).toEqual(payrollLinks);
     expect(
       availableShortcuts(permissions, {
         dataScope: "ALL",
@@ -55,7 +67,7 @@ describe("권한별 업무 목적지", () => {
     ).toEqual(otherLinks);
     expect(
       availableShortcuts(permissions, account).map(({ href }) => href),
-    ).toEqual([...otherLinks, "/severance"]);
+    ).toEqual([...payrollLinks, "/severance"]);
     expect(
       canSeeSeverance(permissions, { dataScope: "ALL", salaryRead: true }),
     ).toBe(true);

@@ -78,6 +78,14 @@ const shortcuts: {
     permissions: ["payroll.self", "payroll.manage"],
   },
   {
+    label: "사원별 급여 기준",
+    href: "/pay-profiles",
+    icon: "people",
+    detail: "효력일별 기본급과 예약 이력",
+    group: "HR",
+    permissions: ["payroll.manage"],
+  },
+  {
     label: "휴가",
     href: "/leave",
     icon: "list",
@@ -306,20 +314,33 @@ export function canSeeSeverance(
 ) {
   return (
     access?.dataScope === "ALL" &&
-    (access.salaryRead ?? access.fields?.salary?.read) === true &&
     permissions.includes("retirement.manage") &&
-    permissions.includes("payroll.manage")
+    canSeePayProfiles(permissions, access)
+  );
+}
+function canSeePayProfiles(
+  permissions: readonly Permission[],
+  access?: ShortcutAccess,
+) {
+  return Boolean(
+    access &&
+    (access.dataScope === "ORG" || access.dataScope === "ALL") &&
+    (access.salaryRead ?? access.fields?.salary?.read) &&
+    permissions.includes("payroll.manage"),
   );
 }
 export function availableShortcuts(
   permissions: readonly Permission[],
   access?: ShortcutAccess,
 ) {
-  return shortcuts.filter((item) =>
-    item.href === "/severance"
-      ? canSeeSeverance(permissions, access)
-      : item.permissions.some((permission) => permissions.includes(permission)),
-  );
+  return shortcuts.filter((item) => {
+    if (item.href === "/severance") return canSeeSeverance(permissions, access);
+    if (item.href === "/pay-profiles")
+      return canSeePayProfiles(permissions, access);
+    return item.permissions.some((permission) =>
+      permissions.includes(permission),
+    );
+  });
 }
 
 export function groupwareMenu(

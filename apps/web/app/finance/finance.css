@@ -3,6 +3,26 @@
   gap: var(--space-3);
 }
 
+.creditContent,
+.creditTotals {
+  padding: var(--space-3);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.creditContent > .financeTable {
+  margin-block-end: var(--space-3);
+}
+.creditTotals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+.creditTotals dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
 .financeNavigation [aria-pressed="true"],
 .financeTable [aria-pressed="true"] {
   background: var(--work-selection);

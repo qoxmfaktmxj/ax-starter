@@ -35,9 +35,11 @@ import {
 import {
   openLotTracking,
   readLotOptions,
+  readLotWorkspace,
 } from "../../packages/server/manufacturing/lot";
 import {
   inventoryLotMovements,
+  inventoryLotOpenings,
   inventoryLots,
   inventoryLotTracking,
 } from "../../packages/server/manufacturing/lot-tables";
@@ -61,7 +63,15 @@ import {
   inventoryValuationOpenings,
   inventoryValuationSettings,
 } from "../../packages/server/manufacturing/valuation-tables";
-import { applySalesCommand } from "../../packages/server/sales/service";
+import {
+  applySalesCommand,
+  readSalesReturnWorkspace,
+  salesWorkspace,
+} from "../../packages/server/sales/service";
+import {
+  salesReturnLines,
+  salesReturns,
+} from "../../packages/server/sales/return-tables";
 import {
   salesCustomers,
   salesDocuments,
@@ -78,7 +88,8 @@ const maker = randomUUID();
 const finance = randomUUID();
 const reviewer = randomUUID();
 const seller = randomUUID();
-const actors = [maker, finance, reviewer, seller];
+const sellerPeer = randomUUID();
+const actors = [maker, finance, reviewer, seller, sellerPeer];
 const employeeId = randomUUID();
 const openingJournalId = randomUUID();
 const periodId = randomUUID();
@@ -125,12 +136,13 @@ beforeAll(async () => {
       subject: id,
       orgId,
       roleCode:
-        id === seller
+        id === seller || id === sellerPeer
           ? "SALES_MANAGER"
           : id === maker
             ? "PRODUCTION_MANAGER"
             : "FINANCE_MANAGER",
-      dataScope: id === seller || id === maker ? "ORG" : "ALL",
+      dataScope:
+        id === seller || id === sellerPeer || id === maker ? "ORG" : "ALL",
     })),
   );
   await db.insert(employees).values({
@@ -165,6 +177,14 @@ afterAll(async () => {
     .from(stockEntries)
     .where(eq(stockEntries.orgId, orgId));
   const stockIds = stock.map((row) => row.id);
+  const returns = db
+    .select({ id: salesReturns.id })
+    .from(salesReturns)
+    .where(eq(salesReturns.orgId, orgId));
+  await db
+    .delete(salesReturnLines)
+    .where(inArray(salesReturnLines.returnId, returns));
+  await db.delete(salesReturns).where(eq(salesReturns.orgId, orgId));
   const lotIds = db
     .select({ id: inventoryLots.id })
     .from(inventoryLots)
@@ -172,6 +192,9 @@ afterAll(async () => {
   await db
     .delete(inventoryLotMovements)
     .where(inArray(inventoryLotMovements.lotId, lotIds));
+  await db
+    .delete(inventoryLotOpenings)
+    .where(inArray(inventoryLotOpenings.lotId, lotIds));
   await db.delete(inventoryLots).where(eq(inventoryLots.orgId, orgId));
   await db
     .delete(inventoryLotTracking)
@@ -312,7 +335,67 @@ it("개시 대사, GRNI, 이동평균, 생산 원가와 판매 원가를 수량/
     itemId: raw,
     targetId: source,
   };
-  const legacy = await make({ ...receipt, quantity: "10" });
+  const legacy = await make({ ...receipt, quantity: "11" });
+  const [legacyBuyer] = await db
+    .insert(salesCustomers)
+    .values({
+      orgId,
+      code: "LEGACY",
+      name: "개시 전 거래처",
+      createdBy: seller,
+    })
+    .returning();
+  const legacySale = {
+    orgId,
+    createdBy: seller,
+    customerId: legacyBuyer.id,
+    customerName: legacyBuyer.name,
+    title: "개시 전 출고",
+    total: "20",
+    lines: [
+      {
+        itemId: raw,
+        code: rawCode,
+        name: "소재",
+        unit: "EA",
+        quantity: "2",
+        unitPrice: "10",
+      },
+    ],
+  };
+  const [legacyLead] = await db
+    .insert(salesDocuments)
+    .values({ ...legacySale, kind: "opportunity" })
+    .returning();
+  const [legacyQuote] = await db
+    .insert(salesDocuments)
+    .values({ ...legacySale, kind: "quotation", sourceId: legacyLead.id })
+    .returning();
+  const [legacyOrder] = await db
+    .insert(salesDocuments)
+    .values({ ...legacySale, kind: "order", sourceId: legacyQuote.id })
+    .returning();
+  const legacyDelivery = await applySalesCommand(
+    salesCtx,
+    payload({
+      action: "delivery",
+      sourceId: legacyOrder.id,
+      warehouseId: source,
+    }),
+  );
+  const legacyBack = {
+    action: "return",
+    sourceId: legacyDelivery.id,
+    warehouseId: source,
+    reason: "개시 전 수량 복귀",
+    lines: [{ itemId: raw, invoiceId: null, quantity: "1" }],
+  };
+  const recorded = await applySalesCommand(salesCtx, payload(legacyBack));
+  const [legacyHeader] = await db
+    .select()
+    .from(salesReturns)
+    .where(eq(salesReturns.id, recorded.id));
+  expect(await journalLines(legacyHeader.stockEntryId)).toEqual([]);
   await expect(
     readInventoryValuation(makerCtx, orgId, 1),
   ).rejects.toMatchObject({ status: 403 });
@@ -402,6 +485,9 @@ it("개시 대사, GRNI, 이동평균, 생산 원가와 판매 원가를 수량/
     ),
   ).toBe(false);
   expect(await journalLines(legacy.id)).toEqual([]);
+  await expect(
+    applySalesCommand(salesCtx, payload(legacyBack)),
+  ).rejects.toThrow("원출고 평가원가");
   expect((await readInventoryValuation(financeCtx, orgId, 1)).entries).toEqual(
     [],
   );
@@ -956,7 +1042,201 @@ it("개시 대사, GRNI, 이동평균, 생산 원가와 판매 원가를 수량/
   expect(await readInventoryValuation(financeCtx, orgId, 1)).toEqual(
     valuationBeforeBilling,
   );
+  await make({
+    action: "movement",
+    kind: "RECEIPT",
+    targetId: target,
+    itemId: partialItem.id,
+    quantity: "3",
+    valuation: { unitCost: "33.333333", reference: "100원 원가" },
+    lotAllocations: [
+      {
+        itemId: partialItem.id,
+        warehouseId: target,
+        direction: "IN",
+        quantity: "3",
+        newLot: { code: "ROUNDING", manufacturedOn: today },
+      },
+    ],
+  });
+  const roundMeta = {
+    ...partialMeta,
+    total: "300",
+    lines: [{ ...partialLine, quantity: "3" }],
+  };
+  const [roundLead] = await db
+    .insert(salesDocuments)
+    .values({ ...roundMeta, kind: "opportunity" })
+    .returning();
+  const [roundQuote] = await db
+    .insert(salesDocuments)
+    .values({ ...roundMeta, kind: "quotation", sourceId: roundLead.id })
+    .returning();
+  const [roundOrder] = await db
+    .insert(salesDocuments)
+    .values({ ...roundMeta, kind: "order", sourceId: roundQuote.id })
+    .returning();
+  const roundLot = (
+    await readLotOptions(makerCtx, orgId, { purpose: "manufacturing" })
+  ).lots.find((row) => row.code === "ROUNDING")!;
+  const roundDelivery = await applySalesCommand(
+    salesCtx,
+    payload({
+      action: "delivery",
+      sourceId: roundOrder.id,
+      warehouseId: target,
+      lotAllocations: [
+        {
+          itemId: partialItem.id,
+          warehouseId: target,
+          direction: "OUT",
+          quantity: "3",
+          lotId: roundLot.id,
+        },
+      ],
+    }),
+  );
+  const roundInvoice = await applySalesCommand(
+    salesCtx,
+    payload({
+      action: "invoice",
+      sourceId: roundDelivery.id,
+      lines: [{ itemId: partialItem.id, quantity: "1" }],
+    }),
+  );
+  invoiceIds.push(roundInvoice.id);
+  const reverseLot = {
+    itemId: partialItem.id,
+    warehouseId: target,
+    direction: "IN",
+    quantity: "1",
+    lotId: roundLot.id,
+  };
+  const reverse = {
+    action: "return",
+    sourceId: roundDelivery.id,
+    warehouseId: target,
+    reason: "실물 회수",
+    lines: [{ itemId: partialItem.id, invoiceId: null, quantity: "1" }],
+    lotAllocations: [reverseLot],
+  };
+  await expect(
+    applySalesCommand(
+      salesCtx,
+      payload({
+        ...reverse,
+        lotAllocations: [{ ...reverseLot, lotId: lot.id }],
+      }),
+    ),
+  ).rejects.toMatchObject({ status: 409 });
+  const firstReturnRequest = payload(reverse);
+  const firstReturn = await applySalesCommand(salesCtx, firstReturnRequest);
+  await expect(
+    applySalesCommand(salesCtx, firstReturnRequest),
+  ).resolves.toEqual(firstReturn);
+  const afterUnbilled = (await salesWorkspace(salesCtx, {})).documents.find(
+    (row) => row.id === roundDelivery.id,
+  );
+  expect(afterUnbilled?.remainingLines).toMatchObject([{ quantity: "1" }]);
+  const secondReturn = await applySalesCommand(
+    salesCtx,
+    payload({
+      ...reverse,
+      lines: [
+        { itemId: partialItem.id, invoiceId: roundInvoice.id, quantity: "1" },
+      ],
+    }),
+  );
+  expect(
+    (await salesWorkspace(salesCtx, {})).documents.find(
+      (row) => row.id === roundDelivery.id,
+    )?.remainingLines,
+  ).toMatchObject([{ quantity: "1" }]);
+  const peer = await resolveActorContext(sellerPeer);
+  const attempts = await Promise.allSettled([
+    applySalesCommand(salesCtx, payload(reverse)),
+    applySalesCommand(peer, payload(reverse)),
+  ]);
+  expect(attempts.filter((row) => row.status === "fulfilled")).toHaveLength(1);
+  expect(attempts.find((row) => row.status === "rejected")).toMatchObject({
+    reason: { status: 409 },
+  });
+  const lastReturn = attempts.find((row) => row.status === "fulfilled")!.value;
+  for (const [returnDoc, cost] of [
+    [firstReturn, "33"],
+    [secondReturn, "34"],
+    [lastReturn, "33"],
+  ] as const) {
+    const [header] = await db
+      .select()
+      .from(salesReturns)
+      .where(eq(salesReturns.id, returnDoc.id));
+    expect(await journalLines(header.stockEntryId)).toEqual([
+      { accountId: inventoryAccountId, debit: cost, credit: "0" },
+      { accountId: cogsAccountId, debit: "0", credit: cost },
+    ]);
+  }
+  const returnRegister = await readSalesReturnWorkspace(
+    salesCtx,
+    orgId,
+    roundDelivery.id,
+  );
+  expect(returnRegister.lines[0]).toMatchObject({
+    returnable: "0",
+    unbilled: "0",
+    lots: [],
+  });
+  expect(
+    returnRegister.returns.find((row) => row.id === secondReturn.id)?.lines,
+  ).toMatchObject([{ invoiceId: roundInvoice.id, quantity: "1" }]);
+  expect(
+    (await readPlanning(makerCtx, orgId)).salesOrders.some(
+      (row) => row.id === roundOrder.id,
+    ),
+  ).toBe(false);
   const beforeClose = await readInventoryValuation(financeCtx, orgId, 1);
+  expect(
+    beforeClose.balances.find(
+      (row) => row.itemId === partialItem.id && row.warehouseId === target,
+    ),
+  ).toMatchObject({ quantity: "3.000000", amount: "100" });
+  const restoredLot = await readLotWorkspace(makerCtx, orgId, roundLot.id);
+  expect(
+    restoredLot.balances.find((row) => row.lotId === roundLot.id),
+  ).toMatchObject({ warehouseId: target, quantity: "3.000000" });
+  expect(
+    restoredLot.trace?.movements.filter((row) => row.kind === "SALES_RETURN"),
+  ).toHaveLength(3);
+  const finishedBalance = beforeClose.balances.find(
+    (row) => row.itemId === finished && row.warehouseId === target,
+  );
+  await openLotTracking(
+    makerCtx,
+    payload({
+      action: "open",
+      itemId: finished,
+      reference: "기존 완제품 실사",
+      balances: [
+        {
+          warehouseId: target,
+          quantity: finishedBalance!.quantity,
+          lot: { code: "OPEN-FG", manufacturedOn: today },
+        },
+      ],
+    }),
+  );
+  await expect(
+    applySalesCommand(
+      salesCtx,
+      payload({
+        action: "return",
+        sourceId: delivery.id,
+        warehouseId: target,
+        reason: "개시 전 출고",
+        lines: [{ itemId: finished, invoiceId: invoice.id, quantity: "1" }],
+      }),
+    ),
+  ).rejects.toThrow("원본 로트");
 
   await db.insert(financePeriods).values({
     id: periodId,
@@ -975,6 +1255,22 @@ it("개시 대사, GRNI, 이동평균, 생산 원가와 판매 원가를 수량/
   await expect(make({ ...transfer, quantity: "1" })).rejects.toMatchObject({
     status: 409,
   });
+  const originalInvoice = (
+    await readSalesReturnWorkspace(salesCtx, orgId, firstPart.id)
+  ).lines[0].invoices[0].id;
+  await expect(
+    applySalesCommand(
+      salesCtx,
+      payload({
+        ...reverse,
+        sourceId: firstPart.id,
+        lines: [
+          { itemId: partialItem.id, invoiceId: originalInvoice, quantity: "1" },
+        ],
+        lotAllocations: [{ ...reverseLot, lotId: lot.id }],
+      }),
+    ),
+  ).rejects.toMatchObject({ code: "PERIOD_CLOSED" });
   expect((await readInventoryValuation(financeCtx, orgId, 1)).balances).toEqual(
     beforeClose.balances,
   );

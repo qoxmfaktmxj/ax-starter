@@ -25,6 +25,12 @@
 
 매입 청구는 기존 입고 한 건의 전체 수량을 대상으로 한다. 원 단위 장부이고 전표 행 금액은 16자리까지 지원한다. 세금, 운임 배부, 부분 청구, 단가 차이를 반영한 소급 재평가와 다통화는 대상에서 제외한다.
 
+## 판매 반품과 크레딧
+
+판매 반품의 입고 원가는 원납품 이동행의 평가액을 따른다. 부분 반품은 누적 반환 수량의 비례 평가액에서 이미 반환한 금액을 차감한다. 예를 들어 수량 3개, 원출고 원가 100원을 1개씩 반품할 때 33원, 34원, 33원으로 복귀한다. 추적 품목은 원납품의 LOT별 수량도 맞아야 한다. 기존 평가/LOT 도입 전에 출고하여 근거가 없는 건은 해당 조직의 자동 반품 전기에 사용할 수 없다.
+
+미청구분을 반품하면 해당 납품의 추가 청구 가능량이 줄어든다. 기청구분은 원청구 행을 지정한다. 재무 담당자가 이 행에 대해 크레딧을 발행한 뒤 동일 고객의 미수에 배부하거나 미배부 잔액을 환불한다. 반품의 재고자산/매출원가 전표와 크레딧의 매출/채권 전표는 각각 한 번씩 기록되며 기존 현금 수납액은 그대로 남는다. [ERPNext 반품](https://docs.frappe.io/erpnext/sales-return), [크레딧 배부](https://docs.frappe.io/erpnext/allocating-credit-note-and-payment)
+
 ### 참고
 
 [ERPNext 계속기록법](https://docs.frappe.io/erpnext/perpetual-inventory), [입고/매입가격 차이](https://docs.frappe.io/erpnext/why-does-a-purchase-receipt-or-invoice-post-cogs-or-rate-variance-entries), [기존 재고에서 계속기록법 전환](https://docs.frappe.io/erpnext/migrate-to-perpetual-inventory)

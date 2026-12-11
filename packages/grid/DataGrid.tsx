@@ -87,6 +87,10 @@ export interface GridColumn {
   minWidth?: number;
   sortable?: boolean;
   editable: boolean;
+  editableForRow?: (rowId: string) => boolean;
+}
+export function canEditGridCell(column: GridColumn | undefined, rowId: string) {
+  return Boolean(column?.editable && (column.editableForRow?.(rowId) ?? true));
 }
 
 export interface GridSort {
@@ -290,7 +294,12 @@ export function DataGrid<TRow extends { id: string }>(
         colId: String(column.field),
         headerName: t(column.label),
         pinned: column.display === "person" && freezeIdentity ? "left" : null,
-        editable: props.mode === "batch-edit" && column.editable,
+        editable:
+          props.mode === "batch-edit" &&
+          column.editable &&
+          (column.editableForRow
+            ? ({ data }) => Boolean(data && canEditGridCell(column, data.id))
+            : true),
         headerClass: `gridHead--${column.kind}`,
         headerComponentParams:
           props.mode === "batch-edit" && column.editable
@@ -495,7 +504,10 @@ export function DataGrid<TRow extends { id: string }>(
       if (
         !data ||
         !field ||
-        !props.columns.find((item) => item.field === field)?.editable
+        !canEditGridCell(
+          props.columns.find((item) => item.field === field),
+          data.id,
+        )
       )
         throw new Error(
           "편집할 수 없는 셀이 포함돼 있습니다. 변경하지 않았습니다.",

@@ -15,6 +15,7 @@ export function calculateAmounts(
   inputs: Pick<PayrollLine, "code" | "amount" | "reason">[],
   items: Pick<PayrollItem, "code" | "name" | "kind">[],
   benefits: PayrollBenefit[] = [],
+  baseReason = "사원관리 월 기본급",
 ): Pick<PayrollSnapshot, "amounts" | "gross" | "deductions" | "net"> {
   const base = wholeWonSalary(salary);
   if (!base)
@@ -29,7 +30,7 @@ export function calculateAmounts(
       name: "기본급",
       kind: "earning",
       amount: base,
-      reason: "사원관리 월 기본급",
+      reason: baseReason,
     },
   ];
   const catalog = new Map(items.map((item) => [item.code, item]));

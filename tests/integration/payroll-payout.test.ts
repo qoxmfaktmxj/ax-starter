@@ -1,3 +1,7 @@
+import {
+  deleteKnownSalaryProfiles,
+  seedKnownSalaryProfiles,
+} from "./payroll-fixtures";
 import { randomUUID } from "node:crypto";
 import { and, eq, inArray } from "drizzle-orm";
 import ExcelJS from "exceljs";
@@ -91,6 +95,10 @@ beforeAll(async () => {
         closedBy: manager,
       })),
     );
+    await seedKnownSalaryProfiles(
+      tx,
+      staff.map((person) => person.id),
+    );
   });
 });
 
@@ -117,6 +125,7 @@ afterAll(async () => {
       .delete(dayWorkClosures)
       .where(inArray(dayWorkClosures.employeeId, employeesIds));
     await tx.delete(appUsers).where(inArray(appUsers.id, actors));
+    await deleteKnownSalaryProfiles(tx, employeesIds);
     await tx.delete(employees).where(inArray(employees.id, employeesIds));
     await tx
       .delete(organizations)

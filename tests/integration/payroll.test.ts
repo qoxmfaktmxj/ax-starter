@@ -1,3 +1,7 @@
+import {
+  deleteKnownSalaryProfiles,
+  seedKnownSalaryProfiles,
+} from "./payroll-fixtures";
 import { randomUUID } from "node:crypto";
 import { eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
@@ -68,6 +72,7 @@ beforeAll(async () => {
         dataScope: "ORG",
       });
     }
+    await seedKnownSalaryProfiles(tx, accounts);
   });
 });
 
@@ -96,6 +101,7 @@ afterAll(async () => {
       .delete(dayWorkClosures)
       .where(eq(dayWorkClosures.employeeId, employee));
     await tx.delete(appUsers).where(inArray(appUsers.id, accounts));
+    await deleteKnownSalaryProfiles(tx, accounts);
     await tx.delete(employees).where(inArray(employees.id, accounts));
     await tx
       .delete(organizations)

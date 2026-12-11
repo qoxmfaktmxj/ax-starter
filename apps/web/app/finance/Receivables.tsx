@@ -432,6 +432,7 @@ export function Receivables() {
                   "청구일",
                   "청구 금액",
                   "반제액",
+                  "크레딧 배부액",
                   "잔액",
                 ]}
               >
@@ -450,6 +451,7 @@ export function Receivables() {
                     <td>{row.postingDate}</td>
                     <td className="financeAmount">{amount(row.amount)}</td>
                     <td className="financeAmount">{amount(row.paid)}</td>
+                    <td className="financeAmount">{amount(row.credited)}</td>
                     <td className="financeAmount">{amount(row.balance)}</td>
                   </tr>
                 ))}

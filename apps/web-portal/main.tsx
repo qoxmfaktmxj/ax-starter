@@ -26,6 +26,7 @@ const routes = {
   "/hr-register": lazy(() => import("../web/app/hr-register/page")),
   "/benefits": lazy(() => import("../web/app/benefits/page")),
   "/payroll": lazy(() => import("../web/app/payroll/page")),
+  "/pay-profiles": lazy(() => import("../web/app/pay-profiles/page")),
   "/leave": lazy(() => import("../web/app/leave/page")),
   "/leave-accrual": lazy(() => import("../web/app/leave-accrual/page")),
   "/work-regimes": lazy(() => import("../web/app/work-regimes/page")),

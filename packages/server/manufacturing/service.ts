@@ -352,6 +352,7 @@ async function postEntry(
   lines: Line[],
   valuation?: ReceiptValuation,
   lots?: LotAllocation[],
+  returnCosts?: ReadonlyMap<string, string>,
 ) {
   const merged = new Map<string, Line>();
   for (const line of lines) {
@@ -408,6 +409,7 @@ async function postEntry(
     { ...entry, kind: details.kind },
     legs,
     valuation,
+    returnCosts,
   );
   return { id: entry.id };
 }
@@ -513,6 +515,36 @@ export async function postSalesIssue(
     })),
     undefined,
     lots,
+  );
+}
+
+export async function postSalesReturnStock(
+  tx: ApprovalTx,
+  ctx: ExecutionContext,
+  orgId: string,
+  warehouseId: string,
+  lines: { itemId: string; quantity: string; cost: string | null }[],
+  lots?: LotAllocation[],
+) {
+  await lockInventory(tx, orgId);
+  await requireWarehouses(tx, orgId, [warehouseId]);
+  const costs = new Map<string, Decimal>();
+  for (const line of lines) {
+    if (line.cost !== null)
+      costs.set(
+        line.itemId,
+        (costs.get(line.itemId) ?? new Quantity(0)).plus(line.cost),
+      );
+  }
+  return postEntry(
+    tx,
+    ctx,
+    orgId,
+    { kind: "SALES_RETURN" },
+    lines.map(({ itemId, quantity }) => ({ itemId, quantity, warehouseId })),
+    undefined,
+    lots,
+    new Map([...costs].map(([id, value]) => [id, value.toFixed()])),
   );
 }
 

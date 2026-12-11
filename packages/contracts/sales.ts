@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { lotAllocations } from "./inventory-lot";
+import { salesReturnCommand } from "./sales-return";
 
 export const salesKinds = [
   "opportunity",
@@ -85,6 +86,7 @@ export const salesCommand = z.discriminatedUnion("action", [
     ...source,
     lines: fulfillmentLines,
   }),
+  salesReturnCommand,
 ]);
 
 export const salesQuery = z.object({

@@ -25,6 +25,11 @@ import {
 } from "../manufacturing/tables";
 import { postSalesIssue } from "../manufacturing/service";
 import { remainingSalesLines } from "./fulfillment";
+import {
+  postSalesReturn,
+  salesReturnWorkspace,
+  unbilledReturns,
+} from "./returns";
 import { salesCustomers, salesDocuments, salesOpportunities } from "./tables";
 
 const seoulDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" });
@@ -43,6 +48,7 @@ const from = {
   order: "quotation",
   delivery: "order",
   invoice: "delivery",
+  return: "delivery",
 } as const;
 function numberOf(kind: SalesKind, number: bigint) {
   return `${prefix[kind]}-${String(number).padStart(8, "0")}`;
@@ -168,6 +174,13 @@ export async function salesWorkspace(
         .limit(31)
         .offset((page - 1) * 30);
       const documents = rows.slice(0, 30);
+      const returned = await unbilledReturns(
+        tx,
+        orgId,
+        documents
+          .filter(({ document }) => document.kind === "delivery")
+          .map(({ document }) => document.id),
+      );
       const children = await tx
         .select({
           sourceId: salesDocuments.sourceId,
@@ -271,12 +284,12 @@ export async function salesWorkspace(
               nextNumber: nextNumbers[0] ?? null,
               nextNumbers,
               remainingLines: downstream
-                ? remainingSalesLines(
-                    row.lines,
-                    nextDocs
+                ? remainingSalesLines(row.lines, [
+                    ...nextDocs
                       .filter((child) => child.kind === downstream)
                       .map((child) => child.lines),
-                  )
+                    returned.filter((entry) => entry.deliveryId === row.id),
+                  ])
                 : [],
               pipeline:
                 opportunity && owner
@@ -294,6 +307,33 @@ export async function salesWorkspace(
         ),
         hasNext: rows.length > 30,
       };
+    },
+    { isolationLevel: "repeatable read" },
+  );
+}
+
+export function readSalesReturnWorkspace(
+  ctx: ExecutionContext,
+  orgId: string,
+  deliveryId: string,
+) {
+  return db.transaction(
+    async (tx) => {
+      const actor = await approvalActor(tx, ctx);
+      requireGrant(ctx, actor, "sales.manage");
+      if (!permittedOrg(ctx, actor, orgId)) throw missing();
+      const [delivery] = await tx
+        .select()
+        .from(salesDocuments)
+        .where(
+          and(
+            eq(salesDocuments.orgId, orgId),
+            eq(salesDocuments.id, deliveryId),
+            eq(salesDocuments.kind, "delivery"),
+          ),
+        );
+      if (!delivery) throw missing();
+      return salesReturnWorkspace(tx, delivery);
     },
     { isolationLevel: "repeatable read" },
   );
@@ -378,6 +418,8 @@ export function applySalesCommand(ctx: ExecutionContext, body: unknown) {
           )
           .for("update");
         if (!source) throw missing();
+        if (input.action === "return")
+          return postSalesReturn(tx, ctx, actor.id, source, input);
         if (
           input.action === "opportunity.update" ||
           input.action === "quotation"
@@ -471,10 +513,12 @@ export function applySalesCommand(ctx: ExecutionContext, body: unknown) {
                 eq(salesDocuments.kind, input.action),
               ),
             );
-          const remaining = remainingSalesLines(
-            source.lines,
-            children.map((child) => child.lines),
-          );
+          const remaining = remainingSalesLines(source.lines, [
+            ...children.map((child) => child.lines),
+            ...(input.action === "invoice"
+              ? [await unbilledReturns(tx, input.orgId, [source.id])]
+              : []),
+          ]);
           lines = input.lines
             ? input.lines.map((selection) => {
                 const line = remaining.find(
@@ -555,14 +599,23 @@ export function applySalesCommand(ctx: ExecutionContext, body: unknown) {
           ? ["ownerId", "stage", "lossReason", "rowVersion"]
           : input.action === "opportunity"
             ? ["kind", "customerId", "title", "ownerId", "stage"]
-            : [
-                "kind",
-                "customerId",
-                "sourceId",
-                "lines",
-                "total",
-                "warehouseId",
-              ],
+            : input.action === "return"
+              ? [
+                  "deliveryId",
+                  "warehouseId",
+                  "lines",
+                  "lotAllocations",
+                  "reason",
+                  "stockEntryId",
+                ]
+              : [
+                  "kind",
+                  "customerId",
+                  "sourceId",
+                  "lines",
+                  "total",
+                  "warehouseId",
+                ],
     );
   });
 }

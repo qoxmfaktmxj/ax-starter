@@ -5,6 +5,7 @@ import { hashPassword } from "better-auth/crypto";
 import { account, user } from "../packages/server/auth/auth-schema";
 import { PASSWORD_ISSUER } from "../packages/server/auth/context";
 import { db, pool } from "../packages/server/db";
+import { payrollProfiles } from "../packages/server/payroll-profiles/tables";
 import {
   appUsers,
   educationCourses,
@@ -131,7 +132,48 @@ try {
             : `${3000000 + number * 10000}.00`,
       };
     });
-    await tx.insert(employees).values(rows).onConflictDoNothing();
+    const addedEmployees = await tx
+      .insert(employees)
+      .values(rows)
+      .onConflictDoNothing()
+      .returning({ id: employees.id });
+    const newEmployeeIds = new Set(addedEmployees.map(({ id }) => id));
+    if (process.env.APP_PROFILE === "test") {
+      await tx
+        .insert(payrollProfiles)
+        .values(
+          rows.map((sample) => ({
+            employeeId: sample.id,
+            orgId: sample.orgId,
+            effectiveFrom: sample.hireDate,
+            monthlySalary: sample.monthlySalary,
+            evidenceRef: "가상 사원 시드",
+            reason: "격리 검사에 알려진 가상 급여 기준",
+            source: "BASELINE" as const,
+          })),
+        )
+        .onConflictDoNothing();
+    } else if (newEmployeeIds.size) {
+      const today = new Intl.DateTimeFormat("sv-SE", {
+        timeZone: "Asia/Seoul",
+      }).format(new Date());
+      await tx
+        .insert(payrollProfiles)
+        .values(
+          rows
+            .filter(({ id }) => newEmployeeIds.has(id))
+            .map((sample) => ({
+              employeeId: sample.id,
+              orgId: sample.orgId,
+              effectiveFrom: sample.hireDate > today ? sample.hireDate : today,
+              monthlySalary: sample.monthlySalary,
+              evidenceRef: "가상 사원 시드",
+              reason: "신규 가상 사원 급여 기준",
+              source: "BASELINE" as const,
+            })),
+        )
+        .onConflictDoNothing();
+    }
     for (const kind of ["education", "purchase"] as const) {
       const [newHead] = await tx
         .insert(policyHeads)

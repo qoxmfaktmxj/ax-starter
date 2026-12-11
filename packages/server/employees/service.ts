@@ -13,6 +13,10 @@ import {
   type ExecutionContext,
 } from "../../core/authz";
 import { ApiError } from "../auth/context";
+import {
+  currentPayrollSalaryColumn,
+  initializePayrollSalary,
+} from "../payroll-profiles/basis";
 import { db } from "../db";
 import {
   appUsers,
@@ -101,7 +105,11 @@ export async function queryEmployees(
   const [countResult, rawRows] = await Promise.all([
     db.select({ value: sql<number>`count(*)::int` }).from(boundedCount),
     db
-      .select({ employee: employees, orgName: organizations.name })
+      .select({
+        employee: employees,
+        orgName: organizations.name,
+        monthlySalary: currentPayrollSalaryColumn(),
+      })
       .from(employees)
       .innerJoin(organizations, eq(organizations.id, employees.orgId))
       .where(where)
@@ -109,7 +117,7 @@ export async function queryEmployees(
       .limit(query.limit)
       .offset(query.offset),
   ]);
-  const rows = rawRows.map(({ employee, orgName }) =>
+  const rows = rawRows.map(({ employee, orgName, monthlySalary }) =>
     projectEmployee(
       ctx,
       {
@@ -123,7 +131,7 @@ export async function queryEmployees(
         status: employee.status as EmployeeRow["status"],
         ...(employee.retiredOn ? { retiredOn: employee.retiredOn } : {}),
         email: employee.email,
-        monthlySalary: employee.monthlySalary,
+        monthlySalary,
         rowVersion: employee.rowVersion,
       },
       forExport,
@@ -145,7 +153,11 @@ export async function getEmployee(
   if (!can(ctx, forExport ? "emp.export" : "emp.read"))
     throw new ApiError(403, "FORBIDDEN", "조회 권한이 없습니다");
   const [row] = await db
-    .select({ employee: employees, orgName: organizations.name })
+    .select({
+      employee: employees,
+      orgName: organizations.name,
+      monthlySalary: currentPayrollSalaryColumn(),
+    })
     .from(employees)
     .innerJoin(organizations, eq(organizations.id, employees.orgId))
     .where(
@@ -168,7 +180,7 @@ export async function getEmployee(
       status: row.employee.status as EmployeeRow["status"],
       ...(row.employee.retiredOn ? { retiredOn: row.employee.retiredOn } : {}),
       email: row.employee.email,
-      monthlySalary: row.employee.monthlySalary,
+      monthlySalary: row.monthlySalary,
       rowVersion: row.employee.rowVersion,
     },
     forExport,
@@ -323,6 +335,13 @@ export async function saveBatch(
       for (const change of request.changes) {
         if (change.kind !== "insert") {
           const row = targetRows.get(change.rowId)!;
+          if (change.kind === "update" && "monthlySalary" in change.values)
+            rowErrors.push({
+              rowKey: row.id,
+              field: "monthlySalary",
+              message:
+                "기존 사원의 월급은 급여 기준 관리에서 효력일과 함께 변경하세요.",
+            });
           if (row.status === "RETIRED")
             rowErrors.push({
               rowKey: row.id,
@@ -358,6 +377,13 @@ export async function saveBatch(
             ...change.values,
             id,
             monthlySalary: change.values.monthlySalary ?? null,
+          });
+          await initializePayrollSalary(tx, {
+            employeeId: id,
+            orgId: change.values.orgId,
+            hireDate: change.values.hireDate,
+            monthlySalary: change.values.monthlySalary ?? null,
+            actorId: actor,
           });
           idMap.push({ clientRowId: change.clientRowId, rowId: id });
           versions.push({ rowId: id, rowVersion: 1 });

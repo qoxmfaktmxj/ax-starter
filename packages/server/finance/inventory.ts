@@ -27,7 +27,13 @@ type InventoryAccountingSource = {
   id: string;
   postingDate: string;
   description: string;
-  kind: "PURCHASE_RECEIPT" | "RECEIPT" | "ISSUE" | "SALE" | "NO_GL";
+  kind:
+    | "PURCHASE_RECEIPT"
+    | "RECEIPT"
+    | "ISSUE"
+    | "SALE"
+    | "SALE_RETURN"
+    | "NO_GL";
   amount: string;
   accounts: InventoryAccountingAccounts;
 };
@@ -188,6 +194,7 @@ export async function postInventoryAccounting(
     RECEIPT: [inventoryAccountId, adjustmentAccountId],
     ISSUE: [adjustmentAccountId, inventoryAccountId],
     SALE: [cogsAccountId, inventoryAccountId],
+    SALE_RETURN: [inventoryAccountId, cogsAccountId],
   }[source.kind];
   const posted = await createPostedJournal(tx, source, [
     { accountId: debit, debit: amount, credit: "0" },

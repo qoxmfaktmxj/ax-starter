@@ -1,3 +1,7 @@
+import {
+  deleteKnownSalaryProfiles,
+  seedKnownSalaryProfiles,
+} from "./payroll-fixtures";
 import { createHash, randomUUID } from "node:crypto";
 import { seoulDate } from "../../packages/core/attendance";
 import { and, eq, inArray } from "drizzle-orm";
@@ -397,6 +401,7 @@ beforeAll(async () => {
         dataScope: "ALL",
       },
     ]);
+    await seedKnownSalaryProfiles(tx, ids);
   });
 });
 
@@ -507,6 +512,7 @@ afterAll(async () => {
       .where(inArray(benefitRequests.employeeId, ids));
     await tx.delete(benefitPolicies).where(eq(benefitPolicies.orgId, org));
     await tx.delete(appUsers).where(inArray(appUsers.id, actors));
+    await deleteKnownSalaryProfiles(tx, ids);
     await tx.delete(employees).where(inArray(employees.id, ids));
     await tx
       .delete(organizations)

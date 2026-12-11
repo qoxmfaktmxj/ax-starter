@@ -1,0 +1,20 @@
+.payProfileForm,
+.payProfileFields {
+  display: grid;
+  gap: var(--space-3);
+}
+.payProfileFields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+.payProfileForm fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.payProfileFields dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}

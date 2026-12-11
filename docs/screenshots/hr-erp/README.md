@@ -30,3 +30,7 @@
 - 가상 사원의 근속 1,080일과 평균임금 산정기간 92일을 대조해 일반 퇴직금 7,868,434원을 확정했다. [웹](severance-web.png), [Windows 앱](severance-windows.png), [설치형 PWA](severance-pwa.png)
 - 제어카드 10개 수주를 4개와 3개로 나눠 납품했다. 청구는 각각 1개, 3개, 2개로 총 1,200원이며 미납 3개와 납품 후 미청구 1개가 남는다. [웹](partial-sales-web.png), [Windows 앱](partial-sales-windows.png), [설치형 PWA](partial-sales-pwa.png)
 - 월 100,000원 도서비 한도에 60,000원 신청/40,000원 부분 승인 후 20,000원을 추가 신청했다. 직원 화면에는 심사 중 20,000원, 승인 누계 40,000원, 신청 가능 잔액 40,000원이 표시된다. [웹](benefit-budget-web.png), [Windows 앱](benefit-budget-windows.png), [설치형 PWA](benefit-budget-pwa.png)
+
+- E007의 2027년 1월 기본급은 10일까지 3,070,000원, 11일부터 4,000,000원이다. 월중 안분 후보 3,700,000원과 추천 지급일 2027-02-26을 대조했다. [웹](pay-profile-web.png), [Windows 앱](pay-profile-windows.png), [설치형 PWA](pay-profile-pwa.png)
+- 원가 합계 100원인 기판 3개를 출고하고 두 차례에 걸쳐 한 개씩 반품해 재고 2개/67원이 복귀했다. [웹](stock-return-web.png), [Windows 앱](stock-return-windows.png), [설치형 PWA](stock-return-pwa.png)
+- 기청구 반품의 크레딧 100원에서 미수 50원을 반제하고 잔여 50원을 환불했다. 원래 수납한 150원은 별도 이력으로 유지된다. [웹](sales-credit-web.png), [Windows 앱](sales-credit-windows.png), [설치형 PWA](sales-credit-pwa.png)

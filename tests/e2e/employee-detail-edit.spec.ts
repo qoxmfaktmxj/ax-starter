@@ -71,6 +71,7 @@ test("저장 응답 유실 후 같은 요청을 재전송해 한 번만 반영�
   await page.getByRole("button", { name: "수정", exact: true }).click();
   const form = page.getByRole("dialog", { name: "사원 정보 수정" });
   await expect(form.getByLabel("월급")).toBeVisible();
+  await expect(form.getByLabel("월급")).toHaveAttribute("readonly", "");
   await form.getByLabel("직책").fill("재시도 검증");
   const requests: string[] = [];
   await page.route("**/api/employees/batch", async (route) => {
@@ -111,4 +112,23 @@ test("저장 응답 유실 후 같은 요청을 재전송해 한 번만 반영�
     });
     expect(r.status()).toBe(200);
   }
+});
+test("사원 상세에서 해당 사원의 효력일별 급여 기준을 연다", async ({
+  page,
+}) => {
+  await signInWithPassword(page, "hr-admin");
+  await expect(page).toHaveURL("/");
+  await page.goto("/employees");
+  const row = page
+    .getByRole("row")
+    .filter({ has: page.getByRole("gridcell", { name: "E005", exact: true }) });
+  await row.getByRole("gridcell", { name: "E005", exact: true }).click();
+  const id = await row.getAttribute("row-id");
+  await page
+    .getByRole("button", { name: "급여 기준 보기", exact: true })
+    .click();
+  await expect(page).toHaveURL("/pay-profiles?employeeId=" + id);
+  await expect(
+    page.getByRole("region", { name: "기준일 적용 급여", exact: true }),
+  ).toContainText("E005");
 });

@@ -18,6 +18,7 @@ import { ApiError } from "../auth/context";
 import { db } from "../db";
 import { organizations, purchaseOrders, purchaseReceipts } from "../db/schema";
 import { salesDocuments } from "../sales/tables";
+import { salesReturns } from "../sales/return-tables";
 import { pendingSalesLines } from "./sales-demand";
 import {
   subcontractOperations,
@@ -281,17 +282,21 @@ async function readTrace(
       quantity: movements.quantity,
       createdAt: stockEntries.createdAt,
       purchaseReceiptId: stockEntries.purchaseReceiptId,
-      salesDeliveryId: stockEntries.salesDeliveryId,
+      salesDeliveryId: sql<
+        string | null
+      >`coalesce(${stockEntries.salesDeliveryId}, ${salesReturns.deliveryId})`,
       orderId: stockEntries.orderId,
       subcontractOrderId: subcontractOperations.orderId,
       workOrderCode: manufacturingOrders.code,
       deliveryNumber: salesDocuments.number,
+      returnSequence: salesReturns.number,
       subcontractNumber: subcontractOrders.number,
       purchaseNumber: purchaseOrders.number,
     })
     .from(movements)
     .innerJoin(stockMovements, eq(movements.movementId, stockMovements.id))
     .innerJoin(stockEntries, eq(stockMovements.entryId, stockEntries.id))
+    .leftJoin(salesReturns, eq(salesReturns.stockEntryId, stockEntries.id))
     .leftJoin(
       subcontractOperations,
       eq(subcontractOperations.entryId, stockEntries.id),
@@ -335,6 +340,7 @@ async function readTrace(
       ({
         workOrderCode,
         deliveryNumber,
+        returnSequence,
         subcontractNumber,
         purchaseNumber,
         ...row
@@ -343,6 +349,9 @@ async function readTrace(
         createdAt: row.createdAt.toISOString(),
         sourceReference:
           workOrderCode ??
+          (returnSequence !== null
+            ? "SR-" + String(returnSequence).padStart(8, "0")
+            : null) ??
           (deliveryNumber !== null
             ? "DN-" + String(deliveryNumber).padStart(8, "0")
             : null) ??

@@ -33,6 +33,17 @@
   align-items: end;
   overflow-wrap: anywhere;
 }
+
+.salesReturnLine {
+  border-block-start: 1px solid var(--color-border);
+  padding-block: var(--space-3);
+}
+.salesReturnFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-3);
+  margin-block-start: var(--space-3);
+}
 @media (max-width: 660px) {
   .salesPartialLine {
     grid-template-columns: minmax(0, 1fr);

@@ -21,7 +21,6 @@ const labels = {
   status: "상태",
   hireDate: "입사일",
   email: "이메일",
-  monthlySalary: "월급",
 } as const;
 type Field = keyof typeof labels;
 type Edits = Partial<Pick<EmployeeRow, Field>>;
@@ -56,7 +55,7 @@ export function EmployeeEditor({
 
   function change(field: Field, value: string) {
     if (!original) return;
-    const next = field === "monthlySalary" && value === "" ? null : value;
+    const next = value;
     setValues((old) => {
       const result = { ...old, [field]: next };
       if ((original[field] ?? "") === (next ?? "")) delete result[field];
@@ -154,7 +153,6 @@ export function EmployeeEditor({
                 ? 254
                 : undefined
         }
-        inputMode={field === "monthlySalary" ? "decimal" : undefined}
         onChange={(e) => change(field, e.target.value)}
       />
     );
@@ -206,9 +204,14 @@ export function EmployeeEditor({
                 {me.fields.contact?.read &&
                   me.fields.contact.write &&
                   input("email", "email")}
-                {me.fields.salary?.read &&
-                  me.fields.salary.write &&
-                  input("monthlySalary")}
+                {me.fields.salary?.read && (
+                  <TextField
+                    label="월급"
+                    readOnly
+                    value={original.monthlySalary ?? ""}
+                    hint="기본급 변경은 효력일별 급여 기준에서 처리합니다."
+                  />
+                )}
               </fieldset>
               {error && <p role="alert">{error}</p>}
               {conflict && (

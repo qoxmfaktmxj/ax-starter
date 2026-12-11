@@ -20,6 +20,7 @@ import {
   type FinancePeriodEvidence,
 } from "../../contracts/finance";
 import { appUsers, purchaseReceipts } from "../db/schema";
+import { salesReturnLines } from "../sales/return-tables";
 
 export const financePeriods = pgTable(
   "finance_periods",
@@ -164,6 +165,9 @@ export const financeOpenItems = pgTable(
     unitPrice: numeric("unit_price", { precision: 16, scale: 0 }),
     amount: numeric("amount", { precision: 16, scale: 0 }).notNull(),
     paid: numeric("paid", { precision: 16, scale: 0 }).notNull().default("0"),
+    credited: numeric("credited", { precision: 16, scale: 0 })
+      .notNull()
+      .default("0"),
     rowVersion: integer("row_version").notNull().default(1),
   },
   (table) => [
@@ -173,7 +177,62 @@ export const financeOpenItems = pgTable(
     ),
     check(
       "finance_open_item_amount",
-      sql`${table.amount} > 0 and ${table.paid} >= 0 and ${table.paid} <= ${table.amount}`,
+      sql`${table.amount} > 0 and ${table.paid} >= 0 and ${table.credited} >= 0 and ${table.paid} + ${table.credited} <= ${table.amount} and (${table.side} = 'AR' or ${table.credited} = 0)`,
+    ),
+  ],
+);
+
+export const financeCustomerCredits = pgTable(
+  "finance_customer_credits",
+  {
+    id: uuid("id")
+      .primaryKey()
+      .references(() => financeJournals.id),
+    returnLineId: uuid("return_line_id")
+      .notNull()
+      .references(() => salesReturnLines.id),
+    invoiceId: uuid("invoice_id")
+      .notNull()
+      .references(() => financeOpenItems.id),
+    quantity: numeric("quantity", { precision: 16, scale: 0 }).notNull(),
+    amount: numeric("amount", { precision: 16, scale: 0 }).notNull(),
+    allocated: numeric("allocated", { precision: 16, scale: 0 })
+      .notNull()
+      .default("0"),
+    refunded: numeric("refunded", { precision: 16, scale: 0 })
+      .notNull()
+      .default("0"),
+    rowVersion: integer("row_version").notNull().default(1),
+  },
+  (table) => [
+    index("finance_credit_return_idx").on(table.returnLineId),
+    index("finance_credit_invoice_idx").on(table.invoiceId),
+    check(
+      "finance_credit_amounts",
+      sql`${table.quantity} > 0 and ${table.amount} > 0 and ${table.allocated} >= 0 and ${table.refunded} >= 0 and ${table.allocated} + ${table.refunded} <= ${table.amount}`,
+    ),
+  ],
+);
+
+export const financeCreditApplications = pgTable(
+  "finance_credit_applications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    creditId: uuid("credit_id")
+      .notNull()
+      .references(() => financeCustomerCredits.id),
+    invoiceId: uuid("invoice_id").references(() => financeOpenItems.id),
+    refundJournalId: uuid("refund_journal_id")
+      .unique()
+      .references(() => financeJournals.id),
+    postingDate: date("posting_date").notNull(),
+    amount: numeric("amount", { precision: 16, scale: 0 }).notNull(),
+  },
+  (table) => [
+    index("finance_credit_application_idx").on(table.creditId),
+    check(
+      "finance_credit_application_target",
+      sql`${table.amount} > 0 and ((${table.invoiceId} is null) <> (${table.refundJournalId} is null))`,
     ),
   ],
 );

@@ -33,6 +33,7 @@ import {
   organizations,
 } from "../db/schema";
 import { scopeSql } from "../employees/service";
+import { currentPayrollSalaryColumn } from "../payroll-profiles/basis";
 import { checkStorageMarker, fileStorage, newObjectKey } from "../storage/fs";
 import { renderEmployeeXlsxToFile, reportRenderer } from "../reports/render";
 
@@ -83,7 +84,11 @@ async function ensureSnapshot(
           lastId ? gt(employees.id, lastId) : undefined,
         );
         const batch = await tx
-          .select({ employee: employees, orgName: organizations.name })
+          .select({
+            employee: employees,
+            orgName: organizations.name,
+            monthlySalary: currentPayrollSalaryColumn(),
+          })
           .from(employees)
           .innerJoin(organizations, eq(organizations.id, employees.orgId))
           .where(where)
@@ -96,7 +101,7 @@ async function ensureSnapshot(
             "VALIDATION",
             "출력 건수가 한도를 초과했습니다. 조건을 좁혀 주세요",
           );
-        const items = batch.map(({ employee, orgName }) => {
+        const items = batch.map(({ employee, orgName, monthlySalary }) => {
           const row: EmployeeRow = {
             id: employee.id,
             employeeNo: employee.employeeNo,
@@ -107,7 +112,7 @@ async function ensureSnapshot(
             hireDate: employee.hireDate,
             status: employee.status as EmployeeRow["status"],
             email: employee.email,
-            monthlySalary: employee.monthlySalary,
+            monthlySalary,
             rowVersion: employee.rowVersion,
           };
           ordinal += 1;

@@ -110,6 +110,13 @@ for (const theme of ["isu-green", "isu"]) {
       await page.getByRole("button", { name: "일괄편집" }).click();
       const first = page.getByRole("row").filter({ hasText: "E001" });
       const nameCell = first.locator('[col-id="name"]');
+      page.on(
+        "dialog",
+        (dialog) =>
+          void dialog.accept(
+            dialog.message().includes("사번") ? "QA-DENSITY" : "가상 월급 입력",
+          ),
+      );
       for (const [density, height] of [
         ["보통", 55],
         ["촘촘하게", 34],
@@ -134,7 +141,7 @@ for (const theme of ["isu-green", "isu"]) {
         await expect(
           page.getByRole("button", { name: "저장 1건" }),
         ).toBeEnabled();
-        for (const field of ["hireDate", "monthlySalary", "status"]) {
+        for (const field of ["hireDate", "status"]) {
           const cell = first.locator(`[col-id="${field}"]`);
           await cell.click();
           await cell.press("Enter");
@@ -145,6 +152,18 @@ for (const theme of ["isu-green", "isu"]) {
           await expectEditorFits(control);
           await page.keyboard.press("Escape");
         }
+        await page.getByRole("button", { name: "추가", exact: true }).click();
+        const initialSalary = page
+          .getByRole("row")
+          .filter({ hasText: "QA-DENSITY" })
+          .locator('[col-id="monthlySalary"]');
+        await initialSalary.dblclick();
+        await expectEditorFits(initialSalary.locator("input"));
+        await page.keyboard.press("Escape");
+        await page
+          .getByRole("button", { name: "실행 취소", exact: true })
+          .click();
+        await expect(initialSalary).toHaveCount(0);
         await nameCell.click();
         for (let row = 1; row < 24; row++)
           await page.keyboard.press("ArrowDown");

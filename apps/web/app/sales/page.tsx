@@ -36,6 +36,7 @@ import {
   usePurchaseExpiry,
   usePurchaseNavigation,
 } from "../purchasing/PurchaseNavigation";
+import { SalesReturns } from "./Returns";
 import "./sales.css";
 
 const url = "/api/sales";
@@ -619,6 +620,7 @@ function SalesDesk() {
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState("");
   const [editor, setEditor] = useState<Action | null>(null);
+  const [showReturns, setShowReturns] = useState(false);
   const [message, setMessage] = useState("");
   const remote = useRemote<SalesWorkspace>(
     `${url}?page=${page}${orgId ? "&orgId=" + orgId : ""}${filter ? "&opportunity=" + filter : ""}`,
@@ -658,7 +660,16 @@ function SalesDesk() {
           {message} / {t("저장했습니다.")}
         </p>
       )}
-      {editor ? (
+      {showReturns && doc?.kind === "delivery" ? (
+        <SalesReturns
+          document={doc}
+          data={data}
+          back={() => {
+            setShowReturns(false);
+            remote.reload();
+          }}
+        />
+      ) : editor ? (
         <Editor
           action={editor}
           source={
@@ -769,6 +780,18 @@ function SalesDesk() {
             <div>
               <ActionButton onClick={() => setEditor("opportunity.update")}>
                 {t(actionLabel["opportunity.update"])}
+              </ActionButton>
+            </div>
+          )}
+          {doc?.kind === "delivery" && (
+            <div className="inboxActions">
+              <ActionButton
+                onClick={() => {
+                  setShowReturns(true);
+                  setMessage("");
+                }}
+              >
+                {t("실물 반품")}
               </ActionButton>
             </div>
           )}

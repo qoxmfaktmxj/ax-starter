@@ -5,6 +5,7 @@ import type { StockMovementKind } from "../../contracts/manufacturing";
 import type { ApprovalTx } from "../approvals/service";
 import { ApiError } from "../auth/context";
 import { postInventoryAccounting } from "../finance/inventory";
+import { assertFinancePostingOpen } from "../finance/posting-period";
 import type { ExecutionContext } from "../../core/authz";
 import { stockMovements } from "./tables";
 import {
@@ -48,18 +49,21 @@ export async function postInventoryValuation(
   entry: { id: string; kind: StockMovementKind; createdAt: Date },
   legs: Leg[],
   receipt?: ReceiptValuation,
+  returnCosts?: ReadonlyMap<string, string>,
 ) {
   const config = await valuationSettings(tx, orgId);
   const receivesCost =
     entry.kind === "RECEIPT" || entry.kind === "PURCHASE_RECEIPT";
+  const postingDate = inventoryDate.format(entry.createdAt);
+  const returning = entry.kind === "SALES_RETURN";
   if (!config) {
     if (receipt) throw invalid("먼저 이 조직의 재고평가를 개시하세요.");
+    if (returning) await assertFinancePostingOpen(tx, postingDate);
     return;
   }
   if (receivesCost && !receipt) throw invalid("입고 단가와 근거를 입력하세요.");
   if (!receivesCost && receipt)
     throw invalid("이 수불 유형에는 입고 단가를 입력할 수 없습니다.");
-  const postingDate = inventoryDate.format(entry.createdAt);
   if (postingDate < config.openedDate)
     throw conflict("재고평가 개시일 이전에는 평가 전기할 수 없습니다.");
 
@@ -157,6 +161,11 @@ export async function postInventoryValuation(
         throw invalid(
           "입고 수량과 단가로 계산한 재고금액은 1원 이상이어야 합니다.",
         );
+    } else if (returning) {
+      const restored = returnCosts?.get(leg.itemId);
+      if (restored === undefined)
+        throw conflict("원출고 평가원가를 확인할 수 없습니다.");
+      value = new InventoryNumber(restored);
     } else if (entry.kind === "TRANSFER" || entry.kind === "SUBCONTRACT_SEND") {
       const cost = outgoingByItem.get(leg.itemId);
       if (!cost) throw conflict("이동 입고와 대응하는 출고 원가가 없습니다.");
@@ -170,11 +179,13 @@ export async function postInventoryValuation(
   const kind =
     entry.kind === "SALES_ISSUE"
       ? "SALE"
-      : entry.kind === "ISSUE" ||
-          entry.kind === "RECEIPT" ||
-          entry.kind === "PURCHASE_RECEIPT"
-        ? entry.kind
-        : "NO_GL";
+      : returning
+        ? "SALE_RETURN"
+        : entry.kind === "ISSUE" ||
+            entry.kind === "RECEIPT" ||
+            entry.kind === "PURCHASE_RECEIPT"
+          ? entry.kind
+          : "NO_GL";
   if (kind === "NO_GL" && !incoming.eq(outgoing))
     throw conflict("입출고 원가 합계가 일치하지 않습니다.");
   const touched = new Map(
@@ -200,7 +211,7 @@ export async function postInventoryValuation(
     postingDate,
     description: "재고평가 " + entry.kind + " " + entry.id,
     kind,
-    amount: (receivesCost ? incoming : outgoing).toFixed(),
+    amount: (receivesCost || returning ? incoming : outgoing).toFixed(),
     accounts: config,
   });
   await tx

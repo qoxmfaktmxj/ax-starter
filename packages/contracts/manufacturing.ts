@@ -193,6 +193,7 @@ export type StockMovementKind =
   | "TRANSFER"
   | "PURCHASE_RECEIPT"
   | "SALES_ISSUE"
+  | "SALES_RETURN"
   | "SUBCONTRACT_SEND"
   | "SUBCONTRACT_RECEIPT"
   | "PRODUCTION";

@@ -25,6 +25,7 @@ import type {
 } from "../../../../packages/contracts/employees";
 import {
   DataGrid,
+  canEditGridCell,
   type GridCellChange,
   type GridEditingCell,
   type GridColumn,
@@ -393,6 +394,7 @@ export default function EmployeesPage() {
               label: "월급",
               kind: "decimal" as const,
               editable: Boolean(me.fields.salary.write),
+              editableForRow: (id: string) => id.startsWith("new-"),
             },
           ]
         : []),
@@ -655,6 +657,10 @@ export default function EmployeesPage() {
   function editCell(id: string, field: string, value: unknown) {
     if (
       !editableFields.includes(field as (typeof editableFields)[number]) ||
+      !canEditGridCell(
+        columns.find((c) => c.field === field),
+        id,
+      ) ||
       busy
     )
       return;
@@ -687,7 +693,11 @@ export default function EmployeesPage() {
     const patches = new Map<string, Record<string, string | null>>();
     for (const { rowId, field, value } of changes) {
       const column = columns.find((item) => item.field === field);
-      if (!column?.editable || !draftRows.some((row) => row.id === rowId))
+      if (
+        !column ||
+        !canEditGridCell(column, rowId) ||
+        !draftRows.some((row) => row.id === rowId)
+      )
         throw new Error("편집할 수 없는 셀이 포함돼 있습니다.");
       const input =
         field === "status"
@@ -1462,6 +1472,21 @@ export default function EmployeesPage() {
                           <dd>
                             {formatDecimal(currentEmployee.monthlySalary) ||
                               t("미지정")}
+                            {me.permissions.includes("payroll.manage") &&
+                              (me.dataScope === "ALL" ||
+                                me.dataScope === "ORG") && (
+                                <ActionButton
+                                  onClick={() =>
+                                    void requestAction({
+                                      href:
+                                        "/pay-profiles?employeeId=" +
+                                        currentEmployee.id,
+                                    })
+                                  }
+                                >
+                                  {t("급여 기준 보기")}
+                                </ActionButton>
+                              )}
                           </dd>
                         </div>
                       )}

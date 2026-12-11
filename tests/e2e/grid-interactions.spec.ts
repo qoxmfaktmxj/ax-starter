@@ -16,6 +16,26 @@ function employeeCell(page: Page, employeeNo: string, value: string): Locator {
     .getByRole("gridcell", { name: value, exact: true });
 }
 
+test("기존 사원의 원장 월급은 읽기 전용이고 신규 행만 초기 월급을 입력할 수 있다", async ({
+  page,
+}) => {
+  await openBatch(page);
+  const salary = (employeeNo: string) =>
+    page
+      .getByRole("row")
+      .filter({
+        has: page.getByRole("gridcell", { name: employeeNo, exact: true }),
+      })
+      .locator('[col-id="monthlySalary"]');
+  await salary("E001").dblclick();
+  await expect(salary("E001").locator("input")).toHaveCount(0);
+  const answers = ["QA-NEW-SAL", "가상 급여 기준"];
+  page.on("dialog", (dialog) => void dialog.accept(answers.shift()));
+  await page.getByRole("button", { name: "추가", exact: true }).click();
+  await salary("QA-NEW-SAL").dblclick();
+  await expect(salary("QA-NEW-SAL").locator("input")).toBeVisible();
+});
+
 async function paste(cell: Locator, text: string) {
   await cell.click();
   await cell.evaluate((element, value) => {

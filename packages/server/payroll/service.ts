@@ -18,6 +18,7 @@ import {
   type PayrollCommand,
   type PayrollRegister,
   type PayrollRegisterRow,
+  type PayrollSalaryBasis,
   type PayrollSnapshot,
   type PayrollStatement,
   type PayrollView,
@@ -53,6 +54,14 @@ import { financePeriods } from "../finance/tables";
 import { benefitRequests } from "../benefits/tables";
 import { quoteWithholding, withholdingSourceForDate } from "./withholding";
 import { payrollRegimeBasis } from "./regime-basis";
+import {
+  readSalaryBasis,
+  salaryBasisChanged,
+  salaryEvidenceInScope,
+  salaryScopeIssue,
+  verifySalaryBasis,
+} from "./salary-basis";
+import { readPayDateSuggestion } from "./pay-schedule";
 import { currentInsuranceNotices, saveInsuranceNotice } from "./insurance";
 
 import {
@@ -216,6 +225,7 @@ function draftIssue(
   closure: Closure,
   benefits: PayrollBenefit[],
   insuranceNotices: PayrollInsuranceNotice[],
+  salaryBasis: PayrollSalaryBasis,
 ) {
   if (!run.snapshot.statutoryVerification)
     return "법정 공제 검증 근거를 입력하고 다시 계산하세요.";
@@ -238,7 +248,9 @@ function draftIssue(
   if (
     run.snapshot.attendance.version !== closure.version ||
     run.snapshot.attendance.closedAt !== closure.closedAt.toISOString() ||
-    run.snapshot.amounts[0].amount !== wholeWonSalary(person.monthlySalary)
+    (run.snapshot.salaryBasisEvidence
+      ? salaryBasisChanged(run.snapshot.salaryBasisEvidence, salaryBasis)
+      : run.snapshot.amounts[0].amount !== wholeWonSalary(person.monthlySalary))
   )
     return "근태 마감 또는 월 기본급이 변경되었습니다. 다시 계산하세요.";
   return null;
@@ -330,7 +342,12 @@ export async function readPayrollRegister(
       )
       .where(
         and(
-          eq(employees.orgId, orgId),
+          or(
+            eq(employees.orgId, orgId),
+            actor.dataScope === "ALL"
+              ? isNotNull(payrollRuns.finalizedAt)
+              : undefined,
+          ),
           isNull(employees.deletedAt),
           or(
             and(
@@ -370,15 +387,43 @@ export async function readPayrollRegister(
     );
     result.hasNext = people.length > registerSize;
     result.financeClosed = Boolean(period?.closedAt);
-    result.rows = shown.map(({ person, closure, run }): PayrollRegisterRow => {
+    const rows: PayrollRegisterRow[] = [];
+    for (const { person, closure, run } of shown) {
+      const scopedOrg = actor.dataScope === "ORG" ? orgId : undefined;
+      const salaryBasis =
+        !run?.finalizedAt || scopedOrg
+          ? await readSalaryBasis(tx, person, month, scopedOrg)
+          : undefined;
+      const outside =
+        scopedOrg &&
+        ((salaryBasis?.status === "blocked" &&
+          salaryBasis.reason === salaryScopeIssue) ||
+          !(await salaryEvidenceInScope(
+            tx,
+            run?.snapshot.salaryBasisEvidence,
+            scopedOrg,
+          )));
+      if (outside) {
+        rows.push({
+          employeeNo: person.employeeNo,
+          employeeName: person.name,
+          attendanceClosed: false,
+          status: "blocked",
+          issue: salaryScopeIssue,
+          statement: null,
+          statutoryVerification: null,
+          salaryBasis: { status: "blocked", reason: salaryScopeIssue },
+        });
+        continue;
+      }
       let status: PayrollRegisterRow["status"] = "blocked";
       let issue: string | null = null;
       if (run?.finalizedAt) status = "finalized";
       else if (afterRetirementMonth(person.retiredOn, month))
         issue = "퇴직월 이후의 급여는 처리할 수 없습니다.";
       else if (!closure) issue = "해당 사원의 월 근태를 먼저 마감하세요.";
-      else if (!wholeWonSalary(person.monthlySalary))
-        issue = "사원관리에서 월 기본급을 원 단위로 등록하세요.";
+      else if (!run && salaryBasis?.status === "blocked")
+        issue = salaryBasis.reason;
       else if (!run) status = "uncalculated";
       else {
         issue = draftIssue(
@@ -387,10 +432,11 @@ export async function readPayrollRegister(
           closure,
           benefits.get(person.id) ?? [],
           insuranceNotices.get(person.id) ?? [],
+          salaryBasis!,
         );
         status = issue ? "stale" : "ready";
       }
-      return {
+      rows.push({
         employeeNo: person.employeeNo,
         employeeName: person.name,
         attendanceClosed: Boolean(closure),
@@ -398,11 +444,14 @@ export async function readPayrollRegister(
         issue,
         statement: statement(run ?? undefined),
         statutoryVerification: run?.snapshot.statutoryVerification ?? null,
+        salaryBasis: run?.finalizedAt ? undefined : salaryBasis,
+        salaryBasisEvidence: run?.snapshot.salaryBasisEvidence,
         withholdingEvidence: run?.snapshot.withholdingEvidence,
         insuranceEvidence: run?.snapshot.insuranceEvidence,
         workRegimes: run?.snapshot.workRegimes,
-      };
-    });
+      });
+    }
+    result.rows = rows;
     if (shown.length)
       await tx.insert(auditEvents).values({
         actorId: actor.id,
@@ -421,6 +470,7 @@ async function lockPayrollInputs(
   person: Staff,
   month: string,
   rowVersion: number | null,
+  scopedOrg?: string,
 ) {
   const [run] = await tx
     .select()
@@ -428,6 +478,18 @@ async function lockPayrollInputs(
     .where(forRun(person.id, month))
     .for("update");
   if (run?.orgId && run.orgId !== person.orgId) throw forbidden();
+  const salaryBasis = await readSalaryBasis(tx, person, month, scopedOrg);
+  if (
+    scopedOrg &&
+    ((salaryBasis.status === "blocked" &&
+      salaryBasis.reason === salaryScopeIssue) ||
+      !(await salaryEvidenceInScope(
+        tx,
+        run?.snapshot.salaryBasisEvidence,
+        scopedOrg,
+      )))
+  )
+    throw forbidden();
   if (run?.finalizedAt) throw conflict("이미 확정한 급여입니다.");
   if (afterRetirementMonth(person.retiredOn, month))
     throw conflict("퇴직월 이후의 급여는 처리할 수 없습니다.");
@@ -443,6 +505,7 @@ async function lockPayrollInputs(
     run,
     closure,
     benefits: await benefitsForPayroll(tx, person, month),
+    salaryBasis,
     insuranceNotices:
       (await currentInsuranceNotices(tx, person.orgId, [person.id], month)).get(
         person.id,
@@ -456,11 +519,19 @@ function validateFinalization(
     closure,
     benefits,
     insuranceNotices,
+    salaryBasis,
   }: Awaited<ReturnType<typeof lockPayrollInputs>>,
   person: Staff,
 ) {
   if (!run) throw conflict("급여를 계산하고 검토하세요.");
-  const issue = draftIssue(run, person, closure, benefits, insuranceNotices);
+  const issue = draftIssue(
+    run,
+    person,
+    closure,
+    benefits,
+    insuranceNotices,
+    salaryBasis,
+  );
   if (issue) throw conflict(issue);
   return run;
 }
@@ -538,6 +609,7 @@ async function finalizeBatch(
             person,
             data.month,
             versions.get(person.employeeNo)!,
+            actor.dataScope === "ORG" ? person.orgId : undefined,
           );
           return validateFinalization(inputs, person);
         });
@@ -609,8 +681,47 @@ export async function readPayroll(
       .select()
       .from(payrollRuns)
       .where(
-        and(forRun(person.id, month.data), eq(payrollRuns.orgId, person.orgId)),
+        and(
+          forRun(person.id, month.data),
+          or(
+            eq(payrollRuns.orgId, person.orgId),
+            actor.dataScope === "ALL"
+              ? isNotNull(payrollRuns.finalizedAt)
+              : undefined,
+          ),
+        ),
       );
+    const scopedOrg = actor.dataScope === "ORG" ? person.orgId : undefined;
+    const salaryBasis =
+      !run?.finalizedAt || scopedOrg
+        ? await readSalaryBasis(tx, person, month.data, scopedOrg)
+        : undefined;
+    if (
+      scopedOrg &&
+      ((salaryBasis?.status === "blocked" &&
+        salaryBasis.reason === salaryScopeIssue) ||
+        !(await salaryEvidenceInScope(
+          tx,
+          run?.snapshot.salaryBasisEvidence,
+          scopedOrg,
+        )))
+    )
+      return {
+        mode,
+        employeeNo: person.employeeNo,
+        employeeName: person.name,
+        monthlySalary: null,
+        salaryBasis: { status: "blocked", reason: salaryScopeIssue },
+        attendanceClosed: false,
+        afterRetirementMonth: afterRetirementMonth(
+          person.retiredOn,
+          month.data,
+        ),
+        statutoryVerification: null,
+        benefits: [],
+        items: [],
+        statement: null,
+      };
     await tx.insert(auditEvents).values({
       actorId: actor.id,
       action: "payroll.sensitive_read",
@@ -623,7 +734,18 @@ export async function readPayroll(
       mode,
       employeeNo: person.employeeNo,
       employeeName: person.name,
-      monthlySalary: person.monthlySalary,
+      monthlySalary: scopedOrg
+        ? salaryBasis?.status === "single"
+          ? salaryBasis.suggestedAmount
+          : null
+        : person.monthlySalary,
+      salaryBasis: run?.finalizedAt ? undefined : salaryBasis,
+      salaryBasisEvidence: run?.snapshot.salaryBasisEvidence,
+      suggestedPayDate: await readPayDateSuggestion(
+        tx,
+        person.orgId,
+        month.data,
+      ),
       attendanceClosed: Boolean(closure),
       afterRetirementMonth: afterRetirementMonth(person.retiredOn, month.data),
       statutoryVerification: run?.snapshot.statutoryVerification ?? null,
@@ -746,11 +868,13 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
           person,
           data.month,
           data.rowVersion,
+          actor.dataScope === "ORG" ? person.orgId : undefined,
         );
         if (data.action === "finalize")
           return finalizeRun(tx, ctx, validateFinalization(inputs, person));
 
-        const { run, closure, benefits, insuranceNotices } = inputs;
+        const { run, closure, benefits, insuranceNotices, salaryBasis } =
+          inputs;
         if (
           data.month < person.hireDate.slice(0, 7) ||
           data.month > seoulDate(new Date()).slice(0, 7) ||
@@ -759,6 +883,7 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
           throw invalid(
             "입사월부터 현재월 사이의 귀속월과 귀속월 이후의 지급일을 입력하세요.",
           );
+        const salaryBasisEvidence = verifySalaryBasis(salaryBasis, data);
 
         const items = await tx
           .select()
@@ -833,7 +958,7 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
               ]
             : data.amounts;
         const amounts = calculateAmounts(
-          person.monthlySalary,
+          salaryBasisEvidence.baseAmount,
           [
             ...inputsWithTax,
             ...insuranceEvidence.flatMap(({ itemCode, notice }) =>
@@ -850,6 +975,9 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
           ],
           items,
           benefits,
+          salaryBasisEvidence.method === "single"
+            ? "적용일 기준 월 기본급"
+            : "확인한 월중 기본급",
         );
         if (
           selected &&
@@ -860,6 +988,7 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
           employeeNo: person.employeeNo,
           employeeName: person.name,
           payDate: data.payDate,
+          salaryBasisEvidence,
           statutoryVerification:
             data.statutoryVerification ||
             (selected ? "국세청 근로소득 간이세액표" : "사회보험 고지 반영"),

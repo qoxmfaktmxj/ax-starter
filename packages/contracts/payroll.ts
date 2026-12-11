@@ -28,6 +28,7 @@ const code = z
   .regex(/^[A-Z][A-Z0-9_]{1,23}$/)
   .refine((value) => value !== "BASE" && !value.startsWith("BENEFIT_"));
 const version = z.number().int().positive();
+const salaryVersion = z.string().regex(/^[a-f0-9]{64}$/);
 const target = {
   employeeNo: payrollEmployeeNo,
   month: payrollMonth,
@@ -53,6 +54,14 @@ export const payrollCommand = z.discriminatedUnion("action", [
     action: z.literal("calculate"),
     ...target,
     payDate: z.iso.date(),
+    salaryBasisVersion: salaryVersion.optional(),
+    salaryProration: z
+      .strictObject({
+        version: salaryVersion,
+        amount: z.string().regex(/^[1-9]\d{0,13}$/),
+        reference: z.string().trim().min(1).max(200),
+      })
+      .optional(),
     statutoryVerification: z.string().trim().max(200),
     withholding: withholdingApplication.optional(),
     insurance: z.array(payrollInsuranceApplication).max(4).optional(),
@@ -123,10 +132,34 @@ export type PayrollRegimeBasis = WorkRegimeDay & {
   workedMinutes: number;
   approvedLeaveMinutes: number;
 };
+export type PayrollSalarySegment = {
+  profileId: string;
+  rowVersion: number;
+  monthlySalary: string;
+  effectiveFrom: string;
+  from: string;
+  to: string;
+};
+export type PayrollSalaryBasis =
+  | { status: "blocked"; reason: string }
+  | {
+      status: "single" | "proration";
+      version: string;
+      segments: PayrollSalarySegment[];
+      suggestedAmount: string;
+    };
+export type PayrollSalaryBasisEvidence = {
+  version: string;
+  segments: PayrollSalarySegment[];
+  baseAmount: string;
+  method: "single" | "reviewed-proration";
+  reference?: string;
+};
 export type PayrollSnapshot = {
   employeeNo: string;
   employeeName: string;
   payDate: string;
+  salaryBasisEvidence?: PayrollSalaryBasisEvidence;
   statutoryVerification: string;
   withholdingEvidence?: WithholdingEvidence;
   insuranceEvidence?: PayrollInsuranceEvidence[];
@@ -150,6 +183,7 @@ export type PayrollStatement = Omit<
   | "withholdingEvidence"
   | "insuranceEvidence"
   | "workRegimes"
+  | "salaryBasisEvidence"
 > & {
   month: string;
   status: "calculated" | "finalized";
@@ -161,6 +195,13 @@ export type PayrollView =
       employeeNo: string;
       employeeName: string;
       monthlySalary: string | null;
+      salaryBasis?: PayrollSalaryBasis;
+      salaryBasisEvidence?: PayrollSalaryBasisEvidence;
+      suggestedPayDate?: {
+        payDate: string;
+        ruleId: string;
+        label: string;
+      } | null;
       attendanceClosed: boolean;
       afterRetirementMonth: boolean;
       statutoryVerification: string | null;
@@ -182,6 +223,8 @@ export type PayrollRegisterRow = {
   issue: string | null;
   statement: PayrollStatement | null;
   statutoryVerification: string | null;
+  salaryBasis?: PayrollSalaryBasis;
+  salaryBasisEvidence?: PayrollSalaryBasisEvidence;
   withholdingEvidence?: WithholdingEvidence;
   insuranceEvidence?: PayrollInsuranceEvidence[];
   workRegimes?: PayrollRegimeBasis[];

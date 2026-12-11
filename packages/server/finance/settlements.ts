@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, desc, eq, isNull, lt, or } from "drizzle-orm";
+import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import {
   financePurchaseInvoice,
@@ -312,6 +312,7 @@ export async function financeOpenItemList(
         partyName: items.partyName,
         amount: items.amount,
         paid: items.paid,
+        credited: items.credited,
         rowVersion: items.rowVersion,
         postingDate: journals.postingDate,
         sequence: journals.sequence,
@@ -321,7 +322,9 @@ export async function financeOpenItemList(
       .where(
         and(
           side ? eq(items.side, side) : undefined,
-          openOnly === "true" ? lt(items.paid, items.amount) : undefined,
+          openOnly === "true"
+            ? sql`${items.paid} + ${items.credited} < ${items.amount}`
+            : undefined,
         ),
       )
       .orderBy(desc(journals.postingDate), desc(journals.sequence))
@@ -331,7 +334,11 @@ export async function financeOpenItemList(
       rows: rows.slice(0, pageSize).map(({ sequence, ...row }) => ({
         ...row,
         number: journalNumber(sequence),
-        balance: (BigInt(row.amount) - BigInt(row.paid)).toString(),
+        balance: (
+          BigInt(row.amount) -
+          BigInt(row.paid) -
+          BigInt(row.credited)
+        ).toString(),
       })),
       hasNext: rows.length > pageSize,
     };
@@ -388,7 +395,10 @@ export async function settleFinanceItem(ctx: ExecutionContext, body: unknown) {
         if (input.postingDate < row.invoiceDate)
           throw invalid("수납/지급일은 청구일과 같거나 이후여야 합니다.");
         const nextPaid = BigInt(row.item.paid) + BigInt(input.amount);
-        if (input.amount === "0" || nextPaid > BigInt(row.item.amount))
+        if (
+          input.amount === "0" ||
+          nextPaid + BigInt(row.item.credited) > BigInt(row.item.amount)
+        )
           throw invalid(
             "수납/지급 금액을 0원 초과, 미결 잔액 이하로 입력하세요.",
           );

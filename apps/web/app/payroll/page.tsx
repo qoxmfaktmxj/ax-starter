@@ -29,6 +29,7 @@ import { useWorkspaceUser } from "../useWorkspaceUser";
 import { Statement, currentMonth, kinds, won } from "./Statement";
 import { Register } from "./Register";
 import { RegimeBasis } from "./RegimeBasis";
+import { SalaryBasisReview, StoredSalaryBasis } from "./SalaryBasis";
 import {
   WithholdingLookup,
   WithholdingSource,
@@ -69,6 +70,21 @@ function Management({
   const unauthorized = usePurchaseExpiry();
   const [item, setItem] = useState(initialItem);
   const [payDate, setPayDate] = useState(view.statement?.payDate ?? "");
+  const basis = view.salaryBasis;
+  const savedBasis = view.salaryBasisEvidence;
+  const proration = basis?.status === "proration" ? basis : null;
+  const reviewedBasis =
+    proration &&
+    savedBasis?.method === "reviewed-proration" &&
+    savedBasis.version === proration.version
+      ? savedBasis
+      : null;
+  const [prorationAmount, setProrationAmount] = useState(
+    reviewedBasis?.baseAmount ?? "",
+  );
+  const [prorationReference, setProrationReference] = useState(
+    reviewedBasis?.reference ?? "",
+  );
   const [statutoryVerification, setStatutoryVerification] = useState(
     view.withholdingEvidence &&
       view.statutoryVerification === withholdingSourceLabel
@@ -154,6 +170,30 @@ function Management({
     item.enabled !== savedItem.enabled;
   usePurchaseDraft({ dirty: dirty || itemDirty, busy: mutation.busy });
   const finalized = current?.status === "finalized";
+  const displayedSalary = finalized
+    ? (savedBasis?.baseAmount ??
+      current?.amounts.find((line) => line.code === "BASE")?.amount ??
+      view.monthlySalary)
+    : basis?.status === "single"
+      ? basis.suggestedAmount
+      : basis
+        ? null
+        : view.monthlySalary;
+  const salaryBlocked = basis?.status === "blocked";
+  const staleSalary =
+    !finalized &&
+    Boolean(
+      current &&
+      basis &&
+      (basis.status === "blocked" ||
+        (savedBasis
+          ? savedBasis.version !== basis.version
+          : basis.status === "proration")),
+    );
+  const salaryReady = basis
+    ? !salaryBlocked &&
+      (!proration || Boolean(prorationAmount && prorationReference.trim()))
+    : Boolean(view.monthlySalary);
   const employeeNo = view.employeeNo;
   const refresh = {
     employeeNo,
@@ -222,6 +262,16 @@ function Management({
           statutoryVerification,
           withholding,
           ...(insuranceEnabled ? { insurance } : {}),
+          ...(basis && basis.status !== "blocked"
+            ? { salaryBasisVersion: basis.version }
+            : {}),
+          ...(proration && {
+            salaryProration: {
+              version: proration.version,
+              amount: prorationAmount,
+              reference: prorationReference,
+            },
+          }),
           amounts: amounts.map(({ code, amount, reason }) => ({
             code,
             amount,
@@ -240,6 +290,14 @@ function Management({
       setDirty(false);
       reload();
     });
+  }
+  function changePayDate(date: string) {
+    setPayDate(date);
+    if (withholding) {
+      setWithholding(undefined);
+      setNeedsTaxChoice(true);
+    }
+    setDirty(true);
   }
   function finalize() {
     void mutation.run(async () => {
@@ -290,13 +348,19 @@ function Management({
           {view.employeeName} / {employeeNo}
         </h2>
         <p>
-          {t("월 기본급")}{" "}
-          {view.monthlySalary
-            ? won(view.monthlySalary, dateFormat.resolvedOptions().locale)
-            : t("미등록")}{" "}
-          / {t(view.attendanceClosed ? "근태 마감" : "근태 미마감")}
+          {!proration && (
+            <>
+              {t("월 기본급")}{" "}
+              {displayedSalary
+                ? won(displayedSalary, dateFormat.resolvedOptions().locale)
+                : t("미등록")}
+              {" / "}
+            </>
+          )}
+          {t(view.attendanceClosed ? "근태 마감" : "근태 미마감")}
         </p>
         <RegimeBasis periods={view.workRegimes} />
+        {!finalized && basis && <SalaryBasisReview basis={basis} />}
         {!finalized && view.afterRetirementMonth && (
           <p>{t("퇴직월 이후의 급여는 처리할 수 없습니다.")}</p>
         )}
@@ -308,15 +372,60 @@ function Management({
                 type="date"
                 value={payDate}
                 required
-                onChange={(e) => {
-                  setPayDate(e.target.value);
-                  if (withholding) {
-                    setWithholding(undefined);
-                    setNeedsTaxChoice(true);
-                  }
-                  setDirty(true);
-                }}
+                onChange={(e) => changePayDate(e.target.value)}
               />
+              {view.suggestedPayDate && (
+                <div className="inboxActions">
+                  <p>
+                    {t("추천 지급일")} {view.suggestedPayDate.payDate} /{" "}
+                    {view.suggestedPayDate.label}
+                  </p>
+                  <ActionButton
+                    disabled={payDate === view.suggestedPayDate.payDate}
+                    onClick={() =>
+                      changePayDate(view.suggestedPayDate!.payDate)
+                    }
+                  >
+                    {t("추천 지급일 적용")}
+                  </ActionButton>
+                </div>
+              )}
+              {proration && (
+                <div className="payrollForm">
+                  <TextField
+                    label="검토한 월 기본급(원)"
+                    inputMode="numeric"
+                    pattern="0|[1-9][0-9]{0,15}"
+                    maxLength={16}
+                    value={prorationAmount}
+                    required
+                    onChange={(event) => {
+                      setProrationAmount(event.target.value);
+                      setDirty(true);
+                    }}
+                  />
+                  <div>
+                    <ActionButton
+                      onClick={() => {
+                        setProrationAmount(proration.suggestedAmount);
+                        setDirty(true);
+                      }}
+                    >
+                      {t("안분 후보 금액 적용")}
+                    </ActionButton>
+                  </div>
+                  <TextField
+                    label="월중 안분 검토 근거"
+                    maxLength={200}
+                    value={prorationReference}
+                    required
+                    onChange={(event) => {
+                      setProrationReference(event.target.value);
+                      setDirty(true);
+                    }}
+                  />
+                </div>
+              )}
               <p>
                 {t(
                   "근태는 검토에 사용합니다. 지급/공제액과 산정 근거를 입력하고, 법정 공제에는 별도로 확인한 금액을 입력하세요.",
@@ -583,7 +692,7 @@ function Management({
                   pending={mutation.busy}
                   disabled={
                     !view.attendanceClosed ||
-                    !view.monthlySalary ||
+                    !salaryReady ||
                     itemDirty ||
                     selectionInvalid ||
                     needsTaxChoice ||
@@ -603,6 +712,7 @@ function Management({
         )}
       </section>
       {current && <Statement item={current} management />}
+      {current && savedBasis && <StoredSalaryBasis evidence={savedBasis} />}
       {current && Boolean(view.insuranceEvidence?.length) && (
         <InsuranceEvidence evidence={view.insuranceEvidence ?? []} />
       )}
@@ -627,14 +737,14 @@ function Management({
       )}
       {current && !finalized && !view.afterRetirementMonth && (
         <section className="inboxPanel" aria-label={t("급여 확정")}>
-          {(dirty || staleInsurance) && (
+          {(dirty || staleInsurance || staleSalary) && (
             <p>{t("변경한 내용을 다시 계산한 뒤 확정할 수 있습니다.")}</p>
           )}
           <label className="payrollCheck">
             <input
               type="checkbox"
               checked={acknowledged}
-              disabled={dirty || staleInsurance || mutation.busy}
+              disabled={dirty || staleInsurance || staleSalary || mutation.busy}
               onChange={(e) => setAcknowledged(e.target.checked)}
             />
             {t("지급일, 지급/공제액 및 법정 공제 여부를 확인했습니다.")}
@@ -643,7 +753,13 @@ function Management({
             <ActionButton
               primary
               pending={mutation.busy}
-              disabled={dirty || staleInsurance || itemDirty || !acknowledged}
+              disabled={
+                dirty ||
+                staleInsurance ||
+                staleSalary ||
+                itemDirty ||
+                !acknowledged
+              }
               onClick={finalize}
             >
               {t("급여 확정")}

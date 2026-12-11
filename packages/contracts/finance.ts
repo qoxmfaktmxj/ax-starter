@@ -155,10 +155,74 @@ export type FinanceOpenItem = {
   number: string;
   amount: string;
   paid: string;
+  credited: string;
   balance: string;
   rowVersion: number;
 };
 export type FinanceOpenItems = { rows: FinanceOpenItem[]; hasNext: boolean };
+
+const positiveFinanceMoney = financeMoney.refine(
+  (value) => value !== "0",
+  "0원보다 큰 금액을 입력하세요.",
+);
+export const financeIssueCredit = z.object({
+  requestId: z.uuid(),
+  returnLineId: z.uuid(),
+  quantity: z.string().regex(/^[1-9]\d{0,5}$/),
+  postingDate: financeDate,
+  description: z.string().trim().min(1).max(200),
+});
+export const financeAllocateCredit = financeJournalPost.extend({
+  invoiceId: z.uuid(),
+  invoiceRowVersion: z.int().positive(),
+  amount: positiveFinanceMoney,
+  postingDate: financeDate,
+});
+export const financeRefundCredit = financeJournalPost.extend({
+  bankAccountId: z.uuid(),
+  amount: positiveFinanceMoney,
+  postingDate: financeDate,
+  description: z.string().trim().min(1).max(200),
+});
+export type FinanceCreditSource = {
+  id: string;
+  returnNumber: string;
+  invoiceId: string;
+  invoiceNumber: string;
+  customer: string;
+  itemCode: string;
+  itemName: string;
+  remainingQuantity: string;
+  unitPrice: string;
+  earliestDate: string;
+};
+export type FinanceCreditRow = {
+  id: string;
+  returnNumber: string;
+  invoiceId: string;
+  invoiceNumber: string;
+  customer: string;
+  customerId: string;
+  number: string;
+  postingDate: string;
+  quantity: string;
+  amount: string;
+  allocated: string;
+  refunded: string;
+  balance: string;
+  rowVersion: number;
+};
+export type FinanceCreditWorkspace = {
+  sources: FinanceCreditSource[];
+  credits: FinanceCreditRow[];
+  invoices: (FinanceOpenItem & { customerId: string })[];
+  banks: { id: string; code: string; name: string }[];
+  receivableTotal: string;
+  creditTotal: string;
+  netReceivable: string;
+  ledgerReceivable: string;
+  reconciliationDifference: string;
+};
 export type FinanceReceipt = {
   id: string;
   orderNumber: string;

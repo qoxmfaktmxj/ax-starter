@@ -41,6 +41,7 @@ import { PurchaseInvoices, Receivables } from "./Receivables";
 import { FinancialStatements } from "./FinancialStatements";
 import { PeriodClose } from "./PeriodClose";
 import { BankReconciliation } from "./BankReconciliation";
+import { SalesCredits } from "./SalesCredits";
 import "./finance.css";
 
 const accountTypes: Record<FinanceAccountType, string> = {
@@ -698,6 +699,7 @@ function Finance() {
     | "bank"
     | "purchase"
     | "settlements"
+    | "credits"
   >("journals");
   const [page, setPage] = useState(1);
   const [period, setPeriod] = useState<string>();
@@ -740,6 +742,14 @@ function Finance() {
         >
           {t("채권/채무")}
         </ActionButton>
+        {current && (
+          <ActionButton
+            aria-pressed={view === "credits"}
+            onClick={() => request(() => setView("credits"))}
+          >
+            {t("매출 크레딧")}
+          </ActionButton>
+        )}
         <ActionButton
           aria-pressed={view === "reports"}
           onClick={() => request(() => setView("reports"))}
@@ -796,6 +806,7 @@ function Finance() {
         <PurchaseInvoices accounts={current.accounts} />
       )}
       {current && view === "settlements" && <Receivables />}
+      {current && view === "credits" && <SalesCredits />}
       {current && view === "bank" && (
         <BankReconciliation accounts={current.accounts} />
       )}
