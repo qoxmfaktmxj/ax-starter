@@ -1,0 +1,80 @@
+.nationalHolidays {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-block: 18px;
+  padding-block: 16px;
+  border-top: 1px solid var(--color-border);
+  min-width: 0;
+}
+.nationalHolidays > * {
+  max-width: 100%;
+}
+.nationalHolidayCounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin: 0;
+  padding: 12px 16px;
+  background: var(--color-surface-subtle);
+}
+.nationalHolidayCounts dt {
+  color: var(--color-text-on-subtle);
+}
+.nationalHolidayCounts dd {
+  margin: 2px 0 0;
+  font-size: 20px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.nationalHolidayTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.nationalHolidayTable :is(th, td) {
+  padding: 8px;
+  text-align: start;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.nationalHolidayTable small {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+.nationalHolidayTable
+  tr:is([data-status="CONFLICT"], [data-status="BLOCKED"])
+  strong {
+  color: var(--color-danger);
+}
+@media (max-width: 650px) {
+  .nationalHolidayTable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .nationalHolidayTable tbody {
+    display: block;
+  }
+  .nationalHolidayTable tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+    border-bottom: 1px solid var(--color-border);
+    padding-block: 10px;
+  }
+  .nationalHolidayTable :is(th, td) {
+    border: 0;
+    padding: 0;
+  }
+  .nationalHolidayTable td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+}

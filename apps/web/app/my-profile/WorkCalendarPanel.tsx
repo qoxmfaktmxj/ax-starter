@@ -11,6 +11,7 @@ import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
 import { postJson, useRemote } from "../approvals/client";
 import { clientUuid } from "../clientUuid";
+import { NationalHolidayPanel } from "./NationalHolidayPanel";
 import "./day-work.css";
 
 const url = "/api/attendance/calendar";
@@ -35,6 +36,7 @@ export function WorkCalendarPanel({
   const [selected, setSelected] = useState<WorkCalendarDay | null>(null);
   const [formKey, setFormKey] = useState(0);
   const [state, setState] = useState({ busy: false, error: "", notice: "" });
+  const [national, setNational] = useState(false);
   const running = useRef(false);
   const retry = useRef({ payload: "", requestId: "" });
   const result = useRemote<WorkCalendar>(
@@ -130,7 +132,23 @@ export function WorkCalendarPanel({
         >
           {t("다시 조회")}
         </ActionButton>
+        {data?.orgId && (
+          <ActionButton
+            disabled={state.busy}
+            aria-expanded={national}
+            onClick={() => setNational((open) => !open)}
+          >
+            {t("국가 공휴일 반영")}
+          </ActionButton>
+        )}
       </div>
+      {national && data?.orgId && (
+        <NationalHolidayPanel
+          initialYear={Number(month.slice(0, 4))}
+          initialOrgId={data.orgId}
+          onApplied={() => result.reload()}
+        />
+      )}
       {state.notice && <p role="status">{t(state.notice)}</p>}
       {(state.error || result.error) && (
         <p role="alert">{t(state.error || result.error || "")}</p>

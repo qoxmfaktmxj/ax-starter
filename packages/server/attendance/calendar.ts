@@ -5,6 +5,7 @@ import {
   workCalendarMonth,
   type WorkCalendar,
 } from "../../contracts/day-work";
+import { manualCalendarSource } from "../../contracts/national-holidays";
 import { seoulDate } from "../../core/attendance";
 import type { ExecutionContext } from "../../core/authz";
 import { monthEnd } from "../../core/day-work";
@@ -35,7 +36,10 @@ const query = z.object({
   month: workCalendarMonth.optional(),
 });
 
-function access(ctx: ExecutionContext, actor: typeof appUsers.$inferSelect) {
+export function access(
+  ctx: ExecutionContext,
+  actor: typeof appUsers.$inferSelect,
+) {
   requireGrant(ctx, actor, "attendance.team");
   if (ctx.dataScope === "ALL" && actor.dataScope === "ALL")
     return { all: true, orgId: actor.orgId };
@@ -150,6 +154,8 @@ export function saveWorkCalendar(ctx: ExecutionContext, raw: unknown) {
           kind: input.kind,
           name: input.name,
           savedBy: actor.id,
+          // 수동으로 저장한 항목은 데이터셋 반영에서 덮어쓰지 않는다.
+          source: manualCalendarSource,
         };
         const [result] = existing
           ? await tx

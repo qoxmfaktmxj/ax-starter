@@ -1,0 +1,2 @@
+ALTER TABLE "work_calendar_days" ADD COLUMN "source" varchar(40) DEFAULT 'MANUAL' NOT NULL;--> statement-breakpoint
+ALTER TABLE "work_calendar_days" ADD CONSTRAINT "work_calendar_source_check" CHECK ("work_calendar_days"."source" = 'MANUAL' or "work_calendar_days"."source" ~ '^KR-[0-9]{4}[.][0-9]{2}[.][0-9]{2}$');
