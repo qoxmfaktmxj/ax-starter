@@ -6,6 +6,7 @@ import {
   type SalesKind,
   type SalesWorkspace,
 } from "../../contracts/sales";
+import { documentNumber, type DocumentKind } from "../../core/document-number";
 import { financeMoney } from "../../contracts/finance";
 import type { ExecutionContext } from "../../core/authz";
 import {
@@ -35,12 +36,12 @@ import { salesCustomers, salesDocuments, salesOpportunities } from "./tables";
 const seoulDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" });
 const missing = () =>
   new ApiError(404, "NOT_FOUND", "판매 문서 또는 기준정보를 찾을 수 없습니다.");
-const prefix: Record<SalesKind, string> = {
-  opportunity: "OPP",
-  quotation: "QT",
-  order: "SO",
-  delivery: "DN",
-  invoice: "SI",
+const salesKindToDocumentKind: Record<SalesKind, DocumentKind> = {
+  opportunity: "salesOpportunity",
+  quotation: "salesQuotation",
+  order: "salesOrder",
+  delivery: "salesDelivery",
+  invoice: "salesInvoice",
 };
 const from = {
   "opportunity.update": "opportunity",
@@ -51,7 +52,7 @@ const from = {
   return: "delivery",
 } as const;
 function numberOf(kind: SalesKind, number: bigint) {
-  return `${prefix[kind]}-${String(number).padStart(8, "0")}`;
+  return documentNumber(salesKindToDocumentKind[kind], number);
 }
 
 function currentEmployee(orgId: string) {

@@ -8,6 +8,7 @@ import {
 } from "../../contracts/finance";
 import { seoulDate } from "../../core/attendance";
 import type { ExecutionContext } from "../../core/authz";
+import { documentNumber } from "../../core/document-number";
 import {
   approvalActor,
   approvalWrite,
@@ -130,7 +131,7 @@ function eligible(
   const returned = seoulDate(source.document.createdAt);
   return {
     id: source.line.id,
-    returnNumber: "SR-" + source.document.number.toString().padStart(8, "0"),
+    returnNumber: documentNumber("salesReturn", source.document.number),
     invoiceId: source.invoice.id,
     invoiceNumber: source.invoiceReference,
     customer: source.invoice.customerName,
@@ -240,7 +241,7 @@ export async function readFinanceCredits(
           ({ credit, sequence, returnSequence, ...row }) => ({
             ...credit,
             ...row,
-            returnNumber: "SR-" + returnSequence.toString().padStart(8, "0"),
+            returnNumber: documentNumber("salesReturn", returnSequence),
             number: journalNumber(sequence),
             balance: creditBalance(credit).toString(),
           }),

@@ -25,6 +25,7 @@ import {
   digest,
   type ApprovalTx,
 } from "../approvals/service";
+import { documentNumber } from "../../core/document-number";
 import { resolvePolicy } from "../approvals/policies";
 import {
   purchaseSave,
@@ -243,7 +244,7 @@ export async function submitPurchase(
     );
   });
 }
-export const poNumber = (n: bigint) => "PO-" + n.toString().padStart(8, "0");
+export const poNumber = (n: bigint) => documentNumber("purchaseOrder", n);
 export async function purchaseSnapshot(
   tx: ApprovalTx,
   id: string,
@@ -327,7 +328,7 @@ export async function approvedSource(
     id: h.id,
     title: h.title,
     organization: h.organization,
-    receipt: "AX-" + h.receipt.toString().padStart(8, "0"),
+    receipt: documentNumber("approvalReceipt", h.receipt),
     orders: snapshot.orders,
     lines: snapshot.lines.map((l) => ({
       ...l,
@@ -360,7 +361,7 @@ export function orderWorkspace(ctx: ExecutionContext, page: number) {
     return {
       rows: rows.slice(0, 20).map((r) => ({
         ...r,
-        receipt: "AX-" + r.receipt.toString().padStart(8, "0"),
+        receipt: documentNumber("approvalReceipt", r.receipt),
       })),
       hasNext: rows.length > 20,
       suppliers: await tx

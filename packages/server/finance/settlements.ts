@@ -9,6 +9,7 @@ import {
   type FinanceSettlement,
 } from "../../contracts/finance";
 import type { ExecutionContext } from "../../core/authz";
+import { documentNumber } from "../../core/document-number";
 import {
   approvalActor,
   approvalWrite,
@@ -141,7 +142,7 @@ export async function billableFinanceReceipts(
             returnedCost,
           }) => ({
             id,
-            orderNumber: "PO-" + orderSequence.toString().padStart(8, "0"),
+            orderNumber: documentNumber("purchaseOrder", orderSequence),
             supplier,
             itemName,
             quantity: quantity - returnedQuantity,

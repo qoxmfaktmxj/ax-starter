@@ -25,6 +25,7 @@ import {
   suppliers,
 } from "../db/schema";
 import { inventoryDate } from "../manufacturing/valuation-post";
+import { documentNumber } from "../../core/document-number";
 import { approvedSource, insertOrder, orderScope, poNumber } from "./service";
 import {
   purchaseRfqQuotes as quotes,
@@ -36,8 +37,6 @@ type Actor = Awaited<ReturnType<typeof approvalActor>>;
 const permission = "purchase.order.create";
 const invalid = (code: string, message: string) =>
   new ApiError(422, code, message);
-const rfqNumber = (n: bigint) => "RFQ-" + n.toString().padStart(8, "0");
-const receiptNumber = (n: bigint) => "AX-" + n.toString().padStart(8, "0");
 
 export function rfqWorkspace(
   ctx: ExecutionContext,
@@ -85,8 +84,8 @@ export function rfqWorkspace(
       return {
         rows: rows.slice(0, 20).map((row) => ({
           id: row.rfq.id,
-          number: rfqNumber(row.rfq.number),
-          receipt: receiptNumber(row.receipt),
+          number: documentNumber("purchaseRfq", row.rfq.number),
+          receipt: documentNumber("approvalReceipt", row.receipt),
           title: row.title,
           organization: row.organization,
           status: row.rfq.status,
@@ -99,7 +98,7 @@ export function rfqWorkspace(
         hasNext: rows.length > 20,
         requests: requests.map((row) => ({
           ...row,
-          receipt: receiptNumber(row.receipt),
+          receipt: documentNumber("approvalReceipt", row.receipt),
         })),
         suppliers: await tx
           .select({
@@ -160,7 +159,10 @@ export async function createRfq(ctx: ExecutionContext, body: unknown) {
           .values(
             supplierIds.map((supplierId) => ({ rfqId: row.id, supplierId })),
           );
-        return { id: row.id, number: rfqNumber(row.number) };
+        return {
+          id: row.id,
+          number: documentNumber("purchaseRfq", row.number),
+        };
       },
       ["lines", "suppliers"],
     );
@@ -214,10 +216,10 @@ async function loadDetail(
     : [];
   return {
     id: rfq.id,
-    number: rfqNumber(rfq.number),
+    number: documentNumber("purchaseRfq", rfq.number),
     status: rfq.status,
     rowVersion: rfq.rowVersion,
-    receipt: receiptNumber(request.receipt),
+    receipt: documentNumber("approvalReceipt", request.receipt),
     title: request.title,
     organization: request.organization,
     createdAt: rfq.createdAt.toISOString(),

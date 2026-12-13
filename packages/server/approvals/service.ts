@@ -9,6 +9,7 @@ import {
   sql,
   type SQL,
 } from "drizzle-orm";
+import { documentNumber } from "../../core/document-number";
 import { db } from "../db";
 import {
   appUsers,
@@ -164,7 +165,7 @@ export async function command<T extends { id: string }>(
 function result(h: Header): ApprovalResult {
   return {
     id: h.id,
-    receipt: "AX-" + h.receipt.toString().padStart(8, "0"),
+    receipt: documentNumber("approvalReceipt", h.receipt),
     status: h.status,
     rowVersion: h.rowVersion,
   };

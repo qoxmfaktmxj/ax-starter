@@ -10,6 +10,7 @@ import {
   or,
   sql,
 } from "drizzle-orm";
+import { documentNumber } from "../../core/document-number";
 import { z } from "zod";
 import {
   financeAccountSave,
@@ -67,7 +68,7 @@ export function authorize(
 }
 
 export function journalNumber(sequence: bigint) {
-  return "JV-" + sequence.toString().padStart(8, "0");
+  return documentNumber("journal", sequence);
 }
 
 function journalView(row: typeof journals.$inferSelect): FinanceJournal {

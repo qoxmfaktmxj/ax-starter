@@ -7,6 +7,7 @@ import {
   type PlanningRegister,
 } from "../../contracts/manufacturing-planning";
 import type { ExecutionContext } from "../../core/authz";
+import { documentNumber } from "../../core/document-number";
 import {
   approvalActor,
   approvalWrite,
@@ -40,8 +41,6 @@ const invalid = (message: string) =>
   new ApiError(400, "INVALID_PRODUCTION_PLAN", message);
 const forbidden = () =>
   new ApiError(403, "FORBIDDEN", "이 조직의 제조 업무를 이용할 수 없습니다.");
-const saleNumber = (number: bigint) =>
-  "SO-" + number.toString().padStart(8, "0");
 type Access = ReturnType<typeof manufacturingScope>;
 type PlanSource = Pick<
   typeof plans.$inferSelect,
@@ -107,7 +106,9 @@ export async function readPlanning(
         plans: planRows.map(({ plan, salesNumber }) => ({
           ...plan,
           salesOrderNumber:
-            salesNumber === null ? null : saleNumber(salesNumber),
+            salesNumber === null
+              ? null
+              : documentNumber("salesOrder", salesNumber),
           workOrders: generated
             .filter((order) => order.planId === plan.id)
             .map(({ id, code, targetId }) => ({ id, code, targetId })),
@@ -118,7 +119,7 @@ export async function readPlanning(
           )
           .map((row) => ({
             id: row.id,
-            number: saleNumber(row.number),
+            number: documentNumber("salesOrder", row.number),
             lines: (pending.get(row.id) ?? []).map(({ itemId, quantity }) => ({
               itemId,
               quantity,

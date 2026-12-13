@@ -8,6 +8,7 @@ import {
   type LotTrace,
 } from "../../contracts/inventory-lot";
 import type { ExecutionContext } from "../../core/authz";
+import { documentNumber } from "../../core/document-number";
 import {
   approvalActor,
   approvalWrite,
@@ -463,19 +464,19 @@ async function readTrace(
         sourceReference:
           workOrderCode ??
           (returnSequence !== null
-            ? "SR-" + String(returnSequence).padStart(8, "0")
+            ? documentNumber("salesReturn", returnSequence)
             : null) ??
           (deliveryNumber !== null
-            ? "DN-" + String(deliveryNumber).padStart(8, "0")
+            ? documentNumber("salesDelivery", deliveryNumber)
             : null) ??
           (subcontractNumber !== null
-            ? "SC-" + String(subcontractNumber).padStart(8, "0")
+            ? documentNumber("subcontract", subcontractNumber)
             : null) ??
           (purchaseReturnNumber !== null
-            ? "PR-" + String(purchaseReturnNumber).padStart(8, "0")
+            ? documentNumber("purchaseReturn", purchaseReturnNumber)
             : null) ??
           (purchaseNumber !== null
-            ? "PO-" + String(purchaseNumber).padStart(8, "0")
+            ? documentNumber("purchaseOrder", purchaseNumber)
             : null) ??
           quarantineCode ??
           dispositionCode,

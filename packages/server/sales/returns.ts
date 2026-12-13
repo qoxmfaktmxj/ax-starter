@@ -7,6 +7,7 @@ import type {
 import type { ExecutionContext } from "../../core/authz";
 import type { ApprovalTx } from "../approvals/service";
 import { ApiError } from "../auth/context";
+import { documentNumber } from "../../core/document-number";
 import {
   inventoryLotMovements,
   inventoryLots,
@@ -26,10 +27,6 @@ type Delivery = typeof salesDocuments.$inferSelect;
 const conflict = (message: string) =>
   new ApiError(409, "SALES_RETURN_CONFLICT", message);
 const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
-export const returnNumber = (sequence: bigint) =>
-  "SR-" + String(sequence).padStart(8, "0");
-const invoiceNumber = (sequence: bigint) =>
-  "SI-" + String(sequence).padStart(8, "0");
 const quantity = (value: string) => new InventoryNumber(value);
 const available = (total: string, used: string) =>
   InventoryNumber.max(0, quantity(total).minus(used)).toFixed();
@@ -190,7 +187,7 @@ function lineBalance(row: SalesLine, facts: Facts) {
     unbilled,
     invoices: billed.map(({ invoice, line }) => ({
       id: invoice.id,
-      number: invoiceNumber(invoice.number),
+      number: documentNumber("salesInvoice", invoice.number),
       returnable: available(
         line.quantity,
         sum(
@@ -228,7 +225,7 @@ export async function salesReturnWorkspace(
   for (const { header, line } of facts.prior) {
     const history = histories.get(header.id) ?? {
       id: header.id,
-      number: returnNumber(header.number),
+      number: documentNumber("salesReturn", header.number),
       warehouseId: header.warehouseId,
       reason: header.reason,
       createdAt: header.createdAt.toISOString(),
@@ -343,5 +340,8 @@ export async function postSalesReturn(
   await tx
     .insert(salesReturnLines)
     .values(prepared.map((line) => ({ ...line, returnId: header.id })));
-  return { id: header.id, number: returnNumber(header.number) };
+  return {
+    id: header.id,
+    number: documentNumber("salesReturn", header.number),
+  };
 }

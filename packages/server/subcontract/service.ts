@@ -8,6 +8,7 @@ import {
   type SubcontractWorkspace,
 } from "../../contracts/subcontract";
 import type { ExecutionContext } from "../../core/authz";
+import { documentNumber } from "../../core/document-number";
 import {
   approvalActor,
   approvalWrite,
@@ -34,7 +35,6 @@ const missing = () =>
 const conflict = (message: string) =>
   new ApiError(409, "VERSION_CONFLICT", message);
 const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
-const numberOf = (number: bigint) => "SC-" + String(number).padStart(8, "0");
 
 function scope(ctx: ExecutionContext, actor: typeof appUsers.$inferSelect) {
   requireGrant(ctx, actor, "subcontract.manage");
@@ -178,7 +178,7 @@ export function subcontractWorkspace(
             const openCustody = sent.sub(received);
             return {
               id: order.id,
-              number: numberOf(order.number),
+              number: documentNumber("subcontract", order.number),
               supplier,
               bom,
               source: from,
@@ -323,7 +323,10 @@ export function applySubcontractCommand(ctx: ExecutionContext, body: unknown) {
               createdBy: actor.id,
             })
             .returning({ id: orders.id, number: orders.number });
-          return { id: order.id, number: numberOf(order.number) };
+          return {
+            id: order.id,
+            number: documentNumber("subcontract", order.number),
+          };
         }
         const [order] = await tx
           .select()
@@ -393,7 +396,10 @@ export function applySubcontractCommand(ctx: ExecutionContext, body: unknown) {
             rowVersion: order.rowVersion + 1,
           })
           .where(eq(orders.id, order.id));
-        return { id: posted.id, number: numberOf(order.number) };
+        return {
+          id: posted.id,
+          number: documentNumber("subcontract", order.number),
+        };
       },
       input.action === "order"
         ? [

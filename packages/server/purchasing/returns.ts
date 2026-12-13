@@ -6,6 +6,7 @@ import {
 } from "../../contracts/purchase-return";
 import type { FinanceLine } from "../../contracts/finance";
 import type { ExecutionContext } from "../../core/authz";
+import { documentNumber } from "../../core/document-number";
 import {
   purchaseReturnPostings,
   receiptReturnCost,
@@ -62,8 +63,6 @@ const pageSize = 20;
 const conflict = (code: string, message: string) =>
   new ApiError(409, code, message);
 const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
-export const purchaseReturnNumber = (n: bigint) =>
-  "PR-" + n.toString().padStart(8, "0");
 
 function receiptRows(tx: ApprovalTx) {
   return tx
@@ -247,7 +246,7 @@ export function purchaseReturnWorkspace(
         hasNext: rows.length > pageSize,
         returns: history.map(({ header, note }) => ({
           id: header.id,
-          number: purchaseReturnNumber(header.number),
+          number: documentNumber("purchaseReturn", header.number),
           receiptId: header.receiptId,
           quantity: header.quantity,
           cost: header.cost,
@@ -406,7 +405,7 @@ export async function postPurchaseReturn(ctx: ExecutionContext, body: unknown) {
             id: purchaseReturns.id,
             number: purchaseReturns.number,
           });
-        const number = purchaseReturnNumber(header.number);
+        const number = documentNumber("purchaseReturn", header.number);
         let debitNoteId: string | null = null;
         if (invoice) {
           const { item, journal } = invoice;

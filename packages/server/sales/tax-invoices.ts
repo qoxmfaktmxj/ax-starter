@@ -14,6 +14,7 @@ import {
   taxInvoiceReconciliation,
   taxInvoiceVat,
 } from "../../core/sales-tax-invoice";
+import { documentNumber } from "../../core/document-number";
 import {
   approvalActor,
   approvalWrite,
@@ -40,8 +41,6 @@ const blocked = (message: string) =>
   new ApiError(409, "VERSION_CONFLICT", message);
 const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
 const pageSize = 30;
-const padded = (prefix: string, value: bigint) =>
-  prefix + "-" + value.toString().padStart(8, "0");
 
 type TaxRow = typeof taxes.$inferSelect;
 function buyerOf(row: TaxRow): TaxInvoiceBuyer {
@@ -208,7 +207,7 @@ export function salesTaxInvoiceWorkspace(
           });
           return {
             invoiceId: document.id,
-            invoiceNumber: padded("SI", document.number),
+            invoiceNumber: documentNumber("salesInvoice", document.number),
             customerName: document.customerName,
             invoiceDate: postingDate,
             invoiceSupply: document.total,
@@ -228,11 +227,13 @@ export function salesTaxInvoiceWorkspace(
         taxInvoices: taxRows.map(
           ({ row, originalNumber, originalIssueDate }): SalesTaxInvoice => ({
             id: row.id,
-            number: padded("TI", row.number),
+            number: documentNumber("taxInvoice", row.number),
             invoiceId: row.invoiceId,
             originalId: row.originalId,
             originalNumber:
-              originalNumber === null ? null : padded("TI", originalNumber),
+              originalNumber === null
+                ? null
+                : documentNumber("taxInvoice", originalNumber),
             originalIssueDate,
             reason: row.reason,
             creditId: row.creditId,
@@ -365,7 +366,10 @@ export function applySalesTaxInvoiceCommand(
               ...buyerColumns(input.buyer),
             })
             .returning();
-          return { id: row.id, number: padded("TI", row.number) };
+          return {
+            id: row.id,
+            number: documentNumber("taxInvoice", row.number),
+          };
         }
 
         if (input.action === "amend") {
@@ -439,7 +443,10 @@ export function applySalesTaxInvoiceCommand(
               })
               .returning();
           if (!last) throw invalid("작성할 수정세금계산서가 없습니다.");
-          return { id: last.id, number: padded("TI", last.number) };
+          return {
+            id: last.id,
+            number: documentNumber("taxInvoice", last.number),
+          };
         }
 
         const found = await findTax(tx, input.orgId, input.id);
@@ -479,7 +486,10 @@ export function applySalesTaxInvoiceCommand(
           .set({ ...next, rowVersion: row.rowVersion + 1 })
           .where(eq(taxes.id, row.id))
           .returning();
-        return { id: saved.id, number: padded("TI", saved.number) };
+        return {
+          id: saved.id,
+          number: documentNumber("taxInvoice", saved.number),
+        };
       },
       changed[input.action],
     );
