@@ -1,4 +1,5 @@
 import { seedBusinessFixtures } from "./business-fixtures";
+import { isFixtureProfile } from "../packages/server/runtime";
 import { eq } from "drizzle-orm";
 import { exampleEducationCourses } from "../packages/contracts/education-requests";
 import { hashPassword } from "better-auth/crypto";
@@ -23,7 +24,7 @@ const orgB = "22222222-2222-4222-8222-222222222222";
 const issuer =
   process.env.OIDC_ISSUER ?? "http://host.docker.internal:8090/default";
 
-if (!["local", "test"].includes(process.env.APP_PROFILE ?? ""))
+if (!isFixtureProfile())
   throw new Error("가상 계정 시드는 local/test 프로필에서만 실행합니다.");
 const fixturePassword = process.env.LOCAL_FIXTURE_PASSWORD;
 if (!fixturePassword || fixturePassword.length < 8)

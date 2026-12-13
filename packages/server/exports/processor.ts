@@ -1,3 +1,4 @@
+import { likeContains } from "../../core/search";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { mkdtemp, rmdir, unlink } from "node:fs/promises";
@@ -43,9 +44,11 @@ function exportWhere(ctx: ExecutionContext, request: ExportRequest): SQL {
   if (request.selectedIds)
     conditions.push(inArray(employees.id, request.selectedIds));
   if (filters?.employeeNo)
-    conditions.push(ilike(employees.employeeNo, `%${filters.employeeNo}%`));
+    conditions.push(
+      ilike(employees.employeeNo, likeContains(filters.employeeNo)),
+    );
   if (filters?.name)
-    conditions.push(ilike(employees.name, `%${filters.name}%`));
+    conditions.push(ilike(employees.name, likeContains(filters.name)));
   if (filters?.orgId) conditions.push(eq(employees.orgId, filters.orgId));
   if (filters?.status) conditions.push(eq(employees.status, filters.status));
   return and(...conditions)!;

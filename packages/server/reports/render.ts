@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { BRAND_NAME } from "../../core/brand";
+import { spreadsheetText } from "../../core/spreadsheet";
 import {
   employeeStatusLabel,
   type EmployeeRow,
@@ -72,13 +73,13 @@ async function renderXlsx(data: EmployeeListReportData): Promise<Buffer> {
 
   for (const row of data.rows) {
     const cells = sheet.addRow({
-      employeeNo: row.employeeNo,
-      name: row.name,
-      orgName: row.orgName,
-      position: row.position,
+      employeeNo: spreadsheetText(row.employeeNo),
+      name: spreadsheetText(row.name),
+      orgName: spreadsheetText(row.orgName),
+      position: spreadsheetText(row.position),
       hireDate: row.hireDate,
       status: employeeStatusLabel(row.status),
-      ...(includeEmail ? { email: row.email ?? "" } : {}),
+      ...(includeEmail ? { email: spreadsheetText(row.email) } : {}),
       ...(includeSalary ? { monthlySalary: row.monthlySalary ?? "" } : {}),
     });
     cells.getCell("hireDate").numFmt = "@";
@@ -127,13 +128,13 @@ export async function renderEmployeeXlsxToFile(
 
   for await (const employee of rows) {
     const values = [
-      employee.employeeNo,
-      employee.name,
-      employee.orgName,
-      employee.position,
+      spreadsheetText(employee.employeeNo),
+      spreadsheetText(employee.name),
+      spreadsheetText(employee.orgName),
+      spreadsheetText(employee.position),
       employee.hireDate,
       employeeStatusLabel(employee.status),
-      ...(fields.email ? [employee.email ?? ""] : []),
+      ...(fields.email ? [spreadsheetText(employee.email)] : []),
       ...(fields.salary ? [employee.monthlySalary ?? ""] : []),
     ];
     const row = sheet.addRow(values);

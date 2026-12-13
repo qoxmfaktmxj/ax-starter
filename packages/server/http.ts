@@ -1,11 +1,11 @@
 import { ZodError } from "zod";
 import { ApiError, getRequestCorrelationId } from "./auth/context";
 import { logger } from "./logger";
+import { appOrigin } from "./runtime";
 
 export function assertSameOrigin(request: Request): void {
   const origin = request.headers.get("origin");
-  const expected = process.env.APP_ORIGIN ?? "http://host.docker.internal:3000";
-  if (origin !== expected)
+  if (origin !== appOrigin())
     throw new ApiError(403, "FORBIDDEN", "허용되지 않은 요청 출처입니다");
 }
 

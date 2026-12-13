@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { z } from "zod";
 import { ApiError, PASSWORD_ISSUER } from "../auth/context";
+import { isFixtureProfile } from "../runtime";
 import { appUsers } from "../db/schema";
 import { db } from "../db";
 import { eq } from "drizzle-orm";
@@ -50,9 +51,7 @@ export async function mailAccount(ctx: ExecutionContext) {
     if (!account) throw unavailable();
     return { ...account, smtp: config.smtp, imap: config.imap, fixture: false };
   }
-  const local =
-    ["local", "test"].includes(process.env.APP_PROFILE ?? "") &&
-    process.env.AX_MAIL_FIXTURE === "1";
+  const local = isFixtureProfile() && process.env.AX_MAIL_FIXTURE === "1";
   if (
     !local ||
     ![PASSWORD_ISSUER, process.env.OIDC_ISSUER].includes(actor.issuer) ||

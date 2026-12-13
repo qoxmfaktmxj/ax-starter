@@ -1,3 +1,4 @@
+import { likeContains } from "../../core/search";
 import { createHash } from "node:crypto";
 import {
   and,
@@ -92,7 +93,7 @@ export async function getRetirement(
         .select()
         .from(retirementItems)
         .orderBy(asc(retirementItems.code));
-      const search = query.employee.replace(/[\\%_]/g, "\\$&");
+      const search = query.employee ? likeContains(query.employee) : "";
       const people = search
         ? await tx
             .select({
@@ -108,8 +109,8 @@ export async function getRetirement(
                 isNull(employees.deletedAt),
                 ne(employees.status, "RETIRED"),
                 or(
-                  ilike(employees.employeeNo, "%" + search + "%"),
-                  ilike(employees.name, "%" + search + "%"),
+                  ilike(employees.employeeNo, search),
+                  ilike(employees.name, search),
                 ),
               ),
             )

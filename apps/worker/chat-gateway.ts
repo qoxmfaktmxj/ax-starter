@@ -13,6 +13,7 @@ import {
   liveRecipients,
 } from "../../packages/server/chat/service";
 import { logger } from "../../packages/server/logger";
+import { appOrigin } from "../../packages/server/runtime";
 
 type Peer = {
   ws: WebSocket;
@@ -139,7 +140,7 @@ export async function startChatGateway() {
     }
     if (
       request.url !== "/api/chat/live" ||
-      request.headers.origin !== process.env.APP_ORIGIN
+      request.headers.origin !== appOrigin()
     ) {
       refuse(403, "Forbidden");
       return;

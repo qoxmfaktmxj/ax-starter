@@ -1,6 +1,7 @@
 import { Readable } from "node:stream";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { can, type ExecutionContext } from "../../core/authz";
+import { isFixtureProfile } from "../runtime";
 import { ApiError } from "../auth/context";
 import { db } from "../db";
 import { auditEvents, fileObjects } from "../db/schema";
@@ -25,7 +26,10 @@ export async function uploadEmployeeFile(
   await getEmployee(ctx, employeeId);
   if (file.size < 1 || file.size > maxSize)
     throw new ApiError(413, "FILE_TOO_LARGE", "파일은 5 MiB 이하여야 합니다");
-  const filename = file.name.replace(/[\\/\u0000-\u001f]/g, "").slice(0, 200);
+  // 경로 구분자, C0/C1 제어 문자, 헤더 구분에 쓰이는 따옴표와 세미콜론을 뺀다.
+  const filename = file.name
+    .replace(/[\\/\u0000-\u001f\u007f-\u009f";]/g, "")
+    .slice(0, 200);
   const lower = filename.toLowerCase();
   const isPng = lower.endsWith(".png") && file.type === "image/png";
   const isPdf = lower.endsWith(".pdf") && file.type === "application/pdf";
@@ -51,10 +55,7 @@ export async function uploadEmployeeFile(
     { size: file.size, contentType: file.type },
     signal,
   );
-  const waived =
-    (process.env.APP_PROFILE === "local" ||
-      process.env.APP_PROFILE === "test") &&
-    stored.sha256 === fixtureHash;
+  const waived = isFixtureProfile() && stored.sha256 === fixtureHash;
   try {
     await db.transaction(async (tx) => {
       await tx.insert(fileObjects).values({

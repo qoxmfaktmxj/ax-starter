@@ -1,3 +1,4 @@
+import { likeContains } from "../../core/search";
 import { createHash } from "node:crypto";
 import { and, asc, desc, eq, ilike, isNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -119,7 +120,7 @@ export async function getHrRegister(
         .from(organizations)
         .where(isNull(organizations.closedOn))
         .orderBy(asc(organizations.code));
-      const search = query.employee.replace(/[\\%_]/g, "\\$&");
+      const search = query.employee ? likeContains(query.employee) : "";
       const results = search
         ? await tx
             .select(employeeFields)
@@ -129,8 +130,8 @@ export async function getHrRegister(
               and(
                 isNull(employees.deletedAt),
                 or(
-                  ilike(employees.employeeNo, "%" + search + "%"),
-                  ilike(employees.name, "%" + search + "%"),
+                  ilike(employees.employeeNo, search),
+                  ilike(employees.name, search),
                 ),
               ),
             )

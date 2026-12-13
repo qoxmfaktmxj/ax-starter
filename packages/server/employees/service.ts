@@ -1,3 +1,4 @@
+import { likeContains } from "../../core/search";
 import { createHash } from "node:crypto";
 import { and, asc, desc, eq, ilike, isNull, sql, type SQL } from "drizzle-orm";
 import type {
@@ -71,10 +72,10 @@ export async function queryEmployees(
   const conditions: SQL[] = [isNull(employees.deletedAt), scopeSql(ctx)];
   if (query.filters.employeeNo)
     conditions.push(
-      ilike(employees.employeeNo, `%${query.filters.employeeNo}%`),
+      ilike(employees.employeeNo, likeContains(query.filters.employeeNo)),
     );
   if (query.filters.name)
-    conditions.push(ilike(employees.name, `%${query.filters.name}%`));
+    conditions.push(ilike(employees.name, likeContains(query.filters.name)));
   if (query.filters.orgId)
     conditions.push(eq(employees.orgId, query.filters.orgId));
   if (query.filters.status)

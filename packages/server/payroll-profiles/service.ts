@@ -1,3 +1,4 @@
+import { likeContains } from "../../core/search";
 import { createHash } from "node:crypto";
 import {
   and,
@@ -145,7 +146,7 @@ export async function getPayrollProfiles(
         isNull(employees.deletedAt),
         orgId ? eq(employees.orgId, orgId) : undefined,
       );
-      const search = query.employee.replace(/[\\%_]/g, "\\$&");
+      const search = query.employee ? likeContains(query.employee) : "";
       const employeeList = search
         ? await tx
             .select(employeeDisplay)
@@ -155,8 +156,8 @@ export async function getPayrollProfiles(
               and(
                 scope,
                 or(
-                  ilike(employees.employeeNo, "%" + search + "%"),
-                  ilike(employees.name, "%" + search + "%"),
+                  ilike(employees.employeeNo, search),
+                  ilike(employees.name, search),
                 ),
               ),
             )

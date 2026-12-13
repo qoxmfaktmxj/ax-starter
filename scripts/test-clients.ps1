@@ -23,7 +23,8 @@ function Verify-Stage([string]$Name) {
         $port=if ($env:AX_TEST_PORT) {$env:AX_TEST_PORT} else {'3194'}
         $env:AX_TEST_ORIGIN="http://localhost:$port"
         $env:AX_PORTAL_URL=$env:AX_TEST_ORIGIN+'/'
-        $env:LOCAL_FIXTURE_PASSWORD='local-fixture-pass-2026'
+        # 클라이언트 검사도 test 서비스와 같은 compose 값을 쓴다.
+        $env:LOCAL_FIXTURE_PASSWORD=((& docker @($config+@('config','--format','json'))) | ConvertFrom-Json).services.test.environment.LOCAL_FIXTURE_PASSWORD
         $env:CARGO_TARGET_DIR=Join-Path $PSScriptRoot '../output/client-tests-target'
         Run cargo @('build','--release','--locked','--features','client-test','--manifest-path','apps/desktop/Cargo.toml')
         $env:AX_WINDOWS_EXE=Join-Path $env:CARGO_TARGET_DIR 'release/ax-workspace.exe'

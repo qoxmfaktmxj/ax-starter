@@ -1,3 +1,4 @@
+import { likeContains } from "../../core/search";
 import { createHash } from "node:crypto";
 import {
   and,
@@ -227,7 +228,7 @@ export async function getLeaveOverview(
         .from(leavePolicies)
         .where(eq(leavePolicies.year, year))
         .orderBy(asc(leavePolicies.code));
-      const search = query.employee.replace(/[\\%_]/g, "\\$&");
+      const search = query.employee ? likeContains(query.employee) : "";
       const targets =
         view === "manage" && search
           ? await tx
@@ -244,8 +245,8 @@ export async function getLeaveOverview(
                     ? eq(employees.orgId, actor.orgId)
                     : undefined,
                   or(
-                    ilike(employees.employeeNo, "%" + search + "%"),
-                    ilike(employees.name, "%" + search + "%"),
+                    ilike(employees.employeeNo, search),
+                    ilike(employees.name, search),
                   ),
                 ),
               )

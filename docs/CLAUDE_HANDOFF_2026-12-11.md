@@ -76,7 +76,7 @@ Vite 포털은 기존 업무 컴포넌트를 공유한다. Next Route Handler �
 
 ## 로컬에서 여는 방법과 테스트
 
-1. 이 PC에서는 먼저 [로컬 포털](http://localhost:3190/login)을 연다. 가상 관리자 계정은 `admin` / `admin`이다. 직원 본인 흐름은 `purchase-user`(E007), 조직 범위는 `org-manager`, 재무는 `finance-manager`와 `finance-closer`로 확인한다. 전용 fixture 계정은 로컬 설정의 `LOCAL_FIXTURE_PASSWORD`를 사용한다. 실행을 넘길 때 `ax-platform-pilot` 서비스 7개가 실행 중이었고 로그인 페이지가 HTTP 200을 반환했다.
+1. 이 PC에서는 먼저 [로컬 포털](http://localhost:3190/login)을 연다. 가상 관리자 계정은 `admin`이고 비밀번호는 compose.yaml의 `LOCAL_FIXTURE_PASSWORD` 값이다. 직원 본인 흐름은 `purchase-user`(E007), 조직 범위는 `org-manager`, 재무는 `finance-manager`와 `finance-closer`로 확인한다. 전용 fixture 계정은 로컬 설정의 `LOCAL_FIXTURE_PASSWORD`를 사용한다. 실행을 넘길 때 `ax-platform-pilot` 서비스 7개가 실행 중이었고 로그인 페이지가 HTTP 200을 반환했다.
 2. 새 환경에서는 Node 24, pnpm 10.33.0, Docker Desktop Linux 컨테이너를 준비한다. Windows 실창 검사는 MSVC/Rust와 WebView2도 필요하다. 루트에서 `pnpm install --frozen-lockfile`, `pnpm start` 순서로 시작한다. 이 PC의 도구 경로와 공개 CA는 아래와 같이 설정할 수 있다. 다른 PC는 자체 설치 경로를 사용한다. [플랫폼 실행 인계](../HANDOFF.md)
 3. 변경 후 아래 검사를 실행한다. `pnpm test:platforms`는 임의 이름의 테스트 프로젝트에서 Web(DB/브라우저)와 Devices(Windows/설치형 PWA)를 검사하고 전용 자원을 정리한다. 시연 데이터가 있는 `ax-platform-pilot` 볼륨은 보존한다. [검사 스크립트](../scripts/test-clients.ps1)
 

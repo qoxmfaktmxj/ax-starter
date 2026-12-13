@@ -359,13 +359,16 @@ async function invite(
     .onConflictDoNothing();
 }
 // 보낸 시점의 방 참여자를 확인한다. 같은 이름이어도 사번이 다르면 별개의 멘션이다.
+// 한 메시지에서 조회하는 멘션 후보 수의 상한.
+const maxMentions = 50;
+
 async function resolveMentions(tx: Tx, id: string, body: string) {
   if (!body.includes("@")) return [];
   const numbers = [
     ...new Set(
       Array.from(body.matchAll(/\[([A-Za-z0-9-]{1,20})\]/g), (m) => m[1]),
     ),
-  ];
+  ].slice(0, maxMentions);
   if (!numbers.length) return [];
   const candidates = await tx
     .select(person)

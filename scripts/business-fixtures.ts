@@ -1,5 +1,6 @@
 import { hashPassword } from "better-auth/crypto";
 import { db } from "../packages/server/db";
+import { isFixtureProfile } from "../packages/server/runtime";
 import {
   appUsers,
   financeAccounts,
@@ -41,8 +42,7 @@ const accounts = [
   },
 ];
 export async function seedBusinessFixtures() {
-  if (!["local", "test"].includes(process.env.APP_PROFILE ?? ""))
-    throw Error("local/test 전용 시드입니다.");
+  if (!isFixtureProfile()) throw Error("local/test 전용 시드입니다.");
   const password = process.env.LOCAL_FIXTURE_PASSWORD;
   if (!password || password.length < 8)
     throw Error("LOCAL_FIXTURE_PASSWORD is required");

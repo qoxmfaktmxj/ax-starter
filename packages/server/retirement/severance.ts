@@ -1,3 +1,4 @@
+import { likeContains } from "../../core/search";
 import {
   and,
   count,
@@ -246,7 +247,7 @@ export async function readSeverance(
     async (tx) => {
       authorize(ctx, await approvalActor(tx, ctx));
       const confirmed = eq(retirementCases.status, "CONFIRMED");
-      const term = "%" + query.data.replace(/[\\%_]/g, "\\$&") + "%";
+      const term = likeContains(query.data);
       const where = and(
         confirmed,
         query.data

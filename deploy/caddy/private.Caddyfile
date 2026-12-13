@@ -5,11 +5,23 @@
 (verified_tls) {
 	tls /run/secrets/site_cert /run/secrets/site_key
 }
+# 사설망 HTTPS 응답 전체에 붙이는 보안 헤더.
+(secure_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Permissions-Policy "geolocation=(), microphone=(), camera=()"
+	}
+}
 https://{$AX_PORTAL_HOST} {
 	import verified_tls
+	import secure_headers
 	reverse_proxy portal:8080
 }
 https://{$AX_IDP_HOST} {
 	import verified_tls
+	import secure_headers
 	reverse_proxy oidc:8190
 }

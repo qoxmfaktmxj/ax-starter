@@ -1,3 +1,4 @@
+import { likeContains } from "../../core/search";
 import { createHash } from "node:crypto";
 import { and, asc, desc, eq, ilike, inArray, isNull, or } from "drizzle-orm";
 import { z } from "zod";
@@ -116,7 +117,7 @@ export async function getPersonnel(
       const allowedKinds = view === "manage" ? manageKinds : selfKinds;
       if (!allowedKinds.includes(query.kind)) throw denied();
 
-      const search = query.employee.replace(/[\\%_]/g, "\\$&");
+      const search = query.employee ? likeContains(query.employee) : "";
       const list =
         view === "manage" && search
           ? await tx
@@ -127,8 +128,8 @@ export async function getPersonnel(
                 and(
                   isNull(employees.deletedAt),
                   or(
-                    ilike(employees.employeeNo, "%" + search + "%"),
-                    ilike(employees.name, "%" + search + "%"),
+                    ilike(employees.employeeNo, search),
+                    ilike(employees.name, search),
                   ),
                 ),
               )

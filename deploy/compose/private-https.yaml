@@ -32,6 +32,9 @@ services:
       APP_ORIGIN: https://${AX_PORTAL_HOST}
       OIDC_ISSUER: https://${AX_IDP_HOST}/default
       NODE_EXTRA_CA_CERTS: /run/secrets/site_ca
+      # 사설망에서는 저장소에 공개된 local 기본 비밀값을 쓰지 않는다.
+      BETTER_AUTH_SECRET: ${AX_AUTH_SECRET:?32자 이상 세션 서명 비밀값}
+      LOCAL_FIXTURE_PASSWORD: ${AX_FIXTURE_PASSWORD:?사설망 시연 계정 비밀번호}
     secrets: [site_ca]
   worker:
     environment: *site

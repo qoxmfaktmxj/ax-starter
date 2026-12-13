@@ -1,11 +1,6 @@
 :root {
   color-scheme: light;
 
-  /* Brand palette */
-  --brand-cobalt: #3c6dee;
-  --brand-cobalt-hover: #2f5cd8;
-  --brand-cobalt-active: #244dbd;
-
   /* Official ISU CI RGB palette. */
   --brand-isu-blue: #008fd4;
   --brand-isu-green: #99ca3c;

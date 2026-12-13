@@ -13,17 +13,24 @@ import {
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { db } from "../db";
 import * as authSchema from "./auth-schema";
+import { appOrigin as configuredOrigin, isFixtureProfile } from "../runtime";
 
-const appOrigin = process.env.APP_ORIGIN ?? "http://host.docker.internal:3000";
+const appOrigin = configuredOrigin();
 const issuer =
   process.env.OIDC_ISSUER ?? "http://host.docker.internal:8090/default";
 
-if (
-  process.env.NODE_ENV === "production" &&
-  process.env.APP_PROFILE !== "local" &&
-  process.env.APP_PROFILE !== "test"
-) {
+if (process.env.NODE_ENV === "production" && !isFixtureProfile()) {
   throw new Error("OIDC fixture is only available in local or test profiles");
+}
+
+// fixture OIDC의 기본 client secret은 local/test에서만 쓴다.
+function oidcClientSecret(): string {
+  const configured = process.env.OIDC_CLIENT_SECRET;
+  if (configured) return configured;
+  if (isFixtureProfile()) return "local-secret";
+  throw new Error(
+    "OIDC_CLIENT_SECRET is required outside local and test profiles",
+  );
 }
 
 const desktopClient = "isu-workspace";
@@ -174,7 +181,7 @@ export const auth = betterAuth({
           providerId: "local-oidc",
           discoveryUrl: `${issuer}/.well-known/openid-configuration`,
           clientId: process.env.OIDC_CLIENT_ID ?? "ax-starter",
-          clientSecret: process.env.OIDC_CLIENT_SECRET ?? "local-secret",
+          clientSecret: oidcClientSecret(),
           scopes: ["openid", "profile", "email"],
           pkce: true,
           mapProfileToUser: (profile) => {

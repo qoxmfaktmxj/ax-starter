@@ -1,6 +1,7 @@
 import ExcelJS from "exceljs";
 import type { PayrollPayout } from "../../contracts/payroll";
 import { BRAND_NAME } from "../../core/brand";
+import { spreadsheetText } from "../../core/spreadsheet";
 
 type PayoutReport = Pick<
   PayrollPayout,
@@ -76,8 +77,8 @@ export async function renderPayrollPayout(
   }
   for (const row of report.rows) {
     const values = sheet.addRow([
-      row.employeeNo,
-      row.employeeName,
+      spreadsheetText(row.employeeNo),
+      spreadsheetText(row.employeeName),
       row.payDate,
       amount(row.gross),
       amount(row.deductions),

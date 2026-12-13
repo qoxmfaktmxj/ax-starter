@@ -54,7 +54,7 @@ services:
     image: ghcr.io/navikt/mock-oauth2-server:3.0.3@sha256:876229d27fc99d7b1ab00dcd64a59a8c10826a6260b68f042558d83a0323dfb7
     profiles: [local]
     hostname: host.docker.internal
-    ports: ['8090:8090']
+    ports: ['127.0.0.1:8090:8090']
     environment:
       JSON_CONFIG_PATH: /config/config.json
       SERVER_PORT: '8090'
@@ -97,7 +97,7 @@ services:
       target: runtime
     profiles: [local]
     environment: *local-env
-    ports: ['3000:3000']
+    ports: ['127.0.0.1:3000:3000']
     volumes:
       - local-files:/data/files
     depends_on:
