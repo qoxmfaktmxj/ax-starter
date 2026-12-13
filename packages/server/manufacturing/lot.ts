@@ -17,7 +17,12 @@ import {
 } from "../approvals/service";
 import { ApiError } from "../auth/context";
 import { db } from "../db";
-import { organizations, purchaseOrders, purchaseReceipts } from "../db/schema";
+import {
+  organizations,
+  purchaseOrders,
+  purchaseReceipts,
+  purchaseReturns,
+} from "../db/schema";
 import { salesDocuments } from "../sales/tables";
 import { salesReturns } from "../sales/return-tables";
 import { pendingSalesLines } from "./sales-demand";
@@ -302,6 +307,7 @@ async function readTrace(
       returnSequence: salesReturns.number,
       subcontractNumber: subcontractOrders.number,
       purchaseNumber: purchaseOrders.number,
+      purchaseReturnNumber: purchaseReturns.number,
       quarantineCode: quarantine.code,
       dispositionCode: sql<
         string | null
@@ -332,6 +338,10 @@ async function readTrace(
       eq(purchaseReceipts.id, stockEntries.purchaseReceiptId),
     )
     .leftJoin(purchaseOrders, eq(purchaseOrders.id, purchaseReceipts.orderId))
+    .leftJoin(
+      purchaseReturns,
+      eq(purchaseReturns.stockEntryId, stockEntries.id),
+    )
     .leftJoin(quarantine, eq(quarantine.entryId, stockEntries.id))
     .leftJoin(
       dispositions,
@@ -443,6 +453,7 @@ async function readTrace(
         returnSequence,
         subcontractNumber,
         purchaseNumber,
+        purchaseReturnNumber,
         quarantineCode,
         dispositionCode,
         ...row
@@ -459,6 +470,9 @@ async function readTrace(
             : null) ??
           (subcontractNumber !== null
             ? "SC-" + String(subcontractNumber).padStart(8, "0")
+            : null) ??
+          (purchaseReturnNumber !== null
+            ? "PR-" + String(purchaseReturnNumber).padStart(8, "0")
             : null) ??
           (purchaseNumber !== null
             ? "PO-" + String(purchaseNumber).padStart(8, "0")

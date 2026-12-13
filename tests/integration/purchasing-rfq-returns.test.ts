@@ -30,6 +30,7 @@ import {
   financeOpenItems,
   financePeriods,
 } from "../../packages/server/finance/tables";
+import { readLotWorkspace } from "../../packages/server/manufacturing/lot";
 import { executeManufacturing } from "../../packages/server/manufacturing/service";
 import {
   inventoryLotMovements,
@@ -772,6 +773,11 @@ it("청구 후 반품은 채무를 줄이는 매입 반품 전표를, 미청구 
     .from(purchaseReturns)
     .where(eq(purchaseReturns.id, lotReturn.id));
   expect(lotHeader).toMatchObject({ cost: "100", invoiceId: null });
+  // 로트 추적의 반품 수불은 원천 문서로 구매 반품 번호를 표시한다.
+  const traced = (await readLotWorkspace(makerCtx, orgId, lotA.lotId)).trace!;
+  expect(
+    traced.movements.find((row) => row.kind === "PURCHASE_RETURN"),
+  ).toMatchObject({ sourceReference: lotReturn.number });
   expect(await stockValue(stockItemIds[1])).toEqual({
     quantity: 3,
     amount: "150",
