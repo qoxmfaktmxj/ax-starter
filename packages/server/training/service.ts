@@ -27,11 +27,9 @@ import {
   trainingCourses as courses,
   trainingOfferings as offerings,
 } from "./tables";
+import { conflict, invalid, notFound } from "../errors";
 
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
-const conflict = (message: string) => new ApiError(409, "CONFLICT", message);
-const missing = () =>
-  new ApiError(404, "NOT_FOUND", "교육 과정 또는 회차를 찾을 수 없습니다.");
+const missing = () => notFound("교육 과정 또는 회차를 찾을 수 없습니다.");
 const restricted = () =>
   new ApiError(403, "FORBIDDEN", "교육 관리 권한을 확인하세요.");
 

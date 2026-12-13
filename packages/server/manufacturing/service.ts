@@ -52,14 +52,12 @@ import {
 } from "./tables";
 import { postInventoryValuation, valuationSettings } from "./valuation-post";
 import { writeLotMovements } from "./lot-post";
+import { conflict, forbidden as _forbidden } from "../errors";
 
 const Quantity = Decimal.clone({ precision: 40 });
 const invalid = (message: string) =>
   new ApiError(400, "INVALID_MANUFACTURING_INPUT", message);
-const conflict = (message: string) =>
-  new ApiError(409, "MANUFACTURING_CONFLICT", message);
-const forbidden = () =>
-  new ApiError(403, "FORBIDDEN", "이 조직의 제조 업무를 이용할 수 없습니다.");
+const forbidden = () => _forbidden("이 조직의 제조 업무를 이용할 수 없습니다.");
 
 type Actor = Awaited<ReturnType<typeof approvalActor>>;
 export function manufacturingScope(ctx: ExecutionContext, actor: Actor) {
@@ -386,7 +384,10 @@ export async function postEntry(
         ),
       );
     if (new Quantity(balance.quantity).add(change).isNegative())
-      throw conflict("창고의 재고 수량이 부족합니다.");
+      throw conflict(
+        "창고의 재고 수량이 부족합니다.",
+        "MANUFACTURING_CONFLICT",
+      );
   }
   const [entry] = await tx
     .insert(stockEntries)
@@ -616,7 +617,11 @@ export async function createWorkOrder(
     .values({ ...input, orgId })
     .onConflictDoNothing()
     .returning({ id: orders.id });
-  if (!row) throw conflict("이미 등록된 작업지시 코드입니다.");
+  if (!row)
+    throw conflict(
+      "이미 등록된 작업지시 코드입니다.",
+      "MANUFACTURING_CONFLICT",
+    );
   if (routing)
     await tx.insert(jobCards).values(
       routing.operations.map((operation, index) => ({
@@ -657,7 +662,11 @@ export function executeManufacturing(ctx: ExecutionContext, body: unknown) {
               .values(input)
               .onConflictDoNothing()
               .returning({ id: items.id });
-            if (!row) throw conflict("이미 등록된 품목 코드입니다.");
+            if (!row)
+              throw conflict(
+                "이미 등록된 품목 코드입니다.",
+                "MANUFACTURING_CONFLICT",
+              );
             return row;
           }
           case "warehouse": {
@@ -666,7 +675,11 @@ export function executeManufacturing(ctx: ExecutionContext, body: unknown) {
               .values(input)
               .onConflictDoNothing()
               .returning({ id: warehouses.id });
-            if (!row) throw conflict("이미 등록된 창고 코드입니다.");
+            if (!row)
+              throw conflict(
+                "이미 등록된 창고 코드입니다.",
+                "MANUFACTURING_CONFLICT",
+              );
             return row;
           }
           case "movement": {
@@ -721,6 +734,7 @@ export function executeManufacturing(ctx: ExecutionContext, body: unknown) {
             if (!receipt)
               throw conflict(
                 "이 조직에서 반영할 수 있는 구매 입고를 선택하세요.",
+                "MANUFACTURING_CONFLICT",
               );
             const item = await itemForCode(
               tx,
@@ -765,7 +779,11 @@ export function executeManufacturing(ctx: ExecutionContext, body: unknown) {
               .values(input)
               .onConflictDoNothing()
               .returning({ id: boms.id });
-            if (!row) throw conflict("이미 등록된 BOM 코드입니다.");
+            if (!row)
+              throw conflict(
+                "이미 등록된 BOM 코드입니다.",
+                "MANUFACTURING_CONFLICT",
+              );
             return row;
           }
           case "workOrder":
@@ -781,7 +799,10 @@ export function executeManufacturing(ctx: ExecutionContext, body: unknown) {
             if (!row) throw invalid("이 조직에 등록된 작업지시를 선택하세요.");
             const { order, bom } = row;
             if (input.rowVersion !== order.rowVersion)
-              throw conflict("작업지시가 갱신되었습니다. 다시 조회하세요.");
+              throw conflict(
+                "작업지시가 갱신되었습니다. 다시 조회하세요.",
+                "MANUFACTURING_CONFLICT",
+              );
             const [pending] = await tx
               .select({ id: jobCards.id })
               .from(jobCards)
@@ -795,10 +816,14 @@ export function executeManufacturing(ctx: ExecutionContext, body: unknown) {
             if (pending)
               throw conflict(
                 "모든 작업카드를 완료한 뒤 생산 실적을 등록하세요.",
+                "MANUFACTURING_CONFLICT",
               );
             const completed = new Quantity(order.completed).add(input.quantity);
             if (completed.gt(order.quantity))
-              throw conflict("생산 수량이 작업지시 잔량을 초과합니다.");
+              throw conflict(
+                "생산 수량이 작업지시 잔량을 초과합니다.",
+                "MANUFACTURING_CONFLICT",
+              );
             const lines = bom.materials.map(({ itemId, quantity }) => ({
               itemId,
               warehouseId: order.sourceId,
@@ -854,7 +879,11 @@ export function executeManufacturing(ctx: ExecutionContext, body: unknown) {
               .values(input)
               .onConflictDoNothing()
               .returning({ id: standards.id });
-            if (!row) throw conflict("이미 등록된 품질 기준 코드입니다.");
+            if (!row)
+              throw conflict(
+                "이미 등록된 품질 기준 코드입니다.",
+                "MANUFACTURING_CONFLICT",
+              );
             return row;
           }
           case "inspection": {
@@ -890,7 +919,11 @@ export function executeManufacturing(ctx: ExecutionContext, body: unknown) {
               })
               .onConflictDoNothing()
               .returning({ id: inspections.id });
-            if (!row) throw conflict("이미 판정을 확정한 생산 실적입니다.");
+            if (!row)
+              throw conflict(
+                "이미 판정을 확정한 생산 실적입니다.",
+                "MANUFACTURING_CONFLICT",
+              );
             return row;
           }
           case "workCenter": {
@@ -899,7 +932,11 @@ export function executeManufacturing(ctx: ExecutionContext, body: unknown) {
               .values(input)
               .onConflictDoNothing()
               .returning({ id: workCenters.id });
-            if (!row) throw conflict("이미 등록된 작업장 코드입니다.");
+            if (!row)
+              throw conflict(
+                "이미 등록된 작업장 코드입니다.",
+                "MANUFACTURING_CONFLICT",
+              );
             return row;
           }
           case "routing": {
@@ -927,7 +964,11 @@ export function executeManufacturing(ctx: ExecutionContext, body: unknown) {
               .values(input)
               .onConflictDoNothing()
               .returning({ id: routings.id });
-            if (!row) throw conflict("이미 등록된 공정 라우팅 코드입니다.");
+            if (!row)
+              throw conflict(
+                "이미 등록된 공정 라우팅 코드입니다.",
+                "MANUFACTURING_CONFLICT",
+              );
             return row;
           }
           case "jobCard": {
@@ -941,7 +982,11 @@ export function executeManufacturing(ctx: ExecutionContext, body: unknown) {
             if (!row) throw invalid("이 조직에 등록된 작업카드를 선택하세요.");
             const { card } = row;
             if (input.transition === "START") {
-              if (card.startedAt) throw conflict("이미 시작한 작업카드입니다.");
+              if (card.startedAt)
+                throw conflict(
+                  "이미 시작한 작업카드입니다.",
+                  "MANUFACTURING_CONFLICT",
+                );
               const [pending] = await tx
                 .select({ id: jobCards.id })
                 .from(jobCards)
@@ -953,14 +998,21 @@ export function executeManufacturing(ctx: ExecutionContext, body: unknown) {
                   ),
                 )
                 .limit(1);
-              if (pending) throw conflict("선행 작업카드를 먼저 완료하세요.");
+              if (pending)
+                throw conflict(
+                  "선행 작업카드를 먼저 완료하세요.",
+                  "MANUFACTURING_CONFLICT",
+                );
               await tx
                 .update(jobCards)
                 .set({ startedAt: new Date() })
                 .where(eq(jobCards.id, card.id));
             } else {
               if (!card.startedAt || card.completedAt)
-                throw conflict("진행 중인 작업카드를 선택하세요.");
+                throw conflict(
+                  "진행 중인 작업카드를 선택하세요.",
+                  "MANUFACTURING_CONFLICT",
+                );
               await tx
                 .update(jobCards)
                 .set({ completedAt: new Date() })

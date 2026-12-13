@@ -23,7 +23,6 @@ import {
   digest,
   has,
 } from "../approvals/service";
-import { ApiError } from "../auth/context";
 import { db } from "../db";
 import {
   appUsers,
@@ -39,6 +38,7 @@ import {
   workRegimeSettlements as settlements,
 } from "./regime-tables";
 import { serverTime, type Tx } from "./service";
+import { conflict, forbidden, invalid, notFound } from "../errors";
 
 type Actor = typeof appUsers.$inferSelect;
 type Assignment = typeof assignments.$inferSelect;
@@ -51,20 +51,8 @@ const subjectFields = {
   retiredOn: employees.retiredOn,
 };
 type Person = Pick<typeof employees.$inferSelect, keyof typeof subjectFields>;
-const denied = () =>
-  new ApiError(
-    403,
-    "FORBIDDEN",
-    "근로시간제 조회 또는 관리 권한을 확인하세요.",
-  );
-const missing = () =>
-  new ApiError(
-    404,
-    "NOT_FOUND",
-    "사원 또는 근로시간제 배정을 찾을 수 없습니다.",
-  );
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
-const conflict = (message: string) => new ApiError(409, "CONFLICT", message);
+const denied = () => forbidden("근로시간제 조회 또는 관리 권한을 확인하세요.");
+const missing = () => notFound("사원 또는 근로시간제 배정을 찾을 수 없습니다.");
 
 async function subject(
   tx: Tx,

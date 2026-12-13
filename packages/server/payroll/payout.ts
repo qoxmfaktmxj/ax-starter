@@ -31,6 +31,7 @@ import { renderPayrollPayout } from "./payout-report";
 import { registerOrg } from "./service";
 import { requireManager } from "./access";
 import { payrollRuns } from "./tables";
+import { forbidden, invalid } from "../errors";
 
 const payoutPageSize = 25;
 const exportAction = "payroll.payout.export";
@@ -196,8 +197,7 @@ export async function readPayrollPayout(
   params: URLSearchParams,
 ): Promise<PayrollPayout> {
   const filter = payrollPayoutFilter.safeParse(Object.fromEntries(params));
-  if (!filter.success)
-    throw new ApiError(422, "VALIDATION", "급여 귀속월과 조직을 확인하세요.");
+  if (!filter.success) throw invalid("급여 귀속월과 조직을 확인하세요.");
   const { orgId, month, page } = filter.data;
   return db.transaction(
     async (tx) => {
@@ -234,13 +234,11 @@ export async function downloadPayrollPayout(
   params: URLSearchParams,
 ) {
   const filter = payrollPayoutDownload.safeParse(Object.fromEntries(params));
-  if (!filter.success)
-    throw new ApiError(422, "VALIDATION", "지급 대사 내역을 먼저 조회하세요.");
+  if (!filter.success) throw invalid("지급 대사 내역을 먼저 조회하세요.");
   const { orgId, month, version } = filter.data;
   return approvalWrite(ctx, exportAction, async (tx, actor) => {
     requireManager(ctx, actor);
-    if (!mayExport(ctx, actor))
-      throw new ApiError(403, "FORBIDDEN", "급여 출력 권한을 확인하세요.");
+    if (!mayExport(ctx, actor)) throw forbidden("급여 출력 권한을 확인하세요.");
     const org = await registerOrg(tx, actor, orgId);
     await lockFinanceMonth(tx, month);
     const { report, runIds } = await payoutSnapshot(tx, org, month);

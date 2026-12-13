@@ -38,19 +38,15 @@ import {
   leaveStatutoryManualMatches,
 } from "./accrual-tables";
 import { leavePolicies } from "./tables";
+import { forbidden, invalid, notFound } from "../errors";
 
 type Actor = typeof appUsers.$inferSelect;
 type Selection = Pick<
   LeaveAccrualReviewCommand,
   "employeeId" | "policyId" | "kind" | "cycle"
 >;
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
 const denied = () =>
-  new ApiError(
-    403,
-    "FORBIDDEN",
-    "법정 연차를 조회하거나 관리할 권한을 확인하세요.",
-  );
+  forbidden("법정 연차를 조회하거나 관리할 권한을 확인하세요.");
 const changed = () =>
   new ApiError(
     409,
@@ -94,12 +90,7 @@ async function person(tx: Tx, id: string, orgId?: string, write = false) {
       ),
     );
   const [row] = await (write ? query.for("update", { of: employees }) : query);
-  if (!row)
-    throw new ApiError(
-      404,
-      "NOT_FOUND",
-      "연차를 조회할 사원을 찾을 수 없습니다.",
-    );
+  if (!row) throw notFound("연차를 조회할 사원을 찾을 수 없습니다.");
   return row;
 }
 
@@ -399,12 +390,7 @@ export async function applyLeaveAccrual(ctx: ExecutionContext, raw: unknown) {
       .select()
       .from(reviews)
       .where(eq(reviews.id, action.reviewId));
-    if (!review)
-      throw new ApiError(
-        404,
-        "NOT_FOUND",
-        "저장한 연차 검토 결과를 찾을 수 없습니다.",
-      );
+    if (!review) throw notFound("저장한 연차 검토 결과를 찾을 수 없습니다.");
     const employee = await person(tx, review.employeeId, undefined, true);
     return command(
       tx,

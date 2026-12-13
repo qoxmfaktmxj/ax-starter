@@ -60,18 +60,12 @@ import {
   leavePolicies,
   leaveRequests,
 } from "./tables";
+import { conflict, forbidden, invalid, notFound } from "../errors";
 
 const operation = "leave.change";
 const liveStatuses = ["PENDING", "APPROVED"] as const;
 const denied = () =>
-  new ApiError(
-    403,
-    "FORBIDDEN",
-    "휴가를 처리할 권한 또는 사원 연결을 확인하세요.",
-  );
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
-const conflict = (message: string) =>
-  new ApiError(409, "LEAVE_CONFLICT", message);
+  forbidden("휴가를 처리할 권한 또는 사원 연결을 확인하세요.");
 
 async function authorize(tx: Tx, ctx: ExecutionContext, write: boolean) {
   if (ctx.principal.kind !== "user") throw denied();
@@ -458,7 +452,7 @@ async function lockEmployee(tx: Tx, employeeId: string) {
     .from(employees)
     .where(and(eq(employees.id, employeeId), isNull(employees.deletedAt)))
     .for("update");
-  if (!row) throw new ApiError(404, "NOT_FOUND", "사원을 찾을 수 없습니다.");
+  if (!row) throw notFound("사원을 찾을 수 없습니다.");
   return row;
 }
 
@@ -482,9 +476,16 @@ async function ensureOpenMonth(
       ),
     )
     .limit(1);
-  if (closed) throw conflict("근태가 마감된 월의 휴가는 변경할 수 없습니다.");
+  if (closed)
+    throw conflict(
+      "근태가 마감된 월의 휴가는 변경할 수 없습니다.",
+      "LEAVE_CONFLICT",
+    );
   if (await hasRegimeSettlement(tx, employeeId, date))
-    throw conflict("근무제 정산이 확정된 날짜의 휴가는 변경할 수 없습니다.");
+    throw conflict(
+      "근무제 정산이 확정된 날짜의 휴가는 변경할 수 없습니다.",
+      "LEAVE_CONFLICT",
+    );
 }
 
 async function calculate(
@@ -546,7 +547,11 @@ async function apply(
       })
       .onConflictDoNothing()
       .returning({ id: leavePolicies.id });
-    if (!row) throw conflict("같은 연도에 이미 등록된 휴가 코드입니다.");
+    if (!row)
+      throw conflict(
+        "같은 연도에 이미 등록된 휴가 코드입니다.",
+        "LEAVE_CONFLICT",
+      );
     return {
       id: row.id,
       subjectIds: [row.id],
@@ -558,7 +563,10 @@ async function apply(
     if (!canManage || !all) throw denied();
     const employee = await lockEmployee(tx, cmd.employeeId);
     if (employee.retiredOn)
-      throw conflict("퇴직 사원에게 휴가를 이월할 수 없습니다.");
+      throw conflict(
+        "퇴직 사원에게 휴가를 이월할 수 없습니다.",
+        "LEAVE_CONFLICT",
+      );
     const policies = await tx
       .select()
       .from(leavePolicies)
@@ -582,9 +590,15 @@ async function apply(
       throw invalid("이월할 시간이 입력한 한도를 초과합니다.");
     const remaining = await readBalance(tx, employee.id, source, today);
     if (remaining.carriedOut)
-      throw conflict("이 직원의 해당 전년도 휴가는 이미 이월했습니다.");
+      throw conflict(
+        "이 직원의 해당 전년도 휴가는 이미 이월했습니다.",
+        "LEAVE_CONFLICT",
+      );
     if (cmd.minutes > remaining.regularAvailable)
-      throw conflict("이월 가능한 전년도 부여 잔액이 부족합니다.");
+      throw conflict(
+        "이월 가능한 전년도 부여 잔액이 부족합니다.",
+        "LEAVE_CONFLICT",
+      );
     const [transfer] = await tx
       .insert(leaveCarryovers)
       .values({
@@ -599,7 +613,10 @@ async function apply(
       .onConflictDoNothing()
       .returning({ id: leaveCarryovers.id });
     if (!transfer)
-      throw conflict("이 직원의 해당 전년도 휴가는 이미 이월했습니다.");
+      throw conflict(
+        "이 직원의 해당 전년도 휴가는 이미 이월했습니다.",
+        "LEAVE_CONFLICT",
+      );
     return {
       id: transfer.id,
       subjectIds: [employee.id, source.id, target.id, transfer.id],
@@ -630,7 +647,10 @@ async function apply(
     if (!policy) throw invalid("휴가 기준을 다시 선택하세요.");
     if (cmd.action === "grant") {
       if (employee.retiredOn)
-        throw conflict("퇴직 사원에게 휴가를 부여할 수 없습니다.");
+        throw conflict(
+          "퇴직 사원에게 휴가를 부여할 수 없습니다.",
+          "LEAVE_CONFLICT",
+        );
       const [row] = await tx
         .insert(leaveGrants)
         .values({
@@ -678,7 +698,10 @@ async function apply(
         ),
       );
     if (existing.some((row) => overlap(row.segments, computed.segments)))
-      throw conflict("이미 신청하거나 승인된 휴가와 시간이 겹칩니다.");
+      throw conflict(
+        "이미 신청하거나 승인된 휴가와 시간이 겹칩니다.",
+        "LEAVE_CONFLICT",
+      );
     const today = businessDate(await serverTime(tx));
     const balance = await readBalance(tx, employee.id, policy, today);
     const fromCarry =
@@ -701,7 +724,7 @@ async function apply(
         fromCarry +
         lots.reduce((sum, lot) => sum + lot.available, 0)
     )
-      throw conflict("신청 가능한 휴가 잔액이 부족합니다.");
+      throw conflict("신청 가능한 휴가 잔액이 부족합니다.", "LEAVE_CONFLICT");
     const sources = [
       ...lots,
       ...(fromCarry > 0 && balance.carryValidThrough
@@ -765,8 +788,7 @@ async function apply(
     .select({ employeeId: leaveRequests.employeeId })
     .from(leaveRequests)
     .where(eq(leaveRequests.id, cmd.leaveId));
-  if (!prior)
-    throw new ApiError(404, "NOT_FOUND", "휴가 신청을 찾을 수 없습니다.");
+  if (!prior) throw notFound("휴가 신청을 찾을 수 없습니다.");
   const employee = await lockEmployee(tx, prior.employeeId);
   const [row] = await tx
     .select()
@@ -786,19 +808,28 @@ async function apply(
   )
     throw denied();
   if (row.rowVersion !== cmd.rowVersion)
-    throw conflict("휴가 상태가 변경되었습니다. 다시 조회하세요.");
+    throw conflict(
+      "휴가 상태가 변경되었습니다. 다시 조회하세요.",
+      "LEAVE_CONFLICT",
+    );
   if (
     cmd.action === "cancel"
       ? !liveStatuses.some((status) => row.status === status)
       : row.status !== "PENDING"
   )
-    throw conflict("현재 휴가 상태에서 처리할 수 없습니다.");
+    throw conflict("현재 휴가 상태에서 처리할 수 없습니다.", "LEAVE_CONFLICT");
   await ensureOpenMonth(tx, employee.id, row.date, row.endDayOffset);
   if (cmd.action === "approve") {
     if (employee.retiredOn && row.date > employee.retiredOn)
-      throw conflict("퇴직일 이후 휴가는 승인할 수 없습니다.");
+      throw conflict(
+        "퇴직일 이후 휴가는 승인할 수 없습니다.",
+        "LEAVE_CONFLICT",
+      );
     if (employee.orgId !== row.orgId)
-      throw conflict("사원의 소속이 바뀌었습니다. 신청을 다시 등록하세요.");
+      throw conflict(
+        "사원의 소속이 바뀌었습니다. 신청을 다시 등록하세요.",
+        "LEAVE_CONFLICT",
+      );
     const computed = await calculate(
       tx,
       employee.id,
@@ -818,7 +849,10 @@ async function apply(
           segment.end !== row.segments[index].end,
       )
     )
-      throw conflict("근무표가 변경되었습니다. 신청을 다시 등록하세요.");
+      throw conflict(
+        "근무표가 변경되었습니다. 신청을 다시 등록하세요.",
+        "LEAVE_CONFLICT",
+      );
   }
   const status: LeaveStatus =
     cmd.action === "cancel"
@@ -859,7 +893,10 @@ export async function changeLeave(
       if (existing) {
         if (existing.authzVersion !== access.actor.authzVersion) throw denied();
         if (existing.payloadHash !== hash)
-          throw conflict("요청 ID가 다른 내용에 사용되었습니다.");
+          throw conflict(
+            "요청 ID가 다른 내용에 사용되었습니다.",
+            "LEAVE_CONFLICT",
+          );
         return existing.result as { id: string };
       }
       const change = await apply(tx, access, command);

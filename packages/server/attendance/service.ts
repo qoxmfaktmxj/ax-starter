@@ -36,15 +36,12 @@ import {
   employees,
   organizations,
 } from "../db/schema";
+import { forbidden as _forbidden, invalid } from "../errors";
 
 export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type EventRow = typeof punches.$inferSelect;
 const forbidden = () =>
-  new ApiError(
-    403,
-    "FORBIDDEN",
-    "근태를 사용할 권한 또는 사원 연결을 확인하세요.",
-  );
+  _forbidden("근태를 사용할 권한 또는 사원 연결을 확인하세요.");
 const stale = () =>
   new ApiError(
     409,
@@ -106,7 +103,7 @@ const dto = (r: EventRow): Punch => ({
 function period(day: string | null, now: Date) {
   const today = businessDate(now);
   if (day !== null && (!dayQuery.safeParse(day).success || day > today))
-    throw new ApiError(422, "VALIDATION", "오늘 또는 이전 날짜를 선택하세요.");
+    throw invalid("오늘 또는 이전 날짜를 선택하세요.");
   const date = day ?? today;
   const { start, end } = dayBounds(date);
   return {
@@ -189,8 +186,7 @@ export function readAttendance(
 }
 export async function recordPunch(ctx: ExecutionContext, body: unknown) {
   const parsed = punchCommand.safeParse(body);
-  if (!parsed.success)
-    throw new ApiError(422, "VALIDATION", "타각 요청을 확인하세요.");
+  if (!parsed.success) throw invalid("타각 요청을 확인하세요.");
   const cmd = parsed.data;
   return db.transaction(async (tx) => {
     const { person, actorId } = await identity(tx, ctx, false, true);
@@ -259,8 +255,7 @@ export async function readTeamAttendance(
     .min(1)
     .max(100000)
     .safeParse(rawPage ?? 1);
-  if (!page.success)
-    throw new ApiError(422, "VALIDATION", "페이지를 확인하세요.");
+  if (!page.success) throw invalid("페이지를 확인하세요.");
   const size = 25;
   return db.transaction(
     async (tx) => {

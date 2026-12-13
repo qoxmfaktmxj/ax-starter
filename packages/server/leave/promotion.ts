@@ -58,20 +58,13 @@ import {
   leavePromotionReads as reads,
 } from "./promotion-tables";
 import { leaveRequests } from "./tables";
+import { conflict, forbidden, invalid, notFound } from "../errors";
 
 type Actor = typeof appUsers.$inferSelect;
 type Tx = ApprovalTx;
 const denied = () =>
-  new ApiError(
-    403,
-    "FORBIDDEN",
-    "연차 사용촉진을 조회하거나 처리할 권한을 확인하세요.",
-  );
-const missing = () =>
-  new ApiError(404, "NOT_FOUND", "사용촉진 대상 연차를 찾을 수 없습니다.");
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
-const conflict = (message: string) =>
-  new ApiError(409, "LEAVE_PROMOTION_CONFLICT", message);
+  forbidden("연차 사용촉진을 조회하거나 처리할 권한을 확인하세요.");
+const missing = () => notFound("사용촉진 대상 연차를 찾을 수 없습니다.");
 const stale = () =>
   new ApiError(
     409,
@@ -478,7 +471,10 @@ async function lockCase(tx: Tx, entitlementId: string, rowVersion: number) {
     .where(eq(notices.entitlementId, entitlementId));
   const first = past.find((item) => item.step === "FIRST");
   if (!state || !first)
-    throw conflict("1차 사용촉진을 받은 연차에서만 처리할 수 있습니다.");
+    throw conflict(
+      "1차 사용촉진을 받은 연차에서만 처리할 수 있습니다.",
+      "LEAVE_PROMOTION_CONFLICT",
+    );
   if (state.rowVersion !== rowVersion) throw stale();
   const [plan] = await tx
     .select()
@@ -559,7 +555,10 @@ export async function changeLeavePromotion(
       async () => {
         const day = await today(tx);
         if (day < target.validFrom || day > target.validThrough)
-          throw conflict("사용 기간 중인 연차에서만 처리할 수 있습니다.");
+          throw conflict(
+            "사용 기간 중인 연차에서만 처리할 수 있습니다.",
+            "LEAVE_PROMOTION_CONFLICT",
+          );
         const schedule = leavePromotionSchedule(
           target.kind,
           target.validFrom,
@@ -575,7 +574,10 @@ export async function changeLeavePromotion(
               "법정 1차 촉구 기간 밖입니다. 발송 사유를 입력하세요.",
             );
           if (remaining <= 0)
-            throw conflict("미사용 연차가 없어 촉구할 수 없습니다.");
+            throw conflict(
+              "미사용 연차가 없어 촉구할 수 없습니다.",
+              "LEAVE_PROMOTION_CONFLICT",
+            );
           const [opened] = await tx
             .insert(cases)
             .values({
@@ -585,7 +587,11 @@ export async function changeLeavePromotion(
             })
             .onConflictDoNothing()
             .returning({ id: cases.entitlementId });
-          if (!opened) throw conflict("이미 1차 사용촉진을 발송했습니다.");
+          if (!opened)
+            throw conflict(
+              "이미 1차 사용촉진을 발송했습니다.",
+              "LEAVE_PROMOTION_CONFLICT",
+            );
           const [notice] = await tx
             .insert(notices)
             .values({
@@ -606,10 +612,17 @@ export async function changeLeavePromotion(
 
         const current = await lockCase(tx, target.id, cmd.rowVersion);
         if (current.second)
-          throw conflict("이미 사용시기를 지정해 통보했습니다.");
+          throw conflict(
+            "이미 사용시기를 지정해 통보했습니다.",
+            "LEAVE_PROMOTION_CONFLICT",
+          );
 
         if (cmd.action === "submitPlan") {
-          if (current.plan) throw conflict("이미 사용 계획을 제출했습니다.");
+          if (current.plan)
+            throw conflict(
+              "이미 사용 계획을 제출했습니다.",
+              "LEAVE_PROMOTION_CONFLICT",
+            );
           const entries = checkDates(cmd.entries, day, target.validThrough);
           const minutes = total(entries);
           if (minutes > remaining)
@@ -644,10 +657,16 @@ export async function changeLeavePromotion(
               "법정 2차 지정 기간 밖입니다. 발송 사유를 입력하세요.",
             );
           if (remaining <= 0)
-            throw conflict("미사용 연차가 없어 지정할 수 없습니다.");
+            throw conflict(
+              "미사용 연차가 없어 지정할 수 없습니다.",
+              "LEAVE_PROMOTION_CONFLICT",
+            );
           const required = secondRequiredMinutes(remaining, current.plan);
           if (!required)
-            throw conflict("제출한 사용 계획이 남은 연차를 모두 포함합니다.");
+            throw conflict(
+              "제출한 사용 계획이 남은 연차를 모두 포함합니다.",
+              "LEAVE_PROMOTION_CONFLICT",
+            );
           const designations = checkDates(
             cmd.designations,
             day,

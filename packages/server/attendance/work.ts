@@ -10,7 +10,7 @@ import {
   auditEvents,
 } from "../db/schema";
 import { identity, serverTime, type Tx } from "./service";
-import { ApiError } from "../auth/context";
+
 import type { ExecutionContext } from "../../core/authz";
 import { dayBounds, stateAfter, nextPunches } from "../../core/attendance";
 import { businessDate, businessUtcOffset } from "../../core/time-zone";
@@ -48,13 +48,8 @@ import {
   type RegimePlan,
 } from "./regime-plans";
 import { workRegimeAssignments } from "./regime-tables";
+import { conflict, forbidden, invalid, notFound } from "../errors";
 
-function conflict(msg: string): never {
-  throw new ApiError(409, "WORK_CONFLICT", msg);
-}
-function invalid(msg: string): never {
-  throw new ApiError(422, "VALIDATION", msg);
-}
 type Person = {
   id: string;
   orgId: string;
@@ -95,8 +90,7 @@ async function subject(
       ),
     );
   const [target] = await (write ? query.for("update") : query);
-  if (!target)
-    throw new ApiError(404, "NOT_FOUND", "소속 직원을 찾을 수 없습니다.");
+  if (!target) throw notFound("소속 직원을 찾을 수 없습니다.");
   return { target, actorId, self: target.id === person.id };
 }
 async function sheet(
@@ -380,9 +374,9 @@ async function ensureUnlocked(tx: Tx, p: Person, from: string, to = from) {
       ),
     )
     .limit(1);
-  if (closed) conflict("이미 마감된 월입니다.");
+  if (closed) throw conflict("이미 마감된 월입니다.", "WORK_CONFLICT");
   if (await hasRegimeSettlement(tx, p.id, from, to))
-    conflict("근무제 정산이 확정된 기간입니다.");
+    throw conflict("근무제 정산이 확정된 기간입니다.", "WORK_CONFLICT");
 }
 // 익일 퇴근 근무일은 다음 날까지 같은 교대이므로 두 달력월의 마감을 모두 확인한다.
 async function shiftLastDay(tx: Tx, p: Person, day: string) {
@@ -404,7 +398,9 @@ async function supplement(
   );
   const overnight = isOvernight(plan);
   if (!overnight && entries.some((e) => e.dayOffset === 1))
-    invalid("익일 퇴근 근무표가 있는 근무일만 익일 타각을 입력할 수 있습니다.");
+    throw invalid(
+      "익일 퇴근 근무표가 있는 근무일만 익일 타각을 입력할 수 있습니다.",
+    );
   const { start } = dayBounds(day),
     { end } = dayBounds(overnight ? shiftDay(day, 1) : day);
   const [previous] = await tx
@@ -430,9 +426,9 @@ async function supplement(
       previous.orgId !== target.orgId &&
       stateAfter(previous.kind) !== "off")
   )
-    invalid("소속 변경일의 정정은 처리할 수 없습니다.");
+    throw invalid("소속 변경일의 정정은 처리할 수 없습니다.");
   if (!plan && !regime && !rows.length)
-    invalid("근무표 또는 원래 타각이 있는 날짜를 선택하세요.");
+    throw invalid("근무표 또는 원래 타각이 있는 날짜를 선택하세요.");
   const merged = rows.map((r) => ({
     at: r.at,
     kind: r.kind,
@@ -448,7 +444,7 @@ async function supplement(
         businessUtcOffset,
     );
     if (at > now || merged.some((r) => +r.at === +at))
-      invalid("미래 시각 또는 중복된 타각입니다.");
+      throw invalid("미래 시각 또는 중복된 타각입니다.");
     merged.push({ at, kind: entry.kind, id: randomUUID(), added: true });
   }
   merged.sort((a, b) => +a.at - +b.at);
@@ -457,7 +453,10 @@ async function supplement(
   const additions = [];
   for (const e of merged) {
     if (!nextPunches[stateAfter(last)].includes(e.kind))
-      conflict("기존 기록과 정정 시각의 순서를 확인하세요.");
+      throw conflict(
+        "기존 기록과 정정 시각의 순서를 확인하세요.",
+        "WORK_CONFLICT",
+      );
     if (e.added)
       additions.push({ at: e.at, kind: e.kind, requestId: e.id, previousId });
     last = e.kind;
@@ -470,9 +469,9 @@ async function supplement(
     .orderBy(asc(punches.at), asc(punches.seq))
     .limit(1);
   if (next && !nextPunches[stateAfter(last)].includes(next.kind))
-    conflict("다음 근무 기록과 연결되지 않습니다.");
+    throw conflict("다음 근무 기록과 연결되지 않습니다.", "WORK_CONFLICT");
   if (+end <= +now && stateAfter(last) !== "off" && !next)
-    conflict("지난 근무일의 퇴근 시각도 입력하세요.");
+    throw conflict("지난 근무일의 퇴근 시각도 입력하세요.", "WORK_CONFLICT");
   // 추가 타각이 다른 근무일의 교대로 귀속되면 원장과 근무일 집계가 어긋난다.
   const yesterday = shiftDay(day, -1);
   const overnightBefore = isOvernight(
@@ -522,11 +521,12 @@ export async function changeWork(ctx: ExecutionContext, input: unknown) {
           )
         )
           return { ok: true };
-        conflict("요청 ID가 이미 사용되었습니다.");
+        throw conflict("요청 ID가 이미 사용되었습니다.", "WORK_CONFLICT");
       }
-      if (p.from < target.hireDate) invalid("입사일 이후 기간을 선택하세요.");
+      if (p.from < target.hireDate)
+        throw invalid("입사일 이후 기간을 선택하세요.");
       if (target.retiredOn && p.to > target.retiredOn)
-        invalid("퇴직일 이후 근무표는 등록할 수 없습니다.");
+        throw invalid("퇴직일 이후 근무표는 등록할 수 없습니다.");
       await ensureUnlocked(
         tx,
         target,
@@ -558,7 +558,10 @@ export async function changeWork(ctx: ExecutionContext, input: unknown) {
             : isOvernight(n.plan) && planClock(n.plan.end) > planClock(p.start),
         )
       )
-        conflict("앞뒤 근무표의 익일 퇴근 시각과 출근 시각이 겹칩니다.");
+        throw conflict(
+          "앞뒤 근무표의 익일 퇴근 시각과 출근 시각이 겹칩니다.",
+          "WORK_CONFLICT",
+        );
       const [assigned] = await tx
         .select({ id: workRegimeAssignments.id })
         .from(workRegimeAssignments)
@@ -570,7 +573,11 @@ export async function changeWork(ctx: ExecutionContext, input: unknown) {
           ),
         )
         .limit(1);
-      if (assigned) conflict("배정된 근무제와 기본 근무표 기간이 겹칩니다.");
+      if (assigned)
+        throw conflict(
+          "배정된 근무제와 기본 근무표 기간이 겹칩니다.",
+          "WORK_CONFLICT",
+        );
       const [overlap] = await tx
         .select({ id: plans.id })
         .from(plans)
@@ -583,7 +590,11 @@ export async function changeWork(ctx: ExecutionContext, input: unknown) {
           ),
         )
         .limit(1);
-      if (overlap) conflict("이미 배정된 근무표와 기간이 겹칩니다.");
+      if (overlap)
+        throw conflict(
+          "이미 배정된 근무표와 기간이 겹칩니다.",
+          "WORK_CONFLICT",
+        );
       await tx.insert(plans).values({
         id: cmd.id,
         employeeId: target.id,
@@ -611,14 +622,14 @@ export async function changeWork(ctx: ExecutionContext, input: unknown) {
           )
         )
           return { ok: true };
-        conflict("요청 ID가 이미 사용되었습니다.");
+        throw conflict("요청 ID가 이미 사용되었습니다.", "WORK_CONFLICT");
       }
       if (
         cmd.day > businessDate(now) ||
         cmd.day < target.hireDate ||
         (target.retiredOn && cmd.day > target.retiredOn)
       )
-        invalid("정정 가능한 근무일을 선택하세요.");
+        throw invalid("정정 가능한 근무일을 선택하세요.");
       await ensureUnlocked(
         tx,
         target,
@@ -636,7 +647,8 @@ export async function changeWork(ctx: ExecutionContext, input: unknown) {
           ),
         )
         .limit(1);
-      if (pending) conflict("같은 날의 정정 신청이 대기 중입니다.");
+      if (pending)
+        throw conflict("같은 날의 정정 신청이 대기 중입니다.", "WORK_CONFLICT");
       await supplement(tx, target, cmd.day, cmd.entries, now);
       await tx.insert(fixes).values({
         id: cmd.id,
@@ -660,19 +672,14 @@ export async function changeWork(ctx: ExecutionContext, input: unknown) {
           ),
         )
         .for("update");
-      if (!fix)
-        throw new ApiError(404, "NOT_FOUND", "정정 신청을 찾을 수 없습니다.");
+      if (!fix) throw notFound("정정 신청을 찾을 수 없습니다.");
       if (self || fix.requestedBy === actorId)
-        throw new ApiError(
-          403,
-          "FORBIDDEN",
-          "본인의 정정 신청을 처리할 수 없습니다.",
-        );
+        throw forbidden("본인의 정정 신청을 처리할 수 없습니다.");
       const status = cmd.approve ? "approved" : "rejected";
       if (fix.status !== "pending") {
         if (fix.status === status && fix.decidedBy === actorId)
           return { ok: true };
-        conflict("이미 처리된 정정 신청입니다.");
+        throw conflict("이미 처리된 정정 신청입니다.", "WORK_CONFLICT");
       }
       await ensureUnlocked(
         tx,
@@ -682,7 +689,7 @@ export async function changeWork(ctx: ExecutionContext, input: unknown) {
       );
       if (cmd.approve) {
         if (target.retiredOn && fix.day > target.retiredOn)
-          invalid("퇴직일 이후 타각 정정을 승인할 수 없습니다.");
+          throw invalid("퇴직일 이후 타각 정정을 승인할 수 없습니다.");
         const additions = await supplement(
           tx,
           target,
@@ -710,10 +717,16 @@ export async function changeWork(ctx: ExecutionContext, input: unknown) {
       await lockWorkCalendar(tx, target.orgId);
       const result = await sheet(tx, target, date, now, self);
       if (result.version !== cmd.version)
-        conflict("집계가 변경되었습니다. 다시 조회하세요.");
+        throw conflict(
+          "집계가 변경되었습니다. 다시 조회하세요.",
+          "WORK_CONFLICT",
+        );
       if (result.closedAt) return { ok: true };
       if (!result.canClose)
-        conflict("종료된 월의 근무표와 미확정 기록을 확인하세요.");
+        throw conflict(
+          "종료된 월의 근무표와 미확정 기록을 확인하세요.",
+          "WORK_CONFLICT",
+        );
       await tx.insert(closes).values({
         employeeId: target.id,
         orgId: target.orgId,

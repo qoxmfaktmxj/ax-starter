@@ -16,21 +16,18 @@ import {
   requireGrant,
   type ApprovalTx,
 } from "../approvals/service";
-import { ApiError } from "../auth/context";
+
 import { db } from "../db";
 import { dayWorkClosures, organizations, type appUsers } from "../db/schema";
 import { leaveRequests } from "../leave/tables";
 import { workCalendarDays } from "./calendar-tables";
 import { loadWorkCalendar, lockWorkCalendar } from "./schedule";
 import { serverTime } from "./service";
+import { conflict as _conflict, forbidden, notFound } from "../errors";
 
 const operation = "attendance.calendar.save";
-const denied = () =>
-  new ApiError(403, "FORBIDDEN", "조직 근무 달력을 관리할 권한이 필요합니다.");
-const missing = () =>
-  new ApiError(404, "NOT_FOUND", "관리할 조직을 찾을 수 없습니다.");
-const conflict = (message: string) =>
-  new ApiError(409, "WORK_CONFLICT", message);
+const denied = () => forbidden("조직 근무 달력을 관리할 권한이 필요합니다.");
+const missing = () => notFound("관리할 조직을 찾을 수 없습니다.");
 const query = z.object({
   orgId: z.uuid().optional(),
   month: workCalendarMonth.optional(),
@@ -121,8 +118,9 @@ export function saveWorkCalendar(ctx: ExecutionContext, raw: unknown) {
       input,
       async () => {
         if (await hasClosure(tx, input.orgId, input.date.slice(0, 7)))
-          throw conflict(
+          throw _conflict(
             "이미 마감한 근태가 있는 월의 달력은 바꿀 수 없습니다.",
+            "WORK_CONFLICT",
           );
         const [leave] = await tx
           .select({ id: leaveRequests.id })
@@ -136,8 +134,9 @@ export function saveWorkCalendar(ctx: ExecutionContext, raw: unknown) {
           )
           .limit(1);
         if (leave)
-          throw conflict(
+          throw _conflict(
             "신청 또는 승인된 휴가가 있는 날짜의 달력은 바꿀 수 없습니다.",
+            "WORK_CONFLICT",
           );
         const [existing] = await tx
           .select()
@@ -149,7 +148,10 @@ export function saveWorkCalendar(ctx: ExecutionContext, raw: unknown) {
             ),
           );
         if (existing?.rowVersion !== input.rowVersion)
-          throw conflict("달력 항목이 변경됐습니다. 다시 조회하세요.");
+          throw _conflict(
+            "달력 항목이 변경됐습니다. 다시 조회하세요.",
+            "WORK_CONFLICT",
+          );
         const values = {
           kind: input.kind,
           name: input.name,

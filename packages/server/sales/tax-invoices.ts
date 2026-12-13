@@ -23,7 +23,6 @@ import {
   requireGrant,
   type ApprovalTx,
 } from "../approvals/service";
-import { ApiError } from "../auth/context";
 import { db } from "../db";
 import { organizations } from "../db/schema";
 import { assertFinancePostingOpen } from "../finance/posting-period";
@@ -34,12 +33,9 @@ import {
 import { permittedOrg } from "./service";
 import { salesDocuments } from "./tables";
 import { salesTaxInvoices as taxes } from "./tax-invoice-tables";
+import { conflict as _conflict, forbidden, invalid, notFound } from "../errors";
 
-const missing = () =>
-  new ApiError(404, "NOT_FOUND", "청구 또는 세금계산서를 찾을 수 없습니다.");
-const blocked = (message: string) =>
-  new ApiError(409, "VERSION_CONFLICT", message);
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
+const missing = () => notFound("청구 또는 세금계산서를 찾을 수 없습니다.");
 const pageSize = 30;
 
 type TaxRow = typeof taxes.$inferSelect;
@@ -80,11 +76,7 @@ export function salesTaxInvoiceWorkspace(
           ? actor.orgId
           : null;
       if (!all && !scopedOrg)
-        throw new ApiError(
-          403,
-          "FORBIDDEN",
-          "판매 업무를 처리할 조직 권한이 필요합니다.",
-        );
+        throw forbidden("판매 업무를 처리할 조직 권한이 필요합니다.");
       const allowed = await tx
         .select({ id: organizations.id, name: organizations.name })
         .from(organizations)
@@ -351,7 +343,10 @@ export function applySalesTaxInvoiceCommand(
               ),
             );
           if (current)
-            throw blocked("이 청구에는 이미 유효한 세금계산서가 있습니다.");
+            throw _conflict(
+              "이 청구에는 이미 유효한 세금계산서가 있습니다.",
+              "VERSION_CONFLICT",
+            );
           const supply = BigInt(invoice.total);
           const vat = taxInvoiceVat(supply);
           const [row] = await tx
@@ -378,8 +373,9 @@ export function applySalesTaxInvoiceCommand(
           const original = await findTax(tx, input.orgId, found.id);
           if (original.originalId) throw missing();
           if (original.status !== "ISSUED" && original.status !== "TRANSMITTED")
-            throw blocked(
+            throw _conflict(
               "발행한 원 세금계산서에만 수정세금계산서를 작성할 수 있습니다.",
+              "VERSION_CONFLICT",
             );
           const issueDate =
             input.reason === "ERROR_CORRECTION"
@@ -408,7 +404,10 @@ export function applySalesTaxInvoiceCommand(
               );
             if (!credit) throw missing();
             if (credit.linked)
-              throw blocked("이미 수정세금계산서에 연결된 크레딧입니다.");
+              throw _conflict(
+                "이미 수정세금계산서에 연결된 크레딧입니다.",
+                "VERSION_CONFLICT",
+              );
             creditAmount = BigInt(credit.amount);
           }
           const plan = planTaxInvoiceAmendment({
@@ -464,14 +463,18 @@ export function applySalesTaxInvoiceCommand(
           next = { status: "TRANSMITTED", approvalNo: input.approvalNo };
         } else {
           if (row.status === "TRANSMITTED")
-            throw blocked(
+            throw _conflict(
               "국세청 전송을 완료한 세금계산서는 취소할 수 없습니다. 수정세금계산서를 작성하세요.",
+              "VERSION_CONFLICT",
             );
           if (row.status === "CANCELLED") throw conflict();
           await assertFinancePostingOpen(tx, row.issueDate);
           const rest = await chainOf(tx, row.originalId ?? row.id, row.id);
           if (!row.originalId && rest.count > 0)
-            throw blocked("연결된 수정세금계산서를 먼저 취소하세요.");
+            throw _conflict(
+              "연결된 수정세금계산서를 먼저 취소하세요.",
+              "VERSION_CONFLICT",
+            );
           if (
             row.originalId &&
             !taxInvoiceChainWithin(rest, BigInt(invoice.total))

@@ -15,7 +15,6 @@ import {
   requireGrant,
 } from "../approvals/service";
 import { serverTime } from "../attendance/service";
-import { ApiError } from "../auth/context";
 import { db } from "../db";
 import { employees, organizations } from "../db/schema";
 import {
@@ -23,12 +22,10 @@ import {
   trainingRequirements as rules,
   trainingTargets as targets,
 } from "./tables";
+import { conflict, forbidden, invalid, notFound } from "../errors";
 
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
-const denied = () =>
-  new ApiError(403, "FORBIDDEN", "교육 관리 권한을 확인하세요.");
-const missing = () =>
-  new ApiError(404, "NOT_FOUND", "필수교육 대상을 찾을 수 없습니다.");
+const denied = () => forbidden("교육 관리 권한을 확인하세요.");
+const missing = () => notFound("필수교육 대상을 찾을 수 없습니다.");
 const pageSize = 25;
 
 export async function getRequiredTraining(
@@ -166,11 +163,7 @@ export async function assignRequiredTraining(
             .onConflictDoNothing()
             .returning({ id: rules.id });
           if (!rule)
-            throw new ApiError(
-              409,
-              "CONFLICT",
-              "같은 연도와 조직에 이미 배정한 과정입니다.",
-            );
+            throw conflict("같은 연도와 조직에 이미 배정한 과정입니다.");
           const inserted =
             await tx.execute(sql`insert into ${targets} (requirement_id, employee_id)
         select ${rule.id}::uuid, ${employees.id} from ${employees}
@@ -215,8 +208,7 @@ export async function recordTrainingCompletion(
           .where(eq(targets.id, targetId))
           .for("update", { of: targets });
         if (!row) throw missing();
-        if (row.completedOn)
-          throw new ApiError(409, "CONFLICT", "이미 이수를 확인한 대상입니다.");
+        if (row.completedOn) throw conflict("이미 이수를 확인한 대상입니다.");
         const today = businessDate(await serverTime(tx));
         if (
           completedOn < row.assignedOn ||

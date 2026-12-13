@@ -15,8 +15,7 @@ import { dayWorkClosures } from "../db/schema";
 import { leaveStatutoryManualMatches as matches } from "./accrual-tables";
 import { leaveGrants, leavePolicies } from "./tables";
 import { readBalance } from "./service";
-
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
+import { invalid } from "../errors";
 
 export async function attendanceEvidence(
   tx: Tx,

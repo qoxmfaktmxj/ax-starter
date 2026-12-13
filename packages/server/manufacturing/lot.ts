@@ -17,7 +17,6 @@ import {
   requireGrant,
   type ApprovalTx,
 } from "../approvals/service";
-import { ApiError } from "../auth/context";
 import { db } from "../db";
 import {
   organizations,
@@ -61,15 +60,11 @@ import {
   stockEntries,
   stockMovements,
 } from "./tables";
+import { forbidden, notFound } from "../errors";
 
 const missing = () =>
-  new ApiError(
-    404,
-    "NOT_FOUND",
-    "이 조직의 로트 또는 원천 문서를 찾을 수 없습니다.",
-  );
-const denied = () =>
-  new ApiError(403, "FORBIDDEN", "이 조직의 로트를 조회할 수 없습니다.");
+  notFound("이 조직의 로트 또는 원천 문서를 찾을 수 없습니다.");
+const denied = () => forbidden("이 조직의 로트를 조회할 수 없습니다.");
 type Scope = { itemIds: string[]; warehouseId: string; inboundItemId?: string };
 export type OptionsSource =
   | { purpose: "manufacturing" }

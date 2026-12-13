@@ -40,14 +40,11 @@ import { writeAudit } from "../employees/service";
 import { leaveRequests } from "../leave/tables";
 import { payrollRuns } from "../payroll/tables";
 import { retirementCases, retirementItems } from "./tables";
+import { conflict, forbidden, invalid, notFound } from "../errors";
 
 const operation = "retirement.change";
 const pageSize = 25;
-const denied = () =>
-  new ApiError(403, "FORBIDDEN", "퇴직을 관리할 권한이 없습니다.");
-const conflict = (message: string) =>
-  new ApiError(409, "RETIREMENT_CONFLICT", message);
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
+const denied = () => forbidden("퇴직을 관리할 권한이 없습니다.");
 
 async function authorize(
   tx: Tx,
@@ -151,11 +148,7 @@ export async function getRetirement(
             .where(eq(retirementCases.id, query.caseId))
         : [];
       if (query.caseId && !selected)
-        throw new ApiError(
-          404,
-          "NOT_FOUND",
-          "퇴직 처리 건을 찾을 수 없습니다.",
-        );
+        throw notFound("퇴직 처리 건을 찾을 수 없습니다.");
       return {
         today: businessDate(await serverTime(tx)),
         items,
@@ -192,7 +185,7 @@ async function lockEmployee(tx: Tx, id: string) {
     .innerJoin(organizations, eq(organizations.id, employees.orgId))
     .where(and(eq(employees.id, id), isNull(employees.deletedAt)))
     .for("update", { of: employees });
-  if (!row) throw new ApiError(404, "NOT_FOUND", "사원을 찾을 수 없습니다.");
+  if (!row) throw notFound("사원을 찾을 수 없습니다.");
   return row;
 }
 
@@ -205,10 +198,13 @@ async function confirm(
   if (row.date > businessDate(clock))
     throw invalid("오늘 또는 이전 퇴직일만 확정할 수 있습니다.");
   if (row.items.some((item) => item.required && !item.checkedAt))
-    throw conflict("모든 필수 체크리스트를 완료하세요.");
+    throw conflict("모든 필수 체크리스트를 완료하세요.", "RETIREMENT_CONFLICT");
   const employee = await lockEmployee(tx, row.employeeId);
   if (employee.status === "RETIRED" || row.date < employee.hireDate)
-    throw conflict("사원의 재직 상태와 입사일을 확인하세요.");
+    throw conflict(
+      "사원의 재직 상태와 입사일을 확인하세요.",
+      "RETIREMENT_CONFLICT",
+    );
   const accounts = await tx
     .select({ id: appUsers.id })
     .from(appUsers)
@@ -219,13 +215,20 @@ async function confirm(
     actor.employeeId === employee.id ||
     accounts.some((account) => account.id === actor.id)
   )
-    throw conflict("퇴직을 확정하는 본인 계정은 비활성화할 수 없습니다.");
+    throw conflict(
+      "퇴직을 확정하는 본인 계정은 비활성화할 수 없습니다.",
+      "RETIREMENT_CONFLICT",
+    );
   const [org] = await tx
     .select({ id: organizations.id })
     .from(organizations)
     .where(eq(organizations.managerEmployeeId, employee.id))
     .limit(1);
-  if (org) throw conflict("조직 책임자를 먼저 재배정하거나 해제하세요.");
+  if (org)
+    throw conflict(
+      "조직 책임자를 먼저 재배정하거나 해제하세요.",
+      "RETIREMENT_CONFLICT",
+    );
 
   const [punch] = await tx
     .select({ at: attendancePunches.at, kind: attendancePunches.kind })
@@ -239,6 +242,7 @@ async function confirm(
   )
     throw conflict(
       "퇴직일 이후 타각이 있거나 마지막 근무 타각이 끝나지 않았습니다.",
+      "RETIREMENT_CONFLICT",
     );
   const closures = await tx
     .select({ days: dayWorkClosures.days })
@@ -261,7 +265,10 @@ async function confirm(
       ),
     )
   )
-    throw conflict("퇴직일 이후 이미 마감된 근태 내역을 확인하세요.");
+    throw conflict(
+      "퇴직일 이후 이미 마감된 근태 내역을 확인하세요.",
+      "RETIREMENT_CONFLICT",
+    );
 
   const [leave] = await tx
     .select({ id: leaveRequests.id })
@@ -275,7 +282,10 @@ async function confirm(
     )
     .limit(1);
   if (leave)
-    throw conflict("퇴직일 이후의 휴가 신청이나 승인을 먼저 취소하세요.");
+    throw conflict(
+      "퇴직일 이후의 휴가 신청이나 승인을 먼저 취소하세요.",
+      "RETIREMENT_CONFLICT",
+    );
   const [payroll] = await tx
     .select({ employeeId: payrollRuns.employeeId })
     .from(payrollRuns)
@@ -287,7 +297,11 @@ async function confirm(
       ),
     )
     .limit(1);
-  if (payroll) throw conflict("퇴직월 이후 이미 확정된 급여를 확인하세요.");
+  if (payroll)
+    throw conflict(
+      "퇴직월 이후 이미 확정된 급여를 확인하세요.",
+      "RETIREMENT_CONFLICT",
+    );
 
   await tx
     .update(employees)
@@ -343,7 +357,11 @@ async function apply(
       })
       .onConflictDoNothing()
       .returning({ id: retirementItems.id });
-    if (!item) throw conflict("이미 등록된 체크리스트 코드입니다.");
+    if (!item)
+      throw conflict(
+        "이미 등록된 체크리스트 코드입니다.",
+        "RETIREMENT_CONFLICT",
+      );
     return {
       id: item.id,
       subjectIds: [item.id],
@@ -359,7 +377,10 @@ async function apply(
       .from(retirementItems)
       .orderBy(asc(retirementItems.code));
     if (!items.length)
-      throw conflict("퇴직 체크리스트 기준을 먼저 등록하세요.");
+      throw conflict(
+        "퇴직 체크리스트 기준을 먼저 등록하세요.",
+        "RETIREMENT_CONFLICT",
+      );
     const [row] = await tx
       .insert(retirementCases)
       .values({
@@ -378,7 +399,11 @@ async function apply(
       })
       .onConflictDoNothing()
       .returning({ id: retirementCases.id });
-    if (!row) throw conflict("이미 등록된 퇴직 처리 건이 있습니다.");
+    if (!row)
+      throw conflict(
+        "이미 등록된 퇴직 처리 건이 있습니다.",
+        "RETIREMENT_CONFLICT",
+      );
     return {
       id: row.id,
       subjectIds: [row.id, employee.id],
@@ -390,12 +415,17 @@ async function apply(
     .from(retirementCases)
     .where(eq(retirementCases.id, command.caseId))
     .for("update");
-  if (!row)
-    throw new ApiError(404, "NOT_FOUND", "퇴직 처리 건을 찾을 수 없습니다.");
+  if (!row) throw notFound("퇴직 처리 건을 찾을 수 없습니다.");
   if (row.rowVersion !== command.rowVersion)
-    throw conflict("퇴직 처리 건이 변경되었습니다. 다시 조회하세요.");
+    throw conflict(
+      "퇴직 처리 건이 변경되었습니다. 다시 조회하세요.",
+      "RETIREMENT_CONFLICT",
+    );
   if (row.status !== "DRAFT")
-    throw conflict("진행 중인 퇴직 처리 건만 변경할 수 있습니다.");
+    throw conflict(
+      "진행 중인 퇴직 처리 건만 변경할 수 있습니다.",
+      "RETIREMENT_CONFLICT",
+    );
   if (command.action === "confirm") {
     const subjectIds = await confirm(tx, row, actor, await serverTime(tx));
     return {
@@ -480,7 +510,10 @@ export async function changeRetirement(
       if (prior) {
         if (prior.authzVersion !== actor.authzVersion) throw denied();
         if (prior.payloadHash !== hash)
-          throw conflict("요청 ID가 다른 내용에 사용되었습니다.");
+          throw conflict(
+            "요청 ID가 다른 내용에 사용되었습니다.",
+            "RETIREMENT_CONFLICT",
+          );
         return prior.result as { id: string };
       }
       const change = await apply(tx, actor, command);

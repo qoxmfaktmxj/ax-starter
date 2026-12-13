@@ -14,6 +14,7 @@ import {
   inventoryValuationMovements as values,
   inventoryValuationSettings as settings,
 } from "./valuation-tables";
+import { conflict } from "../errors";
 
 export const InventoryNumber = Decimal.clone({
   precision: 72,
@@ -21,8 +22,6 @@ export const InventoryNumber = Decimal.clone({
 });
 const invalid = (message: string) =>
   new ApiError(400, "INVALID_INVENTORY_VALUATION", message);
-const conflict = (message: string) =>
-  new ApiError(409, "INVENTORY_VALUATION_CONFLICT", message);
 type Balance = { quantity: string; amount: string };
 type Leg = {
   id: string;
@@ -67,7 +66,10 @@ export async function postInventoryValuation(
   if (!receivesCost && receipt)
     throw invalid("이 수불 유형에는 입고 단가를 입력할 수 없습니다.");
   if (postingDate < config.openedDate)
-    throw conflict("재고평가 개시일 이전에는 평가 전기할 수 없습니다.");
+    throw conflict(
+      "재고평가 개시일 이전에는 평가 전기할 수 없습니다.",
+      "INVENTORY_VALUATION_CONFLICT",
+    );
 
   const outgoingByItem = new Map<string, Decimal>();
   let outgoing = new InventoryNumber(0);
@@ -87,7 +89,10 @@ export async function postInventoryValuation(
       amount.isNegative() ||
       (quantity.isZero() && !amount.isZero())
     )
-      throw conflict("평가 잔액이 수량 원장과 일치하지 않습니다.");
+      throw conflict(
+        "평가 잔액이 수량 원장과 일치하지 않습니다.",
+        "INVENTORY_VALUATION_CONFLICT",
+      );
     const next = {
       orgId,
       itemId: leg.itemId,
@@ -142,7 +147,10 @@ export async function postInventoryValuation(
     const amount = new InventoryNumber(before.amount);
     const quantity = new InventoryNumber(before.quantity);
     if (quantity.lt(change.abs()))
-      throw conflict("평가 잔액과 실제 재고 수량을 대사하세요.");
+      throw conflict(
+        "평가 잔액과 실제 재고 수량을 대사하세요.",
+        "INVENTORY_VALUATION_CONFLICT",
+      );
     let cost = quantity.eq(change.abs())
       ? amount
       : amount.times(change.abs()).div(quantity).toDecimalPlaces(0);
@@ -150,7 +158,10 @@ export async function postInventoryValuation(
     if (purchaseReturn) {
       const restored = returnCosts?.get(leg.itemId);
       if (restored === undefined)
-        throw conflict("원입고 평가원가를 확인할 수 없습니다.");
+        throw conflict(
+          "원입고 평가원가를 확인할 수 없습니다.",
+          "INVENTORY_VALUATION_CONFLICT",
+        );
       clearing = clearing.plus(restored);
       if (!quantity.eq(change.abs()))
         cost = InventoryNumber.min(amount, restored);
@@ -176,7 +187,10 @@ export async function postInventoryValuation(
     } else if (returning) {
       const restored = returnCosts?.get(leg.itemId);
       if (restored === undefined)
-        throw conflict("원출고 평가원가를 확인할 수 없습니다.");
+        throw conflict(
+          "원출고 평가원가를 확인할 수 없습니다.",
+          "INVENTORY_VALUATION_CONFLICT",
+        );
       value = new InventoryNumber(restored);
     } else if (
       [
@@ -187,7 +201,11 @@ export async function postInventoryValuation(
       ].includes(entry.kind)
     ) {
       const cost = outgoingByItem.get(leg.itemId);
-      if (!cost) throw conflict("이동 입고와 대응하는 출고 원가가 없습니다.");
+      if (!cost)
+        throw conflict(
+          "이동 입고와 대응하는 출고 원가가 없습니다.",
+          "INVENTORY_VALUATION_CONFLICT",
+        );
       outgoingByItem.delete(leg.itemId);
       value = cost;
     } else value = outgoing;
@@ -209,7 +227,10 @@ export async function postInventoryValuation(
             ? entry.kind
             : "NO_GL";
   if (kind === "NO_GL" && !incoming.eq(outgoing))
-    throw conflict("입출고 원가 합계가 일치하지 않습니다.");
+    throw conflict(
+      "입출고 원가 합계가 일치하지 않습니다.",
+      "INVENTORY_VALUATION_CONFLICT",
+    );
   const touched = new Map(
     legs.map((leg) => [leg.itemId + leg.warehouseId, leg]),
   );
@@ -226,7 +247,10 @@ export async function postInventoryValuation(
         ),
       );
     if (!new InventoryNumber(actual.quantity).eq((await balance(leg)).quantity))
-      throw conflict("평가 잔액과 실제 재고 수량을 대사하세요.");
+      throw conflict(
+        "평가 잔액과 실제 재고 수량을 대사하세요.",
+        "INVENTORY_VALUATION_CONFLICT",
+      );
   }
   const journal = await postInventoryAccounting(tx, ctx, {
     id: entry.id,

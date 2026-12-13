@@ -7,7 +7,6 @@ import {
 } from "../../contracts/performance";
 import { policyForRole, type ExecutionContext } from "../../core/authz";
 import { businessDate } from "../../core/time-zone";
-import { ApiError } from "../auth/context";
 import {
   approvalActor,
   approvalWrite,
@@ -22,15 +21,16 @@ import {
   performanceCycles as cycles,
   performanceReviews as reviews,
 } from "./tables";
+import {
+  conflict,
+  forbidden as _forbidden,
+  invalid,
+  notFound,
+} from "../errors";
 
 type Actor = Awaited<ReturnType<typeof approvalActor>>;
-const forbidden = () =>
-  new ApiError(403, "FORBIDDEN", "평가 업무 권한을 확인하세요.");
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
-const conflict = (message: string) =>
-  new ApiError(409, "PERFORMANCE_CONFLICT", message);
-const missing = () =>
-  new ApiError(404, "NOT_FOUND", "접근 범위에서 평가를 찾을 수 없습니다.");
+const forbidden = () => _forbidden("평가 업무 권한을 확인하세요.");
+const missing = () => notFound("접근 범위에서 평가를 찾을 수 없습니다.");
 
 function manages(ctx: ExecutionContext, actor: Actor, write = false) {
   const current = policyForRole(actor.roleCode).fieldGrants.evaluation;
@@ -183,8 +183,7 @@ async function findEmployee(tx: ApprovalTx, orgId: string, number: string) {
       ),
     )
     .for("share");
-  if (!person)
-    throw new ApiError(404, "NOT_FOUND", "평가 조직의 활성 사원을 확인하세요.");
+  if (!person) throw notFound("평가 조직의 활성 사원을 확인하세요.");
   return person;
 }
 
@@ -239,14 +238,20 @@ export async function writePerformance(ctx: ExecutionContext, input: unknown) {
             .for("update");
           if (!cycle) throw missing();
           if (cycle.rowVersion !== data.rowVersion)
-            throw conflict("평가 기간이 변경되었습니다. 다시 조회하세요.");
+            throw conflict(
+              "평가 기간이 변경되었습니다. 다시 조회하세요.",
+              "PERFORMANCE_CONFLICT",
+            );
           const [review] = await tx
             .select({ id: reviews.id })
             .from(reviews)
             .where(eq(reviews.cycleId, cycle.id))
             .limit(1);
           if (review)
-            throw conflict("평가자가 배정된 기간은 기준을 변경할 수 없습니다.");
+            throw conflict(
+              "평가자가 배정된 기간은 기준을 변경할 수 없습니다.",
+              "PERFORMANCE_CONFLICT",
+            );
           await tx
             .update(cycles)
             .set({ ...values, rowVersion: cycle.rowVersion + 1 })
@@ -275,7 +280,10 @@ export async function writePerformance(ctx: ExecutionContext, input: unknown) {
         data,
         async () => {
           if (businessDate(new Date()) > cycle.endsOn)
-            throw conflict("종료된 평가 기간에 배정할 수 없습니다.");
+            throw conflict(
+              "종료된 평가 기간에 배정할 수 없습니다.",
+              "PERFORMANCE_CONFLICT",
+            );
           if (data.employeeNo === data.evaluatorNo)
             throw invalid("대상 사원과 평가자는 달라야 합니다.");
           const employee = await findEmployee(tx, cycle.orgId, data.employeeNo);
@@ -318,6 +326,7 @@ export async function writePerformance(ctx: ExecutionContext, input: unknown) {
           )
             throw conflict(
               "평가 배정 상태가 바뀌었거나 이미 결과를 제출했습니다.",
+              "PERFORMANCE_CONFLICT",
             );
           const snapshot = {
             title: cycle.title,
@@ -377,7 +386,10 @@ export async function writePerformance(ctx: ExecutionContext, input: unknown) {
       data,
       async () => {
         if (row.rowVersion !== data.rowVersion || row.finalizedAt)
-          throw conflict("평가 상태가 변경되었습니다. 다시 조회하세요.");
+          throw conflict(
+            "평가 상태가 변경되었습니다. 다시 조회하세요.",
+            "PERFORMANCE_CONFLICT",
+          );
         if (data.action === "submit") {
           const today = businessDate(new Date());
           if (
@@ -385,11 +397,17 @@ export async function writePerformance(ctx: ExecutionContext, input: unknown) {
             today < row.snapshot.beginsOn ||
             today > row.snapshot.endsOn
           )
-            throw conflict("평가 기간 중 한 번만 결과를 제출할 수 있습니다.");
+            throw conflict(
+              "평가 기간 중 한 번만 결과를 제출할 수 있습니다.",
+              "PERFORMANCE_CONFLICT",
+            );
           if (data.scores.length !== row.snapshot.criteria.length)
             throw invalid("모든 평가 기준의 점수를 입력하세요.");
         } else if (!row.submittedAt || !row.result)
-          throw conflict("평가자가 제출한 결과만 확정할 수 있습니다.");
+          throw conflict(
+            "평가자가 제출한 결과만 확정할 수 있습니다.",
+            "PERFORMANCE_CONFLICT",
+          );
 
         const now = new Date();
         const changes =

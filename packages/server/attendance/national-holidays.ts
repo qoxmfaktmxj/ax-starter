@@ -21,7 +21,7 @@ import {
   digest,
   type ApprovalTx,
 } from "../approvals/service";
-import { ApiError } from "../auth/context";
+
 import { db } from "../db";
 import {
   dayWorkClosures,
@@ -33,22 +33,15 @@ import { leaveRequests } from "../leave/tables";
 import { access } from "./calendar";
 import { workCalendarDays } from "./calendar-tables";
 import { lockWorkCalendar } from "./schedule";
+import { conflict as _conflict, invalid, notFound } from "../errors";
 
 const operation = "attendance.calendar.national";
-const missing = () =>
-  new ApiError(404, "NOT_FOUND", "관리할 조직을 찾을 수 없습니다.");
-const conflict = (message: string) =>
-  new ApiError(409, "WORK_CONFLICT", message);
+const missing = () => notFound("관리할 조직을 찾을 수 없습니다.");
 type Org = { id: string; name: string };
 
 function yearData(year: number) {
   const data = nationalHolidays(year);
-  if (!data)
-    throw new ApiError(
-      422,
-      "VALIDATION",
-      "해당 연도의 국가 공휴일 데이터가 없습니다.",
-    );
+  if (!data) throw invalid("해당 연도의 국가 공휴일 데이터가 없습니다.");
   return data;
 }
 
@@ -214,8 +207,9 @@ export function applyNationalHolidays(
       async () => {
         const datasetVersion = nationalHolidayDataset.version;
         if (input.datasetVersion !== datasetVersion)
-          throw conflict(
+          throw _conflict(
             "국가 공휴일 데이터 버전이 바뀌었습니다. 다시 미리 보세요.",
+            "WORK_CONFLICT",
           );
         const { rows, counts } = await classify(
           tx,
@@ -224,7 +218,10 @@ export function applyNationalHolidays(
           data.holidays,
         );
         if (previewVersion(input.year, rows) !== input.version)
-          throw conflict("미리 본 뒤 달력이 바뀌었습니다. 다시 미리 보세요.");
+          throw _conflict(
+            "미리 본 뒤 달력이 바뀌었습니다. 다시 미리 보세요.",
+            "WORK_CONFLICT",
+          );
         const additions = rows.filter((row) => row.status === "ADD");
         const inserted = additions.length
           ? await tx

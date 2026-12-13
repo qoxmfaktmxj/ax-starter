@@ -20,14 +20,11 @@ import {
 } from "../db/schema";
 import { writeAudit } from "../employees/service";
 import { recruitmentCandidates, recruitmentPostings } from "./tables";
+import { conflict, forbidden, invalid, notFound } from "../errors";
 
 const operation = "recruiting.change";
 const pageSize = 25;
-const denied = () =>
-  new ApiError(403, "FORBIDDEN", "채용과 입사를 관리할 권한이 없습니다.");
-const conflict = (message: string) =>
-  new ApiError(409, "RECRUITMENT_CONFLICT", message);
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
+const denied = () => forbidden("채용과 입사를 관리할 권한이 없습니다.");
 
 async function authorize(tx: Tx, ctx: ExecutionContext, write: boolean) {
   if (
@@ -90,7 +87,7 @@ export async function getRecruiting(
         query.postingId &&
         !postings.some((posting) => posting.id === query.postingId)
       )
-        throw new ApiError(404, "NOT_FOUND", "채용공고를 찾을 수 없습니다.");
+        throw notFound("채용공고를 찾을 수 없습니다.");
       const orgs = await tx
         .select({
           id: organizations.id,
@@ -158,7 +155,11 @@ async function apply(tx: Tx, cmd: RecruitmentCommand, canHire: boolean) {
       })
       .onConflictDoNothing()
       .returning({ id: recruitmentPostings.id });
-    if (!posting) throw conflict("이미 등록된 채용공고 코드입니다.");
+    if (!posting)
+      throw conflict(
+        "이미 등록된 채용공고 코드입니다.",
+        "RECRUITMENT_CONFLICT",
+      );
     return {
       id: posting.id,
       subjectIds: [posting.id],
@@ -171,12 +172,15 @@ async function apply(tx: Tx, cmd: RecruitmentCommand, canHire: boolean) {
       .from(recruitmentPostings)
       .where(eq(recruitmentPostings.id, cmd.postingId))
       .for("update");
-    if (!posting)
-      throw new ApiError(404, "NOT_FOUND", "채용공고를 찾을 수 없습니다.");
-    if (!posting.isOpen) throw conflict("접수가 종료된 채용공고입니다.");
+    if (!posting) throw notFound("채용공고를 찾을 수 없습니다.");
+    if (!posting.isOpen)
+      throw conflict("접수가 종료된 채용공고입니다.", "RECRUITMENT_CONFLICT");
     if (cmd.action === "closePosting") {
       if (posting.rowVersion !== cmd.rowVersion)
-        throw conflict("채용공고가 변경되었습니다. 다시 조회하세요.");
+        throw conflict(
+          "채용공고가 변경되었습니다. 다시 조회하세요.",
+          "RECRUITMENT_CONFLICT",
+        );
       await tx
         .update(recruitmentPostings)
         .set({ isOpen: false, rowVersion: posting.rowVersion + 1 })
@@ -193,7 +197,10 @@ async function apply(tx: Tx, cmd: RecruitmentCommand, canHire: boolean) {
       .onConflictDoNothing()
       .returning({ id: recruitmentCandidates.id });
     if (!candidate)
-      throw conflict("이메일이 같은 지원자가 공고에 등록되어 있습니다.");
+      throw conflict(
+        "이메일이 같은 지원자가 공고에 등록되어 있습니다.",
+        "RECRUITMENT_CONFLICT",
+      );
     return {
       id: candidate.id,
       subjectIds: [posting.id, candidate.id],
@@ -205,10 +212,12 @@ async function apply(tx: Tx, cmd: RecruitmentCommand, canHire: boolean) {
     .from(recruitmentCandidates)
     .where(eq(recruitmentCandidates.id, cmd.candidateId))
     .for("update");
-  if (!candidate)
-    throw new ApiError(404, "NOT_FOUND", "지원자를 찾을 수 없습니다.");
+  if (!candidate) throw notFound("지원자를 찾을 수 없습니다.");
   if (candidate.rowVersion !== cmd.rowVersion)
-    throw conflict("지원자 상태가 변경되었습니다. 다시 조회하세요.");
+    throw conflict(
+      "지원자 상태가 변경되었습니다. 다시 조회하세요.",
+      "RECRUITMENT_CONFLICT",
+    );
   const subjectIds = [candidate.id, candidate.postingId];
   const update: Partial<typeof recruitmentCandidates.$inferInsert> = {
     rowVersion: candidate.rowVersion + 1,
@@ -216,7 +225,10 @@ async function apply(tx: Tx, cmd: RecruitmentCommand, canHire: boolean) {
   const fields = ["stage"];
   if (cmd.action === "scheduleInterview") {
     if (candidate.stage !== "APPLIED" && candidate.stage !== "INTERVIEW")
-      throw conflict("현재 단계에서는 면접 일시를 등록할 수 없습니다.");
+      throw conflict(
+        "현재 단계에서는 면접 일시를 등록할 수 없습니다.",
+        "RECRUITMENT_CONFLICT",
+      );
     update.stage = "INTERVIEW";
     update.interviewAt = new Date(cmd.interviewAt + businessUtcOffset);
     fields.push("interviewAt");
@@ -226,18 +238,25 @@ async function apply(tx: Tx, cmd: RecruitmentCommand, canHire: boolean) {
       !candidate.interviewAt ||
       candidate.interviewAt > (await serverTime(tx))
     )
-      throw conflict("면접 일시가 지난 지원자만 합격 처리할 수 있습니다.");
+      throw conflict(
+        "면접 일시가 지난 지원자만 합격 처리할 수 있습니다.",
+        "RECRUITMENT_CONFLICT",
+      );
     update.stage = "PASSED";
   } else if (cmd.action === "reject") {
     if (candidate.stage !== "INTERVIEW" && candidate.stage !== "APPLIED")
       throw conflict(
         "접수 또는 면접 단계의 지원자만 불합격 처리할 수 있습니다.",
+        "RECRUITMENT_CONFLICT",
       );
     update.stage = "REJECTED";
   } else if (cmd.action === "hire") {
     if (!canHire) throw denied();
     if (candidate.stage !== "PASSED" || !candidate.interviewAt)
-      throw conflict("합격 지원자만 사원 원장에 등록할 수 있습니다.");
+      throw conflict(
+        "합격 지원자만 사원 원장에 등록할 수 있습니다.",
+        "RECRUITMENT_CONFLICT",
+      );
     const today = businessDate(await serverTime(tx));
     if (
       cmd.hireDate > today ||
@@ -268,7 +287,10 @@ async function apply(tx: Tx, cmd: RecruitmentCommand, canHire: boolean) {
       )
       .limit(1);
     if (duplicate || priorHire)
-      throw conflict("이메일이 같은 사원이 이미 원장에 등록되어 있습니다.");
+      throw conflict(
+        "이메일이 같은 사원이 이미 원장에 등록되어 있습니다.",
+        "RECRUITMENT_CONFLICT",
+      );
     const [posting] = await tx
       .select()
       .from(recruitmentPostings)
@@ -286,7 +308,8 @@ async function apply(tx: Tx, cmd: RecruitmentCommand, canHire: boolean) {
       })
       .onConflictDoNothing({ target: employees.employeeNo })
       .returning({ id: employees.id });
-    if (!employee) throw conflict("이미 등록된 사번입니다.");
+    if (!employee)
+      throw conflict("이미 등록된 사번입니다.", "RECRUITMENT_CONFLICT");
     update.stage = "HIRED";
     update.employeeId = employee.id;
     update.hireDate = cmd.hireDate;
@@ -325,7 +348,10 @@ export async function changeRecruiting(
       if (prior) {
         if (prior.authzVersion !== actor.authzVersion) throw denied();
         if (prior.payloadHash !== hash)
-          throw conflict("요청 ID가 다른 내용에 사용되었습니다.");
+          throw conflict(
+            "요청 ID가 다른 내용에 사용되었습니다.",
+            "RECRUITMENT_CONFLICT",
+          );
         return prior.result as { id: string };
       }
       const change = await apply(tx, command, canHire);

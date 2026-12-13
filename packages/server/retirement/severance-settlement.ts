@@ -9,19 +9,16 @@ import {
 } from "../../core/severance-tax";
 import type { approvalActor, ApprovalTx } from "../approvals/service";
 import { serverTime } from "../attendance/service";
-import { ApiError } from "../auth/context";
 import { auditEvents } from "../db/schema";
 import { createPostedJournal } from "../finance/service";
 import { financeAccounts } from "../finance/tables";
 import { severanceCases } from "./severance-tables";
+import { conflict, invalid } from "../errors";
 
 type SettleInput = Extract<
   ReturnType<typeof severanceCommand.parse>,
   { action: "settle" }
 >;
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
-const conflict = (message: string) =>
-  new ApiError(409, "SEVERANCE_CONFLICT", message);
 
 async function postingLines(
   tx: ApprovalTx,
@@ -65,11 +62,18 @@ export async function settleSeverance(
     .from(severanceCases)
     .where(eq(severanceCases.caseId, input.caseId))
     .for("update");
-  if (!draft?.finalizedAt) throw conflict("퇴직금 산정을 먼저 확정하세요.");
+  if (!draft?.finalizedAt)
+    throw conflict("퇴직금 산정을 먼저 확정하세요.", "SEVERANCE_CONFLICT");
   if (draft.settledAt)
-    throw conflict("이미 퇴직소득세와 지급 전표를 확정했습니다.");
+    throw conflict(
+      "이미 퇴직소득세와 지급 전표를 확정했습니다.",
+      "SEVERANCE_CONFLICT",
+    );
   if (draft.rowVersion !== input.rowVersion)
-    throw conflict("퇴직금 초안이 변경되었습니다. 다시 조회하세요.");
+    throw conflict(
+      "퇴직금 초안이 변경되었습니다. 다시 조회하세요.",
+      "SEVERANCE_CONFLICT",
+    );
   const { snapshot } = draft;
   const gross = snapshot.result.grossWon;
   if (snapshot.result.status !== "CALCULATED" || !gross || gross === "0")

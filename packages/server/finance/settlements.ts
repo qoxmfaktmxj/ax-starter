@@ -52,8 +52,8 @@ import {
   financeOpenItems as items,
   financeSettlements as settlements,
 } from "./tables";
+import { invalid, notFound } from "../errors";
 
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
 const receiptFields = {
   id: purchaseReceipts.id,
   orderSequence: purchaseOrders.number,
@@ -192,14 +192,12 @@ export async function postPurchaseInvoice(
             eq(approvalRequests.id, purchaseOrders.approvalId),
           )
           .where(eq(purchaseReceipts.id, input.receiptId));
-        if (!source)
-          throw new ApiError(404, "NOT_FOUND", "입고 행을 찾을 수 없습니다.");
+        if (!source) throw notFound("입고 행을 찾을 수 없습니다.");
         await lockInventory(tx, source.orgId);
         const [receipt] = await receiptRows(tx)
           .where(eq(purchaseReceipts.id, input.receiptId))
           .for("update", { of: purchaseReceipts });
-        if (!receipt)
-          throw new ApiError(404, "NOT_FOUND", "입고 행을 찾을 수 없습니다.");
+        if (!receipt) throw notFound("입고 행을 찾을 수 없습니다.");
         const [existing] = await tx
           .select({ id: items.id })
           .from(items)
@@ -411,8 +409,7 @@ export async function settleFinanceItem(ctx: ExecutionContext, body: unknown) {
           .innerJoin(journals, eq(items.id, journals.id))
           .where(eq(items.id, input.id))
           .for("update", { of: items });
-        if (!row)
-          throw new ApiError(404, "NOT_FOUND", "청구를 찾을 수 없습니다.");
+        if (!row) throw notFound("청구를 찾을 수 없습니다.");
         if (row.item.rowVersion !== input.rowVersion) throw conflict();
         if (input.postingDate < row.invoiceDate)
           throw invalid("수납/지급일은 청구일과 같거나 이후여야 합니다.");

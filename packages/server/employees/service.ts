@@ -26,22 +26,22 @@ import {
   employees,
   organizations,
 } from "../db/schema";
+import { forbidden, invalid, notFound } from "../errors";
 
 function actorId(ctx: ExecutionContext): string {
   if (ctx.principal.kind !== "user")
-    throw new ApiError(403, "FORBIDDEN", "사용자 문맥이 필요합니다");
+    throw forbidden("사용자 문맥이 필요합니다");
   return ctx.principal.actorId;
 }
 
 export function scopeSql(ctx: ExecutionContext): SQL {
   if (ctx.dataScope === "ALL") return sql`true`;
-  if (ctx.principal.kind !== "user")
-    throw new ApiError(403, "FORBIDDEN", "접근 범위가 없습니다");
+  if (ctx.principal.kind !== "user") throw forbidden("접근 범위가 없습니다");
   if (ctx.dataScope === "ORG" && ctx.principal.orgId)
     return eq(employees.orgId, ctx.principal.orgId);
   if (ctx.dataScope === "SELF" && ctx.principal.employeeId)
     return eq(employees.id, ctx.principal.employeeId);
-  throw new ApiError(403, "FORBIDDEN", "접근 범위가 없습니다");
+  throw forbidden("접근 범위가 없습니다");
 }
 
 export async function writeAudit(
@@ -68,7 +68,7 @@ export async function queryEmployees(
   forExport = false,
 ): Promise<{ rows: EmployeeRow[]; cappedCount: number; countCapped: boolean }> {
   if (!can(ctx, forExport ? "emp.export" : "emp.read"))
-    throw new ApiError(403, "FORBIDDEN", "조회 권한이 없습니다");
+    throw forbidden("조회 권한이 없습니다");
   const conditions: SQL[] = [isNull(employees.deletedAt), scopeSql(ctx)];
   if (query.filters.employeeNo)
     conditions.push(
@@ -152,7 +152,7 @@ export async function getEmployee(
   forExport = false,
 ): Promise<EmployeeRow> {
   if (!can(ctx, forExport ? "emp.export" : "emp.read"))
-    throw new ApiError(403, "FORBIDDEN", "조회 권한이 없습니다");
+    throw forbidden("조회 권한이 없습니다");
   const [row] = await db
     .select({
       employee: employees,
@@ -165,7 +165,7 @@ export async function getEmployee(
       and(eq(employees.id, id), isNull(employees.deletedAt), scopeSql(ctx)),
     )
     .limit(1);
-  if (!row) throw new ApiError(404, "NOT_FOUND", "사원을 찾을 수 없습니다");
+  if (!row) throw notFound("사원을 찾을 수 없습니다");
   if (canReadField(ctx, "salary") && !forExport)
     await writeAudit(ctx, "employee.sensitive_read", "SUCCESS", [id]);
   return projectEmployee(
@@ -194,7 +194,7 @@ export async function saveBatch(
 ): Promise<{ status: number; result: BatchSaveResult }> {
   const actor = actorId(ctx);
   if (ctx.principal.kind !== "user")
-    throw new ApiError(403, "FORBIDDEN", "사용자 문맥이 필요합니다");
+    throw forbidden("사용자 문맥이 필요합니다");
   const principal = ctx.principal;
   for (const change of request.changes) {
     const permission =
@@ -205,16 +205,16 @@ export async function saveBatch(
           : "emp.update";
     if (!can(ctx, permission)) {
       await writeAudit(ctx, "employee.batch", "DENIED");
-      throw new ApiError(403, "FORBIDDEN", "저장 권한이 없습니다");
+      throw forbidden("저장 권한이 없습니다");
     }
     if (change.kind !== "delete") {
       if ("monthlySalary" in change.values && !ctx.fieldGrants.salary?.write) {
         await writeAudit(ctx, "employee.batch", "DENIED");
-        throw new ApiError(403, "FORBIDDEN", "급여 수정 권한이 없습니다");
+        throw forbidden("급여 수정 권한이 없습니다");
       }
       if ("email" in change.values && !ctx.fieldGrants.contact?.write) {
         await writeAudit(ctx, "employee.batch", "DENIED");
-        throw new ApiError(403, "FORBIDDEN", "연락처 수정 권한이 없습니다");
+        throw forbidden("연락처 수정 권한이 없습니다");
       }
     }
   }
@@ -251,7 +251,7 @@ export async function saveBatch(
         !currentActor?.active ||
         currentActor.authzVersion !== principal.authzVersion
       )
-        throw new ApiError(403, "FORBIDDEN", "권한이 변경되었습니다");
+        throw forbidden("권한이 변경되었습니다");
       if (prior) {
         if (prior.payloadHash !== payloadHash)
           throw new ApiError(
@@ -260,7 +260,7 @@ export async function saveBatch(
             "같은 요청 ID에 다른 내용이 있습니다",
           );
         if (prior.authzVersion !== currentActor.authzVersion)
-          throw new ApiError(403, "FORBIDDEN", "권한이 변경되었습니다");
+          throw forbidden("권한이 변경되었습니다");
         return {
           status: prior.httpStatus,
           result: prior.result as BatchSaveResult,
@@ -289,12 +289,7 @@ export async function saveBatch(
           )
           .for("update")
           .limit(1);
-        if (!row)
-          throw new ApiError(
-            404,
-            "NOT_FOUND",
-            "저장 대상 사원을 찾을 수 없습니다",
-          );
+        if (!row) throw notFound("저장 대상 사원을 찾을 수 없습니다");
         targetRows.set(id, row);
       }
 
@@ -446,8 +441,7 @@ export async function saveBatch(
     );
     if (error instanceof ApiError) throw error;
     if (typeof error === "object" && error && "code" in error) {
-      if (error.code === "23505")
-        throw new ApiError(422, "VALIDATION", "이미 사용 중인 사번입니다");
+      if (error.code === "23505") throw invalid("이미 사용 중인 사번입니다");
       if (error.code === "55P03" || error.code === "57014")
         throw new ApiError(503, "RETRY", "잠시 후 다시 저장하세요");
     }

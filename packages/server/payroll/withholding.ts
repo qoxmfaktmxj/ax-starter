@@ -9,6 +9,7 @@ import { ApiError } from "../auth/context";
 import { db } from "../db";
 import { requireManager } from "./access";
 import table from "./withholding-table.json";
+import { invalid } from "../errors";
 
 const homeTax = "https://teht.hometax.go.kr/doc/sf/a/a/";
 const sourceName = encodeURIComponent("근로소득 간이세액표_");
@@ -105,11 +106,7 @@ export async function readWithholdingQuote(
 ) {
   const parsed = withholdingQuery.safeParse(input);
   if (!parsed.success)
-    throw new ApiError(
-      422,
-      "VALIDATION",
-      "지급일, 과세 월급, 공제대상가족과 자녀 수를 확인하세요.",
-    );
+    throw invalid("지급일, 과세 월급, 공제대상가족과 자녀 수를 확인하세요.");
   return db.transaction(async (tx) => {
     requireManager(ctx, await approvalActor(tx, ctx));
     return quoteWithholding(parsed.data.payDate, parsed.data.inputs);

@@ -6,7 +6,7 @@ import type {
 } from "../../contracts/sales-return";
 import type { ExecutionContext } from "../../core/authz";
 import type { ApprovalTx } from "../approvals/service";
-import { ApiError } from "../auth/context";
+
 import { documentNumber } from "../../core/document-number";
 import {
   inventoryLotMovements,
@@ -22,11 +22,9 @@ import {
 import { inventoryValuationMovements } from "../manufacturing/valuation-tables";
 import { salesReturns, salesReturnLines } from "./return-tables";
 import { salesDocuments } from "./tables";
+import { conflict, invalid } from "../errors";
 
 type Delivery = typeof salesDocuments.$inferSelect;
-const conflict = (message: string) =>
-  new ApiError(409, "SALES_RETURN_CONFLICT", message);
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
 const quantity = (value: string) => new InventoryNumber(value);
 const available = (total: string, used: string) =>
   InventoryNumber.max(0, quantity(total).minus(used)).toFixed();
@@ -269,7 +267,10 @@ export async function postSalesReturn(
       !original ||
       !quantity(original.quantity).eq(quantity(balance.delivered).neg())
     )
-      throw conflict("원납품 품목의 출고 수량을 확인할 수 없습니다.");
+      throw conflict(
+        "원납품 품목의 출고 수량을 확인할 수 없습니다.",
+        "SALES_RETURN_CONFLICT",
+      );
     const eligible =
       line.invoiceId === null
         ? balance.unbilled
@@ -277,19 +278,27 @@ export async function postSalesReturn(
     if (eligible === undefined || quantity(line.quantity).gt(eligible))
       throw conflict(
         "원납품의 미청구 또는 선택한 원청구 반품 가능 수량을 초과했습니다.",
+        "SALES_RETURN_CONFLICT",
       );
     const already = quantities.get(line.itemId) ?? quantity("0");
     const total = already.plus(line.quantity);
     if (total.gt(balance.returnable))
-      throw conflict("원납품의 남은 반품 수량을 초과했습니다.");
+      throw conflict(
+        "원납품의 남은 반품 수량을 초과했습니다.",
+        "SALES_RETURN_CONFLICT",
+      );
     if (valued && original.amount === null)
-      throw conflict("원출고 평가원가를 확인할 수 없습니다.");
+      throw conflict(
+        "원출고 평가원가를 확인할 수 없습니다.",
+        "SALES_RETURN_CONFLICT",
+      );
     if (
       facts.tracked.some((row) => row.itemId === line.itemId) &&
       !facts.shippedLots.some((row) => row.itemId === line.itemId)
     )
       throw conflict(
         "로트 추적 개시 이전 출고의 원본 로트를 확인할 수 없습니다.",
+        "SALES_RETURN_CONFLICT",
       );
     let cost: string | null = null;
     if (original.amount !== null) {
@@ -311,7 +320,10 @@ export async function postSalesReturn(
     if (lot.warehouseId !== input.warehouseId || !quantities.has(lot.itemId))
       throw invalid("반품 품목과 창고에 맞춰 원납품 로트를 배부하세요.");
     if (!option || quantity(lot.quantity).gt(option.quantity))
-      throw conflict("원납품 로트의 남은 반품 수량을 초과했습니다.");
+      throw conflict(
+        "원납품 로트의 남은 반품 수량을 초과했습니다.",
+        "SALES_RETURN_CONFLICT",
+      );
   }
   const entry = await postSalesReturnStock(
     tx,

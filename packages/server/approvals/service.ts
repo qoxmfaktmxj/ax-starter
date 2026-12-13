@@ -37,6 +37,12 @@ import {
   type ApprovalPage,
 } from "../../contracts/approvals";
 import { writeAudit } from "../employees/service";
+import {
+  conflict as _conflict,
+  forbidden,
+  invalid,
+  notFound as _notFound,
+} from "../errors";
 
 export type ApprovalTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Account = typeof appUsers.$inferSelect;
@@ -46,14 +52,9 @@ type Assignee = Pick<
   Step,
   "accountId" | "employeeId" | "requiredOrgId" | "name" | "label"
 >;
-export const notFound = () =>
-  new ApiError(404, "NOT_FOUND", "신청서를 찾을 수 없습니다.");
+export const notFound = () => _notFound("신청서를 찾을 수 없습니다.");
 export const conflict = () =>
-  new ApiError(
-    409,
-    "VERSION_CONFLICT",
-    "처리 상태가 바뀌었습니다. 다시 조회하세요.",
-  );
+  _conflict("처리 상태가 바뀌었습니다. 다시 조회하세요.", "VERSION_CONFLICT");
 export function digest(value: unknown) {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex");
 }
@@ -64,7 +65,7 @@ export async function approvalActor(
   writing = false,
 ) {
   if (ctx.principal.kind !== "user")
-    throw new ApiError(403, "FORBIDDEN", "사용자 계정이 필요합니다.");
+    throw forbidden("사용자 계정이 필요합니다.");
   const id = ctx.principal.actorId;
   if (writing)
     await tx.execute(
@@ -73,7 +74,7 @@ export async function approvalActor(
   const query = tx.select().from(appUsers).where(eq(appUsers.id, id));
   const [actor] = await (writing ? query.for("share") : query);
   if (!actor?.active || actor.authzVersion !== ctx.principal.authzVersion)
-    throw new ApiError(403, "FORBIDDEN", "현재 업무 권한을 확인하세요.");
+    throw forbidden("현재 업무 권한을 확인하세요.");
   return actor;
 }
 export function has(ctx: ExecutionContext, actor: Account, p: Permission) {
@@ -84,8 +85,7 @@ export function requireGrant(
   actor: Account,
   p: Permission,
 ) {
-  if (!has(ctx, actor, p))
-    throw new ApiError(403, "FORBIDDEN", "이 작업을 수행할 권한이 없습니다.");
+  if (!has(ctx, actor, p)) throw forbidden("이 작업을 수행할 권한이 없습니다.");
 }
 export async function approvalWrite<T>(
   ctx: ExecutionContext,
@@ -132,7 +132,7 @@ export async function command<T extends { id: string }>(
     );
   if (previous) {
     if (previous.authzVersion !== actor.authzVersion)
-      throw new ApiError(403, "FORBIDDEN", "권한이 변경되었습니다.");
+      throw forbidden("권한이 변경되었습니다.");
     if (previous.payloadHash !== hash)
       throw new ApiError(
         409,
@@ -185,8 +185,7 @@ export async function createApproval(
   line: Assignee[],
   policyVersionId?: string,
 ) {
-  if (!line.length)
-    throw new ApiError(422, "VALIDATION", "결재자가 필요합니다.");
+  if (!line.length) throw invalid("결재자가 필요합니다.");
   const [h] = await tx
     .insert(requests)
     .values({ ...header, policyVersionId })
@@ -252,8 +251,7 @@ export async function listApprovals(
       let filter: SQL | undefined;
       if (box === "mine") {
         const kinds = ownedKinds(ctx, actor);
-        if (!kinds.length)
-          throw new ApiError(403, "FORBIDDEN", "신청 조회 권한이 없습니다.");
+        if (!kinds.length) throw forbidden("신청 조회 권한이 없습니다.");
         filter = and(
           eq(requests.ownerId, actor.id),
           inArray(requests.kind, kinds),

@@ -50,13 +50,13 @@ import {
   financeLedgerEntries as ledger,
   financeOpenItems as openItems,
 } from "./tables";
+import { forbidden, invalid, notFound } from "../errors";
 
 export const pageSize = 50;
 export const pageNumber = z.coerce.number().int().min(1).max(10000).default(1);
 export const receivableCode = "1100";
 export const payableCode = "2100";
 export const cashCode = "1010";
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
 
 export function authorize(
   ctx: ExecutionContext,
@@ -64,7 +64,7 @@ export function authorize(
 ) {
   requireGrant(ctx, actor, "finance.manage");
   if (ctx.dataScope !== "ALL" || actor.dataScope !== "ALL")
-    throw new ApiError(403, "FORBIDDEN", "전체 장부 조회 권한이 필요합니다.");
+    throw forbidden("전체 장부 조회 권한이 필요합니다.");
 }
 
 export function journalNumber(sequence: bigint) {
@@ -192,7 +192,7 @@ async function openJournal(tx: ApprovalTx, id: string, rowVersion: number) {
     .from(journals)
     .where(eq(journals.id, id))
     .for("update");
-  if (!row) throw new ApiError(404, "NOT_FOUND", "전표를 찾을 수 없습니다.");
+  if (!row) throw notFound("전표를 찾을 수 없습니다.");
   if (row.rowVersion !== rowVersion) throw conflict();
   if (row.postedAt)
     throw new ApiError(409, "ALREADY_POSTED", "이미 전기한 전표입니다.");
@@ -303,7 +303,7 @@ export async function postFinanceSource(
   source: FinanceSource,
 ): Promise<FinanceJournal> {
   if (ctx.principal.kind !== "user")
-    throw new ApiError(403, "FORBIDDEN", "사용자 계정이 필요합니다.");
+    throw forbidden("사용자 계정이 필요합니다.");
   await assertFinancePostingOpen(tx, source.postingDate);
   const accountChoices =
     source.kind === "SALES_INVOICE"
@@ -491,7 +491,7 @@ export async function postPayrollAccrual(
   },
 ): Promise<FinanceJournal> {
   if (ctx.principal.kind !== "user")
-    throw new ApiError(403, "FORBIDDEN", "사용자 계정이 필요합니다.");
+    throw forbidden("사용자 계정이 필요합니다.");
   await assertFinancePostingOpen(tx, source.postingDate);
   const amounts = payrollPostingAmounts(
     source.gross,

@@ -14,9 +14,14 @@ import {
   reorganizationChanges,
   reorganizations,
 } from "./reorganization-tables";
+import {
+  conflict,
+  forbidden as _forbidden,
+  invalid,
+  notFound,
+} from "../errors";
 
-const forbidden = () =>
-  new ApiError(403, "FORBIDDEN", "전사 조직 기준을 관리할 권한이 없습니다.");
+const forbidden = () => _forbidden("전사 조직 기준을 관리할 권한이 없습니다.");
 export function requireOrgMaster(
   ctx: ExecutionContext,
   actor: Awaited<ReturnType<typeof approvalActor>>,
@@ -24,7 +29,6 @@ export function requireOrgMaster(
   if (actor.dataScope !== "ALL" || ctx.dataScope !== "ALL") throw forbidden();
   requireGrant(ctx, actor, "org.master.manage");
 }
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
 const duplicate = () =>
   new ApiError(409, "CONFLICT", "이미 등록된 부서 코드입니다.");
 const departmentFields = {
@@ -91,12 +95,7 @@ export async function saveDepartment(ctx: ExecutionContext, raw: unknown) {
               .where(eq(organizations.id, id))
               .for("no key update")
           : [];
-        if (id && !target)
-          throw new ApiError(
-            404,
-            "NOT_FOUND",
-            "변경할 부서를 찾을 수 없습니다.",
-          );
+        if (id && !target) throw notFound("변경할 부서를 찾을 수 없습니다.");
         if (target && target.rowVersion !== rowVersion)
           throw new ApiError(
             409,
@@ -123,9 +122,7 @@ export async function saveDepartment(ctx: ExecutionContext, raw: unknown) {
           (id && touched.has(id)) ||
           (values.parentId && touched.has(values.parentId))
         )
-          throw new ApiError(
-            409,
-            "CONFLICT",
+          throw conflict(
             "조직개편 예약에 포함된 부서는 개편안을 취소하거나 적용한 뒤 변경하세요.",
           );
         const hierarchy = await tx

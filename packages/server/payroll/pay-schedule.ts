@@ -18,14 +18,11 @@ import {
 import { requireManager, type PayrollActor, payrollForbidden } from "./access";
 import { serverTime } from "../attendance/service";
 import { loadWorkCalendar } from "../attendance/schedule";
-import { ApiError } from "../auth/context";
 import { db } from "../db";
 import { organizations } from "../db/schema";
 import { paySchedules as rules } from "./pay-schedule-tables";
+import { conflict, invalid, notFound } from "../errors";
 
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
-const conflict = (message: string) =>
-  new ApiError(409, "VERSION_CONFLICT", message);
 function globalScope(ctx: ExecutionContext, actor: PayrollActor) {
   return ctx.dataScope === "ALL" && actor.dataScope === "ALL";
 }
@@ -117,11 +114,7 @@ export async function readPaySchedules(
       const today = businessDate(await serverTime(tx)),
         orgId = query.data.orgId ?? orgs[0]?.id ?? null;
       if (orgId && !orgs.some((o) => o.id === orgId))
-        throw new ApiError(
-          404,
-          "NOT_FOUND",
-          "급여 처리 조직을 찾을 수 없습니다.",
-        );
+        throw notFound("급여 처리 조직을 찾을 수 없습니다.");
       const items = orgId
         ? await tx
             .select()
@@ -183,12 +176,7 @@ export async function changePaySchedule(ctx: ExecutionContext, raw: unknown) {
           .from(organizations)
           .where(eq(organizations.id, data.orgId))
           .for("no key update");
-        if (!org)
-          throw new ApiError(
-            404,
-            "NOT_FOUND",
-            "급여 처리 조직을 찾을 수 없습니다.",
-          );
+        if (!org) throw notFound("급여 처리 조직을 찾을 수 없습니다.");
         const now = await serverTime(tx),
           current = businessDate(now).slice(0, 7);
         const [latest] = await tx
@@ -203,7 +191,10 @@ export async function changePaySchedule(ctx: ExecutionContext, raw: unknown) {
             latest.id !== data.id ||
             latest.effectiveMonth <= current
           )
-            throw conflict("마지막 미래 지급 기준만 취소할 수 있습니다.");
+            throw conflict(
+              "마지막 미래 지급 기준만 취소할 수 있습니다.",
+              "VERSION_CONFLICT",
+            );
           await tx
             .update(rules)
             .set({ cancelledAt: now, cancelledBy: actor.id })
@@ -211,7 +202,10 @@ export async function changePaySchedule(ctx: ExecutionContext, raw: unknown) {
           return { id: data.id };
         }
         if ((latest?.id ?? null) !== data.previousId)
-          throw conflict("지급 기준이 변경되었습니다. 다시 조회하세요.");
+          throw conflict(
+            "지급 기준이 변경되었습니다. 다시 조회하세요.",
+            "VERSION_CONFLICT",
+          );
         if (
           data.effectiveMonth < current ||
           (latest && data.effectiveMonth <= latest.effectiveMonth)

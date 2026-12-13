@@ -33,9 +33,9 @@ import {
   unbilledReturns,
 } from "./returns";
 import { salesCustomers, salesDocuments, salesOpportunities } from "./tables";
+import { forbidden, invalid, notFound } from "../errors";
 
-const missing = () =>
-  new ApiError(404, "NOT_FOUND", "판매 문서 또는 기준정보를 찾을 수 없습니다.");
+const missing = () => notFound("판매 문서 또는 기준정보를 찾을 수 없습니다.");
 const salesKindToDocumentKind: Record<SalesKind, DocumentKind> = {
   opportunity: "salesOpportunity",
   quotation: "salesQuotation",
@@ -108,11 +108,7 @@ export async function salesWorkspace(
           ? actor.orgId
           : null;
       if (!all && !scopedOrg)
-        throw new ApiError(
-          403,
-          "FORBIDDEN",
-          "판매 업무를 처리할 조직 권한이 필요합니다.",
-        );
+        throw forbidden("판매 업무를 처리할 조직 권한이 필요합니다.");
       const allowed = await tx
         .select({ id: organizations.id, name: organizations.name })
         .from(organizations)
@@ -497,9 +493,7 @@ export function applySalesCommand(ctx: ExecutionContext, body: unknown) {
             )
             .toString();
           if (!financeMoney.safeParse(total).success)
-            throw new ApiError(
-              422,
-              "VALIDATION",
+            throw invalid(
               "견적 공급가액은 16자리 이하의 원 단위 정수여야 합니다.",
             );
         }

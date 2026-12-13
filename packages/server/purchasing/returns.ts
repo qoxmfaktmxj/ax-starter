@@ -57,12 +57,12 @@ import { businessDate } from "../../core/time-zone";
 import { inventoryValuationMovements } from "../manufacturing/valuation-tables";
 import { orderScope, poNumber } from "./service";
 import { purchaseDebitNotes, purchaseReturns } from "./tables";
+import { invalid } from "../errors";
 
 const permission = "purchase.order.create";
 const pageSize = 20;
 const conflict = (code: string, message: string) =>
   new ApiError(409, code, message);
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
 
 function receiptRows(tx: ApprovalTx) {
   return tx

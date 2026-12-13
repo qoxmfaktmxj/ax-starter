@@ -6,6 +6,7 @@ import { appUsers } from "../db/schema";
 import { db } from "../db";
 import { eq } from "drizzle-orm";
 import { can, policyForRole, type ExecutionContext } from "../../core/authz";
+import { forbidden } from "../errors";
 
 const endpoint = z.object({
   host: z.string().min(1),
@@ -29,7 +30,7 @@ const unavailable = () =>
 
 export async function mailAccount(ctx: ExecutionContext) {
   if (ctx.principal.kind !== "user" || !can(ctx, "mail.use"))
-    throw new ApiError(403, "FORBIDDEN", "메일 사용 권한이 없습니다.");
+    throw forbidden("메일 사용 권한이 없습니다.");
   const [actor] = await db
     .select()
     .from(appUsers)
@@ -39,7 +40,7 @@ export async function mailAccount(ctx: ExecutionContext) {
     actor.authzVersion !== ctx.principal.authzVersion ||
     !policyForRole(actor.roleCode).permissions.has("mail.use")
   )
-    throw new ApiError(403, "FORBIDDEN", "메일 사용 권한이 변경되었습니다.");
+    throw forbidden("메일 사용 권한이 변경되었습니다.");
   const path = process.env.AX_MAIL_CONFIG_FILE;
   if (path) {
     const config = await readFile(path, "utf8")

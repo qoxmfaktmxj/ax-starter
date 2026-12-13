@@ -34,13 +34,11 @@ import {
   stockEntries,
   stockMovements,
 } from "./tables";
+import { conflict, forbidden as _forbidden } from "../errors";
 
-const conflict = (message: string) =>
-  new ApiError(409, "PRODUCTION_PLAN_CONFLICT", message);
 const invalid = (message: string) =>
   new ApiError(400, "INVALID_PRODUCTION_PLAN", message);
-const forbidden = () =>
-  new ApiError(403, "FORBIDDEN", "이 조직의 제조 업무를 이용할 수 없습니다.");
+const forbidden = () => _forbidden("이 조직의 제조 업무를 이용할 수 없습니다.");
 type Access = ReturnType<typeof manufacturingScope>;
 type PlanSource = Pick<
   typeof plans.$inferSelect,
@@ -154,6 +152,7 @@ async function selectedProducts(
     if (!remaining.length)
       throw conflict(
         "수주가 이미 납품되었거나 이 조직의 미납 수주가 아닙니다.",
+        "PRODUCTION_PLAN_CONFLICT",
       );
     for (const line of remaining)
       quantityByItem.set(line.itemId, line.quantity);
@@ -163,7 +162,10 @@ async function selectedProducts(
       ? demand.lines.filter((line) => quantityByItem.has(line.itemId))
       : demand.lines;
   if (demand.kind === "SALES" && activeLines.length !== quantityByItem.size)
-    throw conflict("수주 품목이 변경되었습니다. 새 계획을 등록하세요.");
+    throw conflict(
+      "수주 품목이 변경되었습니다. 새 계획을 등록하세요.",
+      "PRODUCTION_PLAN_CONFLICT",
+    );
   const products = activeLines.map((line) => {
     const bom = bomRows.find((row) => row.id === line.bomId);
     if (!bom) throw invalid("이 조직의 BOM을 선택하세요.");
@@ -358,6 +360,7 @@ export function executePlanning(ctx: ExecutionContext, body: unknown) {
           if (!row)
             throw conflict(
               "이미 등록된 계획 코드 또는 계획이 연결된 수주입니다.",
+              "PRODUCTION_PLAN_CONFLICT",
             );
           return row;
         }
@@ -367,7 +370,10 @@ export function executePlanning(ctx: ExecutionContext, body: unknown) {
           .where(and(eq(plans.orgId, orgId), eq(plans.id, input.planId)));
         if (!plan) throw invalid("이 조직에 등록된 생산계획을 선택하세요.");
         if (plan.rowVersion !== input.rowVersion || plan.status !== "DRAFT")
-          throw conflict("생산계획 상태가 변경되었습니다. 다시 조회하세요.");
+          throw conflict(
+            "생산계획 상태가 변경되었습니다. 다시 조회하세요.",
+            "PRODUCTION_PLAN_CONFLICT",
+          );
         const rowVersion = plan.rowVersion + 1;
         if (input.action === "cancel") {
           await tx
@@ -387,6 +393,7 @@ export function executePlanning(ctx: ExecutionContext, body: unknown) {
         if (!isDeepStrictEqual(calculation, plan.calculation))
           throw conflict(
             "수요 또는 가용 수량이 바뀌었습니다. 소요를 다시 계산하세요.",
+            "PRODUCTION_PLAN_CONFLICT",
           );
         const workOrderIds = [];
         for (const job of work) {

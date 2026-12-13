@@ -16,7 +16,6 @@ import {
   conflict,
   type ApprovalTx,
 } from "../approvals/service";
-import { ApiError } from "../auth/context";
 import { db } from "../db";
 import { salesReturns, salesReturnLines } from "../sales/return-tables";
 import { salesDocuments as sales } from "../sales/tables";
@@ -35,14 +34,10 @@ import {
   financeLedgerEntries as ledger,
   financeOpenItems as items,
 } from "./tables";
+import { invalid, notFound as _notFound } from "../errors";
 
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
 const notFound = () =>
-  new ApiError(
-    404,
-    "NOT_FOUND",
-    "판매 반품 크레딧 또는 원천을 찾을 수 없습니다.",
-  );
+  _notFound("판매 반품 크레딧 또는 원천을 찾을 수 없습니다.");
 
 function invoiceBalance(row: {
   amount: string;

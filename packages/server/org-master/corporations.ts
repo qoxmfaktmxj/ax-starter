@@ -8,16 +8,13 @@ import type { ExecutionContext } from "../../core/authz";
 import { businessDate } from "../../core/time-zone";
 import { approvalActor, approvalWrite, command } from "../approvals/service";
 import { serverTime } from "../attendance/service";
-import { ApiError } from "../auth/context";
 import { db } from "../db";
 import { organizations } from "../db/schema";
 import { requireOrgMaster } from "./service";
 import { corporationAssignments as links, corporations } from "./tables";
+import { conflict, invalid, notFound } from "../errors";
 
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
-const conflict = (message: string) => new ApiError(409, "CONFLICT", message);
-const missing = () =>
-  new ApiError(404, "NOT_FOUND", "법인 또는 부서를 찾을 수 없습니다.");
+const missing = () => notFound("법인 또는 부서를 찾을 수 없습니다.");
 
 export async function readCorporations(
   ctx: ExecutionContext,

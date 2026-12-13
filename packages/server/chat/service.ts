@@ -37,16 +37,14 @@ import {
   commandResults,
   auditEvents,
 } from "../db/schema";
+import { conflict, forbidden, notFound } from "../errors";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
-function forbidden(): never {
-  throw new ApiError(403, "FORBIDDEN", "채팅을 사용할 권한이 없습니다.");
-}
 
 async function actor(tx: Tx, ctx: ExecutionContext, writing = false) {
   const p = ctx.principal;
   if (p.kind !== "user" || !p.employeeId || !can(ctx, "chat.use"))
-    return forbidden();
+    throw forbidden("채팅을 사용할 권한이 없습니다.");
   const [a] = await tx
     .select({
       id: appUsers.id,
@@ -66,7 +64,8 @@ async function actor(tx: Tx, ctx: ExecutionContext, writing = false) {
       ),
     )
     .for(writing ? "update" : "share", { of: appUsers });
-  if (!a || !chatRoles.includes(a.role)) return forbidden();
+  if (!a || !chatRoles.includes(a.role))
+    throw forbidden("채팅을 사용할 권한이 없습니다.");
   return { ...a, version: p.authzVersion };
 }
 function directory(tx: Tx) {
@@ -233,12 +232,7 @@ async function membership(
     .innerJoin(members, eq(rooms.id, members.roomId))
     .where(and(eq(rooms.id, id), eq(members.employeeId, employeeId)))
     .for(writing ? "update" : "share", { of: rooms });
-  if (!room)
-    throw new ApiError(
-      404,
-      "NOT_FOUND",
-      "참여 중인 대화방을 찾을 수 없습니다.",
-    );
+  if (!room) throw notFound("참여 중인 대화방을 찾을 수 없습니다.");
   return room;
 }
 async function policy(tx: Tx) {
@@ -286,7 +280,7 @@ export async function queryChat(ctx: ExecutionContext, input: unknown) {
     const settings = await policy(tx);
     if (q.view === "retention") {
       if (!policyForRole(a.role).permissions.has("chat.retention.manage"))
-        return forbidden();
+        throw forbidden("채팅을 사용할 권한이 없습니다.");
       return { days: settings.days, version: settings.version };
     }
     const boundary = expiration(settings);
@@ -407,12 +401,7 @@ async function apply(
       })
       .where(and(eq(retention.id, 1), eq(retention.version, cmd.version)))
       .returning({ days: retention.days, version: retention.version });
-    if (!row)
-      throw new ApiError(
-        409,
-        "CONFLICT",
-        "보관 설정이 변경됐습니다. 다시 조회하세요.",
-      );
+    if (!row) throw conflict("보관 설정이 변경됐습니다. 다시 조회하세요.");
     return row;
   }
   if (cmd.action === "create") {
@@ -447,9 +436,7 @@ async function apply(
       )
       .returning({ version: members.notificationVersion });
     if (!saved)
-      throw new ApiError(
-        409,
-        "CONFLICT",
+      throw conflict(
         "다른 기기에서 알림 설정을 변경했습니다. 현재 설정을 확인하세요.",
       );
     return { roomId: room.id, version: saved.version };
@@ -487,7 +474,7 @@ export async function changeChat(ctx: ExecutionContext, input: unknown) {
       cmd.action === "retention" &&
       !policyForRole(a.role).permissions.has("chat.retention.manage")
     )
-      return forbidden();
+      throw forbidden("채팅을 사용할 권한이 없습니다.");
     const operation = `chat.${cmd.action}`;
     const hash = createHash("sha256")
       .update(JSON.stringify([a.employeeId, cmd]))
@@ -503,9 +490,10 @@ export async function changeChat(ctx: ExecutionContext, input: unknown) {
         ),
       );
     if (prior) {
-      if (prior.authzVersion !== a.version) return forbidden();
+      if (prior.authzVersion !== a.version)
+        throw forbidden("채팅을 사용할 권한이 없습니다.");
       if (prior.payloadHash !== hash)
-        throw new ApiError(409, "CONFLICT", "이미 사용한 요청 ID입니다.");
+        throw conflict("이미 사용한 요청 ID입니다.");
       const reply = prior.result as Reply;
       if (reply.roomId) await membership(tx, a.employeeId, reply.roomId);
       return reply;

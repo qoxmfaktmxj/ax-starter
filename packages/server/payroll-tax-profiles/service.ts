@@ -23,7 +23,6 @@ import {
   command,
   type ApprovalTx,
 } from "../approvals/service";
-import { ApiError } from "../auth/context";
 import { db } from "../db";
 import { auditEvents, employees } from "../db/schema";
 import {
@@ -33,14 +32,11 @@ import {
 } from "../payroll/access";
 import { payrollRuns } from "../payroll/tables";
 import { payrollTaxProfiles } from "./tables";
+import { conflict, invalid, notFound } from "../errors";
 
 type Row = typeof payrollTaxProfiles.$inferSelect;
 const historySize = 50;
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
-const conflict = (message: string) =>
-  new ApiError(409, "PAYROLL_TAX_PROFILE_CONFLICT", message);
-const missing = () =>
-  new ApiError(404, "NOT_FOUND", "과세 프로필을 찾을 수 없습니다.");
+const missing = () => notFound("과세 프로필을 찾을 수 없습니다.");
 export const taxProfileScopeIssue =
   "다른 조직에서 등록한 과세 프로필입니다. 현재 조직에서 과세 프로필을 다시 등록하세요.";
 
@@ -126,8 +122,7 @@ async function scopedEmployee(
       ),
     );
   const [employee] = await (write ? query.for("update") : query);
-  if (!employee)
-    throw new ApiError(404, "NOT_FOUND", "사원을 찾을 수 없습니다.");
+  if (!employee) throw notFound("사원을 찾을 수 없습니다.");
   return employee;
 }
 
@@ -271,6 +266,7 @@ export async function writePayrollTaxProfile(
           if (!created)
             throw conflict(
               "같은 효력일에 활성 과세 프로필이 있습니다. 기존 프로필을 취소하고 다시 등록하세요.",
+              "PAYROLL_TAX_PROFILE_CONFLICT",
             );
           return created;
         }
@@ -280,12 +276,19 @@ export async function writePayrollTaxProfile(
           .where(eq(payrollTaxProfiles.id, record.id))
           .for("update");
         if (locked.rowVersion !== data.rowVersion)
-          throw conflict("과세 프로필이 변경되었습니다. 다시 조회하세요.");
+          throw conflict(
+            "과세 프로필이 변경되었습니다. 다시 조회하세요.",
+            "PAYROLL_TAX_PROFILE_CONFLICT",
+          );
         if (locked.status !== "ACTIVE")
-          throw conflict("이미 취소한 과세 프로필입니다.");
+          throw conflict(
+            "이미 취소한 과세 프로필입니다.",
+            "PAYROLL_TAX_PROFILE_CONFLICT",
+          );
         if ((await usedByFinalizedPayroll(tx, [locked.id])).size)
           throw conflict(
             "확정 급여에 사용한 과세 프로필은 취소할 수 없습니다. 새 효력일로 등록하세요.",
+            "PAYROLL_TAX_PROFILE_CONFLICT",
           );
         const [cancelled] = await tx
           .update(payrollTaxProfiles)

@@ -37,6 +37,7 @@ import {
   financeJournals as journals,
   financeLedgerEntries as ledger,
 } from "./tables";
+import { invalid } from "../errors";
 
 const unavailable = () =>
   new ApiError(404, "NOT_FOUND", "은행 거래를 찾을 수 없습니다.");
@@ -58,11 +59,7 @@ async function readBankAccount(
     .where(and(eq(accounts.id, id), eq(accounts.isBank, true)));
   const [account] = await (requireActive ? query.for("share") : query);
   if (!account || (requireActive && !account.active))
-    throw new ApiError(
-      422,
-      "VALIDATION",
-      "은행 계정과 사용 상태를 확인하세요.",
-    );
+    throw invalid("은행 계정과 사용 상태를 확인하세요.");
 }
 
 function summarize(rows: {
@@ -312,9 +309,7 @@ export async function matchFinanceBankTransaction(
           (entry.direction === "DEPOSIT" ? line.debit : line.credit) !==
             entry.amount
         )
-          throw new ApiError(
-            422,
-            "VALIDATION",
+          throw invalid(
             "은행 거래의 계정, 입출금 방향, 금액과 일치하는 전기 원장 행을 선택하세요.",
           );
         const [used] = await tx

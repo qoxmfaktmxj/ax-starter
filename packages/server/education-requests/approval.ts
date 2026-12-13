@@ -23,9 +23,9 @@ import {
 } from "../approvals/service";
 import { submitCommand } from "../../contracts/approvals";
 import type { EducationReview } from "../../contracts/education-requests";
+import { invalid } from "../errors";
 
 type Account = typeof appUsers.$inferSelect;
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
 export async function assertOpenDraft(tx: ApprovalTx, draftId: string) {
   const [submitted] = await tx
     .select({ id: educationSubmissions.approvalId })

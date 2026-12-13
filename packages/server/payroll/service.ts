@@ -88,9 +88,7 @@ import {
   payrollForbidden as forbidden,
   type PayrollActor as Actor,
 } from "./access";
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
-const conflict = (message: string) =>
-  new ApiError(409, "PAYROLL_CONFLICT", message);
+import { conflict, invalid, notFound } from "../errors";
 const staffFields = {
   id: employees.id,
   orgId: employees.orgId,
@@ -136,12 +134,7 @@ async function personForPayroll(
       ),
     );
   const [person] = await (write ? query.for("update") : query);
-  if (!person)
-    throw new ApiError(
-      404,
-      "NOT_FOUND",
-      "급여 처리 범위에 해당 사원이 없습니다.",
-    );
+  if (!person) throw notFound("급여 처리 범위에 해당 사원이 없습니다.");
   return person;
 }
 
@@ -199,7 +192,10 @@ async function payrollBenefits(
     .orderBy(asc(benefitRequests.id));
   for (const { kind, amount, employeeId, ...benefit } of benefits) {
     if (!kind || amount === null)
-      throw conflict("복리후생 급여 반영 내역을 확인하세요.");
+      throw conflict(
+        "복리후생 급여 반영 내역을 확인하세요.",
+        "PAYROLL_CONFLICT",
+      );
     const lines = grouped.get(employeeId) ?? [];
     lines.push({ ...benefit, kind, amount: amount.toString() });
     grouped.set(employeeId, lines);
@@ -309,8 +305,7 @@ export async function registerOrg(tx: ApprovalTx, actor: Actor, orgId: string) {
     })
     .from(organizations)
     .where(eq(organizations.id, orgId));
-  if (!org)
-    throw new ApiError(404, "NOT_FOUND", "급여 처리 조직을 찾을 수 없습니다.");
+  if (!org) throw notFound("급여 처리 조직을 찾을 수 없습니다.");
   return org;
 }
 
@@ -526,17 +521,28 @@ async function lockPayrollInputs(
       )))
   )
     throw forbidden();
-  if (run?.finalizedAt) throw conflict("이미 확정한 급여입니다.");
+  if (run?.finalizedAt)
+    throw conflict("이미 확정한 급여입니다.", "PAYROLL_CONFLICT");
   if (afterRetirementMonth(person.retiredOn, month))
-    throw conflict("퇴직월 이후의 급여는 처리할 수 없습니다.");
+    throw conflict(
+      "퇴직월 이후의 급여는 처리할 수 없습니다.",
+      "PAYROLL_CONFLICT",
+    );
   if ((run?.rowVersion ?? null) !== rowVersion)
-    throw conflict("급여 결과가 변경되었습니다. 다시 조회하세요.");
+    throw conflict(
+      "급여 결과가 변경되었습니다. 다시 조회하세요.",
+      "PAYROLL_CONFLICT",
+    );
   const [closure] = await tx
     .select()
     .from(dayWorkClosures)
     .where(forClosure(person, month))
     .for("share");
-  if (!closure) throw conflict("해당 사원의 월 근태를 먼저 마감하세요.");
+  if (!closure)
+    throw conflict(
+      "해당 사원의 월 근태를 먼저 마감하세요.",
+      "PAYROLL_CONFLICT",
+    );
   return {
     run,
     closure,
@@ -561,7 +567,7 @@ function validateFinalization(
   }: Awaited<ReturnType<typeof lockPayrollInputs>>,
   person: Staff,
 ) {
-  if (!run) throw conflict("급여를 계산하고 검토하세요.");
+  if (!run) throw conflict("급여를 계산하고 검토하세요.", "PAYROLL_CONFLICT");
   const issue = draftIssue(
     run,
     person,
@@ -629,7 +635,7 @@ async function finalizeBatch(
     .orderBy(asc(employees.id))
     .for("update");
   if (people.length !== data.rows.length)
-    throw new ApiError(404, "NOT_FOUND", "급여 처리 조직의 직원만 선택하세요.");
+    throw notFound("급여 처리 조직의 직원만 선택하세요.");
   const versions = new Map(
     data.rows.map((row) => [row.employeeNo, row.rowVersion]),
   );
@@ -868,6 +874,7 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
     )
       throw conflict(
         "간이세액 결과가 변경되었습니다. 다시 조회하고 계산하세요.",
+        "PAYROLL_CONFLICT",
       );
     const manualEvidence: WithholdingEvidence | undefined =
       quote && selected
@@ -920,6 +927,7 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
           if ((item?.rowVersion ?? null) !== data.rowVersion)
             throw conflict(
               "급여 항목의 기준이 변경되었습니다. 다시 조회하세요.",
+              "PAYROLL_CONFLICT",
             );
           const accountCode =
             data.accountCode === undefined
@@ -968,7 +976,10 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
             .onConflictDoNothing()
             .returning({ id: payrollItems.id });
           if (!created)
-            throw conflict("이미 등록된 급여 항목입니다. 다시 조회하세요.");
+            throw conflict(
+              "이미 등록된 급여 항목입니다. 다시 조회하세요.",
+              "PAYROLL_CONFLICT",
+            );
           return created;
         }
 
@@ -1038,6 +1049,7 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
         if (fromProfile && !profile)
           throw conflict(
             "지급일에 효력이 있는 과세 프로필이 없습니다. 과세 프로필을 등록하거나 간이세액을 직접 조회하세요.",
+            "PAYROLL_CONFLICT",
           );
         if (
           selected &&
@@ -1065,6 +1077,7 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
           if (!notice)
             throw conflict(
               "현재 사회보험 고지가 변경되었습니다. 다시 조회하고 계산하세요.",
+              "PAYROLL_CONFLICT",
             );
           if (
             appliedNotices.has(noticeId) ||

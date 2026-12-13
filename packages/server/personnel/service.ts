@@ -27,6 +27,7 @@ import {
 } from "../db/schema";
 import { writeAudit } from "../employees/service";
 import { personnelRecords } from "./tables";
+import { conflict, forbidden, notFound } from "../errors";
 
 const operation = "personnel.change";
 const pageSize = 20;
@@ -37,15 +38,8 @@ const sensitive: Partial<Record<PersonnelKind, Permission>> = {
 };
 const selfKinds = personnelKinds.filter((kind) => kind !== "DISCIPLINE");
 const denied = () =>
-  new ApiError(
-    403,
-    "FORBIDDEN",
-    "인사기록카드 열람 또는 처리 권한을 확인하세요.",
-  );
-const missing = () =>
-  new ApiError(404, "NOT_FOUND", "인사기록을 찾을 수 없습니다.");
-const conflict = (message: string) =>
-  new ApiError(409, "PERSONNEL_CONFLICT", message);
+  forbidden("인사기록카드 열람 또는 처리 권한을 확인하세요.");
+const missing = () => notFound("인사기록을 찾을 수 없습니다.");
 
 async function authorize(tx: Tx, ctx: ExecutionContext, write: boolean) {
   if (ctx.principal.kind !== "user") throw denied();
@@ -150,7 +144,7 @@ export async function getPersonnel(
               )
           : [];
       if (view === "manage" && query.employeeId && !target)
-        throw new ApiError(404, "NOT_FOUND", "사원을 찾을 수 없습니다.");
+        throw notFound("사원을 찾을 수 없습니다.");
       const selected = view === "self" ? own : target;
       const records = selected
         ? await tx
@@ -255,16 +249,14 @@ async function apply(
     .from(employees)
     .where(and(eq(employees.id, employeeId), isNull(employees.deletedAt)))
     .for("update");
-  if (!employee)
-    throw new ApiError(404, "NOT_FOUND", "사원을 찾을 수 없습니다.");
+  if (!employee) throw notFound("사원을 찾을 수 없습니다.");
   if (employee.id === actor.employeeId)
-    throw new ApiError(
-      403,
-      "FORBIDDEN",
-      "관리자가 본인의 인사기록을 처리할 수 없습니다.",
-    );
+    throw forbidden("관리자가 본인의 인사기록을 처리할 수 없습니다.");
   if (employee.status === "RETIRED")
-    throw conflict("퇴직 사원의 인사기록은 읽기 전용입니다.");
+    throw conflict(
+      "퇴직 사원의 인사기록은 읽기 전용입니다.",
+      "PERSONNEL_CONFLICT",
+    );
 
   if (cmd.action === "create") {
     const [row] = await tx
@@ -286,9 +278,15 @@ async function apply(
     .for("update");
   if (!row) throw missing();
   if (row.rowVersion !== cmd.rowVersion)
-    throw conflict("인사기록이 변경되었습니다. 다시 조회하세요.");
+    throw conflict(
+      "인사기록이 변경되었습니다. 다시 조회하세요.",
+      "PERSONNEL_CONFLICT",
+    );
   if (row.status !== "DRAFT")
-    throw conflict("작성 중인 인사기록만 변경할 수 있습니다.");
+    throw conflict(
+      "작성 중인 인사기록만 변경할 수 있습니다.",
+      "PERSONNEL_CONFLICT",
+    );
   const now = new Date();
   const values: Partial<typeof personnelRecords.$inferInsert> = {
     rowVersion: row.rowVersion + 1,
@@ -296,7 +294,10 @@ async function apply(
   };
   if (cmd.action === "update") {
     if (cmd.details.kind !== row.kind)
-      throw conflict("인사기록 분류는 변경할 수 없습니다.");
+      throw conflict(
+        "인사기록 분류는 변경할 수 없습니다.",
+        "PERSONNEL_CONFLICT",
+      );
     values.details = cmd.details;
     values.source = cmd.source;
   } else if (cmd.action === "approve") {
@@ -358,7 +359,10 @@ export async function changePersonnel(
       if (prior) {
         if (prior.authzVersion !== actor.authzVersion) throw denied();
         if (prior.payloadHash !== hash)
-          throw conflict("요청 ID가 다른 내용에 사용되었습니다.");
+          throw conflict(
+            "요청 ID가 다른 내용에 사용되었습니다.",
+            "PERSONNEL_CONFLICT",
+          );
         return prior.result as { id: string };
       }
       const change = await apply(tx, access, cmd);

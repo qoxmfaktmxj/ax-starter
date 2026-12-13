@@ -41,18 +41,10 @@ import { payrollRuns } from "../payroll/tables";
 import { settleSeverance } from "./severance-settlement";
 import { severanceCases } from "./severance-tables";
 import { retirementCases } from "./tables";
+import { conflict, forbidden, invalid, notFound } from "../errors";
 
-const denied = () =>
-  new ApiError(
-    403,
-    "FORBIDDEN",
-    "전사 퇴직 처리와 급여 관리 권한이 필요합니다.",
-  );
-const missing = () =>
-  new ApiError(404, "NOT_FOUND", "확정된 퇴직 처리 건을 찾을 수 없습니다.");
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
-const conflict = (message: string) =>
-  new ApiError(409, "SEVERANCE_CONFLICT", message);
+const denied = () => forbidden("전사 퇴직 처리와 급여 관리 권한이 필요합니다.");
+const missing = () => notFound("확정된 퇴직 처리 건을 찾을 수 없습니다.");
 
 function authorize(
   ctx: ExecutionContext,
@@ -102,7 +94,10 @@ async function employment(tx: ApprovalTx, caseId: string, write = false) {
     person.status !== "RETIRED" ||
     person.retiredOn !== retirement.retiredOn
   )
-    throw conflict("퇴직 처리와 사원 원장의 퇴직일을 다시 확인하세요.");
+    throw conflict(
+      "퇴직 처리와 사원 원장의 퇴직일을 다시 확인하세요.",
+      "SEVERANCE_CONFLICT",
+    );
   return { retirement, person };
 }
 
@@ -365,9 +360,15 @@ export async function changeSeverance(ctx: ExecutionContext, raw: unknown) {
           .where(eq(severanceCases.caseId, input.caseId))
           .for("update");
         if (draft?.finalizedAt)
-          throw conflict("이미 확정한 퇴직금은 변경할 수 없습니다.");
+          throw conflict(
+            "이미 확정한 퇴직금은 변경할 수 없습니다.",
+            "SEVERANCE_CONFLICT",
+          );
         if ((draft?.rowVersion ?? null) !== input.rowVersion)
-          throw conflict("퇴직금 초안이 변경되었습니다. 다시 조회하세요.");
+          throw conflict(
+            "퇴직금 초안이 변경되었습니다. 다시 조회하세요.",
+            "SEVERANCE_CONFLICT",
+          );
         const payroll = await origins(
           tx,
           item.person.id,
@@ -382,11 +383,17 @@ export async function changeSeverance(ctx: ExecutionContext, raw: unknown) {
             latest = calculateDraft(item, draft.snapshot.evidence, payroll);
           } catch (error) {
             if (error instanceof ApiError && error.status === 422)
-              throw conflict("퇴직금 원천이 변경되었습니다. 다시 산정하세요.");
+              throw conflict(
+                "퇴직금 원천이 변경되었습니다. 다시 산정하세요.",
+                "SEVERANCE_CONFLICT",
+              );
             throw error;
           }
           if (latest.sourceVersion !== draft.snapshot.sourceVersion)
-            throw conflict("퇴직금 원천이 변경되었습니다. 다시 산정하세요.");
+            throw conflict(
+              "퇴직금 원천이 변경되었습니다. 다시 산정하세요.",
+              "SEVERANCE_CONFLICT",
+            );
           await tx
             .update(severanceCases)
             .set({
@@ -414,7 +421,10 @@ export async function changeSeverance(ctx: ExecutionContext, raw: unknown) {
               rowVersion: severanceCases.rowVersion,
             });
           if (!saved)
-            throw conflict("해당 근로자의 퇴직금 초안이 이미 있습니다.");
+            throw conflict(
+              "해당 근로자의 퇴직금 초안이 이미 있습니다.",
+              "SEVERANCE_CONFLICT",
+            );
           return saved;
         }
         const [saved] = await tx

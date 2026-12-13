@@ -37,9 +37,9 @@ import {
   type PurchaseSnapshot,
 } from "../../contracts/purchasing";
 import { submitCommand } from "../../contracts/approvals";
+import { forbidden, invalid } from "../errors";
 
 type Actor = typeof appUsers.$inferSelect;
-const invalid = (s: string) => new ApiError(422, "VALIDATION", s);
 export async function purchaseWorkspace(ctx: ExecutionContext) {
   return db.transaction(async (tx) => {
     const actor = await approvalActor(tx, ctx);
@@ -298,7 +298,7 @@ export function orderScope(actor: Actor) {
   if (actor.dataScope === "ALL") return undefined;
   if (actor.dataScope === "ORG" && actor.orgId)
     return eq(approvalRequests.orgId, actor.orgId);
-  throw new ApiError(403, "FORBIDDEN", "발주 담당 조직이 필요합니다.");
+  throw forbidden("발주 담당 조직이 필요합니다.");
 }
 export async function approvedSource(
   tx: ApprovalTx,

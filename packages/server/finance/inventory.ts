@@ -7,7 +7,6 @@ import {
 } from "../../contracts/finance";
 import type { ExecutionContext } from "../../core/authz";
 import type { ApprovalTx } from "../approvals/service";
-import { ApiError } from "../auth/context";
 import { auditEvents } from "../db/schema";
 import { assertFinancePostingOpen } from "./posting-period";
 import { createPostedJournal, payableCode, receivableCode } from "./service";
@@ -16,6 +15,7 @@ import {
   financeJournals as journals,
   financeLedgerEntries as ledger,
 } from "./tables";
+import { forbidden, invalid } from "../errors";
 
 export type InventoryAccountingAccounts = {
   inventoryAccountId: string;
@@ -50,8 +50,6 @@ export const inventoryAccountTypes = {
   adjustmentAccountId: "EXPENSE",
   priceVarianceAccountId: "EXPENSE",
 } as const satisfies Record<string, FinanceAccountType>;
-
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
 
 export async function validateInventoryAccounts(
   tx: ApprovalTx,
@@ -196,7 +194,7 @@ export async function postInventoryAccounting(
   source: InventoryAccountingSource,
 ) {
   if (ctx.principal.kind !== "user")
-    throw new ApiError(403, "FORBIDDEN", "사용자 계정이 필요합니다.");
+    throw forbidden("사용자 계정이 필요합니다.");
   const date = z.iso
     .date()
     .refine((value) => !value.startsWith("0000-"))

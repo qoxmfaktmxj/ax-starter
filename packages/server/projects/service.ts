@@ -14,7 +14,6 @@ import {
   requireGrant,
   type ApprovalTx,
 } from "../approvals/service";
-import { ApiError } from "../auth/context";
 import { db } from "../db";
 import { employees, organizations, type appUsers } from "../db/schema";
 import {
@@ -22,19 +21,11 @@ import {
   projectTasks,
   projectTimeEntries as entries,
 } from "./tables";
+import { conflict as _conflict, forbidden, invalid, notFound } from "../errors";
 
-const missing = () =>
-  new ApiError(
-    404,
-    "NOT_FOUND",
-    "프로젝트, 작업 또는 사원을 찾을 수 없습니다.",
-  );
+const missing = () => notFound("프로젝트, 작업 또는 사원을 찾을 수 없습니다.");
 const conflict = () =>
-  new ApiError(
-    409,
-    "VERSION_CONFLICT",
-    "작업 상태가 변경됐습니다. 다시 조회하세요.",
-  );
+  _conflict("작업 상태가 변경됐습니다. 다시 조회하세요.", "VERSION_CONFLICT");
 
 function scope(ctx: ExecutionContext, actor: typeof appUsers.$inferSelect) {
   requireGrant(ctx, actor, "projects.manage");
@@ -48,11 +39,7 @@ function scope(ctx: ExecutionContext, actor: typeof appUsers.$inferSelect) {
     ctx.principal.orgId === actor.orgId
   )
     return { all: false, orgId: actor.orgId };
-  throw new ApiError(
-    403,
-    "FORBIDDEN",
-    "프로젝트를 처리할 조직 권한이 필요합니다.",
-  );
+  throw forbidden("프로젝트를 처리할 조직 권한이 필요합니다.");
 }
 
 function activeEmployees(orgId: string) {
@@ -280,11 +267,7 @@ export function applyProjectCommand(ctx: ExecutionContext, body: unknown) {
         }
         if (task.status !== "DOING") throw conflict();
         if (input.date > businessDate(new Date()))
-          throw new ApiError(
-            422,
-            "VALIDATION",
-            "투입일은 오늘까지 선택할 수 있습니다.",
-          );
+          throw invalid("투입일은 오늘까지 선택할 수 있습니다.");
         await requireEmployee(tx, orgId, input.employeeId);
         const cost = (
           (BigInt(input.hourlyRate) * BigInt(input.minutes) + 30n) /

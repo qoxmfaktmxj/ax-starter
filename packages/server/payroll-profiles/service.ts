@@ -37,20 +37,13 @@ import {
 import { writeAudit } from "../employees/service";
 import { payrollRuns } from "../payroll/tables";
 import { payrollProfiles } from "./tables";
+import { conflict, forbidden, invalid, notFound } from "../errors";
 
 const operation = "payroll.profile";
 const pageSize = 25;
 const denied = () =>
-  new ApiError(
-    403,
-    "FORBIDDEN",
-    "기본급 이력을 열람하거나 변경할 권한이 없습니다.",
-  );
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
-const conflict = (message: string) =>
-  new ApiError(409, "PAYROLL_PROFILE_CONFLICT", message);
-const missing = () =>
-  new ApiError(404, "NOT_FOUND", "기본급 이력을 찾을 수 없습니다.");
+  forbidden("기본급 이력을 열람하거나 변경할 권한이 없습니다.");
+const missing = () => notFound("기본급 이력을 찾을 수 없습니다.");
 
 async function authorize(tx: Tx, ctx: ExecutionContext, write: boolean) {
   if (ctx.principal.kind !== "user" || !can(ctx, "payroll.manage"))
@@ -172,7 +165,7 @@ export async function getPayrollProfiles(
             .where(and(scope, eq(employees.id, query.employeeId)))
         : [];
       if (query.employeeId && !selected)
-        throw new ApiError(404, "NOT_FOUND", "사원을 찾을 수 없습니다.");
+        throw notFound("사원을 찾을 수 없습니다.");
       if (!selected)
         return {
           today,
@@ -266,6 +259,7 @@ async function protectFinalizedRuns(
   if (finalized)
     throw conflict(
       "확정 급여에 영향이 있습니다. 별도 차액 또는 정정으로 처리하세요.",
+      "PAYROLL_PROFILE_CONFLICT",
     );
 }
 
@@ -312,8 +306,7 @@ export async function changePayrollProfile(
           ),
         )
         .for("update");
-      if (!employee)
-        throw new ApiError(404, "NOT_FOUND", "사원을 찾을 수 없습니다.");
+      if (!employee) throw notFound("사원을 찾을 수 없습니다.");
       const [prior] = await tx
         .select()
         .from(commandResults)
@@ -327,7 +320,10 @@ export async function changePayrollProfile(
       if (prior) {
         if (prior.authzVersion !== actor.authzVersion) throw denied();
         if (prior.payloadHash !== hash)
-          throw conflict("요청 ID가 다른 내용에 사용되었습니다.");
+          throw conflict(
+            "요청 ID가 다른 내용에 사용되었습니다.",
+            "PAYROLL_PROFILE_CONFLICT",
+          );
         return prior.result as { id: string; rowVersion: number };
       }
 
@@ -361,6 +357,7 @@ export async function changePayrollProfile(
         if (!inserted)
           throw conflict(
             "이 사원의 같은 효력일에 이미 활성 기본급이 있습니다.",
+            "PAYROLL_PROFILE_CONFLICT",
           );
         result = inserted;
         changedFields = [
@@ -382,14 +379,20 @@ export async function changePayrollProfile(
           .for("update");
         if (!locked) throw missing();
         if (locked.rowVersion !== command.rowVersion)
-          throw conflict("기본급 이력이 변경되었습니다. 다시 조회하세요.");
+          throw conflict(
+            "기본급 이력이 변경되었습니다. 다시 조회하세요.",
+            "PAYROLL_PROFILE_CONFLICT",
+          );
         const now = await serverTime(tx);
         if (
           locked.status !== "ACTIVE" ||
           locked.source !== "HR" ||
           locked.effectiveFrom <= businessDate(now)
         )
-          throw conflict("효력일 전의 활성 예약만 취소할 수 있습니다.");
+          throw conflict(
+            "효력일 전의 활성 예약만 취소할 수 있습니다.",
+            "PAYROLL_PROFILE_CONFLICT",
+          );
         await protectFinalizedRuns(tx, employee.id, locked.effectiveFrom);
         await tx
           .update(payrollProfiles)

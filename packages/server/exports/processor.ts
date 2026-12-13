@@ -37,6 +37,7 @@ import { scopeSql } from "../employees/service";
 import { currentPayrollSalaryColumn } from "../payroll-profiles/basis";
 import { checkStorageMarker, fileStorage, newObjectKey } from "../storage/fs";
 import { renderEmployeeXlsxToFile, reportRenderer } from "../reports/render";
+import { forbidden, invalid } from "../errors";
 
 function exportWhere(ctx: ExecutionContext, request: ExportRequest): SQL {
   const filters = request.query?.filters;
@@ -77,7 +78,7 @@ async function ensureSnapshot(
         .for("update")
         .limit(1);
       if (!actor?.active || actor.authzVersion !== job.authzVersion)
-        throw new ApiError(403, "FORBIDDEN", "출력 권한이 변경되었습니다");
+        throw forbidden("출력 권한이 변경되었습니다");
       let ordinal = 0;
       let lastId: string | undefined;
       const subjectIds: string[] = [];
@@ -99,11 +100,7 @@ async function ensureSnapshot(
           .limit(200);
         if (!batch.length) break;
         if (ordinal + batch.length > maxRows)
-          throw new ApiError(
-            422,
-            "VALIDATION",
-            "출력 건수가 한도를 초과했습니다. 조건을 좁혀 주세요",
-          );
+          throw invalid("출력 건수가 한도를 초과했습니다. 조건을 좁혀 주세요");
         const items = batch.map(({ employee, orgName, monthlySalary }) => {
           const row: EmployeeRow = {
             id: employee.id,
@@ -135,11 +132,7 @@ async function ensureSnapshot(
         request.selectedIds &&
         subjectIds.length !== new Set(request.selectedIds).size
       )
-        throw new ApiError(
-          403,
-          "FORBIDDEN",
-          "선택한 행의 접근 권한을 확인하세요",
-        );
+        throw forbidden("선택한 행의 접근 권한을 확인하세요");
       await tx
         .update(exportJobs)
         .set({
@@ -235,7 +228,7 @@ export async function processExportJob(jobId: string): Promise<void> {
         ctx.principal.kind !== "user" ||
         ctx.principal.authzVersion !== job.authzVersion
       )
-        throw new ApiError(403, "FORBIDDEN", "출력 권한이 변경되었습니다");
+        throw forbidden("출력 권한이 변경되었습니다");
       await ensureSnapshot(job, ctx);
     } catch (error) {
       if (error instanceof ApiError && error.status === 403) {
@@ -376,10 +369,10 @@ export async function processExportJob(jobId: string): Promise<void> {
         .for("update")
         .limit(1);
       if (!actor?.active || actor.authzVersion !== job.authzVersion)
-        throw new ApiError(403, "FORBIDDEN", "출력 권한이 변경되었습니다");
+        throw forbidden("출력 권한이 변경되었습니다");
       const currentCtx = await resolveActorContext(job.actorId);
       if (!can(currentCtx, "emp.export"))
-        throw new ApiError(403, "FORBIDDEN", "출력 권한이 변경되었습니다");
+        throw forbidden("출력 권한이 변경되었습니다");
       const subjectIds = current.subjectIds ?? [];
       if (subjectIds.length) {
         const inRange = await tx
@@ -393,11 +386,7 @@ export async function processExportJob(jobId: string): Promise<void> {
             ),
           );
         if (inRange.length !== subjectIds.length)
-          throw new ApiError(
-            403,
-            "FORBIDDEN",
-            "출력 대상의 접근 범위가 변경되었습니다",
-          );
+          throw forbidden("출력 대상의 접근 범위가 변경되었습니다");
       }
       await tx
         .update(fileObjects)

@@ -15,6 +15,7 @@ import { db } from "../db";
 import { auditEvents, sentMail } from "../db/schema";
 import { mailAccount } from "./account";
 import { inbox, openInbox } from "./imap";
+import { notFound } from "../errors";
 
 type Sent = typeof sentMail.$inferSelect;
 function sentRow(
@@ -74,8 +75,7 @@ export async function readMail(
         eq(sentMail.ownerId, ctx.principal.actorId),
       ),
     );
-  if (!message)
-    throw new ApiError(404, "NOT_FOUND", "메일을 찾을 수 없습니다.");
+  if (!message) throw notFound("메일을 찾을 수 없습니다.");
   return { ...sentRow(message), body: message.body };
 }
 

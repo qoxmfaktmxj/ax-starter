@@ -15,7 +15,6 @@ import {
   command,
   requireGrant,
 } from "../approvals/service";
-import { ApiError } from "../auth/context";
 import { db } from "../db";
 import { organizations, suppliers, type appUsers } from "../db/schema";
 import { postSubcontractStock } from "../manufacturing/service";
@@ -28,13 +27,10 @@ import {
   subcontractOperations as operations,
   subcontractOrders as orders,
 } from "./tables";
+import { conflict, forbidden, invalid, notFound } from "../errors";
 
 const Quantity = Decimal.clone({ precision: 40 });
-const missing = () =>
-  new ApiError(404, "NOT_FOUND", "외주 발주 또는 기준정보를 찾을 수 없습니다.");
-const conflict = (message: string) =>
-  new ApiError(409, "VERSION_CONFLICT", message);
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
+const missing = () => notFound("외주 발주 또는 기준정보를 찾을 수 없습니다.");
 
 function scope(ctx: ExecutionContext, actor: typeof appUsers.$inferSelect) {
   requireGrant(ctx, actor, "subcontract.manage");
@@ -48,7 +44,7 @@ function scope(ctx: ExecutionContext, actor: typeof appUsers.$inferSelect) {
     ctx.principal.orgId === actor.orgId
   )
     return { all: false, orgId: actor.orgId };
-  throw new ApiError(403, "FORBIDDEN", "외주를 처리할 조직 권한이 필요합니다.");
+  throw forbidden("외주를 처리할 조직 권한이 필요합니다.");
 }
 
 function itemLabel(item: typeof items.$inferSelect): SubcontractItem {
@@ -335,14 +331,23 @@ export function applySubcontractCommand(ctx: ExecutionContext, body: unknown) {
           .for("update");
         if (!order) throw missing();
         if (order.rowVersion !== input.rowVersion)
-          throw conflict("외주 발주 상태가 변경됐습니다. 다시 조회하세요.");
+          throw conflict(
+            "외주 발주 상태가 변경됐습니다. 다시 조회하세요.",
+            "VERSION_CONFLICT",
+          );
         const sent = new Quantity(order.sent);
         const received = new Quantity(order.received);
         const sending = input.action === "send";
         if (sending && sent.add(quantity).gt(order.quantity))
-          throw conflict("미지급 수량을 초과할 수 없습니다.");
+          throw conflict(
+            "미지급 수량을 초과할 수 없습니다.",
+            "VERSION_CONFLICT",
+          );
         if (!sending && received.add(quantity).gt(sent))
-          throw conflict("지급 자재로 입고할 수 있는 수량을 초과했습니다.");
+          throw conflict(
+            "지급 자재로 입고할 수 있는 수량을 초과했습니다.",
+            "VERSION_CONFLICT",
+          );
         const lines = order.materials.flatMap((material) => {
           const qty = materialQuantity(material.perUnit, quantity);
           const negative = {

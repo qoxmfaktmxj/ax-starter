@@ -34,12 +34,14 @@ import {
   benefitPolicies as policies,
   benefitRequests as requests,
 } from "./tables";
+import {
+  conflict,
+  forbidden as _forbidden,
+  notFound as _notFound,
+} from "../errors";
 
-const forbidden = () =>
-  new ApiError(403, "FORBIDDEN", "복리후생 업무 권한을 확인하세요.");
-const notFound = () =>
-  new ApiError(404, "NOT_FOUND", "복리후생 기준 또는 신청을 찾을 수 없습니다.");
-const conflict = (message: string) => new ApiError(409, "CONFLICT", message);
+const forbidden = () => _forbidden("복리후생 업무 권한을 확인하세요.");
+const notFound = () => _notFound("복리후생 기준 또는 신청을 찾을 수 없습니다.");
 const validation = (message: string) =>
   new ApiError(422, "VALIDATION", message);
 

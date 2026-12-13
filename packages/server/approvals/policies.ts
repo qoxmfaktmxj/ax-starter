@@ -27,9 +27,8 @@ import {
   conflict,
   type ApprovalTx,
 } from "./service";
-import { ApiError } from "../auth/context";
+import { invalid } from "../errors";
 type Account = typeof appUsers.$inferSelect;
-const invalid = (s: string) => new ApiError(422, "VALIDATION", s);
 async function loadSteps(
   tx: ApprovalTx,
   versionId: string,

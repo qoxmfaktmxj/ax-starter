@@ -6,9 +6,10 @@ import { ApiError } from "../auth/context";
 import { db } from "../db";
 import { auditEvents, employees, exportJobs, fileObjects } from "../db/schema";
 import { scopeSql } from "../employees/service";
+import { forbidden, notFound } from "../errors";
 function requireActor(ctx: ExecutionContext): string {
   if (ctx.principal.kind !== "user")
-    throw new ApiError(403, "FORBIDDEN", "사용자 문맥이 필요합니다");
+    throw forbidden("사용자 문맥이 필요합니다");
   return ctx.principal.actorId;
 }
 
@@ -16,8 +17,7 @@ export async function requestExport(
   ctx: ExecutionContext,
   request: ExportRequest,
 ): Promise<{ jobId: string; status: string }> {
-  if (!can(ctx, "emp.export"))
-    throw new ApiError(403, "FORBIDDEN", "출력 권한이 없습니다");
+  if (!can(ctx, "emp.export")) throw forbidden("출력 권한이 없습니다");
   const actorId = requireActor(ctx);
   const payloadHash = createHash("sha256")
     .update(
@@ -49,7 +49,7 @@ export async function requestExport(
       ctx.principal.kind !== "user" ||
       existing[0].authzVersion !== ctx.principal.authzVersion
     )
-      throw new ApiError(403, "FORBIDDEN", "권한이 변경되었습니다");
+      throw forbidden("권한이 변경되었습니다");
     return { jobId: existing[0].id, status: existing[0].status };
   }
   try {
@@ -115,8 +115,7 @@ export async function getExportJob(ctx: ExecutionContext, id: string) {
     .from(exportJobs)
     .where(and(eq(exportJobs.id, id), eq(exportJobs.actorId, actorId)))
     .limit(1);
-  if (!job)
-    throw new ApiError(404, "NOT_FOUND", "출력 작업을 찾을 수 없습니다");
+  if (!job) throw notFound("출력 작업을 찾을 수 없습니다");
   return {
     id: job.id,
     status: job.status,
@@ -136,20 +135,15 @@ export async function authorizeExportDownload(
     .from(exportJobs)
     .where(and(eq(exportJobs.id, jobId), eq(exportJobs.actorId, actorId)))
     .limit(1);
-  if (!job)
-    throw new ApiError(404, "NOT_FOUND", "출력 작업을 찾을 수 없습니다");
+  if (!job) throw notFound("출력 작업을 찾을 수 없습니다");
   if (job.status !== "SUCCEEDED" || !job.artifactId)
-    throw new ApiError(403, "FORBIDDEN", "아직 받을 수 없는 출력물입니다");
+    throw forbidden("아직 받을 수 없는 출력물입니다");
   if (
     !can(ctx, "emp.export") ||
     ctx.principal.kind !== "user" ||
     ctx.principal.authzVersion !== job.authzVersion
   )
-    throw new ApiError(
-      403,
-      "FORBIDDEN",
-      "권한이 변경되었습니다. 다시 생성하세요",
-    );
+    throw forbidden("권한이 변경되었습니다. 다시 생성하세요");
   const subjectIds = job.subjectIds ?? [];
   if (subjectIds.length) {
     const visible = await db
@@ -163,11 +157,7 @@ export async function authorizeExportDownload(
         ),
       );
     if (visible.length !== subjectIds.length)
-      throw new ApiError(
-        403,
-        "FORBIDDEN",
-        "대상 범위가 변경되었습니다. 다시 생성하세요",
-      );
+      throw forbidden("대상 범위가 변경되었습니다. 다시 생성하세요");
   }
   const [file] = await db
     .select()
@@ -179,6 +169,6 @@ export async function authorizeExportDownload(
     file.state !== "AVAILABLE" ||
     (file.waiverExpiresAt && file.waiverExpiresAt <= new Date())
   )
-    throw new ApiError(403, "FORBIDDEN", "출력물을 다시 생성하세요");
+    throw forbidden("출력물을 다시 생성하세요");
   return { ...file, subjectIds };
 }

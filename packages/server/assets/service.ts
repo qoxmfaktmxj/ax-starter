@@ -34,6 +34,7 @@ import {
   assetClasses,
   assetDisposals,
 } from "./tables";
+import { conflict, forbidden, invalid, notFound } from "../errors";
 
 function authorize(
   ctx: ExecutionContext,
@@ -41,13 +42,8 @@ function authorize(
 ) {
   requireGrant(ctx, actor, "assets.manage");
   if (ctx.dataScope !== "ALL" || actor.dataScope !== "ALL")
-    throw new ApiError(
-      403,
-      "FORBIDDEN",
-      "전사 고정자산 관리 권한이 필요합니다.",
-    );
+    throw forbidden("전사 고정자산 관리 권한이 필요합니다.");
 }
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
 export async function assetView(
   ctx: ExecutionContext,
   rawPage: unknown,
@@ -253,8 +249,7 @@ export async function writeAsset(ctx: ExecutionContext, body: unknown) {
           .from(fixedAssets)
           .where(eq(fixedAssets.id, input.assetId))
           .for("update");
-        if (!asset)
-          throw new ApiError(404, "NOT_FOUND", "자산을 찾을 수 없습니다.");
+        if (!asset) throw notFound("자산을 찾을 수 없습니다.");
         const [disposed] = await tx
           .select({ id: assetDisposals.assetId })
           .from(assetDisposals)
@@ -264,11 +259,7 @@ export async function writeAsset(ctx: ExecutionContext, body: unknown) {
         if (input.type === "dispose") return disposeAsset(tx, asset, input);
         const period = asset.posted + 1;
         if (input.expectedPeriod !== period || period > asset.months)
-          throw new ApiError(
-            409,
-            "CONFLICT",
-            "상각 회차가 바뀌었습니다. 다시 조회하세요.",
-          );
+          throw conflict("상각 회차가 바뀌었습니다. 다시 조회하세요.");
         const date = depreciationDate(asset.available, period);
         if (date > businessDate(new Date()))
           throw invalid("상각 예정일에 도달한 회차만 전기할 수 있습니다.");

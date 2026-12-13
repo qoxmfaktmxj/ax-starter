@@ -6,6 +6,7 @@ import type { PayrollActor } from "./access";
 import { ApiError } from "../auth/context";
 import { payrollInsuranceNotices as notices } from "./insurance-tables";
 import { payrollRuns } from "./tables";
+import { invalid } from "../errors";
 
 type Staff = {
   id: string;
@@ -84,17 +85,9 @@ export async function saveInsuranceNotice(
     month < employee.hireDate.slice(0, 7) ||
     (employee.retiredOn && month > employee.retiredOn.slice(0, 7))
   )
-    throw new ApiError(
-      422,
-      "VALIDATION",
-      "재직 기간에 해당하는 급여 귀속월을 선택하세요.",
-    );
+    throw invalid("재직 기간에 해당하는 급여 귀속월을 선택하세요.");
   if (adjustments.some((row) => row.sourceMonth > month))
-    throw new ApiError(
-      422,
-      "VALIDATION",
-      "정산 대상월은 급여 귀속월 이후일 수 없습니다.",
-    );
+    throw invalid("정산 대상월은 급여 귀속월 이후일 수 없습니다.");
   const forMonth = and(
     eq(payrollRuns.employeeId, employee.id),
     eq(payrollRuns.month, month),

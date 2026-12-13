@@ -2,9 +2,10 @@ import { and, count, eq, inArray, sql } from "drizzle-orm";
 import { businessDate } from "../../core/time-zone";
 import type { ApprovalTx } from "../approvals/service";
 import { serverTime } from "../attendance/service";
-import { ApiError } from "../auth/context";
+
 import { approvalRequests, educationSubmissions } from "../db/schema";
 import { trainingCourses, trainingOfferings } from "./tables";
+import { conflict, invalid } from "../errors";
 
 const seats = ["PENDING", "APPROVED"] as const;
 export async function usedSeats(tx: ApprovalTx, educationCourseId: string) {
@@ -58,7 +59,7 @@ export async function checkTrainingSeat(
     today < course.enrollFrom ||
     today > course.enrollThrough
   )
-    throw new ApiError(422, "VALIDATION", "모집 중인 교육 과정을 선택하세요.");
+    throw invalid("모집 중인 교육 과정을 선택하세요.");
   const [duplicate] = await tx
     .select({ id: approvalRequests.id })
     .from(educationSubmissions)
@@ -74,13 +75,8 @@ export async function checkTrainingSeat(
       ),
     )
     .limit(1);
-  if (duplicate)
-    throw new ApiError(
-      409,
-      "CONFLICT",
-      "이 회차에 접수 또는 승인된 신청이 있습니다.",
-    );
+  if (duplicate) throw conflict("이 회차에 접수 또는 승인된 신청이 있습니다.");
   if ((await usedSeats(tx, courseId)) >= course.capacity)
-    throw new ApiError(409, "CONFLICT", "교육 회차 정원이 찼습니다.");
+    throw conflict("교육 회차 정원이 찼습니다.");
   return { offeringVersion: course.rowVersion, courseVersion: master.version };
 }

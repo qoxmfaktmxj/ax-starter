@@ -27,6 +27,7 @@ import { reservedSeats } from "../training/enrollment";
 import { trainingCourses, trainingOfferings } from "../training/tables";
 
 import { assertOpenDraft } from "./approval";
+import { forbidden, invalid, notFound } from "../errors";
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 const operation = "education.draft.save";
 const summaryFields = {
@@ -42,7 +43,7 @@ const summaryFields = {
 
 async function getActor(tx: Tx, ctx: ExecutionContext, forSave = false) {
   if (ctx.principal.kind !== "user" || !can(ctx, "education.draft"))
-    throw new ApiError(403, "FORBIDDEN", "내 신청함 접근 권한이 없습니다");
+    throw forbidden("내 신청함 접근 권한이 없습니다");
   const query = tx
     .select()
     .from(appUsers)
@@ -54,11 +55,7 @@ async function getActor(tx: Tx, ctx: ExecutionContext, forSave = false) {
     actor.authzVersion !== ctx.principal.authzVersion ||
     !policyForRole(actor.roleCode).permissions.has("education.draft")
   )
-    throw new ApiError(
-      403,
-      "FORBIDDEN",
-      "내 신청함 접근 권한이 변경되었습니다",
-    );
+    throw forbidden("내 신청함 접근 권한이 변경되었습니다");
   return actor;
 }
 
@@ -191,7 +188,7 @@ export async function getEducationDraft(
     async (tx) => {
       const actor = await getActor(tx, ctx);
       if (!z.uuid().safeParse(id).success)
-        throw new ApiError(404, "NOT_FOUND", "신청서를 찾을 수 없습니다");
+        throw notFound("신청서를 찾을 수 없습니다");
       const [row] = await tx
         .select({ ...summaryFields, reason: educationDrafts.reason })
         .from(educationDrafts)
@@ -205,8 +202,7 @@ export async function getEducationDraft(
             eq(educationDrafts.id, id),
           ),
         );
-      if (!row)
-        throw new ApiError(404, "NOT_FOUND", "신청서를 찾을 수 없습니다");
+      if (!row) throw notFound("신청서를 찾을 수 없습니다");
       await assertOpenDraft(tx, id);
       return {
         ...row,
@@ -236,8 +232,7 @@ async function persistDraft(
         ),
       )
       .for("update");
-    if (!existing)
-      throw new ApiError(404, "NOT_FOUND", "신청서를 찾을 수 없습니다");
+    if (!existing) throw notFound("신청서를 찾을 수 없습니다");
     await assertOpenDraft(tx, request.id);
     if (existing.version !== request.rowVersion)
       throw new ApiError(
@@ -252,8 +247,7 @@ async function persistDraft(
       .from(educationCourses)
       .where(eq(educationCourses.id, request.courseId))
       .for("key share");
-    if (!course)
-      throw new ApiError(422, "VALIDATION", "교육 과정을 다시 선택하세요.");
+    if (!course) throw invalid("교육 과정을 다시 선택하세요.");
   }
   const values = { courseId: request.courseId, reason: request.reason };
   const returning = {
@@ -312,7 +306,7 @@ export async function saveEducationDraft(
         );
       if (prior) {
         if (prior.authzVersion !== actor.authzVersion)
-          throw new ApiError(403, "FORBIDDEN", "권한이 변경되었습니다");
+          throw forbidden("권한이 변경되었습니다");
         if (prior.payloadHash !== hash)
           throw new ApiError(
             409,

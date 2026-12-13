@@ -18,7 +18,6 @@ import {
 import type { ExecutionContext } from "../../core/authz";
 import type { ApprovalTx } from "../approvals/service";
 import { approvalActor, approvalWrite, command } from "../approvals/service";
-import { ApiError } from "../auth/context";
 import { db } from "../db";
 import {
   approvalRequests,
@@ -54,11 +53,9 @@ import {
   inventoryValuationOpenings as openings,
   inventoryValuationSettings as settings,
 } from "./valuation-tables";
+import { conflict, notFound as _notFound } from "../errors";
 
-const conflict = (message: string) =>
-  new ApiError(409, "INVENTORY_VALUATION_CONFLICT", message);
-const notFound = () =>
-  new ApiError(404, "NOT_FOUND", "재고평가를 조회할 조직을 찾을 수 없습니다.");
+const notFound = () => _notFound("재고평가를 조회할 조직을 찾을 수 없습니다.");
 const net = sql<string>`sum(${financeLedgerEntries.debit} - ${financeLedgerEntries.credit})`;
 const balanceKey = (itemId: string, warehouseId: string) =>
   itemId + warehouseId;
@@ -330,7 +327,10 @@ export function openInventoryValuation(ctx: ExecutionContext, body: unknown) {
       input,
       async () => {
         if (await valuationSettings(tx, orgId))
-          throw conflict("이미 재고평가를 개시했습니다.");
+          throw conflict(
+            "이미 재고평가를 개시했습니다.",
+            "INVENTORY_VALUATION_CONFLICT",
+          );
         const [unreconciled] = await tx
           .select({ id: purchaseReceipts.id })
           .from(purchaseReceipts)
@@ -360,6 +360,7 @@ export function openInventoryValuation(ctx: ExecutionContext, body: unknown) {
         if (unreconciled)
           throw conflict(
             "재고 반영 또는 매입 청구 한쪽만 완료한 구매 입고를 먼저 대사하세요.",
+            "INVENTORY_VALUATION_CONFLICT",
           );
 
         const stock = await stockBalances(tx, orgId);
@@ -384,6 +385,7 @@ export function openInventoryValuation(ctx: ExecutionContext, body: unknown) {
         )
           throw conflict(
             "개시 잔액의 품목/창고 수량이 현재 재고 원장과 일치해야 합니다.",
+            "INVENTORY_VALUATION_CONFLICT",
           );
 
         const openedAt = new Date();
@@ -408,7 +410,10 @@ export function openInventoryValuation(ctx: ExecutionContext, body: unknown) {
             ),
           );
         if (allocated)
-          throw conflict("다른 조직의 재고평가에 이미 배정한 계정입니다.");
+          throw conflict(
+            "다른 조직의 재고평가에 이미 배정한 계정입니다.",
+            "INVENTORY_VALUATION_CONFLICT",
+          );
         const total = input.balances
           .reduce((sum, row) => sum + BigInt(row.amount), 0n)
           .toString();
@@ -426,7 +431,10 @@ export function openInventoryValuation(ctx: ExecutionContext, body: unknown) {
             openedDate,
           )) !== "0"
         )
-          throw conflict("개시 전 미청구 계정 잔액이 0원이어야 합니다.");
+          throw conflict(
+            "개시 전 미청구 계정 잔액이 0원이어야 합니다.",
+            "INVENTORY_VALUATION_CONFLICT",
+          );
         await tx
           .insert(settings)
           .values({ ...input, openedAt, openedDate, openedBy: actor.id });

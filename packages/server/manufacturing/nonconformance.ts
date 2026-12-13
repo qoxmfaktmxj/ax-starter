@@ -44,14 +44,12 @@ import {
 } from "./tables";
 import { valuationSettings } from "./valuation-post";
 import { inventoryValuationMovements as values } from "./valuation-tables";
+import { conflict, forbidden as _forbidden } from "../errors";
 
 const Quantity = Decimal.clone({ precision: 40 });
 const invalid = (message: string) =>
   new ApiError(400, "INVALID_NONCONFORMANCE", message);
-const conflict = (message: string) =>
-  new ApiError(409, "NONCONFORMANCE_CONFLICT", message);
-const forbidden = () =>
-  new ApiError(403, "FORBIDDEN", "이 조직의 부적합을 처리할 수 없습니다.");
+const forbidden = () => _forbidden("이 조직의 부적합을 처리할 수 없습니다.");
 
 type Nonconformance = typeof nonconformances.$inferSelect;
 type Disposition = typeof dispositions.$inferSelect;
@@ -414,13 +412,19 @@ export function executeNonconformance(ctx: ExecutionContext, body: unknown) {
         );
       if (!row) throw invalid("이 조직의 부적합을 선택하세요.");
       if (row.rowVersion !== rowVersion)
-        throw conflict("부적합이 갱신되었습니다. 다시 조회하세요.");
+        throw conflict(
+          "부적합이 갱신되었습니다. 다시 조회하세요.",
+          "NONCONFORMANCE_CONFLICT",
+        );
       return row;
     }
     async function allocate(row: Nonconformance, quantity: string) {
       const allocated = new Quantity(row.allocated).plus(quantity);
       if (allocated.gt(row.quantity))
-        throw conflict("남은 격리 수량을 초과해 처리할 수 없습니다.");
+        throw conflict(
+          "남은 격리 수량을 초과해 처리할 수 없습니다.",
+          "NONCONFORMANCE_CONFLICT",
+        );
       const [updated] = await tx
         .update(nonconformances)
         .set({ allocated: allocated.toFixed(), rowVersion: row.rowVersion + 1 })
@@ -431,7 +435,11 @@ export function executeNonconformance(ctx: ExecutionContext, body: unknown) {
           ),
         )
         .returning({ id: nonconformances.id });
-      if (!updated) throw conflict("부적합이 갱신되었습니다. 다시 조회하세요.");
+      if (!updated)
+        throw conflict(
+          "부적합이 갱신되었습니다. 다시 조회하세요.",
+          "NONCONFORMANCE_CONFLICT",
+        );
     }
     async function record(values: typeof dispositions.$inferInsert) {
       const [row] = await tx
@@ -441,7 +449,11 @@ export function executeNonconformance(ctx: ExecutionContext, body: unknown) {
           target: [dispositions.orgId, dispositions.code],
         })
         .returning({ id: dispositions.id });
-      if (!row) throw conflict("이미 등록된 재작업 지시 코드입니다.");
+      if (!row)
+        throw conflict(
+          "이미 등록된 재작업 지시 코드입니다.",
+          "NONCONFORMANCE_CONFLICT",
+        );
       return row;
     }
 
@@ -481,7 +493,10 @@ export function executeNonconformance(ctx: ExecutionContext, body: unknown) {
                   : "로트를 추적하지 않는 품목입니다.",
               );
             if (new Quantity(input.quantity).gt((lot ?? inspection).remaining))
-              throw conflict("검사한 생산 수량보다 많이 격리할 수 없습니다.");
+              throw conflict(
+                "검사한 생산 수량보다 많이 격리할 수 없습니다.",
+                "NONCONFORMANCE_CONFLICT",
+              );
             await requireWarehouses(tx, orgId, [input.warehouseId]);
             await quarantineWarehouse(tx, orgId, input.quarantineWarehouseId);
             const entry = await postEntry(
@@ -531,7 +546,11 @@ export function executeNonconformance(ctx: ExecutionContext, body: unknown) {
               })
               .onConflictDoNothing()
               .returning({ id: nonconformances.id });
-            if (!row) throw conflict("이미 등록된 부적합 코드입니다.");
+            if (!row)
+              throw conflict(
+                "이미 등록된 부적합 코드입니다.",
+                "NONCONFORMANCE_CONFLICT",
+              );
             return { id: row.id, entryId: entry.id };
           }
           case "rework": {
@@ -664,9 +683,15 @@ export function executeNonconformance(ctx: ExecutionContext, body: unknown) {
             if (!found) throw invalid("이 조직의 재작업 지시를 선택하세요.");
             const { disposition, row } = found;
             if (disposition.rowVersion !== input.rowVersion)
-              throw conflict("재작업 지시가 갱신되었습니다. 다시 조회하세요.");
+              throw conflict(
+                "재작업 지시가 갱신되었습니다. 다시 조회하세요.",
+                "NONCONFORMANCE_CONFLICT",
+              );
             if (disposition.status !== "REWORKED")
-              throw conflict("이미 재검사를 확정한 재작업 지시입니다.");
+              throw conflict(
+                "이미 재검사를 확정한 재작업 지시입니다.",
+                "NONCONFORMANCE_CONFLICT",
+              );
             const [standard] = await tx
               .select()
               .from(standards)
@@ -692,7 +717,10 @@ export function executeNonconformance(ctx: ExecutionContext, body: unknown) {
               .onConflictDoNothing()
               .returning({ id: inspections.id });
             if (!inspection)
-              throw conflict("이미 재검사를 확정한 재작업 지시입니다.");
+              throw conflict(
+                "이미 재검사를 확정한 재작업 지시입니다.",
+                "NONCONFORMANCE_CONFLICT",
+              );
             let releaseEntryId: string | null = null;
             let child: string | null = null;
             if (passed) {
@@ -730,7 +758,10 @@ export function executeNonconformance(ctx: ExecutionContext, body: unknown) {
                 .onConflictDoNothing()
                 .returning({ id: nonconformances.id });
               if (!created)
-                throw conflict("재검사 부적합 코드가 이미 사용 중입니다.");
+                throw conflict(
+                  "재검사 부적합 코드가 이미 사용 중입니다.",
+                  "NONCONFORMANCE_CONFLICT",
+                );
               child = created.id;
             }
             await tx

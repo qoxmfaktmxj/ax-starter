@@ -18,6 +18,7 @@ import {
 } from "../db/schema";
 import { writeAudit } from "../employees/service";
 import { corporations, corporationAssignments } from "../org-master/tables";
+import { forbidden, invalid, notFound } from "../errors";
 
 type DirectoryTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Account = typeof appUsers.$inferSelect;
@@ -38,7 +39,7 @@ const operation = "organization.update";
 
 function principalOf(ctx: ExecutionContext) {
   if (ctx.principal.kind !== "user")
-    throw new ApiError(403, "FORBIDDEN", "사용자 계정이 필요합니다");
+    throw forbidden("사용자 계정이 필요합니다");
   return ctx.principal;
 }
 
@@ -68,11 +69,7 @@ export async function getOrganizationOverview(
         !can(ctx, "emp.read") ||
         !policyForRole(actor.roleCode).permissions.has("emp.read")
       )
-        throw new ApiError(
-          403,
-          "FORBIDDEN",
-          "인사 정보를 조회할 권한이 없습니다",
-        );
+        throw forbidden("인사 정보를 조회할 권한이 없습니다");
       const self: OrganizationOverview["self"] = {
         employee: null,
         organization: null,
@@ -190,8 +187,7 @@ async function applyUpdate(
           .for("no key update")
       : [];
   const target = kind === "account" ? account : organization;
-  if (!target)
-    throw new ApiError(404, "NOT_FOUND", "변경 대상을 찾을 수 없습니다");
+  if (!target) throw notFound("변경 대상을 찾을 수 없습니다");
   if (target.rowVersion !== rowVersion)
     throw new ApiError(
       409,
@@ -202,22 +198,14 @@ async function applyUpdate(
   if (employeeId) {
     const orgId = kind === "manager" ? targetId : account?.orgId;
     if (kind === "account" && !account?.active)
-      throw new ApiError(
-        422,
-        "VALIDATION",
-        "비활성 계정에는 사원을 연결할 수 없습니다",
-      );
+      throw invalid("비활성 계정에는 사원을 연결할 수 없습니다");
     const [employee] = await tx
       .select({ orgId: employees.orgId, status: employees.status })
       .from(employees)
       .where(and(eq(employees.id, employeeId), isNull(employees.deletedAt)))
       .for("update");
     if (!employee || employee.status !== "ACTIVE" || employee.orgId !== orgId)
-      throw new ApiError(
-        422,
-        "VALIDATION",
-        "같은 조직의 재직 사원을 선택하세요",
-      );
+      throw invalid("같은 조직의 재직 사원을 선택하세요");
     if (kind === "account" && account) {
       const [duplicate] = await tx
         .select({ id: appUsers.id })
@@ -285,11 +273,7 @@ export async function updateOrganization(
         .for("update");
       const actor = locked.find((item) => item.id === principal.actorId);
       if (!actor?.active || !isManager(ctx, actor))
-        throw new ApiError(
-          403,
-          "FORBIDDEN",
-          "인사 기준정보 관리 권한이 없습니다",
-        );
+        throw forbidden("인사 기준정보 관리 권한이 없습니다");
       const [prior] = await tx
         .select()
         .from(commandResults)
@@ -302,7 +286,7 @@ export async function updateOrganization(
         );
       if (prior) {
         if (prior.authzVersion !== actor.authzVersion)
-          throw new ApiError(403, "FORBIDDEN", "권한이 변경되었습니다");
+          throw forbidden("권한이 변경되었습니다");
         if (prior.payloadHash !== hash)
           throw new ApiError(
             409,
@@ -312,7 +296,7 @@ export async function updateOrganization(
         return { status: prior.httpStatus, body: prior.result as Reply };
       }
       if (principal.authzVersion !== actor.authzVersion)
-        throw new ApiError(403, "FORBIDDEN", "권한이 변경되었습니다");
+        throw forbidden("권한이 변경되었습니다");
       let status = 200;
       let body: Reply;
       try {

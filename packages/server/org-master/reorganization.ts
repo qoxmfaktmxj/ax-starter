@@ -62,6 +62,7 @@ import {
   reorganizations,
 } from "./reorganization-tables";
 import { requireOrgMaster } from "./service";
+import { conflict, invalid, notFound } from "../errors";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Plan = {
@@ -84,10 +85,7 @@ type Population = {
   linked: Linked;
 };
 
-const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
-const conflict = (message: string) => new ApiError(409, "CONFLICT", message);
-const missing = () =>
-  new ApiError(404, "NOT_FOUND", "조직개편안을 찾을 수 없습니다.");
+const missing = () => notFound("조직개편안을 찾을 수 없습니다.");
 const lockHierarchy = (tx: Tx) =>
   tx.execute(
     sql`select pg_advisory_xact_lock(hashtextextended('org.master.hierarchy', 0))`,

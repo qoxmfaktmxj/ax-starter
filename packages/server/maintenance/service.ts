@@ -21,15 +21,10 @@ import {
   maintenancePlans as plans,
   maintenanceTickets as tickets,
 } from "./tables";
+import { conflict, forbidden as _forbidden } from "../errors";
 
 const forbidden = () =>
-  new ApiError(
-    403,
-    "FORBIDDEN",
-    "이 조직의 설비보전 업무를 이용할 수 없습니다.",
-  );
-const conflict = (message: string) =>
-  new ApiError(409, "MAINTENANCE_CONFLICT", message);
+  _forbidden("이 조직의 설비보전 업무를 이용할 수 없습니다.");
 const invalid = (message: string) =>
   new ApiError(400, "INVALID_MAINTENANCE_INPUT", message);
 function scope(
@@ -233,7 +228,10 @@ export function executeMaintenance(ctx: ExecutionContext, body: unknown) {
               .onConflictDoNothing()
               .returning({ id: equipment.id });
             if (!row)
-              throw conflict("이미 등록한 설비 코드 또는 고정자산입니다.");
+              throw conflict(
+                "이미 등록한 설비 코드 또는 고정자산입니다.",
+                "MAINTENANCE_CONFLICT",
+              );
             return row;
           }
           case "plan": {
@@ -244,7 +242,11 @@ export function executeMaintenance(ctx: ExecutionContext, body: unknown) {
               .values(input)
               .onConflictDoNothing()
               .returning({ id: plans.id });
-            if (!row) throw conflict("이미 등록한 예방보전 계획 코드입니다.");
+            if (!row)
+              throw conflict(
+                "이미 등록한 예방보전 계획 코드입니다.",
+                "MAINTENANCE_CONFLICT",
+              );
             return row;
           }
           case "schedule": {
@@ -256,6 +258,7 @@ export function executeMaintenance(ctx: ExecutionContext, body: unknown) {
             if (plan.dueDate !== input.dueDate)
               throw conflict(
                 "예방보전 예정일이 변경되었습니다. 다시 조회하세요.",
+                "MAINTENANCE_CONFLICT",
               );
             const [row] = await tx
               .insert(tickets)
@@ -273,7 +276,10 @@ export function executeMaintenance(ctx: ExecutionContext, body: unknown) {
               .onConflictDoNothing()
               .returning({ id: tickets.id });
             if (!row)
-              throw conflict("이미 작업을 생성한 예방보전 예정일입니다.");
+              throw conflict(
+                "이미 작업을 생성한 예방보전 예정일입니다.",
+                "MAINTENANCE_CONFLICT",
+              );
             await tx.insert(logs).values({
               ticketId: row.id,
               actorId: actor.id,
@@ -292,7 +298,11 @@ export function executeMaintenance(ctx: ExecutionContext, body: unknown) {
               .values(input)
               .onConflictDoNothing()
               .returning({ id: tickets.id });
-            if (!row) throw conflict("이미 등록한 서비스 접수 코드입니다.");
+            if (!row)
+              throw conflict(
+                "이미 등록한 서비스 접수 코드입니다.",
+                "MAINTENANCE_CONFLICT",
+              );
             await tx.insert(logs).values({
               ticketId: row.id,
               actorId: actor.id,
@@ -312,7 +322,10 @@ export function executeMaintenance(ctx: ExecutionContext, body: unknown) {
               );
             if (!ticket) throw invalid("같은 조직에 접수된 작업을 선택하세요.");
             if (ticket.rowVersion !== input.rowVersion)
-              throw conflict("작업 상태가 변경되었습니다. 다시 조회하세요.");
+              throw conflict(
+                "작업 상태가 변경되었습니다. 다시 조회하세요.",
+                "MAINTENANCE_CONFLICT",
+              );
             const patch: Partial<typeof tickets.$inferInsert> = {
               rowVersion: ticket.rowVersion + 1,
             };
@@ -320,7 +333,10 @@ export function executeMaintenance(ctx: ExecutionContext, body: unknown) {
             let minutes = 0;
             if (input.action === "assign") {
               if (!["OPEN", "ASSIGNED"].includes(ticket.status))
-                throw conflict("접수 또는 배정 상태인 작업을 선택하세요.");
+                throw conflict(
+                  "접수 또는 배정 상태인 작업을 선택하세요.",
+                  "MAINTENANCE_CONFLICT",
+                );
               const [assignee] = await tx
                 .select({ id: employees.id, name: employees.name })
                 .from(employees)
@@ -338,11 +354,17 @@ export function executeMaintenance(ctx: ExecutionContext, body: unknown) {
               note = assignee.name;
             } else if (input.action === "start") {
               if (ticket.status !== "ASSIGNED")
-                throw conflict("담당자에게 배정된 작업을 시작할 수 있습니다.");
+                throw conflict(
+                  "담당자에게 배정된 작업을 시작할 수 있습니다.",
+                  "MAINTENANCE_CONFLICT",
+                );
               patch.status = "IN_PROGRESS";
             } else {
               if (ticket.status !== "IN_PROGRESS")
-                throw conflict("진행 중인 작업을 선택하세요.");
+                throw conflict(
+                  "진행 중인 작업을 선택하세요.",
+                  "MAINTENANCE_CONFLICT",
+                );
               note = input.note;
               if (input.action === "log") minutes = input.minutes;
               else {
@@ -354,7 +376,10 @@ export function executeMaintenance(ctx: ExecutionContext, body: unknown) {
                   )
                   .limit(1);
                 if (!workLog)
-                  throw conflict("작업 실적을 등록한 후 종료하세요.");
+                  throw conflict(
+                    "작업 실적을 등록한 후 종료하세요.",
+                    "MAINTENANCE_CONFLICT",
+                  );
                 patch.status = "CLOSED";
                 if (ticket.planId && ticket.dueDate) {
                   const [plan] = await tx

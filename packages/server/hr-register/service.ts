@@ -21,6 +21,7 @@ import {
 } from "../db/schema";
 import { writeAudit } from "../employees/service";
 import { hrAppointments, hrBasis } from "./tables";
+import { forbidden, invalid, notFound } from "../errors";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 const operation = "hr.register";
@@ -44,11 +45,7 @@ async function authorize(tx: Tx, ctx: ExecutionContext, lock: boolean) {
     ctx.dataScope !== "ALL" ||
     !can(ctx, permission)
   )
-    throw new ApiError(
-      403,
-      "FORBIDDEN",
-      "인사 기준과 발령을 관리할 권한이 없습니다",
-    );
+    throw forbidden("인사 기준과 발령을 관리할 권한이 없습니다");
 
   const query = tx
     .select()
@@ -61,11 +58,7 @@ async function authorize(tx: Tx, ctx: ExecutionContext, lock: boolean) {
     actor.dataScope !== "ALL" ||
     !policyForRole(actor.roleCode).permissions.has(permission)
   )
-    throw new ApiError(
-      403,
-      "FORBIDDEN",
-      "인사 기준과 발령을 관리할 권한이 없습니다",
-    );
+    throw forbidden("인사 기준과 발령을 관리할 권한이 없습니다");
 
   return actor;
 }
@@ -151,8 +144,7 @@ export async function getHrRegister(
               isNull(employees.deletedAt),
             ),
           );
-        if (!employee)
-          throw new ApiError(404, "NOT_FOUND", "사원을 찾을 수 없습니다");
+        if (!employee) throw notFound("사원을 찾을 수 없습니다");
         history = await historyQuery(tx, employee.id)
           .limit(historyPageSize + 1)
           .offset((query.historyPage - 1) * historyPageSize);
@@ -204,8 +196,7 @@ async function applyAppointment(
       and(eq(employees.id, request.employeeId), isNull(employees.deletedAt)),
     )
     .for("update", { of: employees });
-  if (!employee)
-    throw new ApiError(404, "NOT_FOUND", "사원을 찾을 수 없습니다");
+  if (!employee) throw notFound("사원을 찾을 수 없습니다");
   if (employee.status === "RETIRED")
     throw new ApiError(
       409,
@@ -225,9 +216,7 @@ async function applyAppointment(
     request.effectiveDate < employee.hireDate ||
     (latest && request.effectiveDate < latest.effectiveDate)
   )
-    throw new ApiError(
-      422,
-      "VALIDATION",
+    throw invalid(
       "입사일과 최근 발령일 이후부터 오늘까지의 시행일을 선택하세요",
     );
 
@@ -237,8 +226,7 @@ async function applyAppointment(
     .where(
       and(eq(organizations.id, request.orgId), isNull(organizations.closedOn)),
     );
-  if (!org)
-    throw new ApiError(422, "VALIDATION", "발령 조직을 다시 선택하세요");
+  if (!org) throw invalid("발령 조직을 다시 선택하세요");
 
   if (org.id !== employee.orgId) {
     const [linkedAccount] = await tx
@@ -283,11 +271,7 @@ async function applyAppointment(
     (request.gradeId && !grade) ||
     (request.positionId && !position)
   )
-    throw new ApiError(
-      422,
-      "VALIDATION",
-      "발령 사유, 직급, 직책을 다시 선택하세요",
-    );
+    throw invalid("발령 사유, 직급, 직책을 다시 선택하세요");
 
   const before = assignmentOf(employee, latest?.after.grade ?? "");
   const after = {
@@ -300,11 +284,7 @@ async function applyAppointment(
     (field) => before[field] !== after[field],
   );
   if (!changedFields.length)
-    throw new ApiError(
-      422,
-      "VALIDATION",
-      "변경할 조직, 직급 또는 직책을 선택하세요",
-    );
+    throw invalid("변경할 조직, 직급 또는 직책을 선택하세요");
 
   await tx
     .update(employees)
@@ -361,7 +341,7 @@ export async function saveHrRegister(
         );
       if (prior) {
         if (prior.authzVersion !== actor.authzVersion)
-          throw new ApiError(403, "FORBIDDEN", "권한이 변경되었습니다");
+          throw forbidden("권한이 변경되었습니다");
         if (prior.payloadHash !== hash)
           throw new ApiError(
             409,

@@ -7,6 +7,7 @@ import { db } from "../db";
 import { auditEvents, fileObjects } from "../db/schema";
 import { getEmployee } from "../employees/service";
 import { fileStorage, newObjectKey } from "../storage/fs";
+import { conflict, forbidden, invalid, notFound } from "../errors";
 
 const fixtureHash =
   "d56519cbd3a1f830e3174bf4a0b5ce369f3ef5c389cd3e09b4b367ac5e3dd243";
@@ -18,10 +19,9 @@ export async function uploadEmployeeFile(
   file: File,
   signal?: AbortSignal,
 ) {
-  if (!can(ctx, "file.upload"))
-    throw new ApiError(403, "FORBIDDEN", "첨부 권한이 없습니다");
+  if (!can(ctx, "file.upload")) throw forbidden("첨부 권한이 없습니다");
   if (ctx.principal.kind !== "user")
-    throw new ApiError(403, "FORBIDDEN", "사용자 문맥이 필요합니다");
+    throw forbidden("사용자 문맥이 필요합니다");
   const actorId = ctx.principal.actorId;
   await getEmployee(ctx, employeeId);
   if (file.size < 1 || file.size > maxSize)
@@ -34,18 +34,13 @@ export async function uploadEmployeeFile(
   const isPng = lower.endsWith(".png") && file.type === "image/png";
   const isPdf = lower.endsWith(".pdf") && file.type === "application/pdf";
   if (!isPng && !isPdf)
-    throw new ApiError(
-      422,
-      "VALIDATION",
-      "PNG 또는 PDF 파일만 업로드할 수 있습니다",
-    );
+    throw invalid("PNG 또는 PDF 파일만 업로드할 수 있습니다");
   const head = new Uint8Array(await file.slice(0, 8).arrayBuffer());
   const pngMagic = [137, 80, 78, 71, 13, 10, 26, 10];
   const valid = isPng
     ? pngMagic.every((byte, index) => head[index] === byte)
     : new TextDecoder().decode(head.slice(0, 5)) === "%PDF-";
-  if (!valid)
-    throw new ApiError(422, "VALIDATION", "파일 형식이 올바르지 않습니다");
+  if (!valid) throw invalid("파일 형식이 올바르지 않습니다");
 
   const id = crypto.randomUUID();
   const objectKey = newObjectKey(id);
@@ -100,8 +95,7 @@ export async function listEmployeeFiles(
   ctx: ExecutionContext,
   employeeId: string,
 ) {
-  if (!can(ctx, "file.download"))
-    throw new ApiError(403, "FORBIDDEN", "첨부 조회 권한이 없습니다");
+  if (!can(ctx, "file.download")) throw forbidden("첨부 조회 권한이 없습니다");
   await getEmployee(ctx, employeeId);
   return db
     .select({
@@ -124,15 +118,14 @@ export async function listEmployeeFiles(
 }
 
 export async function authorizeFileDownload(ctx: ExecutionContext, id: string) {
-  if (!can(ctx, "file.download"))
-    throw new ApiError(403, "FORBIDDEN", "다운로드 권한이 없습니다");
+  if (!can(ctx, "file.download")) throw forbidden("다운로드 권한이 없습니다");
   const [file] = await db
     .select()
     .from(fileObjects)
     .where(eq(fileObjects.id, id))
     .limit(1);
   if (!file || file.ownerKind !== "EMPLOYEE")
-    throw new ApiError(404, "NOT_FOUND", "첨부를 찾을 수 없습니다");
+    throw notFound("첨부를 찾을 수 없습니다");
   await getEmployee(ctx, file.ownerId);
   const permittedScan =
     file.scanStatus === "CLEAN" ||
@@ -140,26 +133,25 @@ export async function authorizeFileDownload(ctx: ExecutionContext, id: string) {
       file.waiverExpiresAt &&
       file.waiverExpiresAt > new Date());
   if (file.state !== "AVAILABLE" || !permittedScan || file.deletedAt) {
-    throw new ApiError(403, "FORBIDDEN", "다운로드할 수 없는 파일입니다");
+    throw forbidden("다운로드할 수 없는 파일입니다");
   }
   return file;
 }
 
 export async function markFileDeleted(ctx: ExecutionContext, id: string) {
-  if (!can(ctx, "file.delete"))
-    throw new ApiError(403, "FORBIDDEN", "삭제 권한이 없습니다");
+  if (!can(ctx, "file.delete")) throw forbidden("삭제 권한이 없습니다");
   const [file] = await db
     .select()
     .from(fileObjects)
     .where(eq(fileObjects.id, id))
     .limit(1);
   if (!file || file.ownerKind !== "EMPLOYEE")
-    throw new ApiError(404, "NOT_FOUND", "첨부를 찾을 수 없습니다");
+    throw notFound("첨부를 찾을 수 없습니다");
   await getEmployee(ctx, file.ownerId);
   if (file.state === "DELETE_PENDING" || file.state === "DELETED")
     return { state: file.state };
   if (ctx.principal.kind !== "user")
-    throw new ApiError(403, "FORBIDDEN", "사용자 문맥이 필요합니다");
+    throw forbidden("사용자 문맥이 필요합니다");
   const actorId = ctx.principal.actorId;
   await db.transaction(async (tx) => {
     const [updated] = await tx
@@ -176,12 +168,7 @@ export async function markFileDeleted(ctx: ExecutionContext, id: string) {
         ),
       )
       .returning({ id: fileObjects.id });
-    if (!updated)
-      throw new ApiError(
-        409,
-        "CONFLICT",
-        "파일 상태가 변경됐습니다. 다시 시도하세요",
-      );
+    if (!updated) throw conflict("파일 상태가 변경됐습니다. 다시 시도하세요");
     await tx.insert(auditEvents).values({
       actorId,
       correlationId: ctx.correlationId,
