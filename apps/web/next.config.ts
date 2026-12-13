@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  serverExternalPackages: ["imapflow", "mailparser", "nodemailer"],
+  serverExternalPackages: ["exceljs", "imapflow", "mailparser", "nodemailer"],
   reactStrictMode: true,
   async rewrites() {
     const target =

@@ -277,7 +277,8 @@ it("확정 급여와 전표를 대조하고 현재 귀속 조직 및 출력 권�
   const sheet = workbook.getWorksheet("급여 지급 대사표")!;
   expect(sheet.getCell("D6").value).toBe(5950000);
   expect(sheet.getCell("A9").value).toBe(a.employeeNo);
-  expect(sheet.getCell("B9").value).toBe("=1+1");
+  // 사원명 "=1+1"은 수식으로 해석되지 않도록 작은따옴표를 붙여 저장한다.
+  expect(sheet.getCell("B9").value).toBe("'=1+1");
   expect(sheet.getCell("F9").value).toBe(2950000);
   expect(sheet.getCell("G9").value).toBe(current.rows[0].journalNo);
   expect(sheet.getCell("I10").value).toBe(3000000);

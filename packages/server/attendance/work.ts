@@ -488,7 +488,7 @@ async function supplement(
       date === day ? overnight : date === yesterday && overnightBefore,
   );
   if (merged.some((e, i) => e.added && owners[i] !== day))
-    invalid(
+    throw invalid(
       "다른 근무일의 교대에 속한 타각입니다. 출근한 근무일로 신청하세요.",
     );
   return additions;
