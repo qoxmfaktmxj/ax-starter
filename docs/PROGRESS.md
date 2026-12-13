@@ -1207,3 +1207,30 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 테스트를 먼저 추가했다. `purchasing.spec.ts`의 선택 안내 여백 단언은 수정 전 3190에서 1px로 실패하고 수정 후 통과했다. `lot-trace.spec.ts`(1440px 품목 셀과 필터/개시 선택 상자 여백, 390px 제조일)와 `nonconformance.spec.ts`(1440px 품목 셀) 단언을 추가했다.
 - `pnpm start`로 3190을 다시 빌드하고 `output/wave9/ui-audit.mjs`를 재실행했다. 로트 추적과 부적합의 셀 잘림이 사라졌고, 남은 항목은 390px 매출 세금계산서 거래처명 말줄임(표 안 가로 스크롤)과 첫 로그인 화면 로드에서 한 번 기록되는 리소스 404다. 404는 별도 탐침에서 재현되지 않아 원인을 확인하지 못했다.
 - `scripts/test-clients.ps1 -Stage All`: 격리 PostgreSQL 61개 파일 151건, Chromium 162건, Windows 실창과 설치형 PWA 390px 단계 통과(종료 코드 0, 검사 전용 자원 0개). `pnpm check`(아키텍처 470개 소스), 단위 29개 파일 210건 통과. [회귀 로그](../output/wave9/regression-ui.log)
+
+## 2026-12-14 보안 점검 반영과 공용 규칙 통합
+
+성공 기준은 인증/API, 데이터 처리, 배포 설정 보안 점검과 하드코딩/중복 점검에서 나온 항목을 고치고, 같은 규칙을 모듈마다 다시 만든 코드를 공용 모듈로 모은 뒤 회귀를 통과하는 것이다.
+
+- 점검: 읽기 전용 점검 6건(인증/권한/API 115개 라우트, 입력/파일/메일/채팅, 배포/의존성, 서버 하드코딩, 중복/구조, 화면 하드코딩)을 병렬로 돌렸다. critical/high는 의존성 외에 없었고, 코드 medium 3건(감사 기록 행 범위, 채팅 WebSocket Origin, xlsx 수식 주입)과 설정 medium 3건(사설 HTTPS 헤더, 사설 배포의 공개 비밀값, base compose 포트)을 확인했다.
+- 공용 모듈(c6fe25e, `tests/unit/shared-helpers.test.ts` 먼저 작성): `packages/core`의 `document-number`, `time-zone`, `search`, `spreadsheet`, `packages/server`의 `errors`, `runtime`.
+- 보안 수정(5513d77, 02606b4):
+  - 채팅 WebSocket, same-origin 검사, better-auth가 `appOrigin()`을 쓴다. local/test 밖에서 `APP_ORIGIN`이 없으면 기동하지 않는다(전에는 WebSocket이 Origin 없는 연결을 통과시켰다). OIDC client secret 기본값도 local/test에서만 쓴다.
+  - 감사 기록 조회를 `packages/server/audit/service.ts`로 옮기고 전사 범위 계정만 조회하게 했다(`tests/integration/audit-scope.test.ts`).
+  - 비인증 `runtime-config`는 local/test에서만 프로필을 알려 준다.
+  - 사원 검색 ILIKE 2곳에 와일드카드 이스케이프를 적용하고, 같은 이스케이프를 복사한 6곳을 `likeContains`로 바꿨다.
+  - 사원명부와 급여 대사표 xlsx의 자유 입력 셀에 `spreadsheetText`를 적용했다. `tests/unit/payout-report.test.ts`가 조직 셀 누락을 먼저 실패로 잡았다.
+  - 업로드 파일명에서 C1 제어 문자, 따옴표, 세미콜론을 빼고, 채팅 멘션 후보를 50개로 제한했다.
+  - 사설 HTTPS 게이트웨이에 HSTS 등 보안 헤더를 붙이고 `AX_AUTH_SECRET`, `AX_FIXTURE_PASSWORD`를 필수로 했다. base compose의 web, oidc 포트를 127.0.0.1에만 연다.
+  - 문서 4곳과 `scripts/test-clients.ps1`의 평문 시험 비밀번호를 compose 값 참조로 바꿨다. 스크립트가 compose 설정에서 읽은 값이 기존 값과 같은지 확인했다.
+  - pnpm overrides(cross-spawn, exceljs의 uuid/unzipper)와 @typescript-eslint 8.75.0, tsx 4.23.15(최신 4.23.16은 `minimumReleaseAge` 1일 미달)로 `pnpm audit`이 critical 1, high 3, moderate 5, low 1에서 moderate 2(drizzle-kit 개발 전용 esbuild, exceljs archiver glob)로 줄었다. unzipper 0.12.5의 선택적 `@aws-sdk/client-s3` require 때문에 Next 빌드가 실패해 exceljs를 `serverExternalPackages`에 넣었다.
+  - 미사용 `LoginSlogan.tsx`와 `--brand-cobalt` 토큰 3개를 지웠다.
+- 공용화(worktree 3개 병렬, a86adae 기준이라 main에 3-way로 합침):
+  - 문서 번호 13개 Service(0c7ec41). 생성 문자열은 같다.
+  - 업무 시간대(3605283): `core/attendance`의 `seoulDate`, Service별 Intl 날짜 포맷터, `lotDate`, `inventoryDate`를 `businessDate`로 합치고, SQL의 'Asia/Seoul'은 바인딩 파라미터, '+09:00'은 `businessUtcOffset`으로 바꿨다.
+  - 업무 오류(306b772): 파일별 `invalid/conflict/missing/denied/forbidden` 헬퍼와 기본 코드 인라인 `new ApiError`를 `errors.ts` 호출로 바꿨다. 병합 전에 파일별 사용자 정의 코드 보존 검사로 approvals, projects의 `VERSION_CONFLICT` 누락 2건을 찾아 고쳤고, 에이전트가 남긴 미사용 import 20건을 정리했다.
+- 첫 회귀(`output/wave9/regression-security.log`)에서 통합 2개 파일이 실패했다. 급여 대사표는 기대값이 수식 주입 방지 결과로 바뀐 것이라 갱신했다. 근태 정정은 오류 공용화 때 `never` 함수였던 `invalid()` 한 곳에 `throw`가 빠져, 다른 근무일 교대에 속한 타각 정정이 통과하던 회귀였다. 복구하고(d8b666c) `throw` 없는 공용 오류 함수 호출이 0건인지 전수 검사했다.
+- 재회귀(`output/wave9/regression-security2.log`): 격리 PostgreSQL 62개 파일 통과. Chromium은 154번까지 진행하던 중 PC 메모리 부족으로 Claude Code가 상위 명령을 중지했다. 그 사이 실패 2건(부적합 격리/특채, 구매 저장 중 401)이 있었고, 검사 컨테이너가 `--rm`으로 끝나 최종 요약은 남지 않았다. 남은 검사 프로젝트 `ax-check-web-a1b41647ff`의 컨테이너, 볼륨, 네트워크와 이미지 4개를 정리했다. Windows 실창과 PWA 단계는 이번에 실행하지 못했다.
+- `pnpm start`로 3190을 다시 빌드한 뒤 실패한 2건을 3190에서 단독 실행해 통과했다. 컨테이너 안에서 exceljs 로드와 xlsx 쓰기를 확인했고, 로그인, 준비 상태, 부적합, 구매 반품 경로가 HTTP 200이다(마이그레이션 38개).
+- `pnpm check`(아키텍처 476개 소스), 단위 31개 파일 221건 통과.
+- 고치지 않은 항목과 이유: 메일 외부 수신자 제한(그룹웨어 메일은 외부 발송이 목적, 사내 정책이 정해지면 추가), Dockerfile `tools` 단계 root 실행(local/CI 전용, 운영 `runtime` 단계는 이미 비root), receipt-reader 역할 비밀번호(내부 네트워크 전용 local/test 고정값, 좁은 SELECT 권한), CSP `style-src 'unsafe-inline'`(인라인 스타일 제거가 선행돼야 함), 다운로드 파일명(`Content-Disposition`은 이미 고정 이름 또는 검증된 월만 쓴다), `/api/me` 권한 노출(화면 계산용 설계). 화면의 상태 라벨 맵은 화면마다 enum과 문구가 달라 중복이 아니고, 화면 권한 문자열은 `Permission` 타입으로 컴파일 시 검사된다. 큰 파일 분리(사원 화면 1575줄, 급여 Service 1248줄, DataGrid 961줄)는 동작 변경 위험이 커서 별도 작업으로 남겼다.

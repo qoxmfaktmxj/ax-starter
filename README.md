@@ -46,6 +46,17 @@
 - UI는 repository를 직접 호출하지 않고 업무 Service/API를 거친다. `page.tsx`는 `packages/server`, Drizzle, pg-boss를 import하지 않는다.
 - Worker와 공유하는 파일에는 Next 전용 import를 넣지 않는다. AG Grid Enterprise는 의존성에 넣지 않는다.
 
+공용 규칙은 한 곳에 두고 가져다 쓴다. 같은 규칙을 모듈마다 다시 만들지 않는다.
+
+| 규칙 | 위치 |
+| --- | --- |
+| 문서 번호 접두어와 자릿수(`documentNumber`) | [packages/core/document-number.ts](packages/core/document-number.ts) |
+| 업무 시간대, 날짜, UTC 오프셋(`businessTimeZone`, `businessDate`) | [packages/core/time-zone.ts](packages/core/time-zone.ts) |
+| 검색어 LIKE 패턴 이스케이프(`likeContains`) | [packages/core/search.ts](packages/core/search.ts) |
+| 스프레드시트 수식 주입 방지(`spreadsheetText`) | [packages/core/spreadsheet.ts](packages/core/spreadsheet.ts) |
+| 업무 오류 422/409/404/403(`invalid`, `conflict`, `notFound`, `forbidden`) | [packages/server/errors.ts](packages/server/errors.ts) |
+| 실행 프로필과 공개 주소(`isFixtureProfile`, `appOrigin`) | [packages/server/runtime.ts](packages/server/runtime.ts) |
+
 ## 처음 실행
 
 준비물: Docker Desktop(Linux 컨테이너, Compose 2.40 이상), Node 24, pnpm 10.33.0(`packageManager`). 저장소 루트 PowerShell에서 실행한다.
@@ -122,7 +133,7 @@ pnpm desktop:build
 
 Tauri CLI가 실행 파일과 NSIS 설치 파일(현재 사용자 설치, 코드 서명 전) 경로를 출력한다. 기본 서버 주소는 `http://localhost:3190/`이며, 다른 주소는 빌드 전에 `AX_PORTAL_URL`로 지정한다. Windows 앱의 'SSO로 로그인'은 기본 브라우저에서 기기 코드를 승인하는 방식이다.
 
-PWA는 같은 포털 URL을 쓴다. Android USB 개발 기기는 `adb reverse tcp:3190 tcp:3190`, `adb reverse tcp:8190 tcp:8190` 후 휴대폰 Chrome에서 `http://localhost:3190/login`을 연다. 여러 기기는 사설 HTTPS가 필요하다. `AX_PORTAL_HOST`, `AX_IDP_HOST`, `AX_PRIVATE_IP`, `AX_SITE_CERT`, `AX_SITE_KEY`, `AX_SITE_CA`를 지정하고 `pnpm start`를 실행하면 [사설 HTTPS 구성](deploy/compose/private-https.yaml)과 프로젝트 `ax-private-workspace`를 사용한다. 이후 Android Chrome의 '앱 설치' 또는 iOS Safari의 '홈 화면에 추가'를 선택한다. 자세한 절차는 [HANDOFF.md](HANDOFF.md)에 있다.
+PWA는 같은 포털 URL을 쓴다. Android USB 개발 기기는 `adb reverse tcp:3190 tcp:3190`, `adb reverse tcp:8190 tcp:8190` 후 휴대폰 Chrome에서 `http://localhost:3190/login`을 연다. 여러 기기는 사설 HTTPS가 필요하다. `AX_PORTAL_HOST`, `AX_IDP_HOST`, `AX_PRIVATE_IP`, `AX_SITE_CERT`, `AX_SITE_KEY`, `AX_SITE_CA`와 저장소에 없는 세션 서명 비밀값 `AX_AUTH_SECRET`(32자 이상), 시연 계정 비밀번호 `AX_FIXTURE_PASSWORD`를 지정하고 `pnpm start`를 실행하면 [사설 HTTPS 구성](deploy/compose/private-https.yaml)과 프로젝트 `ax-private-workspace`를 사용한다. 이후 Android Chrome의 '앱 설치' 또는 iOS Safari의 '홈 화면에 추가'를 선택한다. 자세한 절차는 [HANDOFF.md](HANDOFF.md)에 있다.
 
 ## 작업 규칙과 문서
 
@@ -139,10 +150,10 @@ PWA는 같은 포털 URL을 쓴다. Android USB 개발 기기는 `adb reverse tc
 | [docs/HR_ERP_COVERAGE.md](docs/HR_ERP_COVERAGE.md) | 업무별 구현 범위와 확장할 범위 |
 | [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md), [docs/RECOVERY.md](docs/RECOVERY.md) | 의존성 기록, 복구 절차 |
 
-## 현재 상태 (2026-12-13 기준)
+## 현재 상태 (2026-12-14 기준)
 
 - 마이그레이션은 `0000`부터 `0037_purchasing_rfq_returns`까지 38개다([마지막 SQL](packages/server/db/migrations/0037_purchasing_rfq_returns.sql)). 최근 반영: 국가 공휴일(0034), 과세 프로필/지방소득세/급여 계정 매핑(0035), 연차 사용촉진(0036), 공급사 견적 비교와 구매 반품(0037).
-- 마지막 전체 회귀: `scripts/test-clients.ps1 -Stage All`에서 격리 PostgreSQL 61개 파일 151건, Chromium 161건, Windows 실창과 설치형 PWA 390px 단계 통과. `pnpm check`(470개 소스)와 단위 29개 파일 210건 통과. 로컬 포털 3190에 0034~0037을 반영했다.
+- 마지막 전체 회귀(2026-12-14 화면 수정): `scripts/test-clients.ps1 -Stage All`에서 격리 PostgreSQL 61개 파일 151건, Chromium 162건, Windows 실창과 설치형 PWA 390px 단계 통과. 보안 점검/공용화 후 재회귀는 통합 62개 파일까지 통과하고 Chromium 도중 PC 메모리 부족으로 중지됐다. 실패로 기록된 2건은 3190 단독 실행에서 통과했고, Windows/PWA 단계는 다시 돌려야 한다([기록](docs/PROGRESS.md)). `pnpm check`(476개 소스)와 단위 31개 파일 221건 통과.
 - 실제 화면 캡처: [교대 작업](docs/screenshots/overnight/README.md), [퇴직소득세/세금계산서/조직개편/부적합](docs/screenshots/wave8/README.md).
 
 알려진 남은 항목:
@@ -154,6 +165,7 @@ PWA는 같은 포털 URL을 쓴다. Android USB 개발 기기는 `adb reverse tc
 - 구매/영업: 공급사 환급 미수 회수, 교환품 재입고, 매입 세금계산서, 외화, 매출 세금계산서의 국세청 전송/ASP 연동.
 - 생산: 로트별 원가(현재 창고 이동평균), 재작업 가공비/간접비 배부, 재작업 공정 라우팅, 부분 재검사.
 - 공휴일: 2025년 이전과 2028년 이후 데이터셋 없음, 임시공휴일 미반영.
+- 운영 배포 전 확인: local/test가 아닌 프로필은 `APP_ORIGIN`, `OIDC_CLIENT_SECRET`, `BETTER_AUTH_SECRET`이 없으면 기동하지 않는다. 메일 발송은 수신 도메인을 제한하지 않는다(사내 정책이 정해지면 추가). `pnpm audit`의 남은 moderate 2건은 drizzle-kit 개발 전용 esbuild와 exceljs 내부 archiver의 glob이다.
 - 운영: 실제 IdP/NAS/S3/악성코드 검사기, 외부 AI, 코드 서명, 테넌트 격리는 연결하지 않았다. [제품 기준](PRODUCT.md), [아키텍처](ARCHITECTURE.md)
 
 ## 부가 도구

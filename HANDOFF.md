@@ -51,12 +51,15 @@ $env:AX_PRIVATE_IP = '192.168.1.20'
 $env:AX_SITE_CERT = 'C:\certs\workspace-chain.pem'
 $env:AX_SITE_KEY = 'C:\certs\workspace-key.pem'
 $env:AX_SITE_CA = 'C:\certs\workspace-root.pem'
+# 저장소에 공개된 local 비밀값 대신 쓴다. 값은 저장소와 문서에 남기지 않는다.
+$env:AX_AUTH_SECRET = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(48))
+$env:AX_FIXTURE_PASSWORD = Read-Host '시연 계정 비밀번호(8자 이상)'
 pnpm start
 $env:AX_PORTAL_URL = "https://$env:AX_PORTAL_HOST/"
 pnpm desktop:build
 ```
 
-`pnpm start`가 [사설 HTTPS 구성](deploy/compose/private-https.yaml)을 선택한다. 기본 프로젝트 이름은 `ax-private-workspace`이며 DB/파일을 로컬 3190 프로젝트와 분리한다. 외부 공개 또는 운영 배포는 실제 IdP, 직원 계정 정책과 서명 인증서가 필요하다. PWA는 공개 오프라인 안내만 저장한다. 승인, 조회, 메시지 발송은 서버에 연결됐을 때 수행한다.
+`pnpm start`가 [사설 HTTPS 구성](deploy/compose/private-https.yaml)을 선택한다. `AX_AUTH_SECRET`, `AX_FIXTURE_PASSWORD`가 없으면 compose가 시작을 거부한다. 시연 계정 비밀번호는 빈 DB에 시드할 때만 반영되므로, 이미 시드한 사설 DB는 비밀번호를 바꾸려면 DB를 새로 만든다. 세션 서명 비밀값을 바꾸면 기존 로그인 세션은 끊긴다. 기본 프로젝트 이름은 `ax-private-workspace`이며 DB/파일을 로컬 3190 프로젝트와 분리한다. 외부 공개 또는 운영 배포는 실제 IdP, 직원 계정 정책과 서명 인증서가 필요하다. PWA는 공개 오프라인 안내만 저장한다. 승인, 조회, 메시지 발송은 서버에 연결됐을 때 수행한다.
 
 ## 개발 완료 확인
 
