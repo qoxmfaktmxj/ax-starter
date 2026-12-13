@@ -98,7 +98,7 @@ pnpm test:platforms
 | 로그인, 홈과 시스템 진입점 | [로그인](apps/web/app/login/LoginScreen.tsx), [그룹웨어 홈](apps/web/app/home/WorkspaceHome.tsx) |
 | 교육과 구매 | [결재 서비스](packages/server/approvals/service.ts), [구매 서비스](packages/server/purchasing/service.ts) |
 | 메일 계약과 연결 | [계약](packages/contracts/mail.ts), [서버 계정 설정](packages/server/mail/account.ts), [발송](packages/server/mail/service.ts), [수신](packages/server/mail/imap.ts), [화면](apps/web/app/mail/page.tsx) |
-| 검증 재현 | [그룹웨어 브라우저 테스트](tests/e2e/groupware-mail.spec.ts), [메일 DB 통합 테스트](tests/integration/mail.test.ts), [전체 검사 명령](README.md#검사), [실행 결과](docs/PROGRESS.md#2026-11-28-그룹웨어-메인-hr과-erp-진입-smtpimap-메일) |
+| 검증 재현 | [그룹웨어 브라우저 테스트](tests/e2e/groupware-mail.spec.ts), [메일 DB 통합 테스트](tests/integration/mail.test.ts), [전체 검사 명령](README.md#테스트와-검증), [실행 결과](docs/PROGRESS.md#2026-11-28-그룹웨어-메인-hr과-erp-진입-smtpimap-메일) |
 
 ## 1차 인계 당시 검증 결과
 

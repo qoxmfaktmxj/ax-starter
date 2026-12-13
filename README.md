@@ -1,112 +1,166 @@
 # AX Starter
 
-웹, Windows, 모바일 PWA에서 인사, 구매, 결재, 메일과 직원 채팅을 사용하는 업무 플랫폼이다. 내부 업무 화면은 React + TypeScript + Vite/CSS로 개발하고 Windows에서 Tauri 2로 실행한다.
+웹, Windows 설치형 앱(Tauri 2), 모바일 PWA가 같은 React 화면을 공유하는 사내 업무 플랫폼이다. HR, 근태, 급여, 교육, 결재, 재무/자산, 구매, 영업, 재고/생산/MES, 메일, 채팅을 로컬 Docker에서 가상 데이터로 실행한다. 실제 임직원 데이터, 운영 IdP, 외부 AI는 연결하지 않는다. [제품 기준](PRODUCT.md)
 
-| 사용 환경 | 시작점 |
+## 업무 모듈
+
+경로는 [Caddy 포털 경로](deploy/caddy/Caddyfile)와 [포털 라우터](apps/web-portal/main.tsx)에 등록된 것이다. 화면 코드는 대부분 `apps/web/app/<경로>`에 있다.
+
+| 모듈 | 주요 기능 | 포털 경로 | 상세 문서 |
+| --- | --- | --- | --- |
+| 공통 | 로그인(비밀번호/OIDC), 내 업무/포털 홈, Windows 기기 승인, 한국어/English, 테마 | `/login`, `/`, `/desktop-link` | [아키텍처](ARCHITECTURE.md) |
+| 인사/조직 | 사원 원장과 일괄 편집, 조직/계정/책임자 연결, 법인 소속, 발령, 인사기록카드, 조직개편안 예약과 기준일 조직도, 채용/입사, 퇴직, 인사평가 | `/employees`, `/organization`, `/org-master`, `/hr-register`, `/personnel`, `/recruiting`, `/retirement`, `/performance` | [조직개편안](docs/hr/REORGANIZATION.md), [HR/ERP 대조](docs/HR_ERP_COVERAGE.md) |
+| 근태/휴가 | 타각, 근무표, 정정/승인, 주 집계와 월 마감, 자정을 넘는 교대, 선택/탄력근무 정산, 국가 공휴일 반영, 휴가, 법정 연차 발생, 연차 사용촉진 | `/my-profile`, `/work-regimes`, `/leave`, `/leave-accrual`, `/leave-promotion` | [근태 원장](docs/attendance/WORK_TIME.md), [근무제](docs/attendance/WORK_REGIMES.md), [연차 발생](docs/attendance/LEAVE_ACCRUAL.md), [사용촉진](docs/attendance/LEAVE_PROMOTION.md), [공휴일](docs/attendance/NATIONAL_HOLIDAYS.md) |
+| 급여/퇴직금/복리후생 | 효력일별 급여 기준, 지급일정, 간이세액, 과세 프로필과 지방소득세, 사회보험, 급여대장/전표, 퇴직금과 퇴직소득세, 복리후생 한도와 신청 | `/payroll`, `/pay-profiles`, `/severance`, `/benefits` | [간이세액](docs/payroll/WITHHOLDING.md), [지방소득세](docs/payroll/LOCAL_INCOME_TAX.md), [사회보험](docs/payroll/SOCIAL_INSURANCE.md), [퇴직금](docs/payroll/SEVERANCE.md), [퇴직소득세](docs/payroll/SEVERANCE_TAX.md) |
+| 교육/결재 | 교육 과정/회차, 필수교육, 내 신청함, 교육/구매 결재(승인/반려/회수/복사), 결재선 정책 | `/training`, `/my-requests`, `/approvals`, `/approval-policies` | [아키텍처](ARCHITECTURE.md) |
+| 재무/자산 | 계정과목, 복식 전표, 원장/시산표/재무제표, 회계 월 마감, 은행 대사, 고정자산 상각/처분, 이동평균 재고평가 | `/finance`, `/assets`, `/inventory-valuation` | [월 마감](docs/FINANCE_PERIOD_CLOSE.md), [은행 대사](docs/FINANCE_BANK_RECONCILIATION.md), [재고평가](docs/FINANCE_INVENTORY_VALUATION.md) |
+| 구매 | 구매요청, 공급사별 분할 발주, 부분 입고와 입고 장부(Rust API), 공급사 견적 비교, 구매 반품 | `/purchasing`, `/purchase-orders`, `/purchase-receipts`, `/purchase-rfqs`, `/purchase-returns` | [견적과 반품](docs/purchasing/RFQ_RETURNS.md) |
+| 영업/프로젝트 | 거래처, 견적/수주/부분 납품/청구, 반품과 크레딧, 매출 세금계산서 원장, 프로젝트 원가 | `/sales`, `/sales-tax-invoices`, `/projects` | [세금계산서](docs/sales/TAX_INVOICE.md) |
+| 재고/생산/MES | 품목/창고/BOM, 작업지시와 실적, 품질 검사, 로트 추적, 부적합 격리/재작업/폐기, 외주가공, 설비보전 | `/manufacturing`, `/lot-trace`, `/nonconformance`, `/subcontract`, `/maintenance` | [부적합](docs/manufacturing/NONCONFORMANCE.md) |
+| 소통/관리 | SMTP/IMAP 메일, 직원 채팅(초대, 읽음, 멘션, 방별 알림), 감사 기록, 디자인 시스템 예시 | `/mail`, `/chat`, `/audit`, `/design-system` | [디자인 시스템](DESIGN.md) |
+
+계열사별 ERP 적용 후보는 [ISU ERP 범위](docs/ISU_ERP_SCOPE.md)에 있다.
+
+## 구조
+
+| 위치 | 역할 |
 | --- | --- |
-| 웹 | [그룹웨어 로그인](http://localhost:3190/login) |
-| Windows | [현재 PC용 설치 파일](output/web-first/release/AX-Workspace-Setup.exe), [실행 파일](output/web-first/release/AX-Workspace.exe) |
-| 모바일 | 같은 포털의 사설 HTTPS 주소에서 브라우저의 앱 설치 또는 홈 화면에 추가 사용 |
+| `apps/web-portal` | Vite 포털 진입점과 라우터, 채팅 화면. `apps/web/app`의 업무 화면을 지연 로딩한다. |
+| `apps/web` | Next 앱. 업무 화면 컴포넌트와 `/api` Route Handler |
+| `apps/worker` | pg-boss 작업(출력물 등)과 채팅 WebSocket 게이트웨이 |
+| `apps/desktop` | Tauri 2 Windows 셸. 포털을 WebView2로 열고 SSO, 알림, 창 복원을 담당 |
+| `packages/contracts` | 화면과 서버가 공유하는 업무 계약(Zod) |
+| `packages/core` | 순수 계산과 권한 규칙(세금, 연차, 근무제 등) |
+| `packages/server` | 업무 Service, Drizzle 스키마와 마이그레이션, 인증, 메일, 파일 |
+| `packages/ui`, `packages/grid` | 공통 업무 UI와 토큰, 자체 DataGrid(AG Grid Community 어댑터) |
+| `packages/api-client` | Rust 서버 OpenAPI에서 생성한 클라이언트 |
+| `crates/server` | Axum/SQLx 입고 장부 조회 API |
+| `deploy/` | Caddy 설정, Compose 보조 파일(사설 HTTPS, 테스트, 사내 CA) |
 
-채팅 메뉴에서 대화방을 만들고 이름/사번으로 동료를 초대한다. 초대 범위, 멘션, 읽음과 방별 알림 설정은 세 환경이 공유한다. Windows는 알림으로 기존 창을 열고 모바일은 연결이 끊기면 다시 연결할 수 있는 안내를 표시한다. [실행 및 테스트](HANDOFF.md), [기술 구조](ARCHITECTURE.md), [개발 순서](MIGRATION_PLAN.md)
+브라우저 요청은 Caddy(3190)가 받아 포털 정적 파일, `/api/purchase-receipts`는 Rust, 나머지 `/api/*`는 Next로 보낸다. 상세는 [아키텍처](ARCHITECTURE.md), [기술 스택](TECH_STACK.md)에 있다.
 
-## 업무 메뉴와 작성 중 이동
+의존 규칙([AGENTS.md](AGENTS.md) 3항, `pnpm architecture`가 검사):
 
-PC에서는 ISU 심볼 아래에서 권한별 업무 이름을 찾는다. 화면 너비가 1080px 이하이면 ‘업무 메뉴’를 열어 같은 목적지로 이동한다. 내 신청함에서 교육을 상신하면 ‘상신한 건’의 접수 상세로 이동하며, 같은 메뉴에서 바로 메일을 열 수 있다.
-
-HR의 ‘내 인사정보’는 계정에 연결된 사번, 이름, 재직 상태, 소속과 조직 책임자를 표시한다. 관리자용 HR 바로가기로 계정 연결과 조직 책임자 지정을 열 수 있다. 수정 중 다른 업무를 선택하면 현재 입력을 유지하거나 버릴 수 있다. ‘저장 후 이동’이 있는 업무는 저장이 끝난 뒤 이동한다.
-
-## 한국어/English와 ERP 입고
-
-로그인 화면의 ‘언어’ 또는 업무 메뉴의 ‘화면 설정’에서 한국어와 English를 선택한다. 기본값은 한국어다. 언어는 브라우저에 1년간 저장하고, 문서의 입력값과 메일 본문, 사원 이름은 원문으로 표시한다. 언어 변경은 업무 권한과 회계 통화에 영향을 주지 않는다.
-
-로그인용 WOFF2는 기존 Pretendard의 글리프 일부를 사용한다. 로그인 문구가 바뀌면 fontTools와 Brotli가 있는 환경에서 `python tools/fonts/build_login_subset.py`로 재생성한다. 공개 심볼과 글꼴은 브라우저에 1시간 저장하고, 권한별 업무 조회는 서버에서 매번 확인한다.
-
-구매 담당 테스트 계정 `purchase-buyer`로 ‘ERP 시스템 > 발주 대기’를 연다. 승인된 구매요청에 공급사별 초안을 만들고 ‘발주 확정’을 누른다. 품목, 입고 위치와 수량을 지정하고 ‘입고 등록’을 누르면 누적 입고와 잔량이 갱신된다. ‘입고 장부’에서 조직 범위 내의 입고 시각, 위치, 발주번호를 확인한다. 기존 DB에는 먼저 `pnpm migrate`에 해당하는 Compose migrate 작업을 실행한다. [계열사 26개와 ERPNext 모듈 적용 범위](docs/ISU_ERP_SCOPE.md)
-
-## SAP 회계 전표 파일 시연
-
-Python 3.10 이상에서 저장소 루트를 기준으로 실행한다. 원화 일반전표 JSON의 양수는 차변, 음수는 대변이다. 회사 코드, 원전표 참조번호, 계정 코드와 금액은 가상 데이터다. 아래 명령은 SAP 비동기 전표 인터페이스의 시뮬레이션 표시(`TestDataIndicator=true`)가 담긴 SOAP XML을 새 파일로 만들고 로컬 SQLite 수신함에 접수한다. [SAP Journal Entry - Post (Asynchronous)](https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/3cb1182b4a184bdd93f8d62e3f1f0741/22a267e571e948499fda007a65b27c64.html)
-
-```powershell
-New-Item -ItemType Directory -Force output/sap | Out-Null
-python tools/sap/journal.py export tests/fixtures/sap-journal.json output/sap/journal.xml
-python tools/sap/journal.py receive output/sap/journal.xml output/sap/receipts.db
-python tools/sap/journal.py receive output/sap/journal.xml output/sap/receipts.db
-python -B -m unittest discover -s tools/sap
-```
-
-첫 수신은 ‘접수’, 같은 파일의 재수신은 ‘기접수’로 표시한다. 차대 불일치, 지원하지 않는 통화, 같은 회사/참조번호에 다른 내용이 들어오면 오류로 종료한다. 기존 XML 파일은 덮어쓰기 전에 새 출력 이름을 지정한다. 사내 SAP 샌드박스 전기는 회사별 계정/권한 매핑과 통신 약정 확인이 필요하다. 급여 마감에서 원전표를 만드는 작업은 v0.3의 P4 범위다.
+- `packages/contracts`에는 DB, Next, AG Grid 타입을 넣지 않는다.
+- `packages/core`는 서버 구현을 import하지 않는다.
+- UI는 repository를 직접 호출하지 않고 업무 Service/API를 거친다. `page.tsx`는 `packages/server`, Drizzle, pg-boss를 import하지 않는다.
+- Worker와 공유하는 파일에는 Next 전용 import를 넣지 않는다. AG Grid Enterprise는 의존성에 넣지 않는다.
 
 ## 처음 실행
 
-Docker Desktop의 Linux 엔진, Node 24와 pnpm 10을 준비한다. 저장소 루트에서 실행한다.
+준비물: Docker Desktop(Linux 컨테이너, Compose 2.40 이상), Node 24, pnpm 10.33.0(`packageManager`). 저장소 루트 PowerShell에서 실행한다.
 
 ```powershell
 pnpm install --frozen-lockfile
 pnpm start
 ```
 
-브라우저에서 [로컬 로그인](http://localhost:3190/login)을 연다. 아이디 `hr-admin` 또는 `org-manager`와 compose의 `LOCAL_FIXTURE_PASSWORD` 값(로컬 기본 `local-fixture-pass-2026`)으로 로그인한다. 'SSO로 로그인'은 로컬 OIDC fixture를 열며, subject에 같은 아이디를 입력한다. 비밀번호 로그인과 OIDC 로그인은 서로 다른 인증 경로이고 별도 업무 계정으로 감사에 기록된다. `inactive-user`와 등록되지 않은 subject는 인증 경로와 무관하게 업무 접근이 거부된다. 초기 데이터는 A/B 조직 각 12명이다. 첨부의 다운로드 가능 상태를 시험하려면 [고정 가상 PNG](tests/fixtures/local-allowed.png)를 올린다. 일반 업로드는 검사기가 없으므로 격리된다.
+`pnpm start`는 포털을 빌드하고 Compose 프로젝트 `ax-platform-pilot`(local 프로필)에서 이미지 빌드, DB 마이그레이션, 빈 DB일 때만 시드, 포털/Worker 기동을 수행한다. 끝나면 http://localhost:3190/login 을 연다.
 
-사원관리에서는 사번이나 이름으로 조회하고 결과 행을 눌러 상세를 연다. 한 명을 선택한 상태에서 수정 버튼으로 이름, 직책, 입사일 등을 바꿀 수 있다. 모바일은 상세 보기로 이동하고 목록으로 버튼으로 같은 검색 결과에 돌아온다.
-
-사원관리의 일괄편집은 최대 100행이다. 셀을 드래그해 범위를 선택하고 Ctrl+C, Ctrl+V로 복사와 붙여넣기를 사용한다. 선택 끝의 점을 드래그하면 날짜와 금액 문자열 등을 채운다. 실행 취소와 다시 실행은 저장 전 초안에만 적용된다. 조회형에서는 현재 불러온 행을 복사할 수 있지만 붙여넣기는 할 수 없다.
-
-‘인사/조직’ 메뉴에서 로그인 계정에 연결된 사원, 현재 소속, 조직 책임자를 확인한다. 새 테스트 DB는 `hr-admin`을 E001, `org-manager`를 E002에 연결하고 가상조직A의 책임자를 E002로 지정한다. `hr-admin`의 ‘계정 연결’ 또는 ‘조직 책임자’ 탭에서 같은 조직의 재직 사원을 지정하거나 기존 지정을 해제할 수 있다. 대상 계정은 아이디와 로그인 방식을 함께 확인한다. 기존 DB를 업데이트할 때는 마이그레이션을 먼저 실행한다. 재시드는 기존 연결과 공석을 보존하므로 이전 미연결 계정은 관리 화면에서 지정한다.
-
-기존 DB에 내 신청함을 추가할 때도 위의 `migrate`, `seed`를 차례로 실행해 가상 교육 과정 24개를 준비한다. ‘내 신청함’에서 ‘새 신청’을 열고 교육 과정과 사유를 입력해 임시저장한다. 브라우저를 닫은 뒤 같은 계정과 로그인 방식으로 다시 로그인하면 저장한 초안에서 ‘이어서 작성’할 수 있다. 디자인 시스템의 교육 신청서는 가상 입력을 시험하는 예시다.
-
-교육 신청 결재는 저장소의 최신 마이그레이션과 `seed`를 실행한 뒤 확인한다. 각 역할을 다른 브라우저 프로필로 로그인한다.
-
-| 테스트 계정 | 역할과 확인 방법 |
+| 명령 | 용도 |
 | --- | --- |
-| `hr-admin` | ‘내 신청함’에서 과정과 사유를 입력하고 ‘검토하기’, ‘상신하기’를 누른다. ‘상신한 건’에서 접수번호와 진행 단계를 확인한다. |
-| `org-manager` | ‘내 결재함’의 ‘처리할 건’에서 같은 접수번호를 열어 조직 책임자로 승인한다. |
-| `education-reviewer` | 1차 승인 뒤 ‘내 결재함’에서 최종 승인한다. 이 계정에는 결재 기능만 있다. |
+| `pnpm dev` | `start`와 같고, 이어서 포털을 감시 빌드한다. 화면에서 새로고침한다. |
+| `pnpm build` | 정적 포털만 빌드 |
+| `pnpm stop` | 현재 프로젝트 중지(volume 보존) |
 
-반려 시 사유를 입력한다. 신청자는 대기 중인 건을 회수하거나 반려/회수한 건의 내용을 새 초안으로 복사할 수 있다. 구매요청도 같은 결재함과 결정 API를 사용한다.
+사내 TLS 검사로 컨테이너 빌드가 실패하면 `AX_BUILD_CA_FILE`에 신뢰할 공개 CA PEM의 절대 경로를 지정한 뒤 실행한다.
 
-### 구매요청과 분할 발주 확인
+### 테스트 계정
 
-`0007_purchasing` 이관 후 local/test 환경의 `seed`를 실행한다. 기존 교육 담당자 설정은 교육 정책 v1로 이관되고 이미 상신한 문서는 저장된 결재선을 유지한다. 기존 설치의 교육 담당자가 비어 있으면 ‘결재선 관리’에서 교육 정책을 먼저 적용한다.
+비밀번호는 모두 compose의 `LOCAL_FIXTURE_PASSWORD` 값이다. 'SSO로 로그인'은 로컬 OIDC fixture를 열고 subject에 같은 아이디를 입력하며, 비밀번호 계정과 별도 업무 계정으로 감사에 기록된다. 역할별 확인은 다른 브라우저 프로필에서 한다.
 
-| 테스트 계정 | 확인할 흐름 |
-| --- | --- |
-| `hr-admin` | ‘결재선 관리’에서 교육/구매를 선택하고 실제 계정의 결재선을 미리 본다. 새 버전은 이후 상신부터 적용된다. |
-| `purchase-user` | ‘구매요청’에서 노트북 10대와 도킹스테이션 4개를 입력한 뒤 검토하고 상신한다. |
-| `org-manager`, `purchase-manager` | 각자 ‘내 결재함’에서 조직 책임자, 구매 책임자 순서로 승인한다. |
-| `purchase-buyer` | ‘발주 대기’에서 승인 건을 열고 공급사 A에 6대/4개, B에 나머지 4대를 배정한다. 생성된 PO 번호와 원요청 행을 확인한다. |
+| 계정 | 역할(범위) | 주로 확인할 업무 |
+| --- | --- | --- |
+| `hr-admin` | HR_ADMIN(전체) | HR 기준, 조직, 급여, 휴가, 복리후생, 교육, 평가, 채용, 퇴직, 결재선 관리 |
+| `org-manager` | ORG_MANAGER(조직) | 조직 책임자 결재, 조직 범위 사원/소속 근태 |
+| `education-reviewer` | EDUCATION_REVIEWER(본인) | 교육 신청 최종 승인 |
+| `purchase-user` | PURCHASE_REQUESTER(본인) | 구매요청 작성, 직원 셀프서비스 |
+| `purchase-manager` | PURCHASE_MANAGER(본인) | 구매 책임자 승인 |
+| `purchase-buyer` | PURCHASER(조직) | 발주, 입고, 견적 비교, 구매 반품 |
+| `finance-manager`, `finance-closer` | FINANCE_MANAGER(전체) | 회계/고정자산. 월 마감의 검토자와 확정자를 나눠 확인 |
+| `production-manager` | PRODUCTION_MANAGER(조직) | 재고, 생산/MES, 품질, 외주가공, 설비보전 |
+| `sales-manager` | SALES_MANAGER(조직) | CRM, 견적/수주/납품/청구, 프로젝트 원가 |
+| `inactive-user` | 비활성 | 인증 경로와 무관하게 업무 접근 거부 확인 |
 
-생성물은 읽기 전용 내부 발주 초안이다. 공급사 전송, 입고, 회계 처리는 후속 업무다.
+계정 정의는 [scripts/seed.ts](scripts/seed.ts)와 [scripts/business-fixtures.ts](scripts/business-fixtures.ts)에 있다. 새 DB에서는 `seed`가 두 묶음을 모두 만든다.
 
-로그인하면 ‘내 업무’ 홈에서 최근 초안을 이어 쓰거나 새 교육 신청을 시작할 수 있다. 홈 제목 옆에서 ‘포털’을 선택하면 권한별 업무 바로가기가 열린다. 같은 업무 계정으로 다시 로그인하면 마지막에 고른 모드가 열린다. 기존 DB에는 `0005_home_mode` 이관을 적용한다.
+### 기존 DB 갱신
 
-### 그룹웨어와 메일
+`pnpm start`는 실행할 때마다 `migrate` 컨테이너로 미적용 마이그레이션을 적용한다. 시드는 빈 DB에서만 실행되므로, 기존 DB에 ERP 전용 계정이나 새 계정과목(예: 2310)이 필요하면 `seed:business`를 migrate 컨테이너에서 실행한다. 호스트에서 직접 실행하면 `APP_PROFILE`이 없어 거부된다. 기존 계정과 비밀번호는 바꾸지 않는다.
 
-그룹웨어 홈의 ‘HR 시스템’에서 사원관리, 인사/조직, 교육 신청을 연다. ‘ERP 시스템’에서는 권한에 따라 구매요청이나 발주 대기를 연다. 공통 결재는 ‘내 결재함’에서 처리한다. ‘메일’에서 받은편지함, 보낸편지함, 메일 쓰기와 답장을 사용한다.
-
-`0008_groupware_mail` 이관 후 Web을 올리면 local 프로필의 격리 메일 서버도 시작한다. 비밀번호 계정 `hr-admin`의 주소는 `hr-admin@ax.example.test`, `org-manager`는 `org-manager@ax.example.test`다. SSO 계정은 주소 앞에 `sso-`가 붙는다. 계정을 달리해 로그인하고 첫 계정에서 보낸 메일에 두 번째 계정으로 답장할 수 있다. `partner@partner.example.test`는 그룹웨어 외부 역할의 시험 사서함이다. 로컬 서버는 메일을 메모리에 보관하며 인터넷으로 전달하지 않는다. 그룹웨어에서 발송한 기록은 PostgreSQL에 남는다.
-
-#### 외부 메일 서비스 연결
-
-실제 송수신에는 테스트용 이메일 주소 한 개와 해당 제공자의 SMTP 제출 및 IMAP 접속 정보가 필요하다. 아래 예시에서 서버명, 주소, 인증값과 업무 계정 UUID를 교체한다. 업무 계정 UUID는 해당 계정으로 로그인한 뒤 `/api/me`의 `actorId`에서 확인한다. 비밀 JSON 파일은 체크아웃 밖에 저장한다.
-
-```json
-{
-  "smtp": { "host": "smtp.example.org", "port": 587, "secure": false },
-  "imap": { "host": "imap.example.org", "port": 993, "secure": true },
-  "accounts": {
-    "dddddddd-dddd-4ddd-8ddd-dddddddddddd": {
-      "address": "employee@example.org",
-      "user": "employee@example.org",
-      "pass": "REPLACE_WITH_TEST_MAILBOX_APP_PASSWORD"
-    }
-  }
-}
+```powershell
+docker compose -p ax-platform-pilot -f compose.yaml -f compose.override.yaml --profile local run --rm migrate pnpm seed:business
 ```
 
-Compose override의 `web`에 다음 설정을 추가한다. 로컬 환경변수 `AX_MAIL_SECRET_PATH`는 위 파일의 절대 경로다. `docker compose -f compose.yaml -f <override 경로> --profile local up -d web`으로 적용한다. 파일을 읽을 수 없거나 계정 매핑이 빠지면 메일 화면에 설정 오류가 표시된다.
+중요한 로컬 데이터가 있으면 반영 전에 `pg_dump`로 백업한다. 로컬 DB/파일 volume은 기본 명령에서 삭제하지 않는다. 상태 확인은 `docker compose -p ax-platform-pilot -f compose.yaml -f compose.override.yaml --profile local ps`로 한다.
+
+## 테스트와 검증
+
+```powershell
+pnpm check                               # 포맷, 린트, 타입, 아키텍처 경계
+pnpm exec vitest run tests/unit          # 단위 테스트 (= pnpm test)
+pnpm build                               # 포털 빌드
+./scripts/test-clients.ps1 -Stage Web    # 격리 PostgreSQL 통합 + Chromium e2e
+./scripts/test-clients.ps1 -Stage Devices # Windows 실창 + 설치형 PWA
+./scripts/test-clients.ps1 -Stage All    # 두 단계 모두 (= pnpm test:platforms)
+```
+
+- `test-clients.ps1`은 단계마다 `ax-check-<단계>-<임의값>` Compose 프로젝트(test 프로필)를 만들고, 끝나면 그 프로젝트의 컨테이너, 네트워크, volume과 전용 이미지 태그만 정리한다.
+- Devices 단계는 `cargo`(Windows x64 MSVC Rust)로 `apps/desktop`을 빌드하고 Chrome으로 Windows/PWA 검사를 실행한다. 기본 포트 3194/8194는 `AX_TEST_PORT`, `AX_TEST_IDP_PORT`로 바꾼다. 사내 CA가 필요하면 `AX_BUILD_CA_FILE`을 지정한다.
+- `pnpm api:check`는 Rust OpenAPI와 생성 클라이언트의 차이를 검사하며 `cargo`가 필요하다.
+- 일회성 Docker 검사 규칙([AGENTS.md](AGENTS.md) 8항): 고유한 `-p` 이름을 쓰고, 끝나면 전용 자원인지 확인한 뒤 `docker compose -p <이름> --profile test down --volumes --remove-orphans`로 정리한다. `ax-platform-pilot`/`ax-starter`의 local volume, 다른 작업의 컨테이너, 공유 이미지는 보존하고 `docker system prune`은 쓰지 않는다.
+
+테스트 위치: `tests/unit`, `tests/integration`, `tests/e2e`, `tests/clients`(Windows/PWA).
+
+## Windows 앱과 모바일 PWA
+
+Windows 빌드에는 Windows x64 MSVC Rust, Visual C++ 빌드 도구, Windows SDK가 필요하고, 설치 PC에는 WebView2 Runtime과 포털 연결이 필요하다.
+
+```powershell
+pnpm desktop:build
+```
+
+Tauri CLI가 실행 파일과 NSIS 설치 파일(현재 사용자 설치, 코드 서명 전) 경로를 출력한다. 기본 서버 주소는 `http://localhost:3190/`이며, 다른 주소는 빌드 전에 `AX_PORTAL_URL`로 지정한다. Windows 앱의 'SSO로 로그인'은 기본 브라우저에서 기기 코드를 승인하는 방식이다.
+
+PWA는 같은 포털 URL을 쓴다. Android USB 개발 기기는 `adb reverse tcp:3190 tcp:3190`, `adb reverse tcp:8190 tcp:8190` 후 휴대폰 Chrome에서 `http://localhost:3190/login`을 연다. 여러 기기는 사설 HTTPS가 필요하다. `AX_PORTAL_HOST`, `AX_IDP_HOST`, `AX_PRIVATE_IP`, `AX_SITE_CERT`, `AX_SITE_KEY`, `AX_SITE_CA`를 지정하고 `pnpm start`를 실행하면 [사설 HTTPS 구성](deploy/compose/private-https.yaml)과 프로젝트 `ax-private-workspace`를 사용한다. 이후 Android Chrome의 '앱 설치' 또는 iOS Safari의 '홈 화면에 추가'를 선택한다. 자세한 절차는 [HANDOFF.md](HANDOFF.md)에 있다.
+
+## 작업 규칙과 문서
+
+| 문서 | 언제 읽나 |
+| --- | --- |
+| [AGENTS.md](AGENTS.md) | 코딩 전 항상. 변경 범위, 의존 규칙, 권한 판정, 테스트 데이터, 금지 문자, Docker 정리 규칙 |
+| [DESIGN.md](DESIGN.md) | 업무 화면을 추가하거나 바꿀 때. 공통 UI, DataGrid, 화면 템플릿(`/design-system`) 기준 |
+| [PRODUCT.md](PRODUCT.md) | 제품 목적, 유지할 결정, 만들지 않는 것 |
+| [ARCHITECTURE.md](ARCHITECTURE.md), [TECH_STACK.md](TECH_STACK.md) | 실행 경로, Rust 입고 장부, 목표 경계, 버전과 라이선스 |
+| [MIGRATION_PLAN.md](MIGRATION_PLAN.md) | 웹, Windows, 모바일 순서로 기능을 완성하는 기준 |
+| [HANDOFF.md](HANDOFF.md), [Claude 인계서](docs/CLAUDE_HANDOFF_2026-12-11.md) | 실행/설치 절차, 코드 시작점, 인계 당시 검증 |
+| [docs/PROGRESS.md](docs/PROGRESS.md) | 작업별 성공 기준, 실행한 명령과 결과. 마지막 항목부터 읽는다. 작업 후 결과를 여기에 남긴다. |
+| [docs/MVP_PLAN.md](docs/MVP_PLAN.md) | 초기 MVP 계획. 현재 코드와 다르면 코드와 PROGRESS를 우선한다. |
+| [docs/HR_ERP_COVERAGE.md](docs/HR_ERP_COVERAGE.md) | 업무별 구현 범위와 확장할 범위 |
+| [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md), [docs/RECOVERY.md](docs/RECOVERY.md) | 의존성 기록, 복구 절차 |
+
+## 현재 상태 (2026-12-13 기준)
+
+- 마이그레이션은 `0000`부터 `0037_purchasing_rfq_returns`까지 38개다([마지막 SQL](packages/server/db/migrations/0037_purchasing_rfq_returns.sql)). 최근 반영: 국가 공휴일(0034), 과세 프로필/지방소득세/급여 계정 매핑(0035), 연차 사용촉진(0036), 공급사 견적 비교와 구매 반품(0037).
+- 마지막 전체 회귀: `scripts/test-clients.ps1 -Stage All`에서 격리 PostgreSQL 61개 파일 151건, Chromium 161건, Windows 실창과 설치형 PWA 390px 단계 통과. `pnpm check`(470개 소스)와 단위 29개 파일 210건 통과. 로컬 포털 3190에 0034~0037을 반영했다.
+- 실제 화면 캡처: [교대 작업](docs/screenshots/overnight/README.md), [퇴직소득세/세금계산서/조직개편/부적합](docs/screenshots/wave8/README.md).
+
+알려진 남은 항목:
+
+- 화면: 로트 추적의 품목 필터, 추적 개시 선택, 빈 상태 문구와 구매 반품의 선택 안내가 패널 테두리에 붙는다. 로트 추적과 부적합 목록의 품목 열이 좁아 1440px에서도 말줄임되고, 390px 로트 추적은 날짜 열도 말줄임된다.
+- 근태: 소속 근태 일별 화면의 익일 교대 구분, 선택/탄력근무 배정의 익일 근무, 야간/연장 수당 산식, 4시간 휴게 미사용 요청 이력.
+- 급여/퇴직: 2023년 이전 퇴직 등 특례의 퇴직소득세 자동 계산, 실제 이체와 원천징수 신고, 상여/일용 등 예외, 연말정산.
+- 조직: 부서 탭 직접 수정의 과거 시점 복원, 신설 부서의 법인 소속 자동 배정, 다른 화면 부서 목록의 폐지 부서 구분.
+- 구매/영업: 공급사 환급 미수 회수, 교환품 재입고, 매입 세금계산서, 외화, 매출 세금계산서의 국세청 전송/ASP 연동.
+- 생산: 로트별 원가(현재 창고 이동평균), 재작업 가공비/간접비 배부, 재작업 공정 라우팅, 부분 재검사.
+- 공휴일: 2025년 이전과 2028년 이후 데이터셋 없음, 임시공휴일 미반영.
+- 운영: 실제 IdP/NAS/S3/악성코드 검사기, 외부 AI, 코드 서명, 테넌트 격리는 연결하지 않았다. [제품 기준](PRODUCT.md), [아키텍처](ARCHITECTURE.md)
+
+## 부가 도구
+
+### 외부 메일 서비스 연결
+
+local 프로필의 메일 서버는 메모리 사서함이며 인터넷으로 전달하지 않는다. 실제 SMTP/IMAP 사서함을 쓰려면 체크아웃 밖에 비밀 JSON을 두고(`smtp`, `imap`의 host/port/secure, `accounts`에 업무 계정 UUID별 address/user/pass) Compose override의 `web`에 아래를 추가한다. 업무 계정 UUID는 로그인 후 `/api/me`의 `actorId`다.
 
 ```yaml
 services:
@@ -121,27 +175,17 @@ services:
         read_only: true
 ```
 
-`secure: true`는 연결 시점부터 TLS를 사용하고, 실서버의 `secure: false`는 STARTTLS 업그레이드가 성공해야 인증한다. 자격 증명은 서버에서만 읽는다. 연결할 서비스가 사용자 이름과 비밀번호 또는 앱 비밀번호를 통한 SMTP/IMAP 인증을 지원해야 한다. 받은 메일은 텍스트로 열리며, 보낸편지함은 이 그룹웨어가 발송한 건과 서버 접수 상태를 표시한다. ‘접수 여부 확인 필요’가 보이면 발송 서버 기록을 확인한 뒤 재발송 여부를 결정한다.
+### SAP 회계 전표 파일 시연
 
-서비스 상태와 로그:
-
-```powershell
-docker compose --profile local ps
-docker compose --profile local logs --tail 100 web worker oidc db
-```
-
-마이그레이션과 시드는 다시 실행해도 기존 사원을 중복 생성하지 않는다. 로컬 DB나 파일 volume을 기본 명령에서 삭제하지 않는다. 종료할 때는 `docker compose --profile local stop`을 사용한다.
-
-## 검사
+[tools/sap/journal.py](tools/sap/journal.py)는 가상 원화 일반전표 JSON을 SAP 비동기 전표 SOAP XML(`TestDataIndicator=true`)로 만들고 로컬 SQLite 수신함에 접수한다. 재수신은 '기접수'로 표시한다. Python 3.10 이상, 저장소 루트에서 실행한다.
 
 ```powershell
-pnpm check
-pnpm test
-pnpm test:platforms
+New-Item -ItemType Directory -Force output/sap | Out-Null
+python tools/sap/journal.py export tests/fixtures/sap-journal.json output/sap/journal.xml
+python tools/sap/journal.py receive output/sap/journal.xml output/sap/receipts.db
+python -B -m unittest discover -s tools/sap
 ```
 
-같은 기능을 웹에서 먼저 완성한 뒤 Windows와 모바일에서 검증한다. [플랫폼 검사 및 사설 HTTPS 설정](HANDOFF.md), [실행 결과](docs/PROGRESS.md)
+### 로그인 글꼴 subset
 
-## 범위
-
-Web와 Worker는 같은 Node 24 runtime 이미지를 다른 명령으로 실행한다. ISU 로그인 장면과 로컬 인증 흐름은 로컬 테스트용이다. 운영 IdP/NAS/S3/악성코드 검사기, 실제 AI API, 판매용 구성은 연결하지 않았다. 상태별 파일 다운로드와 출력물 다운로드는 현재 업무 권한을 다시 확인한다. 실제 운영과 판매 전 조건은 [제품 기준](PRODUCT.md), [의존성 기록](docs/DEPENDENCIES.md), [복구 절차](docs/RECOVERY.md)에 남겼다.
+로그인 문구가 바뀌면 fontTools와 Brotli가 있는 환경에서 `python tools/fonts/build_login_subset.py`로 WOFF2를 다시 만든다.
