@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import type {
   InventoryLotWorkspace,
   LotOptions,
@@ -437,9 +437,44 @@ test("개시 잔량, 생산, 외주, 납품의 로트를 연결하고 작은 화
     .click();
   await expect(receive).toHaveCount(0);
 
+  const unclipped = (cell: Locator) =>
+    cell.evaluate((el) =>
+      [el, ...el.querySelectorAll("*")].every(
+        (item) => item.scrollWidth <= item.clientWidth + 1,
+      ),
+    );
+  // 1440px에서 로트 마스터의 품목 코드와 이름이 말줄임 없이 보이고,
+  // 패널 안의 필터와 개시 선택 상자는 패널 제목과 같은 안쪽 여백을 둔다.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/lot-trace");
+  const master = page.getByRole("region", { name: "로트 마스터" });
+  await master.getByLabel("로트 번호 검색").fill(openingLot);
+  const itemCell = master.getByRole("gridcell", {
+    name: rawCode + " / 검사 소재",
+    exact: true,
+  });
+  await expect(itemCell).toBeVisible();
+  expect(await unclipped(itemCell)).toBe(true);
+  for (const [region, name] of [
+    [master, "조회 품목"],
+    [page.getByRole("region", { name: "품목 로트 추적 개시" }), "개시 품목"],
+  ] as const) {
+    const panel = (await region.boundingBox())!;
+    const field = (await region
+      .getByRole("combobox", { name, exact: true })
+      .boundingBox())!;
+    expect(field.x - panel.x).toBeGreaterThanOrEqual(16);
+  }
+
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/lot-trace");
   await page.getByLabel("로트 번호 검색").fill(openingLot);
+  // 390px에서도 로트 마스터의 제조일은 말줄임 없이 보인다.
+  const madeCell = page
+    .getByRole("region", { name: "로트 마스터" })
+    .getByRole("gridcell", { name: made, exact: true });
+  await expect(madeCell).toHaveCount(1);
+  expect(await unclipped(madeCell)).toBe(true);
   await page
     .getByRole("region", { name: "로트 마스터" })
     .getByRole("row")

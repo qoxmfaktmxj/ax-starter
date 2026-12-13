@@ -37,3 +37,27 @@
 .lotLinks li {
   overflow-wrap: anywhere;
 }
+
+/* 패널 제목과 같은 안쪽 여백에 표 밖의 필터, 양식, 안내 문구를 맞춘다.
+   표 영역과 패널 안에 다시 들어간 표 패널은 테두리에 붙인 채로 둔다. */
+.lotWorkspace
+  .workspaceTablePanel
+  > :not(.workPanelTitle, .workspaceGridArea, .workspaceTablePanel) {
+  padding-inline: var(--space-4);
+}
+
+.lotWorkspace
+  .workspaceTablePanel
+  > :last-child:not(.workPanelTitle, .workspaceGridArea, .workspaceTablePanel) {
+  padding-bottom: var(--space-4);
+}
+
+/* 로트 마스터의 품목 코드와 이름이 1440px에서 잘리지 않도록 목록 패널을 넓힌다. */
+@media (min-width: 901px) {
+  .lotTraceWorkspace
+    > .workGridLayout[data-count="2"]:has(
+      > .workspaceTablePanel > .lotFilters
+    ) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}

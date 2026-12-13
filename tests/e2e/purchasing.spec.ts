@@ -261,3 +261,27 @@ test("회수한 구매요청 복사 응답을 잃어도 같은 초안을 한 번
     await fresh.close();
   }
 });
+
+test("견적 비교와 구매 반품의 선택 안내 문구는 패널 제목과 같은 안쪽 여백을 둔다", async ({
+  page,
+}) => {
+  await signInWithPassword(page, "purchase-buyer");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const [path, panel, hint] of [
+    ["/purchase-rfqs", "견적 비교", "비교할 견적 요청을 목록에서 선택하세요."],
+    ["/purchase-returns", "구매 반품", "반품할 입고를 목록에서 선택하세요."],
+  ]) {
+    await page.goto(path);
+    const region = page.getByRole("region", { name: panel, exact: true });
+    const text = region.getByText(hint, { exact: true });
+    await expect(text).toBeVisible();
+    const box = (await region.boundingBox())!;
+    // 블록 상자가 아니라 실제 글자의 시작 위치를 잰다.
+    const start = await text.evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect().x;
+    });
+    expect(start - box.x).toBeGreaterThanOrEqual(16);
+  }
+});

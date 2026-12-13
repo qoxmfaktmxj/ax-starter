@@ -41,3 +41,10 @@
     justify-self: start;
   }
 }
+
+/* 부적합 목록의 품목 코드와 이름이 1440px에서 잘리지 않도록 목록 패널을 넓힌다. */
+@media (min-width: 901px) {
+  .nonconformanceWorkspace > .workGridLayout[data-count="2"] {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}

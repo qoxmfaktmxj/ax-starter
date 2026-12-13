@@ -146,6 +146,19 @@ test("부적합 판정 수량을 격리하고 특채 사용으로 해제한 뒤 
       ),
     ),
   ).toBe(true);
+  // 1440px 목록에서 품목 코드와 이름도 말줄임 없이 보인다.
+  expect(
+    await page
+      .getByRole("gridcell", {
+        name: "NC-F-" + suffix + " / 부적합 완성품",
+        exact: true,
+      })
+      .evaluate((cell) =>
+        [cell, ...cell.querySelectorAll("*")].every(
+          (el) => el.scrollWidth <= el.clientWidth + 1,
+        ),
+      ),
+  ).toBe(true);
   await codeCell.click();
   const detail = page.getByRole("region", {
     name: "부적합 상세 / NC-" + suffix,

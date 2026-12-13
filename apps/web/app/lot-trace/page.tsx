@@ -230,11 +230,12 @@ const lotColumn = (field: string) => ({
   ...column(field, "로트 번호"),
   minWidth: 160,
 });
+// 품목은 코드와 이름을, 날짜는 390px에서도 끝자리까지 보이도록 최소 폭을 둔다.
 const masterColumns = [
   lotColumn("code"),
-  column("item", "품목"),
-  column("manufacturedOn", "제조일"),
-  column("expiresOn", "유효기한"),
+  { ...column("item", "품목"), minWidth: 200 },
+  { ...column("manufacturedOn", "제조일"), minWidth: 104 },
+  { ...column("expiresOn", "유효기한"), minWidth: 104 },
 ];
 const balanceColumns = [
   column("quantity", "현재 로트 잔량"),
@@ -468,7 +469,7 @@ function WorkspaceContent() {
   );
   if (!data) return <FetchState {...remote} />;
   return (
-    <section className="lotWorkspace">
+    <section className="lotWorkspace lotTraceWorkspace">
       {data.organizations.length > 1 && (
         <SelectField
           label="조직"
