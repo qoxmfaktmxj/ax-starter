@@ -15,6 +15,7 @@ import {
   type PersonnelRecord,
 } from "@/packages/contracts/personnel";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
+import { businessDate } from "@/packages/core/time-zone";
 import {
   ActionButton,
   GridPanel,
@@ -571,9 +572,7 @@ export default function PersonnelPage() {
                               <div>
                                 <dt>{t("승인일")}</dt>
                                 <dd>
-                                  {new Intl.DateTimeFormat("sv-SE", {
-                                    timeZone: "Asia/Seoul",
-                                  }).format(new Date(record.approvedAt))}
+                                  {businessDate(new Date(record.approvedAt))}
                                 </dd>
                               </div>
                             )}

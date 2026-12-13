@@ -12,11 +12,12 @@ import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
 import { postJson } from "../approvals/client";
 import { usePurchaseExpiry } from "../purchasing/PurchaseNavigation";
 import { useMutation } from "../purchasing/Workspace";
+import { businessTimeZone } from "@/packages/core/time-zone";
 
 export const withholdingSourceLabel = "국세청 근로소득 간이세액표";
 const today = () =>
   new Intl.DateTimeFormat("sv-SE", {
-    timeZone: "Asia/Seoul",
+    timeZone: businessTimeZone,
     dateStyle: "short",
   }).format(new Date());
 const digits = /^(?:0|[1-9]\d*)$/;

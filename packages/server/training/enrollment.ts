@@ -1,5 +1,5 @@
 import { and, count, eq, inArray, sql } from "drizzle-orm";
-import { seoulDate } from "../../core/attendance";
+import { businessDate } from "../../core/time-zone";
 import type { ApprovalTx } from "../approvals/service";
 import { serverTime } from "../attendance/service";
 import { ApiError } from "../auth/context";
@@ -51,7 +51,7 @@ export async function checkTrainingSeat(
     .from(trainingCourses)
     .where(eq(trainingCourses.id, course.courseId))
     .for("share");
-  const today = seoulDate(await serverTime(tx));
+  const today = businessDate(await serverTime(tx));
   if (
     !master.active ||
     !course.open ||

@@ -4,6 +4,7 @@ import type { LotAllocation, LotMetadata } from "../../contracts/inventory-lot";
 import type { StockMovementKind } from "../../contracts/manufacturing";
 import type { ApprovalTx } from "../approvals/service";
 import { ApiError } from "../auth/context";
+import { businessDate } from "../../core/time-zone";
 import { stockEntries, stockMovements } from "./tables";
 import {
   inventoryLotLinks as links,
@@ -14,9 +15,6 @@ import {
 } from "./lot-tables";
 
 export const LotQuantity = Decimal.clone({ precision: 48 });
-export const lotDate = new Intl.DateTimeFormat("sv-SE", {
-  timeZone: "Asia/Seoul",
-});
 export const lotInvalid = (message: string) =>
   new ApiError(400, "INVALID_LOT_ALLOCATION", message);
 export const lotConflict = (message: string) =>
@@ -184,7 +182,7 @@ export async function writeLotMovements(
       leg,
     ]),
   );
-  const today = lotDate.format(entry.createdAt);
+  const today = businessDate(entry.createdAt);
   const allocations = new Map<string, Allocation[]>();
   for (const allocation of submitted) {
     const key = legKey(

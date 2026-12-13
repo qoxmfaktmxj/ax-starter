@@ -22,7 +22,7 @@ import {
 } from "../db/schema";
 import { writeAudit } from "../employees/service";
 import { serverTime } from "../attendance/service";
-import { seoulDate } from "../../core/attendance";
+import { businessDate } from "../../core/time-zone";
 import { reservedSeats } from "../training/enrollment";
 import { trainingCourses, trainingOfferings } from "../training/tables";
 
@@ -110,7 +110,7 @@ export async function listEducationDrafts(
     async (tx) => {
       const actor = await getActor(tx, ctx);
       const rows = await draftSummaries(tx, actor.id);
-      const today = seoulDate(await serverTime(tx));
+      const today = businessDate(await serverTime(tx));
       const catalog = await tx
         .select({
           id: educationCourses.id,

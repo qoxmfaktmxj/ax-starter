@@ -22,7 +22,7 @@ import {
   type LeavePolicy,
   type LeaveStatus,
 } from "../../contracts/leave";
-import { seoulDate } from "../../core/attendance";
+import { businessDate } from "../../core/time-zone";
 import {
   isOvernight,
   planClock,
@@ -221,7 +221,7 @@ export async function getLeaveOverview(
       const view =
         query.view === "self" && !canSelf && canManage ? "manage" : query.view;
       if (view === "manage" && !canManage) throw denied();
-      const today = seoulDate(await serverTime(tx));
+      const today = businessDate(await serverTime(tx));
       const year = query.year ?? Number(today.slice(0, 4));
       const policies = await tx
         .select()
@@ -567,7 +567,7 @@ async function apply(
       );
     const source = policies.find((policy) => policy.id === cmd.sourcePolicyId);
     const target = policies.find((policy) => policy.id === cmd.targetPolicyId);
-    const today = seoulDate(await serverTime(tx));
+    const today = businessDate(await serverTime(tx));
     if (
       !source ||
       !target ||
@@ -679,7 +679,7 @@ async function apply(
       );
     if (existing.some((row) => overlap(row.segments, computed.segments)))
       throw conflict("이미 신청하거나 승인된 휴가와 시간이 겹칩니다.");
-    const today = seoulDate(await serverTime(tx));
+    const today = businessDate(await serverTime(tx));
     const balance = await readBalance(tx, employee.id, policy, today);
     const fromCarry =
       balance.carryValidThrough && cmd.date <= balance.carryValidThrough

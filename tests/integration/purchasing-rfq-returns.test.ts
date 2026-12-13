@@ -43,7 +43,7 @@ import {
   stockEntries,
   stockMovements,
 } from "../../packages/server/manufacturing/tables";
-import { inventoryDate } from "../../packages/server/manufacturing/valuation-post";
+import { businessDate } from "../../packages/core/time-zone";
 import {
   inventoryValuationBalances,
   inventoryValuationMovements,
@@ -99,9 +99,9 @@ const accounts = {
 const invoiceIds: string[] = [];
 const tag = orgId.slice(0, 8);
 const codes = ["RF-A-" + tag, "RF-B-" + tag];
-const today = inventoryDate.format(new Date());
-const yesterday = inventoryDate.format(new Date(Date.now() - 86400000));
-const nextMonth = inventoryDate.format(new Date(Date.now() + 30 * 86400000));
+const today = businessDate();
+const yesterday = businessDate(new Date(Date.now() - 86400000));
+const nextMonth = businessDate(new Date(Date.now() + 30 * 86400000));
 const month = today.slice(0, 7);
 let periodInserted = false;
 

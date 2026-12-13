@@ -6,11 +6,9 @@ import {
 } from "@/packages/ui/i18n/LanguageProvider";
 import type { ReactNode } from "react";
 import { ActionButton } from "@/packages/ui/workspace/Workspace";
+import { businessDate } from "@/packages/core/time-zone";
 export const api = "/api/finance";
-export const today = () =>
-  new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(
-    new Date(),
-  );
+export const today = () => businessDate();
 export const amount = (value: string) => BigInt(value).toLocaleString("ko-KR");
 
 export function Table({

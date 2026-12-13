@@ -6,7 +6,7 @@ import {
   type WorkCalendar,
 } from "../../contracts/day-work";
 import { manualCalendarSource } from "../../contracts/national-holidays";
-import { seoulDate } from "../../core/attendance";
+import { businessDate } from "../../core/time-zone";
 import type { ExecutionContext } from "../../core/authz";
 import { monthEnd } from "../../core/day-work";
 import {
@@ -89,7 +89,7 @@ export function readWorkCalendar(
         return { orgId, organizations: scopeOrgs, days: [], closed: false };
       if (!scopeOrgs.some((org) => org.id === orgId)) throw missing();
       const start =
-        (month ?? seoulDate(await serverTime(tx)).slice(0, 7)) + "-01";
+        (month ?? businessDate(await serverTime(tx)).slice(0, 7)) + "-01";
       return {
         orgId,
         organizations: scopeOrgs,

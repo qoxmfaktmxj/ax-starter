@@ -22,10 +22,10 @@ import { can, policyForRole, type ExecutionContext } from "../../core/authz";
 import {
   dayBounds,
   nextPunches,
-  seoulDate,
   stateAfter,
   summarizeDay,
 } from "../../core/attendance";
+import { businessDate } from "../../core/time-zone";
 import { ApiError } from "../auth/context";
 import { db } from "../db";
 import {
@@ -104,7 +104,7 @@ const dto = (r: EventRow): Punch => ({
   ...(r.correctionId ? { corrected: true } : {}),
 });
 function period(day: string | null, now: Date) {
-  const today = seoulDate(now);
+  const today = businessDate(now);
   if (day !== null && (!dayQuery.safeParse(day).success || day > today))
     throw new ApiError(422, "VALIDATION", "오늘 또는 이전 날짜를 선택하세요.");
   const date = day ?? today;

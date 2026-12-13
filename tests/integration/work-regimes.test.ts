@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { and, eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import type { WorkRegimeAssignment } from "../../packages/contracts/work-regimes";
-import { seoulDate } from "../../packages/core/attendance";
+import { businessDate } from "../../packages/core/time-zone";
 import { shiftDay } from "../../packages/core/day-work";
 import { regimeDayPlan } from "../../packages/server/attendance/regime-plans";
 import {
@@ -837,7 +837,7 @@ it("확인한 휴식과 합의 시간대 이슈는 근거를 남겨 확정하고
 
 it("진행 중인 기간과 확인하지 못한 소속 이동은 조치 입력으로 확정할 수 없다", async () => {
   const hr = await resolveActorContext(hrId);
-  const today = seoulDate(new Date());
+  const today = businessDate();
   const target = employeeNo(transferred);
   const open = await assignWorkRegime(hr, {
     requestId: randomUUID(),

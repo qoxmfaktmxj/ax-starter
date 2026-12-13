@@ -9,7 +9,7 @@ import {
   type LeaveAccrualWorkspace,
 } from "../../contracts/leave-accrual-workspace";
 import type { ExecutionContext } from "../../core/authz";
-import { seoulDate } from "../../core/attendance";
+import { businessDate } from "../../core/time-zone";
 import {
   calculateLeaveAccrual,
   deriveLeaveAccrualWindow,
@@ -108,7 +108,7 @@ async function assessment(
   selection: Selection,
   employee: Awaited<ReturnType<typeof person>>,
 ) {
-  const today = seoulDate(await serverTime(tx));
+  const today = businessDate(await serverTime(tx));
   const [policy] = await tx
     .select()
     .from(leavePolicies)
@@ -201,7 +201,7 @@ export async function readLeaveAccrual(
     async (tx) => {
       const actor = await approvalActor(tx, ctx);
       const manage = canManage(ctx, actor);
-      const today = seoulDate(await serverTime(tx));
+      const today = businessDate(await serverTime(tx));
       if (query.view === "self") {
         if (!has(ctx, actor, "leave.self") || !actor.employeeId || !actor.orgId)
           throw denied();

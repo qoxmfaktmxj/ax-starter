@@ -8,7 +8,7 @@ import {
 import type { ExecutionContext } from "../../core/authz";
 import { policyForRole } from "../../core/authz";
 import { monthEnd, shiftDay } from "../../core/day-work";
-import { seoulDate } from "../../core/attendance";
+import { businessDate } from "../../core/time-zone";
 import {
   approvalActor,
   approvalWrite,
@@ -114,7 +114,7 @@ export async function readPaySchedules(
             : eq(organizations.id, actor.orgId!),
         )
         .orderBy(asc(organizations.name), asc(organizations.id));
-      const today = seoulDate(await serverTime(tx)),
+      const today = businessDate(await serverTime(tx)),
         orgId = query.data.orgId ?? orgs[0]?.id ?? null;
       if (orgId && !orgs.some((o) => o.id === orgId))
         throw new ApiError(
@@ -190,7 +190,7 @@ export async function changePaySchedule(ctx: ExecutionContext, raw: unknown) {
             "급여 처리 조직을 찾을 수 없습니다.",
           );
         const now = await serverTime(tx),
-          current = seoulDate(now).slice(0, 7);
+          current = businessDate(now).slice(0, 7);
         const [latest] = await tx
           .select()
           .from(rules)

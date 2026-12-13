@@ -9,6 +9,7 @@ import {
   type HrRegisterCommand,
 } from "../../contracts/hr-register";
 import { can, policyForRole, type ExecutionContext } from "../../core/authz";
+import { businessDate } from "../../core/time-zone";
 import { ApiError } from "../auth/context";
 import { db } from "../db";
 import {
@@ -25,7 +26,6 @@ type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 const operation = "hr.register";
 const permission = "hr.register.manage";
 const historyPageSize = 20;
-const seoulDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" });
 const employeeFields = {
   id: employees.id,
   employeeNo: employees.employeeNo,
@@ -170,7 +170,7 @@ export async function getHrRegister(
         };
       }
       return {
-        effectiveDate: seoulDate.format(new Date()),
+        effectiveDate: businessDate(new Date()),
         basis,
         organizations: orgs,
         employees: results.map(
@@ -221,7 +221,7 @@ async function applyAppointment(
 
   const [latest] = await historyQuery(tx, employee.id).limit(1);
   if (
-    request.effectiveDate > seoulDate.format(new Date()) ||
+    request.effectiveDate > businessDate(new Date()) ||
     request.effectiveDate < employee.hireDate ||
     (latest && request.effectiveDate < latest.effectiveDate)
   )

@@ -5,7 +5,7 @@ import {
   type CorporationDirectory,
 } from "../../contracts/corporations";
 import type { ExecutionContext } from "../../core/authz";
-import { seoulDate } from "../../core/attendance";
+import { businessDate } from "../../core/time-zone";
 import { approvalActor, approvalWrite, command } from "../approvals/service";
 import { serverTime } from "../attendance/service";
 import { ApiError } from "../auth/context";
@@ -30,7 +30,7 @@ export async function readCorporations(
   return db.transaction(
     async (tx) => {
       requireOrgMaster(ctx, await approvalActor(tx, ctx));
-      const today = seoulDate(await serverTime(tx));
+      const today = businessDate(await serverTime(tx));
       const asOf = query.data.asOf ?? today;
       const directory = await tx
         .select()
@@ -155,7 +155,7 @@ export async function changeCorporation(ctx: ExecutionContext, raw: unknown) {
           .for("update");
         if (!org) throw missing();
         const now = await serverTime(tx),
-          today = seoulDate(now);
+          today = businessDate(now);
         const [latest] = await tx
           .select()
           .from(links)

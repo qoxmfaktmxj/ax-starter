@@ -6,6 +6,7 @@ import type {
   OrganizationUpdate,
 } from "../../contracts/organization";
 import { can, policyForRole, type ExecutionContext } from "../../core/authz";
+import { businessTimeZone } from "../../core/time-zone";
 import { ApiError, PASSWORD_ISSUER } from "../auth/context";
 import { db } from "../db";
 import {
@@ -109,7 +110,7 @@ export async function getOrganizationOverview(
                 isNull(corporationAssignments.cancelledAt),
                 lte(
                   corporationAssignments.startsOn,
-                  sql`(now() at time zone 'Asia/Seoul')::date`,
+                  sql`(now() at time zone ${businessTimeZone})::date`,
                 ),
               ),
             )

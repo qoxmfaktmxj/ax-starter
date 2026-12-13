@@ -8,7 +8,7 @@ import {
   type WorkRegimeWorkspace,
 } from "../../contracts/work-regimes";
 import type { ExecutionContext } from "../../core/authz";
-import { seoulDate } from "../../core/attendance";
+import { businessDate } from "../../core/time-zone";
 import { shiftDay } from "../../core/day-work";
 import {
   calculateWorkRegimeSettlement,
@@ -186,7 +186,7 @@ async function reviewPeriod(
     changedOrg,
     verifiedChangeBoundary,
   } = await effectiveThrough(tx, person, row);
-  const today = seoulDate(now);
+  const today = businessDate(now);
   const eligible = from <= to;
   const facts = eligible
     ? await readWorkRegimeFacts(
@@ -250,7 +250,7 @@ export async function readWorkRegimes(
         parsed.data.employeeNo,
       );
       const now = await serverTime(tx);
-      const today = seoulDate(now);
+      const today = businessDate(now);
       const chosenDate = parsed.data.date ?? today;
       const rows = await tx
         .select()

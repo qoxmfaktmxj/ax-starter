@@ -3,7 +3,7 @@ import {
   seedKnownSalaryProfiles,
 } from "./payroll-fixtures";
 import { createHash, randomUUID } from "node:crypto";
-import { seoulDate } from "../../packages/core/attendance";
+import { businessDate } from "../../packages/core/time-zone";
 import { and, eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { resolveActorContext } from "../../packages/server/auth/context";
@@ -332,7 +332,7 @@ it.each(["MONTHLY", "ANNUAL"] as const)(
     await db
       .update(benefitRequests)
       .set({
-        budgetPeriod: seoulDate(prior).slice(0, cycle === "MONTHLY" ? 7 : 4),
+        budgetPeriod: businessDate(prior).slice(0, cycle === "MONTHLY" ? 7 : 4),
         submittedAt: prior,
       })
       .where(eq(benefitRequests.id, a.id));

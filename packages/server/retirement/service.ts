@@ -21,7 +21,8 @@ import {
   type RetirementCommand,
   type RetirementOverview,
 } from "../../contracts/retirement";
-import { dayBounds, seoulDate, stateAfter } from "../../core/attendance";
+import { dayBounds, stateAfter } from "../../core/attendance";
+import { businessDate } from "../../core/time-zone";
 import { can, policyForRole, type ExecutionContext } from "../../core/authz";
 import { serverTime, type Tx } from "../attendance/service";
 import { ApiError } from "../auth/context";
@@ -156,7 +157,7 @@ export async function getRetirement(
           "퇴직 처리 건을 찾을 수 없습니다.",
         );
       return {
-        today: seoulDate(await serverTime(tx)),
+        today: businessDate(await serverTime(tx)),
         items,
         employees: people,
         cases: rows.slice(0, pageSize).map((row) => ({
@@ -201,7 +202,7 @@ async function confirm(
   actor: typeof appUsers.$inferSelect,
   clock: Date,
 ) {
-  if (row.date > seoulDate(clock))
+  if (row.date > businessDate(clock))
     throw invalid("오늘 또는 이전 퇴직일만 확정할 수 있습니다.");
   if (row.items.some((item) => item.required && !item.checkedAt))
     throw conflict("모든 필수 체크리스트를 완료하세요.");

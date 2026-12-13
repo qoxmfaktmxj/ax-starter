@@ -1,4 +1,5 @@
-import { dayBounds, seoulDate, stateAfter } from "./attendance";
+import { dayBounds, stateAfter } from "./attendance";
+import { businessDate, businessUtcOffset } from "./time-zone";
 import type { PunchKind } from "../contracts/attendance";
 import type {
   Plan,
@@ -54,7 +55,7 @@ function calendarShares(intervals: Interval[]) {
   const shares = new Map<string, { workedMs: number; nightMs: number }>();
   for (const { start, end } of intervals) {
     for (let cursor = start; cursor < end; ) {
-      const date = seoulDate(new Date(cursor));
+      const date = businessDate(new Date(cursor));
       const bounds = dayBounds(date);
       const until = Math.min(end, +bounds.end);
       const overlap = (from: number, to: number) =>
@@ -85,7 +86,7 @@ export function assignShiftDates(
   let state = stateAfter(prior.kind),
     shift = prior.date ?? null;
   return events.map((event) => {
-    const date = seoulDate(new Date(event.at));
+    const date = businessDate(new Date(event.at));
     if (
       state === "off" ||
       event.kind === "IN" ||
@@ -129,7 +130,11 @@ export function compareDay(
     status =
       +now >=
       Date.parse(
-        shiftDay(date, plan!.endDayOffset ?? 0) + "T" + plan!.end + ":00+09:00",
+        shiftDay(date, plan!.endDayOffset ?? 0) +
+          "T" +
+          plan!.end +
+          ":00" +
+          businessUtcOffset,
       )
         ? "missing"
         : "planned";

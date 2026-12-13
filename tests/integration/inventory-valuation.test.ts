@@ -56,7 +56,7 @@ import {
   openInventoryValuation,
   readInventoryValuation,
 } from "../../packages/server/manufacturing/valuation";
-import { inventoryDate } from "../../packages/server/manufacturing/valuation-post";
+import { businessDate } from "../../packages/core/time-zone";
 import {
   inventoryValuationBalances,
   inventoryValuationMovements,
@@ -406,7 +406,7 @@ it("개시 대사, GRNI, 이동평균, 생산 원가와 판매 원가를 수량/
     ],
   });
 
-  const today = inventoryDate.format(new Date());
+  const today = businessDate();
   await db.transaction((tx) =>
     createPostedJournal(
       tx,

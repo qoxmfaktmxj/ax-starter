@@ -10,6 +10,7 @@ import {
 } from "../../contracts/finance";
 import type { ExecutionContext } from "../../core/authz";
 import { documentNumber } from "../../core/document-number";
+import { businessDate } from "../../core/time-zone";
 import {
   approvalActor,
   approvalWrite,
@@ -53,7 +54,6 @@ import {
 } from "./tables";
 
 const invalid = (message: string) => new ApiError(422, "VALIDATION", message);
-const seoulDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" });
 const receiptFields = {
   id: purchaseReceipts.id,
   orderSequence: purchaseOrders.number,
@@ -146,7 +146,7 @@ export async function billableFinanceReceipts(
             supplier,
             itemName,
             quantity: quantity - returnedQuantity,
-            receivedDate: seoulDate.format(receivedAt),
+            receivedDate: businessDate(receivedAt),
             valuationStatus:
               valuedAmount !== null
                 ? "VALUED"
@@ -156,7 +156,7 @@ export async function billableFinanceReceipts(
             valuationAmount: netValuation(valuedAmount, returnedCost),
             valuationDate:
               valuedAmount !== null && valuedDate
-                ? seoulDate.format(valuedDate)
+                ? businessDate(valuedDate)
                 : null,
           }),
         ),
@@ -210,14 +210,14 @@ export async function postPurchaseInvoice(
             "ALREADY_BILLED",
             "이미 청구를 등록한 입고 행입니다.",
           );
-        if (input.postingDate < seoulDate.format(receipt.receivedAt))
+        if (input.postingDate < businessDate(receipt.receivedAt))
           throw invalid("매입 청구일은 입고일과 같거나 이후여야 합니다.");
         if (receipt.valuedOrg && receipt.valuedAmount === null)
           throw invalid("이 조직의 구매 입고를 재고평가에 먼저 반영하세요.");
         if (
           receipt.valuedAmount !== null &&
           receipt.valuedDate &&
-          input.postingDate < seoulDate.format(receipt.valuedDate)
+          input.postingDate < businessDate(receipt.valuedDate)
         )
           throw invalid("매입 청구일은 입고 평가일과 같거나 이후여야 합니다.");
         await assertFinancePostingOpen(tx, input.postingDate);

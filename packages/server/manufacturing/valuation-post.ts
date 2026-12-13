@@ -7,6 +7,7 @@ import { ApiError } from "../auth/context";
 import { postInventoryAccounting } from "../finance/inventory";
 import { assertFinancePostingOpen } from "../finance/posting-period";
 import type { ExecutionContext } from "../../core/authz";
+import { businessDate } from "../../core/time-zone";
 import { stockMovements } from "./tables";
 import {
   inventoryValuationBalances as balances,
@@ -17,9 +18,6 @@ import {
 export const InventoryNumber = Decimal.clone({
   precision: 72,
   rounding: Decimal.ROUND_HALF_UP,
-});
-export const inventoryDate = new Intl.DateTimeFormat("sv-SE", {
-  timeZone: "Asia/Seoul",
 });
 const invalid = (message: string) =>
   new ApiError(400, "INVALID_INVENTORY_VALUATION", message);
@@ -55,7 +53,7 @@ export async function postInventoryValuation(
   const config = await valuationSettings(tx, orgId);
   const receivesCost =
     entry.kind === "RECEIPT" || entry.kind === "PURCHASE_RECEIPT";
-  const postingDate = inventoryDate.format(entry.createdAt);
+  const postingDate = businessDate(entry.createdAt);
   const returning = entry.kind === "SALES_RETURN";
   const purchaseReturn = entry.kind === "PURCHASE_RETURN";
   if (!config) {

@@ -6,7 +6,7 @@ import {
   type RecruitmentCommand,
   type RecruitmentOverview,
 } from "../../contracts/recruiting";
-import { seoulDate } from "../../core/attendance";
+import { businessDate, businessUtcOffset } from "../../core/time-zone";
 import { can, policyForRole, type ExecutionContext } from "../../core/authz";
 import { serverTime, type Tx } from "../attendance/service";
 import { ApiError } from "../auth/context";
@@ -129,7 +129,7 @@ export async function getRecruiting(
         postings,
         canHire,
         organizations: orgs,
-        today: seoulDate(await serverTime(tx)),
+        today: businessDate(await serverTime(tx)),
         candidates: candidates.slice(0, pageSize).map((candidate) => ({
           ...candidate,
           interviewAt: candidate.interviewAt?.toISOString() ?? null,
@@ -218,7 +218,7 @@ async function apply(tx: Tx, cmd: RecruitmentCommand, canHire: boolean) {
     if (candidate.stage !== "APPLIED" && candidate.stage !== "INTERVIEW")
       throw conflict("현재 단계에서는 면접 일시를 등록할 수 없습니다.");
     update.stage = "INTERVIEW";
-    update.interviewAt = new Date(cmd.interviewAt + "+09:00");
+    update.interviewAt = new Date(cmd.interviewAt + businessUtcOffset);
     fields.push("interviewAt");
   } else if (cmd.action === "pass") {
     if (
@@ -238,8 +238,11 @@ async function apply(tx: Tx, cmd: RecruitmentCommand, canHire: boolean) {
     if (!canHire) throw denied();
     if (candidate.stage !== "PASSED" || !candidate.interviewAt)
       throw conflict("합격 지원자만 사원 원장에 등록할 수 있습니다.");
-    const today = seoulDate(await serverTime(tx));
-    if (cmd.hireDate > today || cmd.hireDate < seoulDate(candidate.interviewAt))
+    const today = businessDate(await serverTime(tx));
+    if (
+      cmd.hireDate > today ||
+      cmd.hireDate < businessDate(candidate.interviewAt)
+    )
       throw invalid("면접일 이후부터 오늘까지의 입사일을 선택하세요.");
     await tx.execute(
       sql`select pg_advisory_xact_lock(hashtextextended(${"recruiting:" + candidate.email}, 0))`,

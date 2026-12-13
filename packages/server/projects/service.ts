@@ -6,6 +6,7 @@ import {
   type ProjectsWorkspace,
 } from "../../contracts/projects";
 import type { ExecutionContext } from "../../core/authz";
+import { businessDate } from "../../core/time-zone";
 import {
   approvalActor,
   approvalWrite,
@@ -34,7 +35,6 @@ const conflict = () =>
     "VERSION_CONFLICT",
     "작업 상태가 변경됐습니다. 다시 조회하세요.",
   );
-const seoulDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" });
 
 function scope(ctx: ExecutionContext, actor: typeof appUsers.$inferSelect) {
   requireGrant(ctx, actor, "projects.manage");
@@ -279,7 +279,7 @@ export function applyProjectCommand(ctx: ExecutionContext, body: unknown) {
           return { id: task.id };
         }
         if (task.status !== "DOING") throw conflict();
-        if (input.date > seoulDate.format(new Date()))
+        if (input.date > businessDate(new Date()))
           throw new ApiError(
             422,
             "VALIDATION",

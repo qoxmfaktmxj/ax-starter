@@ -15,7 +15,7 @@ import {
   type PayrollTaxProfileOverview,
   type PayrollTaxProfileSummary,
 } from "../../contracts/payroll-tax-profiles";
-import { seoulDate } from "../../core/attendance";
+import { businessDate } from "../../core/time-zone";
 import { policyForRole, type ExecutionContext } from "../../core/authz";
 import {
   approvalActor,
@@ -151,7 +151,7 @@ export async function readPayrollTaxProfiles(
         orgId,
         false,
       );
-      const today = seoulDate(new Date());
+      const today = businessDate(new Date());
       const asOf = parsed.data.asOf ?? today;
       const scope = and(
         eq(payrollTaxProfiles.employeeId, employee.id),

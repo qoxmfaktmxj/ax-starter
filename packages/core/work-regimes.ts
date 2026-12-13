@@ -11,6 +11,7 @@ import {
   type WorkRegimeSlice,
 } from "../contracts/work-regimes";
 import { monthEnd, shiftDay, weekStart } from "./day-work";
+import { businessUtcOffset } from "./time-zone";
 
 const minutesPerWeek = 40 * 60;
 const msPerDay = 86_400_000;
@@ -86,7 +87,7 @@ function requiredBreak(minutes: number) {
 }
 
 function dateTime(date: string, time: string) {
-  return Date.parse(date + "T" + time + ":00+09:00");
+  return Date.parse(date + "T" + time + ":00" + businessUtcOffset);
 }
 
 const issue = (

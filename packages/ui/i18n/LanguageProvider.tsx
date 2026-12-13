@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { BRAND_NAME } from "../../core/brand";
+import { businessTimeZone } from "../../core/time-zone";
 import english from "./en.json";
 import { businessMessages } from "./business-messages";
 import { languageCookie, type Language } from "./language";
@@ -31,12 +32,12 @@ const dateFormats = {
   ko: new Intl.DateTimeFormat("ko-KR", {
     dateStyle: "short",
     timeStyle: "short",
-    timeZone: "Asia/Seoul",
+    timeZone: businessTimeZone,
   }),
   en: new Intl.DateTimeFormat("en-US", {
     dateStyle: "short",
     timeStyle: "short",
-    timeZone: "Asia/Seoul",
+    timeZone: businessTimeZone,
   }),
 };
 type Preferences = {

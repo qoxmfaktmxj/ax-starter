@@ -5,6 +5,7 @@ import type {
   PayrollStatement,
 } from "@/packages/contracts/payroll";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
+import { businessTimeZone } from "@/packages/core/time-zone";
 export const kinds: Record<PayrollItemKind, string> = {
   earning: "지급",
   companyDeduction: "회사 공제",
@@ -12,7 +13,7 @@ export const kinds: Record<PayrollItemKind, string> = {
 };
 export const currentMonth = () =>
   new Intl.DateTimeFormat("sv-SE", {
-    timeZone: "Asia/Seoul",
+    timeZone: businessTimeZone,
     year: "numeric",
     month: "2-digit",
   }).format(new Date());

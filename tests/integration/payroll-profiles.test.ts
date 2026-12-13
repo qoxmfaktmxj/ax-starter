@@ -5,7 +5,7 @@ import {
   payrollProfileQuery,
   type PayrollProfileCommand,
 } from "../../packages/contracts/payroll-profiles";
-import { seoulDate } from "../../packages/core/attendance";
+import { businessDate } from "../../packages/core/time-zone";
 import { monthEnd, shiftDay } from "../../packages/core/day-work";
 import { resolveActorContext } from "../../packages/server/auth/context";
 import { db } from "../../packages/server/db";
@@ -103,7 +103,7 @@ afterAll(async () => {
 it("기존 급여의 과거 효력을 추정하지 않고 날짜 구간, 예약 취소, 권한과 확정월을 보호한다", async () => {
   const admin = await resolveActorContext(adminId);
   const outsider = await resolveActorContext(outsiderId);
-  const today = seoulDate(new Date());
+  const today = businessDate();
   const overview = (asOf?: string) =>
     getPayrollProfiles(
       admin,

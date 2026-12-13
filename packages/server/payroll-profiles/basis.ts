@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gt, lte, sql } from "drizzle-orm";
 import type { PayrollSalaryBasis } from "../../contracts/payroll-profiles";
-import { seoulDate } from "../../core/attendance";
+import { businessDate, businessTimeZone } from "../../core/time-zone";
 import { shiftDay } from "../../core/day-work";
 import { serverTime, type Tx } from "../attendance/service";
 import { payrollProfiles } from "./tables";
@@ -10,7 +10,7 @@ export function currentPayrollSalaryColumn() {
   return sql<string | null>`(
     select ${payrollProfiles.monthlySalary} from ${payrollProfiles}
     where ${payrollProfiles.employeeId} = ${employees.id} and ${payrollProfiles.status} = 'ACTIVE'
-      and ${payrollProfiles.effectiveFrom} <= least((current_timestamp at time zone 'Asia/Seoul')::date, ${employees.retiredOn})
+      and ${payrollProfiles.effectiveFrom} <= least((current_timestamp at time zone ${businessTimeZone})::date, ${employees.retiredOn})
     order by ${payrollProfiles.effectiveFrom} desc limit 1
   )`;
 }
@@ -26,7 +26,7 @@ export async function initializePayrollSalary(
   },
 ) {
   if (employee.monthlySalary == null) return;
-  const today = seoulDate(await serverTime(tx));
+  const today = businessDate(await serverTime(tx));
   await tx.insert(payrollProfiles).values({
     employeeId: employee.employeeId,
     orgId: employee.orgId,

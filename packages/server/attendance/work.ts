@@ -12,12 +12,8 @@ import {
 import { identity, serverTime, type Tx } from "./service";
 import { ApiError } from "../auth/context";
 import type { ExecutionContext } from "../../core/authz";
-import {
-  dayBounds,
-  seoulDate,
-  stateAfter,
-  nextPunches,
-} from "../../core/attendance";
+import { dayBounds, stateAfter, nextPunches } from "../../core/attendance";
+import { businessDate, businessUtcOffset } from "../../core/time-zone";
 import {
   applyCalendarDays,
   assignShiftDates,
@@ -231,7 +227,7 @@ async function sheet(
   });
   let prior: PunchKind | undefined =
     before?.orgId === target.orgId ? before.kind : undefined;
-  let priorShift = before ? seoulDate(before.at) : undefined;
+  let priorShift = before ? businessDate(before.at) : undefined;
   const owners = assignShiftDates(
     history.map(timelineOf),
     { kind: prior, date: priorShift },
@@ -319,7 +315,7 @@ async function sheet(
     employeeNo: target.employeeNo,
     name: target.name,
     date,
-    today: seoulDate(now),
+    today: businessDate(now),
     week,
     weekly: totals(week),
     month: monthlyDays,
@@ -347,7 +343,7 @@ async function sheet(
       ) &&
       monthly.issues === 0 &&
       monthlyDays.some((d) => d.scheduled || d.regime) &&
-      monthLast < seoulDate(now),
+      monthLast < businessDate(now),
     self,
   };
 }
@@ -363,7 +359,7 @@ export function readWork(
       return sheet(
         tx,
         target,
-        workDate.parse(date ?? seoulDate(now)),
+        workDate.parse(date ?? businessDate(now)),
         now,
         self,
       );
@@ -445,7 +441,11 @@ async function supplement(
   }));
   for (const entry of entries) {
     const at = new Date(
-      shiftDay(day, entry.dayOffset ?? 0) + "T" + entry.time + ":00+09:00",
+      shiftDay(day, entry.dayOffset ?? 0) +
+        "T" +
+        entry.time +
+        ":00" +
+        businessUtcOffset,
     );
     if (at > now || merged.some((r) => +r.at === +at))
       invalid("미래 시각 또는 중복된 타각입니다.");
@@ -483,7 +483,7 @@ async function supplement(
     merged.map((e) => ({ at: e.at.toISOString(), kind: e.kind })),
     {
       kind: previous?.kind,
-      date: previous ? seoulDate(previous.at) : undefined,
+      date: previous ? businessDate(previous.at) : undefined,
     },
     (date) =>
       date === day ? overnight : date === yesterday && overnightBefore,
@@ -614,7 +614,7 @@ export async function changeWork(ctx: ExecutionContext, input: unknown) {
         conflict("요청 ID가 이미 사용되었습니다.");
       }
       if (
-        cmd.day > seoulDate(now) ||
+        cmd.day > businessDate(now) ||
         cmd.day < target.hireDate ||
         (target.retiredOn && cmd.day > target.retiredOn)
       )

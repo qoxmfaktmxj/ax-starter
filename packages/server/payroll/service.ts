@@ -28,7 +28,7 @@ import type {
   PayrollInsuranceEvidence,
   PayrollInsuranceNotice,
 } from "../../contracts/payroll-insurance";
-import { seoulDate } from "../../core/attendance";
+import { businessDate } from "../../core/time-zone";
 import { monthEnd, totals } from "../../core/day-work";
 import { ApiError } from "../auth/context";
 import { db } from "../db";
@@ -699,7 +699,7 @@ export async function readPayroll(
       const own = await taxProfileAt(
         tx,
         actor.employeeId,
-        seoulDate(new Date()),
+        businessDate(new Date()),
       );
       return {
         mode,
@@ -987,7 +987,7 @@ export async function writePayroll(ctx: ExecutionContext, input: unknown) {
           inputs;
         if (
           data.month < person.hireDate.slice(0, 7) ||
-          data.month > seoulDate(new Date()).slice(0, 7) ||
+          data.month > businessDate(new Date()).slice(0, 7) ||
           data.payDate < data.month + "-01"
         )
           throw invalid(

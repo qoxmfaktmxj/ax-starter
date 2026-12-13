@@ -23,7 +23,7 @@ import {
   type BenefitsWorkspace,
 } from "../../contracts/benefits";
 import { can, policyForRole, type ExecutionContext } from "../../core/authz";
-import { seoulDate } from "../../core/attendance";
+import { businessDate } from "../../core/time-zone";
 import { serverTime, type Tx } from "../attendance/service";
 import { ApiError } from "../auth/context";
 import { db } from "../db";
@@ -190,7 +190,7 @@ export async function readBenefits(
   return db.transaction(
     async (tx) => {
       const actor = await identity(tx, ctx);
-      const today = seoulDate(await serverTime(tx));
+      const today = businessDate(await serverTime(tx));
       const available =
         actor.canApply && actor.orgId && actor.employeeId
           ? await tx
@@ -426,7 +426,7 @@ export async function saveBenefitPolicy(ctx: ExecutionContext, raw: unknown) {
           if (existing.rowVersion !== cmd.rowVersion)
             throw conflict("기준이 변경되었습니다. 목록을 다시 조회하세요.");
           if (cycle !== "ONCE" && limitAmount < existing.limitAmount) {
-            const today = seoulDate(await serverTime(tx));
+            const today = businessDate(await serverTime(tx));
             const period = budgetPeriod(cycle, today)!;
             const [over] = await tx
               .select({ employeeId: requests.employeeId })
@@ -500,7 +500,7 @@ export async function submitBenefit(ctx: ExecutionContext, raw: unknown) {
             "선택한 기준이 변경되었습니다. 목록을 다시 조회하세요.",
           );
         const at = await serverTime(tx);
-        const today = seoulDate(at);
+        const today = businessDate(at);
         if (!policy.active || today < policy.startsOn || today > policy.endsOn)
           throw validation("신청 가능한 기간을 확인하세요.");
         if (cmd.amount > policy.limitAmount)
@@ -629,7 +629,7 @@ export async function decideBenefit(
         if (cmd.decision === "APPROVED" && row.payrollKind) {
           if (
             !payrollMonth ||
-            payrollMonth < seoulDate(row.submittedAt).slice(0, 7)
+            payrollMonth < businessDate(row.submittedAt).slice(0, 7)
           )
             throw validation("신청 월 또는 이후의 급여 반영 월을 선택하세요.");
           if (person?.orgId !== row.orgId)

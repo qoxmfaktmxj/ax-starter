@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { seoulDate } from "../../packages/core/attendance";
+import { businessDate } from "../../packages/core/time-zone";
 import { shiftDay } from "../../packages/core/day-work";
 import { deriveLeaveAccrualWindow } from "../../packages/core/leave-accrual";
 import { changeWork } from "../../packages/server/attendance/work";
@@ -49,7 +49,7 @@ const foreignOrgId = randomUUID();
 const accountIds = [otherHrId, managerId, employeeId, otherEmployeeId];
 const employeeIds = [managerId, employeeId, otherEmployeeId, closedEmployeeId];
 const policyCode = "STAT-" + randomUUID().slice(0, 8).toUpperCase();
-const today = seoulDate(new Date());
+const today = businessDate();
 const grantDate = new Date(today + "T00:00:00Z");
 if (grantDate.getUTCDate() < 7)
   grantDate.setUTCMonth(grantDate.getUTCMonth() - 1, 7);

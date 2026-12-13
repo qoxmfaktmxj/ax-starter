@@ -4,6 +4,7 @@ import type {
   Punch,
   PunchKind,
 } from "../contracts/attendance";
+import { businessUtcOffset } from "./time-zone";
 
 export function stateAfter(kind?: PunchKind): AttendanceState {
   if (kind === "IN" || kind === "RESUME") return "working";
@@ -14,11 +15,8 @@ export const nextPunches: Record<AttendanceState, readonly PunchKind[]> = {
   working: ["BREAK", "OUT"],
   break: ["RESUME", "OUT"],
 };
-export function seoulDate(now: Date) {
-  return new Date(now.getTime() + 9 * 3600000).toISOString().slice(0, 10);
-}
 export function dayBounds(day: string) {
-  const start = new Date(day + "T00:00:00+09:00");
+  const start = new Date(day + "T00:00:00" + businessUtcOffset);
   return { start, end: new Date(start.getTime() + 86400000) };
 }
 // 종료 시각은 과거 날짜의 다음 자정 또는 오늘의 서버 조회 시각이다.

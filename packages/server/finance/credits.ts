@@ -6,7 +6,7 @@ import {
   financeRefundCredit,
   type FinanceCreditWorkspace,
 } from "../../contracts/finance";
-import { seoulDate } from "../../core/attendance";
+import { businessDate } from "../../core/time-zone";
 import type { ExecutionContext } from "../../core/authz";
 import { documentNumber } from "../../core/document-number";
 import {
@@ -128,7 +128,7 @@ function eligible(
   const physicalLeft =
     BigInt(source.line.quantity.split(".")[0]) - alreadyOnLine;
   const billedLeft = BigInt(sold.quantity) - alreadyOnInvoiceItem;
-  const returned = seoulDate(source.document.createdAt);
+  const returned = businessDate(source.document.createdAt);
   return {
     id: source.line.id,
     returnNumber: documentNumber("salesReturn", source.document.number),

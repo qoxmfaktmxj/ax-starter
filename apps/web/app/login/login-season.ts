@@ -1,4 +1,5 @@
 import seasons from "./login-seasons.json";
+import { businessTimeZone } from "../../../../packages/core/time-zone";
 
 // 계절별 큐브 모양과 장식은 login-seasons.json 하나가 정한다 (Blender 렌더와 같이 읽는다).
 export type LoginSeason = keyof typeof seasons;
@@ -13,7 +14,7 @@ export function nextLoginSeason(season: LoginSeason): LoginSeason {
 }
 
 const SEOUL = new Intl.DateTimeFormat("en-US", {
-  timeZone: "Asia/Seoul",
+  timeZone: businessTimeZone,
   year: "numeric",
   month: "numeric",
   day: "numeric",

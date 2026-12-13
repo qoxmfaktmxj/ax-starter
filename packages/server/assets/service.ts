@@ -8,7 +8,7 @@ import {
 } from "../../contracts/assets";
 import type { FinanceLine } from "../../contracts/finance";
 import { depreciationThrough, depreciationDate } from "../../core/assets";
-import { seoulDate } from "../../core/attendance";
+import { businessDate } from "../../core/time-zone";
 import type { ExecutionContext } from "../../core/authz";
 import { db } from "../db";
 import {
@@ -131,7 +131,7 @@ export async function assetView(
         charges,
         page,
         hasNext: raw.length > 25,
-        today: seoulDate(new Date()),
+        today: businessDate(new Date()),
       };
     },
     { isolationLevel: "repeatable read", accessMode: "read only" },
@@ -187,7 +187,7 @@ export async function writeAsset(ctx: ExecutionContext, body: unknown) {
           return row;
         }
         if (input.type === "acquire") {
-          const today = seoulDate(new Date());
+          const today = businessDate(new Date());
           if (
             input.acquired > today ||
             input.available < input.acquired ||
@@ -270,7 +270,7 @@ export async function writeAsset(ctx: ExecutionContext, body: unknown) {
             "상각 회차가 바뀌었습니다. 다시 조회하세요.",
           );
         const date = depreciationDate(asset.available, period);
-        if (date > seoulDate(new Date()))
+        if (date > businessDate(new Date()))
           throw invalid("상각 예정일에 도달한 회차만 전기할 수 있습니다.");
         const amount = (
           depreciationThrough(
@@ -337,7 +337,7 @@ async function disposeAsset(
   const latest = asset.posted
     ? depreciationDate(asset.available, asset.posted)
     : asset.acquired;
-  if (input.date < latest || input.date > seoulDate(new Date()))
+  if (input.date < latest || input.date > businessDate(new Date()))
     throw invalid(
       "처분일은 취득일 및 마지막 상각일 이후부터 오늘까지 입력하세요.",
     );

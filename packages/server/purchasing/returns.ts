@@ -51,9 +51,9 @@ import {
 } from "../manufacturing/tables";
 import {
   InventoryNumber,
-  inventoryDate,
   valuationSettings,
 } from "../manufacturing/valuation-post";
+import { businessDate } from "../../core/time-zone";
 import { inventoryValuationMovements } from "../manufacturing/valuation-tables";
 import { orderScope, poNumber } from "./service";
 import { purchaseDebitNotes, purchaseReturns } from "./tables";
@@ -409,7 +409,7 @@ export async function postPurchaseReturn(ctx: ExecutionContext, body: unknown) {
         let debitNoteId: string | null = null;
         if (invoice) {
           const { item, journal } = invoice;
-          const postingDate = inventoryDate.format(posted.createdAt);
+          const postingDate = businessDate(posted.createdAt);
           if (postingDate < journal.postingDate)
             throw invalid("원청구일 이후에 반품 채무 감소를 기록하세요.");
           const plan = purchaseReturnPostings({

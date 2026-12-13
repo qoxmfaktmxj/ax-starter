@@ -8,6 +8,7 @@ import type {
   WorkRegimeWorkspace,
 } from "@/packages/contracts/work-regimes";
 import { workRegimePlanMinutes } from "@/packages/core/work-regimes";
+import { businessTimeZone } from "@/packages/core/time-zone";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import {
   ActionButton,
@@ -176,7 +177,7 @@ function Review({
     : [];
   const number = new Intl.NumberFormat(language === "ko" ? "ko-KR" : "en-US");
   const time = new Intl.DateTimeFormat(language === "ko" ? "ko-KR" : "en-US", {
-    timeZone: "Asia/Seoul",
+    timeZone: businessTimeZone,
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",

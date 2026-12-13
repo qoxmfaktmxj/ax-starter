@@ -54,7 +54,7 @@ import {
   stockMovements,
 } from "../../packages/server/manufacturing/tables";
 import { openInventoryValuation } from "../../packages/server/manufacturing/valuation";
-import { inventoryDate } from "../../packages/server/manufacturing/valuation-post";
+import { businessDate } from "../../packages/core/time-zone";
 import {
   inventoryValuationBalances,
   inventoryValuationMovements,
@@ -604,7 +604,7 @@ it("격리, 폐기, 재작업, 재검사 합격을 수량/로트/평가/전표�
   );
 
   // Closed finance months reject quarantine postings in valued organizations.
-  const today = inventoryDate.format(new Date());
+  const today = businessDate();
   await db.insert(financePeriods).values({
     id: periodId,
     month: today.slice(0, 7),

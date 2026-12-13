@@ -24,8 +24,8 @@ import {
   purchaseOrders,
   suppliers,
 } from "../db/schema";
-import { inventoryDate } from "../manufacturing/valuation-post";
 import { documentNumber } from "../../core/document-number";
+import { businessDate } from "../../core/time-zone";
 import { approvedSource, insertOrder, orderScope, poNumber } from "./service";
 import {
   purchaseRfqQuotes as quotes,
@@ -190,7 +190,7 @@ async function loadDetail(
   row: Awaited<ReturnType<typeof scopedRfq>>,
 ): Promise<RfqDetail> {
   const { rfq, request } = row;
-  const today = inventoryDate.format(new Date());
+  const today = businessDate();
   const items = await tx
     .select()
     .from(purchaseLines)
@@ -302,7 +302,7 @@ export async function applyRfqCommand(
             "RFQ_ORDERED",
             "이미 발주로 전환한 견적 요청입니다.",
           );
-        const today = inventoryDate.format(new Date());
+        const today = businessDate();
         const next = { rowVersion: rfq.rowVersion + 1 };
         let changes: Partial<typeof rfqs.$inferInsert> = next;
         let orderId: string | null = null;

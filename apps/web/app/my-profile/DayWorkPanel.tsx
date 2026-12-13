@@ -6,7 +6,11 @@ import {
 } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton } from "@/packages/ui/workspace/Workspace";
 import { shiftDay } from "@/packages/core/day-work";
-import { seoulDate } from "@/packages/core/attendance";
+import {
+  businessDate,
+  businessTimeZone,
+  businessUtcOffset,
+} from "@/packages/core/time-zone";
 import type {
   WorkSheet,
   WorkCommand,
@@ -41,7 +45,7 @@ const weekdays = ["월", "화", "수", "목", "금", "토", "일"];
 const time = (iso: string | null) =>
   iso
     ? new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Asia/Seoul",
+        timeZone: businessTimeZone,
         hour: "2-digit",
         minute: "2-digit",
         hourCycle: "h23",
@@ -366,7 +370,7 @@ function Report({ days, monthView }: { days: WorkDay[]; monthView: boolean }) {
   const { t } = useLanguage();
   function displayedClock(original: string, value: string | null) {
     if (!value) return "-";
-    const date = seoulDate(new Date(value));
+    const date = businessDate(new Date(value));
     return (date === original ? "" : date + " ") + time(value);
   }
   function deviation(
@@ -378,7 +382,9 @@ function Report({ days, monthView }: { days: WorkDay[]; monthView: boolean }) {
     if (!actual) return "";
     const diff = Math.trunc(
       (Date.parse(actual) -
-        Date.parse(shiftDay(date, offset) + "T" + expected + ":00+09:00")) /
+        Date.parse(
+          shiftDay(date, offset) + "T" + expected + ":00" + businessUtcOffset,
+        )) /
         60000,
     );
     return diff === 0 ? "" : (diff > 0 ? "+" : "") + diff;
@@ -710,7 +716,7 @@ export function DayWorkPanel({
                       <strong>{t("마감 완료")}</strong>
                       <time dateTime={sheet.closedAt}>
                         {new Intl.DateTimeFormat("sv-SE", {
-                          timeZone: "Asia/Seoul",
+                          timeZone: businessTimeZone,
                           dateStyle: "short",
                           timeStyle: "short",
                         }).format(new Date(sheet.closedAt))}{" "}

@@ -7,6 +7,7 @@ import type {
   WorkCalendarKind,
 } from "@/packages/contracts/day-work";
 import { monthEnd } from "@/packages/core/day-work";
+import { businessDate } from "@/packages/core/time-zone";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
 import { postJson, useRemote } from "../approvals/client";
@@ -19,8 +20,6 @@ export const calendarLabels: Record<WorkCalendarKind, string> = {
   HOLIDAY: "조직 휴무일",
   WORKDAY: "대체 근무일",
 };
-const seoulDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" });
-
 export function WorkCalendarPanel({
   initialDate,
   onBack,
@@ -31,7 +30,7 @@ export function WorkCalendarPanel({
   const { t } = useLanguage();
   const [orgId, setOrgId] = useState("");
   const [month, setMonth] = useState(() =>
-    (initialDate || seoulDate.format(new Date())).slice(0, 7),
+    (initialDate || businessDate()).slice(0, 7),
   );
   const [selected, setSelected] = useState<WorkCalendarDay | null>(null);
   const [formKey, setFormKey] = useState(0);

@@ -1,4 +1,5 @@
 import Decimal from "decimal.js";
+import { businessDate } from "../../core/time-zone";
 import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import {
@@ -36,7 +37,6 @@ import {
   createLot,
   lotClosure,
   lotConflict,
-  lotDate,
   lotInvalid,
   lotQuantities,
   LotQuantity,
@@ -140,7 +140,7 @@ async function options(
   ).filter((row) => new LotQuantity(row.quantity).isPositive());
   if (!scope) return { trackedItemIds, lots: allLots, balances };
   const holding = new Set(balances.map((row) => row.lotId));
-  const today = lotDate.format(new Date());
+  const today = businessDate();
   const included = allLots.filter(
     (row) =>
       row.itemId === scope.inboundItemId ||
@@ -648,7 +648,7 @@ export function openLotTracking(ctx: ExecutionContext, body: unknown) {
           openedBy: actor.id,
           reference: input.reference,
         });
-        const today = lotDate.format(new Date());
+        const today = businessDate();
         const openingLots: (typeof openings.$inferInsert)[] = [];
         for (const row of input.balances) {
           let lot = created.get(row.lot.code);

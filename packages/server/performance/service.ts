@@ -6,7 +6,7 @@ import {
   type PerformanceWorkspace,
 } from "../../contracts/performance";
 import { policyForRole, type ExecutionContext } from "../../core/authz";
-import { seoulDate } from "../../core/attendance";
+import { businessDate } from "../../core/time-zone";
 import { ApiError } from "../auth/context";
 import {
   approvalActor,
@@ -77,7 +77,7 @@ export async function readPerformance(
       ? actor.employeeId
       : null;
     if (!manager && !employeeId) throw forbidden();
-    const today = seoulDate(new Date());
+    const today = businessDate(new Date());
     const org = actor.dataScope === "ORG" && manager ? actor.orgId : null;
     const orgs = manager
       ? await tx
@@ -274,7 +274,7 @@ export async function writePerformance(ctx: ExecutionContext, input: unknown) {
         data.requestId,
         data,
         async () => {
-          if (seoulDate(new Date()) > cycle.endsOn)
+          if (businessDate(new Date()) > cycle.endsOn)
             throw conflict("종료된 평가 기간에 배정할 수 없습니다.");
           if (data.employeeNo === data.evaluatorNo)
             throw invalid("대상 사원과 평가자는 달라야 합니다.");
@@ -379,7 +379,7 @@ export async function writePerformance(ctx: ExecutionContext, input: unknown) {
         if (row.rowVersion !== data.rowVersion || row.finalizedAt)
           throw conflict("평가 상태가 변경되었습니다. 다시 조회하세요.");
         if (data.action === "submit") {
-          const today = seoulDate(new Date());
+          const today = businessDate(new Date());
           if (
             row.submittedAt ||
             today < row.snapshot.beginsOn ||

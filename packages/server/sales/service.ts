@@ -9,6 +9,7 @@ import {
 import { documentNumber, type DocumentKind } from "../../core/document-number";
 import { financeMoney } from "../../contracts/finance";
 import type { ExecutionContext } from "../../core/authz";
+import { businessDate } from "../../core/time-zone";
 import {
   approvalActor,
   approvalWrite,
@@ -33,7 +34,6 @@ import {
 } from "./returns";
 import { salesCustomers, salesDocuments, salesOpportunities } from "./tables";
 
-const seoulDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" });
 const missing = () =>
   new ApiError(404, "NOT_FOUND", "판매 문서 또는 기준정보를 찾을 수 없습니다.");
 const salesKindToDocumentKind: Record<SalesKind, DocumentKind> = {
@@ -585,7 +585,7 @@ export function applySalesCommand(ctx: ExecutionContext, body: unknown) {
           await postFinanceSource(tx, ctx, {
             kind: "SALES_INVOICE",
             id: doc.id,
-            postingDate: seoulDate.format(doc.createdAt),
+            postingDate: businessDate(doc.createdAt),
             description: numberOf(doc.kind, doc.number),
             partyId: doc.customerId,
             partyName: doc.customerName,

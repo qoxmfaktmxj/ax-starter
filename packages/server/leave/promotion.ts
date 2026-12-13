@@ -24,7 +24,7 @@ import {
   type LeavePromotionWorkspace,
 } from "../../contracts/leave-promotion";
 import type { ExecutionContext } from "../../core/authz";
-import { seoulDate } from "../../core/attendance";
+import { businessDate } from "../../core/time-zone";
 import {
   assessLeavePromotion,
   leaveExpiryBasis,
@@ -97,7 +97,7 @@ function rights(ctx: ExecutionContext, actor: Actor) {
   return { manage, self, all: actor.dataScope === "ALL" };
 }
 
-const today = async (tx: Tx) => seoulDate(await serverTime(tx));
+const today = async (tx: Tx) => businessDate(await serverTime(tx));
 
 async function lot(tx: Tx, entitlementId: string) {
   const [row] = await tx

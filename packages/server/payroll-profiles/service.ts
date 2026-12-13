@@ -21,7 +21,7 @@ import {
   type PayrollProfileCommand,
   type PayrollProfileOverview,
 } from "../../contracts/payroll-profiles";
-import { seoulDate } from "../../core/attendance";
+import { businessDate } from "../../core/time-zone";
 import { can, policyForRole, type ExecutionContext } from "../../core/authz";
 import { shiftDay } from "../../core/day-work";
 import { serverTime, type Tx } from "../attendance/service";
@@ -140,7 +140,7 @@ export async function getPayrollProfiles(
   return db.transaction(
     async (tx) => {
       const { actor, orgId, canWrite } = await authorize(tx, ctx, false);
-      const today = seoulDate(await serverTime(tx));
+      const today = businessDate(await serverTime(tx));
       const asOf = query.asOf ?? today;
       const scope = and(
         isNull(employees.deletedAt),
@@ -387,7 +387,7 @@ export async function changePayrollProfile(
         if (
           locked.status !== "ACTIVE" ||
           locked.source !== "HR" ||
-          locked.effectiveFrom <= seoulDate(now)
+          locked.effectiveFrom <= businessDate(now)
         )
           throw conflict("효력일 전의 활성 예약만 취소할 수 있습니다.");
         await protectFinalizedRuns(tx, employee.id, locked.effectiveFrom);

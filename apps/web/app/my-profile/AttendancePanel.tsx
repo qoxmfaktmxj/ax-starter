@@ -8,6 +8,7 @@ import type {
   Punch,
 } from "@/packages/contracts/attendance";
 import { nextPunches } from "@/packages/core/attendance";
+import { businessTimeZone } from "@/packages/core/time-zone";
 import {
   formatMessage,
   useLanguage,
@@ -31,7 +32,7 @@ const states: Record<AttendanceState, string> = {
   break: "휴게 중",
 };
 const clock = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Asia/Seoul",
+  timeZone: businessTimeZone,
   hour: "2-digit",
   minute: "2-digit",
   second: "2-digit",

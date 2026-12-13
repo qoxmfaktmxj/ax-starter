@@ -46,11 +46,8 @@ import {
   stockEntries,
   stockMovements,
 } from "./tables";
-import {
-  inventoryDate,
-  InventoryNumber,
-  valuationSettings,
-} from "./valuation-post";
+import { InventoryNumber, valuationSettings } from "./valuation-post";
+import { businessDate } from "../../core/time-zone";
 import {
   inventoryValuationBalances as balances,
   inventoryValuationMovements as values,
@@ -214,7 +211,7 @@ export function readInventoryValuation(
       const config = await valuationSettings(tx, orgId);
       const accountData = config
         ? { accounts: [], openingJournals: [] }
-        : await openingAccounts(tx, inventoryDate.format(new Date()));
+        : await openingAccounts(tx, businessDate());
       const itemRows = await tx
         .select({
           id: items.id,
@@ -390,7 +387,7 @@ export function openInventoryValuation(ctx: ExecutionContext, body: unknown) {
           );
 
         const openedAt = new Date();
-        const openedDate = inventoryDate.format(openedAt);
+        const openedDate = businessDate(openedAt);
         await assertFinancePostingOpen(tx, openedDate);
         await validateInventoryAccounts(tx, input, "update");
         const accountIds = [

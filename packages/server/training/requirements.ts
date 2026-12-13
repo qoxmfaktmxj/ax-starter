@@ -6,7 +6,7 @@ import {
   type RequiredTrainingView,
 } from "../../contracts/required-training";
 import type { ExecutionContext } from "../../core/authz";
-import { seoulDate } from "../../core/attendance";
+import { businessDate } from "../../core/time-zone";
 import {
   approvalActor,
   approvalWrite,
@@ -49,7 +49,7 @@ export async function getRequiredTraining(
         has(ctx, actor, "training.manage") && actor.dataScope === "ALL";
       if (!manager && (!has(ctx, actor, "training.self") || !actor.employeeId))
         throw denied();
-      const today = seoulDate(await serverTime(tx));
+      const today = businessDate(await serverTime(tx));
       const employeeFilter = manager
         ? undefined
         : eq(targets.employeeId, actor.employeeId!);
@@ -139,7 +139,7 @@ export async function assignRequiredTraining(
         requestId,
         input.data,
         async () => {
-          const today = seoulDate(await serverTime(tx));
+          const today = businessDate(await serverTime(tx));
           const [org] = await tx
             .select({ id: organizations.id })
             .from(organizations)
@@ -217,7 +217,7 @@ export async function recordTrainingCompletion(
         if (!row) throw missing();
         if (row.completedOn)
           throw new ApiError(409, "CONFLICT", "이미 이수를 확인한 대상입니다.");
-        const today = seoulDate(await serverTime(tx));
+        const today = businessDate(await serverTime(tx));
         if (
           completedOn < row.assignedOn ||
           completedOn.slice(0, 4) < String(row.year) ||

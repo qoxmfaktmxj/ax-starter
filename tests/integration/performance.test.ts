@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { seoulDate } from "../../packages/core/attendance";
+import { businessDate } from "../../packages/core/time-zone";
 import { resolveActorContext } from "../../packages/server/auth/context";
 import { db } from "../../packages/server/db";
 import {
@@ -82,7 +82,7 @@ it("기간과 기준을 고정하고 배정 평가자만 제출, 확정 후 본�
   const reviewer = await resolveActorContext(evaluator);
   const subject = await resolveActorContext(employee);
   const foreignManager = await resolveActorContext(outsider);
-  const today = seoulDate(new Date());
+  const today = businessDate();
   const saveCycle = {
     ...request(),
     action: "saveCycle",

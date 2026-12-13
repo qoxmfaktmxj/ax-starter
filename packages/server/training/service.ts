@@ -5,7 +5,7 @@ import {
   type TrainingWorkspace,
 } from "../../contracts/training";
 import type { ExecutionContext } from "../../core/authz";
-import { seoulDate } from "../../core/attendance";
+import { businessDate } from "../../core/time-zone";
 import {
   approvalActor,
   approvalWrite,
@@ -45,7 +45,7 @@ export async function readTraining(
       const canManage =
         has(ctx, actor, "training.manage") && actor.dataScope === "ALL";
       if (!self && !canManage) throw restricted();
-      const today = seoulDate(await serverTime(tx));
+      const today = businessDate(await serverTime(tx));
       const [person] =
         self && actor.employeeId && actor.orgId
           ? await tx

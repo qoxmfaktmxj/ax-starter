@@ -2,9 +2,9 @@ import { describe, it, expect } from "vitest";
 import {
   dayBounds,
   nextPunches,
-  seoulDate,
   summarizeDay,
 } from "../../packages/core/attendance";
+import { businessDate } from "../../packages/core/time-zone";
 import type { PunchKind } from "../../packages/contracts/attendance";
 
 describe("서울 날짜별 타각 집계", () => {
@@ -29,7 +29,7 @@ describe("서울 날짜별 타각 집계", () => {
   });
   it("야간 근무는 서울 자정에서 나누고 이전 날 시작한 휴게는 더하지 않는다", () => {
     expect(start.toISOString()).toBe("2026-12-06T15:00:00.000Z");
-    expect(seoulDate(start)).toBe("2026-12-07");
+    expect(businessDate(start)).toBe("2026-12-07");
     expect(
       summarizeDay(start, at(75), "IN", [
         event(30, "BREAK"),

@@ -25,7 +25,7 @@ import {
   type ReorganizationStatus,
 } from "../../contracts/reorganization";
 import type { ExecutionContext } from "../../core/authz";
-import { seoulDate } from "../../core/attendance";
+import { businessDate, businessTimeZone } from "../../core/time-zone";
 import {
   applyPlan,
   chartNodes,
@@ -350,7 +350,7 @@ export async function readOrgChart(
   return db.transaction(
     async (tx) => {
       requireOrgMaster(ctx, await approvalActor(tx, ctx));
-      const today = seoulDate(await serverTime(tx));
+      const today = businessDate(await serverTime(tx));
       const asOf = query.data.asOf ?? today;
       const pop = await population(tx);
       const state = await stateAt(tx, pop, asOf, today);
@@ -383,7 +383,7 @@ export async function readReorganizations(
   return db.transaction(
     async (tx) => {
       requireOrgMaster(ctx, await approvalActor(tx, ctx));
-      const today = seoulDate(await serverTime(tx));
+      const today = businessDate(await serverTime(tx));
       const changeCount = tx
         .select({
           planId: reorganizationChanges.planId,
@@ -444,7 +444,7 @@ export async function changeReorganization(
       async () => {
         await lockHierarchy(tx);
         const now = await serverTime(tx);
-        const today = seoulDate(now);
+        const today = businessDate(now);
         const [current] = input.id
           ? await tx
               .select()
@@ -569,7 +569,7 @@ async function applyOne(id: string): Promise<boolean> {
     if (row?.status !== "CONFIRMED") return false;
     const [plan] = await loadPlans(tx, eq(reorganizations.id, id));
     const now = await serverTime(tx);
-    if (plan.effectiveOn > seoulDate(now)) return false;
+    if (plan.effectiveOn > businessDate(now)) return false;
     const pop = await population(tx);
     const current = on(pop, pop.state, plan.effectiveOn, false);
     const issues = validatePlan(current, plan.changes, pop.linked, pop.labels);
@@ -734,7 +734,7 @@ export async function applyDueReorganizations(): Promise<number> {
         eq(reorganizations.status, "CONFIRMED"),
         lte(
           reorganizations.effectiveOn,
-          sql`(clock_timestamp() at time zone 'Asia/Seoul')::date`,
+          sql`(clock_timestamp() at time zone ${businessTimeZone})::date`,
         ),
       ),
     )

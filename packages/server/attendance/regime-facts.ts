@@ -5,12 +5,8 @@ import type {
   WorkRegimeAssignment,
   WorkRegimeFact,
 } from "../../contracts/work-regimes";
-import {
-  dayBounds,
-  nextPunches,
-  seoulDate,
-  stateAfter,
-} from "../../core/attendance";
+import { dayBounds, nextPunches, stateAfter } from "../../core/attendance";
+import { businessDate } from "../../core/time-zone";
 import { compareDay, shiftDay } from "../../core/day-work";
 import {
   attendancePunches as punches,
@@ -116,7 +112,7 @@ export async function readWorkRegimeFacts(
   through: string,
   now: Date,
 ): Promise<WorkRegimeFact[]> {
-  const today = seoulDate(now);
+  const today = businessDate(now);
   const throughToday = through < today ? through : today;
   if (throughToday < from) return [];
   const start = dayBounds(from).start;

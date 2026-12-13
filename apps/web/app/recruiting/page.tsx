@@ -7,6 +7,7 @@ import type {
   RecruitmentStage,
 } from "@/packages/contracts/recruiting";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
+import { businessTimeZone } from "@/packages/core/time-zone";
 import {
   ActionButton,
   GridPanel,
@@ -32,7 +33,7 @@ const stageLabel: Record<RecruitmentStage, string> = {
   HIRED: "입사 등록",
 };
 const seoulClock = new Intl.DateTimeFormat("sv-SE", {
-  timeZone: "Asia/Seoul",
+  timeZone: businessTimeZone,
   dateStyle: "short",
   timeStyle: "short",
 });

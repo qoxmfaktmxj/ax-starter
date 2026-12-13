@@ -1,6 +1,9 @@
 // 근태, 급여, 전표 날짜를 정하는 업무 기준 시간대.
 export const businessTimeZone = "Asia/Seoul";
 
+// 서울은 일광절약시간이 없어 UTC 오프셋이 고정이다. 날짜 경계 계산에 쓴다.
+export const businessUtcOffset = "+09:00";
+
 const isoDate = new Intl.DateTimeFormat("en-CA", {
   timeZone: businessTimeZone,
   year: "numeric",
