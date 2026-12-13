@@ -2,3 +2,8 @@ packages:
   - apps/*
   - packages/*
 minimumReleaseAge: 1440
+# 전이 의존성 보안 패치. 상위 패키지가 새 버전을 받으면 해당 항목을 지운다.
+overrides:
+  "cross-spawn@<7.1.1": ^7.1.1
+  "exceljs>uuid": ^11.1.1
+  "exceljs>unzipper": ^0.12.5

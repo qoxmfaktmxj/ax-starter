@@ -29,9 +29,9 @@ export async function renderPayrollPayout(
     "귀속월",
     report.month,
     "조직코드",
-    report.organization.code,
+    spreadsheetText(report.organization.code),
     "조직",
-    report.organization.name,
+    spreadsheetText(report.organization.name),
   ]);
   sheet.addRow(["은행 이체 전 확인 자료", "금액 단위 / 원"]);
   sheet.addRow([]);
