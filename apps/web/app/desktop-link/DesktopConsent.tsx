@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { authClient } from "../../auth-client";
+import { signInSocial } from "../auth-client";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
 import "./desktop-link.css";
@@ -26,11 +26,8 @@ export function DesktopConsent({
     setBusy(true);
     setError("");
     try {
-      const result = await authClient.signIn.social({
-        provider: "local-oidc",
-        callbackURL: "/desktop-link",
-      });
-      if (result.error) throw new Error();
+      const result = await signInSocial("/desktop-link");
+      if (!result.ok) throw new Error();
     } catch {
       setError(
         label(

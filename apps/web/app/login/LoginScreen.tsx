@@ -5,7 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { DeviceSignIn } from "./DeviceSignIn";
 import { LanguageSelect } from "@/packages/ui/i18n/LanguageProvider";
 
-import { authClient } from "../../auth-client";
+import { signInSocial, signInUsername } from "../auth-client";
 import "./login.css";
 
 const INVALID_CREDENTIALS = "아이디 또는 비밀번호가 올바르지 않습니다.";
@@ -34,13 +34,13 @@ export default function LoginScreen({
     setPasswordError("");
     setSsoError("");
     try {
-      const result = await authClient.signIn.username({
-        username: String(form.get("username") ?? ""),
-        password: String(form.get("password") ?? ""),
-      });
-      if (result.error) {
+      const result = await signInUsername(
+        String(form.get("username") ?? ""),
+        String(form.get("password") ?? ""),
+      );
+      if (!result.ok) {
         setPasswordError(
-          result.error.status === 429 ? TOO_MANY_ATTEMPTS : INVALID_CREDENTIALS,
+          result.status === 429 ? TOO_MANY_ATTEMPTS : INVALID_CREDENTIALS,
         );
         setPending(null);
         return;
@@ -62,11 +62,8 @@ export default function LoginScreen({
       return;
     }
     try {
-      const result = await authClient.signIn.social({
-        provider: "local-oidc",
-        callbackURL: "/",
-      });
-      if (result.error)
+      const result = await signInSocial("/");
+      if (!result.ok)
         setSsoError("SSO 로그인을 시작하지 못했습니다. 다시 시도해 주세요.");
     } catch {
       setSsoError(

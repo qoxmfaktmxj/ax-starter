@@ -1,6 +1,6 @@
 "use client";
 
-import { authClient } from "../auth-client";
+import { signOut } from "./auth-client";
 
 // 사용자가 승인한 페이지 이동에서만 브라우저의 중복 경고를 건너뛴다.
 let leaving = false;
@@ -39,8 +39,7 @@ export function signOutWorkspace(
 }
 async function endSession(onUncertainExpired?: () => void) {
   try {
-    const result = await authClient.signOut();
-    if (result.error || !result.data?.success) throw new Error("signout");
+    if (!(await signOut())) throw new Error("signout");
   } catch {
     // 응답이 유실됐어도 서버에서는 이미 세션을 종료했을 수 있다.
     const session = await fetch("/api/me", { cache: "no-store" }).catch(
