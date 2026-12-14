@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- service.ts:233-242 작업 등록. 상태 TODO와 행 버전 1은 열 기본값이다.\nINSERT INTO project_tasks (project_id, title, owner_id, created_by)\nVALUES ($1, $2, $3, $4)\nRETURNING id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Varchar",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "cce3892f3bfa58a45d73372dad9018fe49df1800e5b021d3baf21019101bb9e9"
+}

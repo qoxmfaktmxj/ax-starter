@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- service.ts:262-266 작업 상태와 행 버전.\nUPDATE project_tasks SET status = $2, row_version = $3 WHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Varchar",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0d97217da24e0d51c6a08a9ecb94beb4957947a8aa353565ba6ab2fb896c5a9b"
+}

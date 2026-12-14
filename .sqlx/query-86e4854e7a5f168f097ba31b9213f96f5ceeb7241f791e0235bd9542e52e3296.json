@@ -1,0 +1,67 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- service.ts:62-89 projectSummary. $2가 있으면 그 프로젝트 하나, $3이 NULL이면 LIMIT 없음.\nSELECT p.id, p.title, e.name AS owner, p.budget::text AS \"budget!\",\n       coalesce((SELECT sum(te.cost) FROM project_time_entries te\n                 JOIN project_tasks t ON te.task_id = t.id\n                 WHERE t.project_id = p.id), 0)::text AS \"actual_cost!\",\n       coalesce((SELECT sum(te.minutes) FROM project_time_entries te\n                 JOIN project_tasks t ON te.task_id = t.id\n                 WHERE t.project_id = p.id), 0)::bigint AS \"minutes!\",\n       (SELECT count(*) FROM project_tasks t WHERE t.project_id = p.id) AS \"tasks!\",\n       (SELECT count(*) FROM project_tasks t\n        WHERE t.project_id = p.id AND t.status = 'DONE') AS \"completed!\"\nFROM projects p\nJOIN employees e ON e.id = p.owner_id\nWHERE p.org_id = $1 AND ($2::uuid IS NULL OR p.id = $2)\nORDER BY p.created_at DESC, p.id DESC\nLIMIT $3 OFFSET $4\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "owner",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "budget!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "actual_cost!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "minutes!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 6,
+        "name": "tasks!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 7,
+        "name": "completed!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "86e4854e7a5f168f097ba31b9213f96f5ceeb7241f791e0235bd9542e52e3296"
+}

@@ -1,0 +1,58 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- service.ts:108-124 projectDetail 투입시간(최근 100건).\nSELECT te.id, te.date::text AS \"date!\", te.task_id, e.name AS employee, te.minutes,\n       te.hourly_rate::text AS \"hourly_rate!\", te.cost::text AS \"cost!\"\nFROM project_time_entries te\nJOIN project_tasks t ON t.id = te.task_id\nJOIN employees e ON e.id = te.employee_id\nWHERE t.project_id = $1\nORDER BY te.date DESC, te.id DESC\nLIMIT 100\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "date!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "task_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "employee",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "minutes",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "hourly_rate!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "cost!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "064ef7de6748a1f3aab7389c1aaab8b96f491c4bf852a4eaccd5d281e5e082a4"
+}

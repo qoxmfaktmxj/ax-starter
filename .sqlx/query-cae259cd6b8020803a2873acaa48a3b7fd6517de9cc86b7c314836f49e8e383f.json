@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- service.ts:212-222 프로젝트 등록. 금액은 TS처럼 문자열을 numeric으로 넘긴다.\nINSERT INTO projects (org_id, title, owner_id, budget, created_by)\nVALUES ($1, $2, $3, $4::text::numeric, $5)\nRETURNING id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Varchar",
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "cae259cd6b8020803a2873acaa48a3b7fd6517de9cc86b7c314836f49e8e383f"
+}

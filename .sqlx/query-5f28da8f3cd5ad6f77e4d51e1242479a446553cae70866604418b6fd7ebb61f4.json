@@ -1,0 +1,58 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- service.ts:90-107 projectDetail 작업 목록.\nSELECT t.id, t.title, e.name AS owner, t.status, t.row_version,\n       coalesce((SELECT sum(te.cost) FROM project_time_entries te\n                 WHERE te.task_id = t.id), 0)::text AS \"actual_cost!\",\n       coalesce((SELECT sum(te.minutes) FROM project_time_entries te\n                 WHERE te.task_id = t.id), 0)::bigint AS \"minutes!\"\nFROM project_tasks t\nJOIN employees e ON e.id = t.owner_id\nWHERE t.project_id = $1\nORDER BY t.created_at, t.id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "owner",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "status",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "actual_cost!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "minutes!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "5f28da8f3cd5ad6f77e4d51e1242479a446553cae70866604418b6fd7ebb61f4"
+}

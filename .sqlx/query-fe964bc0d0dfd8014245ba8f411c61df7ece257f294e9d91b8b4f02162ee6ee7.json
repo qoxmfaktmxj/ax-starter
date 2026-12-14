@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- service.ts:276-288 투입시간 등록. 날짜와 금액은 TS처럼 문자열로 넘긴다.\nINSERT INTO project_time_entries (task_id, employee_id, date, minutes, hourly_rate, cost, created_by)\nVALUES ($1, $2, $3::text::date, $4, $5::text::numeric, $6::text::numeric, $7)\nRETURNING id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Int4",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "fe964bc0d0dfd8014245ba8f411c61df7ece257f294e9d91b8b4f02162ee6ee7"
+}

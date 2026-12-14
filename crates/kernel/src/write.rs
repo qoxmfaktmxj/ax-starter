@@ -24,6 +24,8 @@ pub type RolePolicy = fn(&str) -> BTreeSet<Permission>;
 /// `app_users` 재조회 행 잠금 수준.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RowLock {
+    /// 잠그지 않는다. TS `approvalActor(tx, ctx)`(writing = false) 조회 경로.
+    None,
     Share,
     NoKeyUpdate,
     Update,
@@ -51,6 +53,16 @@ pub async fn reload(
 ) -> Result<Option<Actor>, ApiProblem> {
     let id = actor.actor_id;
     let row = match lock {
+        RowLock::None => {
+            sqlx::query_as!(
+                Account,
+                "SELECT employee_id, org_id, active, role_code, data_scope, authz_version
+                 FROM app_users WHERE id = $1",
+                id
+            )
+            .fetch_optional(&mut **tx)
+            .await
+        }
         RowLock::Share => {
             sqlx::query_as!(
                 Account,

@@ -503,10 +503,39 @@ async fn reused_key_inside_write_is_409_failed(pool: PgPool) {
     assert_eq!(outcomes, ["FAILED", "SUCCESS"]);
 }
 
+/// 같은 계정의 행을 다른 트랜잭션이 잠그고 있을 때 `RowLock::None` 재조회는 기다리지 않는다
+/// (TS `approvalActor(tx, ctx)` 조회 경로는 잠금 없이 읽는다).
+#[sqlx::test]
+async fn reload_without_lock_does_not_wait_for_row_lock(pool: PgPool) {
+    let actor = setup(&pool).await;
+    let mut holder = pool.begin().await.unwrap();
+    sqlx::query("SELECT id FROM app_users WHERE id = $1 FOR UPDATE")
+        .bind(actor.actor_id)
+        .execute(&mut *holder)
+        .await
+        .unwrap();
+    let mut tx = pool.begin().await.unwrap();
+    sqlx::query("SET LOCAL lock_timeout = '200ms'")
+        .execute(&mut *tx)
+        .await
+        .unwrap();
+    let current = write::reload(&mut tx, &actor, RowLock::None, policy)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(current.authz_version, 3);
+    holder.rollback().await.unwrap();
+}
+
 #[sqlx::test]
 async fn reload_reads_current_account_at_each_lock_level(pool: PgPool) {
     let actor = setup(&pool).await;
-    for lock in [RowLock::Share, RowLock::NoKeyUpdate, RowLock::Update] {
+    for lock in [
+        RowLock::None,
+        RowLock::Share,
+        RowLock::NoKeyUpdate,
+        RowLock::Update,
+    ] {
         let mut tx = pool.begin().await.unwrap();
         let current = write::reload(&mut tx, &actor, lock, policy)
             .await

@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- service.ts:53-60 requireEmployee: 조직의 재직 사원을 FOR SHARE로 확인한다.\nSELECT id\nFROM employees\nWHERE org_id = $1 AND status = 'ACTIVE' AND deleted_at IS NULL AND id = $2\nFOR SHARE\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "b033a718e5f825be667abe779e2440e324522e32e2dc04fa8f31c723605df9d1"
+}

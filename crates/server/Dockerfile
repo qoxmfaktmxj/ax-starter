@@ -5,6 +5,7 @@ COPY .sqlx .sqlx
 COPY crates/auth crates/auth
 COPY crates/groupware crates/groupware
 COPY crates/kernel crates/kernel
+COPY crates/ops crates/ops
 COPY crates/server crates/server
 ENV SQLX_OFFLINE=true
 RUN --mount=type=secret,id=build_ca if [ -s /run/secrets/build_ca ]; then export CARGO_HTTP_CAINFO=/run/secrets/build_ca; fi && cargo build --locked --release -p ax-server
