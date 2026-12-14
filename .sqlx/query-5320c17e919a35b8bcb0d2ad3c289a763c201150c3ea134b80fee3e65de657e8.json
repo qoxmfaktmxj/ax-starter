@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- chat/service.ts:415-418 새 대화방.\nINSERT INTO chat_rooms (title) VALUES ($1) RETURNING id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "5320c17e919a35b8bcb0d2ad3c289a763c201150c3ea134b80fee3e65de657e8"
+}

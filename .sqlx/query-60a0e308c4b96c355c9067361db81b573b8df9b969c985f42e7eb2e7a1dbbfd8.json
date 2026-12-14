@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- chat/service.ts:456-462 메시지 저장.\nINSERT INTO chat_messages (room_id, sender_id, seq, body, mentioned_employee_ids)\nVALUES ($1, $2, $3, $4, $5)\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Text",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "60a0e308c4b96c355c9067361db81b573b8df9b969c985f42e7eb2e7a1dbbfd8"
+}

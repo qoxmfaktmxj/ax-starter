@@ -62,6 +62,259 @@
         "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
     },
+    "/api/chat": {
+      "get": {
+        "tags": ["chat"],
+        "operationId": "queryChat",
+        "parameters": [
+          {
+            "name": "view",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "maxLength": 254, "minLength": 1 }
+          },
+          {
+            "name": "roomId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 2147483647,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ChatView" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "put": {
+        "tags": ["chat"],
+        "operationId": "markChatRead",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ReadReceipt" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ChatReadReply" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "415": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["chat"],
+        "operationId": "changeChat",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ChatCommand" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ChatReply" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "415": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/chat/live": {
+      "get": {
+        "tags": ["chat"],
+        "operationId": "chatLive",
+        "responses": {
+          "101": { "description": "" },
+          "400": { "description": "" },
+          "401": { "description": "" },
+          "403": { "description": "" },
+          "426": { "description": "" },
+          "503": { "description": "" }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/desktop-reviewer": {
       "get": {
         "tags": ["me"],
@@ -1233,6 +1486,200 @@
           }
         }
       },
+      "ChatCommand": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["requestId", "title", "employeeIds", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["create"] },
+              "employeeIds": {
+                "type": "array",
+                "items": { "type": "string" },
+                "maxItems": 100,
+                "minItems": 1
+              },
+              "requestId": { "type": "string", "format": "uuid" },
+              "title": { "type": "string", "maxLength": 80, "minLength": 1 }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "requestId",
+              "roomId",
+              "employeeIds",
+              "history",
+              "action"
+            ],
+            "properties": {
+              "action": { "type": "string", "enum": ["invite"] },
+              "employeeIds": {
+                "type": "array",
+                "items": { "type": "string" },
+                "maxItems": 100,
+                "minItems": 1
+              },
+              "history": { "$ref": "#/components/schemas/ChatHistory" },
+              "requestId": { "type": "string", "format": "uuid" },
+              "roomId": { "type": "string", "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["requestId", "roomId", "body", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["send"] },
+              "body": { "type": "string", "maxLength": 4000, "minLength": 1 },
+              "requestId": { "type": "string", "format": "uuid" },
+              "roomId": { "type": "string", "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["roomId", "requestId", "mode", "version", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["notifications"] },
+              "mode": { "$ref": "#/components/schemas/ChatNotificationMode" },
+              "requestId": { "type": "string", "format": "uuid" },
+              "roomId": { "type": "string", "format": "uuid" },
+              "version": { "type": "integer", "format": "int64", "minimum": 1 }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["requestId", "days", "version", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["retention"] },
+              "days": { "type": "integer", "format": "int64" },
+              "requestId": { "type": "string", "format": "uuid" },
+              "version": { "type": "integer", "format": "int64", "minimum": 1 }
+            }
+          }
+        ]
+      },
+      "ChatHistory": { "type": "string", "enum": ["sinceInvite", "all"] },
+      "ChatMember": {
+        "type": "object",
+        "required": ["id", "name", "employeeNo", "mentionable"],
+        "properties": {
+          "employeeNo": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "mentionable": { "type": "boolean" },
+          "name": { "type": "string" }
+        }
+      },
+      "ChatMessage": {
+        "type": "object",
+        "required": ["seq", "senderId", "sender", "body", "sentAt"],
+        "properties": {
+          "body": { "type": "string" },
+          "sender": { "type": "string" },
+          "senderId": { "type": "string", "format": "uuid" },
+          "sentAt": { "type": "string" },
+          "seq": { "type": "integer", "format": "int32" }
+        }
+      },
+      "ChatNotificationMode": {
+        "type": "string",
+        "enum": ["all", "mentions", "off"]
+      },
+      "ChatPeopleView": {
+        "type": "object",
+        "required": ["people", "hasMore"],
+        "properties": {
+          "hasMore": { "type": "boolean" },
+          "people": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ChatPerson" }
+          }
+        }
+      },
+      "ChatPerson": {
+        "type": "object",
+        "required": ["id", "name", "employeeNo", "organization"],
+        "properties": {
+          "employeeNo": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "organization": { "type": "string" }
+        }
+      },
+      "ChatReadReply": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": { "ok": { "type": "boolean" } }
+      },
+      "ChatReply": {
+        "type": "object",
+        "properties": {
+          "days": { "type": ["integer", "null"], "format": "int32" },
+          "roomId": { "type": ["string", "null"], "format": "uuid" },
+          "seq": { "type": ["integer", "null"], "format": "int32" },
+          "version": { "type": ["integer", "null"], "format": "int32" }
+        }
+      },
+      "ChatRetentionView": {
+        "type": "object",
+        "required": ["days", "version"],
+        "properties": {
+          "days": { "type": "integer", "format": "int32" },
+          "version": { "type": "integer", "format": "int32" }
+        }
+      },
+      "ChatRoomSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "unread",
+          "notificationMode",
+          "notificationVersion"
+        ],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "notificationMode": { "type": "string" },
+          "notificationVersion": { "type": "integer", "format": "int32" },
+          "title": { "type": "string" },
+          "unread": { "type": "integer", "format": "int32" }
+        }
+      },
+      "ChatRoomView": {
+        "type": "object",
+        "required": ["id", "title", "people", "messages", "hasOlder"],
+        "properties": {
+          "hasOlder": { "type": "boolean" },
+          "id": { "type": "string", "format": "uuid" },
+          "messages": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ChatMessage" }
+          },
+          "people": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ChatMember" }
+          },
+          "title": { "type": "string" }
+        }
+      },
+      "ChatRoomsView": {
+        "type": "object",
+        "required": ["rooms", "employeeId"],
+        "properties": {
+          "employeeId": { "type": "string", "format": "uuid" },
+          "rooms": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ChatRoomSummary" }
+          }
+        }
+      },
+      "ChatView": {
+        "oneOf": [
+          { "$ref": "#/components/schemas/ChatRoomsView" },
+          { "$ref": "#/components/schemas/ChatPeopleView" },
+          { "$ref": "#/components/schemas/ChatRoomView" },
+          { "$ref": "#/components/schemas/ChatRetentionView" }
+        ]
+      },
       "DirectoryEmployee": {
         "type": "object",
         "required": ["id", "employeeNo", "name", "orgId", "status"],
@@ -1780,6 +2227,20 @@
           "projects": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/ProjectSummary" }
+          }
+        }
+      },
+      "ReadReceipt": {
+        "type": "object",
+        "description": "`readReceipt.parse(body)` 결과.",
+        "required": ["roomId", "through"],
+        "properties": {
+          "roomId": { "type": "string", "format": "uuid" },
+          "through": {
+            "type": "integer",
+            "format": "int64",
+            "maximum": 2147483647,
+            "minimum": 0
           }
         }
       },

@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- chat/service.ts:367-377 멘션 후보: 방 참여자 중 사번이 본문에 있고 채팅 명부에 있는 직원.\nSELECT e.id, e.name, e.employee_no\nFROM chat_members cm\nJOIN employees e ON e.id = cm.employee_id\nWHERE cm.room_id = $1 AND e.employee_no = ANY($2)\n  AND e.status = 'ACTIVE' AND e.deleted_at IS NULL\n  AND EXISTS (SELECT 1 FROM app_users u\n               WHERE u.employee_id = e.id AND u.active = 1 AND u.role_code = ANY($3))\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "employee_no",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "1737915f0ccfcf426270738e71b18d1ea810c17b35c48086e77425b9aa883e5e"
+}

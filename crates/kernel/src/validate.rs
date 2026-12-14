@@ -269,6 +269,11 @@ impl<'a> Fields<'a> {
         self.failures.push((vec![Value::from(key)], message.into()));
     }
 
+    /// 중첩 경로(예: 배열 원소 `[key, index]`)의 실패 하나를 쌓는다.
+    pub fn fail_path(&mut self, path: Vec<Value>, message: impl Into<String>) {
+        self.failures.push((path, message.into()));
+    }
+
     /// 실패가 없으면 `build`의 값을 돌려준다(그때는 모든 필드가 Some이다). 실패가 있으면 Zod와 같은 422다.
     pub fn finish<T>(self, build: impl FnOnce() -> Option<T>) -> Result<T, ApiProblem> {
         if self.failures.is_empty() {

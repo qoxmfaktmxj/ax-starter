@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- chat/service.ts:394-406 보관 설정 변경. SET 오른쪽의 days는 바꾸기 전 값이다.\nUPDATE chat_retention\nSET days = $1,\n    version = version + 1,\n    expired_through = CASE WHEN days = 30 OR $1::int = 30\n                           THEN greatest(expired_through, statement_timestamp() - interval '30 days')\n                           ELSE expired_through END\nWHERE id = 1 AND version = $2\nRETURNING days, version\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "days",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "9df9bc9a475ceb9874a61c1672a7253d3136efb7e017649378dd122fa85bd35d"
+}

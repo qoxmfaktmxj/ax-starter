@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- chat/service.ts:301-314 방 메시지 최신 51건. 보낸 시각은 JS Date ISO 문자열(밀리초 내림)이다.\nSELECT m.seq, m.sender_id, e.name AS sender, m.body,\n       to_char(m.sent_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS \"sent_at!\"\nFROM chat_messages m\nJOIN employees e ON e.id = m.sender_id\nWHERE m.room_id = $1 AND m.seq >= $2 AND ($3::int IS NULL OR m.seq < $3)\n  AND (m.sent_at > CASE WHEN $4::int = 30\n                        THEN greatest(statement_timestamp() - interval '30 days', $5::text::timestamptz)\n                        ELSE $5::text::timestamptz END) IS NOT FALSE\nORDER BY m.seq DESC\nLIMIT 51\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "seq",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "sender_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "sender",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "body",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "sent_at!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "ed11dc27621ec35778aead633d933bb0f6cfd08e92fd64fddc0be65220cf58a3"
+}

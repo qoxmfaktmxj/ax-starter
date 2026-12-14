@@ -1,0 +1,56 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- chat/service.ts:189-202 chatDelivery: 알릴 메시지 한 건과 수신자 멘션 여부.\nSELECT m.seq, m.sender_id, e.name AS sender, m.body,\n       to_char(m.sent_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS \"sent_at!\",\n       $3::uuid = ANY(m.mentioned_employee_ids) AS \"mentioned!\"\nFROM chat_messages m\nJOIN employees e ON e.id = m.sender_id\nWHERE m.room_id = $1 AND m.seq = $2\n  AND (m.sent_at > CASE WHEN $4::int = 30\n                        THEN greatest(statement_timestamp() - interval '30 days', $5::text::timestamptz)\n                        ELSE $5::text::timestamptz END) IS NOT FALSE\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "seq",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "sender_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "sender",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "body",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "sent_at!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "mentioned!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Uuid",
+        "Int4",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "68724c11dd0560871bfc3129f487ae49ee66ed13beb59ed3d39d0549d51c013a"
+}

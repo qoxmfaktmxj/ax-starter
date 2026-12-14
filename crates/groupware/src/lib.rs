@@ -1,6 +1,7 @@
 //! 그룹웨어 업무 API. 첫 모듈은 화면이 공통으로 부르는 조회(`/api/me` 등)다.
 
 mod audit;
+pub mod chat;
 pub mod files;
 mod home;
 mod mail;
@@ -26,6 +27,7 @@ where
         .merge(home::router())
         .merge(files::router())
         .merge(mail::router())
+        .merge(chat::router())
 }
 
 /// 업로드 경로. 업로드 계층(`layers::upload`)을 이미 씌웠으므로 `layers::standard` 밖에서 합친다.

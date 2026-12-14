@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- chat/service.ts:264-279 사람 찾기: 채팅 명부(재직, 채팅 역할의 활성 계정) 중 본인 밖, 이름/사번 부분 일치 또는 메일 전체 일치.\nSELECT e.id, e.name, e.employee_no, o.name AS organization\nFROM employees e\nJOIN organizations o ON o.id = e.org_id\nWHERE e.status = 'ACTIVE' AND e.deleted_at IS NULL\n  AND EXISTS (SELECT 1 FROM app_users u\n               WHERE u.employee_id = e.id AND u.active = 1 AND u.role_code = ANY($3))\n  AND e.id <> $1\n  AND (strpos(lower(e.name), lower($2)) > 0 OR strpos(lower(e.employee_no), lower($2)) > 0\n       OR lower(e.email) = lower($2))\nORDER BY e.name ASC, e.employee_no ASC\nLIMIT 31\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "employee_no",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "organization",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "929f3abb8d874c0e70c395fe07a1fa7c02a6a431ecdda872f715d8984c970835"
+}

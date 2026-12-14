@@ -1,0 +1,49 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- chat/service.ts:119-154 roomSummaries(). $2가 있으면 그 방만 본다.\n-- 보이는 메시지 경계(chat/service.ts:251-258 expiration): 30일이면 greatest(30일 전, expired_through),\n-- 아니면 expired_through. 경계가 없으면(NULL) 비교 결과가 NULL이라 IS NOT FALSE로 모두 보인다.\nSELECT r.id, r.title,\n       (SELECT count(*)::int FROM chat_messages m\n         WHERE m.room_id = r.id AND m.seq > cm.read_seq AND m.seq >= cm.from_seq AND m.sender_id <> $1\n           AND (m.sent_at > CASE WHEN $3::int = 30\n                                 THEN greatest(statement_timestamp() - interval '30 days', $4::text::timestamptz)\n                                 ELSE $4::text::timestamptz END) IS NOT FALSE) AS \"unread!\",\n       cm.notification_mode, cm.notification_version\nFROM chat_rooms r\nJOIN chat_members cm ON r.id = cm.room_id\nWHERE cm.employee_id = $1 AND ($2::uuid IS NULL OR r.id = $2)\nORDER BY r.updated_at DESC, r.id ASC\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "unread!",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 3,
+        "name": "notification_mode",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "notification_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      false,
+      false
+    ]
+  },
+  "hash": "7d547c376a221519070e8267e687e34c90d4ed650015dd6206682128915f6eae"
+}

@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- chat/service.ts:332-336 초대 대상 중 채팅 명부에 있는 직원(FOR SHARE OF employees).\nSELECT e.id\nFROM employees e\nWHERE e.status = 'ACTIVE' AND e.deleted_at IS NULL\n  AND EXISTS (SELECT 1 FROM app_users u\n               WHERE u.employee_id = e.id AND u.active = 1 AND u.role_code = ANY($2))\n  AND e.id = ANY($1)\nFOR SHARE OF e\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "0f17dc37c91f829f1c2b33a08e1dd4d7b962bb55d0e2a7bf90e5727a378c7811"
+}

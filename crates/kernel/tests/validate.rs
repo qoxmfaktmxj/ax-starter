@@ -331,6 +331,30 @@ fn object(value: &Value) -> Map<String, Value> {
     value.as_object().unwrap().clone()
 }
 
+/// 중첩 경로 실패는 호출 순서 그대로 쌓이고 `fieldErrors`는 첫 구간 키로 묶인다.
+#[test]
+fn fail_path_keeps_nested_paths_in_call_order() {
+    let body = object(&json!({ "ids": ["x"], "name": 1 }));
+    let mut f = Fields::new(&body);
+    f.fail_path(vec![json!("ids"), json!(0)], "Invalid UUID");
+    assert!(f.string("name").is_none());
+    let problem = f.finish(|| Some(())).unwrap_err();
+    assert_eq!(
+        issues(&problem),
+        [
+            (json!(["ids", 0]), "Invalid UUID".to_owned()),
+            (
+                json!(["name"]),
+                "Invalid input: expected string, received number".to_owned()
+            ),
+        ]
+    );
+    assert_eq!(
+        problem.details.as_deref().unwrap()["fieldErrors"]["ids"],
+        json!(["Invalid UUID"])
+    );
+}
+
 /// 실패는 shape(호출) 순서로 모두 모이고, 성공하면 trim한 값과 원문을 돌려준다.
 #[test]
 fn fields_collect_zod_issues_in_shape_order() {

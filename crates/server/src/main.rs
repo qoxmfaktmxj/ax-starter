@@ -16,6 +16,7 @@ use utoipa_axum::router::OpenApiRouter;
 struct AppState {
     db: PgPool,
     config: Arc<Config>,
+    chat: Arc<ax_groupware::chat::Hub>,
 }
 
 #[derive(OpenApi)]
@@ -31,6 +32,7 @@ struct Contract;
 fn modules() -> OpenApiRouter<AppState> {
     OpenApiRouter::with_openapi(Contract::openapi())
         .merge(ax_groupware::router())
+        .merge(ax_groupware::chat::live_router())
         .merge(ax_ops::router())
 }
 
@@ -132,8 +134,10 @@ async fn serve() -> anyhow::Result<()> {
         )
         .init();
     let config = Arc::new(Config::from_env()?);
+    let db = ax_kernel::db::connect(&config).await?;
     let state = AppState {
-        db: ax_kernel::db::connect(&config).await?,
+        chat: ax_groupware::chat::Hub::start(db.clone(), Arc::clone(&config)),
+        db,
         config: Arc::clone(&config),
     };
     let (modules, _) = modules().split_for_parts();

@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- chat/service.ts:424-442 방 알림 변경(버전이 같을 때만).\nUPDATE chat_members\nSET notification_mode = $1, notification_version = notification_version + 1\nWHERE room_id = $2 AND employee_id = $3 AND notification_version = $4\nRETURNING notification_version\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "notification_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Uuid",
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "996bd82c321eb5bc5971a179b214d6669e67edf9dae6bf2f5bd73f3b4d4529b9"
+}

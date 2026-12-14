@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- chat/service.ts:238-250 policy(): 보관 설정. expired_through는 TS(mode \"string\")처럼 문자열로 읽어 다시 넘긴다.\nSELECT days, version, expired_through::text AS expired\nFROM chat_retention\nWHERE id = 1\nFOR SHARE\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "days",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "expired",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "32f6eae462087f5dc74a0910947ac1f895a9fea45ba446c477952687c5c17b2c"
+}

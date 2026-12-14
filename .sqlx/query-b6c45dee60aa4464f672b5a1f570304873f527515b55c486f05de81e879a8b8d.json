@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- chat/service.ts:48-66 actor(): 연결된 직원이 재직(ACTIVE) 중이고 삭제되지 않았다.\nSELECT EXISTS (\n  SELECT 1 FROM employees WHERE id = $1 AND status = 'ACTIVE' AND deleted_at IS NULL\n) AS \"active!\"\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "active!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "b6c45dee60aa4464f672b5a1f570304873f527515b55c486f05de81e879a8b8d"
+}

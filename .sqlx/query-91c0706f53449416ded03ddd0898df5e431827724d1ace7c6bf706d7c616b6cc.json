@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- chat/service.ts:101-106 notifyChat(): 같은 트랜잭션 안 알림(커밋할 때 전달된다).\nSELECT FROM pg_notify('ax_chat_events', $1)\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "91c0706f53449416ded03ddd0898df5e431827724d1ace7c6bf706d7c616b6cc"
+}

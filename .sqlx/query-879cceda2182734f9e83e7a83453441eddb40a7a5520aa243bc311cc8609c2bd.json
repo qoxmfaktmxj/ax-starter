@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- chat/service.ts:343-353 참여자 추가(이미 있으면 그대로 둔다). 요청 순서대로 넣는다.\nINSERT INTO chat_members (room_id, employee_id, from_seq, read_seq)\nSELECT $1, employee_id, $3, $4 FROM unnest($2::uuid[]) WITH ORDINALITY AS t(employee_id, n)\nORDER BY n\nON CONFLICT DO NOTHING\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray",
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "879cceda2182734f9e83e7a83453441eddb40a7a5520aa243bc311cc8609c2bd"
+}

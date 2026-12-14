@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- chat/service.ts:569-579 pruneExpiredChat(): 경계 이전 메시지를 1000건씩 지운다(잠긴 행은 건너뛴다).\nDELETE FROM chat_messages m USING\n  (SELECT room_id, seq FROM chat_messages\n    WHERE sent_at <= CASE WHEN $1::int = 30\n                          THEN greatest(statement_timestamp() - interval '30 days', $2::text::timestamptz)\n                          ELSE $2::text::timestamptz END\n    ORDER BY sent_at LIMIT 1000 FOR UPDATE SKIP LOCKED) old\nWHERE m.room_id = old.room_id AND m.seq = old.seq\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8da880d664188cad9acb45fc5c8f11d3d77f60edf11ebbad601a27a3178e7a6c"
+}

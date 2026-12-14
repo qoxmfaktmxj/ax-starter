@@ -20,6 +20,38 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/chat": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["queryChat"];
+    put: operations["markChatRead"];
+    post: operations["changeChat"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/chat/live": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["chatLive"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/desktop-reviewer": {
     parameters: {
       query?: never;
@@ -323,6 +355,133 @@ export interface components {
     AuditEvents: {
       rows: components["schemas"]["AuditEvent"][];
     };
+    ChatCommand:
+      | {
+          /** @enum {string} */
+          action: "create";
+          employeeIds: string[];
+          /** Format: uuid */
+          requestId: string;
+          title: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "invite";
+          employeeIds: string[];
+          history: components["schemas"]["ChatHistory"];
+          /** Format: uuid */
+          requestId: string;
+          /** Format: uuid */
+          roomId: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "send";
+          body: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: uuid */
+          roomId: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "notifications";
+          mode: components["schemas"]["ChatNotificationMode"];
+          /** Format: uuid */
+          requestId: string;
+          /** Format: uuid */
+          roomId: string;
+          /** Format: int64 */
+          version: number;
+        }
+      | {
+          /** @enum {string} */
+          action: "retention";
+          /** Format: int64 */
+          days: number;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          version: number;
+        };
+    /** @enum {string} */
+    ChatHistory: "sinceInvite" | "all";
+    ChatMember: {
+      employeeNo: string;
+      /** Format: uuid */
+      id: string;
+      mentionable: boolean;
+      name: string;
+    };
+    ChatMessage: {
+      body: string;
+      sender: string;
+      /** Format: uuid */
+      senderId: string;
+      sentAt: string;
+      /** Format: int32 */
+      seq: number;
+    };
+    /** @enum {string} */
+    ChatNotificationMode: "all" | "mentions" | "off";
+    ChatPeopleView: {
+      hasMore: boolean;
+      people: components["schemas"]["ChatPerson"][];
+    };
+    ChatPerson: {
+      employeeNo: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      organization: string;
+    };
+    ChatReadReply: {
+      ok: boolean;
+    };
+    ChatReply: {
+      /** Format: int32 */
+      days?: number | null;
+      /** Format: uuid */
+      roomId?: string | null;
+      /** Format: int32 */
+      seq?: number | null;
+      /** Format: int32 */
+      version?: number | null;
+    };
+    ChatRetentionView: {
+      /** Format: int32 */
+      days: number;
+      /** Format: int32 */
+      version: number;
+    };
+    ChatRoomSummary: {
+      /** Format: uuid */
+      id: string;
+      notificationMode: string;
+      /** Format: int32 */
+      notificationVersion: number;
+      title: string;
+      /** Format: int32 */
+      unread: number;
+    };
+    ChatRoomView: {
+      hasOlder: boolean;
+      /** Format: uuid */
+      id: string;
+      messages: components["schemas"]["ChatMessage"][];
+      people: components["schemas"]["ChatMember"][];
+      title: string;
+    };
+    ChatRoomsView: {
+      /** Format: uuid */
+      employeeId: string;
+      rooms: components["schemas"]["ChatRoomSummary"][];
+    };
+    ChatView:
+      | components["schemas"]["ChatRoomsView"]
+      | components["schemas"]["ChatPeopleView"]
+      | components["schemas"]["ChatRoomView"]
+      | components["schemas"]["ChatRetentionView"];
     DirectoryEmployee: {
       employeeNo: string;
       /** Format: uuid */
@@ -627,6 +786,13 @@ export interface components {
       organizations: components["schemas"]["ProjectOrganization"][];
       projects: components["schemas"]["ProjectSummary"][];
     };
+    /** @description `readReceipt.parse(body)` 결과. */
+    ReadReceipt: {
+      /** Format: uuid */
+      roomId: string;
+      /** Format: int64 */
+      through: number;
+    };
     Receipt: {
       code: string;
       /** Format: uuid */
@@ -731,6 +897,267 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["ApiProblem"];
         };
+      };
+    };
+  };
+  queryChat: {
+    parameters: {
+      query: {
+        view: string;
+        q?: string;
+        roomId?: string;
+        before?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChatView"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  markChatRead: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReadReceipt"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChatReadReply"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  changeChat: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChatCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChatReply"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  chatLive: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      101: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      426: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- chat/service.ts:463-466 방의 마지막 번호와 갱신 시각.\nUPDATE chat_rooms SET last_seq = $2, updated_at = clock_timestamp() WHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ec9be91086004d7e7e9b37c880504ed1b32e7541378b548b51cc88fcdc39f76e"
+}
