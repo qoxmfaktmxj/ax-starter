@@ -4,18 +4,21 @@
 //! `openidconnect` 크레이트가 한다. Better Auth는 기동할 때 discovery를 읽고 실패하면 공급자를 빼므로,
 //! 여기서는 처음 쓸 때 읽어 성공한 결과만 보관한다.
 
-use std::{sync::Arc, time::Duration};
+use std::{
+    sync::{Arc, Mutex, PoisonError, RwLock},
+    time::{Duration, Instant},
+};
 
 use ax_kernel::Config;
 use openidconnect::{
-    AdditionalProviderMetadata, AuthType, AuthorizationCode, ClientId, ClientSecret, IssuerUrl,
-    Nonce, OAuth2TokenResponse as _, PkceCodeChallenge, PkceCodeVerifier, ProviderMetadata,
-    RedirectUrl, TokenResponse as _,
+    AdditionalProviderMetadata, AuthType, AuthorizationCode, ClaimsVerificationError, ClientId,
+    ClientSecret, IssuerUrl, Nonce, OAuth2TokenResponse as _, PkceCodeChallenge, PkceCodeVerifier,
+    ProviderMetadata, RedirectUrl, TokenResponse as _,
     core::{
         CoreAuthDisplay, CoreClaimName, CoreClaimType, CoreClient, CoreClientAuthMethod,
-        CoreGrantType, CoreJsonWebKey, CoreJweContentEncryptionAlgorithm,
-        CoreJweKeyManagementAlgorithm, CoreResponseMode, CoreResponseType,
-        CoreSubjectIdentifierType,
+        CoreGrantType, CoreIdToken, CoreIdTokenVerifier, CoreJsonWebKey, CoreJsonWebKeySet,
+        CoreJweContentEncryptionAlgorithm, CoreJweKeyManagementAlgorithm, CoreResponseMode,
+        CoreResponseType, CoreSubjectIdentifierType,
     },
     reqwest,
 };
@@ -51,8 +54,15 @@ type Metadata = ProviderMetadata<
     CoreSubjectIdentifierType,
 >;
 
+/// 키 회전 뒤 JWKS를 다시 받는 최소 간격(jose `createRemoteJWKSet` 기본 cooldownDuration 30초).
+const JWKS_COOLDOWN: Duration = Duration::from_secs(30);
+
 pub(super) struct Provider {
     metadata: Metadata,
+    /// 서명 검증 키. discovery 때 받은 값으로 시작하고 서명 검증이 실패하면 다시 받는다.
+    jwks: RwLock<CoreJsonWebKeySet>,
+    /// 마지막으로 JWKS를 다시 받은 시각. 다시 받기는 이 시각부터 `JWKS_COOLDOWN`이 지나야 한다.
+    jwks_refreshed: Mutex<Option<Instant>>,
     http: reqwest::Client,
     client_id: String,
     client_secret: String,
@@ -111,6 +121,8 @@ async fn discover(cfg: &Config) -> Result<Provider, ()> {
             tracing::error!(%error, "oidc discovery failed");
         })?;
     Ok(Provider {
+        jwks: RwLock::new(metadata.jwks().clone()),
+        jwks_refreshed: Mutex::new(None),
         metadata,
         http,
         client_id: cfg.oidc_client_id.clone(),
@@ -186,26 +198,78 @@ impl Provider {
         let Some(id_token) = response.id_token() else {
             return Ok((tokens, None));
         };
-        let id_verifier = client.id_token_verifier().set_allowed_algs(
+        let nonce = Nonce::new(nonce.to_owned());
+        let jwks = self
+            .jwks
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone();
+        let profile = match self.verify(id_token, &nonce, jwks) {
+            // 키 회전: 모르는 kid나 서명 오류면 JWKS를 다시 받아 한 번만 다시 검증한다
+            // (Better Auth generic-oauth의 createRemoteJWKSet과 같은 동작).
+            Err(ClaimsVerificationError::SignatureVerification(_)) => {
+                match self.refresh_jwks().await {
+                    Some(jwks) => self.verify(id_token, &nonce, jwks),
+                    None => Err(ClaimsVerificationError::Other(
+                        "jwks refresh skipped".to_owned(),
+                    )),
+                }
+            }
+            other => other,
+        }
+        .map_err(|error| {
+            tracing::warn!(%error, "oidc id_token verification failed");
+            ExchangeError::UserInfo
+        })?;
+        Ok((tokens, profile))
+    }
+
+    fn verify(
+        &self,
+        id_token: &CoreIdToken,
+        nonce: &Nonce,
+        jwks: CoreJsonWebKeySet,
+    ) -> Result<Option<Profile>, ClaimsVerificationError> {
+        let verifier = CoreIdTokenVerifier::new_confidential_client(
+            ClientId::new(self.client_id.clone()),
+            ClientSecret::new(self.client_secret.clone()),
+            self.metadata.issuer().clone(),
+            jwks,
+        )
+        .set_allowed_algs(
             self.metadata
                 .id_token_signing_alg_values_supported()
                 .clone(),
         );
-        let claims = id_token
-            .claims(&id_verifier, &Nonce::new(nonce.to_owned()))
-            .map_err(|error| {
-                tracing::warn!(%error, "oidc id_token verification failed");
-                ExchangeError::UserInfo
-            })?;
+        let claims = id_token.claims(&verifier, nonce)?;
         // fetchUserInfo: id_token에 sub와 email이 모두 있을 때만 그 claim을 쓴다.
-        let profile = claims.email().map(|_| Profile {
+        Ok(claims.email().map(|_| Profile {
             sub: claims.subject().as_str().to_owned(),
             picture: claims
                 .picture()
                 .and_then(|p| p.get(None))
                 .map(|p| p.as_str().to_owned()),
-        });
-        Ok((tokens, profile))
+        }))
+    }
+
+    /// JWKS를 다시 받는다. 마지막으로 다시 받은 뒤 `JWKS_COOLDOWN`이 지나지 않았으면 받지 않는다.
+    async fn refresh_jwks(&self) -> Option<CoreJsonWebKeySet> {
+        {
+            let mut last = self
+                .jwks_refreshed
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            if last.is_some_and(|at| at.elapsed() < JWKS_COOLDOWN) {
+                return None;
+            }
+            *last = Some(Instant::now());
+        }
+        let jwks = CoreJsonWebKeySet::fetch_async(self.metadata.jwks_uri(), &self.http)
+            .await
+            .map_err(|error| tracing::warn!(%error, "oidc jwks refresh failed"))
+            .ok()?;
+        *self.jwks.write().unwrap_or_else(PoisonError::into_inner) = jwks.clone();
+        Some(jwks)
     }
 
     /// userinfo 엔드포인트(Bearer access token).

@@ -451,6 +451,42 @@ describe("OIDC 로그인", () => {
     expect(again.headers.location).toBe(
       "http://portal:8080/api/auth/error?error=state_mismatch",
     );
+    const page = await call(c, "GET", "/api/auth/error?error=state_mismatch");
+    expect(page.status).toBe(302);
+    expect(page.headers.location).toBe("/?error=state_mismatch");
+    expect(page.body).toBeNull();
+  });
+
+  // 웹 앱은 errorCallbackURL을 주지 않으므로 OIDC 실패는 기본 주소 /api/auth/error에 닿는다.
+  // production Better Auth는 오류 화면 대신 /?error=..로 보낸다.
+  it("errorCallbackURL이 없으면 IdP 오류는 /api/auth/error를 거쳐 /?error=..로 간다", async () => {
+    const c = client();
+    const start = await call(c, "POST", "/api/auth/sign-in/social", {
+      provider: "local-oidc",
+      callbackURL: "/",
+    });
+    const state = new URL((start.body as { url: string }).url).searchParams.get(
+      "state",
+    );
+    const res = await call(
+      c,
+      "GET",
+      `/api/auth/callback/local-oidc?error=access_denied&error_description=denied%20by%20user&state=${state}`,
+    );
+    expect(res.status).toBe(302);
+    const location = new URL(String(res.headers.location));
+    expect(location.origin + location.pathname).toBe(
+      "http://portal:8080/api/auth/error",
+    );
+    const page = await call(c, "GET", location.pathname + location.search);
+    expect(page.status).toBe(302);
+    expect(page.headers.location).toBe(
+      "/?error=access_denied&error_description=denied+by+user",
+    );
+    expect(page.headers["content-type"]).toBeUndefined();
+    expect(page.body).toBeNull();
+    const unsafe = await call(c, "GET", "/api/auth/error?error=%3Cx%3E");
+    expect(unsafe.headers.location).toBe("/?error=UNKNOWN");
   });
 });
 

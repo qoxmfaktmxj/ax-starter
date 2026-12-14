@@ -1259,3 +1259,12 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 재실행 `scripts/test-clients.ps1 -Stage Web`(`output/task-1.3/test-clients-web-2.log`, 종료 코드 0): 격리 PostgreSQL 62개 파일 152건, `test:api` 4개 파일 34건, Chromium 162건 통과.
 - `scripts/test-clients.ps1 -Stage Devices`(`output/task-1.3/test-clients-devices.log`, 종료 코드 0): WebView2 기기 코드/브라우저 SSO 승인, Windows 실창, Windows 알림, 모바일 터치, 설치형 PWA 390px 단계 통과.
 - `cargo test --workspace` 79건, `pnpm check` 통과.
+
+### 1.3 검토 수정 1차
+
+- `additionalData` 키 덮어쓰기: Better Auth `generateState`처럼 `errorURL`, `newUserURL`, `link`, `serverContext`, `requestSignUp`, `idTokenNonce`, `oauthState`를 본문 값으로 덮어쓰고 값이 없으면 지운다. 전에는 본문에 `errorCallbackURL`이 없을 때 공격자가 넣은 `additionalData.errorURL`이 state에 남아 state mismatch 때 그 주소로 리디렉션됐다. 빈 `errorCallbackURL`은 `error.errorURL || errorURL`처럼 기본 오류 주소로 간다(전에는 빈 500).
+- JWKS 다시 받기: id_token 서명 검증이 실패하면(모르는 kid 포함) JWKS를 다시 받아 한 번만 다시 검증한다. 다시 받기는 첫 회는 바로, 이후는 30초에 한 번(jose `createRemoteJWKSet` 기본 cooldown)이다.
+- `GET /api/auth/error`: dev 스택 Next에서 잰 값은 302, `Location: /?error=..`(코드가 `['A-Za-z0-9_-]`가 아니거나 비면 `UNKNOWN`, 설명은 있으면 그대로), 본문과 Content-Type 없음이다(production이고 `onAPIError`가 없어서). Rust도 같게 구현했다. HTML 오류 화면은 Node 개발 모드에서만 나오는 의도된 차이다.
+- 시험 먼저: `crates/auth/tests/oidc.rs`(시험용 Ed25519 IdP를 띄우는 새 시험 바이너리) 3건과 `routes.rs` `/error` 1건이 구현 전 실패(`output/rust-1.3/fix1-red.log`), 구현 후 통과(`output/rust-1.3/fix1-green.log`). `additionalData` 안의 키 순서는 본문을 serde_json Map으로 읽어 이름순이다. 저장값이라 응답에는 드러나지 않는다.
+- `auth.test.ts` 17건: errorURL 리디렉션의 Location(`/api/auth/error?...`)을 따라가 302 `/?error=..`를 확인한다. Caddy를 next로 돌린 기준선 auth/auth-handoff 29건, `AX_RECORD_SIDE=rust` 17건, Caddy rust 29건 통과. `node scripts/api-diff.mjs auth`: `auth: next와 rust 기록 69건 일치`.
+- `cargo test --workspace` 84건, `pnpm check` 종료 코드 0. 공유 하네스와 Caddy는 바꾸지 않아 Web 단계 전체는 다시 돌리지 않았다.

@@ -115,17 +115,25 @@ pub(super) async fn sign_in(ctx: &Ctx) -> Outcome {
             data.push((key.clone(), value.clone()));
         }
     }
+    // generateState는 additionalData를 펼친 뒤 아래 키를 직접 쓴다. 값이 undefined인 키는
+    // JSON.stringify가 빼므로 additionalData가 넣은 같은 이름의 값도 남지 않는다.
     let mut put = |key: &str, value: Option<Value>| {
-        let Some(value) = value else { return };
-        match data.iter_mut().find(|(k, _)| k == key) {
-            Some(entry) => entry.1 = value,
-            None => data.push((key.to_owned(), value)),
+        let position = data.iter().position(|(k, _)| k == key);
+        match (position, value) {
+            (Some(at), Some(value)) => data[at].1 = value,
+            (None, Some(value)) => data.push((key.to_owned(), value)),
+            (Some(at), None) => {
+                data.remove(at);
+            }
+            (None, None) => {}
         }
     };
     put("callbackURL", Some(Value::String(callback)));
     put("codeVerifier", Some(Value::String(verifier.clone())));
     put("errorURL", ctx.body_field("errorCallbackURL").cloned());
     put("newUserURL", ctx.body_field("newUserCallbackURL").cloned());
+    put("link", None);
+    put("serverContext", None);
     let expires_ms = (now + Duration::minutes(10)).unix_timestamp_nanos() / 1_000_000;
     put(
         "expiresAt",

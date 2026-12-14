@@ -1252,3 +1252,30 @@ async fn device_deny_expiry_and_cookie_exchange(pool: PgPool) {
             .unwrap();
     assert!(desktop);
 }
+
+/// Next(production, `onAPIError` 없음)에서 잰 값: 302, Location `/?error=..`, 본문과 Content-Type 없음.
+#[sqlx::test]
+async fn error_endpoint_redirects_home_like_production_better_auth(pool: PgPool) {
+    setup(&pool).await;
+    let app = app(pool);
+    for (query, location) in [
+        ("?error=state_mismatch", "/?error=state_mismatch"),
+        (
+            "?error=please_restart_the_process&error_description=a%20b%3C",
+            "/?error=please_restart_the_process&error_description=a+b%3C",
+        ),
+        ("?error=%3Cx%3E", "/?error=UNKNOWN"),
+        ("", "/?error=UNKNOWN"),
+        ("?error=a&error=b", "/?error=a"),
+        ("?error_description=", "/?error=UNKNOWN"),
+    ] {
+        let path = format!("/api/auth/error{query}");
+        let res = send(&app, "10.0.20.1", "GET", &path, None, &[]).await;
+        assert_eq!(res.status, StatusCode::FOUND, "{query}");
+        assert_eq!(res.location.as_deref(), Some(location), "{query}");
+        assert_eq!(res.content_type, None, "{query}");
+        assert_eq!(res.text, "", "{query}");
+    }
+    let res = send(&app, "10.0.20.2", "POST", "/api/auth/error", None, &[]).await;
+    assert_eq!(res.status, StatusCode::NOT_FOUND);
+}

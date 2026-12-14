@@ -15,6 +15,7 @@
 mod callback;
 mod device;
 mod email;
+mod error;
 mod get_session;
 mod oidc;
 mod sign_out;
@@ -81,6 +82,7 @@ enum Endpoint {
     DeviceApprove,
     DeviceDeny,
     DeviceToken,
+    Error,
 }
 
 /// better-call `findRoute`(rou3)와 끝 슬래시 규칙. `path`는 basePath를 뗀 값이다.
@@ -99,6 +101,7 @@ fn route(method: &Method, path: &str) -> Option<Endpoint> {
         "/device/approve" if post => Endpoint::DeviceApprove,
         "/device/deny" if post => Endpoint::DeviceDeny,
         "/device/token" if post => Endpoint::DeviceToken,
+        "/error" if get => Endpoint::Error,
         _ => {
             let id = path.strip_prefix("/callback/")?;
             if id.is_empty() || id.contains('/') || !(get || post) {
@@ -486,6 +489,7 @@ async fn run(ctx: &Ctx, endpoint: Endpoint) -> Outcome {
         Endpoint::DeviceApprove => device::decide(ctx, true).await,
         Endpoint::DeviceDeny => device::decide(ctx, false).await,
         Endpoint::DeviceToken => device::token(ctx).await,
+        Endpoint::Error => error::handle(ctx),
     }
 }
 

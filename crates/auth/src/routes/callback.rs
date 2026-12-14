@@ -105,7 +105,8 @@ fn parse_state_value(raw: &str) -> Option<StateData> {
     Some(StateData {
         callback_url: value.get("callbackURL")?.as_str()?.to_owned(),
         code_verifier: value.get("codeVerifier")?.as_str()?.to_owned(),
-        error_url: opt("errorURL").ok()?,
+        // `parsedData.errorURL || errorURL`: 빈 문자열이면 기본 오류 주소를 쓴다.
+        error_url: opt("errorURL").ok()?.filter(|url| !url.is_empty()),
         new_user_url: opt("newUserURL").ok()?,
         expires_at: value.get("expiresAt")?.as_f64()?,
         oauth_state: opt("oauthState").ok()?,
