@@ -13,7 +13,7 @@
     "boss-init": "tsx scripts/boss-init.ts",
     "seed": "tsx scripts/seed.ts",
     "seed:business": "tsx scripts/seed-business.ts",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm architecture && pnpm check:rust",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm architecture && pnpm check:rust && pnpm api:check",
     "check:rust": "cargo fmt --all --check && cargo clippy --workspace --all-targets --locked -- -D warnings && cargo deny check && cargo sqlx prepare --workspace --check -- --all-targets",
     "format:check": "prettier --check --end-of-line auto apps packages scripts tests",
     "lint": "eslint apps packages scripts tests",

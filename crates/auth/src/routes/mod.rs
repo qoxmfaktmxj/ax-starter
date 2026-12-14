@@ -27,7 +27,7 @@ use std::{
     sync::{Arc, LazyLock},
 };
 
-use ax_kernel::{Config, time::DbTime};
+use ax_kernel::{Config, time::DbTime, validate::received};
 use axum::{
     body::{Body, to_bytes},
     extract::{ConnectInfo, FromRef, Request, State},
@@ -769,18 +769,6 @@ const RESERVED_PARAMS: [&str; 8] = [
     "nonce",
     "scope",
 ];
-
-fn received(value: Option<&Value>) -> &'static str {
-    match value {
-        None => "undefined",
-        Some(Value::Null) => "null",
-        Some(Value::Bool(_)) => "boolean",
-        Some(Value::Number(_)) => "number",
-        Some(Value::String(_)) => "string",
-        Some(Value::Array(_)) => "array",
-        Some(Value::Object(_)) => "object",
-    }
-}
 
 fn expected(kind: &str, value: Option<&Value>) -> String {
     format!(
