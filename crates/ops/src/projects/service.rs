@@ -394,11 +394,16 @@ async fn execute(
             if task.status != from {
                 return Err(conflict());
             }
+            // integer 열 한계를 넘으면 TS도 DB 오류(500)다.
+            let next_version = task
+                .row_version
+                .checked_add(1)
+                .ok_or_else(ApiProblem::internal)?;
             sqlx::query_file!(
                 "src/projects/sql/command/task_update.sql",
                 task.id,
                 status.as_str(),
-                task.row_version + 1
+                next_version
             )
             .execute(&mut **tx)
             .await
