@@ -1308,3 +1308,13 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - e2e `session-handoff.spec.ts`: Caddy가 `/api/me`를 next로 보낼 때 로그인한 브라우저 세션을 저장(`AX_HANDOFF_PHASE=before`, 통과)하고 rust로 전환한 뒤 같은 세션으로 사원관리 24건과 같은 actorId를 확인(`after`, 통과). 평소 e2e에서는 건너뛴다.
 - `cargo test --workspace` 104건(auth 52, groupware 9, kernel 37, server 6), `pnpm check`(경계 477파일) 종료 코드 0, `pnpm test` 33개 파일 245건 통과.
 - `scripts/test-clients.ps1 -Stage Web`(`output/task-1.5/test-clients-web.log`, 종료 코드 0): 격리 PostgreSQL 63개 파일 161건, `test:api` 5개 파일 55건, Chromium 162건 통과와 1건 건너뜀(session-handoff). `-Stage Devices`(`output/task-1.5/test-clients-devices.log`, 종료 코드 0): WebView2 기기 코드/브라우저 SSO 승인, Windows 실창, 알림, 모바일, PWA 검사 통과.
+
+## 2026-12-14 Rust 백엔드 단일화 2.1 멱등 명령, 감사, 버전
+
+성공 기준은 Rust 커널 `command::run`이 TS `approvals/service.ts` `command()`와 같은 키(`actor_id, operation, request_id`), 같은 해시(sha256(JSON.stringify)), 같은 오류(409 `IDEMPOTENCY_KEY_REUSED`, 403 권한 변경)로 동작하고, 실패 감사가 롤백 뒤에도 남으며, TS 호출 지점에서 채집한 해시 입력 벡터를 Rust 직렬화가 바이트 단위로 재현하는 것이다.
+
+- `crates/kernel/src/{command.rs,audit.rs,version.rs}`: `command::{stringify, digest, lookup, store, run}`, `audit::{AuditEvent, AuditOutcome, write, write_failure}`, `version::check`(409 `VERSION_CONFLICT`). `serde_json`에 `preserve_order`(Zod shape 순서 유지)와 `float_roundtrip`(JS `JSON.parse`와 같은 실수 반올림)을 켰고, 커진 `Value` 때문에 `ApiProblem.details`를 `Box`로 바꿨다(`pnpm api:check` 변화 없음).
+- `scripts/command-vectors.mjs`: 0.2절 표의 command 경유 55개 호출 지점과 인라인 멱등 10개 모듈, benefits와 exports를 실제 Zod 스키마로 파싱해 해시 입력을 만들고 `crates/kernel/tests/fixtures/command-vectors/<모듈>.json`(27개 모듈, operation 137개, 사례 351개: 기본 164, optional 생략 71, null 57, 배열 반전 53, default 4, 대소문자 섞인 UUID 정렬 2)과 `json-vectors.json`(숫자, 이스케이프, 한글, 중첩 배열 8건)을 쓴다.
+- `cargo test -p ax-kernel --test command`: 구현 전 `unresolved imports ax_kernel::audit, command, version`로 실패, 구현 후 12건 통과. 처음 구현에서 `123456789012345678901234`가 1ULP 다르게 읽혀 `float_roundtrip`을 켰다.
+- `tests/api/command-handoff.test.ts`: 격리 Compose `ax-t21-web`(검사 후 `down --volumes --remove-orphans`, 작업 이미지 6개 제거)에서 Next 단독 기준 4건 통과(`projects.*` 재전송, Next끼리 동시 요청, 다른 본문 409, 저장 해시 = sha256(JSON.stringify(projectCommand.parse(body)))). Rust 쪽 8건과 Caddy 확인 1건은 `upstreams.json`에서 `/api/projects`가 rust일 때만 실행한다(Task 3.1). upstreams만 rust로 바꿔 돌리면 9건 모두 실패(rust 404)함을 확인했다. 전체 `pnpm test:api` 6개 파일 59건 통과, 9건 건너뜀.
+- `cargo test --workspace --locked` 123건 통과, `pnpm check` 종료 코드 0, `pnpm test` 33개 파일 244건 통과. 공유 하네스, Caddy, Compose는 바꾸지 않아 `scripts/test-clients.ps1 -Stage Web`은 실행하지 않았다.
