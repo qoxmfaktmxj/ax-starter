@@ -25,17 +25,24 @@ use ax_kernel::db::Tx; // = sqlx::Transaction<'static, sqlx::Postgres>
 pub enum RowLock { Share, NoKeyUpdate, Update }
 
 // approvals/service.ts:62-110 approvalActor + approvalWrite
-pub async fn write::authorized_write<T>(pool: &PgPool, actor: &Actor, operation: &str, required: &[Permission],
-    f: impl AsyncFnOnce(Tx, Actor) -> (Tx, Result<T, ApiProblem>)) -> Result<T, ApiProblem>;
+pub type write::RolePolicy = fn(&str) -> BTreeSet<Permission>; // 서버: |role| ax_auth::policy::for_role(role).permissions (kernel은 ax-auth에 의존하지 않는다)
+pub async fn write::authorized_write<T, F, Fut>(pool: &PgPool, actor: &Actor, policy: RolePolicy, operation: &str, required: &[Permission],
+    f: F) -> Result<T, ApiProblem>
+    where F: FnOnce(Tx, Actor) -> Fut, Fut: Future<Output = (Tx, Result<T, ApiProblem>)>;
+    // required는 TS body가 requireGrant를 맨 먼저 하는 경우에만 채운다. TS가 404/422를 먼저 판정하면 &[]를 넘기고 클로저 안에서 require_grant를 부른다.
     // 트랜잭션과 재조회한 Actor(current)를 소유권으로 넘기고 돌려받는다(클로저 수명 문제 회피).
     // lock::xact_text(actor_id) + app_users FOR SHARE 재조회, 실패 시 audit DENIED(403/404)/FAILED, action = operation (approvals/service.ts:99-107)
-pub async fn write::reload(tx: &mut Tx, actor: &Actor, lock: RowLock) -> Result<Actor, ApiProblem>; // 인라인 멱등 모듈용 재조회(아래 인라인 표의 잠금 수준)
+pub async fn write::reload(tx: &mut Tx, actor: &Actor, lock: RowLock, policy: RolePolicy) -> Result<Option<Actor>, ApiProblem>; // 없음/비활성 None. 알 수 없는 data_scope는 DataScope::Unsupported로 통과(TS approvalActor와 같음) // 인라인 멱등 모듈용 재조회(아래 인라인 표의 잠금 수준)
 pub fn write::has(session: &Actor, current: &Actor, p: Permission) -> bool;                         // :80
 pub fn write::require_grant(session: &Actor, current: &Actor, p: Permission) -> Result<(), ApiProblem>; // :83, 403 "이 작업을 수행할 권한이 없습니다."
 
 // approvals/service.ts:112-171 command()
-pub async fn command::run(tx: &mut Tx, actor: &Actor, operation: &str, request_id: Uuid, payload: &serde_json::Value,
-    changed_fields: &[&str], f: impl AsyncFnOnce(&mut Tx) -> Result<serde_json::Value, ApiProblem>) -> Result<serde_json::Value, ApiProblem>;
+pub async fn command::run<F, Fut>(tx: Tx, actor: &Actor, operation: &str, request_id: &str, payload: &serde_json::Value,
+    changed_fields: &[&str], f: F) -> (Tx, Result<serde_json::Value, ApiProblem>)
+    where F: FnOnce(Tx) -> Fut, Fut: Future<Output = (Tx, Result<serde_json::Value, ApiProblem>)> + Send;
+    // request_id는 본문 원문 문자열(대소문자 그대로, z.uuid()와 같은 검증). 여러 단계 본문은 |mut tx| async move { let r = async { a(&mut tx).await?; b(&mut tx).await }.await; (tx, r) }.
+    // 요청 DTO: snake_case 필드 + #[serde(rename_all = "camelCase")]. Valid<T>가 422 경로를 camelCase로 바꾼다. camelCase 변환과 다른 JSON 키는 422 경로 시험을 따로 둔다.
+    // hash/audit Value를 만들 때 Map::remove 대신 shift_remove(serde_json preserve_order).
     // payload = 해당 operation의 hash_input(&req, &<Op>HashCtx). HashCtx에는 TS가 본문 밖에서 해시에 넣는 값(경로 id, 재조회 employeeId, 서버 계산 급여 값)을 명시한다. 재사용 409 IDEMPOTENCY_KEY_REUSED "같은 요청 ID의 내용이 다릅니다." (:136-140), 권한 변경 403 "권한이 변경되었습니다." (:133)
     // 성공 감사 changedFields 기본값 ["status","steps"](:120). 호출 측이 `changed_fields`로 명시하며 모듈별 값은 Task에 적는다.
 pub async fn command::lookup(tx: &mut Tx, actor_id: Uuid, operation: &str, request_id: Uuid) -> Result<Option<StoredCommand>, ApiProblem>; // 인라인 모듈용
@@ -140,6 +147,7 @@ TS는 `digest(payload)` = sha256(JSON.stringify(payload))를 저장한다(approv
 - 재사용 오류: `IDEMPOTENCY_KEY_REUSED`는 공통 `command()`를 쓰는 operation에만 기대한다. 다른 operation은 0.2절 표의 TS 코드를 쓴다.
 - 해시: 쓰기가 있는 모든 Task의 C 단계에서 0.2절 표의 operation마다 Rust `hash_input`을 구현하고, `scripts/command-vectors.mjs <module>`(마스터 Task 2.1)이 TS 호출 지점에서 채집한 직렬화 문자열과 sha256을 Rust `#[test]`로 바이트 단위 대조한다. Zod 필드 순서만 맞추는 방식으로 대신하지 않는다.
 - `command_results.result`에 저장하는 JSON은 TS 응답과 같은 모양이어야 한다(재전송 시 그대로 반환).
+- `authorized_write`를 거치지 않고 쓰기 트랜잭션을 직접 여는 모듈(예: mail/service.ts:86처럼 `approvalActor`를 직접 부르는 경로)은 `write::reload` 전에 actor 잠금(`lock::xact_text`, actor id 소문자 하이픈 문자열)을 직접 잡는다. lock-inventory는 키 계열 단위로 대조하므로 이 누락을 잡지 못한다. 리뷰에서 확인한다.
 
 ### 0.4 HTTP/오류 계약 (모든 Task)
 
