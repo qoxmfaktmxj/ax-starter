@@ -29,6 +29,10 @@ pub struct Config {
     pub extra_ca_file: Option<PathBuf>,
     /// 파일 저장소 루트(`FILE_ROOT`, 기본 `/data/files`). TS `storage/fs.ts`처럼 절대 경로로 바꾼다.
     pub file_root: PathBuf,
+    /// 계정별 메일 연결 설정 JSON 파일(`AX_MAIL_CONFIG_FILE`, TS `mail/account.ts`).
+    pub mail_config_file: Option<PathBuf>,
+    /// `AX_MAIL_FIXTURE`가 정확히 "1"이다. fixture 프로필에서만 시험 사서함을 쓴다.
+    pub mail_fixture: bool,
 }
 
 impl Config {
@@ -72,6 +76,8 @@ impl Config {
             extra_ca_file: get("AX_EXTRA_CA_FILE").map(PathBuf::from),
             file_root: std::path::absolute(get("FILE_ROOT").as_deref().unwrap_or("/data/files"))
                 .context("FILE_ROOT must be a usable path")?,
+            mail_config_file: get("AX_MAIL_CONFIG_FILE").map(PathBuf::from),
+            mail_fixture: get("AX_MAIL_FIXTURE").as_deref() == Some("1"),
             profile,
             app_origin,
             oidc_client_secret,

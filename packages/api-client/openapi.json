@@ -583,6 +583,245 @@
         "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
     },
+    "/api/mail": {
+      "get": {
+        "tags": ["mail"],
+        "operationId": "listMail",
+        "parameters": [
+          {
+            "name": "box",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MailPage" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["mail"],
+        "operationId": "sendMail",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MailCompose" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MailRow" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "415": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/mail/open": {
+      "post": {
+        "tags": ["mail"],
+        "operationId": "openMail",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MailOpen" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MailDetail" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "415": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/me": {
       "get": {
         "tags": ["me"],
@@ -1112,6 +1351,75 @@
           "id": { "type": "string", "format": "uuid" },
           "receipt": { "type": "string" },
           "title": { "type": "string" }
+        }
+      },
+      "MailCompose": {
+        "type": "object",
+        "required": ["requestId", "recipient", "subject", "body"],
+        "properties": {
+          "body": { "type": "string", "maxLength": 50000 },
+          "inReplyTo": {
+            "type": ["string", "null"],
+            "maxLength": 500,
+            "pattern": "^<[^<>\\s]+>$"
+          },
+          "recipient": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "requestId": { "type": "string", "format": "uuid" },
+          "subject": { "type": "string", "maxLength": 200, "minLength": 1 }
+        }
+      },
+      "MailDelivery": {
+        "type": "string",
+        "enum": ["submitting", "accepted", "failed", "unknown"]
+      },
+      "MailDetail": {
+        "allOf": [
+          { "$ref": "#/components/schemas/MailRow" },
+          {
+            "type": "object",
+            "required": ["body"],
+            "properties": {
+              "body": { "type": "string" },
+              "messageId": { "type": "string" },
+              "replyAddress": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "MailOpen": {
+        "type": "object",
+        "required": ["box", "id"],
+        "properties": {
+          "box": { "type": "string", "pattern": "^(inbox|sent)$" },
+          "id": { "type": "string", "maxLength": 64 }
+        }
+      },
+      "MailPage": {
+        "type": "object",
+        "required": ["address", "rows", "hasNext"],
+        "properties": {
+          "address": { "type": "string" },
+          "hasNext": { "type": "boolean" },
+          "rows": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/MailRow" }
+          }
+        }
+      },
+      "MailRow": {
+        "type": "object",
+        "required": ["id", "address", "subject", "date"],
+        "properties": {
+          "address": { "type": "string" },
+          "date": { "type": "string" },
+          "id": { "type": "string" },
+          "state": { "$ref": "#/components/schemas/MailDelivery" },
+          "subject": { "type": "string" },
+          "unread": { "type": "boolean" }
         }
       },
       "Me": {

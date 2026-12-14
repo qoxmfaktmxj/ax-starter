@@ -3,6 +3,7 @@
 mod audit;
 pub mod files;
 mod home;
+mod mail;
 mod me;
 pub mod storage;
 
@@ -24,6 +25,7 @@ where
         .merge(audit::router())
         .merge(home::router())
         .merge(files::router())
+        .merge(mail::router())
 }
 
 /// 업로드 경로. 업로드 계층(`layers::upload`)을 이미 씌웠으므로 `layers::standard` 밖에서 합친다.

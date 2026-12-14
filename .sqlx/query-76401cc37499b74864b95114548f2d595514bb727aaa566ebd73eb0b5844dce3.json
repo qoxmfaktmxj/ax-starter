@@ -1,0 +1,58 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- mail/service.ts:109-118: 보내기 전에 submitting으로 예약한다.\nINSERT INTO sent_mail (owner_id, request_id, sender, recipient, subject, body, in_reply_to, state)\nVALUES ($1, $2::text::uuid, $3, $4, $5, $6, $7, 'submitting')\nRETURNING id, recipient, subject, state,\n          to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS \"date!\",\n          floor(extract(epoch FROM created_at) * 1000)::int8 AS \"created_ms!\"\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "recipient",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "subject",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "state",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "date!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "created_ms!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "76401cc37499b74864b95114548f2d595514bb727aaa566ebd73eb0b5844dce3"
+}

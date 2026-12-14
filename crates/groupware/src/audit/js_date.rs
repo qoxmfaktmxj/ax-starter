@@ -14,7 +14,7 @@ pub(super) fn parse(input: &str) -> Option<i64> {
 }
 
 /// JS `Date.prototype.toISOString`. 연이 0..=9999가 아니면 부호와 6자리 연도다.
-pub(super) fn iso_string(ms: i64) -> String {
+pub(crate) fn iso_string(ms: i64) -> String {
     let days = ms.div_euclid(DAY_MS);
     let rest = ms.rem_euclid(DAY_MS);
     let (y, m, d) = civil(days);

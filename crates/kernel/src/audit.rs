@@ -13,6 +13,8 @@ pub enum AuditOutcome {
     Failed,
     /// 처리를 시작했다(TS `writeAudit(ctx, "file.download", "STARTED", ...)`, files/[id]/content/route.ts:17).
     Started,
+    /// 결과를 알 수 없다. SMTP가 메일을 받았을 수도 있다(TS mail/service.ts:163-176 `UNKNOWN`).
+    Unknown,
 }
 
 impl AuditOutcome {
@@ -22,6 +24,7 @@ impl AuditOutcome {
             Self::Denied => "DENIED",
             Self::Failed => "FAILED",
             Self::Started => "STARTED",
+            Self::Unknown => "UNKNOWN",
         }
     }
 }

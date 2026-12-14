@@ -112,3 +112,34 @@ fn file_root_defaults_to_data_files_and_is_absolute() {
     assert!(config.file_root.is_absolute());
     assert!(config.file_root.ends_with("files"));
 }
+
+/// TS `mail/account.ts`: `AX_MAIL_CONFIG_FILE`(빈 값은 없음), `AX_MAIL_FIXTURE === "1"`.
+#[test]
+fn mail_settings_follow_ts_environment() {
+    let config = load(&[("APP_PROFILE", "test"), DB]).unwrap();
+    assert!(config.mail_config_file.is_none());
+    assert!(!config.mail_fixture);
+    let config = load(&[
+        ("APP_PROFILE", "test"),
+        DB,
+        ("AX_MAIL_CONFIG_FILE", "/run/mail.json"),
+        ("AX_MAIL_FIXTURE", "1"),
+    ])
+    .unwrap();
+    assert_eq!(
+        config.mail_config_file.as_deref(),
+        Some(std::path::Path::new("/run/mail.json"))
+    );
+    assert!(config.mail_fixture);
+    for value in ["", "true", "01", " 1"] {
+        let config = load(&[
+            ("APP_PROFILE", "test"),
+            DB,
+            ("AX_MAIL_CONFIG_FILE", ""),
+            ("AX_MAIL_FIXTURE", value),
+        ])
+        .unwrap();
+        assert!(config.mail_config_file.is_none());
+        assert!(!config.mail_fixture, "{value:?}");
+    }
+}

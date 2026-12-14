@@ -1,0 +1,59 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- mail/service.ts:68-77 readMail(sent): 본인 발신 기록만 연다.\nSELECT id, recipient, subject, body, state,\n       to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS \"date!\",\n       floor(extract(epoch FROM created_at) * 1000)::int8 AS \"created_ms!\"\nFROM sent_mail\nWHERE id = $1::text::uuid AND owner_id = $2\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "recipient",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "subject",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "body",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "state",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "date!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "created_ms!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "2b0dfbf4957cfa63ded2c04ec07368bd3d8365cca183ba5989b0a4c78ecd02d4"
+}
