@@ -94,8 +94,8 @@ async function oidc(subject: string) {
 function expectPolicy(body: unknown, role: string) {
   const me = meSchema.parse(body);
   const policy = policyForRole(role);
-  // 권한은 집합이다. 순서는 계약에 들어가지 않는다.
-  expect([...me.permissions].sort()).toEqual([...policy.permissions].sort());
+  // 화면(디자인 시스템 "사용할 수 있는 기능")이 이 순서로 나열하므로 TS Set 순서까지 같아야 한다.
+  expect(me.permissions).toEqual([...policy.permissions]);
   expect(me.fields).toEqual(policy.fieldGrants);
   return me;
 }

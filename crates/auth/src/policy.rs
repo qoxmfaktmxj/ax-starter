@@ -110,94 +110,99 @@ const SELF_PERMISSIONS: &[Permission] = &[
 
 /// TS `policyForRole`. 모르는 역할은 권한이 없다.
 pub fn for_role(role_code: &str) -> Policy {
-    let mut policy = base_policy(role_code);
-    if policy.permissions.contains(&Permission::AttendanceSelf) {
-        policy.permissions.extend(SELF_PERMISSIONS);
-        if CHAT_ROLES.contains(&role_code) {
-            policy.permissions.insert(Permission::ChatUse);
-        }
+    Policy {
+        permissions: ordered_permissions(role_code).into_iter().collect(),
+        field_grants: field_grants(role_code),
     }
-    policy
 }
 
-fn base_policy(role_code: &str) -> Policy {
+/// TS `policyForRole(role).permissions`의 Set 삽입 순서 그대로의 목록. `/api/me`가 이 순서로 내보낸다.
+pub fn ordered_permissions(role_code: &str) -> Vec<Permission> {
+    let mut permissions = base_permissions(role_code);
+    if permissions.contains(&Permission::AttendanceSelf) {
+        add(&mut permissions, SELF_PERMISSIONS);
+        if CHAT_ROLES.contains(&role_code) {
+            add(&mut permissions, &[Permission::ChatUse]);
+        }
+    }
+    permissions
+}
+
+/// Set.add처럼 처음 나온 위치를 지킨다.
+fn add(permissions: &mut Vec<Permission>, more: &[Permission]) {
+    for permission in more {
+        if !permissions.contains(permission) {
+            permissions.push(*permission);
+        }
+    }
+}
+
+/// TS `basePolicy(role).permissions`.
+fn base_permissions(role_code: &str) -> Vec<Permission> {
+    let permissions: &[Permission] = match role_code {
+        "PLATFORM_ADMIN" => {
+            let mut permissions = base_permissions("HR_ADMIN");
+            add(
+                &mut permissions,
+                &[
+                    Permission::FinanceManage,
+                    Permission::AssetsManage,
+                    Permission::SalesManage,
+                    Permission::ProjectsManage,
+                    Permission::ManufacturingManage,
+                    Permission::MaintenanceManage,
+                    Permission::SubcontractManage,
+                    Permission::PurchaseOrderCreate,
+                ],
+            );
+            return permissions;
+        }
+        "FINANCE_MANAGER" => &[Permission::FinanceManage, Permission::AssetsManage],
+        "PRODUCTION_MANAGER" => &[
+            Permission::ManufacturingManage,
+            Permission::MaintenanceManage,
+            Permission::SubcontractManage,
+        ],
+        "SALES_MANAGER" => &[Permission::SalesManage, Permission::ProjectsManage],
+        "HR_ADMIN" => ADMIN_PERMISSIONS,
+        "ORG_MANAGER" => MANAGER_PERMISSIONS,
+        "PURCHASER" => &[
+            Permission::PurchaseOrderCreate,
+            Permission::MailUse,
+            Permission::AttendanceSelf,
+        ],
+        "PURCHASE_REQUESTER" => &[
+            Permission::PurchaseRequest,
+            Permission::MailUse,
+            Permission::AttendanceSelf,
+        ],
+        "EDUCATION_REVIEWER" | "PURCHASE_MANAGER" => &[
+            Permission::ApprovalDecide,
+            Permission::MailUse,
+            Permission::AttendanceSelf,
+        ],
+        _ => &[],
+    };
+    let mut ordered = Vec::new();
+    add(&mut ordered, permissions);
+    ordered
+}
+
+/// TS `basePolicy(role).fieldGrants`. PLATFORM_ADMIN은 HR_ADMIN과 같다.
+fn field_grants(role_code: &str) -> BTreeMap<Field, FieldGrant> {
     let grant = |read, write, export| FieldGrant {
         read,
         write,
         export,
     };
-    let (permissions, field_grants): (&[Permission], Vec<(Field, FieldGrant)>) = match role_code {
-        "PLATFORM_ADMIN" => {
-            let mut policy = base_policy("HR_ADMIN");
-            policy.permissions.extend([
-                Permission::FinanceManage,
-                Permission::AssetsManage,
-                Permission::SalesManage,
-                Permission::ProjectsManage,
-                Permission::ManufacturingManage,
-                Permission::MaintenanceManage,
-                Permission::SubcontractManage,
-                Permission::PurchaseOrderCreate,
-            ]);
-            return policy;
-        }
-        "FINANCE_MANAGER" => (
-            &[Permission::FinanceManage, Permission::AssetsManage],
-            Vec::new(),
-        ),
-        "PRODUCTION_MANAGER" => (
-            &[
-                Permission::ManufacturingManage,
-                Permission::MaintenanceManage,
-                Permission::SubcontractManage,
-            ],
-            Vec::new(),
-        ),
-        "SALES_MANAGER" => (
-            &[Permission::SalesManage, Permission::ProjectsManage],
-            Vec::new(),
-        ),
-        "HR_ADMIN" => (
-            ADMIN_PERMISSIONS,
-            vec![
-                (Field::Salary, grant(true, true, true)),
-                (Field::Evaluation, grant(true, true, false)),
-                (Field::Contact, grant(true, true, true)),
-            ],
-        ),
-        "ORG_MANAGER" => (
-            MANAGER_PERMISSIONS,
-            vec![(Field::Contact, grant(true, true, true))],
-        ),
-        "PURCHASER" => (
-            &[
-                Permission::PurchaseOrderCreate,
-                Permission::MailUse,
-                Permission::AttendanceSelf,
-            ],
-            Vec::new(),
-        ),
-        "PURCHASE_REQUESTER" => (
-            &[
-                Permission::PurchaseRequest,
-                Permission::MailUse,
-                Permission::AttendanceSelf,
-            ],
-            Vec::new(),
-        ),
-        "EDUCATION_REVIEWER" | "PURCHASE_MANAGER" => (
-            &[
-                Permission::ApprovalDecide,
-                Permission::MailUse,
-                Permission::AttendanceSelf,
-            ],
-            Vec::new(),
-        ),
-        _ => (&[], Vec::new()),
-    };
-    Policy {
-        permissions: permissions.iter().copied().collect(),
-        field_grants: field_grants.into_iter().collect(),
+    match role_code {
+        "PLATFORM_ADMIN" | "HR_ADMIN" => BTreeMap::from([
+            (Field::Salary, grant(true, true, true)),
+            (Field::Evaluation, grant(true, true, false)),
+            (Field::Contact, grant(true, true, true)),
+        ]),
+        "ORG_MANAGER" => BTreeMap::from([(Field::Contact, grant(true, true, true))]),
+        _ => BTreeMap::new(),
     }
 }
 

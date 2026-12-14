@@ -2,7 +2,7 @@
 
 mod health;
 
-use std::{collections::BTreeMap, collections::BTreeSet, sync::Arc};
+use std::{collections::BTreeMap, sync::Arc};
 
 use ax_auth::{
     context::{self, Reviewer},
@@ -45,7 +45,8 @@ where
 #[serde(rename_all = "camelCase")]
 struct Me {
     actor_id: Uuid,
-    permissions: BTreeSet<Permission>,
+    /// TS `[...ctx.permissions]`와 같은 순서(화면이 이 순서로 나열한다).
+    permissions: Vec<Permission>,
     fields: BTreeMap<Field, FieldGrant>,
     data_scope: DataScope,
 }
@@ -60,7 +61,7 @@ async fn me(
     Ok(Json(Me {
         actor_id: actor.actor_id,
         fields: policy::for_role(&actor.role_code).field_grants,
-        permissions: actor.permissions,
+        permissions: policy::ordered_permissions(&actor.role_code),
         data_scope: actor.data_scope,
     }))
 }

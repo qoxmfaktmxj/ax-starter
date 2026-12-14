@@ -169,7 +169,7 @@ async fn me_returns_role_policy_and_scope(pool: PgPool) {
         json_body(response).await,
         json!({
             "actorId": "d0000000-0000-4000-8000-000000000001",
-            "permissions": policy.permissions,
+            "permissions": policy::ordered_permissions("HR_ADMIN"),
             "fields": policy.field_grants,
             "dataScope": "ALL",
         })

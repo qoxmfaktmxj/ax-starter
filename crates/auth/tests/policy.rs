@@ -23,7 +23,8 @@ struct Vectors {
 #[serde(rename_all = "camelCase")]
 struct RoleVector {
     role: String,
-    permissions: BTreeSet<Permission>,
+    /// TS `[...policy.permissions]`: Set 삽입 순서 그대로다.
+    permissions: Vec<Permission>,
     field_grants: Value,
 }
 
@@ -63,7 +64,19 @@ fn role_policies_match_ts() {
     for expected in vectors.roles {
         let actual = policy::for_role(&expected.role);
         assert_eq!(
-            actual.permissions, expected.permissions,
+            actual.permissions,
+            expected
+                .permissions
+                .iter()
+                .copied()
+                .collect::<BTreeSet<_>>(),
+            "{}",
+            expected.role
+        );
+        // /api/me는 이 순서로 내보낸다(화면이 그대로 나열한다).
+        assert_eq!(
+            policy::ordered_permissions(&expected.role),
+            expected.permissions,
             "{}",
             expected.role
         );

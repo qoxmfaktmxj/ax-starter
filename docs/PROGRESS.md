@@ -1301,7 +1301,7 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 성공 기준은 `/api/me`, `/api/runtime-config`, `/api/health/live`, `/api/health/ready`, `/api/desktop-reviewer`를 Rust(`crates/groupware`)가 Next와 같은 HTTP 계약으로 처리하고(`pnpm api:diff me` 차이 0), Caddy 전환 전후와 next 복귀 상태에서 `pnpm test:api`가 통과하며, 화면이 better-auth 클라이언트 없이 `apps/web/app/auth-client.ts`(fetch)로 로그인, SSO 시작, 로그아웃을 하는 것이다.
 
 - 격리 Compose `ax-t15-dev`(검사 후 `down --volumes --remove-orphans`, 작업 이미지 제거). Next 기준선 `tests/api/me.test.ts` 16건 통과(기록 34건), Rust 구현 전 `AX_RECORD_SIDE=rust` 16건 모두 실패(404), 구현 후 16건 통과, `node scripts/api-diff.mjs me`: `next와 rust 기록 34건 일치`.
-- `/api/me` permissions는 TS가 Set 삽입 순서, Rust가 정렬 순서로 내보낸다. 계약상 집합이라 `scripts/api-diff.mjs`가 `/api/me`의 `permissions`만 정렬해 비교한다(`tests/unit/api-diff.test.ts`에 다른 경로와 다른 배열은 순서를 본다는 시험 추가).
+- `/api/me` permissions는 TS `policyForRole`의 Set 삽입 순서 그대로다(디자인 시스템 화면이 이 순서로 나열한다). `ax_auth::policy::ordered_permissions`가 이 순서를 만들고 `crates/auth/tests/policy.rs`가 역할 10개와 정책 없는 역할 1개의 TS 배열 순서와 같음을 확인한다. api-diff는 정렬 없이 비교한다(검토 1차 수정, 처음에는 api-diff에서 정렬했다).
 - `auth-handoff.test.ts` 양방향 2건 추가(비활성 계정 `/api/me` 403, 갱신 시점 세션의 `/api/me`는 DB `expires_at`만 7일로 늘리고 Set-Cookie 없음). 구현 전 next에서 rust 방향 2건 404 실패, 구현 후 16건 통과.
 - `ax_auth::context::desktop_reviewer`를 새로 두고 `/api/auth/device` 승인자 훅과 `/api/desktop-reviewer`가 함께 쓴다. `Config.file_root`(`FILE_ROOT`, 기본 `/data/files`)를 추가했다.
 - Caddy `@rust`에 네 경로와 하위 경로를 넣었다(`node scripts/caddy-order.mjs` PASS). 전환 후 `pnpm test:api` 5개 파일 55건, next로 되돌린 상태 55건, 다시 rust 55건 통과. next 복귀 첫 실행은 `auth.test.ts` 기기 연결 2건이 429였다. `/device` 레이트리밋(300초 5회)이 test 컨테이너 IP 버킷이고 Caddy가 X-Forwarded-For를 덮어써 시험이 버킷을 나눌 수 없다. api 재시작(메모리 버킷 초기화) 후 통과했고, 새 스택에서 도는 Web 단계는 영향이 없다.
