@@ -61,7 +61,7 @@ function send(
   base: string,
   method: string,
   path: string,
-  payload: string | undefined,
+  payload: string | Buffer | undefined,
   headers: Record<string, string>,
 ): Promise<ApiResponse> {
   return new Promise((resolve, reject) => {
@@ -92,9 +92,10 @@ function send(
   });
 }
 
-// JSON.stringify 없이 그대로 보내는 본문(깨진 JSON, BOM 시험용). 기록에는 { raw } 로 남긴다.
+// JSON.stringify 없이 그대로 보내는 본문(깨진 JSON, BOM, multipart 시험용). 기록에는 { raw } 로 남긴다.
+// Buffer 본문은 바이트 수와 sha256만 남긴다.
 export class RawBody {
-  constructor(readonly text: string) {}
+  constructor(readonly text: string | Buffer) {}
 }
 
 export class Client {
@@ -143,7 +144,7 @@ export class Client {
   private async record(
     method: string,
     path: string,
-    payload: string | undefined,
+    payload: string | Buffer | undefined,
     raw: boolean,
     sent: Record<string, string>,
     res: ApiResponse,
@@ -180,8 +181,18 @@ export class Client {
           payload === undefined
             ? null
             : raw
-              ? { raw: payload }
-              : JSON.parse(payload),
+              ? {
+                  raw:
+                    typeof payload === "string"
+                      ? payload
+                      : {
+                          bytes: payload.length,
+                          sha256: createHash("sha256")
+                            .update(payload)
+                            .digest("hex"),
+                        },
+                }
+              : JSON.parse(payload.toString()),
         status: res.status,
         headers: res.headers,
         body: res.body,
@@ -192,10 +203,13 @@ export class Client {
   }
 }
 
+// "^"로 시작하는 키는 경로 전체에 맞추는 정규식이다(Caddy path_regexp, Task 3.4).
 function matchRoute(path: string) {
   const pathname = path.split("?")[0] ?? path;
-  const found = Object.entries(upstreams.routes).find(
-    ([prefix]) => pathname === prefix || pathname.startsWith(prefix + "/"),
+  const found = Object.entries(upstreams.routes).find(([prefix]) =>
+    prefix.startsWith("^")
+      ? new RegExp(prefix).test(pathname)
+      : pathname === prefix || pathname.startsWith(prefix + "/"),
   );
   return found?.[1] ?? upstreams.default;
 }
