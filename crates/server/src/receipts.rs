@@ -61,7 +61,9 @@ pub async fn list(
 
 /// TS `receiptRegister`: 업무 계정 재확인, `purchase.order.create`, 발주 조직 범위.
 async fn read(db: &sqlx::PgPool, actor: &Actor, page: i64) -> Result<Register, ApiProblem> {
-    let mut tx = db.begin().await.map_err(|error| failed(&error))?;
+    let mut tx = ax_kernel::db::begin(db)
+        .await
+        .map_err(|error| failed(&error))?;
     sqlx::query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
         .execute(&mut *tx)
         .await

@@ -84,7 +84,9 @@ async fn account(tx: &mut Tx, session: &Actor, lock: RowLock) -> Result<Account,
 }
 
 async fn begin(pool: &PgPool) -> Result<Tx, ApiProblem> {
-    pool.begin().await.map_err(|error| db_error(&error))
+    ax_kernel::db::begin(pool)
+        .await
+        .map_err(|error| db_error(&error))
 }
 
 /// 성공이면 커밋, 오류면 롤백(실패는 로그만)한다.

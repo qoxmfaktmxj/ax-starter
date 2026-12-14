@@ -48,7 +48,9 @@ pub async fn latest_draft(
     pool: &PgPool,
     actor: &Actor,
 ) -> Result<Option<EducationDraftSummary>, ApiProblem> {
-    let mut tx = pool.begin().await.map_err(|error| db_error(&error))?;
+    let mut tx = ax_kernel::db::begin(pool)
+        .await
+        .map_err(|error| db_error(&error))?;
     sqlx::query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
         .execute(&mut *tx)
         .await

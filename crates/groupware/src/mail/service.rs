@@ -151,7 +151,9 @@ pub(super) async fn send(
 ) -> Result<MailRow, ApiProblem> {
     let data = Compose::parse(input)?;
     let account = account::resolve(pool, config, actor).await?;
-    let mut tx = pool.begin().await.map_err(|error| db_error(&error))?;
+    let mut tx = ax_kernel::db::begin(pool)
+        .await
+        .map_err(|error| db_error(&error))?;
     let reserved = match reserve(&mut tx, actor, &account, &data).await {
         Ok(reserved) => {
             tx.commit().await.map_err(|error| db_error(&error))?;
@@ -247,7 +249,9 @@ async fn finish(
     id: Uuid,
     state: Delivery,
 ) -> Result<MailRow, ApiProblem> {
-    let mut tx = pool.begin().await.map_err(|error| db_error(&error))?;
+    let mut tx = ax_kernel::db::begin(pool)
+        .await
+        .map_err(|error| db_error(&error))?;
     let record = sqlx::query_file_as!(Sent, "src/mail/sql/set_state.sql", id, state.as_str())
         .fetch_one(&mut *tx)
         .await

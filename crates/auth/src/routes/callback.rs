@@ -312,7 +312,9 @@ async fn finish(
                 return Err(fail("account_not_linked", None));
             }
             let user_id = session::random_id();
-            let mut tx = ctx.pool.begin().await.map_err(|error| db_failed(&error))?;
+            let mut tx = ax_kernel::db::begin(&ctx.pool)
+                .await
+                .map_err(|error| db_failed(&error))?;
             sqlx::query!(
                 r#"INSERT INTO "user" (id, name, email, email_verified, image, created_at, updated_at)
                    VALUES ($1, $2, $3, false, $4, $5, $5)"#,

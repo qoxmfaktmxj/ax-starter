@@ -1038,7 +1038,9 @@ pub(crate) async fn create_session(
     user_id: &str,
     remember: bool,
 ) -> Result<SessionRow, Reply> {
-    let mut tx = ctx.pool.begin().await.map_err(|error| db_failed(&error))?;
+    let mut tx = ax_kernel::db::begin(&ctx.pool)
+        .await
+        .map_err(|error| db_failed(&error))?;
     let ua = ctx.header("user-agent");
     let (row, _) = session::create(
         &mut tx,

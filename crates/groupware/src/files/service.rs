@@ -258,7 +258,9 @@ async fn insert(
     raw_employee: &str,
     file: InsertFile<'_>,
 ) -> Result<(), ApiProblem> {
-    let mut tx = pool.begin().await.map_err(|error| db_error(&error))?;
+    let mut tx = ax_kernel::db::begin(pool)
+        .await
+        .map_err(|error| db_error(&error))?;
     sqlx::query_file!(
         "src/files/sql/insert.sql",
         file.id,
@@ -363,7 +365,9 @@ pub(super) async fn mark_deleted(
     if file.state == "DELETE_PENDING" || file.state == "DELETED" {
         return Ok(Deleted { state: file.state });
     }
-    let mut tx = pool.begin().await.map_err(|error| db_error(&error))?;
+    let mut tx = ax_kernel::db::begin(pool)
+        .await
+        .map_err(|error| db_error(&error))?;
     sqlx::query_file_scalar!("src/files/sql/delete.sql", file.id, file.row_version)
         .fetch_optional(&mut *tx)
         .await

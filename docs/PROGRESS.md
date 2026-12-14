@@ -1596,3 +1596,17 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 실시간: 업그레이드 확인 뒤 등록 전에 LISTEN을 잃었으면 등록하면서 1012로 닫는다. Cookie 머리글이 여러 개면 Node처럼 "; "로 잇는다. LISTEN은 API 풀과 같은 접속 옵션의 1개짜리 풀을 따로 쓴다.
 - 시험: kernel `trimmed_counts_code_points`, chat `emoji_lengths_match_zod_probe`, live `register_closes_when_listen_was_lost`, 통합 시험 `chat_live.rs`(Origin, 쿼리 403, 다른 경로 404, 세션 없음 401, Cookie 두 개). `projects.test.ts`에 이모지 121자 422와 120자 200을 더했다.
 - 결과: `cargo test -p ax-kernel -p ax-groupware -p ax-ops` 통과. 격리 `ax-t36-dev`에서 Next(Caddy 임시 next)와 Rust 직접으로 `chat.test.ts`와 `projects.test.ts` 26건씩 통과. `api-diff chat` 188건, `projects` 122건 일치. `pnpm check` 종료 코드 0.
+
+### 내 정보 e2e 간헐 실패 원인 조사와 수정 (2026-12-15)
+
+- 성공 기준: (1) 실패 경로를 증거로 특정한다. (2) 수정 전 실패하는 회귀 시험을 만든다. (3) 수정 뒤 그 시험과 `cargo test --workspace --locked`, fmt, clippy가 통과한다.
+- 증거
+  - `output/ax-check-web-1d0a0b6036/traces`(day-work), `output/ax-check-web-c3ac0e1271/traces`(overnight-shift)의 error-context 화면에는 `alert: 요청을 처리하지 못했습니다`만 있었다. `/my-profile`은 Caddy `@portal` 경로라 Next `loadApi`가 아니라 포털 SPA(`apps/web-portal/Profile.tsx`)가 `/api/my-profile/view`를 직접 부른다.
+  - 두 trace.zip 네트워크 기록: 로그인 뒤 `/`가 보낸 `GET /api/home`이 `page.goto("/my-profile")`로 끊겼고(-1), 이어진 `GET /api/my-profile/view`가 rust 500(3 ms)이었다. 같은 세션의 `/api/me`는 200이었다.
+- 원인: 클라이언트가 끊으면 axum이 핸들러 future를 버린다. sqlx 0.8.6 `PgTransactionManager::begin`은 BEGIN 응답을 기다리다 버려지면 `transaction_depth`가 아직 0이라 `Rollback` 가드가 ROLLBACK을 넣지 않는다. 연결은 서버에서 열린 트랜잭션인 채로 풀에 돌아가고, 그 연결을 받은 다음 요청은 세션 확인 쿼리 뒤 조직 개요의 `SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`에서 `25001 must be called before any query`로 500이 된다.
+- 수정: `ax_kernel::db::begin`이 `pool.begin()`을 별도 tokio 작업에서 끝낸다. 부른 쪽이 버려지면 그 작업의 `Tx`가 버려지며 ROLLBACK된다. 요청 경로의 `pool.begin()` 13곳을 이 함수로 바꿨다(migrate, seed CLI는 그대로).
+- 실행한 명령과 결과(격리 `ax-dbg-myprof`, test-db만 127.0.0.1:55433, 끝에 `down --volumes --remove-orphans`로 정리)
+  - `cargo test -p ax-kernel --test db --locked`(`crates/kernel/tests/db.rs`): 수정 전(`db::begin`이 `pool.begin()`과 같을 때) 3회 모두 실패, `25001 SET TRANSACTION ISOLATION LEVEL must be called before any query`(`output/debug-my-profile/red-db-test.log`). 수정 뒤 5회 통과(`green-db-test-1..5.log`).
+  - `cargo test --workspace --locked`: 240건 통과, 실패 0(`cargo-test-workspace.log`). `cargo fmt --all --check` 종료 코드 0. `cargo clippy --workspace --all-targets --locked -- -D warnings` 종료 코드 0.
+  - 실서버 재현(`output/debug-my-profile/repro.mjs`): 같은 DB에 `ax-server migrate`, `seed` 뒤 Windows에서 `ax-server serve`를 띄우고 org-manager로 `/api/home`을 보내 0-11 ms 안에 끊은 다음 `/api/my-profile/view`를 1500회 불렀다. 수정 전 HEAD(06d1b5b) 바이너리: view 500 153건, api 로그 `SET TRANSACTION ISOLATION LEVEL must be called before any query` 156건. 수정 바이너리: view 200 1500건, DB 오류 0.
+  - Web 단계 전체(`scripts/test-clients.ps1 -Stage Web`)는 이번에 다시 돌리지 않았다.

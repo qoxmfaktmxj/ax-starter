@@ -212,7 +212,9 @@ where
     F: FnOnce(Tx, Actor) -> Fut,
     Fut: Future<Output = (Tx, Result<T, ApiProblem>)>,
 {
-    let mut tx = pool.begin().await.map_err(|error| db_error(&error))?;
+    let mut tx = crate::db::begin(pool)
+        .await
+        .map_err(|error| db_error(&error))?;
     let current = match authorize(&mut tx, actor, policy, required).await {
         Ok(current) => current,
         Err(problem) => {
