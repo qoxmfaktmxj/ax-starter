@@ -1,12 +1,12 @@
 //! spec D11의 공통 HTTP 계층.
 
-use std::{any::Any, convert::Infallible, time::Duration};
+use std::{any::Any, convert::Infallible, error::Error, time::Duration};
 
 use axum::{
     Router,
     body::{Body, Bytes},
     error_handling::HandleErrorLayer,
-    extract::{DefaultBodyLimit, Request},
+    extract::{DefaultBodyLimit, FromRequest, Request},
     http::{StatusCode, header},
     middleware::{self, Next},
     response::{IntoResponse, Response},
@@ -40,8 +40,9 @@ where
 }
 
 /// 업로드 라우트: 공통 타임아웃과 2 MiB 대신 TS 업로드 계약을 쓴다
-/// (`packages/server/http.ts` `boundedFormData`). 본문 전체 `body_max`, 파일마다
-/// `file_max`를 넘으면 413 `FILE_TOO_LARGE`, 30초를 넘으면 503 `RETRY`.
+/// (`packages/server/http.ts` `boundedFormData`). 이 계층은 본문을 `body_max`로 제한하고
+/// 한도를 요청 extension에 두며, 핸들러 전체가 30초를 넘으면 503 `RETRY`를 낸다.
+/// 본문은 읽지 않는다. 핸들러가 Origin과 인증을 확인한 뒤 [`BoundedMultipart`]로 읽는다.
 pub fn upload<S>(router: Router<S>, file_max: usize, body_max: usize) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
@@ -93,15 +94,11 @@ struct UploadLimits {
     body_max: usize,
 }
 
-async fn bounded_upload(limits: UploadLimits, request: Request, next: Next) -> Response {
-    let handled = tokio::time::timeout(UPLOAD_TIMEOUT, async move {
-        let request = buffer_upload(limits, request).await?;
-        Ok::<_, ApiProblem>(next.run(request).await)
-    })
-    .await;
-    match handled {
-        Ok(Ok(response)) => response,
-        Ok(Err(problem)) => problem.into_response(),
+async fn bounded_upload(limits: UploadLimits, mut request: Request, next: Next) -> Response {
+    request.extensions_mut().insert(limits);
+    let request = request.map(|body| Body::new(Limited::new(body, limits.body_max)));
+    match tokio::time::timeout(UPLOAD_TIMEOUT, next.run(request)).await {
+        Ok(response) => response,
         Err(_) => ApiProblem::new(
             StatusCode::SERVICE_UNAVAILABLE,
             "RETRY",
@@ -119,55 +116,97 @@ fn too_large() -> ApiProblem {
     )
 }
 
-/// 본문을 한도 안에서 메모리에 읽고 파일 크기를 확인한 뒤 같은 본문으로 넘긴다.
-async fn buffer_upload(limits: UploadLimits, request: Request) -> Result<Request, ApiProblem> {
-    let boundary = request
-        .headers()
-        .get(header::CONTENT_TYPE)
-        .and_then(|value| value.to_str().ok())
-        .filter(|value| value.starts_with("multipart/form-data;"))
-        .and_then(|value| multer::parse_boundary(value).ok())
-        .ok_or_else(|| ApiProblem::invalid("파일 요청 형식이 올바르지 않습니다"))?;
-    let declared = request
-        .headers()
-        .get(header::CONTENT_LENGTH)
-        .and_then(|value| value.to_str().ok())
-        .and_then(|value| value.parse::<usize>().ok());
-    if declared.is_some_and(|length| length > limits.body_max) {
-        return Err(too_large());
-    }
-    let (parts, body) = request.into_parts();
-    let bytes = Limited::new(body, limits.body_max)
-        .collect()
-        .await
-        .map_err(|error| {
-            if error.is::<LengthLimitError>() {
-                too_large()
-            } else {
-                ApiProblem::internal()
-            }
-        })?
-        .to_bytes();
-    let mut multipart = multer::Multipart::new(
-        futures_util::stream::iter([Ok::<Bytes, Infallible>(bytes.clone())]),
-        boundary,
-    );
-    // 형식 오류는 TS `formData()` 실패와 같이 500으로 둔다.
-    while let Some(mut field) = multipart
-        .next_field()
-        .await
-        .map_err(|_| ApiProblem::internal())?
-    {
-        if field.file_name().is_none() {
-            continue;
+fn is_length_limit(error: &(dyn Error + 'static)) -> bool {
+    let mut current = Some(error);
+    while let Some(error) = current {
+        if error.is::<LengthLimitError>() {
+            return true;
         }
-        let mut size = 0;
-        while let Some(chunk) = field.chunk().await.map_err(|_| ApiProblem::internal())? {
-            size += chunk.len();
-            if size > limits.file_max {
-                return Err(too_large());
-            }
-        }
+        current = error.source();
     }
-    Ok(Request::from_parts(parts, Body::from(bytes)))
+    false
+}
+
+/// multipart 요청의 한 필드.
+pub struct UploadField {
+    pub name: Option<String>,
+    pub file_name: Option<String>,
+    pub content_type: Option<String>,
+    pub bytes: Bytes,
+}
+
+/// [`upload`] 계층의 한도 안에서 읽은 multipart 본문. Origin과 인증 추출기 뒤에 둔다.
+/// 형식이 multipart가 아니면 422, 본문이나 파일이 한도를 넘으면 413 `FILE_TOO_LARGE`.
+pub struct BoundedMultipart {
+    pub fields: Vec<UploadField>,
+}
+
+impl<S> FromRequest<S> for BoundedMultipart
+where
+    S: Send + Sync,
+{
+    type Rejection = ApiProblem;
+
+    async fn from_request(request: Request, _: &S) -> Result<Self, Self::Rejection> {
+        let limits = *request.extensions().get::<UploadLimits>().ok_or_else(|| {
+            tracing::error!("upload_route_without_layer");
+            ApiProblem::internal()
+        })?;
+        let boundary = request
+            .headers()
+            .get(header::CONTENT_TYPE)
+            .and_then(|value| value.to_str().ok())
+            .filter(|value| value.starts_with("multipart/form-data;"))
+            .and_then(|value| multer::parse_boundary(value).ok())
+            .ok_or_else(|| ApiProblem::invalid("파일 요청 형식이 올바르지 않습니다"))?;
+        let declared = request
+            .headers()
+            .get(header::CONTENT_LENGTH)
+            .and_then(|value| value.to_str().ok())
+            .and_then(|value| value.parse::<usize>().ok());
+        if declared.is_some_and(|length| length > limits.body_max) {
+            return Err(too_large());
+        }
+        let bytes = request
+            .into_body()
+            .collect()
+            .await
+            .map_err(|error| {
+                if is_length_limit(&error) {
+                    too_large()
+                } else {
+                    ApiProblem::internal()
+                }
+            })?
+            .to_bytes();
+        let mut multipart = multer::Multipart::new(
+            futures_util::stream::iter([Ok::<Bytes, Infallible>(bytes)]),
+            boundary,
+        );
+        let mut fields = Vec::new();
+        // 형식 오류는 TS `formData()` 실패와 같이 500으로 둔다.
+        while let Some(mut field) = multipart
+            .next_field()
+            .await
+            .map_err(|_| ApiProblem::internal())?
+        {
+            let name = field.name().map(str::to_owned);
+            let file_name = field.file_name().map(str::to_owned);
+            let content_type = field.content_type().map(ToString::to_string);
+            let mut data = Vec::new();
+            while let Some(chunk) = field.chunk().await.map_err(|_| ApiProblem::internal())? {
+                data.extend_from_slice(&chunk);
+                if file_name.is_some() && data.len() > limits.file_max {
+                    return Err(too_large());
+                }
+            }
+            fields.push(UploadField {
+                name,
+                file_name,
+                content_type,
+                bytes: Bytes::from(data),
+            });
+        }
+        Ok(Self { fields })
+    }
 }

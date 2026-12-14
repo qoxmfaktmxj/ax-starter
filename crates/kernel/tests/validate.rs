@@ -67,3 +67,29 @@ async fn invalid_input_uses_ts_validation_shape() {
     assert_eq!(body["issues"][0]["path"], json!(["name"]));
     assert!(body["issues"][0]["message"].is_string());
 }
+
+async fn assert_field_issue(body: Value) {
+    let (status, body) = send(body).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    let body: Value = serde_json::from_slice(&body).unwrap();
+    assert_eq!(body["code"], "VALIDATION");
+    assert_eq!(body["message"], "입력값을 확인하세요");
+    assert!(body["correlationId"].is_string());
+    assert_eq!(body["details"]["formErrors"], json!([]));
+    let messages = body["details"]["fieldErrors"]["name"].as_array().unwrap();
+    assert_eq!(messages.len(), 1);
+    assert!(messages[0].is_string());
+    assert_eq!(body["issues"].as_array().unwrap().len(), 1);
+    assert_eq!(body["issues"][0]["path"], json!(["name"]));
+    assert_eq!(body["issues"][0]["message"], messages[0]);
+}
+
+#[tokio::test]
+async fn missing_required_field_reports_the_field() {
+    assert_field_issue(json!({})).await;
+}
+
+#[tokio::test]
+async fn type_mismatch_reports_the_field() {
+    assert_field_issue(json!({ "name": 1 })).await;
+}

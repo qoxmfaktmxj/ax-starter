@@ -2,11 +2,18 @@
 
 use std::time::Duration;
 
-use ax_kernel::{http::JsonBody, layers};
+use std::collections::HashMap;
+
+use ax_kernel::{
+    ApiProblem, Config,
+    http::{JsonBody, assert_same_origin},
+    layers::{self, BoundedMultipart},
+};
 use axum::{
     Router,
     body::{Body, Bytes, to_bytes},
-    http::{Request, StatusCode, header},
+    extract::FromRequestParts,
+    http::{Request, StatusCode, header, request::Parts},
     response::Response,
     routing::{get, post},
 };
@@ -17,6 +24,40 @@ const MIB: usize = 1024 * 1024;
 const FILE_MAX: usize = 5 * MIB;
 const BODY_MAX: usize = 5 * MIB + 32 * 1024;
 const BOUNDARY: &str = "ax-test-boundary";
+const ORIGIN: &str = "http://portal:8080";
+
+/// 쿠키가 없으면 401. 업로드 본문보다 인증을 먼저 판정하는 핸들러를 흉내 낸다.
+struct Authenticated;
+
+impl<S: Send + Sync> FromRequestParts<S> for Authenticated {
+    type Rejection = ApiProblem;
+
+    async fn from_request_parts(parts: &mut Parts, _: &S) -> Result<Self, Self::Rejection> {
+        if parts.headers.contains_key(header::COOKIE) {
+            Ok(Self)
+        } else {
+            Err(ApiProblem::unauthorized())
+        }
+    }
+}
+
+/// Origin이 APP_ORIGIN과 다르면 403.
+struct SameOrigin;
+
+impl<S: Send + Sync> FromRequestParts<S> for SameOrigin {
+    type Rejection = ApiProblem;
+
+    async fn from_request_parts(parts: &mut Parts, _: &S) -> Result<Self, Self::Rejection> {
+        let vars = HashMap::from([
+            ("APP_PROFILE", "test"),
+            ("APP_ORIGIN", ORIGIN),
+            ("DATABASE_URL", "postgres://ax:ax@test-db:5432/ax_e2e"),
+        ]);
+        let config =
+            Config::from_lookup(|key| vars.get(key).map(|value| (*value).to_owned())).unwrap();
+        assert_same_origin(&parts.headers, &config).map(|()| Self)
+    }
+}
 
 fn app() -> Router {
     let routes = Router::new()
@@ -40,14 +81,25 @@ fn app() -> Router {
     let uploads = Router::new()
         .route(
             "/upload",
-            post(|body: Bytes| async move { body.len().to_string() }),
+            post(|upload: BoundedMultipart| async move {
+                upload
+                    .fields
+                    .iter()
+                    .map(|field| field.bytes.len())
+                    .sum::<usize>()
+                    .to_string()
+            }),
         )
         .route(
             "/upload-slow",
-            post(|_: Bytes| async {
+            post(|_: BoundedMultipart| async {
                 tokio::time::sleep(Duration::from_secs(31)).await;
                 "late"
             }),
+        )
+        .route(
+            "/upload-auth",
+            post(|_: SameOrigin, _: Authenticated, _: BoundedMultipart| async { "ok" }),
         );
     layers::standard(routes).merge(layers::upload(uploads, FILE_MAX, BODY_MAX))
 }
@@ -110,7 +162,7 @@ async fn json_body_over_two_mib_is_413() {
 async fn upload_of_exactly_five_mib_passes() {
     let (response, bytes) = send(upload_request("/upload", FILE_MAX)).await;
     assert_eq!(response.status(), StatusCode::OK);
-    assert_eq!(bytes, multipart(FILE_MAX).len().to_string());
+    assert_eq!(bytes, FILE_MAX.to_string());
 }
 
 #[tokio::test]
@@ -174,4 +226,36 @@ async fn panic_becomes_internal_problem() {
     keys.sort_unstable();
     assert_eq!(keys, ["code", "correlationId", "message"]);
     assert_eq!(body["code"], "INTERNAL");
+}
+
+fn oversize_upload(origin: &str, cookie: bool) -> Request<Body> {
+    let mut request = upload_request("/upload-auth", BODY_MAX + 1);
+    let headers = request.headers_mut();
+    headers.insert(header::ORIGIN, origin.parse().unwrap());
+    headers.insert(header::CONTENT_LENGTH, multipart(BODY_MAX + 1).len().into());
+    if cookie {
+        headers.insert(header::COOKIE, "session=test".parse().unwrap());
+    }
+    request
+}
+
+#[tokio::test]
+async fn unauthenticated_oversize_upload_is_401_before_reading_the_body() {
+    let (response, bytes) = send(oversize_upload(ORIGIN, false)).await;
+    assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+    assert_eq!(problem(&bytes)["code"], "UNAUTHENTICATED");
+}
+
+#[tokio::test]
+async fn cross_origin_oversize_upload_is_403_before_reading_the_body() {
+    let (response, bytes) = send(oversize_upload("http://evil.example.test", true)).await;
+    assert_eq!(response.status(), StatusCode::FORBIDDEN);
+    assert_eq!(problem(&bytes)["code"], "FORBIDDEN");
+}
+
+#[tokio::test]
+async fn authorized_oversize_upload_is_file_too_large() {
+    let (response, bytes) = send(oversize_upload(ORIGIN, true)).await;
+    assert_eq!(response.status(), StatusCode::PAYLOAD_TOO_LARGE);
+    assert_eq!(problem(&bytes)["code"], "FILE_TOO_LARGE");
 }

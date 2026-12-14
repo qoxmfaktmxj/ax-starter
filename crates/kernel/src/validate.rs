@@ -25,13 +25,9 @@ where
     }
 }
 
-/// Zod `error.flatten()`와 `issues`의 형태로 바꾼다.
 fn problem(report: &Report) -> ApiProblem {
-    let mut form_errors = Vec::new();
-    let mut field_errors: BTreeMap<String, Vec<String>> = BTreeMap::new();
-    let mut issues = Vec::new();
-    for (path, error) in report.iter() {
-        let segments: Vec<Value> = path
+    validation_problem(report.iter().map(|(path, error)| {
+        let segments = path
             .__iter()
             .rev()
             .filter_map(|(kind, component)| match kind {
@@ -40,7 +36,18 @@ fn problem(report: &Report) -> ApiProblem {
                 Kind::None => None,
             })
             .collect();
-        let message = error.message().to_owned();
+        (segments, error.message().to_owned())
+    }))
+}
+
+/// (경로, 메시지) 목록을 Zod `error.flatten()`의 `details`와 `issues` 형태로 바꾼다.
+pub(crate) fn validation_problem(
+    failures: impl IntoIterator<Item = (Vec<Value>, String)>,
+) -> ApiProblem {
+    let mut form_errors = Vec::new();
+    let mut field_errors: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    let mut issues = Vec::new();
+    for (segments, message) in failures {
         match segments.first() {
             None => form_errors.push(message.clone()),
             Some(first) => field_errors
