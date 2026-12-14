@@ -1,7 +1,14 @@
 import { createHash, randomUUID } from "node:crypto";
-import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { request as httpRequest } from "node:http";
-import { basename } from "node:path";
+import { tmpdir } from "node:os";
+import { basename, join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { hashPassword } from "better-auth/crypto";
 import { Pool } from "pg";
 import { expect } from "vitest";
@@ -32,6 +39,20 @@ function fixturePassword() {
   const value = process.env.LOCAL_FIXTURE_PASSWORD;
   if (!value) throw new Error("LOCAL_FIXTURE_PASSWORD is required");
   return value;
+}
+
+// 로그인 레이트리밋(sign-in/username, sign-in/social: IP마다 60초 30회)을 파일 사이에서 나눠 쓴다.
+// test:api는 한 컨테이너에서 파일을 하나씩 돌리므로(fileParallelism: false) 이 harness를 거친
+// 모든 sign-in 시도 시각을 tmpdir의 파일 하나에 남긴다. 자기 로그인 수를 세는 auth.test.ts가
+// 시작할 때 마지막 시도 뒤 61초를 기다려 빈 버킷에서 시작한다.
+const signInLog = join(tmpdir(), "ax-api-sign-in.last");
+
+export function lastRecordedSignIn() {
+  try {
+    return Number(readFileSync(signInLog, "utf8")) || 0;
+  } catch {
+    return 0;
+  }
 }
 
 // 파일마다 이 프로세스의 첫 기록에서 비워, 이전 실행의 기록이 섞이지 않게 한다.
@@ -109,6 +130,8 @@ export class Client {
     path: string,
     body?: unknown,
     headers: Record<string, string> = {},
+    // 참이면 이 응답을 기록에 남기지 않는다(다시 보낼 429 로그인 응답).
+    unrecorded: (res: ApiResponse) => boolean = () => false,
   ): Promise<ApiResponse> {
     const raw = body instanceof RawBody;
     const payload =
@@ -128,6 +151,8 @@ export class Client {
     }
     if (this.jar.size)
       sent.cookie = [...this.jar].map(([k, v]) => `${k}=${v}`).join("; ");
+    if (path.startsWith("/api/auth/sign-in/"))
+      writeFileSync(signInLog, String(Date.now()));
     const res = await send(this.base, method, path, payload, sent);
     for (const line of [res.headers["set-cookie"] ?? []].flat()) {
       const [pair = ""] = line.split(";");
@@ -137,7 +162,8 @@ export class Client {
       if (value === "" || /Max-Age=0/i.test(line)) this.jar.delete(name);
       else this.jar.set(name, value);
     }
-    await this.record(method, path, payload, raw, sent, res);
+    if (!unrecorded(res))
+      await this.record(method, path, payload, raw, sent, res);
     return res;
   }
 
@@ -223,21 +249,38 @@ export function expectUpstream(res: ApiResponse, path: string) {
   );
 }
 
+const SIGN_IN_RETRIES = 2;
+
+// 로그인한다. 429면 x-retry-after 초 + 1초를 기다려 두 번까지 다시 보낸다. 다시 보낼 429 응답은 기록하지 않는다.
+export async function signIn(
+  client: Client,
+  username: string,
+  opts: { rememberMe?: boolean } = {},
+) {
+  for (let attempt = 0; ; attempt++) {
+    const last = attempt === SIGN_IN_RETRIES;
+    const res = await client.request(
+      "POST",
+      "/api/auth/sign-in/username",
+      { username, password: fixturePassword(), ...opts },
+      {},
+      (r) => !last && r.status === 429,
+    );
+    if (res.status === 200) return client;
+    if (res.status !== 429 || last)
+      throw new Error(`sign-in ${username} failed: ${res.status}`);
+    const seconds = Number(res.headers["x-retry-after"]);
+    await delay(((Number.isFinite(seconds) ? seconds : 60) + 1) * 1000);
+  }
+}
+
 const created: string[] = [];
 
 export const api = {
   anonymous: () => new Client(baseUrl),
 
-  async as(username: string, opts: { rememberMe?: boolean } = {}) {
-    const client = new Client(baseUrl);
-    const res = await client.request("POST", "/api/auth/sign-in/username", {
-      username,
-      password: fixturePassword(),
-      ...opts,
-    });
-    if (res.status !== 200)
-      throw new Error(`sign-in ${username} failed: ${res.status}`);
-    return client;
+  as(username: string, opts: { rememberMe?: boolean } = {}) {
+    return signIn(new Client(baseUrl), username, opts);
   },
 
   async createUser(input: {

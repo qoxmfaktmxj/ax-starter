@@ -1,7 +1,14 @@
 import { networkInterfaces } from "node:os";
 import { setTimeout as delay } from "node:timers/promises";
-import { afterAll, describe, expect, it } from "vitest";
-import { api, Client, db, expectUpstream, type ApiResponse } from "./harness";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  api,
+  Client,
+  db,
+  expectUpstream,
+  lastRecordedSignIn,
+  type ApiResponse,
+} from "./harness";
 
 // AX_RECORD_SIDE=rust면 Caddy를 거치지 않고 api:8081로 보낸다. Caddy가 붙이는 X-Forwarded-For를
 // 같은 값(이 컨테이너 주소)으로 붙여 레이트리밋 버킷과 session.ip_address가 Caddy 경유와 같게 한다.
@@ -26,6 +33,11 @@ function client() {
 
 // sign-in/username, sign-in/social은 IP마다 60초 30회다. Caddy를 거치면 이 컨테이너 IP 버킷을
 // 뒤이어 도는 e2e(같은 IP의 새 test 컨테이너)와 함께 쓰므로, 끝에서 마지막 로그인 뒤 60초가 지나기를 기다린다.
+// 로그인 응답 상태를 그대로 단언하므로, 앞 파일들이 harness로 보낸 마지막 sign-in 뒤 61초가 지나
+// 빈 버킷에서 시작한다.
+beforeAll(async () => {
+  await delay(Math.max(0, lastRecordedSignIn() + 61_000 - Date.now()));
+}, 75_000);
 let lastSignIn = 0;
 afterAll(async () => {
   if (!rust && lastSignIn)

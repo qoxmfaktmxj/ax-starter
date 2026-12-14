@@ -1,6 +1,15 @@
 import { randomUUID } from "node:crypto";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { afterAll, expect, it } from "vitest";
-import { api, db, expectUpstream } from "./harness";
+import {
+  api,
+  Client,
+  db,
+  expectUpstream,
+  lastRecordedSignIn,
+  signIn,
+} from "./harness";
 
 const orgId = "11111111-1111-4111-8111-111111111111";
 const username = `api-harness-${randomUUID().slice(0, 8)}`;
@@ -44,5 +53,56 @@ it("cleanup은 createUser가 만든 계정을 지운다", async () => {
       [username],
     );
     expect(rowCount, table).toBe(0);
+  }
+});
+
+// 처음 limited번은 429(x-retry-after: 0), 그 뒤는 200을 주는 sign-in 대역 서버.
+async function stub(limited: number) {
+  let hits = 0;
+  const server = createServer((req, res) => {
+    req.resume();
+    req.on("end", () => {
+      hits++;
+      if (hits <= limited) {
+        res.writeHead(429, { "x-retry-after": "0" });
+        res.end();
+        return;
+      }
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end("{}");
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address() as AddressInfo;
+  return {
+    client: new Client(`http://127.0.0.1:${port}`),
+    hits: () => hits,
+    close: () => new Promise((resolve) => server.close(resolve)),
+  };
+}
+
+it("sign-in이 429면 x-retry-after + 1초 뒤 두 번까지 다시 보내고 시도 시각을 남긴다", async () => {
+  const server = await stub(2);
+  try {
+    const before = Date.now();
+    const started = performance.now();
+    await expect(signIn(server.client, "stub")).resolves.toBe(server.client);
+    expect(server.hits()).toBe(3);
+    expect(performance.now() - started).toBeGreaterThanOrEqual(1900);
+    expect(lastRecordedSignIn()).toBeGreaterThanOrEqual(before);
+  } finally {
+    await server.close();
+  }
+});
+
+it("세 번 모두 429면 상태를 담아 실패한다", async () => {
+  const server = await stub(3);
+  try {
+    await expect(signIn(server.client, "stub")).rejects.toThrow(
+      "sign-in stub failed: 429",
+    );
+    expect(server.hits()).toBe(3);
+  } finally {
+    await server.close();
   }
 });
