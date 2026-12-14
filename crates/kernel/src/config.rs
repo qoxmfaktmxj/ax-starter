@@ -27,6 +27,8 @@ pub struct Config {
     pub signing_secret: String,
     /// HTTP 클라이언트가 추가로 신뢰할 CA PEM 파일(`AX_EXTRA_CA_FILE`).
     pub extra_ca_file: Option<PathBuf>,
+    /// 파일 저장소 루트(`FILE_ROOT`, 기본 `/data/files`). TS `storage/fs.ts`처럼 절대 경로로 바꾼다.
+    pub file_root: PathBuf,
 }
 
 impl Config {
@@ -68,6 +70,8 @@ impl Config {
             oidc_issuer: get("OIDC_ISSUER").unwrap_or_else(|| LOCAL_OIDC_ISSUER.to_owned()),
             oidc_client_id: get("OIDC_CLIENT_ID").unwrap_or_else(|| "ax-starter".to_owned()),
             extra_ca_file: get("AX_EXTRA_CA_FILE").map(PathBuf::from),
+            file_root: std::path::absolute(get("FILE_ROOT").as_deref().unwrap_or("/data/files"))
+                .context("FILE_ROOT must be a usable path")?,
             profile,
             app_origin,
             oidc_client_secret,

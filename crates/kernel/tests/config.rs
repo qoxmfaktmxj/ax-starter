@@ -99,3 +99,16 @@ fn signing_secret_follows_better_auth_order() {
         );
     }
 }
+
+#[test]
+fn file_root_defaults_to_data_files_and_is_absolute() {
+    let config = load(&[("APP_PROFILE", "test"), DB]).unwrap();
+    assert_eq!(
+        config.file_root,
+        std::path::absolute("/data/files").unwrap()
+    );
+
+    let config = load(&[("APP_PROFILE", "test"), DB, ("FILE_ROOT", "files")]).unwrap();
+    assert!(config.file_root.is_absolute());
+    assert!(config.file_root.ends_with("files"));
+}

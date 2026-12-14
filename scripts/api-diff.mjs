@@ -34,6 +34,10 @@ const sessionTokenPath = {
   "/api/auth/device/token": ["access_token"],
   "/api/auth/get-session": ["session", "token"],
 };
+// 계약상 집합인 응답 배열. TS는 Set 삽입 순서, Rust는 정렬 순서로 내보내므로 정렬해 비교한다.
+const unorderedArrays = {
+  "/api/me": [["permissions"]],
+};
 const sessionId = /^[A-Za-z0-9]{32}$/;
 // device/token expires_in은 세션 생성과 응답 사이 밀리초에 따라 604799 또는 604800이다.
 const deviceTokenExpiresIn = [604799, 604800];
@@ -134,6 +138,17 @@ function normalizeSide(records, side) {
           failures.push(`${where("session.id")}: 형식이 다르다`);
         holder.id = "<session-id>";
       }
+    }
+    for (const arrayPath of unorderedArrays[pathname] ?? []) {
+      const parent = arrayPath
+        .slice(0, -1)
+        .reduce(
+          (v, k) => (v && typeof v === "object" ? v[k] : undefined),
+          body,
+        );
+      const key = arrayPath.at(-1);
+      if (parent && Array.isArray(parent[key]))
+        parent[key] = [...parent[key]].sort();
     }
     if (
       pathname === "/api/auth/device/token" &&

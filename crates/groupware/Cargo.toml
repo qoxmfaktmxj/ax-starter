@@ -1,0 +1,28 @@
+[package]
+name = "ax-groupware"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+ax-auth = { path = "../auth" }
+ax-kernel = { path = "../kernel" }
+axum = "0.8"
+serde = { version = "1", features = ["derive"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "macros"] }
+tokio = { version = "1", features = ["fs"] }
+tracing = "0.1"
+utoipa-axum = "0.2"
+uuid = { version = "1", features = ["serde"] }
+
+[dev-dependencies]
+http-body-util = "0.1"
+serde_json = "1"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "time", "uuid", "macros", "migrate"] }
+time = "0.3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+tower = { version = "0.5", features = ["util"] }
+uuid = { version = "1", features = ["v4"] }

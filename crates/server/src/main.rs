@@ -99,7 +99,8 @@ async fn serve() -> anyhow::Result<()> {
         Router::new()
             .route("/api/purchase-receipts", get(receipts::list))
             .route("/openapi.json", get(|| async { Json(Contract::openapi()) }))
-            .merge(Router::from(ax_auth::router())),
+            .merge(Router::from(ax_auth::router()))
+            .merge(Router::from(ax_groupware::router())),
     )
     .layer(axum::middleware::map_response(
         |response: axum::response::Response| async {

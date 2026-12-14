@@ -16,7 +16,10 @@ use super::{
     Ctx, Field, Outcome, Reply, Ty, check_body, check_object, create_session, db_failed,
     validation_error,
 };
-use crate::session::{self, RefreshMode, SessionRow};
+use crate::{
+    context::{self, Reviewer},
+    session::{self, RefreshMode, SessionRow},
+};
 use ax_kernel::time::DbTime;
 
 const CLIENT_ID: &str = "isu-workspace";
@@ -92,78 +95,6 @@ async fn current_session(ctx: &Ctx) -> Result<Option<SessionRow>, Reply> {
         .map_err(|_| Reply::empty(StatusCode::INTERNAL_SERVER_ERROR))
 }
 
-enum Reviewer {
-    Ready,
-    SignIn,
-    Forbidden,
-}
-
-/// 프로젝트 `getDesktopReviewer`: 데스크톱이 아닌 브라우저 세션과 `local-oidc` 계정, 활성 업무 계정.
-async fn reviewer(ctx: &Ctx) -> Result<Reviewer, Reply> {
-    if !ctx.has_header("cookie") || ctx.has_header("authorization") {
-        return Ok(Reviewer::SignIn);
-    }
-    let Some(browser) = current_session(ctx).await? else {
-        return Ok(Reviewer::SignIn);
-    };
-    let linked = sqlx::query_scalar!(
-        "SELECT a.account_id FROM account a JOIN session s ON s.user_id = a.user_id
-         WHERE a.user_id = $1 AND s.id = $2 AND s.desktop_authorized = false
-           AND a.provider_id = 'local-oidc'
-         LIMIT 1",
-        browser.user_id,
-        browser.id
-    )
-    .fetch_optional(&ctx.pool)
-    .await
-    .map_err(|error| db_failed(&error))?;
-    if linked.is_none() {
-        return Ok(Reviewer::SignIn);
-    }
-    // resolveRequestContext: 첫 업무 계정 연결(비밀번호 또는 OIDC)과 app_users 행.
-    let account = sqlx::query!(
-        r#"SELECT a.provider_id, a.account_id, u.username
-           FROM account a JOIN "user" u ON u.id = a.user_id
-           WHERE a.user_id = $1 AND a.provider_id IN ('local-oidc', 'credential')
-           ORDER BY a.created_at, a.id
-           LIMIT 1"#,
-        browser.user_id
-    )
-    .fetch_optional(&ctx.pool)
-    .await
-    .map_err(|error| db_failed(&error))?;
-    let Some(account) = account else {
-        return Ok(Reviewer::Forbidden);
-    };
-    let (issuer, subject) = if account.provider_id == "credential" {
-        (
-            "local-password".to_owned(),
-            account.username.unwrap_or_default(),
-        )
-    } else {
-        (ctx.cfg.oidc_issuer.clone(), account.account_id)
-    };
-    if subject.is_empty() {
-        return Ok(Reviewer::Forbidden);
-    }
-    let row = sqlx::query!(
-        "SELECT active, data_scope FROM app_users WHERE issuer = $1 AND subject = $2 LIMIT 1",
-        issuer,
-        subject
-    )
-    .fetch_optional(&ctx.pool)
-    .await
-    .map_err(|error| db_failed(&error))?;
-    let ready = row.is_some_and(|row| {
-        row.active != 0 && ["ALL", "ORG", "SELF"].contains(&row.data_scope.as_str())
-    });
-    Ok(if ready {
-        Reviewer::Ready
-    } else {
-        Reviewer::Forbidden
-    })
-}
-
 /// 프로젝트 before 훅의 `/device`, `/device/approve`, `/device/deny` 검사.
 async fn review_hook(ctx: &Ctx, needs_origin: bool) -> Result<(), Reply> {
     let review = ctx.header("x-ax-desktop-review").as_deref() == Some("1");
@@ -175,8 +106,12 @@ async fn review_hook(ctx: &Ctx, needs_origin: bool) -> Result<(), Reply> {
             "브라우저 기기 연결 화면에서 확인하세요.",
         ));
     }
-    match reviewer(ctx).await? {
-        Reviewer::Ready => Ok(()),
+    // 세션이나 계정 조회 자체가 실패(DB 오류)하면 빈 500이다.
+    let reviewer = context::desktop_reviewer(&ctx.pool, &ctx.headers, &ctx.cfg)
+        .await
+        .map_err(|_| Reply::empty(StatusCode::INTERNAL_SERVER_ERROR))?;
+    match reviewer {
+        Reviewer::Ready { .. } => Ok(()),
         Reviewer::SignIn => Err(Reply::message(StatusCode::UNAUTHORIZED, SIGN_IN_REQUIRED)),
         Reviewer::Forbidden => Err(Reply::message(StatusCode::FORBIDDEN, SIGN_IN_REQUIRED)),
     }

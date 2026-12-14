@@ -61,9 +61,13 @@ async function setExpiry(token: string, interval: string) {
   );
 }
 
-async function passwordLogin(call: Call, rememberMe?: boolean) {
+async function passwordLogin(
+  call: Call,
+  rememberMe?: boolean,
+  username = "hr-admin",
+) {
   const res = await call("POST", "/api/auth/sign-in/username", {
-    username: "hr-admin",
+    username,
     password: fixturePassword(),
     ...(rememberMe === undefined ? {} : { rememberMe }),
   });
@@ -177,6 +181,35 @@ describe.each(directions)("%s에서 시작해 %s에서 이어받기", (from, to)
       expect(cookies(res)).toEqual([]);
       expect(await storedExpiry(token)).toBe(before);
     }
+  });
+
+  it("비활성 업무 계정의 세션은 이어받은 쪽 /api/me에서 403이다", async () => {
+    const { a, b } = pair(from, to);
+    await passwordLogin(a, undefined, "inactive-user");
+    const res = await b("GET", "/api/me");
+    expect(res.status).toBe(403);
+    expect(res.body).toMatchObject({
+      code: "FORBIDDEN",
+      message: "활성화된 업무 계정이 아닙니다",
+    });
+    expect(cookies(res)).toEqual([]);
+  });
+
+  it("갱신 대상 세션으로 /api/me를 부르면 DB expires_at만 늘리고 Set-Cookie가 없다", async () => {
+    const { a, b, jar } = pair(from, to);
+    await passwordLogin(a);
+    const token = sessionToken(jar);
+    await setExpiry(token, "6 days -1 minute");
+    const before = await storedExpiry(token);
+
+    const res = await b("GET", "/api/me");
+    expect(res.status).toBe(200);
+    expect(cookies(res)).toEqual([]);
+    const after = await storedExpiry(token);
+    expect(after).not.toBe(before);
+    expect(
+      Math.abs(Date.parse(after ?? "") - (Date.now() + 7 * DAY)),
+    ).toBeLessThan(60_000);
   });
 
   it("OIDC state는 시작한 쪽과 다른 쪽에서 콜백을 처리한다", async () => {

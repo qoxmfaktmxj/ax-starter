@@ -265,6 +265,26 @@ describe("api-diff", () => {
     expect(bad.status).toBe(1);
   });
 
+  it("/api/me permissions는 집합으로 비교하고 다른 배열은 순서를 본다", () => {
+    const me = (permissions: string[], other: string[] = ["a", "b"]) =>
+      rec({ path: "/api/me", body: { permissions, other } });
+    const r = run(
+      [me(["emp.read", "audit.read"])],
+      [me(["audit.read", "emp.read"])],
+    );
+    expect(r.stderr).toBe("");
+    expect(r.status).toBe(0);
+    const missing = run([me(["emp.read", "audit.read"])], [me(["emp.read"])]);
+    expect(missing.status).toBe(1);
+    const otherOrder = run([me(["x"], ["a", "b"])], [me(["x"], ["b", "a"])]);
+    expect(otherOrder.status).toBe(1);
+    const elsewhere = run(
+      [rec({ body: { permissions: ["a", "b"] } })],
+      [rec({ body: { permissions: ["b", "a"] } })],
+    );
+    expect(elsewhere.status).toBe(1);
+  });
+
   it("인증 경로 밖의 state 필드는 값이 다르면 실패한다", () => {
     const r = run(
       [rec({ body: { state: "A".repeat(32) } })],

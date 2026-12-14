@@ -5,7 +5,8 @@ use ax_kernel::{
     actor::{Actor, DataScope},
     layers,
 };
-use axum::http::HeaderMap;
+use axum::http::{HeaderMap, StatusCode, header};
+use serde::Serialize;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -108,4 +109,55 @@ async fn lookup(
         authz_version: row.authz_version,
         correlation_id,
     })
+}
+
+/// 기기 연결 화면의 승인자 상태. TS `packages/server/auth/auth.ts` `Reviewer`와 같은 JSON이다.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(tag = "status", rename_all = "kebab-case")]
+pub enum Reviewer {
+    SignIn,
+    Forbidden,
+    Ready { account: String },
+}
+
+/// TS `getDesktopReviewer`: 데스크톱이 아닌 브라우저 세션, 그 세션 사용자의 `local-oidc` 계정,
+/// 활성 업무 계정이 모두 있어야 ready다. 업무 계정 확인이 401/403이면 forbidden이다.
+pub async fn desktop_reviewer(
+    pool: &PgPool,
+    headers: &HeaderMap,
+    cfg: &Config,
+) -> Result<Reviewer, ApiProblem> {
+    if !headers.contains_key(header::COOKIE) || headers.contains_key(header::AUTHORIZATION) {
+        return Ok(Reviewer::SignIn);
+    }
+    let resolved = session::resolve(pool, headers, cfg, RefreshMode::Internal).await?;
+    let Some(browser) = resolved.session else {
+        return Ok(Reviewer::SignIn);
+    };
+    let linked = sqlx::query_scalar!(
+        "SELECT a.account_id FROM account a JOIN session s ON s.user_id = a.user_id
+         WHERE a.user_id = $1 AND s.id = $2 AND s.desktop_authorized = false
+           AND a.provider_id = 'local-oidc'
+         LIMIT 1",
+        browser.user_id,
+        browser.id
+    )
+    .fetch_optional(pool)
+    .await
+    .map_err(|error| db_error(&error))?;
+    let Some(account) = linked else {
+        return Ok(Reviewer::SignIn);
+    };
+    match resolve(pool, headers, cfg).await {
+        Ok(_) => Ok(Reviewer::Ready { account }),
+        Err(problem)
+            if matches!(
+                problem.status,
+                StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN
+            ) =>
+        {
+            Ok(Reviewer::Forbidden)
+        }
+        Err(problem) => Err(problem),
+    }
 }

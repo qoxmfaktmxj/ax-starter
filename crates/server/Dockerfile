@@ -3,6 +3,7 @@ WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
 COPY .sqlx .sqlx
 COPY crates/auth crates/auth
+COPY crates/groupware crates/groupware
 COPY crates/kernel crates/kernel
 COPY crates/server crates/server
 ENV SQLX_OFFLINE=true
