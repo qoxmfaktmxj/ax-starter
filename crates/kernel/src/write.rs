@@ -130,12 +130,15 @@ pub fn require_grant(
 /// TS `approvalWrite`. 한 트랜잭션에서
 /// 1. actor 잠금 `pg_advisory_xact_lock(hashtextextended(<actorId>, 0))`(TS와 같은 소문자 하이픈 UUID 문자열),
 /// 2. `app_users` FOR SHARE 재조회, 없음/비활성/권한 버전 변경은 403 "현재 업무 권한을 확인하세요.",
-/// 3. `required` 권한마다 [`require_grant`],
+/// 3. `required` 권한마다 [`require_grant`](403이 404/422보다 먼저 나온다),
 /// 4. `f(tx, current)` 실행 후 성공이면 커밋, 오류면 롤백한다.
 ///
 /// 어느 단계든 실패하면 롤백 뒤 별도 연결로 실패 감사(action = `operation`, 403/404는 DENIED,
 /// 그 밖은 FAILED, 대상과 변경 필드는 빈 배열)를 쓰고 원래 오류를 돌려준다.
 /// 감사 쓰기가 실패하면 TS처럼 그 오류(500)를 돌려준다.
+///
+/// `required`는 TS 본문이 404/422 검사보다 먼저 `requireGrant`를 부를 때만 채운다. 그렇지 않으면
+/// `&[]`를 넘기고 클로저 안에서 TS와 같은 순서로 [`require_grant`]를 불러 오류 순서와 상태를 TS와 맞춘다.
 ///
 /// `f`는 `|tx, current| async move { ... (tx, result) }` 형태로 쓴다. `AsyncFnOnce(Tx, Actor)` 경계는
 /// 수명 인자가 있는 `Tx` 때문에 rustc가 Future의 Send를 증명하지 못해(axum 핸들러에서 쓸 수 없음)
