@@ -47,8 +47,14 @@
 	# 모듈 이관은 @rust path 목록에 정확 경로와 /*만 추가하고 scripts/caddy-order.mjs를 실행한다.
 	handle /api/* {
 		route {
-			@rust path /api/purchase-receipts /api/purchase-receipts/* /api/projects /api/audit /api/home /api/home/* /api/my-profile /api/my-profile/* /api/auth /api/auth/* /api/me /api/me/* /api/runtime-config /api/runtime-config/* /api/health /api/health/* /api/desktop-reviewer /api/desktop-reviewer/*
+			@rust path /api/purchase-receipts /api/purchase-receipts/* /api/projects /api/audit /api/home /api/home/* /api/my-profile /api/my-profile/* /api/auth /api/auth/* /api/me /api/me/* /api/runtime-config /api/runtime-config/* /api/health /api/health/* /api/desktop-reviewer /api/desktop-reviewer/* /api/files/*
 			reverse_proxy @rust api:8081 {
+				header_down Cache-Control "private, no-store"
+				header_down X-AX-Upstream rust
+			}
+			# 사원 첨부(Task 3.4). 사원 경로 전체를 옮기는 Task 4.3에서 지우고 @rust path에 /api/employees/*를 넣는다.
+			@rust_re path_regexp ^/api/employees/[^/]+/files$
+			reverse_proxy @rust_re api:8081 {
 				header_down Cache-Control "private, no-store"
 				header_down X-AX-Upstream rust
 			}

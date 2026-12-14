@@ -6,6 +6,8 @@
     "/api/audit": "rust",
     "/api/home": "rust",
     "/api/my-profile": "rust",
+    "/api/files": "rust",
+    "^/api/employees/[^/]+/files$": "rust",
     "/api/auth": "rust",
     "/api/me": "rust",
     "/api/runtime-config": "rust",

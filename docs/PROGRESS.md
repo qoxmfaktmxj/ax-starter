@@ -1404,3 +1404,69 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - `compose.groupware.yaml`: `api`에 demo 환경(OIDC_ISSUER `http://oidc.localhost:8188/default`)을 주고 `web`이 `api`에 `service_started`로 의존한다(api에 healthcheck가 없다). `docker compose -f compose.yaml -f compose.groupware.yaml --profile local config`에서 api OIDC_ISSUER가 수정 전 `http://host.docker.internal:8090/default`, 수정 후 demo issuer다. 격리 프로젝트 `ax-t33-gw`(이미지 이름 바꿈, 호스트 포트 없음)로 기동해 SSO 계정 org-manager, hr-admin, education-reviewer로 로그인한 뒤 `/api/home`, `/api/my-profile/view` 200, 웹 `/` 200(접근 불가 화면 아님)을 확인했다. 같은 스택에서 수정 전 환경의 api는 같은 세션에 403 "업무 계정이 없습니다"였다(`fix1-gw-sso-check.log`). 확인 뒤 `down --volumes --remove-orphans`.
 - `crates/server/Dockerfile`이 새 crate(`crates/approval`, `crates/org`)를 복사하지 않아 운영 이미지 빌드가 workspace member 누락으로 실패할 수 있었다. 두 COPY를 더하고 위 기동에서 이 Dockerfile로 release 빌드가 성공했다.
 - 검사: `cargo test -p ax-auth -p ax-approval -p ax-groupware -p ax-org` 75건 통과, `cargo test --workspace --locked` 176건 통과, `pnpm check` 0(아키텍처 480개 파일), `pnpm test` 34개 파일 247건, `home.test.ts` Next 18건, Rust 직접 18건 2회, `node scripts/api-diff.mjs home`: `home: next와 rust 기록 68건 일치`(Rust 2회 모두), Caddy 경유 home + me 34건, 전체 `pnpm test:api` 9개 파일 117건, e2e 4 spec 11건, `node scripts/lock-inventory.mjs` PASS. 로그인 레이트리밋 429가 두 번 나와(전체 test:api 1건, Rust 직접 1회) api 컨테이너를 재시작하고 다시 돌렸다.
+
+## 2026-12-15 Task 3.4 파일과 사원 단건 읽기 선행 이식 (ax-groupware::files)
+
+성공 기준은 `GET|POST /api/employees/[id]/files`, `GET /api/files/[id]/content`, `DELETE /api/files/[id]`를 Rust(`crates/groupware/src/files`)가 Next와 같은 HTTP 계약으로 처리하는 것이다. `pnpm api:diff files`는 차이가 0이어야 하고 내려받기는 바이트 sha256으로 비교한다. `tests/api/files.test.ts`는 Next, Rust 직접, Caddy 전환 뒤에 모두 통과해야 한다.
+
+- `tests/api/files.test.ts`(13건)는 다음을 확인한다.
+  - 익명 401과 다른 Origin 403의 순서, 권한별 403 문구 4개.
+  - 422: multipart가 아닌 요청, `multipart/form-data`에 `;`가 없는 요청, `file` 항목이 없거나 문자열인 요청("파일을 선택하세요").
+  - 500: 깨진 multipart, 빈 본문, boundary 없음. Node 24.21 `formData()`와 같다.
+  - 413 FILE_TOO_LARGE: 본문 5 MiB + 32 KiB 초과, 파일 5 MiB + 1, 빈 파일. 없는 사원은 크기보다 404가 먼저다.
+  - 확장자, MIME, magic byte 검사, 200자 자르기.
+  - 고정 시험 파일 면제와 그 밖의 격리.
+  - DB 행, object_key, 디스크 0600, 링크 수 1, 임시 파일 없음.
+  - 목록, 내려받기 헤더(`filename*=UTF-8''` encodeURIComponent, nosniff).
+  - `file.download STARTED`, `file.upload`, `file.delete`, `employee.sensitive_read` 감사.
+  - 격리와 만료된 면제 파일의 내려받기 403.
+  - 삭제 DELETE_PENDING과 다시 삭제.
+  - 파일명 정제, 행 범위 404와 403, EXPORT 첨부 404.
+  - uuid가 아닌 경로 id 500. 대문자, 중괄호, 하이픈 없는 id는 200이다.
+  - 감사 트리거로 row_version을 올렸을 때 409 CONFLICT "파일 상태가 변경됐습니다. 다시 시도하세요".
+  - Caddy에서 `GET /api/employees/<id>`가 next로 간다.
+- `tests/api/harness.ts`는 Buffer 본문을 `{bytes, sha256}`로 기록하고, `^`로 시작하는 `upstreams.json` 키를 정규식으로 본다.
+- `ax-org::employees`에 다음을 추가했다.
+  - `get_employee(pool, actor, id, for_export)`: 투영하고, 급여 읽기 권한이 있으면 호출마다 `employee.sensitive_read` 감사를 남긴다.
+  - `scope_filter`, `read_scope`.
+  - `current_salary_sql()`: basis.ts:9-17 조각, `$tz` 바인드.
+- `ax-groupware::files`에 다음을 추가했다.
+  - 목록, 업로드, 내려받기, 삭제.
+  - 삭제는 읽은 `row_version` 조건 UPDATE이고 0행이면 409다. advisory lock과 command_results는 쓰지 않는다.
+  - `apply_scan_result(pool, id, ScanVerdict)`.
+  - 경로 id는 Postgres `uuid_in`과 같은 형식만 받는다. 그 밖의 id는 TS 순서(권한, 범위) 뒤 500이다.
+- `ax-groupware::storage::FsStorage`는 다음을 한다.
+  - put은 키 검사, 표식 검사, `create_new` 0600 임시 파일, sha256, 크기 검사, 표식 재검사, 하드 링크 게시 순서다. 임시 파일은 언제나 지운다.
+  - get, delete를 제공한다. delete는 ENOENT를 무시한다.
+  - `new_object_key`를 제공한다.
+- 커널을 다음과 같이 바꿨다.
+  - `BoundedMultipart`는 part 머리글을 undici 7.29.1 `formData()`처럼 읽는다. filename*가 filename보다 우선하고, 따옴표 값은 %0A, %0D, %22만 풀고, type은 소문자로 바꾸며 범위 밖 바이트가 있으면 빈 문자열이다. 기대값은 Node 24.21로 쟀다(`output/task-3.4/formdata-vectors.log`).
+  - `AuditOutcome::Started`를 더했다.
+  - `layers::upload`는 응답 뒤 남은 요청 본문을 업로드 시간 한도 안에서 버리며 읽는다. 첫 Caddy 경유 실행에서 Content-Length 초과 413 요청이 502였다(`caddy-rust-run.log`). Caddy 로그는 `write: broken pipe`였다. hyper가 읽지 않은 본문을 두고 연결을 닫았기 때문이다. Node http 서버는 남은 본문을 버리며 읽는다. 시험 `early_rejection_drains_the_rest_of_the_upload_body`는 수정 전 401에서 0바이트를 읽어 실패했고(`red-drain.log`), 수정 뒤 401, 403, 413 모두 본문 끝까지 읽어 통과했다.
+- 서버 연결과 계약:
+  - 업로드 라우터(`ax_groupware::upload_router`, `layers::upload` 5 MiB + 32 KiB, 30초 503)는 `layers::standard` 밖에서 합치므로 2 MiB 한도와 504를 받지 않는다. 계약은 두 라우터를 합친 것이다.
+  - OpenAPI는 `listEmployeeFiles`, `uploadEmployeeFile`, `downloadEmployeeFile`, `deleteEmployeeFile`(태그 files)이다.
+- SQL 6개(`query_file!` 계열), `.sqlx` 6개.
+- Rust 시험:
+  - `crates/groupware/tests/storage.rs`는 Windows에서 7건 통과했다. `rust:1.100-bookworm` 컨테이너(Linux)에서는 unix 전용 0600, 링크 수 1, 심볼릭 링크 거절 3건을 더해 10건 통과했다(`linux-storage-test.log`).
+  - `crates/groupware/tests/files_scan.rs` 2건은 CLEAN, FAILED, INFECTED 결과, 다시 부름, 삭제 뒤, 면제, 없는 id를 확인한다.
+  - 단위 시험: pg_uuid, sanitize, encodeURIComponent(Node 값).
+  - 커널 layers는 16건이다.
+- 격리 Compose `ax-t34-dev` 결과:
+  - Next 기준선 13건 2회 통과(`next-run-5.log`, `next-run-6.log`).
+  - 구현 전 Rust는 12건 실패(`red-rust.log`).
+  - Rust 직접 13건 2회 통과(`rust-run-1.log`, `rust-run-2.log`).
+  - `node scripts/api-diff.mjs files`: `files: next와 rust 기록 84건 일치`(`api-diff.log`, `api-diff-2.log`).
+- Caddy 전환:
+  - `@rust path`에 `/api/files/*`를 넣었다. 같은 `route` 안 rust 프록시 뒤에 `@rust_re path_regexp ^/api/employees/[^/]+/files$` 프록시를 두었다(Task 4.3에서 지운다). `upstreams.json`도 바꿨다.
+  - `scripts/caddy-order.mjs`는 마지막 next 앞의 rust 프록시를 여러 개 받고, 각 프록시에 path 또는 path_regexp가 있어야 한다. 수정 전에는 새 Caddyfile에서 실패했다. 수정 뒤 PASS이고 `caddy adapt` 종료 코드는 0이다.
+  - 업로드, 목록, 내려받기, 삭제는 `x-ax-upstream: rust`, `GET /api/employees/<id>`는 next다(`upstream-check.log`).
+  - Caddy 경유 `files.test.ts` 13건 통과(`caddy-rust-run-2.log`).
+  - `pnpm e2e tests/e2e/workspace-system.spec.ts` 4건 통과. 이 spec은 첨부 목록을 `page.route`로 흉내 낸다.
+  - Caddy 경유 전체 `pnpm test:api` 10개 파일 130건 통과.
+  - next 복귀(Caddyfile, upstreams를 직전 커밋으로)에서 `files.test.ts` 13건이 통과했고, 그 뒤 rust로 되돌렸다.
+- `cargo test --workspace --locked` 193건 통과. `pnpm check` 종료 코드 0(check:rust, api:check 포함, 아키텍처 480개 파일). `pnpm test` 34개 파일 247건 통과. `node scripts/lock-inventory.mjs` PASS.
+- 남은 차이:
+  - Next는 내려받기에 Content-Length 없이 chunked로 보낸다. Rust는 brief대로 Content-Length를 보낸다. api:diff는 이 헤더를 비교하지 않는다.
+  - `file.upload` 감사 대상은 경로 id 원문이고 `employee.sensitive_read`는 정규화된 uuid다. 대문자나 중괄호 id일 때만 문자열이 다르다.
+  - multipart `Content-Transfer-Encoding`과 중복 Content-Disposition, 깨진 본문의 세부 분할은 undici와 다를 수 있다.
