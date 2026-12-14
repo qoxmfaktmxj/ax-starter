@@ -65,3 +65,37 @@ fn any_auth_secret_variable_satisfies_the_secret_requirement() {
 fn database_url_is_required() {
     assert!(load(&[("APP_PROFILE", "local")]).is_err());
 }
+
+// Better Auth 1.7.7 `create-context.mjs`: BETTER_AUTH_SECRETS 첫 항목, BETTER_AUTH_SECRET,
+// AUTH_SECRET, 기본값 순서로 서명 secret을 고른다.
+#[test]
+fn signing_secret_follows_better_auth_order() {
+    let secret = |vars: &[(&str, &str)]| {
+        let mut all = vec![("APP_PROFILE", "test"), DB];
+        all.extend_from_slice(vars);
+        load(&all).map(|config| config.signing_secret)
+    };
+    assert_eq!(
+        secret(&[
+            ("BETTER_AUTH_SECRETS", " 2: new-secret , 1:old-secret"),
+            ("BETTER_AUTH_SECRET", "legacy"),
+        ])
+        .unwrap(),
+        "new-secret"
+    );
+    assert_eq!(
+        secret(&[("BETTER_AUTH_SECRET", "legacy"), ("AUTH_SECRET", "auth")]).unwrap(),
+        "legacy"
+    );
+    assert_eq!(secret(&[("AUTH_SECRET", "auth")]).unwrap(), "auth");
+    assert_eq!(
+        secret(&[]).unwrap(),
+        "better-auth-secret-12345678901234567890"
+    );
+    for invalid in ["no-colon", "1:", "1:a,2", "1:a,"] {
+        assert!(
+            secret(&[("BETTER_AUTH_SECRETS", invalid)]).is_err(),
+            "{invalid}"
+        );
+    }
+}

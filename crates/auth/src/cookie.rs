@@ -2,6 +2,8 @@
 //!
 //! 값은 `encodeURIComponent(value + "." + base64(HMAC-SHA256(secret, value)))`이다.
 
+use std::{collections::HashMap, fmt};
+
 use base64::Engine as _;
 use base64::alphabet::STANDARD;
 use base64::engine::{DecodePaddingMode, GeneralPurpose, GeneralPurposeConfig};
@@ -18,6 +20,91 @@ pub struct Attrs {
     pub same_site_lax: bool,
     pub path: &'static str,
     pub secure: bool,
+}
+
+impl Attrs {
+    /// Better Auth `createCookieGetter` 기본 속성(HttpOnly, SameSite=Lax, Path=/).
+    pub fn better_auth(max_age: Option<i64>, secure: bool) -> Self {
+        Self {
+            max_age,
+            http_only: true,
+            same_site_lax: true,
+            path: "/",
+            secure,
+        }
+    }
+}
+
+/// Set-Cookie 헤더 한 줄. `value`는 이미 인코딩된 값이다(서명 쿠키는 [`sign`] 결과).
+/// 세션 토큰이 로그에 남지 않도록 `Debug`를 구현하지 않는다.
+#[derive(Clone, PartialEq, Eq)]
+pub struct SetCookie {
+    pub name: String,
+    pub value: String,
+    pub attrs: Attrs,
+}
+
+/// better-call 1.4.0 `cookies.mjs` `_serialize`와 같은 순서로 쓴다:
+/// Max-Age, Path, HttpOnly, Secure, SameSite. `__Secure-` 이름은 Secure를 붙인다.
+impl fmt::Display for SetCookie {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}={}", self.name, self.value)?;
+        if let Some(max_age) = self.attrs.max_age.filter(|age| *age >= 0) {
+            write!(f, "; Max-Age={max_age}")?;
+        }
+        if !self.attrs.path.is_empty() {
+            write!(f, "; Path={}", self.attrs.path)?;
+        }
+        if self.attrs.http_only {
+            f.write_str("; HttpOnly")?;
+        }
+        if self.attrs.secure || self.name.starts_with("__Secure-") {
+            f.write_str("; Secure")?;
+        }
+        if self.attrs.same_site_lax {
+            f.write_str("; SameSite=Lax")?;
+        }
+        Ok(())
+    }
+}
+
+/// Better Auth 쿠키 이름(`better-auth.<base>`). HTTPS 공개 주소면 `__Secure-` 접두사를 붙인다.
+pub fn name(base: &str, secure: bool) -> String {
+    let prefix = if secure { "__Secure-" } else { "" };
+    format!("{prefix}better-auth.{base}")
+}
+
+/// Cookie 헤더를 better-call `parseCookies`처럼 나눈다. 이름과 값의 앞뒤 공백을 지우고,
+/// 큰따옴표로 시작하는 값은 앞뒤 한 글자씩 떼며, 같은 이름은 처음 값을 쓴다.
+/// `tryDecode`는 하지 않는다. 값은 [`verify`]가 한 번만 디코딩한다.
+pub fn parse_header(header: &str) -> HashMap<String, String> {
+    let mut cookies = HashMap::new();
+    let mut index = 0;
+    while index < header.len() {
+        let Some(eq) = header[index..].find('=').map(|at| at + index) else {
+            break;
+        };
+        let end = match header[index..].find(';').map(|at| at + index) {
+            None => header.len(),
+            Some(end) if end < eq => {
+                index = header[..eq].rfind(';').map_or(0, |at| at + 1);
+                continue;
+            }
+            Some(end) => end,
+        };
+        let key = header[index..eq].trim();
+        if !cookies.contains_key(key) {
+            let mut value = header[eq + 1..end].trim();
+            if let Some(quoted) = value.strip_prefix('"') {
+                let mut chars = quoted.chars();
+                chars.next_back();
+                value = chars.as_str();
+            }
+            cookies.insert(key.to_owned(), value.to_owned());
+        }
+        index = end + 1;
+    }
+    cookies
 }
 
 /// 세션 쿠키 이름. HTTPS 공개 주소면 `__Secure-` 접두사를 붙인다.

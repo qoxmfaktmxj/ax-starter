@@ -8,6 +8,8 @@ publish = false
 workspace = true
 
 [dependencies]
+ax-kernel = { path = "../kernel" }
+axum = "0.8"
 base64 = "0.22"
 hex = "0.4"
 hmac = "0.12"
@@ -15,9 +17,14 @@ percent-encoding = "2"
 rand = "0.9"
 scrypt = { version = "0.11", default-features = false }
 sha2 = "0.10"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "time", "macros"] }
 subtle = "2"
+time = "0.3"
+tracing = "0.1"
 unicode-normalization = "0.1"
 
 [dev-dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "time", "macros", "migrate"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

@@ -54,6 +54,8 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 name = "ax-auth"
 version = "0.1.0"
 dependencies = [
+ "ax-kernel",
+ "axum",
  "base64 0.22.1",
  "hex",
  "hmac",
@@ -63,7 +65,11 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+ "sqlx",
  "subtle",
+ "time",
+ "tokio",
+ "tracing",
  "unicode-normalization",
 ]
 

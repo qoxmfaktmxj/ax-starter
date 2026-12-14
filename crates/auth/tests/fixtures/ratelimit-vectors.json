@@ -1,0 +1,145 @@
+{
+  "note": "scripts/ratelimit-vectors.mjs가 Better Auth 레이트리밋을 직접 호출해 만든 값이다.",
+  "betterAuthVersion": "1.7.7",
+  "config": {
+    "window": 60,
+    "max": 100,
+    "customRules": {
+      "/device/code": {
+        "window": 60,
+        "max": 12
+      },
+      "/sign-in/social": {
+        "window": 60,
+        "max": 30
+      },
+      "/sign-in/username": {
+        "window": 60,
+        "max": 30
+      }
+    }
+  },
+  "pluginRules": [
+    {
+      "id": "device-authorization",
+      "rules": [
+        {
+          "window": 300,
+          "max": 5
+        }
+      ]
+    }
+  ],
+  "response": {
+    "status": 429,
+    "contentType": "application/json",
+    "body": "{\"message\":\"Too many requests. Please try again later.\"}"
+  },
+  "probes": [
+    {
+      "path": "/sign-in/username",
+      "window": 60,
+      "max": 30
+    },
+    {
+      "path": "/sign-in/username/",
+      "window": 60,
+      "max": 30
+    },
+    {
+      "path": "/sign-in/email",
+      "window": 10,
+      "max": 3
+    },
+    {
+      "path": "/sign-in/social",
+      "window": 60,
+      "max": 30
+    },
+    {
+      "path": "/sign-up/email",
+      "window": 10,
+      "max": 3
+    },
+    {
+      "path": "/sign-out",
+      "window": 60,
+      "max": 100
+    },
+    {
+      "path": "/get-session",
+      "window": 60,
+      "max": 100
+    },
+    {
+      "path": "/callback/local-oidc",
+      "window": 60,
+      "max": 100
+    },
+    {
+      "path": "/device/code",
+      "window": 60,
+      "max": 12
+    },
+    {
+      "path": "/device",
+      "window": 300,
+      "max": 5
+    },
+    {
+      "path": "/device/token",
+      "window": 60,
+      "max": 100
+    },
+    {
+      "path": "/device/approve",
+      "window": 60,
+      "max": 100
+    },
+    {
+      "path": "/device/deny",
+      "window": 60,
+      "max": 100
+    },
+    {
+      "path": "/change-password",
+      "window": 10,
+      "max": 3
+    },
+    {
+      "path": "/change-email",
+      "window": 10,
+      "max": 3
+    },
+    {
+      "path": "/forget-password",
+      "window": 60,
+      "max": 3
+    },
+    {
+      "path": "/forget-password/x",
+      "window": 60,
+      "max": 3
+    },
+    {
+      "path": "/request-password-reset",
+      "window": 60,
+      "max": 3
+    },
+    {
+      "path": "/send-verification-email",
+      "window": 60,
+      "max": 3
+    },
+    {
+      "path": "/ok",
+      "window": 60,
+      "max": 100
+    },
+    {
+      "path": "/unknown",
+      "window": 60,
+      "max": 100
+    }
+  ]
+}

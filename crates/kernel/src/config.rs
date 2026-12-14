@@ -5,6 +5,8 @@ use anyhow::{Context, bail};
 const LOCAL_APP_ORIGIN: &str = "http://host.docker.internal:3000";
 const LOCAL_OIDC_ISSUER: &str = "http://host.docker.internal:8090/default";
 const LOCAL_OIDC_CLIENT_SECRET: &str = "local-secret";
+/// secret이 하나도 없을 때 Better Auth 1.7.7이 쓰는 값(`context/create-context.mjs`). fixture 프로필에서만 닿는다.
+const BETTER_AUTH_DEFAULT_SECRET: &str = "better-auth-secret-12345678901234567890";
 
 /// 실행 설정. 비밀값이 로그에 남지 않도록 `Debug`를 구현하지 않는다.
 #[derive(Clone)]
@@ -20,6 +22,9 @@ pub struct Config {
     pub auth_secrets: Option<String>,
     /// `BETTER_AUTH_SECRET`, 없으면 `AUTH_SECRET`.
     pub auth_secret: Option<String>,
+    /// Better Auth가 쿠키 서명에 쓰는 현재 secret: `BETTER_AUTH_SECRETS` 첫 항목, 없으면
+    /// `BETTER_AUTH_SECRET`, `AUTH_SECRET`, Better Auth 기본값 순서.
+    pub signing_secret: String,
     /// HTTP 클라이언트가 추가로 신뢰할 CA PEM 파일(`AX_EXTRA_CA_FILE`).
     pub extra_ca_file: Option<PathBuf>,
 }
@@ -51,6 +56,12 @@ impl Config {
                 "BETTER_AUTH_SECRETS, BETTER_AUTH_SECRET or AUTH_SECRET is required outside local and test profiles"
             );
         }
+        let signing_secret = match &auth_secrets {
+            Some(raw) => current_secret(raw)?,
+            None => auth_secret
+                .clone()
+                .unwrap_or_else(|| BETTER_AUTH_DEFAULT_SECRET.to_owned()),
+        };
         Ok(Self {
             database_url: get("DATABASE_URL").context("DATABASE_URL is required")?,
             bind_address: get("BIND_ADDRESS").unwrap_or_else(|| "127.0.0.1:3391".to_owned()),
@@ -62,6 +73,7 @@ impl Config {
             oidc_client_secret,
             auth_secrets,
             auth_secret,
+            signing_secret,
         })
     }
 
@@ -69,6 +81,20 @@ impl Config {
     pub fn is_fixture(&self) -> bool {
         is_fixture_profile(&self.profile)
     }
+}
+
+/// Better Auth `parseSecretsEnv`처럼 `<version>:<secret>` 목록의 첫 항목 secret을 돌려준다.
+/// 콜론이 없거나 secret이 비어 있으면 Better Auth처럼 기동을 멈춘다.
+fn current_secret(raw: &str) -> anyhow::Result<String> {
+    let mut secrets = raw
+        .split(',')
+        .map(|entry| match entry.trim().split_once(':') {
+            Some((_, value)) if !value.trim().is_empty() => Ok(value.trim().to_owned()),
+            _ => bail!("Invalid BETTER_AUTH_SECRETS entry. Expected format: <version>:<secret>"),
+        });
+    let current = secrets.next().context("BETTER_AUTH_SECRETS is empty")??;
+    secrets.try_for_each(|entry| entry.map(drop))?;
+    Ok(current)
 }
 
 fn is_fixture_profile(profile: &str) -> bool {
