@@ -42,6 +42,9 @@ pub async fn command::run<F, Fut>(tx: Tx, actor: &Actor, operation: &str, reques
     where F: FnOnce(Tx) -> Fut, Fut: Future<Output = (Tx, Result<serde_json::Value, ApiProblem>)> + Send;
     // request_id는 본문 원문 문자열(대소문자 그대로, z.uuid()와 같은 검증). 여러 단계 본문은 |mut tx| async move { let r = async { a(&mut tx).await?; b(&mut tx).await }.await; (tx, r) }.
     // 요청 DTO: snake_case 필드 + #[serde(rename_all = "camelCase")]. Valid<T>가 422 경로를 camelCase로 바꾼다. camelCase 변환과 다른 JSON 키는 422 경로 시험을 따로 둔다.
+    // TS W 래퍼(workspaceRoute/documentRoute, 인증 뒤 parse) 경로는 Valid<T> 대신 ax_kernel::http::{assert_json, read_json_or_null}과 ax_kernel::validate의 Zod 필드 빌더, write::approval_actor(무잠금 재조회)를 쓴다(Task 3.1 projects가 기준 구현). 모듈 안에 같은 헬퍼를 다시 만들지 않는다.
+    // 모든 모듈 라우트는 utoipa::path로 OpenAPI에 등록하고 pnpm api:check(openapi.json 갱신)를 통과한다(spec :72).
+    // SQL은 sql/<area>/<stmt>.sql 한 파일 한 문장(query_file!).
     // hash/audit Value를 만들 때 Map::remove 대신 shift_remove(serde_json preserve_order).
     // payload = 해당 operation의 hash_input(&req, &<Op>HashCtx). HashCtx에는 TS가 본문 밖에서 해시에 넣는 값(경로 id, 재조회 employeeId, 서버 계산 급여 값)을 명시한다. 재사용 409 IDEMPOTENCY_KEY_REUSED "같은 요청 ID의 내용이 다릅니다." (:136-140), 권한 변경 403 "권한이 변경되었습니다." (:133)
     // 성공 감사 changedFields 기본값 ["status","steps"](:120). 호출 측이 `changed_fields`로 명시하며 모듈별 값은 Task에 적는다.

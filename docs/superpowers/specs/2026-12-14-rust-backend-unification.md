@@ -117,7 +117,7 @@ Next와 Zod가 정해 주던 규칙을 Rust 생태계의 표준 도구와 공개
 | 영역 | TS 쪽 | Rust 표준 |
 | --- | --- | --- |
 | 웹 프레임워크 | Next Route Handler | Axum 0.8 + tower-http 미들웨어: `TraceLayer`, `TimeoutLayer`(30초, 504 `TIMEOUT`), JSON 본문 한도 2 MiB(Axum 기본 `DefaultBodyLimit`). 업로드 경로는 예외로 공통 타임아웃과 2 MiB를 쓰지 않고 TS 계약을 그대로 쓴다: 파일 5 MiB, multipart 전체 5 MiB + 32 KiB, 초과 413 `FILE_TOO_LARGE`, 30초 초과 503 `RETRY`, `SetRequestIdLayer`/`PropagateRequestIdLayer`(`x-request-id`), `CatchPanicLayer` |
-| 입력 검증 | Zod | serde(`deny_unknown_fields`는 Zod `strict`인 스키마에만) + `garde` 선언형 검증. 실패는 TS와 같은 422 `details`/`issues` 형태로 변환 |
+| 입력 검증 | Zod | serde(`deny_unknown_fields`는 Zod `strict`인 스키마에만) + `garde` 선언형 검증. 실패는 TS와 같은 422 `details`/`issues` 형태로 변환. TS W 래퍼(인증 뒤 parse, 깨진 JSON은 null로 Zod 판정, discriminatedUnion)처럼 garde로 표현할 수 없는 계약은 `ax_kernel::validate`의 Zod 메시지 빌더와 `ax_kernel::http`의 본문 읽기 함수 한 벌로 처리하고 모듈마다 다시 만들지 않는다(Task 3.1 리뷰) |
 | DB | Drizzle | SQLx `query!`/`query_as!` 컴파일 시 검사, 오프라인 `.sqlx` 커밋(`cargo sqlx prepare --workspace --check`) |
 | 오류/로그 | 직접 구현 | 라이브러리 크레이트 `thiserror`, 바이너리 `anyhow`, 로그 `tracing` JSON(비밀값, 개인정보 필드 기록 금지) |
 | API 명세 | Zod 계약 | utoipa + utoipa-axum(라우트와 명세를 한 곳에서) |
