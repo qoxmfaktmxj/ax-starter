@@ -27,6 +27,8 @@ allow = [
     "Unicode-3.0",
     "Zlib",
 ]
+# lettre(SMTP 메시지 작성 builder 기능)가 쓰는 quoted_printable만 0BSD를 허용한다.
+exceptions = [{ allow = ["0BSD"], crate = "quoted_printable" }]
 
 [bans]
 multiple-versions = "warn"

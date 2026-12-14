@@ -1504,3 +1504,33 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
   - `cargo test -p ax-kernel -p ax-groupware -p ax-org` 통과(커널 layers 22건, storage 8건, files_upload 1건, files_scan 2건). Linux 컨테이너 storage: 11건 통과.
   - `cargo test --workspace --locked`: 201건 통과. `pnpm check`: 종료 코드 0(아키텍처 480개 파일).
   - `pnpm test`: 34개 파일 247건 통과. `node scripts/lock-inventory.mjs`: PASS. `scripts/test-clients.ps1 -Stage Web`은 코디네이터가 맡아 돌리지 않았다.
+
+## 2026-12-15 Task 3.5 메일 이관 (ax-groupware::mail)
+
+- 경로: `GET /api/mail`, `POST /api/mail`, `POST /api/mail/open`. TS `packages/server/mail/{service.ts,account.ts,imap.ts}`와 두 route의 순서를 그대로 옮겼다.
+  - 보내기: `mailCompose.parse`(422), `mailAccount`(403/503), 한 트랜잭션에서 actor advisory 잠금, `app_users` FOR SHARE 재조회, `mail.use` 재확인, `sent_mail(owner_id, request_id)` 비교(내용이 다르면 409 `IDEMPOTENCY_KEY_REUSED`) 또는 `submitting` 예약. 새 예약만 SMTP로 보내고, 상태와 `mail.send` 감사(SUCCESS/FAILED/UNKNOWN, `["state"]`)를 한 트랜잭션에 쓴다. SMTP와 두 번째 트랜잭션은 `layers::spawn_in_request`로 돌려 요청이 끊겨도 끝까지 한다.
+  - 요청 ID는 원문 그대로 `$2::text::uuid`로 넘긴다(TS와 같다).
+  - SMTP는 lettre(`Tls::None`은 시험 사서함, `secure`는 Wrapper, 그 밖은 STARTTLS 필수, 20초). 분류: 4xx/5xx 응답, 클라이언트 판단 오류, 연결 거절, DNS 실패, 봉투 주소 오류는 failed, 그 밖(시간 초과, 끊김, TLS)은 unknown.
+  - 받은편지함은 async-imap과 mail-parser. 연결과 명령 실패는 503 `MAIL_UNAVAILABLE`, uidValidity 불일치와 없는 uid는 404, 10 MiB 초과는 413 `MAIL_TOO_LARGE`.
+  - 커널: `Config`에 `mail_config_file`(`AX_MAIL_CONFIG_FILE`, 빈 값은 없음)과 `mail_fixture`(`AX_MAIL_FIXTURE == "1"`), `AuditOutcome::Unknown`.
+  - Zod 4.6 메시지와 길이(코드 포인트)를 재현했다. 단위 시험 기대값은 Node 24, Zod 4.6.6으로 쟀다(`output/task-3.5/zod-verify.ts`).
+  - SQL 6개, `.sqlx` 6개, OpenAPI `listMail`, `sendMail`, `openMail`(태그 mail).
+- 시험: `tests/api/mail.test.ts` 4건, `tests/api/command-handoff.test.ts`에 `mail.send` 요청 ID 인계(Next 단독, next/rust 동시 20회).
+  - `scripts/api-diff.mjs`: `/api/mail` 기록의 받은편지함 id(`uidValidity:uid`)를 `<inbox-key>`로 정규화한다. greenmail uidValidity가 실행마다 다르다.
+- 격리 Compose `ax-t35-dev` 결과:
+  - Next 기준선 4건 2회 통과, 기준선끼리 api-diff 64건 일치. 구현 전 `AX_RECORD_SIDE=rust` 4건 모두 실패(`red-rust.log`).
+  - Rust 직접 4건 통과(`rust-run-1.log`). `node scripts/api-diff.mjs mail`: `mail: next와 rust 기록 64건 일치`.
+  - Caddy `@rust path`에 `/api/mail /api/mail/*`, `upstreams.json` rust. `node scripts/caddy-order.mjs` PASS, `caddy adapt` 종료 코드 0. `GET /api/mail`, `GET /api/mail?box=sent`, `POST /api/mail`, `POST /api/mail/open` 모두 `x-ax-upstream: rust`(`upstream-check.log`).
+  - Caddy 경유 `mail.test.ts` 4건과 `command-handoff.test.ts` 18건 통과(rust 인계 사례 포함, 건너뜀 0).
+  - next 복귀(Caddyfile, upstreams를 직전 커밋으로)에서 `mail.test.ts` 4건 통과, 그 뒤 rust로 되돌렸다.
+  - `pnpm e2e tests/e2e/groupware-mail.spec.ts tests/e2e/groupware-entry.spec.ts tests/e2e/flow-draft-nav.spec.ts` 11건 통과.
+  - Caddy 경유 전체 `pnpm test:api` 11개 파일 139건 통과. 첫 실행은 로그인 429로 auth 9건이 실패해(`test-api-all-429.log`) api 컨테이너를 재시작하고 다시 돌렸다.
+- `cargo test --workspace --locked` 213건 통과. `pnpm test` 247건 통과. `node scripts/lock-inventory.mjs` PASS(Rust 잠금 2곳).
+- `pnpm check`: 종료 코드 0(check:rust, cargo deny, api:check 포함, 아키텍처 480개 파일). lettre `builder` 기능의 `quoted_printable 0.5.2`가 0BSD라 `deny.toml`에 이 crate 한정 예외를 두었다(0BSD 전역 허용은 하지 않는다).
+- `scripts/test-clients.ps1 -Stage Web`: 종료 코드 1. integration 161건, test:api 139건 통과. e2e는 161건 통과, 1건 건너뜀, `chat-live.spec.ts:70` 1건 실패다. 실패 원인은 자체 로그인의 429(`X-Retry-After: 58`)다. 같은 IP 로그인 버킷을 test:api 뒤쪽 파일과 앞선 e2e가 함께 썼다. 단독 실행은 통과했다(`e2e-chat-live.log`).
+- 남은 차이:
+  - nodemailer 10은 ECONNREFUSED를 ESOCKET으로 바꿔 TS 실행에서는 연결 거절이 unknown이다. Rust는 brief대로 failed다.
+  - STARTTLS 미지원, 맞는 인증 방식 없음 같은 lettre 클라이언트 오류는 failed다.
+  - HTML만 있는 메일의 텍스트 변환은 mail-parser 규칙이다(mailparser html-to-text와 다를 수 있다).
+  - Message-ID는 RFC 2047 해독을 하지 않는다. `AX_EXTRA_CA_FILE`은 아직 읽지 않는다(webpki 루트만).
+  - 커널 `Fields::trimmed`는 UTF-16 단위로 센다. 메일은 코드 포인트로 직접 센다.
