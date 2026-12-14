@@ -1,0 +1,78 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- audit/service.ts:20-31 listAuditEvents. 시각은 JS toISOString 형식(UTC, 밀리초 3자리)으로 낸다.\n-- 경계는 drizzle이 보내는 것과 같은 ISO 문자열을 timestamptz로 바꿔 비교한다(포함 경계).\nSELECT id, actor_id, to_char(occurred_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS \"occurred_at!\",\n       correlation_id, action, outcome, subject_ids, source, client, changed_fields\nFROM audit_events\nWHERE ($1::text IS NULL OR occurred_at >= $1::text::timestamptz)\n  AND ($2::text IS NULL OR occurred_at <= $2::text::timestamptz)\nORDER BY occurred_at DESC\nLIMIT $3\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "actor_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "occurred_at!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "correlation_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "action",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "outcome",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "subject_ids",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 7,
+        "name": "source",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 8,
+        "name": "client",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "changed_fields",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      null,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "254058d3f7d4094ba391de64b505da110e879e9a07176e7c598fee780a4c8bd5"
+}

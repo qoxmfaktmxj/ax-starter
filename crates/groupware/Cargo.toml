@@ -11,8 +11,10 @@ workspace = true
 ax-auth = { path = "../auth" }
 ax-kernel = { path = "../kernel" }
 axum = "0.8"
+form_urlencoded = "1"
 serde = { version = "1", features = ["derive"] }
-sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "macros"] }
+serde_json = "1"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "macros", "uuid", "json"] }
 tokio = { version = "1", features = ["fs"] }
 tracing = "0.1"
 utoipa = { version = "5", features = ["uuid"] }
@@ -21,7 +23,6 @@ uuid = { version = "1", features = ["serde"] }
 
 [dev-dependencies]
 http-body-util = "0.1"
-serde_json = "1"
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "time", "uuid", "macros", "migrate"] }
 time = "0.3"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

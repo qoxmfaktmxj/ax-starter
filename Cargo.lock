@@ -97,6 +97,7 @@ dependencies = [
  "ax-auth",
  "ax-kernel",
  "axum",
+ "form_urlencoded",
  "http-body-util",
  "serde",
  "serde_json",
