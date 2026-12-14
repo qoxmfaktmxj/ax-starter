@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- files/service.ts:157-170 읽은 행 버전일 때만 삭제 대기로 바꾼다.\nUPDATE file_objects\nSET state = 'DELETE_PENDING', deleted_at = now(), row_version = $2 + 1\nWHERE id = $1 AND row_version = $2\nRETURNING id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f7e807393ceb8e5287f3073b091ed0a4d06b76cec0db8bb5a4968b6f46fe3518"
+}

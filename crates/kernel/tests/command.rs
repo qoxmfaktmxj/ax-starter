@@ -446,6 +446,7 @@ async fn audit_outcomes_use_ts_strings(pool: PgPool) {
         AuditOutcome::Success,
         AuditOutcome::Denied,
         AuditOutcome::Failed,
+        AuditOutcome::Started,
     ] {
         audit::write_failure(&pool, AuditEvent::new(&actor, "x", outcome))
             .await
@@ -456,7 +457,7 @@ async fn audit_outcomes_use_ts_strings(pool: PgPool) {
             .fetch_all(&pool)
             .await
             .unwrap();
-    assert_eq!(outcomes, ["DENIED", "FAILED", "SUCCESS"]);
+    assert_eq!(outcomes, ["DENIED", "FAILED", "STARTED", "SUCCESS"]);
 }
 
 // ---------- 요청 ID 원문 키 ----------

@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- files/service.ts:184-205 applyFileScanResult. 검사 대기 격리 파일에만 결과를 쓴다.\nUPDATE file_objects\nSET state = $2, scan_status = $3, row_version = row_version + 1\nWHERE id = $1 AND state = 'QUARANTINED' AND scan_status = 'NOT_SCANNED' AND deleted_at IS NULL\nRETURNING id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Varchar",
+        "Varchar"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "ca8bcd3194d4cac38ae9e641402abf275d9265cf937c1aed52ca2729c197e46e"
+}

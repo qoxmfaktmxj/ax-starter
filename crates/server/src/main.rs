@@ -26,11 +26,22 @@ struct AppState {
 )]
 struct Contract;
 
-/// 업무 크레이트 라우터. 라우트의 `utoipa::path`가 `Contract`에 합쳐져 /openapi.json과 계약 파일이 된다.
+/// 업무 크레이트 라우터(공통 계층 `layers::standard`). 라우트의 `utoipa::path`가 `Contract`에 합쳐져
+/// /openapi.json과 계약 파일이 된다.
 fn modules() -> OpenApiRouter<AppState> {
     OpenApiRouter::with_openapi(Contract::openapi())
         .merge(ax_groupware::router())
         .merge(ax_ops::router())
+}
+
+/// 업로드 계층(`layers::upload`)을 이미 씌운 업무 라우터. `layers::standard` 밖에서 합친다.
+fn uploads() -> OpenApiRouter<AppState> {
+    ax_groupware::upload_router()
+}
+
+/// /openapi.json과 계약 파일: 두 라우터의 경로 전체.
+fn contract() -> utoipa::openapi::OpenApi {
+    modules().merge(uploads()).into_openapi()
 }
 
 struct SessionSchemes;
@@ -58,7 +69,7 @@ impl utoipa::Modify for SessionSchemes {
 async fn main() -> anyhow::Result<()> {
     match env::args().nth(1).as_deref() {
         Some("openapi") => {
-            println!("{}", modules().into_openapi().to_pretty_json()?);
+            println!("{}", contract().to_pretty_json()?);
             Ok(())
         }
         Some("serve") => serve().await,
@@ -125,7 +136,9 @@ async fn serve() -> anyhow::Result<()> {
         db: ax_kernel::db::connect(&config).await?,
         config: Arc::clone(&config),
     };
-    let (modules, contract) = modules().split_for_parts();
+    let (modules, _) = modules().split_for_parts();
+    let (uploads, _) = uploads().split_for_parts();
+    let contract = contract();
     let app = layers::standard(
         Router::new()
             .route("/api/purchase-receipts", get(receipts::list))
@@ -139,6 +152,7 @@ async fn serve() -> anyhow::Result<()> {
             .merge(Router::from(ax_auth::router()))
             .merge(modules),
     )
+    .merge(uploads)
     .layer(axum::middleware::map_response(
         |response: axum::response::Response| async {
             ([(header::CACHE_CONTROL, "private, no-store")], response).into_response()

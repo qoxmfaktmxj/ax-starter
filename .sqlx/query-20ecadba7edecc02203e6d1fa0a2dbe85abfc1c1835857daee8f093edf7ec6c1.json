@@ -1,0 +1,91 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- employees/service.ts:149-190 getEmployee. $2, $3은 scope_filter의 조직, 사원(ALL은 둘 다 NULL).\n-- monthly_salary는 salary_sql.rs current_salary_sql()의 $tz를 $4로 바꾼 것과 같다(read.rs 시험이 확인한다).\nSELECT \"employees\".\"id\", \"employees\".\"employee_no\", \"employees\".\"name\", \"employees\".\"org_id\",\n       \"organizations\".\"name\" AS \"org_name\", \"employees\".\"position\",\n       \"employees\".\"hire_date\"::text AS \"hire_date!\", \"employees\".\"status\",\n       \"employees\".\"retired_on\"::text AS \"retired_on\", \"employees\".\"email\",\n       (\n    select \"payroll_profiles\".\"monthly_salary\" from \"payroll_profiles\"\n    where \"payroll_profiles\".\"employee_id\" = \"employees\".\"id\" and \"payroll_profiles\".\"status\" = 'ACTIVE'\n      and \"payroll_profiles\".\"effective_from\" <= least((current_timestamp at time zone $4)::date, \"employees\".\"retired_on\")\n    order by \"payroll_profiles\".\"effective_from\" desc limit 1\n  )::text AS \"monthly_salary\",\n       \"employees\".\"row_version\"\nFROM \"employees\"\nINNER JOIN \"organizations\" ON \"organizations\".\"id\" = \"employees\".\"org_id\"\nWHERE \"employees\".\"id\" = $1 AND \"employees\".\"deleted_at\" IS NULL\n  AND ($2::uuid IS NULL OR \"employees\".\"org_id\" = $2)\n  AND ($3::uuid IS NULL OR \"employees\".\"id\" = $3)\nLIMIT 1\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_no",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "org_name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "position",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "hire_date!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "status",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 8,
+        "name": "retired_on",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "email",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 10,
+        "name": "monthly_salary",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "row_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      null,
+      false,
+      null,
+      false
+    ]
+  },
+  "hash": "20ecadba7edecc02203e6d1fa0a2dbe85abfc1c1835857daee8f093edf7ec6c1"
+}

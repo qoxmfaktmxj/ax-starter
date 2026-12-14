@@ -7,7 +7,7 @@ use axum::{
     body::{Body, Bytes},
     error_handling::HandleErrorLayer,
     extract::{DefaultBodyLimit, FromRequest, Request},
-    http::{HeaderName, HeaderValue, StatusCode, header},
+    http::{HeaderMap, HeaderName, HeaderValue, StatusCode, header},
     middleware::{self, Next},
     response::{IntoResponse, Response},
 };
@@ -186,13 +186,14 @@ where
             tracing::error!("upload_route_without_layer");
             ApiProblem::internal()
         })?;
-        let boundary = request
+        let content_type = request
             .headers()
             .get(header::CONTENT_TYPE)
             .and_then(|value| value.to_str().ok())
             .filter(|value| value.starts_with("multipart/form-data;"))
-            .and_then(|value| multer::parse_boundary(value).ok())
             .ok_or_else(|| ApiProblem::invalid("파일 요청 형식이 올바르지 않습니다"))?;
+        // boundary가 없으면 TS `formData()`가 실패해 500이다. 본문 한도 판정은 그 전에 한다.
+        let boundary = multer::parse_boundary(content_type).ok();
         let declared = request
             .headers()
             .get(header::CONTENT_LENGTH)
@@ -213,6 +214,7 @@ where
                 }
             })?
             .to_bytes();
+        let boundary = boundary.ok_or_else(ApiProblem::internal)?;
         let mut multipart = multer::Multipart::new(
             futures_util::stream::iter([Ok::<Bytes, Infallible>(bytes)]),
             boundary,
@@ -224,9 +226,8 @@ where
             .await
             .map_err(|_| ApiProblem::internal())?
         {
-            let name = field.name().map(str::to_owned);
-            let file_name = field.file_name().map(str::to_owned);
-            let content_type = field.content_type().map(ToString::to_string);
+            let (name, file_name, content_type) =
+                form_data_headers(field.headers()).ok_or_else(ApiProblem::internal)?;
             let mut data = Vec::new();
             while let Some(chunk) = field.chunk().await.map_err(|_| ApiProblem::internal())? {
                 data.extend_from_slice(&chunk);
@@ -235,7 +236,7 @@ where
                 }
             }
             fields.push(UploadField {
-                name,
+                name: Some(name),
                 file_name,
                 content_type,
                 bytes: Bytes::from(data),
@@ -243,4 +244,182 @@ where
         }
         Ok(Self { fields })
     }
+}
+
+/// part 머리글의 (name, filename, File type). Node fetch `formData()`(undici 7.29.1
+/// `parseMultipartFormDataHeaders`, `parseContentDispositionAttribute`)와 `File` 생성자의 type 정리를
+/// 따른다. multer는 본문을 part로 나누는 데만 쓴다. 형식 오류는 `None`(TS는 TypeError, 500)이다.
+/// filename이 없는 part는 문자열 항목이라 type이 없다.
+fn form_data_headers(headers: &HeaderMap) -> Option<(String, Option<String>, Option<String>)> {
+    let (name, file_name) =
+        content_disposition(headers.get(header::CONTENT_DISPOSITION)?.as_bytes())?;
+    let Some(file_name) = file_name else {
+        return Some((name, None, None));
+    };
+    let content_type = match headers.get(header::CONTENT_TYPE) {
+        None => "text/plain".to_owned(),
+        Some(value) => {
+            let bytes = value.as_bytes().trim_ascii_end();
+            if bytes.iter().all(|byte| (0x20..=0x7e).contains(byte)) {
+                String::from_utf8_lossy(bytes).to_ascii_lowercase()
+            } else {
+                String::new()
+            }
+        }
+    };
+    Some((name, Some(file_name), Some(content_type)))
+}
+
+/// undici `isToken`: ASCII에서 제어 문자, 공백, 탭, `isTSpecial`(중괄호는 들지 않는다)을 뺀 것.
+fn is_token(byte: u8) -> bool {
+    byte > 31 && byte < 127 && !b"()<>@,;:\\\"/[]?= \t".contains(&byte)
+}
+
+fn take<'a>(input: &'a [u8], position: &mut usize, keep: impl Fn(u8) -> bool) -> &'a [u8] {
+    let start = *position;
+    while input.get(*position).is_some_and(|byte| keep(*byte)) {
+        *position += 1;
+    }
+    &input[start..*position]
+}
+
+/// `new TextDecoder()`: 잘못된 UTF-8은 U+FFFD로 바꾸고 맨 앞 BOM을 뺀다.
+fn text_decode(bytes: &[u8]) -> String {
+    let text = String::from_utf8_lossy(bytes);
+    text.strip_prefix('\u{feff}').unwrap_or(&text).to_owned()
+}
+
+/// `content-disposition` 값: form-data 뒤 속성들. filename*가 있으면 순서와 관계없이 그것을 쓴다.
+fn content_disposition(value: &[u8]) -> Option<(String, Option<String>)> {
+    let mut position = 0;
+    if !take(value, &mut position, is_token).eq_ignore_ascii_case(b"form-data") {
+        return None;
+    }
+    let (mut name, mut file_name, mut extended) = (None, None, false);
+    while position < value.len() {
+        let Some((key, text, is_extended)) = attribute(value, &mut position)? else {
+            break;
+        };
+        if key == "name" {
+            name = Some(text);
+        } else if key == "filename" && (is_extended || !extended) {
+            extended |= is_extended;
+            file_name = Some(text);
+        }
+    }
+    // 속성을 더 읽지 못한 자리가 줄 끝이 아니면 undici는 "expected CRLF"로 실패한다.
+    (position == value.len()).then_some(())?;
+    Some((name?, file_name))
+}
+
+type Attribute = Option<(String, String, bool)>;
+
+/// 속성 하나. 더 읽을 속성이 없으면 `Some(None)`, 형식 오류는 `None`.
+fn attribute(input: &[u8], position: &mut usize) -> Option<Attribute> {
+    if input.get(*position) == Some(&b';') {
+        *position += 1;
+    }
+    take(input, position, |byte| byte == b' ' || byte == b'\t');
+    let key = take(input, position, |byte| {
+        is_token(byte) && byte != b'=' && byte != b'*'
+    });
+    if key.is_empty() {
+        return Some(None);
+    }
+    let key = String::from_utf8_lossy(key).to_ascii_lowercase();
+    let extended = input.get(*position) == Some(&b'*');
+    if extended {
+        *position += 1;
+    }
+    if input.get(*position) != Some(&b'=') {
+        return Some(None);
+    }
+    *position += 1;
+    take(input, position, |byte| byte == b' ' || byte == b'\t');
+    let text = if extended {
+        let raw = take(input, position, |byte| {
+            !matches!(byte, b' ' | b'\r' | b'\n' | b';')
+        });
+        let utf8 = raw.len() >= 5
+            && raw[..3].eq_ignore_ascii_case(b"utf")
+            && raw[3] == b'-'
+            && raw[4] == b'8';
+        if !utf8 {
+            return None;
+        }
+        decode_uri_component(&text_decode(raw.get(7..).unwrap_or_default()))?
+    } else if input.get(*position) == Some(&b'"') {
+        *position += 1;
+        let quoted = take(input, position, |byte| {
+            !matches!(byte, b'\n' | b'\r' | b'"')
+        });
+        if input.get(*position) != Some(&b'"') {
+            return None;
+        }
+        *position += 1;
+        replace_ignore_case(
+            &replace_ignore_case(&text_decode(quoted), "%0A", "\n"),
+            "%0D",
+            "\r",
+        )
+        .replace("%22", "\"")
+    } else {
+        text_decode(take(input, position, |byte| is_token(byte) && byte != b';'))
+    };
+    Some(Some((key, text, extended)))
+}
+
+/// ASCII 대소문자를 무시하는 치환(JS `replace(/%0A/ig, ...)`).
+fn replace_ignore_case(text: &str, pattern: &str, with: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(index) = rest.char_indices().map(|(index, _)| index).find(|index| {
+        rest.get(*index..*index + pattern.len())
+            .is_some_and(|slice| slice.eq_ignore_ascii_case(pattern))
+    }) {
+        out.push_str(&rest[..index]);
+        out.push_str(with);
+        rest = &rest[index + pattern.len()..];
+    }
+    out.push_str(rest);
+    out
+}
+
+/// JS `decodeURIComponent`. 잘못된 퍼센트 인코딩이나 UTF-8이면 `None`(URIError).
+fn decode_uri_component(text: &str) -> Option<String> {
+    let hex = |slice: &[u8]| -> Option<u8> {
+        match slice {
+            [b'%', high, low] if high.is_ascii_hexdigit() && low.is_ascii_hexdigit() => {
+                u8::from_str_radix(std::str::from_utf8(&[*high, *low]).ok()?, 16).ok()
+            }
+            _ => None,
+        }
+    };
+    let bytes = text.as_bytes();
+    let mut out = String::with_capacity(text.len());
+    let mut index = 0;
+    while index < bytes.len() {
+        if bytes[index] != b'%' {
+            let next = text[index..].chars().next()?;
+            out.push(next);
+            index += next.len_utf8();
+            continue;
+        }
+        let lead = hex(bytes.get(index..index + 3)?)?;
+        let count = match lead {
+            0x00..=0x7f => 0,
+            0xc0..=0xdf => 1,
+            0xe0..=0xef => 2,
+            0xf0..=0xf7 => 3,
+            _ => return None,
+        };
+        let mut octets = vec![lead];
+        for step in 1..=count {
+            let at = index + 3 * step;
+            octets.push(hex(bytes.get(at..at + 3)?)?);
+        }
+        out.push_str(std::str::from_utf8(&octets).ok()?);
+        index += 3 * (count + 1);
+    }
+    Some(out)
 }

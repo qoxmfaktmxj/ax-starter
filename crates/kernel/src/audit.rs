@@ -11,6 +11,8 @@ pub enum AuditOutcome {
     Success,
     Denied,
     Failed,
+    /// 처리를 시작했다(TS `writeAudit(ctx, "file.download", "STARTED", ...)`, files/[id]/content/route.ts:17).
+    Started,
 }
 
 impl AuditOutcome {
@@ -19,6 +21,7 @@ impl AuditOutcome {
             Self::Success => "SUCCESS",
             Self::Denied => "DENIED",
             Self::Failed => "FAILED",
+            Self::Started => "STARTED",
         }
     }
 }

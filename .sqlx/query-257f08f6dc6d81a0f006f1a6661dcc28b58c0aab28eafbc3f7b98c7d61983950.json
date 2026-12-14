@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- files/service.ts:56-73 첨부 행. 면제(waived)면 30일 기한을 둔다.\nINSERT INTO file_objects (id, owner_kind, owner_id, original_name, size, content_type, sha256, backend_id,\n                          object_key, state, scan_status, waiver_by, waiver_reason, waiver_expires_at)\nVALUES ($1, 'EMPLOYEE', $2, $3, $4, $5, $6, 'fs', $7,\n        CASE WHEN $8 THEN 'AVAILABLE' ELSE 'QUARANTINED' END,\n        CASE WHEN $8 THEN 'WAIVED' ELSE 'NOT_SCANNED' END,\n        CASE WHEN $8 THEN 'system:local-fixture-policy' END,\n        CASE WHEN $8 THEN 'LOCAL_SYNTHETIC_FIXTURE' END,\n        CASE WHEN $8 THEN now() + interval '30 days' END)\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Int8",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "257f08f6dc6d81a0f006f1a6661dcc28b58c0aab28eafbc3f7b98c7d61983950"
+}

@@ -1,0 +1,82 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- files/service.ts:122-126, :143-147 파일 행. 내려받기 판정(:130-134)의 면제 기한은 DB 시각과 비교한다.\nSELECT id, owner_kind, owner_id, original_name, size, content_type, object_key, state, row_version,\n       deleted_at IS NOT NULL AS \"deleted!\",\n       COALESCE(scan_status = 'CLEAN'\n                OR (scan_status = 'WAIVED' AND waiver_expires_at > now()), false) AS \"permitted_scan!\"\nFROM file_objects\nWHERE id = $1\nLIMIT 1\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "owner_kind",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "owner_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "original_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "size",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 5,
+        "name": "content_type",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "object_key",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 7,
+        "name": "state",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 8,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 9,
+        "name": "deleted!",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 10,
+        "name": "permitted_scan!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "291deec76c23f80decb22dff75f5f1fdf0837ce3fb9462a56a83f74f90c4f378"
+}

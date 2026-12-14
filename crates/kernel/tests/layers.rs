@@ -102,6 +102,25 @@ fn app() -> Router {
             }),
         )
         .route(
+            "/upload-fields",
+            post(|upload: BoundedMultipart| async move {
+                Json(
+                    upload
+                        .fields
+                        .iter()
+                        .map(|field| {
+                            json!({
+                                "name": field.name,
+                                "fileName": field.file_name,
+                                "contentType": field.content_type,
+                                "bytes": field.bytes.len(),
+                            })
+                        })
+                        .collect::<Vec<_>>(),
+                )
+            }),
+        )
+        .route(
             "/upload-slow",
             post(|_: BoundedMultipart| async {
                 tokio::time::sleep(Duration::from_secs(31)).await;
@@ -296,4 +315,117 @@ async fn authorized_oversize_upload_is_file_too_large() {
     let (response, bytes) = send(oversize_upload(ORIGIN, true)).await;
     assert_eq!(response.status(), StatusCode::PAYLOAD_TOO_LARGE);
     assert_eq!(problem(&bytes)["code"], "FILE_TOO_LARGE");
+}
+
+fn raw_upload(content_type: &str, body: &str) -> Request<Body> {
+    Request::post("/upload-fields")
+        .header(header::CONTENT_TYPE, content_type)
+        .body(Body::from(body.to_owned()))
+        .unwrap()
+}
+
+/// 한 part의 머리글로 만든 본문. 기대값은 Node 24.21 fetch `Response.formData()`(undici 7.29.1)로 잰 값이다.
+fn part(headers: &str) -> Request<Body> {
+    raw_upload(
+        &format!("multipart/form-data; boundary={BOUNDARY}"),
+        &format!("--{BOUNDARY}\r\n{headers}\r\n\r\nabc\r\n--{BOUNDARY}--\r\n"),
+    )
+}
+
+async fn fields(request: Request<Body>) -> Value {
+    let (response, bytes) = send(request).await;
+    assert_eq!(response.status(), StatusCode::OK, "{bytes:?}");
+    serde_json::from_slice(&bytes).unwrap()
+}
+
+#[tokio::test]
+async fn multipart_prefix_without_boundary_is_internal_like_form_data() {
+    let (response, bytes) = send(raw_upload(
+        "multipart/form-data; charset=utf-8",
+        &format!("--{BOUNDARY}--\r\n"),
+    ))
+    .await;
+    assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+    assert_eq!(problem(&bytes)["code"], "INTERNAL");
+}
+
+#[tokio::test]
+async fn part_headers_follow_undici_form_data() {
+    // filename 있는 part는 File이고 Content-Type이 없으면 text/plain, File 생성자처럼 소문자로 바꾼다.
+    assert_eq!(
+        fields(part(
+            r#"Content-Disposition: form-data; name="file"; filename="a.png""#
+        ))
+        .await,
+        json!([{ "name": "file", "fileName": "a.png", "contentType": "text/plain", "bytes": 3 }])
+    );
+    assert_eq!(
+        fields(part(
+            "Content-Disposition: form-data; name=\"file\"; filename=\"a.png\"\r\nContent-Type: IMAGE/PNG  "
+        ))
+        .await[0]["contentType"],
+        "image/png"
+    );
+    // ASCII 밖 문자가 있으면 빈 문자열이다.
+    assert_eq!(
+        fields(part(
+            "Content-Disposition: form-data; name=\"file\"; filename=\"a.png\"\r\nContent-Type: image/p\u{e9}ng"
+        ))
+        .await[0]["contentType"],
+        ""
+    );
+    // 따옴표 값의 %22, %0A, %0D만 되돌린다(브라우저 인코딩). 백슬래시는 그대로 둔다.
+    assert_eq!(
+        fields(part(
+            r#"Content-Disposition: form-data; name="file"; filename="a%22b%0a%0Dc%41\d.png""#
+        ))
+        .await[0]["fileName"],
+        "a\"b\n\rc%41\\d.png"
+    );
+    // filename*는 순서와 관계없이 filename보다 우선하고 decodeURIComponent로 푼다.
+    assert_eq!(
+        fields(part(
+            "Content-Disposition: form-data; filename*=UTF-8''%EB%B3%B4.png; name=file; filename=\"x.png\""
+        ))
+        .await[0]["fileName"],
+        "보.png"
+    );
+    // 빈 filename도 File이다. filename이 없으면 문자열 항목이다.
+    assert_eq!(
+        fields(part(
+            r#"Content-Disposition: form-data; name="file"; filename="""#
+        ))
+        .await[0]["fileName"],
+        ""
+    );
+    assert_eq!(
+        fields(part(r#"Content-Disposition: form-data; name="note""#)).await,
+        json!([{ "name": "note", "fileName": null, "contentType": null, "bytes": 3 }])
+    );
+}
+
+#[tokio::test]
+async fn malformed_part_headers_are_internal_like_form_data() {
+    for headers in [
+        // 닫는 따옴표 없음(백슬래시 이스케이프를 모른다)
+        r#"Content-Disposition: form-data; name="file"; filename="a\"b.png""#,
+        // filename*는 utf-8만
+        "Content-Disposition: form-data; name=\"file\"; filename*=latin1''a.png",
+        // decodeURIComponent URIError
+        "Content-Disposition: form-data; name=\"file\"; filename*=UTF-8''%E0%A4.png",
+        // name 없음
+        r#"Content-Disposition: form-data; filename="a.png""#,
+        // form-data가 아님
+        r#"Content-Disposition: attachment; name="file""#,
+        // Content-Disposition 없음
+        "Content-Type: image/png",
+    ] {
+        let (response, bytes) = send(part(headers)).await;
+        assert_eq!(
+            response.status(),
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "{headers}"
+        );
+        assert_eq!(problem(&bytes)["code"], "INTERNAL");
+    }
 }
