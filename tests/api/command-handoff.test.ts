@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
+import { chatCommand } from "../../packages/contracts/chat";
 import { projectCommand } from "../../packages/contracts/projects";
 import {
   api,
@@ -471,6 +472,332 @@ describe("mail.send: sent_mail 요청 ID", () => {
           [...mailStates].every((s) => ["submitting", "accepted"].includes(s)),
         ).toBe(true);
       }, 120_000);
+    },
+  );
+});
+
+// 채팅 명령(chat/service.ts changeChat). command_results 인라인 멱등이다. 해시는 sha256(JSON.stringify(
+// [재조회 employeeId, chatCommand.parse(body)]))이고, 다른 본문은 409 CONFLICT "이미 사용한 요청 ID입니다."다.
+// 같은 계정의 동시 요청은 app_users FOR UPDATE 행 잠금으로 직렬화되어 늦은 쪽이 저장 결과를 돌려준다.
+// 시험 전용 조직, 직원 세 명, 계정 하나(HR_ADMIN, 보관 설정 권한)를 만든다.
+const CHAT_PATH = "/api/chat";
+const CHAT_TAG = "chat36h";
+const CHAT_USER = "api-handoff-chat";
+const chatReply = z
+  .object({
+    roomId: z.uuid().optional(),
+    seq: z.number().int().optional(),
+    days: z.number().int().optional(),
+    version: z.number().int().optional(),
+  })
+  .strict();
+let chatter: Client;
+let chatterId: string;
+let chatPeople: string[] = [];
+let chatRetention: { days: number; version: number; expired_through: Date };
+
+function chatPost(side: Side, body: unknown) {
+  return api.via(side, chatter).request("POST", CHAT_PATH, body);
+}
+function chatOutcome(res: ApiResponse) {
+  if (res.status === 200)
+    return { status: 200, body: chatReply.parse(res.body) };
+  return outcome(res);
+}
+async function chatEffects(operation: string) {
+  const { rows } = await db.query(
+    `select
+       (select count(*) from chat_members where employee_id = $3)::int as rooms,
+       (select count(*) from chat_members m
+          where m.room_id in (select room_id from chat_members where employee_id = $3))::int as members,
+       (select count(*) from chat_messages where sender_id = $3)::int as messages,
+       (select coalesce(sum(notification_version), 0) from chat_members where employee_id = $3)::int as notifications,
+       (select version from chat_retention where id = 1)::int as retention,
+       (select count(*) from audit_events
+          where actor_id = $1 and action = $2 and outcome = 'SUCCESS')::int as audits,
+       (select count(*) from command_results
+          where actor_id = $1 and operation = $2)::int as results`,
+    [chatterId, operation, chatPeople[0]],
+  );
+  return rows[0] as Record<string, number>;
+}
+async function chatRoom() {
+  const res = await chatPost("next", {
+    action: "create",
+    requestId: randomUUID(),
+    title: "인계 기준 방",
+    employeeIds: [chatPeople[1]],
+  });
+  expect(res.status).toBe(200);
+  return chatReply.parse(res.body).roomId!;
+}
+async function chatCleanup() {
+  await db.query(
+    `delete from chat_rooms where id in (
+       select m.room_id from chat_members m join employees e on e.id = m.employee_id
+        where e.employee_no like $1)`,
+    [`${CHAT_TAG}%`],
+  );
+  await db.query(
+    `delete from command_results where actor_id in (
+       select id from app_users where issuer = 'local-password' and subject = $1)`,
+    [CHAT_USER],
+  );
+  await db.query(
+    `delete from app_users where issuer = 'local-password' and subject = $1`,
+    [CHAT_USER],
+  );
+  await db.query(`delete from "user" where username = $1`, [CHAT_USER]);
+  await db.query(`delete from employees where employee_no like $1`, [
+    `${CHAT_TAG}%`,
+  ]);
+  await db.query(`delete from organizations where code = $1`, [
+    CHAT_TAG.toUpperCase(),
+  ]);
+}
+const chatCases: Case[] = [
+  {
+    operation: "chat.create",
+    prepare: async () => (requestId) => ({
+      action: "create",
+      requestId,
+      title: " 인계 시험 방 ",
+      employeeIds: [chatPeople[2], chatPeople[1]],
+    }),
+    changed: (body) => ({ ...body, title: "다른 방" }),
+  },
+  {
+    operation: "chat.invite",
+    prepare: async () => {
+      const roomId = await chatRoom();
+      return (requestId) => ({
+        action: "invite",
+        requestId,
+        roomId,
+        employeeIds: [chatPeople[2]],
+        history: "all",
+      });
+    },
+    changed: (body) => ({ ...body, history: "sinceInvite" }),
+  },
+  {
+    operation: "chat.send",
+    prepare: async () => {
+      const roomId = await chatRoom();
+      return (requestId) => ({
+        action: "send",
+        requestId,
+        roomId,
+        body: "인계 시험 메시지",
+      });
+    },
+    changed: (body) => ({ ...body, body: "다른 메시지" }),
+  },
+  {
+    operation: "chat.notifications",
+    prepare: async () => {
+      const roomId = await chatRoom();
+      return (requestId) => ({
+        action: "notifications",
+        roomId,
+        requestId,
+        mode: "mentions",
+        version: 1,
+      });
+    },
+    changed: (body) => ({ ...body, mode: "off" }),
+  },
+  {
+    operation: "chat.retention",
+    // 요청마다 현재 보관 설정 버전이 필요하다. 일수는 0으로 두어 다른 시험의 대화를 가리지 않는다.
+    prepare: async () => {
+      const { rows } = await db.query(
+        `select version from chat_retention where id = 1`,
+      );
+      const version = rows[0].version as number;
+      return (requestId) => ({
+        action: "retention",
+        requestId,
+        days: 0,
+        version,
+      });
+    },
+    changed: (body) => ({ ...body, days: 30 }),
+  },
+];
+const chatBaseline = new Map<
+  string,
+  { effect: Record<string, number>; statuses: number[] }
+>();
+
+describe("chat: command_results 인라인 요청 ID", () => {
+  beforeAll(async () => {
+    await chatCleanup();
+    chatRetention = (
+      await db.query(
+        `select days, version, expired_through from chat_retention where id = 1`,
+      )
+    ).rows[0];
+    const org = randomUUID();
+    await db.query(
+      `insert into organizations (id, code, name) values ($1, $2, '인계 채팅 조직')`,
+      [org, CHAT_TAG.toUpperCase()],
+    );
+    chatPeople = [0, 1, 2].map(() => randomUUID());
+    for (const [i, id] of chatPeople.entries())
+      await db.query(
+        `insert into employees (id, employee_no, name, org_id, hire_date, email)
+         values ($1, $2, $3, $4, '2026-01-01', $5)`,
+        [
+          id,
+          `${CHAT_TAG}${i}`,
+          `인계채팅${i}`,
+          org,
+          `${CHAT_TAG}${i}@example.invalid`,
+        ],
+      );
+    chatter = await api.createUser({
+      username: CHAT_USER,
+      role: "HR_ADMIN",
+      orgId: org,
+      dataScope: "SELF",
+      employeeId: chatPeople[0],
+    });
+    // 나머지 두 직원도 채팅 계정이 있어야 초대할 수 있다(로그인은 하지 않는다).
+    for (const i of [1, 2])
+      await db.query(
+        `insert into app_users (issuer, subject, employee_id, org_id, role_code, data_scope)
+         values ('local-password', $1, $2, $3, 'PURCHASER', 'SELF')`,
+        [`${CHAT_USER}-${i}`, chatPeople[i], org],
+      );
+    const { rows } = await db.query(
+      `select id from app_users where issuer = 'local-password' and subject = $1`,
+      [CHAT_USER],
+    );
+    chatterId = rows[0].id;
+  });
+  afterAll(async () => {
+    await db.query(
+      `update chat_retention set days = $1, version = $2, expired_through = $3 where id = 1`,
+      [
+        chatRetention.days,
+        chatRetention.version,
+        chatRetention.expired_through,
+      ],
+    );
+    await db.query(
+      `delete from app_users where issuer = 'local-password' and subject = any($1)`,
+      [[1, 2].map((i) => `${CHAT_USER}-${i}`)],
+    );
+    await chatCleanup();
+  });
+
+  for (const c of chatCases)
+    it(`Next 단독 ${c.operation}: 재전송, 동시 요청, 다른 본문`, async () => {
+      const single = await c.prepare();
+      const requestId = randomUUID();
+      const before = await chatEffects(c.operation);
+      const first = await chatPost("next", single(requestId));
+      expect(first.status).toBe(200);
+      const effect = delta(before, await chatEffects(c.operation));
+      expect(effect.audits).toBe(1);
+      expect(effect.results).toBe(1);
+      const { rows } = await db.query(
+        `select payload_hash from command_results
+          where actor_id = $1 and operation = $2 and idempotency_key = $3`,
+        [chatterId, c.operation, requestId],
+      );
+      expect(rows[0]?.payload_hash).toBe(
+        createHash("sha256")
+          .update(
+            JSON.stringify([
+              chatPeople[0],
+              chatCommand.parse(single(requestId)),
+            ]),
+          )
+          .digest("hex"),
+      );
+      const again = await chatPost("next", single(requestId));
+      expect(chatOutcome(again)).toEqual(chatOutcome(first));
+      expect(delta(before, await chatEffects(c.operation))).toEqual(effect);
+
+      const pair = await c.prepare();
+      const pairId = randomUUID();
+      const pairBefore = await chatEffects(c.operation);
+      const [a, b] = await Promise.all([
+        chatPost("next", pair(pairId)),
+        chatPost("next", pair(pairId)),
+      ]);
+      expect(chatOutcome(a)).toEqual(chatOutcome(b));
+      expect(delta(pairBefore, await chatEffects(c.operation))).toEqual(effect);
+      chatBaseline.set(c.operation, { effect, statuses: [a.status, b.status] });
+
+      const reused = await chatPost("next", c.changed(single(requestId)));
+      expect(chatOutcome(reused)).toEqual({
+        status: 409,
+        body: { code: "CONFLICT", message: "이미 사용한 요청 ID입니다." },
+      });
+    });
+
+  describe.skipIf(!onRust(CHAT_PATH))(
+    "Next와 Rust 인계 (chat이 rust일 때)",
+    () => {
+      it("Caddy가 /api/chat을 rust로 보낸다", async () => {
+        const res = await chatter.request("GET", `${CHAT_PATH}?view=rooms`);
+        expect(res.status).toBe(200);
+        expectUpstream(res, CHAT_PATH);
+      });
+
+      it("Next가 저장한 대문자 요청 ID를 Rust가 그대로 찾는다", async () => {
+        const { effect } = chatBaseline.get("chat.create") ?? {};
+        expect(effect).toBeDefined();
+        const body = await chatCases[0].prepare();
+        const requestId = randomUUID().toUpperCase();
+        const before = await chatEffects("chat.create");
+        const first = await chatPost("next", body(requestId));
+        const replay = await chatPost("rust", body(requestId));
+        expect(chatOutcome(replay)).toEqual(chatOutcome(first));
+        expect(delta(before, await chatEffects("chat.create"))).toEqual(effect);
+      });
+
+      for (const c of chatCases) {
+        it(`${c.operation}: Next가 처리한 요청 ID를 Rust에 재전송`, async () => {
+          const { effect } = chatBaseline.get(c.operation) ?? {};
+          expect(effect).toBeDefined();
+          const body = await c.prepare();
+          const requestId = randomUUID();
+          const before = await chatEffects(c.operation);
+          const first = await chatPost("next", body(requestId));
+          const replay = await chatPost("rust", body(requestId));
+          expect(chatOutcome(replay)).toEqual(chatOutcome(first));
+          expect(delta(before, await chatEffects(c.operation))).toEqual(effect);
+          const reused = await chatPost("rust", c.changed(body(requestId)));
+          expect(chatOutcome(reused)).toEqual({
+            status: 409,
+            body: { code: "CONFLICT", message: "이미 사용한 요청 ID입니다." },
+          });
+        });
+
+        it(`${c.operation}: 같은 요청을 Next와 Rust에 동시에 ${ROUNDS}회`, async () => {
+          const recorded = chatBaseline.get(c.operation);
+          expect(recorded).toBeDefined();
+          for (let round = 0; round < ROUNDS; round++) {
+            const body = await c.prepare();
+            const requestId = randomUUID();
+            const before = await chatEffects(c.operation);
+            const [a, b] = await Promise.all([
+              chatPost("next", body(requestId)),
+              chatPost("rust", body(requestId)),
+            ]);
+            expect(recorded?.statuses).toContain(a.status);
+            expect(recorded?.statuses).toContain(b.status);
+            expect(chatOutcome(a)).toEqual(chatOutcome(b));
+            expect(delta(before, await chatEffects(c.operation))).toEqual(
+              recorded?.effect,
+            );
+          }
+        }, 120_000);
+      }
     },
   );
 });
