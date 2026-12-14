@@ -1295,3 +1295,16 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 격리 Compose `ax-t14-parity`(`output/task-1.4/parity.log`, 종료 코드 0): purchasing e2e 4건으로 입고 행을 만든 뒤 `node tests/integration/receipt-parity.mjs` 15개 입력 통과(hr-admin 403, page 오류 422, 구매 담당자 1행). Caddy 경유 `/api/purchase-receipts` 401은 `X-AX-Upstream: rust`, 서버가 만든 `x-request-id`와 본문 `correlationId`가 같았고, `/api/internal/receipt-access`는 404였다. 프로젝트 자원과 이미지를 정리했다.
 - `cargo test --workspace` 94건(auth 52, kernel 36, server 6), `pnpm check`(경계 477파일) 종료 코드 0, `pnpm test` 32개 파일 237건 통과.
 - `scripts/test-clients.ps1 -Stage Web`(`output/task-1.4/test-clients-web.log`, 종료 코드 0): 격리 PostgreSQL 63개 파일 161건(새 `request-context.test.ts` 9건 포함), `test:api` 4개 파일 35건, Chromium 162건 통과.
+
+## 2026-12-14 Rust 백엔드 단일화 1.5 공통 조회와 화면 인증 호출
+
+성공 기준은 `/api/me`, `/api/runtime-config`, `/api/health/live`, `/api/health/ready`, `/api/desktop-reviewer`를 Rust(`crates/groupware`)가 Next와 같은 HTTP 계약으로 처리하고(`pnpm api:diff me` 차이 0), Caddy 전환 전후와 next 복귀 상태에서 `pnpm test:api`가 통과하며, 화면이 better-auth 클라이언트 없이 `apps/web/app/auth-client.ts`(fetch)로 로그인, SSO 시작, 로그아웃을 하는 것이다.
+
+- 격리 Compose `ax-t15-dev`(검사 후 `down --volumes --remove-orphans`, 작업 이미지 제거). Next 기준선 `tests/api/me.test.ts` 16건 통과(기록 34건), Rust 구현 전 `AX_RECORD_SIDE=rust` 16건 모두 실패(404), 구현 후 16건 통과, `node scripts/api-diff.mjs me`: `next와 rust 기록 34건 일치`.
+- `/api/me` permissions는 TS가 Set 삽입 순서, Rust가 정렬 순서로 내보낸다. 계약상 집합이라 `scripts/api-diff.mjs`가 `/api/me`의 `permissions`만 정렬해 비교한다(`tests/unit/api-diff.test.ts`에 다른 경로와 다른 배열은 순서를 본다는 시험 추가).
+- `auth-handoff.test.ts` 양방향 2건 추가(비활성 계정 `/api/me` 403, 갱신 시점 세션의 `/api/me`는 DB `expires_at`만 7일로 늘리고 Set-Cookie 없음). 구현 전 next에서 rust 방향 2건 404 실패, 구현 후 16건 통과.
+- `ax_auth::context::desktop_reviewer`를 새로 두고 `/api/auth/device` 승인자 훅과 `/api/desktop-reviewer`가 함께 쓴다. `Config.file_root`(`FILE_ROOT`, 기본 `/data/files`)를 추가했다.
+- Caddy `@rust`에 네 경로와 하위 경로를 넣었다(`node scripts/caddy-order.mjs` PASS). 전환 후 `pnpm test:api` 5개 파일 55건, next로 되돌린 상태 55건, 다시 rust 55건 통과. next 복귀 첫 실행은 `auth.test.ts` 기기 연결 2건이 429였다. `/device` 레이트리밋(300초 5회)이 test 컨테이너 IP 버킷이고 Caddy가 X-Forwarded-For를 덮어써 시험이 버킷을 나눌 수 없다. api 재시작(메모리 버킷 초기화) 후 통과했고, 새 스택에서 도는 Web 단계는 영향이 없다.
+- e2e `session-handoff.spec.ts`: Caddy가 `/api/me`를 next로 보낼 때 로그인한 브라우저 세션을 저장(`AX_HANDOFF_PHASE=before`, 통과)하고 rust로 전환한 뒤 같은 세션으로 사원관리 24건과 같은 actorId를 확인(`after`, 통과). 평소 e2e에서는 건너뛴다.
+- `cargo test --workspace` 104건(auth 52, groupware 9, kernel 37, server 6), `pnpm check`(경계 477파일) 종료 코드 0, `pnpm test` 33개 파일 245건 통과.
+- `scripts/test-clients.ps1 -Stage Web`(`output/task-1.5/test-clients-web.log`, 종료 코드 0): 격리 PostgreSQL 63개 파일 161건, `test:api` 5개 파일 55건, Chromium 162건 통과와 1건 건너뜀(session-handoff). `-Stage Devices`(`output/task-1.5/test-clients-devices.log`, 종료 코드 0): WebView2 기기 코드/브라우저 SSO 승인, Windows 실창, 알림, 모바일, PWA 검사 통과.
