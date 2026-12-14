@@ -2,6 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { chatCommand } from "../../packages/contracts/chat";
+import { corporationCommand } from "../../packages/contracts/corporations";
+import { departmentCommand } from "../../packages/contracts/org-master";
 import { projectCommand } from "../../packages/contracts/projects";
 import {
   api,
@@ -800,4 +802,355 @@ describe("chat: command_results 인라인 요청 ID", () => {
       }
     },
   );
+});
+
+// 조직(Task 4.1). organization.update는 command_results 인라인 멱등이다(organization/service.ts:255-298).
+// 해시는 sha256(JSON.stringify([kind, targetId, employeeId, rowVersion]))이고 다른 본문은 409
+// IDEMPOTENCY_KEY_REUSED "같은 요청 ID에 다른 내용이 있습니다"다. 같은 계정의 동시 요청은 app_users FOR UPDATE
+// 행 잠금으로 직렬화된다. 감사 action은 organization.account 또는 organization.manager다.
+// org.master.save와 org.corporation.*는 공통 command()다(actor 잠금, 같은 해시는 저장 결과).
+// 시험 전용 조직, 법인, 계정의 코드와 issuer는 HOFF 접두사로 만들고 끝나면 지운다.
+const ORG_USER = "api-handoff-org";
+const ORG_TAG = "HOFF";
+type OrgCase = {
+  operation: string;
+  action: string;
+  path: string;
+  prepare: () => Promise<(requestId: string) => Record<string, unknown>>;
+  changed: (body: Record<string, unknown>) => Record<string, unknown>;
+  digest: (body: Record<string, unknown>) => string;
+  reused: { code: string; message: string };
+};
+let orgClient: Client;
+let orgActor: string;
+let orgHome: string;
+let orgEmployee: string;
+const sha256 = (value: unknown) =>
+  createHash("sha256").update(JSON.stringify(value)).digest("hex");
+const tag = () => `${ORG_TAG}-${randomUUID().slice(0, 8).toUpperCase()}`;
+
+function orgPost(side: Side, path: string, body: unknown) {
+  return api.via(side, orgClient).request("POST", path, body);
+}
+function orgOutcome(res: ApiResponse) {
+  if (res.status === 200) return { status: 200, body: res.body };
+  return outcome(res);
+}
+async function orgEffects(c: OrgCase) {
+  const { rows } = await db.query(
+    `select
+       (select coalesce(sum(row_version), 0) from app_users where issuer like $3)::int as accounts,
+       (select count(*) from organizations where code like $4)::int as orgs,
+       (select coalesce(sum(row_version), 0) from organizations where code like $4)::int as orgVersions,
+       (select count(*) from hr_corporations where code like $4)::int as corporations,
+       (select coalesce(sum(row_version), 0) from hr_corporations where code like $4)::int as corporationVersions,
+       (select count(*) from hr_corporation_assignments a join organizations o on o.id = a.org_id
+          where o.code like $4)::int as assignments,
+       (select count(*) from hr_corporation_assignments a join organizations o on o.id = a.org_id
+          where o.code like $4 and a.cancelled_at is not null)::int as cancelled,
+       (select count(*) from audit_events
+          where actor_id = $1 and action = $2 and outcome = 'SUCCESS')::int as audits,
+       (select count(*) from command_results
+          where actor_id = $1 and operation = $5)::int as results`,
+    [orgActor, c.action, `${ORG_USER}%`, `${ORG_TAG}-%`, c.operation],
+  );
+  return rows[0] as Record<string, number>;
+}
+async function orgRow(code: string) {
+  const { rows } = await db.query(
+    `insert into organizations (code, name) values ($1, '인계 조직') returning id`,
+    [code],
+  );
+  return rows[0].id as string;
+}
+async function corporationRow(code: string) {
+  const { rows } = await db.query(
+    `insert into hr_corporations (code, name) values ($1, '인계 법인') returning id`,
+    [code],
+  );
+  return rows[0].id as string;
+}
+async function orgCleanup() {
+  const orgs = `select id from organizations where code like $1`;
+  const like = [`${ORG_TAG}-%`];
+  await db.query(
+    `delete from hr_corporation_assignments where org_id in (${orgs})`,
+    like,
+  );
+  await db.query(`delete from hr_corporations where code like $1`, like);
+  await db.query(
+    `delete from command_results where actor_id in (
+       select id from app_users where issuer = 'local-password' and subject = $1)`,
+    [ORG_USER],
+  );
+  await db.query(
+    `delete from app_users where (issuer = 'local-password' and subject = $1)
+        or issuer like $2`,
+    [ORG_USER, `${ORG_USER}-%`],
+  );
+  await db.query(`delete from "user" where username = $1`, [ORG_USER]);
+  await db.query(
+    `update organizations set manager_employee_id = null, parent_id = null
+      where code like $1`,
+    like,
+  );
+  await db.query(`delete from employees where org_id in (${orgs})`, like);
+  await db.query(`delete from organizations where code like $1`, like);
+}
+const updateReused = {
+  code: "IDEMPOTENCY_KEY_REUSED",
+  message: "같은 요청 ID에 다른 내용이 있습니다",
+};
+const commandReused = {
+  code: "IDEMPOTENCY_KEY_REUSED",
+  message: "같은 요청 ID의 내용이 다릅니다.",
+};
+const updateDigest = (b: Record<string, unknown>) =>
+  sha256([b.kind, b.targetId, b.employeeId, b.rowVersion]);
+const orgCases: OrgCase[] = [
+  {
+    operation: "organization.update",
+    action: "organization.account",
+    path: "/api/organization",
+    // 요청마다 행 버전 1의 새 계정이 필요하다. issuer를 달리해 같은 사원을 연결해도 ALREADY_LINKED가 아니다.
+    prepare: async () => {
+      const { rows } = await db.query(
+        `insert into app_users (issuer, subject, org_id, role_code, data_scope)
+         values ($1, 'handoff', $2, 'ORG_MANAGER', 'ORG') returning id`,
+        [`${ORG_USER}-${randomUUID()}`, orgHome],
+      );
+      const targetId = rows[0].id as string;
+      return (requestId) => ({
+        requestId,
+        kind: "account",
+        targetId,
+        employeeId: orgEmployee,
+        rowVersion: 1,
+      });
+    },
+    changed: (body) => ({ ...body, employeeId: null }),
+    digest: updateDigest,
+    reused: updateReused,
+  },
+  {
+    operation: "organization.update",
+    action: "organization.manager",
+    path: "/api/organization",
+    prepare: async () => {
+      const targetId = await orgRow(tag());
+      const { rows } = await db.query(
+        `insert into employees (employee_no, name, org_id, hire_date)
+         values ($1, '인계 조직장', $2, '2026-01-01') returning id`,
+        [tag(), targetId],
+      );
+      const employeeId = rows[0].id as string;
+      return (requestId) => ({
+        requestId,
+        kind: "manager",
+        targetId,
+        employeeId,
+        rowVersion: 1,
+      });
+    },
+    changed: (body) => ({ ...body, employeeId: null }),
+    digest: updateDigest,
+    reused: updateReused,
+  },
+  {
+    operation: "org.master.save",
+    action: "org.master.save",
+    path: "/api/org-master",
+    prepare: async () => {
+      const code = tag();
+      return (requestId) => ({
+        requestId,
+        id: null,
+        rowVersion: null,
+        code: ` ${code} `,
+        name: " 인계 부서 ",
+        parentId: orgHome,
+      });
+    },
+    changed: (body) => ({ ...body, name: "다른 부서" }),
+    digest: (body) => sha256(departmentCommand.parse(body)),
+    reused: commandReused,
+  },
+  {
+    operation: "org.corporation.save",
+    action: "org.corporation.save",
+    path: "/api/org-master/corporations",
+    prepare: async () => {
+      const code = tag();
+      return (requestId) => ({
+        action: "save",
+        requestId,
+        id: null,
+        rowVersion: null,
+        code,
+        name: " 인계 법인 ",
+        businessNumber: null,
+      });
+    },
+    changed: (body) => ({ ...body, name: "다른 법인" }),
+    digest: (body) => sha256(corporationCommand.parse(body)),
+    reused: commandReused,
+  },
+  {
+    operation: "org.corporation.assign",
+    action: "org.corporation.assign",
+    path: "/api/org-master/corporations",
+    prepare: async () => {
+      const orgId = await orgRow(tag());
+      const corporationId = await corporationRow(tag());
+      return (requestId) => ({
+        action: "assign",
+        requestId,
+        orgId,
+        corporationId,
+        startsOn: "2099-01-01",
+        reason: " 인계 배정 ",
+        previousId: null,
+      });
+    },
+    changed: (body) => ({ ...body, startsOn: "2099-02-01" }),
+    digest: (body) => sha256(corporationCommand.parse(body)),
+    reused: commandReused,
+  },
+  {
+    operation: "org.corporation.cancel",
+    action: "org.corporation.cancel",
+    path: "/api/org-master/corporations",
+    prepare: async () => {
+      const orgId = await orgRow(tag());
+      const corporationId = await corporationRow(tag());
+      const { rows } = await db.query(
+        `insert into hr_corporation_assignments (org_id, corporation_id, starts_on, reason, registered_by)
+         values ($1, $2, '2099-01-01', '인계 예약', $3) returning id`,
+        [orgId, corporationId, orgActor],
+      );
+      const assignmentId = rows[0].id as string;
+      return (requestId) => ({
+        action: "cancel",
+        requestId,
+        orgId,
+        assignmentId,
+      });
+    },
+    changed: (body) => ({ ...body, orgId: randomUUID() }),
+    digest: (body) => sha256(corporationCommand.parse(body)),
+    reused: commandReused,
+  },
+];
+const orgBaseline = new Map<
+  OrgCase,
+  { effect: Record<string, number>; statuses: number[] }
+>();
+
+describe("org: 조직, 조직 기준, 법인 요청 ID", () => {
+  beforeAll(async () => {
+    await orgCleanup();
+    orgHome = await orgRow(`${ORG_TAG}-HOME`);
+    const { rows } = await db.query(
+      `insert into employees (employee_no, name, org_id, hire_date)
+       values ($1, '인계 사원', $2, '2026-01-01') returning id`,
+      [`${ORG_TAG}-EMP`, orgHome],
+    );
+    orgEmployee = rows[0].id;
+    orgClient = await api.createUser({
+      username: ORG_USER,
+      role: "HR_ADMIN",
+      orgId: orgHome,
+      dataScope: "ALL",
+    });
+    orgActor = (
+      await db.query(
+        `select id from app_users where issuer = 'local-password' and subject = $1`,
+        [ORG_USER],
+      )
+    ).rows[0].id;
+  });
+  afterAll(orgCleanup);
+
+  for (const c of orgCases)
+    it(`Next 단독 ${c.action}: 재전송, 동시 요청, 다른 본문`, async () => {
+      const single = await c.prepare();
+      const requestId = randomUUID();
+      const before = await orgEffects(c);
+      const first = await orgPost("next", c.path, single(requestId));
+      expect(first.status, JSON.stringify(first.body)).toBe(200);
+      const effect = delta(before, await orgEffects(c));
+      expect(effect.audits).toBe(1);
+      expect(effect.results).toBe(1);
+      const { rows } = await db.query(
+        `select payload_hash from command_results
+          where actor_id = $1 and operation = $2 and idempotency_key = $3`,
+        [orgActor, c.operation, requestId],
+      );
+      expect(rows[0]?.payload_hash).toBe(c.digest(single(requestId)));
+      const again = await orgPost("next", c.path, single(requestId));
+      expect(orgOutcome(again)).toEqual(orgOutcome(first));
+      expect(delta(before, await orgEffects(c))).toEqual(effect);
+
+      const pair = await c.prepare();
+      const pairId = randomUUID();
+      const pairBefore = await orgEffects(c);
+      const [a, b] = await Promise.all([
+        orgPost("next", c.path, pair(pairId)),
+        orgPost("next", c.path, pair(pairId)),
+      ]);
+      expect(orgOutcome(a)).toEqual(orgOutcome(b));
+      expect(delta(pairBefore, await orgEffects(c))).toEqual(effect);
+      orgBaseline.set(c, { effect, statuses: [a.status, b.status] });
+
+      const reused = await orgPost(
+        "next",
+        c.path,
+        c.changed(single(requestId)),
+      );
+      expect(orgOutcome(reused)).toEqual({ status: 409, body: c.reused });
+    });
+
+  for (const c of orgCases)
+    describe.skipIf(!onRust(c.path))(
+      `Next와 Rust 인계 ${c.action} (${c.path}가 rust일 때)`,
+      () => {
+        it("Next가 저장한 대문자 요청 ID를 Rust가 그대로 찾고 다른 본문은 409다", async () => {
+          const { effect } = orgBaseline.get(c) ?? {};
+          expect(effect).toBeDefined();
+          const body = await c.prepare();
+          const requestId = randomUUID().toUpperCase();
+          const before = await orgEffects(c);
+          const first = await orgPost("next", c.path, body(requestId));
+          const replay = await orgPost("rust", c.path, body(requestId));
+          expect(orgOutcome(replay)).toEqual(orgOutcome(first));
+          expect(delta(before, await orgEffects(c))).toEqual(effect);
+          const reused = await orgPost(
+            "rust",
+            c.path,
+            c.changed(body(requestId)),
+          );
+          expect(orgOutcome(reused)).toEqual({ status: 409, body: c.reused });
+        });
+
+        it(`같은 요청을 Next와 Rust에 동시에 ${ROUNDS}회`, async () => {
+          const recorded = orgBaseline.get(c);
+          expect(recorded).toBeDefined();
+          for (let round = 0; round < ROUNDS; round++) {
+            const body = await c.prepare();
+            const requestId = randomUUID();
+            const before = await orgEffects(c);
+            const [a, b] = await Promise.all([
+              orgPost("next", c.path, body(requestId)),
+              orgPost("rust", c.path, body(requestId)),
+            ]);
+            expect(recorded?.statuses).toContain(a.status);
+            expect(recorded?.statuses).toContain(b.status);
+            expect(orgOutcome(a)).toEqual(orgOutcome(b));
+            expect(delta(before, await orgEffects(c))).toEqual(
+              recorded?.effect,
+            );
+          }
+        }, 120_000);
+      },
+    );
 });
