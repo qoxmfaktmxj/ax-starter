@@ -56,6 +56,10 @@ pub async fn run(pool: &PgPool, dir: &Path) -> anyhow::Result<usize> {
             .fetch_one(pool)
             .await?;
 
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "일회 실행 CLI라 요청 취소가 없다"
+    )]
     let mut tx = pool.begin().await?;
     let mut applied = 0;
     for entry in journal

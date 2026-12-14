@@ -1,4 +1,4 @@
-#![allow(clippy::unwrap_used, clippy::expect_used)]
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::disallowed_methods)]
 
 //! Better Auth 1.7.7 세션 수명 호환 시험(`api/routes/session.mjs`, `db/internal-adapter.mjs`,
 //! `cookies/index.mjs`, bearer 플러그인과 프로젝트 `hooks.before`).

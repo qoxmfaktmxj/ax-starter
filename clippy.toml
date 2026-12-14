@@ -1,0 +1,8 @@
+disallowed-methods = [
+    { path = "sqlx_core::pool::Pool::begin", reason = "요청 경로는 ax_kernel::db::begin을 쓴다 (sqlx 0.8.6 BEGIN 취소 시 열린 트랜잭션 연결)" },
+    { path = "sqlx_core::pool::Pool::begin_with", reason = "요청 경로는 ax_kernel::db::begin을 쓴다 (sqlx 0.8.6 BEGIN 취소 시 열린 트랜잭션 연결)" },
+    { path = "sqlx_core::pool::Pool::try_begin", reason = "요청 경로는 ax_kernel::db::begin을 쓴다 (sqlx 0.8.6 BEGIN 취소 시 열린 트랜잭션 연결)" },
+    { path = "sqlx_core::pool::Pool::try_begin_with", reason = "요청 경로는 ax_kernel::db::begin을 쓴다 (sqlx 0.8.6 BEGIN 취소 시 열린 트랜잭션 연결)" },
+    { path = "sqlx_core::connection::Connection::begin", reason = "요청 경로는 ax_kernel::db::begin을 쓴다 (sqlx 0.8.6 BEGIN 취소 시 열린 트랜잭션 연결)" },
+    { path = "sqlx_core::acquire::Acquire::begin", reason = "요청 경로는 ax_kernel::db::begin을 쓴다 (sqlx 0.8.6 BEGIN 취소 시 열린 트랜잭션 연결)" },
+]

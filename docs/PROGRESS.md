@@ -1610,3 +1610,11 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
   - `cargo test --workspace --locked`: 240건 통과, 실패 0(`cargo-test-workspace.log`). `cargo fmt --all --check` 종료 코드 0. `cargo clippy --workspace --all-targets --locked -- -D warnings` 종료 코드 0.
   - 실서버 재현(`output/debug-my-profile/repro.mjs`): 같은 DB에 `ax-server migrate`, `seed` 뒤 Windows에서 `ax-server serve`를 띄우고 org-manager로 `/api/home`을 보내 0-11 ms 안에 끊은 다음 `/api/my-profile/view`를 1500회 불렀다. 수정 전 HEAD(06d1b5b) 바이너리: view 500 153건, api 로그 `SET TRANSACTION ISOLATION LEVEL must be called before any query` 156건. 수정 바이너리: view 200 1500건, DB 오류 0.
   - Web 단계 전체(`scripts/test-clients.ps1 -Stage Web`)는 이번에 다시 돌리지 않았다.
+
+### 요청 경로 pool.begin 사용을 clippy로 막기 (2026-12-15)
+
+- 루트 `clippy.toml` `disallowed-methods`: `sqlx_core::pool::Pool::{begin, begin_with, try_begin, try_begin_with}`, `sqlx_core::connection::Connection::begin`, `sqlx_core::acquire::Acquire::begin`. 이유 문구는 모두 `요청 경로는 ax_kernel::db::begin을 쓴다 (sqlx 0.8.6 BEGIN 취소 시 열린 트랜잭션 연결)`.
+- 예외: `db::begin`(허용하는 유일한 곳), `server/src/migrate.rs`, `seed/accounts.rs`, `seed/business.rs`(일회 실행 CLI)에 `#[expect(clippy::disallowed_methods, reason = ...)]`. 시험 파일 3개(`auth/tests/session.rs`, `kernel/tests/command.rs`, `kernel/tests/write.rs`)는 기존 allow 줄에 더했다.
+- `db::begin`: `tokio::spawn` 대신 `layers::spawn_in_request`(요청 ID)와 `in_current_span`(추적 span)을 쓴다. 작업 패닉(JoinError)은 `sqlx::Error::WorkerCrashed`로 바꾼다. 호출 측 `db_error`가 500으로 바꾼다.
+- lint 확인: `db.rs`에 다섯 가지 호출을 임시로 넣고 `cargo clippy --workspace --all-targets --locked -- -D warnings`를 돌렸다. 종료 코드 101, 기존 `pool.begin()`까지 6개 항목 모두 `use of a disallowed method`로 걸렸고 이유 문구가 6번 나왔다. 설정 경고(경로 해석 실패)는 0이었다(`output/debug-my-profile/clippy-probe.log`). 임시 호출은 지웠다.
+- 결과(격리 `ax-dbg-myprof` test-db, 마이그레이션 38개, 끝에 `down --volumes --remove-orphans`): `pnpm check:rust` 종료 코드 0(fmt, clippy `-D warnings`, cargo deny `advisories ok, bans ok, licenses ok, sources ok`, sqlx prepare --check). `#[expect]` 4곳이 미충족 경고 없이 통과했으므로 그 자리에서도 lint가 걸린다. `cargo test --workspace --locked` 240건 통과, 실패 0. `cargo test -p ax-kernel --test db` 3회 통과.

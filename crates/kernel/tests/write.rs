@@ -1,4 +1,4 @@
-#![allow(clippy::unwrap_used, clippy::expect_used)]
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::disallowed_methods)]
 
 //! 재인가 쓰기와 advisory lock. TS `packages/server/approvals/service.ts` `approvalActor`(:62-79),
 //! `has`/`requireGrant`(:80-89), `approvalWrite`(:90-111)와 같게 동작하는지 본다.

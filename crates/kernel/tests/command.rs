@@ -1,4 +1,4 @@
-#![allow(clippy::unwrap_used, clippy::expect_used)]
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::disallowed_methods)]
 
 //! 멱등 명령, 감사, 버전 검사. TS `packages/server/approvals/service.ts` `command()`(:112-171)와 같게 동작하는지 본다.
 //! 해시 벡터는 `scripts/command-vectors.mjs`가 TS 호출 지점에서 채집한 값이다.

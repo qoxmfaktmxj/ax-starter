@@ -238,6 +238,10 @@ pub(super) async fn seed(
     fixture_password: &str,
 ) -> anyhow::Result<()> {
     let hash = password::hash(fixture_password);
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "일회 실행 CLI라 요청 취소가 없다"
+    )]
     let mut tx = pool.begin().await?;
 
     for (id, code, name) in education_courses() {

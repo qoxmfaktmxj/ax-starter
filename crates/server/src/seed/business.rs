@@ -59,6 +59,10 @@ const FINANCE_ACCOUNTS: [(&str, &str, &str, bool); 15] = [
 
 pub(super) async fn seed(pool: &PgPool, fixture_password: &str) -> anyhow::Result<()> {
     let hash = password::hash(fixture_password);
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "일회 실행 CLI라 요청 취소가 없다"
+    )]
     let mut tx = pool.begin().await?;
     let org: Option<Uuid> =
         sqlx::query_scalar!("SELECT id FROM organizations WHERE id = $1", super::ORG_A)
