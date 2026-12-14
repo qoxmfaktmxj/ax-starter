@@ -13,13 +13,16 @@ import {
   type Client,
   db,
   expectUpstream,
+  RawBody,
 } from "./harness";
 
 // tests/integration/projects.test.ts를 HTTP로 옮긴 시험(모듈 계획 0.6절).
 // 로그인은 언제나 Caddy를 거친다. AX_RECORD_SIDE=rust면 /api/projects만 같은 쿠키로 api:8081에 직접 보낸다.
 // 목록 응답을 next와 rust 기록에서 같게 하려고 시험 전용 조직 두 개와 사원을 만들고 끝나면 지운다.
 // 원본의 project-test issuer 계정은 api.createUser로 바꿨다(SALES_MANAGER 3명, PURCHASER 1명, ORG 범위,
-// 그중 1명은 다른 조직). ALL 범위 분기를 보려고 ALL 범위 SALES_MANAGER 1명을 더 만든다.
+// 그중 1명은 다른 조직). ALL 범위 분기와 범위 403을 보려고 ALL, SELF 범위 SALES_MANAGER를 1명씩 더 만든다.
+// 조회 경로의 권한 버전 403(approvalActor 무잠금 재조회)은 요청 처리 중 두 조회 사이에 버전이 바뀔 때만
+// 나와 HTTP로는 결정적으로 재현할 수 없다. crates/kernel/tests/write.rs가 approval_actor로 시험한다.
 const rust = process.env.AX_RECORD_SIDE === "rust";
 const PATH = "/api/projects";
 const CODES = ["API-PRJ-A", "API-PRJ-B"];
@@ -29,9 +32,11 @@ const USERS = {
   outside: "api-prj-outside",
   buyer: "api-prj-buyer",
   all: "api-prj-all",
+  self: "api-prj-self",
 };
 const MISSING = "프로젝트, 작업 또는 사원을 찾을 수 없습니다.";
 const CONFLICT = "작업 상태가 변경됐습니다. 다시 조회하세요.";
+const SCOPE = "프로젝트를 처리할 조직 권한이 필요합니다.";
 
 const problem = z
   .object({ code: z.string(), message: z.string(), correlationId: z.uuid() })
@@ -224,6 +229,7 @@ beforeAll(async () => {
     outside: ["SALES_MANAGER", orgB, "ORG"],
     buyer: ["PURCHASER", orgA, "ORG"],
     all: ["SALES_MANAGER", orgA, "ALL"],
+    self: ["SALES_MANAGER", orgA, "SELF"],
   };
   for (const key of Object.keys(USERS) as (keyof typeof USERS)[]) {
     const [role, orgId, dataScope] = roles[key];
@@ -429,6 +435,8 @@ describe("조회", () => {
       "FORBIDDEN",
       "이 작업을 수행할 권한이 없습니다.",
     );
+    // 권한은 있으나 ALL, ORG 밖 범위(SELF)는 조직 권한 403이다(service.ts:30-51 scope).
+    expectProblem(await get(clients.self), 403, "FORBIDDEN", SCOPE);
   });
 
   it("ORG 범위는 자기 조직과 재직 사원만 본다", async () => {
@@ -755,6 +763,60 @@ describe("명령 오류", () => {
       "NOT_FOUND",
       MISSING,
     );
+  });
+
+  it("ALL, ORG 밖 범위는 쓰기 전 조직 권한 403이고 DENIED 감사를 남긴다", async () => {
+    const count = async () =>
+      (
+        await db.query(
+          `select count(*)::int as n from audit_events
+            where actor_id = $1 and action = 'projects.project' and outcome = 'DENIED'`,
+          [actors.self],
+        )
+      ).rows[0].n as number;
+    const before = await count();
+    expectProblem(
+      await post(clients.self, {
+        action: "project",
+        requestId: randomUUID(),
+        orgId: orgA,
+        title: "가상 범위 밖",
+        ownerId: owner,
+        budget: "1",
+      }),
+      403,
+      "FORBIDDEN",
+      SCOPE,
+    );
+    expect(await count()).toBe(before + 1);
+    const { rows } = await db.query(
+      `select count(*)::int as n from projects where title = '가상 범위 밖'`,
+    );
+    expect(rows[0].n).toBe(0);
+  });
+
+  it("깨진 JSON은 null 본문의 Zod 422, BOM이 앞에 붙은 본문은 그대로 읽는다", async () => {
+    expectZod(
+      await post(clients.manager, new RawBody('{"action":"project",')),
+      projectCommand,
+      null,
+    );
+    const body = {
+      action: "project",
+      requestId: randomUUID(),
+      orgId: orgA,
+      title: "가상 BOM 프로젝트",
+      ownerId: owner,
+      budget: "3",
+    };
+    const id = ok(
+      await post(clients.manager, new RawBody(`﻿${JSON.stringify(body)}`)),
+    );
+    const { rows } = await db.query(
+      `select title, budget::text from projects where id = $1`,
+      [id],
+    );
+    expect(rows).toEqual([{ title: "가상 BOM 프로젝트", budget: "3" }]);
   });
 });
 

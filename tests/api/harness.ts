@@ -92,6 +92,11 @@ function send(
   });
 }
 
+// JSON.stringify 없이 그대로 보내는 본문(깨진 JSON, BOM 시험용). 기록에는 { raw } 로 남긴다.
+export class RawBody {
+  constructor(readonly text: string) {}
+}
+
 export class Client {
   constructor(
     private readonly base: string,
@@ -104,7 +109,13 @@ export class Client {
     body?: unknown,
     headers: Record<string, string> = {},
   ): Promise<ApiResponse> {
-    const payload = body === undefined ? undefined : JSON.stringify(body);
+    const raw = body instanceof RawBody;
+    const payload =
+      body instanceof RawBody
+        ? body.text
+        : body === undefined
+          ? undefined
+          : JSON.stringify(body);
     const sent: Record<string, string> = {
       host: new URL(ORIGIN).host,
       origin: ORIGIN,
@@ -125,7 +136,7 @@ export class Client {
       if (value === "" || /Max-Age=0/i.test(line)) this.jar.delete(name);
       else this.jar.set(name, value);
     }
-    await this.record(method, path, payload, sent, res);
+    await this.record(method, path, payload, raw, sent, res);
     return res;
   }
 
@@ -133,6 +144,7 @@ export class Client {
     method: string,
     path: string,
     payload: string | undefined,
+    raw: boolean,
     sent: Record<string, string>,
     res: ApiResponse,
   ) {
@@ -164,7 +176,12 @@ export class Client {
         method,
         path,
         requestHeaders,
-        requestBody: payload === undefined ? null : JSON.parse(payload),
+        requestBody:
+          payload === undefined
+            ? null
+            : raw
+              ? { raw: payload }
+              : JSON.parse(payload),
         status: res.status,
         headers: res.headers,
         body: res.body,
