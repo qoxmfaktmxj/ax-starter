@@ -6,15 +6,15 @@ use ax_kernel::{
     ApiProblem,
     actor::{Actor, DataScope, Permission},
     command,
-    db::Tx,
+    db::{Tx, db_error},
     time::business_date,
-    version,
-    write::{self, RowLock},
+    version, write,
 };
 use serde::Serialize;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use time::OffsetDateTime;
+use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::dto::{Action, ProjectCommand, ProjectQuery, TaskStatus};
@@ -34,11 +34,6 @@ fn conflict() -> ApiProblem {
 
 fn policy(role_code: &str) -> BTreeSet<Permission> {
     ax_auth::policy::for_role(role_code).permissions
-}
-
-fn db_error(error: &sqlx::Error) -> ApiProblem {
-    tracing::error!(%error, "projects query failed");
-    ApiProblem::internal()
 }
 
 /// Zod가 검사한 UUID 문자열. 대소문자와 상관없이 같은 값이다(TS도 SQL에서 uuid로 비교한다).
@@ -85,9 +80,11 @@ fn scope(session: &Actor, current: &Actor) -> Result<Access, ApiProblem> {
 
 // ---------- 조회 ----------
 
-/// `packages/contracts/projects.ts` `ProjectsWorkspace`.
-#[derive(Serialize)]
+// `packages/contracts/projects.ts` `ProjectsWorkspace`. OpenAPI 계약에 설명이 들어가지 않도록
+// 스키마 타입에는 문서 주석을 쓰지 않는다.
+#[derive(Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
+#[schema(as = ProjectsWorkspace)]
 pub(super) struct Workspace {
     org_id: Option<String>,
     organizations: Vec<Organization>,
@@ -97,23 +94,26 @@ pub(super) struct Workspace {
     detail: Option<Detail>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, ToSchema)]
+#[schema(as = ProjectOrganization)]
 struct Organization {
     id: Uuid,
     name: String,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
+#[schema(as = ProjectEmployee)]
 struct Employee {
     id: Uuid,
     name: String,
     employee_no: String,
 }
 
-/// `ProjectSummary`.
-#[derive(Serialize)]
+// `ProjectSummary`.
+#[derive(Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
+#[schema(as = ProjectSummary)]
 struct Summary {
     id: Uuid,
     title: String,
@@ -125,16 +125,18 @@ struct Summary {
     completed: i64,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, ToSchema)]
+#[schema(as = ProjectDetail)]
 struct Detail {
     project: Summary,
     tasks: Vec<Task>,
     time: Vec<Time>,
 }
 
-/// `ProjectTask`.
-#[derive(Serialize)]
+// `ProjectTask`.
+#[derive(Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
+#[schema(as = ProjectTask)]
 struct Task {
     id: Uuid,
     title: String,
@@ -145,9 +147,10 @@ struct Task {
     minutes: i64,
 }
 
-/// `ProjectTime`.
-#[derive(Serialize)]
+// `ProjectTime`.
+#[derive(Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
+#[schema(as = ProjectTime)]
 struct Time {
     id: Uuid,
     date: String,
@@ -170,10 +173,7 @@ pub(super) async fn workspace(
         .await
         .map_err(|error| db_error(&error))?;
     // approvals/service.ts:62-79 `approvalActor(tx, ctx)`.
-    let current = write::reload(&mut tx, session, RowLock::None, policy)
-        .await?
-        .filter(|current| current.authz_version == session.authz_version)
-        .ok_or_else(|| ApiProblem::forbidden("현재 업무 권한을 확인하세요."))?;
+    let current = write::approval_actor(&mut tx, session, policy).await?;
     let access = scope(session, &current)?;
     let query = ProjectQuery::parse(query)?;
     let workspace = read(&mut tx, &access, query).await?;
@@ -295,7 +295,8 @@ pub(super) async fn apply(
         session,
         policy,
         operation,
-        &[],
+        // TS 본문은 scope()에서 requireGrant를 맨 먼저 부른다(service.ts:30-31).
+        &[Permission::ProjectsManage],
         |tx, current| async move {
             let access = match scope(session, &current) {
                 Ok(access) => access,

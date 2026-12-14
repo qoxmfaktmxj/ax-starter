@@ -1,59 +1,79 @@
 //! 요청 DTO. TS `packages/contracts/projects.ts`의 `projectCommand`, `projectQuery`(Zod 4)와
 //! 같은 판정, 같은 422 `details`/`issues` 메시지, 같은 해시 입력을 만든다.
+//! Zod 필드 판정과 메시지는 커널 `validate::Fields`가 만든다.
 
 use ax_kernel::{
     ApiProblem,
-    validate::{is_uuid, validation_problem},
+    validate::{Fields, expect_object, js_number, validation_problem},
 };
 use serde::Serialize;
 use serde_json::{Map, Value};
+use utoipa::ToSchema;
 
-/// `projectCommand.parse` 결과. 직렬화 키 순서가 Zod shape 순서(orgId, requestId, action, 나머지)와 같아
-/// 그대로 해시 입력이 된다(projects/service.ts:202 `command(..., input, ...)`).
-#[derive(Debug, Serialize)]
+// `projectCommand.parse` 결과. 직렬화 키 순서가 Zod shape 순서(orgId, requestId, action, 나머지)와 같아
+// 그대로 해시 입력이 된다(projects/service.ts:202 `command(..., input, ...)`).
+// OpenAPI 계약에 설명이 들어가지 않도록 스키마 타입에는 문서 주석을 쓰지 않는다.
+#[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct ProjectCommand {
-    /// 원문 문자열. ORG 범위 조직 대조는 TS처럼 문자열 비교다(service.ts:200).
+    // 원문 문자열. ORG 범위 조직 대조는 TS처럼 문자열 비교다(service.ts:200).
+    #[schema(format = Uuid)]
     pub org_id: String,
+    #[schema(format = Uuid)]
     pub request_id: String,
     #[serde(flatten)]
     pub action: Action,
 }
 
-#[derive(Debug, Serialize)]
-#[serde(
-    tag = "action",
-    rename_all = "lowercase",
-    rename_all_fields = "camelCase"
-)]
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(tag = "action", rename_all = "lowercase")]
+#[schema(as = ProjectAction)]
 pub(super) enum Action {
+    #[serde(rename_all = "camelCase")]
     Project {
+        #[schema(min_length = 1, max_length = 120)]
         title: String,
+        #[schema(format = Uuid)]
         owner_id: String,
+        #[schema(pattern = r"^(0|[1-9]\d{0,14})$")]
         budget: String,
     },
+    #[serde(rename_all = "camelCase")]
     Task {
+        #[schema(format = Uuid)]
         project_id: String,
+        #[schema(min_length = 1, max_length = 120)]
         title: String,
+        #[schema(format = Uuid)]
         owner_id: String,
     },
+    #[serde(rename_all = "camelCase")]
     Status {
+        #[schema(format = Uuid)]
         task_id: String,
+        #[schema(minimum = 1)]
         row_version: i64,
         status: TaskStatus,
     },
+    #[serde(rename_all = "camelCase")]
     Time {
+        #[schema(format = Uuid)]
         task_id: String,
+        #[schema(format = Uuid)]
         employee_id: String,
+        #[schema(format = Date)]
         date: String,
+        #[schema(minimum = 1, maximum = 1440)]
         minutes: i64,
+        #[schema(pattern = r"^(0|[1-9]\d{0,14})$")]
         hourly_rate: String,
     },
 }
 
-/// 상태 변경 명령이 받는 값(`z.enum(["DOING", "DONE"])`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+// 상태 변경 명령이 받는 값(`z.enum(["DOING", "DONE"])`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "UPPERCASE")]
+#[schema(as = ProjectTaskStatus)]
 pub(super) enum TaskStatus {
     Doing,
     Done,
@@ -70,20 +90,21 @@ impl TaskStatus {
 
 const DISCRIMINATOR: &str =
     "Invalid discriminator value. Expected 'project' | 'task' | 'status' | 'time'";
-const MAX_SAFE_INTEGER: f64 = 9_007_199_254_740_991.0;
+/// 금액 문자열(`/^(0|[1-9]\d{0,14})$/`).
+const AMOUNT: &str = r"/^(0|[1-9]\d{0,14})$/";
+
+fn is_amount(value: &str) -> bool {
+    let bytes = value.as_bytes();
+    value == "0"
+        || (matches!(bytes.first(), Some(b'1'..=b'9'))
+            && bytes.len() <= 15
+            && bytes.iter().all(u8::is_ascii_digit))
+}
 
 impl ProjectCommand {
     /// `projectCommand.parse(body)`. 실패하면 Zod 오류와 같은 422다(http.ts:75-88).
     pub(super) fn parse(body: &Value) -> Result<Self, ApiProblem> {
-        let Some(object) = body.as_object() else {
-            return Err(validation_problem([(
-                Vec::new(),
-                format!(
-                    "Invalid input: expected object, received {}",
-                    received(Some(body))
-                ),
-            )]));
-        };
+        let object = expect_object(body)?;
         let action = object.get("action").and_then(Value::as_str);
         if !matches!(action, Some("project" | "task" | "status" | "time")) {
             return Err(validation_problem([(
@@ -96,9 +117,9 @@ impl ProjectCommand {
         let request_id = f.uuid("requestId");
         let action = match action {
             Some("project") => {
-                let title = f.title("title");
+                let title = f.trimmed("title", 1, 120);
                 let owner_id = f.uuid("ownerId");
-                let budget = f.digits("budget");
+                let budget = f.pattern("budget", is_amount, AMOUNT);
                 (|| {
                     Some(Action::Project {
                         title: title?,
@@ -109,7 +130,7 @@ impl ProjectCommand {
             }
             Some("task") => {
                 let project_id = f.uuid("projectId");
-                let title = f.title("title");
+                let title = f.trimmed("title", 1, 120);
                 let owner_id = f.uuid("ownerId");
                 (|| {
                     Some(Action::Task {
@@ -122,7 +143,12 @@ impl ProjectCommand {
             Some("status") => {
                 let task_id = f.uuid("taskId");
                 let row_version = f.int("rowVersion", 1.0, None);
-                let status = f.status("status");
+                let status = f
+                    .one_of("status", &["DOING", "DONE"])
+                    .map(|status| match status {
+                        "DOING" => TaskStatus::Doing,
+                        _ => TaskStatus::Done,
+                    });
                 (|| {
                     Some(Action::Status {
                         task_id: task_id?,
@@ -134,9 +160,9 @@ impl ProjectCommand {
             _ => {
                 let task_id = f.uuid("taskId");
                 let employee_id = f.uuid("employeeId");
-                let date = f.date("date");
+                let date = f.iso_date("date");
                 let minutes = f.int("minutes", 1.0, Some(1440.0));
-                let hourly_rate = f.digits("hourlyRate");
+                let hourly_rate = f.pattern("hourlyRate", is_amount, AMOUNT);
                 (|| {
                     Some(Action::Time {
                         task_id: task_id?,
@@ -222,281 +248,6 @@ impl ProjectQuery {
             })
         })
     }
-}
-
-/// Zod 4 object 검사처럼 shape 순서대로 필드를 읽고 실패를 모두 모은다.
-struct Fields<'a> {
-    object: &'a Map<String, Value>,
-    failures: Vec<(Vec<Value>, String)>,
-}
-
-impl<'a> Fields<'a> {
-    fn new(object: &'a Map<String, Value>) -> Self {
-        Self {
-            object,
-            failures: Vec::new(),
-        }
-    }
-
-    fn fail(&mut self, key: &str, message: impl Into<String>) {
-        self.failures.push((vec![Value::from(key)], message.into()));
-    }
-
-    /// 실패가 없으면 `build`의 값을 돌려준다(그때는 모든 필드가 Some이다).
-    fn finish<T>(self, build: impl FnOnce() -> Option<T>) -> Result<T, ApiProblem> {
-        if self.failures.is_empty() {
-            build().ok_or_else(ApiProblem::internal)
-        } else {
-            Err(validation_problem(self.failures))
-        }
-    }
-
-    /// `z.string()`.
-    fn string(&mut self, key: &str) -> Option<&'a str> {
-        match self.object.get(key) {
-            Some(Value::String(value)) => Some(value),
-            other => {
-                let message = format!(
-                    "Invalid input: expected string, received {}",
-                    received(other)
-                );
-                self.fail(key, message);
-                None
-            }
-        }
-    }
-
-    /// `z.uuid()`. 원문을 그대로 돌려준다.
-    fn uuid(&mut self, key: &str) -> Option<String> {
-        let value = self.string(key)?;
-        if is_uuid(value) {
-            Some(value.to_owned())
-        } else {
-            self.fail(key, "Invalid UUID");
-            None
-        }
-    }
-
-    /// `z.uuid().optional()`: 키가 없으면 `Some(None)`.
-    fn optional_uuid(&mut self, key: &str) -> Option<Option<String>> {
-        if self.object.contains_key(key) {
-            self.uuid(key).map(Some)
-        } else {
-            Some(None)
-        }
-    }
-
-    /// `z.string().trim().min(1).max(120)`. 길이는 JS처럼 UTF-16 단위다.
-    fn title(&mut self, key: &str) -> Option<String> {
-        let value = js_trim(self.string(key)?);
-        let length = value.encode_utf16().count();
-        if length < 1 {
-            self.fail(key, "Too small: expected string to have >=1 characters");
-            None
-        } else if length > 120 {
-            self.fail(key, "Too big: expected string to have <=120 characters");
-            None
-        } else {
-            Some(value.to_owned())
-        }
-    }
-
-    /// `z.string().regex(/^(0|[1-9]\d{0,14})$/)`(금액).
-    fn digits(&mut self, key: &str) -> Option<String> {
-        let value = self.string(key)?;
-        let bytes = value.as_bytes();
-        let valid = value == "0"
-            || (matches!(bytes.first(), Some(b'1'..=b'9'))
-                && bytes.len() <= 15
-                && bytes.iter().all(u8::is_ascii_digit));
-        if valid {
-            Some(value.to_owned())
-        } else {
-            self.fail(
-                key,
-                r"Invalid string: must match pattern /^(0|[1-9]\d{0,14})$/",
-            );
-            None
-        }
-    }
-
-    /// `z.iso.date()`: `YYYY-MM-DD`, 그레고리력 날짜(윤년 2월 29일 포함).
-    fn date(&mut self, key: &str) -> Option<String> {
-        let value = self.string(key)?;
-        if is_iso_date(value) {
-            Some(value.to_owned())
-        } else {
-            self.fail(key, "Invalid ISO date");
-            None
-        }
-    }
-
-    /// `z.enum(["DOING", "DONE"])`. 문자열이 아니거나 없어도 같은 메시지다.
-    fn status(&mut self, key: &str) -> Option<TaskStatus> {
-        match self.object.get(key).and_then(Value::as_str) {
-            Some("DOING") => Some(TaskStatus::Doing),
-            Some("DONE") => Some(TaskStatus::Done),
-            _ => {
-                self.fail(key, r#"Invalid option: expected one of "DOING"|"DONE""#);
-                None
-            }
-        }
-    }
-
-    /// `z.number().int().min(min).max(max)`. JS처럼 모든 숫자를 배정밀도로 읽는다.
-    fn int(&mut self, key: &str, min: f64, max: Option<f64>) -> Option<i64> {
-        match self.object.get(key) {
-            Some(Value::Number(number)) => {
-                let value = number.as_f64().unwrap_or(f64::NAN);
-                self.checked_int(key, value, min, max)
-            }
-            other => {
-                let message = format!(
-                    "Invalid input: expected number, received {}",
-                    received(other)
-                );
-                self.fail(key, message);
-                None
-            }
-        }
-    }
-
-    /// Zod 4 숫자 검사: NaN, 무한대, 소수는 그 오류 하나만 내고, 정수는 안전 정수 범위, min, max를 모두 본다.
-    fn checked_int(&mut self, key: &str, value: f64, min: f64, max: Option<f64>) -> Option<i64> {
-        if value.is_nan() {
-            self.fail(key, "Invalid input: expected number, received NaN");
-            return None;
-        }
-        if value.is_infinite() {
-            let sign = if value < 0.0 { "-" } else { "" };
-            let message = format!("Invalid input: expected number, received {sign}Infinity");
-            self.fail(key, message);
-            return None;
-        }
-        if value.fract() != 0.0 {
-            self.fail(key, "Invalid input: expected int, received number");
-            return None;
-        }
-        let before = self.failures.len();
-        if value > MAX_SAFE_INTEGER {
-            self.fail(key, "Too big: expected int to be <=9007199254740991");
-        }
-        if value < -MAX_SAFE_INTEGER {
-            self.fail(key, "Too small: expected int to be >=-9007199254740991");
-        }
-        if value < min {
-            self.fail(key, format!("Too small: expected number to be >={min}"));
-        }
-        if let Some(max) = max.filter(|max| value > *max) {
-            self.fail(key, format!("Too big: expected number to be <={max}"));
-        }
-        // 여기까지 오면 안전 정수 범위 안의 정수다.
-        #[allow(clippy::cast_possible_truncation)]
-        (self.failures.len() == before).then_some(value as i64)
-    }
-}
-
-/// Zod 4가 오류 메시지에 쓰는 받은 값의 종류.
-fn received(value: Option<&Value>) -> &'static str {
-    match value {
-        None => "undefined",
-        Some(Value::Null) => "null",
-        Some(Value::Bool(_)) => "boolean",
-        Some(Value::Number(_)) => "number",
-        Some(Value::String(_)) => "string",
-        Some(Value::Array(_)) => "array",
-        Some(Value::Object(_)) => "object",
-    }
-}
-
-/// JS `String.prototype.trim`: Rust 공백 중 U+0085는 빼고 U+FEFF를 더한다.
-fn js_trim(text: &str) -> &str {
-    text.trim_matches(|c: char| (c.is_whitespace() && c != '\u{85}') || c == '\u{feff}')
-}
-
-/// Zod 4 `z.iso.date()` 정규식과 같은 판정. 숫자는 ASCII만 받는다.
-fn is_iso_date(text: &str) -> bool {
-    let bytes = text.as_bytes();
-    if bytes.len() != 10 || bytes[4] != b'-' || bytes[7] != b'-' {
-        return false;
-    }
-    let number = |range: std::ops::Range<usize>| {
-        bytes[range].iter().try_fold(0_u32, |total, b| {
-            b.is_ascii_digit().then(|| total * 10 + u32::from(b - b'0'))
-        })
-    };
-    let (Some(year), Some(month), Some(day)) = (number(0..4), number(5..7), number(8..10)) else {
-        return false;
-    };
-    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
-    let last = match month {
-        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
-        4 | 6 | 9 | 11 => 30,
-        2 if leap => 29,
-        2 => 28,
-        _ => return false,
-    };
-    (1..=last).contains(&day)
-}
-
-/// JS `Number(string)`: 앞뒤 공백을 빼고, 빈 문자열은 0, 0x/0o/0b 정수, 부호 있는 십진수와
-/// `Infinity`를 읽는다. 그 밖은 NaN. ax-server `receipts.rs`의 같은 이름 함수와 같다.
-fn js_number(text: &str) -> f64 {
-    let text = js_trim(text);
-    if text.is_empty() {
-        return 0.0;
-    }
-    for (prefix, radix) in [
-        ("0x", 16),
-        ("0X", 16),
-        ("0o", 8),
-        ("0O", 8),
-        ("0b", 2),
-        ("0B", 2),
-    ] {
-        if let Some(digits) = text.strip_prefix(prefix) {
-            if digits.is_empty() {
-                return f64::NAN;
-            }
-            return digits
-                .chars()
-                .try_fold(0.0, |total: f64, c| {
-                    c.to_digit(radix)
-                        .map(|digit| total * f64::from(radix) + f64::from(digit))
-                })
-                .unwrap_or(f64::NAN);
-        }
-    }
-    let (sign, unsigned) = match text.strip_prefix('-') {
-        Some(rest) => (-1.0, rest),
-        None => (1.0, text.strip_prefix('+').unwrap_or(text)),
-    };
-    if unsigned == "Infinity" {
-        return sign * f64::INFINITY;
-    }
-    if !is_decimal_literal(unsigned) {
-        return f64::NAN;
-    }
-    unsigned
-        .parse::<f64>()
-        .map_or(f64::NAN, |value| sign * value)
-}
-
-/// `StrUnsignedDecimalLiteral`: 숫자, 소수점, 지수만. 소수점 양쪽이 모두 비면 안 된다.
-fn is_decimal_literal(text: &str) -> bool {
-    let (mantissa, exponent) = match text.find(['e', 'E']) {
-        Some(index) => (&text[..index], Some(&text[index + 1..])),
-        None => (text, None),
-    };
-    let (whole, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
-    let digits = |part: &str| part.bytes().all(|b| b.is_ascii_digit());
-    let mantissa_ok =
-        digits(whole) && digits(fraction) && !(whole.is_empty() && fraction.is_empty());
-    let exponent_ok = exponent.is_none_or(|exponent| {
-        let exponent = exponent.strip_prefix(['+', '-']).unwrap_or(exponent);
-        !exponent.is_empty() && digits(exponent)
-    });
-    mantissa_ok && exponent_ok
 }
 
 #[cfg(test)]

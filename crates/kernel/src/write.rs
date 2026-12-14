@@ -25,7 +25,7 @@ pub type RolePolicy = fn(&str) -> BTreeSet<Permission>;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RowLock {
     /// 잠그지 않는다. TS `approvalActor(tx, ctx)`(writing = false) 조회 경로.
-    None,
+    Unlocked,
     Share,
     NoKeyUpdate,
     Update,
@@ -53,7 +53,7 @@ pub async fn reload(
 ) -> Result<Option<Actor>, ApiProblem> {
     let id = actor.actor_id;
     let row = match lock {
-        RowLock::None => {
+        RowLock::Unlocked => {
             sqlx::query_as!(
                 Account,
                 "SELECT employee_id, org_id, active, role_code, data_scope, authz_version
@@ -118,6 +118,25 @@ pub async fn reload(
         authz_version: row.authz_version,
         correlation_id: actor.correlation_id,
     }))
+}
+
+/// TS `approvalActor(tx, ctx)`(writing = false) 조회 경로. `app_users`를 잠그지 않고 다시 읽는다.
+/// 계정이 없거나 비활성이거나 권한 버전이 바뀌었으면 403 "현재 업무 권한을 확인하세요.".
+/// 쓰기 경로는 [`authorized_write`]가 actor 잠금과 FOR SHARE로 같은 검사를 한다.
+pub async fn approval_actor(
+    tx: &mut Tx,
+    session: &Actor,
+    policy: RolePolicy,
+) -> Result<Actor, ApiProblem> {
+    let reloaded = reload(tx, session, RowLock::Unlocked, policy).await?;
+    verified(reloaded, session)
+}
+
+/// 재조회 결과가 요청 시점 권한 버전과 같을 때만 현재 Actor로 받는다.
+fn verified(reloaded: Option<Actor>, session: &Actor) -> Result<Actor, ApiProblem> {
+    reloaded
+        .filter(|current| current.authz_version == session.authz_version)
+        .ok_or_else(|| ApiProblem::forbidden("현재 업무 권한을 확인하세요."))
 }
 
 /// TS `has`: 요청 시점 권한(`can(ctx, p)`)과 현재 역할 정책이 모두 있어야 한다.
@@ -222,10 +241,7 @@ async fn authorize(
 ) -> Result<Actor, ApiProblem> {
     // Uuid Display는 Postgres uuid의 text 형식(소문자, 하이픈)과 같다. TS는 그 문자열을 그대로 키로 쓴다.
     lock::xact_text(tx, &actor.actor_id.to_string()).await?;
-    let current = reload(tx, actor, RowLock::Share, policy)
-        .await?
-        .filter(|current| current.authz_version == actor.authz_version)
-        .ok_or_else(|| ApiProblem::forbidden("현재 업무 권한을 확인하세요."))?;
+    let current = verified(reload(tx, actor, RowLock::Share, policy).await?, actor)?;
     for permission in required {
         require_grant(actor, &current, *permission)?;
     }

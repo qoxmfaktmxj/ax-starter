@@ -7,6 +7,268 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/desktop-reviewer": {
+      "get": {
+        "tags": ["me"],
+        "operationId": "desktop_reviewer",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Reviewer" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/live": {
+      "get": {
+        "tags": ["health"],
+        "operationId": "live",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Health" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/ready": {
+      "get": {
+        "tags": ["health"],
+        "operationId": "ready",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Health" }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Health" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me": {
+      "get": {
+        "tags": ["me"],
+        "operationId": "me",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Me" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/projects": {
+      "get": {
+        "tags": ["projects"],
+        "operationId": "projectsWorkspace",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "projectId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 10000,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProjectsWorkspace" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["projects"],
+        "operationId": "applyProjectCommand",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ProjectCommand" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": { "application/json": { "schema": {} } }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/purchase-receipts": {
       "get": {
         "tags": ["receipts"],
@@ -68,6 +330,22 @@
         },
         "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
+    },
+    "/api/runtime-config": {
+      "get": {
+        "tags": ["me"],
+        "operationId": "runtime_config",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RuntimeConfig" }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -81,6 +359,307 @@
           "details": {},
           "issues": { "type": ["array", "null"], "items": {} },
           "message": { "type": "string" }
+        }
+      },
+      "FieldGrant": {
+        "type": "object",
+        "required": ["read", "write", "export"],
+        "properties": {
+          "export": { "type": "boolean" },
+          "read": { "type": "boolean" },
+          "write": { "type": "boolean" }
+        }
+      },
+      "Health": {
+        "type": "object",
+        "required": ["status"],
+        "properties": { "status": { "type": "string" } }
+      },
+      "Me": {
+        "type": "object",
+        "required": ["actorId", "permissions", "fields", "dataScope"],
+        "properties": {
+          "actorId": { "type": "string", "format": "uuid" },
+          "dataScope": {
+            "type": "string",
+            "enum": ["ALL", "ORG", "SELF", "ORG_TREE", "CUSTOM"]
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FieldGrant"
+            },
+            "propertyNames": {
+              "type": "string",
+              "enum": [
+                "salary",
+                "bank",
+                "rrn",
+                "evaluation",
+                "contact",
+                "family",
+                "discipline"
+              ]
+            }
+          },
+          "permissions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Permission" }
+          }
+        }
+      },
+      "Permission": {
+        "type": "string",
+        "enum": [
+          "personnel.self",
+          "personnel.manage",
+          "personnel.discipline",
+          "personnel.contact",
+          "personnel.military",
+          "org.master.manage",
+          "maintenance.manage",
+          "retirement.manage",
+          "subcontract.manage",
+          "projects.manage",
+          "performance.manage",
+          "performance.self",
+          "recruiting.manage",
+          "hr.register.manage",
+          "benefits.self",
+          "benefits.manage",
+          "payroll.self",
+          "payroll.manage",
+          "finance.manage",
+          "sales.manage",
+          "manufacturing.manage",
+          "assets.manage",
+          "leave.self",
+          "leave.manage",
+          "training.manage",
+          "training.self",
+          "attendance.self",
+          "attendance.team",
+          "chat.use",
+          "chat.retention.manage",
+          "mail.use",
+          "emp.read",
+          "emp.create",
+          "emp.update",
+          "emp.delete",
+          "emp.export",
+          "file.upload",
+          "file.download",
+          "file.delete",
+          "audit.read",
+          "org.manage",
+          "education.draft",
+          "education.submit",
+          "approval.policy.manage",
+          "purchase.request",
+          "purchase.order.create",
+          "approval.decide"
+        ]
+      },
+      "ProjectAction": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["title", "ownerId", "budget", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["project"] },
+              "budget": { "type": "string", "pattern": "^(0|[1-9]\\d{0,14})$" },
+              "ownerId": { "type": "string", "format": "uuid" },
+              "title": { "type": "string", "maxLength": 120, "minLength": 1 }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["projectId", "title", "ownerId", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["task"] },
+              "ownerId": { "type": "string", "format": "uuid" },
+              "projectId": { "type": "string", "format": "uuid" },
+              "title": { "type": "string", "maxLength": 120, "minLength": 1 }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["taskId", "rowVersion", "status", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["status"] },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              },
+              "status": { "$ref": "#/components/schemas/ProjectTaskStatus" },
+              "taskId": { "type": "string", "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "taskId",
+              "employeeId",
+              "date",
+              "minutes",
+              "hourlyRate",
+              "action"
+            ],
+            "properties": {
+              "action": { "type": "string", "enum": ["time"] },
+              "date": { "type": "string", "format": "date" },
+              "employeeId": { "type": "string", "format": "uuid" },
+              "hourlyRate": {
+                "type": "string",
+                "pattern": "^(0|[1-9]\\d{0,14})$"
+              },
+              "minutes": {
+                "type": "integer",
+                "format": "int64",
+                "maximum": 1440,
+                "minimum": 1
+              },
+              "taskId": { "type": "string", "format": "uuid" }
+            }
+          }
+        ]
+      },
+      "ProjectCommand": {
+        "allOf": [
+          { "$ref": "#/components/schemas/ProjectAction" },
+          {
+            "type": "object",
+            "required": ["orgId", "requestId"],
+            "properties": {
+              "orgId": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" }
+            }
+          }
+        ]
+      },
+      "ProjectDetail": {
+        "type": "object",
+        "required": ["project", "tasks", "time"],
+        "properties": {
+          "project": { "$ref": "#/components/schemas/ProjectSummary" },
+          "tasks": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ProjectTask" }
+          },
+          "time": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ProjectTime" }
+          }
+        }
+      },
+      "ProjectEmployee": {
+        "type": "object",
+        "required": ["id", "name", "employeeNo"],
+        "properties": {
+          "employeeNo": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "ProjectOrganization": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "ProjectSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "owner",
+          "budget",
+          "actualCost",
+          "minutes",
+          "tasks",
+          "completed"
+        ],
+        "properties": {
+          "actualCost": { "type": "string" },
+          "budget": { "type": "string" },
+          "completed": { "type": "integer", "format": "int64" },
+          "id": { "type": "string", "format": "uuid" },
+          "minutes": { "type": "integer", "format": "int64" },
+          "owner": { "type": "string" },
+          "tasks": { "type": "integer", "format": "int64" },
+          "title": { "type": "string" }
+        }
+      },
+      "ProjectTask": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "owner",
+          "status",
+          "rowVersion",
+          "actualCost",
+          "minutes"
+        ],
+        "properties": {
+          "actualCost": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "minutes": { "type": "integer", "format": "int64" },
+          "owner": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "status": { "type": "string" },
+          "title": { "type": "string" }
+        }
+      },
+      "ProjectTaskStatus": { "type": "string", "enum": ["DOING", "DONE"] },
+      "ProjectTime": {
+        "type": "object",
+        "required": [
+          "id",
+          "date",
+          "taskId",
+          "employee",
+          "minutes",
+          "hourlyRate",
+          "cost"
+        ],
+        "properties": {
+          "cost": { "type": "string" },
+          "date": { "type": "string" },
+          "employee": { "type": "string" },
+          "hourlyRate": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "minutes": { "type": "integer", "format": "int32" },
+          "taskId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "ProjectsWorkspace": {
+        "type": "object",
+        "required": ["organizations", "employees", "projects", "hasNext"],
+        "properties": {
+          "detail": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/ProjectDetail" }
+            ]
+          },
+          "employees": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ProjectEmployee" }
+          },
+          "hasNext": { "type": "boolean" },
+          "orgId": { "type": ["string", "null"] },
+          "organizations": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ProjectOrganization" }
+          },
+          "projects": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ProjectSummary" }
+          }
         }
       },
       "Receipt": {
@@ -117,6 +696,40 @@
             "type": "array",
             "items": { "$ref": "#/components/schemas/Receipt" }
           }
+        }
+      },
+      "Reviewer": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["status"],
+            "properties": {
+              "status": { "type": "string", "enum": ["sign-in"] }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["status"],
+            "properties": {
+              "status": { "type": "string", "enum": ["forbidden"] }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["account", "status"],
+            "properties": {
+              "account": { "type": "string" },
+              "status": { "type": "string", "enum": ["ready"] }
+            }
+          }
+        ]
+      },
+      "RuntimeConfig": {
+        "type": "object",
+        "required": ["brand"],
+        "properties": {
+          "brand": { "type": "string" },
+          "profile": { "type": ["string", "null"] }
         }
       }
     },

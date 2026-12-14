@@ -85,6 +85,7 @@ dependencies = [
  "tracing",
  "unicode-normalization",
  "url",
+ "utoipa",
  "utoipa-axum",
  "uuid",
 ]
@@ -104,6 +105,7 @@ dependencies = [
  "tokio",
  "tower",
  "tracing",
+ "utoipa",
  "utoipa-axum",
  "uuid",
 ]
@@ -147,7 +149,7 @@ dependencies = [
  "serde_json",
  "sqlx",
  "time",
- "tracing",
+ "utoipa",
  "utoipa-axum",
  "uuid",
 ]
@@ -171,6 +173,7 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "utoipa",
+ "utoipa-axum",
  "uuid",
 ]
 

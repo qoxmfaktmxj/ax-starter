@@ -9,6 +9,7 @@ use axum::{Json, Router, extract::FromRef, http::header, response::IntoResponse,
 use receipts::{Receipt, Register};
 use sqlx::PgPool;
 use utoipa::OpenApi;
+use utoipa_axum::router::OpenApiRouter;
 
 /// 라우터 상태. 업무 크레이트는 `FromRef`로 필요한 부분만 받는다.
 #[derive(Clone, FromRef)]
@@ -24,6 +25,13 @@ struct AppState {
     components(schemas(Receipt, Register, ApiProblem))
 )]
 struct Contract;
+
+/// 업무 크레이트 라우터. 라우트의 `utoipa::path`가 `Contract`에 합쳐져 /openapi.json과 계약 파일이 된다.
+fn modules() -> OpenApiRouter<AppState> {
+    OpenApiRouter::with_openapi(Contract::openapi())
+        .merge(ax_groupware::router())
+        .merge(ax_ops::router())
+}
 
 struct SessionSchemes;
 
@@ -50,7 +58,7 @@ impl utoipa::Modify for SessionSchemes {
 async fn main() -> anyhow::Result<()> {
     match env::args().nth(1).as_deref() {
         Some("openapi") => {
-            println!("{}", Contract::openapi().to_pretty_json()?);
+            println!("{}", modules().into_openapi().to_pretty_json()?);
             Ok(())
         }
         Some("serve") => serve().await,
@@ -117,13 +125,19 @@ async fn serve() -> anyhow::Result<()> {
         db: ax_kernel::db::connect(&config).await?,
         config: Arc::clone(&config),
     };
+    let (modules, contract) = modules().split_for_parts();
     let app = layers::standard(
         Router::new()
             .route("/api/purchase-receipts", get(receipts::list))
-            .route("/openapi.json", get(|| async { Json(Contract::openapi()) }))
+            .route(
+                "/openapi.json",
+                get(move || {
+                    let contract = contract.clone();
+                    async move { Json(contract) }
+                }),
+            )
             .merge(Router::from(ax_auth::router()))
-            .merge(Router::from(ax_groupware::router()))
-            .merge(Router::from(ax_ops::router())),
+            .merge(modules),
     )
     .layer(axum::middleware::map_response(
         |response: axum::response::Response| async {

@@ -6,9 +6,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use ax_kernel::actor::{Actor, Permission};
 use serde::Serialize;
 use serde_json::Value;
+use utoipa::ToSchema;
 
-/// 필드 그룹(TS `FieldGroup`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
+// 필드 그룹(TS `FieldGroup`). OpenAPI 계약(/api/me)에 설명이 들어가지 않도록 문서 주석을 쓰지 않는다.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum Field {
     Salary,
@@ -20,8 +21,8 @@ pub enum Field {
     Discipline,
 }
 
-/// 필드 그룹 권한(TS `FieldGrant`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+// 필드 그룹 권한(TS `FieldGrant`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
 pub struct FieldGrant {
     pub read: bool,
     pub write: bool,

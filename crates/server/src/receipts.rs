@@ -3,7 +3,7 @@ use ax_auth::{context, policy};
 use ax_kernel::{
     ApiProblem,
     actor::{Actor, Permission},
-    validate::validation_problem,
+    validate::{js_number, validation_problem},
 };
 use axum::{
     Json,
@@ -154,66 +154,6 @@ fn page(query: Option<&str>) -> Result<i64, ApiProblem> {
             .into_iter()
             .map(|message| (Vec::new(), message.to_owned())),
     ))
-}
-
-/// JS `Number(string)`: 앞뒤 공백을 빼고, 빈 문자열은 0, 0x/0o/0b 정수, 부호 있는 십진수와
-/// `Infinity`를 읽는다. 그 밖은 NaN.
-fn js_number(text: &str) -> f64 {
-    let text = text.trim_matches(|c: char| (c.is_whitespace() && c != '\u{85}') || c == '\u{feff}');
-    if text.is_empty() {
-        return 0.0;
-    }
-    for (prefix, radix) in [
-        ("0x", 16),
-        ("0X", 16),
-        ("0o", 8),
-        ("0O", 8),
-        ("0b", 2),
-        ("0B", 2),
-    ] {
-        if let Some(digits) = text.strip_prefix(prefix) {
-            if digits.is_empty() {
-                return f64::NAN;
-            }
-            return digits
-                .chars()
-                .try_fold(0.0, |total: f64, c| {
-                    c.to_digit(radix)
-                        .map(|digit| total * f64::from(radix) + f64::from(digit))
-                })
-                .unwrap_or(f64::NAN);
-        }
-    }
-    let (sign, unsigned) = match text.strip_prefix('-') {
-        Some(rest) => (-1.0, rest),
-        None => (1.0, text.strip_prefix('+').unwrap_or(text)),
-    };
-    if unsigned == "Infinity" {
-        return sign * f64::INFINITY;
-    }
-    if !is_decimal_literal(unsigned) {
-        return f64::NAN;
-    }
-    unsigned
-        .parse::<f64>()
-        .map_or(f64::NAN, |value| sign * value)
-}
-
-/// `StrUnsignedDecimalLiteral`: 숫자, 소수점, 지수만. 소수점 양쪽이 모두 비면 안 된다.
-fn is_decimal_literal(text: &str) -> bool {
-    let (mantissa, exponent) = match text.find(['e', 'E']) {
-        Some(index) => (&text[..index], Some(&text[index + 1..])),
-        None => (text, None),
-    };
-    let (whole, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
-    let digits = |part: &str| part.bytes().all(|b| b.is_ascii_digit());
-    let mantissa_ok =
-        digits(whole) && digits(fraction) && !(whole.is_empty() && fraction.is_empty());
-    let exponent_ok = exponent.is_none_or(|exponent| {
-        let exponent = exponent.strip_prefix(['+', '-']).unwrap_or(exponent);
-        !exponent.is_empty() && digits(exponent)
-    });
-    mantissa_ok && exponent_ok
 }
 
 #[cfg(test)]

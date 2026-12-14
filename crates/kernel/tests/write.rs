@@ -503,7 +503,7 @@ async fn reused_key_inside_write_is_409_failed(pool: PgPool) {
     assert_eq!(outcomes, ["FAILED", "SUCCESS"]);
 }
 
-/// 같은 계정의 행을 다른 트랜잭션이 잠그고 있을 때 `RowLock::None` 재조회는 기다리지 않는다
+/// 같은 계정의 행을 다른 트랜잭션이 잠그고 있을 때 `RowLock::Unlocked` 재조회는 기다리지 않는다
 /// (TS `approvalActor(tx, ctx)` 조회 경로는 잠금 없이 읽는다).
 #[sqlx::test]
 async fn reload_without_lock_does_not_wait_for_row_lock(pool: PgPool) {
@@ -519,7 +519,7 @@ async fn reload_without_lock_does_not_wait_for_row_lock(pool: PgPool) {
         .execute(&mut *tx)
         .await
         .unwrap();
-    let current = write::reload(&mut tx, &actor, RowLock::None, policy)
+    let current = write::reload(&mut tx, &actor, RowLock::Unlocked, policy)
         .await
         .unwrap()
         .unwrap();
@@ -531,7 +531,7 @@ async fn reload_without_lock_does_not_wait_for_row_lock(pool: PgPool) {
 async fn reload_reads_current_account_at_each_lock_level(pool: PgPool) {
     let actor = setup(&pool).await;
     for lock in [
-        RowLock::None,
+        RowLock::Unlocked,
         RowLock::Share,
         RowLock::NoKeyUpdate,
         RowLock::Update,
@@ -660,4 +660,47 @@ async fn axum_handler_runs_authorized_command(pool: PgPool) {
     }
     assert_eq!(results[0], results[1], "재전송은 저장 결과");
     assert_eq!(count(&pool, "SELECT count(*) FROM kernel_things").await, 1);
+}
+
+/// TS `approvalActor(tx, ctx)` 조회 경로: 잠그지 않고 다시 읽어 현재 계정을 돌려준다.
+/// 권한 버전이 요청 시점과 다르거나 계정이 비활성이면 403 "현재 업무 권한을 확인하세요.".
+#[sqlx::test]
+async fn approval_actor_reloads_without_lock_and_checks_authz_version(pool: PgPool) {
+    let actor = setup(&pool).await;
+    let mut holder = pool.begin().await.unwrap();
+    sqlx::query("SELECT id FROM app_users WHERE id = $1 FOR UPDATE")
+        .bind(actor.actor_id)
+        .execute(&mut *holder)
+        .await
+        .unwrap();
+    let mut tx = pool.begin().await.unwrap();
+    sqlx::query("SET LOCAL lock_timeout = '200ms'")
+        .execute(&mut *tx)
+        .await
+        .unwrap();
+    let current = write::approval_actor(&mut tx, &actor, policy)
+        .await
+        .unwrap();
+    assert_eq!(current.actor_id, actor.actor_id);
+    assert_eq!(current.permissions, policy("SALES_MANAGER"));
+    tx.rollback().await.unwrap();
+    holder.rollback().await.unwrap();
+
+    for change in [
+        "UPDATE app_users SET authz_version = 4 WHERE id = $1",
+        "UPDATE app_users SET authz_version = 3, active = 0 WHERE id = $1",
+    ] {
+        sqlx::query(change)
+            .bind(actor.actor_id)
+            .execute(&pool)
+            .await
+            .unwrap();
+        let mut tx = pool.begin().await.unwrap();
+        let problem = write::approval_actor(&mut tx, &actor, policy)
+            .await
+            .unwrap_err();
+        assert_eq!(problem.status, StatusCode::FORBIDDEN, "{change}");
+        assert_eq!(problem.code, "FORBIDDEN");
+        assert_eq!(problem.message, "현재 업무 권한을 확인하세요.");
+    }
 }

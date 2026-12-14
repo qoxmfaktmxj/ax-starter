@@ -1,3 +1,14 @@
+//! HTTP 경계 공통 처리. TS `packages/server/http.ts`(`assertSameOrigin`, `assertJson`)와
+//! TS W 래퍼(`apps/web/app/api/approval-http.ts` `workspaceRoute`/`documentRoute`)의 본문 읽기.
+//!
+//! [`read_json_or_null`]은 TS `await request.json().catch(() => null)`과 같다. 다음 본문은 TS와
+//! 결과가 다르다(spec이 받아들인 차이).
+//! - 숫자 `1e400`(JS는 Infinity로 읽는다), 짝 없는 서로게이트 이스케이프(`"\ud800"`), 잘못된 UTF-8
+//!   (JS는 U+FFFD로 바꿔 읽는다), 128단계 이상 중첩(serde_json 재귀 한도, 127단계까지 읽는다)은
+//!   serde_json이 거절해 null 본문이 되고, 호출 측 Zod 검사가 422("expected object, received null")를 낸다.
+//! - 2 MiB(`layers::standard` 본문 한도)를 넘는 본문은 [`JsonBody`]와 같은 413 `PAYLOAD_TOO_LARGE`다.
+//!   Next 라우트에는 한도가 없다.
+
 use axum::{
     body::Bytes,
     extract::{FromRequest, Request},
@@ -21,6 +32,41 @@ pub fn assert_same_origin(headers: &HeaderMap, config: &Config) -> Result<(), Ap
     }
 }
 
+/// TS `assertJson`: `content-type`이 `application/json`으로 시작하지 않으면 422 "JSON 요청이 필요합니다".
+pub fn assert_json(headers: &HeaderMap) -> Result<(), ApiProblem> {
+    let json = headers
+        .get(header::CONTENT_TYPE)
+        .is_some_and(|value| value.as_bytes().starts_with(b"application/json"));
+    if json {
+        Ok(())
+    } else {
+        Err(ApiProblem::invalid("JSON 요청이 필요합니다"))
+    }
+}
+
+fn payload_too_large() -> ApiProblem {
+    ApiProblem::new(
+        StatusCode::PAYLOAD_TOO_LARGE,
+        "PAYLOAD_TOO_LARGE",
+        "요청 본문은 2 MiB 이하여야 합니다",
+    )
+}
+
+/// TS `await request.json().catch(() => null)`: JSON이 아니면 null이다(호출 측 Zod 검사가 422로 거절한다).
+/// `Request.json()`처럼 UTF-8 BOM을 빼고 읽는다. TS와 다른 입력은 모듈 문서를 본다.
+pub async fn read_json_or_null(request: Request) -> Result<Value, ApiProblem> {
+    match Bytes::from_request(request, &()).await {
+        Ok(bytes) => {
+            let text = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&bytes);
+            Ok(serde_json::from_slice(text).unwrap_or(Value::Null))
+        }
+        Err(rejection) if rejection.status() == StatusCode::PAYLOAD_TOO_LARGE => {
+            Err(payload_too_large())
+        }
+        Err(_) => Ok(Value::Null),
+    }
+}
+
 /// `application/json` 요청 본문(TS `assertJson`). 본문 한도는 `DefaultBodyLimit`를 따른다.
 /// 필수 필드 누락과 타입 불일치는 Zod와 같이 필드 경로를 담은 422 `details`/`issues`로 바꾼다.
 pub struct JsonBody<T>(pub T);
@@ -33,22 +79,12 @@ where
     type Rejection = ApiProblem;
 
     async fn from_request(request: Request, state: &S) -> Result<Self, Self::Rejection> {
-        let json = request
-            .headers()
-            .get(header::CONTENT_TYPE)
-            .is_some_and(|value| value.as_bytes().starts_with(b"application/json"));
-        if !json {
-            return Err(ApiProblem::invalid("JSON 요청이 필요합니다"));
-        }
+        assert_json(request.headers())?;
         let bytes = Bytes::from_request(request, state)
             .await
             .map_err(|rejection| {
                 if rejection.status() == StatusCode::PAYLOAD_TOO_LARGE {
-                    ApiProblem::new(
-                        StatusCode::PAYLOAD_TOO_LARGE,
-                        "PAYLOAD_TOO_LARGE",
-                        "요청 본문은 2 MiB 이하여야 합니다",
-                    )
+                    payload_too_large()
                 } else {
                     ApiProblem::invalid("입력값을 확인하세요")
                 }

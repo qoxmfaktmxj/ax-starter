@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use axum::extract::{FromRequest, Request};
 use garde::{Report, Validate, error::Kind};
 use serde::de::DeserializeOwned;
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
 use crate::{ApiProblem, http::JsonBody};
 
@@ -115,5 +115,316 @@ pub fn uuid(value: &str, _context: &()) -> garde::Result {
         Ok(())
     } else {
         Err(garde::Error::new("Invalid UUID"))
+    }
+}
+
+// ---------- Zod 4 재현(TS W 래퍼: 인증 뒤 parse, 깨진 JSON은 null로 판정) ----------
+//
+// garde로 표현할 수 없는 Zod 계약(discriminatedUnion, 여러 실패를 shape 순서로 모으기, `received <종류>`
+// 메시지)은 아래 함수로 만든다. 메시지는 Node 24, Zod 4에서 `safeParse(...).error.issues`로 잰 문구다.
+
+const MAX_SAFE_INTEGER: f64 = 9_007_199_254_740_991.0;
+
+/// Zod 4가 오류 메시지에 쓰는 받은 값의 종류. 키가 없으면 `undefined`다.
+pub fn received(value: Option<&Value>) -> &'static str {
+    match value {
+        None => "undefined",
+        Some(Value::Null) => "null",
+        Some(Value::Bool(_)) => "boolean",
+        Some(Value::Number(_)) => "number",
+        Some(Value::String(_)) => "string",
+        Some(Value::Array(_)) => "array",
+        Some(Value::Object(_)) => "object",
+    }
+}
+
+/// `z.object(...)` 최상위 검사: 객체가 아니면 경로 없는 422 "Invalid input: expected object, received <종류>".
+pub fn expect_object(body: &Value) -> Result<&Map<String, Value>, ApiProblem> {
+    body.as_object().ok_or_else(|| {
+        validation_problem([(
+            Vec::new(),
+            format!(
+                "Invalid input: expected object, received {}",
+                received(Some(body))
+            ),
+        )])
+    })
+}
+
+/// JS `String.prototype.trim`: Rust 공백 중 U+0085는 빼고 U+FEFF를 더한다.
+pub fn js_trim(text: &str) -> &str {
+    text.trim_matches(|c: char| (c.is_whitespace() && c != '\u{85}') || c == '\u{feff}')
+}
+
+/// Zod 4 `z.iso.date()` 정규식과 같은 판정: `YYYY-MM-DD`, 그레고리력 날짜(윤년 2월 29일 포함).
+/// 숫자는 ASCII만 받는다.
+pub fn is_iso_date(text: &str) -> bool {
+    let bytes = text.as_bytes();
+    if bytes.len() != 10 || bytes[4] != b'-' || bytes[7] != b'-' {
+        return false;
+    }
+    let number = |range: std::ops::Range<usize>| {
+        bytes[range].iter().try_fold(0_u32, |total, b| {
+            b.is_ascii_digit().then(|| total * 10 + u32::from(b - b'0'))
+        })
+    };
+    let (Some(year), Some(month), Some(day)) = (number(0..4), number(5..7), number(8..10)) else {
+        return false;
+    };
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let last = match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if leap => 29,
+        2 => 28,
+        _ => return false,
+    };
+    (1..=last).contains(&day)
+}
+
+/// JS `Number(string)`(`z.coerce.number()`): 앞뒤 공백을 빼고, 빈 문자열은 0, 0x/0o/0b 정수,
+/// 부호 있는 십진수와 `Infinity`를 읽는다. 그 밖은 NaN.
+pub fn js_number(text: &str) -> f64 {
+    let text = js_trim(text);
+    if text.is_empty() {
+        return 0.0;
+    }
+    for (prefix, radix) in [
+        ("0x", 16),
+        ("0X", 16),
+        ("0o", 8),
+        ("0O", 8),
+        ("0b", 2),
+        ("0B", 2),
+    ] {
+        if let Some(digits) = text.strip_prefix(prefix) {
+            if digits.is_empty() {
+                return f64::NAN;
+            }
+            return digits
+                .chars()
+                .try_fold(0.0, |total: f64, c| {
+                    c.to_digit(radix)
+                        .map(|digit| total * f64::from(radix) + f64::from(digit))
+                })
+                .unwrap_or(f64::NAN);
+        }
+    }
+    let (sign, unsigned) = match text.strip_prefix('-') {
+        Some(rest) => (-1.0, rest),
+        None => (1.0, text.strip_prefix('+').unwrap_or(text)),
+    };
+    if unsigned == "Infinity" {
+        return sign * f64::INFINITY;
+    }
+    if !is_decimal_literal(unsigned) {
+        return f64::NAN;
+    }
+    unsigned
+        .parse::<f64>()
+        .map_or(f64::NAN, |value| sign * value)
+}
+
+/// `StrUnsignedDecimalLiteral`: 숫자, 소수점, 지수만. 소수점 양쪽이 모두 비면 안 된다.
+fn is_decimal_literal(text: &str) -> bool {
+    let (mantissa, exponent) = match text.find(['e', 'E']) {
+        Some(index) => (&text[..index], Some(&text[index + 1..])),
+        None => (text, None),
+    };
+    let (whole, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
+    let digits = |part: &str| part.bytes().all(|b| b.is_ascii_digit());
+    let mantissa_ok =
+        digits(whole) && digits(fraction) && !(whole.is_empty() && fraction.is_empty());
+    let exponent_ok = exponent.is_none_or(|exponent| {
+        let exponent = exponent.strip_prefix(['+', '-']).unwrap_or(exponent);
+        !exponent.is_empty() && digits(exponent)
+    });
+    mantissa_ok && exponent_ok
+}
+
+/// Zod 4 object 검사처럼 shape 순서대로 필드를 읽고 실패를 모두 모은다. 정의 밖 키는 무시한다(strip).
+/// 필드 함수는 실패하면 `None`을 돌려주고 실패를 쌓는다. 마지막에 [`Fields::finish`]로 결과를 만든다.
+pub struct Fields<'a> {
+    object: &'a Map<String, Value>,
+    failures: Vec<(Vec<Value>, String)>,
+}
+
+impl<'a> Fields<'a> {
+    pub fn new(object: &'a Map<String, Value>) -> Self {
+        Self {
+            object,
+            failures: Vec::new(),
+        }
+    }
+
+    /// `key` 경로의 실패 하나를 쌓는다.
+    pub fn fail(&mut self, key: &str, message: impl Into<String>) {
+        self.failures.push((vec![Value::from(key)], message.into()));
+    }
+
+    /// 실패가 없으면 `build`의 값을 돌려준다(그때는 모든 필드가 Some이다). 실패가 있으면 Zod와 같은 422다.
+    pub fn finish<T>(self, build: impl FnOnce() -> Option<T>) -> Result<T, ApiProblem> {
+        if self.failures.is_empty() {
+            build().ok_or_else(ApiProblem::internal)
+        } else {
+            Err(validation_problem(self.failures))
+        }
+    }
+
+    /// `z.string()`.
+    pub fn string(&mut self, key: &str) -> Option<&'a str> {
+        match self.object.get(key) {
+            Some(Value::String(value)) => Some(value),
+            other => {
+                let message = format!(
+                    "Invalid input: expected string, received {}",
+                    received(other)
+                );
+                self.fail(key, message);
+                None
+            }
+        }
+    }
+
+    /// `z.uuid()`. 원문을 그대로 돌려준다(대소문자를 바꾸지 않는다).
+    pub fn uuid(&mut self, key: &str) -> Option<String> {
+        let value = self.string(key)?;
+        if is_uuid(value) {
+            Some(value.to_owned())
+        } else {
+            self.fail(key, "Invalid UUID");
+            None
+        }
+    }
+
+    /// `z.uuid().optional()`: 키가 없으면 `Some(None)`.
+    pub fn optional_uuid(&mut self, key: &str) -> Option<Option<String>> {
+        if self.object.contains_key(key) {
+            self.uuid(key).map(Some)
+        } else {
+            Some(None)
+        }
+    }
+
+    /// `z.string().trim().min(min).max(max)`. 길이는 JS처럼 UTF-16 단위다. trim한 값을 돌려준다.
+    pub fn trimmed(&mut self, key: &str, min: usize, max: usize) -> Option<String> {
+        let value = js_trim(self.string(key)?);
+        let length = value.encode_utf16().count();
+        if length < min {
+            self.fail(
+                key,
+                format!("Too small: expected string to have >={min} characters"),
+            );
+            None
+        } else if length > max {
+            self.fail(
+                key,
+                format!("Too big: expected string to have <={max} characters"),
+            );
+            None
+        } else {
+            Some(value.to_owned())
+        }
+    }
+
+    /// `z.string().regex(re)`. `matches`는 정규식과 같은 판정, `source`는 JS 정규식 원문(`/^...$/`)이다.
+    pub fn pattern(
+        &mut self,
+        key: &str,
+        matches: impl Fn(&str) -> bool,
+        source: &str,
+    ) -> Option<String> {
+        let value = self.string(key)?;
+        if matches(value) {
+            Some(value.to_owned())
+        } else {
+            self.fail(key, format!("Invalid string: must match pattern {source}"));
+            None
+        }
+    }
+
+    /// `z.iso.date()`.
+    pub fn iso_date(&mut self, key: &str) -> Option<String> {
+        let value = self.string(key)?;
+        if is_iso_date(value) {
+            Some(value.to_owned())
+        } else {
+            self.fail(key, "Invalid ISO date");
+            None
+        }
+    }
+
+    /// `z.enum([...])`(값 두 개 이상). 문자열이 아니거나 없어도 같은 메시지다. 맞는 값을 돌려준다.
+    pub fn one_of(&mut self, key: &str, options: &[&'static str]) -> Option<&'static str> {
+        let value = self.object.get(key).and_then(Value::as_str);
+        if let Some(option) = options.iter().find(|option| Some(**option) == value) {
+            return Some(option);
+        }
+        let expected = options
+            .iter()
+            .map(|option| format!("\"{option}\""))
+            .collect::<Vec<_>>()
+            .join("|");
+        self.fail(key, format!("Invalid option: expected one of {expected}"));
+        None
+    }
+
+    /// `z.number().int().min(min).max(max)`. JS처럼 모든 숫자를 배정밀도로 읽는다.
+    pub fn int(&mut self, key: &str, min: f64, max: Option<f64>) -> Option<i64> {
+        match self.object.get(key) {
+            Some(Value::Number(number)) => {
+                let value = number.as_f64().unwrap_or(f64::NAN);
+                self.checked_int(key, value, min, max)
+            }
+            other => {
+                let message = format!(
+                    "Invalid input: expected number, received {}",
+                    received(other)
+                );
+                self.fail(key, message);
+                None
+            }
+        }
+    }
+
+    /// Zod 4 숫자 검사: NaN, 무한대, 소수는 그 오류 하나만 내고, 정수는 안전 정수 범위, min, max를 모두 본다.
+    /// `z.coerce.number()` 필드는 [`js_number`]로 바꾼 값을 넘긴다.
+    pub fn checked_int(
+        &mut self,
+        key: &str,
+        value: f64,
+        min: f64,
+        max: Option<f64>,
+    ) -> Option<i64> {
+        if value.is_nan() {
+            self.fail(key, "Invalid input: expected number, received NaN");
+            return None;
+        }
+        if value.is_infinite() {
+            let sign = if value < 0.0 { "-" } else { "" };
+            let message = format!("Invalid input: expected number, received {sign}Infinity");
+            self.fail(key, message);
+            return None;
+        }
+        if value.fract() != 0.0 {
+            self.fail(key, "Invalid input: expected int, received number");
+            return None;
+        }
+        let before = self.failures.len();
+        if value > MAX_SAFE_INTEGER {
+            self.fail(key, "Too big: expected int to be <=9007199254740991");
+        }
+        if value < -MAX_SAFE_INTEGER {
+            self.fail(key, "Too small: expected int to be >=-9007199254740991");
+        }
+        if value < min {
+            self.fail(key, format!("Too small: expected number to be >={min}"));
+        }
+        if let Some(max) = max.filter(|max| value > *max) {
+            self.fail(key, format!("Too big: expected number to be <={max}"));
+        }
+        // 여기까지 오면 안전 정수 범위 안의 정수다.
+        #[allow(clippy::cast_possible_truncation)]
+        (self.failures.len() == before).then_some(value as i64)
     }
 }

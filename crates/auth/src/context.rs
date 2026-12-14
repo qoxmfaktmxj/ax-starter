@@ -111,8 +111,9 @@ async fn lookup(
     })
 }
 
-/// 기기 연결 화면의 승인자 상태. TS `packages/server/auth/auth.ts` `Reviewer`와 같은 JSON이다.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+// 기기 연결 화면의 승인자 상태. TS `packages/server/auth/auth.ts` `Reviewer`와 같은 JSON이다.
+// OpenAPI 계약(/api/desktop-reviewer)에 설명이 들어가지 않도록 문서 주석을 쓰지 않는다.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, utoipa::ToSchema)]
 #[serde(tag = "status", rename_all = "kebab-case")]
 pub enum Reviewer {
     SignIn,

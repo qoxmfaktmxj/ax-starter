@@ -1358,3 +1358,13 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 검사 뒤 `ax-t31-dev`를 `down --volumes --remove-orphans`로 정리하고 작업 이미지 6개를 지웠다.
 - `cargo test --workspace --locked` 147건 통과(`cargo-test-workspace.log`), `pnpm check` 종료 코드 0(경계 477파일), `pnpm test` 34개 파일 247건 통과.
 - `scripts/test-clients.ps1 -Stage Web` 1차(`test-clients-web.log`, 종료 코드 1): 격리 PostgreSQL 63개 파일 161건, `test:api` 7개 파일 85건 통과, Chromium 161건 통과, 1건 실패, 1건 건너뜀. 실패는 `nonconformance.spec.ts`의 1440px 품목 셀 말줄임 검사(`NC-F-903a0946 / 부적합 완성품`의 scrollWidth)로, 무작위 접미사 글자 폭에 따라 달라지는 화면 검사이고 이번 변경(`/api/projects`)과 경로가 겹치지 않는다. 2차(`test-clients-web-2.log`, 종료 코드 0): 63개 파일 161건, `test:api` 7개 파일 85건, Chromium 162건 통과, 1건 건너뜀(session-handoff). 2차는 작업 상태 행 버전 증가를 `checked_add`로 바꾼 뒤의 코드다.
+
+### 3.1 검토 수정 1차
+
+- 커널로 올렸다(동작 변경 없음): `http::{assert_json, read_json_or_null}`(413, UTF-8 BOM 제거 포함, TS와 다른 입력은 모듈 문서 한 곳에 적었다: `1e400`, 짝 없는 서로게이트, 잘못된 UTF-8, 128단계 이상 중첩은 null 본문 422, 2 MiB 초과는 413), `validate::{Fields, received, expect_object, js_trim, js_number, is_iso_date}`(Zod 필드 빌더: string, uuid, optional_uuid, trimmed, pattern, iso_date, one_of, int, checked_int), `write::approval_actor`(무잠금 재조회와 권한 버전 403), `db::db_error`(pub). `JsonBody`는 `assert_json`을 쓴다. ax-server `receipts.rs`의 `js_number` 복사본을 지우고 커널 것을 쓴다. `RowLock::None`은 `RowLock::Unlocked`로 바꿨다.
+- projects 쓰기 `authorized_write`의 `required`를 `&[Permission::ProjectsManage]`로 채웠다(조회 `scope`의 `require_grant`는 그대로). 상태, 문구, DENIED 감사는 기존 HTTP 시험(원본 흐름 감사 건수 포함)으로 같음을 확인했다.
+- OpenAPI: projects(`projectsWorkspace`, `applyProjectCommand`)와 Task 1.5 me 라우트(`/api/me`, `/api/runtime-config`, `/api/desktop-reviewer`, `/api/health/live`, `/api/health/ready`)를 `utoipa::path` + `routes!`로 등록하고 ax-server `modules()`가 `Contract`에 합친다. `/openapi.json` 응답과 `packages/api-client/openapi.json`이 같다. 스키마 타입과 핸들러의 문서 주석은 계약에 설명이 들어가지 않도록 일반 주석으로 바꿨다(ApiProblem 관례).
+- `tests/api/projects.test.ts` 17건(2건 추가, 1건 보강): SELF 범위 조회와 쓰기의 조직 권한 403(쓰기는 DENIED 감사 1건), 깨진 JSON 본문의 null Zod 422, BOM이 붙은 본문 200. 하네스에 원문 본문 `RawBody`를 더했다(기록은 `{ raw }`). 조회 경로 권한 버전 403은 두 조회 사이에 버전이 바뀔 때만 나와 HTTP로 결정적으로 재현할 수 없어 커널 `approval_actor_reloads_without_lock_and_checks_authz_version`으로 시험했다.
+- 커널 단위 시험 13건 추가(`tests/validate.rs` 8, `tests/http.rs` 4, `tests/write.rs` 1).
+- 격리 `ax-t31-dev`: Next(Caddy 임시 next) 17건, Rust 직접 17건 통과, `api-diff projects` 119건 일치. Caddy 경유 전체 `pnpm test:api` 7개 파일 87건 통과(projects 17, command-handoff 15, 건너뜀 0). `pnpm e2e tests/e2e/projects.spec.ts` 1건 통과.
+- `cargo test --workspace --locked` 155건 통과(`fix1-cargo-test-workspace.log`. 3.1 본문의 147건은 잘못 센 값이고 같은 방식으로 다시 세면 142건이다), `pnpm check` 종료 코드 0, `pnpm api:check` 종료 코드 0, `pnpm test` 34개 파일 247건 통과, `node scripts/lock-inventory.mjs` PASS. Caddy와 Compose는 바꾸지 않아 Web 단계는 다시 돌리지 않았다.

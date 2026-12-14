@@ -1,6 +1,7 @@
 use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
+use utoipa::ToSchema;
 use uuid::Uuid;
 
 /// 행 범위. TS `packages/core/authz.ts` `DataScope`와 같다.
@@ -20,8 +21,11 @@ pub enum DataScope {
     Unsupported,
 }
 
-/// 업무 권한. 직렬화 이름은 TS `packages/core/authz.ts` `Permission`과 같다.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+// 업무 권한. 직렬화 이름은 TS `packages/core/authz.ts` `Permission`과 같다.
+// OpenAPI 계약(/api/me)에 설명이 들어가지 않도록 문서 주석을 쓰지 않는다.
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, ToSchema,
+)]
 pub enum Permission {
     #[serde(rename = "personnel.self")]
     PersonnelSelf,

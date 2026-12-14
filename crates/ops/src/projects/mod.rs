@@ -8,9 +8,9 @@ mod service;
 use std::sync::Arc;
 
 use ax_kernel::Config;
-use axum::{extract::FromRef, routing::get};
+use axum::extract::FromRef;
 use sqlx::PgPool;
-use utoipa_axum::router::OpenApiRouter;
+use utoipa_axum::{router::OpenApiRouter, routes};
 
 pub(crate) fn router<S>() -> OpenApiRouter<S>
 where
@@ -18,8 +18,5 @@ where
     PgPool: FromRef<S>,
     Arc<Config>: FromRef<S>,
 {
-    OpenApiRouter::new().route(
-        "/api/projects",
-        get(routes::workspace).post(routes::command),
-    )
+    OpenApiRouter::new().routes(routes!(routes::workspace, routes::command))
 }

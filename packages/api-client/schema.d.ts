@@ -4,6 +4,86 @@
  */
 
 export interface paths {
+  "/api/desktop-reviewer": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["desktop_reviewer"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/health/live": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["live"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/health/ready": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["ready"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/me": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["me"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/projects": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["projectsWorkspace"];
+    put?: never;
+    post: operations["applyProjectCommand"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/purchase-receipts": {
     parameters: {
       query?: never;
@@ -12,6 +92,22 @@ export interface paths {
       cookie?: never;
     };
     get: operations["list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/runtime-config": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["runtime_config"];
     put?: never;
     post?: never;
     delete?: never;
@@ -32,6 +128,183 @@ export interface components {
       issues?: unknown[] | null;
       message: string;
     };
+    FieldGrant: {
+      export: boolean;
+      read: boolean;
+      write: boolean;
+    };
+    Health: {
+      status: string;
+    };
+    Me: {
+      /** Format: uuid */
+      actorId: string;
+      /** @enum {string} */
+      dataScope: "ALL" | "ORG" | "SELF" | "ORG_TREE" | "CUSTOM";
+      fields: {
+        [key: string]: components["schemas"]["FieldGrant"];
+      };
+      permissions: components["schemas"]["Permission"][];
+    };
+    /** @enum {string} */
+    Permission:
+      | "personnel.self"
+      | "personnel.manage"
+      | "personnel.discipline"
+      | "personnel.contact"
+      | "personnel.military"
+      | "org.master.manage"
+      | "maintenance.manage"
+      | "retirement.manage"
+      | "subcontract.manage"
+      | "projects.manage"
+      | "performance.manage"
+      | "performance.self"
+      | "recruiting.manage"
+      | "hr.register.manage"
+      | "benefits.self"
+      | "benefits.manage"
+      | "payroll.self"
+      | "payroll.manage"
+      | "finance.manage"
+      | "sales.manage"
+      | "manufacturing.manage"
+      | "assets.manage"
+      | "leave.self"
+      | "leave.manage"
+      | "training.manage"
+      | "training.self"
+      | "attendance.self"
+      | "attendance.team"
+      | "chat.use"
+      | "chat.retention.manage"
+      | "mail.use"
+      | "emp.read"
+      | "emp.create"
+      | "emp.update"
+      | "emp.delete"
+      | "emp.export"
+      | "file.upload"
+      | "file.download"
+      | "file.delete"
+      | "audit.read"
+      | "org.manage"
+      | "education.draft"
+      | "education.submit"
+      | "approval.policy.manage"
+      | "purchase.request"
+      | "purchase.order.create"
+      | "approval.decide";
+    ProjectAction:
+      | {
+          /** @enum {string} */
+          action: "project";
+          budget: string;
+          /** Format: uuid */
+          ownerId: string;
+          title: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "task";
+          /** Format: uuid */
+          ownerId: string;
+          /** Format: uuid */
+          projectId: string;
+          title: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "status";
+          /** Format: int64 */
+          rowVersion: number;
+          status: components["schemas"]["ProjectTaskStatus"];
+          /** Format: uuid */
+          taskId: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "time";
+          /** Format: date */
+          date: string;
+          /** Format: uuid */
+          employeeId: string;
+          hourlyRate: string;
+          /** Format: int64 */
+          minutes: number;
+          /** Format: uuid */
+          taskId: string;
+        };
+    ProjectCommand: components["schemas"]["ProjectAction"] & {
+      /** Format: uuid */
+      orgId: string;
+      /** Format: uuid */
+      requestId: string;
+    };
+    ProjectDetail: {
+      project: components["schemas"]["ProjectSummary"];
+      tasks: components["schemas"]["ProjectTask"][];
+      time: components["schemas"]["ProjectTime"][];
+    };
+    ProjectEmployee: {
+      employeeNo: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    ProjectOrganization: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    ProjectSummary: {
+      actualCost: string;
+      budget: string;
+      /** Format: int64 */
+      completed: number;
+      /** Format: uuid */
+      id: string;
+      /** Format: int64 */
+      minutes: number;
+      owner: string;
+      /** Format: int64 */
+      tasks: number;
+      title: string;
+    };
+    ProjectTask: {
+      actualCost: string;
+      /** Format: uuid */
+      id: string;
+      /** Format: int64 */
+      minutes: number;
+      owner: string;
+      /** Format: int32 */
+      rowVersion: number;
+      status: string;
+      title: string;
+    };
+    /** @enum {string} */
+    ProjectTaskStatus: "DOING" | "DONE";
+    ProjectTime: {
+      cost: string;
+      date: string;
+      employee: string;
+      hourlyRate: string;
+      /** Format: uuid */
+      id: string;
+      /** Format: int32 */
+      minutes: number;
+      /** Format: uuid */
+      taskId: string;
+    };
+    ProjectsWorkspace: {
+      detail?: null | components["schemas"]["ProjectDetail"];
+      employees: components["schemas"]["ProjectEmployee"][];
+      hasNext: boolean;
+      orgId?: string | null;
+      organizations: components["schemas"]["ProjectOrganization"][];
+      projects: components["schemas"]["ProjectSummary"][];
+    };
     Receipt: {
       code: string;
       /** Format: uuid */
@@ -49,6 +322,24 @@ export interface components {
       hasNext: boolean;
       rows: components["schemas"]["Receipt"][];
     };
+    Reviewer:
+      | {
+          /** @enum {string} */
+          status: "sign-in";
+        }
+      | {
+          /** @enum {string} */
+          status: "forbidden";
+        }
+      | {
+          account: string;
+          /** @enum {string} */
+          status: "ready";
+        };
+    RuntimeConfig: {
+      brand: string;
+      profile?: string | null;
+    };
   };
   responses: never;
   parameters: never;
@@ -58,6 +349,264 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  desktop_reviewer: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Reviewer"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  live: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Health"];
+        };
+      };
+    };
+  };
+  ready: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Health"];
+        };
+      };
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Health"];
+        };
+      };
+    };
+  };
+  me: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Me"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  projectsWorkspace: {
+    parameters: {
+      query?: {
+        orgId?: string;
+        projectId?: string;
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProjectsWorkspace"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  applyProjectCommand: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ProjectCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
   list: {
     parameters: {
       query?: {
@@ -107,6 +656,25 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  runtime_config: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RuntimeConfig"];
         };
       };
     };

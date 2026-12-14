@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use ax_kernel::{
     Config,
-    http::{JsonBody, assert_same_origin},
+    http::{JsonBody, assert_json, assert_same_origin, read_json_or_null},
 };
 use axum::{
     Router,
@@ -80,4 +80,95 @@ async fn json_body_rejects_malformed_json_as_validation() {
     let (status, body) = send("application/json", "{").await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
     assert_eq!(body["code"], "VALIDATION");
+}
+
+#[test]
+fn assert_json_requires_application_json_prefix() {
+    let headers = |value: &str| {
+        let mut headers = HeaderMap::new();
+        headers.insert(header::CONTENT_TYPE, HeaderValue::from_str(value).unwrap());
+        headers
+    };
+    assert!(assert_json(&headers("application/json")).is_ok());
+    assert!(assert_json(&headers("application/json; charset=utf-8")).is_ok());
+    for headers in [
+        headers("text/plain"),
+        headers("Application/JSON"),
+        HeaderMap::new(),
+    ] {
+        let problem = assert_json(&headers).unwrap_err();
+        assert_eq!(problem.status, StatusCode::UNPROCESSABLE_ENTITY);
+        assert_eq!(problem.code, "VALIDATION");
+        assert_eq!(problem.message, "JSON 요청이 필요합니다");
+    }
+}
+
+/// `read_json_or_null`을 부르는 라우트. 결과 Value를 직렬화한 문자열을 `{ "body": ... }`로 돌려준다
+/// (깊은 중첩도 응답에서 다시 읽을 수 있게 한다).
+async fn read(body: Vec<u8>) -> (StatusCode, Value) {
+    let app = Router::new().route(
+        "/read",
+        post(|request: axum::extract::Request| async move {
+            read_json_or_null(request)
+                .await
+                .map(|body| axum::Json(serde_json::json!({ "body": body.to_string() })))
+        }),
+    );
+    let response = app
+        .oneshot(
+            Request::post("/read")
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(body))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    let status = response.status();
+    let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+    (status, serde_json::from_slice(&bytes).unwrap())
+}
+
+/// TS `request.json().catch(() => null)`: JSON이면 그 값, BOM은 빼고 읽는다.
+#[tokio::test]
+async fn read_json_or_null_reads_json_and_strips_bom() {
+    let (status, body) = read(br#"{"a":[1,"x"]}"#.to_vec()).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["body"], r#"{"a":[1,"x"]}"#);
+    let (status, body) = read(b"\xEF\xBB\xBF\"bom\"".to_vec()).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["body"], r#""bom""#);
+    let depth = |n: usize| format!("{}{}", "[".repeat(n), "]".repeat(n)).into_bytes();
+    let (_, body) = read(depth(127)).await;
+    assert_eq!(body["body"].as_str().unwrap().len(), 254);
+}
+
+/// 깨진 JSON과 모듈 문서의 TS 차이 입력(1e400, 짝 없는 서로게이트, 잘못된 UTF-8, 깊이 128 이상)은 null이다.
+#[tokio::test]
+async fn read_json_or_null_turns_unreadable_bodies_into_null() {
+    let depth = |n: usize| format!("{}{}", "[".repeat(n), "]".repeat(n)).into_bytes();
+    for body in [
+        b"{".to_vec(),
+        Vec::new(),
+        b"1e400".to_vec(),
+        br#""\ud800""#.to_vec(),
+        b"\"\xFF\"".to_vec(),
+        b"\xEF\xBB\xBF\xEF\xBB\xBF{}".to_vec(),
+        depth(128),
+    ] {
+        let (status, value) = read(body.clone()).await;
+        assert_eq!(status, StatusCode::OK, "{body:?}");
+        assert_eq!(value["body"], "null", "{body:?}");
+    }
+}
+
+/// 본문 한도(2 MiB)를 넘으면 `JsonBody`와 같은 413이다.
+#[tokio::test]
+async fn read_json_or_null_rejects_oversized_body() {
+    let mut body = b"\"".to_vec();
+    body.resize(2 * 1024 * 1024 + 8, b'a');
+    body.push(b'"');
+    let (status, value) = read(body).await;
+    assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
+    assert_eq!(value["code"], "PAYLOAD_TOO_LARGE");
+    assert_eq!(value["message"], "요청 본문은 2 MiB 이하여야 합니다");
 }

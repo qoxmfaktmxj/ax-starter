@@ -21,7 +21,7 @@ pub async fn connect(config: &Config) -> Result<PgPool, sqlx::Error> {
 }
 
 /// DB 오류는 원인을 로그에만 남기고 500으로 바꾼다.
-pub(crate) fn db_error(error: &sqlx::Error) -> crate::ApiProblem {
+pub fn db_error(error: &sqlx::Error) -> crate::ApiProblem {
     tracing::error!(%error, "database query failed");
     crate::ApiProblem::internal()
 }

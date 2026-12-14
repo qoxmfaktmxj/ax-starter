@@ -209,3 +209,273 @@ async fn valid_nested_order_reaches_the_handler() {
     .await;
     assert_eq!(status, StatusCode::OK);
 }
+
+// ---------- Zod 4 재현 함수(TS W 래퍼 경로) ----------
+// 메시지는 Node 24, Zod 4에서 `safeParse(...).error.issues`로 잰 값이다(crates/ops projects가 HTTP로도 대조한다).
+
+use ax_kernel::{
+    ApiProblem,
+    validate::{Fields, expect_object, is_iso_date, js_number, js_trim, received},
+};
+use serde_json::Map;
+
+fn issues(problem: &ApiProblem) -> Vec<(Value, String)> {
+    problem
+        .issues
+        .as_deref()
+        .unwrap_or_default()
+        .iter()
+        .map(|issue| {
+            (
+                issue["path"].clone(),
+                issue["message"].as_str().unwrap().to_owned(),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn received_names_js_kinds() {
+    assert_eq!(received(None), "undefined");
+    for (value, kind) in [
+        (json!(null), "null"),
+        (json!(true), "boolean"),
+        (json!(1.5), "number"),
+        (json!("x"), "string"),
+        (json!([]), "array"),
+        (json!({}), "object"),
+    ] {
+        assert_eq!(received(Some(&value)), kind, "{value}");
+    }
+}
+
+#[test]
+fn expect_object_rejects_other_kinds_without_path() {
+    assert!(expect_object(&json!({ "a": 1 })).is_ok());
+    for (value, kind) in [
+        (json!(null), "null"),
+        (json!([]), "array"),
+        (json!("x"), "string"),
+    ] {
+        let problem = expect_object(&value).unwrap_err();
+        assert_eq!(problem.status, StatusCode::UNPROCESSABLE_ENTITY);
+        assert_eq!(problem.message, "입력값을 확인하세요");
+        assert_eq!(
+            issues(&problem),
+            [(
+                json!([]),
+                format!("Invalid input: expected object, received {kind}")
+            )]
+        );
+        assert_eq!(
+            problem.details.as_deref().unwrap()["formErrors"],
+            json!([format!("Invalid input: expected object, received {kind}")])
+        );
+    }
+}
+
+/// JS `trim`: U+FEFF와 U+00A0은 빼고 U+0085는 남긴다.
+#[test]
+fn js_trim_matches_string_prototype_trim() {
+    assert_eq!(js_trim("\u{feff}\u{a0} 가 \t\n"), "가");
+    assert_eq!(js_trim("\u{85}가\u{85}"), "\u{85}가\u{85}");
+    assert_eq!(js_trim("\u{2009}x\u{3000}"), "x");
+}
+
+#[test]
+fn is_iso_date_matches_zod_iso_date() {
+    for date in ["2000-02-29", "0000-01-01", "2024-02-29", "9999-12-31"] {
+        assert!(is_iso_date(date), "{date}");
+    }
+    for date in [
+        "2100-02-29",
+        "2026-13-01",
+        "2026-04-31",
+        "2026-00-10",
+        "2026-01-00",
+        "２０２６-01-01",
+        "2026-1-01",
+        "2026/01/01",
+    ] {
+        assert!(!is_iso_date(date), "{date}");
+    }
+}
+
+/// JS `Number(string)`와 같은 값(NaN은 NaN끼리 비교할 수 없어 따로 본다).
+#[test]
+fn js_number_matches_js_number_coercion() {
+    for (text, expected) in [
+        ("", 0.0),
+        ("  ", 0.0),
+        (" 2 ", 2.0),
+        ("+2", 2.0),
+        ("-3", -3.0),
+        ("0x10", 16.0),
+        ("0B11", 3.0),
+        ("0o17", 15.0),
+        ("1e3", 1000.0),
+        (".5", 0.5),
+        ("5.", 5.0),
+        ("\u{2009}2", 2.0),
+        ("Infinity", f64::INFINITY),
+        ("-Infinity", f64::NEG_INFINITY),
+    ] {
+        assert_eq!(js_number(text), expected, "{text:?}");
+    }
+    for text in ["abc", "-0x10", "0x", "1e", ".", "1_000", "infinity", "1 2"] {
+        assert!(js_number(text).is_nan(), "{text:?}");
+    }
+}
+
+fn object(value: &Value) -> Map<String, Value> {
+    value.as_object().unwrap().clone()
+}
+
+/// 실패는 shape(호출) 순서로 모두 모이고, 성공하면 trim한 값과 원문을 돌려준다.
+#[test]
+fn fields_collect_zod_issues_in_shape_order() {
+    let body = object(&json!({
+        "id": "x", "name": "   ", "code": "01", "day": "2026-02-30",
+        "kind": "C", "count": 1.5, "size": "1", "extra": 1
+    }));
+    let mut f = Fields::new(&body);
+    assert!(f.uuid("id").is_none());
+    assert!(f.trimmed("name", 1, 3).is_none());
+    assert!(f.pattern("code", |v| v == "0", r"/^0$/").is_none());
+    assert!(f.iso_date("day").is_none());
+    assert!(f.one_of("kind", &["A", "B"]).is_none());
+    assert!(f.int("count", 1.0, None).is_none());
+    assert!(f.int("size", 1.0, None).is_none());
+    assert!(f.string("missing").is_none());
+    let problem = f.finish(|| Some(())).unwrap_err();
+    assert_eq!(
+        issues(&problem),
+        [
+            (json!(["id"]), "Invalid UUID".to_owned()),
+            (
+                json!(["name"]),
+                "Too small: expected string to have >=1 characters".to_owned()
+            ),
+            (
+                json!(["code"]),
+                "Invalid string: must match pattern /^0$/".to_owned()
+            ),
+            (json!(["day"]), "Invalid ISO date".to_owned()),
+            (
+                json!(["kind"]),
+                r#"Invalid option: expected one of "A"|"B""#.to_owned()
+            ),
+            (
+                json!(["count"]),
+                "Invalid input: expected int, received number".to_owned()
+            ),
+            (
+                json!(["size"]),
+                "Invalid input: expected number, received string".to_owned()
+            ),
+            (
+                json!(["missing"]),
+                "Invalid input: expected string, received undefined".to_owned()
+            ),
+        ]
+    );
+
+    let id = "AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA";
+    let body = object(&json!({
+        "id": id, "name": "\u{feff} 가나다 ", "kind": "B", "count": 3.0, "day": "2024-02-29"
+    }));
+    let mut f = Fields::new(&body);
+    let (id_out, absent, name, kind, count, day) = (
+        f.uuid("id"),
+        f.optional_uuid("other"),
+        f.trimmed("name", 1, 3),
+        f.one_of("kind", &["A", "B"]),
+        f.int("count", 1.0, Some(3.0)),
+        f.iso_date("day"),
+    );
+    let out = f
+        .finish(|| Some((id_out?, absent?, name?, kind?, count?, day?)))
+        .unwrap();
+    assert_eq!(
+        out,
+        (
+            id.to_owned(),
+            None,
+            "가나다".to_owned(),
+            "B",
+            3,
+            "2024-02-29".to_owned()
+        )
+    );
+}
+
+/// 문자열 길이는 JS처럼 UTF-16 단위다(서로게이트 쌍은 2).
+#[test]
+fn trimmed_counts_utf16_units() {
+    let body = object(&json!({ "a": "😀😀", "b": "😀" }));
+    let mut f = Fields::new(&body);
+    assert!(f.trimmed("a", 1, 3).is_none());
+    assert_eq!(f.trimmed("b", 1, 3).as_deref(), Some("😀"));
+    let problem = f.finish(|| Some(())).unwrap_err();
+    assert_eq!(
+        issues(&problem),
+        [(
+            json!(["a"]),
+            "Too big: expected string to have <=3 characters".to_owned()
+        )]
+    );
+}
+
+/// Zod 4 숫자 검사: NaN, 무한대, 소수는 그 오류 하나, 정수는 안전 범위와 min, max를 모두 본다.
+#[test]
+fn checked_int_matches_zod_number_checks() {
+    let body = Map::new();
+    let cases: Vec<(f64, Vec<&str>)> = vec![
+        (
+            f64::NAN,
+            vec!["Invalid input: expected number, received NaN"],
+        ),
+        (
+            f64::INFINITY,
+            vec!["Invalid input: expected number, received Infinity"],
+        ),
+        (
+            f64::NEG_INFINITY,
+            vec!["Invalid input: expected number, received -Infinity"],
+        ),
+        (0.5, vec!["Invalid input: expected int, received number"]),
+        (0.0, vec!["Too small: expected number to be >=1"]),
+        (11.0, vec!["Too big: expected number to be <=10"]),
+        (
+            1e20,
+            vec![
+                "Too big: expected int to be <=9007199254740991",
+                "Too big: expected number to be <=10",
+            ],
+        ),
+        (
+            -1e20,
+            vec![
+                "Too small: expected int to be >=-9007199254740991",
+                "Too small: expected number to be >=1",
+            ],
+        ),
+    ];
+    for (value, expected) in cases {
+        let mut f = Fields::new(&body);
+        assert!(
+            f.checked_int("n", value, 1.0, Some(10.0)).is_none(),
+            "{value}"
+        );
+        let problem = f.finish(|| Some(())).unwrap_err();
+        let expected: Vec<(Value, String)> = expected
+            .into_iter()
+            .map(|m| (json!(["n"]), m.to_owned()))
+            .collect();
+        assert_eq!(issues(&problem), expected, "{value}");
+    }
+    let mut f = Fields::new(&body);
+    assert_eq!(f.checked_int("n", 10.0, 1.0, Some(10.0)), Some(10));
+    assert_eq!(f.checked_int("n", js_number("0x2"), 1.0, None), Some(2));
+    f.finish(|| Some(())).unwrap();
+}

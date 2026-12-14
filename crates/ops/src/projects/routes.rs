@@ -6,9 +6,8 @@ use ax_auth::context;
 use ax_kernel::{ApiProblem, Config, http};
 use axum::{
     Json,
-    body::Bytes,
-    extract::{FromRequest, RawQuery, Request, State},
-    http::{HeaderMap, StatusCode, header},
+    extract::{RawQuery, Request, State},
+    http::HeaderMap,
 };
 use serde_json::Value;
 use sqlx::PgPool;
@@ -18,7 +17,17 @@ use super::{
     service::{self, Workspace},
 };
 
-/// `GET /api/projects`: 인증 뒤 쿼리스트링 전체를 `projectsWorkspace`에 넘긴다.
+// `GET /api/projects`: 인증 뒤 쿼리스트링 전체를 `projectsWorkspace`에 넘긴다.
+// OpenAPI 계약에 설명이 들어가지 않도록 핸들러에는 문서 주석을 쓰지 않는다.
+#[utoipa::path(get, path = "/api/projects", tag = "projects", operation_id = "projectsWorkspace",
+    security(("webSession" = []), ("desktopSession" = [])),
+    params(
+        ("orgId" = Option<String>, Query, format = Uuid),
+        ("projectId" = Option<String>, Query, format = Uuid),
+        ("page" = Option<i32>, Query, minimum = 1, maximum = 10000)),
+    responses((status = 200, body = Workspace), (status = 401, body = ApiProblem),
+        (status = 403, body = ApiProblem), (status = 404, body = ApiProblem),
+        (status = 422, body = ApiProblem), (status = 500, body = ApiProblem)))]
 pub(super) async fn workspace(
     State(pool): State<PgPool>,
     State(config): State<Arc<Config>>,
@@ -31,7 +40,15 @@ pub(super) async fn workspace(
         .map(Json)
 }
 
-/// `POST /api/projects`. TS 순서: 요청 출처 403, JSON 요청 422, 인증, 본문 읽기, Zod 422, 쓰기.
+// `POST /api/projects`. TS 순서: 요청 출처 403, JSON 요청 422, 인증, 본문 읽기, Zod 422, 쓰기.
+// 성공 본문은 만든 행이나 바꾼 작업의 `{ id }`다.
+#[utoipa::path(post, path = "/api/projects", tag = "projects", operation_id = "applyProjectCommand",
+    security(("webSession" = []), ("desktopSession" = [])),
+    request_body = ProjectCommand,
+    responses((status = 200, body = Value), (status = 401, body = ApiProblem),
+        (status = 403, body = ApiProblem), (status = 404, body = ApiProblem),
+        (status = 409, body = ApiProblem), (status = 413, body = ApiProblem),
+        (status = 422, body = ApiProblem), (status = 500, body = ApiProblem)))]
 pub(super) async fn command(
     State(pool): State<PgPool>,
     State(config): State<Arc<Config>>,
@@ -39,34 +56,9 @@ pub(super) async fn command(
 ) -> Result<Json<Value>, ApiProblem> {
     let headers = request.headers();
     http::assert_same_origin(headers, &config)?;
-    let json = headers
-        .get(header::CONTENT_TYPE)
-        .is_some_and(|value| value.as_bytes().starts_with(b"application/json"));
-    if !json {
-        return Err(ApiProblem::invalid("JSON 요청이 필요합니다"));
-    }
+    http::assert_json(headers)?;
     let actor = context::resolve(&pool, headers, &config).await?;
-    let body = read_json(request).await?;
+    let body = http::read_json_or_null(request).await?;
     let input = ProjectCommand::parse(&body)?;
     service::apply(&pool, &actor, input).await.map(Json)
-}
-
-/// TS `await request.json().catch(() => null)`: JSON이 아니면 null이다(Zod가 422로 거절한다).
-/// 본문 한도(커널 `layers::standard` 2 MiB)를 넘으면 커널 `JsonBody`와 같은 413이다.
-async fn read_json(request: Request) -> Result<Value, ApiProblem> {
-    match Bytes::from_request(request, &()).await {
-        Ok(bytes) => {
-            // `Request.json()`은 UTF-8 BOM을 빼고 읽는다.
-            let text = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&bytes);
-            Ok(serde_json::from_slice(text).unwrap_or(Value::Null))
-        }
-        Err(rejection) if rejection.status() == StatusCode::PAYLOAD_TOO_LARGE => {
-            Err(ApiProblem::new(
-                StatusCode::PAYLOAD_TOO_LARGE,
-                "PAYLOAD_TOO_LARGE",
-                "요청 본문은 2 MiB 이하여야 합니다",
-            ))
-        }
-        Err(_) => Ok(Value::Null),
-    }
 }
