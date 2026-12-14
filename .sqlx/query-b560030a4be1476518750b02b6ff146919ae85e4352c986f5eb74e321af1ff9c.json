@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE account SET\n                   id_token = COALESCE($2, id_token),\n                   access_token = $3,\n                   refresh_token = COALESCE($4, refresh_token),\n                   access_token_expires_at = COALESCE($5, access_token_expires_at),\n                   updated_at = $6\n                 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Timestamp",
+        "Timestamp"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b560030a4be1476518750b02b6ff146919ae85e4352c986f5eb74e321af1ff9c"
+}

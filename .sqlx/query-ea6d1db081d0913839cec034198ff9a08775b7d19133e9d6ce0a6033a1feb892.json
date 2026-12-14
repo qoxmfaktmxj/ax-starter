@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE device_code SET user_id = $2\n             WHERE id = $1 AND status = 'pending' AND user_id IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ea6d1db081d0913839cec034198ff9a08775b7d19133e9d6ce0a6033a1feb892"
+}

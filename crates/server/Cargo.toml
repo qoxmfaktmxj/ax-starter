@@ -9,6 +9,7 @@ workspace = true
 
 [dependencies]
 anyhow = "1"
+ax-auth = { path = "../auth" }
 ax-kernel = { path = "../kernel" }
 axum = { version = "0.8", features = ["macros"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal"] }

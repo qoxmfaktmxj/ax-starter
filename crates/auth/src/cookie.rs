@@ -78,7 +78,12 @@ pub fn name(base: &str, secure: bool) -> String {
 /// 큰따옴표로 시작하는 값은 앞뒤 한 글자씩 떼며, 같은 이름은 처음 값을 쓴다.
 /// `tryDecode`는 하지 않는다. 값은 [`verify`]가 한 번만 디코딩한다.
 pub fn parse_header(header: &str) -> HashMap<String, String> {
-    let mut cookies = HashMap::new();
+    parse_ordered(header).into_iter().collect()
+}
+
+/// [`parse_header`]와 같은 규칙으로 나누되 Cookie 헤더에 처음 나온 순서를 지킨다(JS `Map` 순서).
+pub fn parse_ordered(header: &str) -> Vec<(String, String)> {
+    let mut cookies: Vec<(String, String)> = Vec::new();
     let mut index = 0;
     while index < header.len() {
         let Some(eq) = header[index..].find('=').map(|at| at + index) else {
@@ -93,14 +98,14 @@ pub fn parse_header(header: &str) -> HashMap<String, String> {
             Some(end) => end,
         };
         let key = header[index..eq].trim();
-        if !cookies.contains_key(key) {
+        if !cookies.iter().any(|(name, _)| name == key) {
             let mut value = header[eq + 1..end].trim();
             if let Some(quoted) = value.strip_prefix('"') {
                 let mut chars = quoted.chars();
                 chars.next_back();
                 value = chars.as_str();
             }
-            cookies.insert(key.to_owned(), value.to_owned());
+            cookies.push((key.to_owned(), value.to_owned()));
         }
         index = end + 1;
     }

@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, device_code, user_code, user_id, expires_at AS \"expires_at: DbTime\", status,\n                  last_polled_at AS \"last_polled_at: DbTime\", polling_interval, client_id, scope\n           FROM device_code WHERE device_code = $1 LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "device_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "user_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "user_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "expires_at: DbTime",
+        "type_info": "Timestamp"
+      },
+      {
+        "ordinal": 5,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "last_polled_at: DbTime",
+        "type_info": "Timestamp"
+      },
+      {
+        "ordinal": 7,
+        "name": "polling_interval",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 8,
+        "name": "client_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "scope",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "83b3a4d21ab596f822125b69609e5917dceb0ab8355630919a336c7d12f13905"
+}

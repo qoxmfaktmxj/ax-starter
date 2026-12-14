@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.account_id FROM account a JOIN session s ON s.user_id = a.user_id\n         WHERE a.user_id = $1 AND s.id = $2 AND s.desktop_authorized = false\n           AND a.provider_id = 'local-oidc'\n         LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "account_id",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "58e7a9072f73523cb7ff57102e2eb113c21419d6b7c27a8658afa8ab180e4f68"
+}

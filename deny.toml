@@ -5,6 +5,11 @@ all-features = false
 [advisories]
 version = 2
 yanked = "deny"
+# openidconnect(id_token 검증)가 rsa를 필수로 쓴다. 이 서버는 IdP 공개키로 서명을 검증만 한다.
+# Marvin 공격은 개인키 연산(복호화, 서명)의 시간 차이를 노리며 고친 rsa 버전은 아직 없다.
+ignore = [
+    { id = "RUSTSEC-2023-0071", reason = "rsa는 공개키 서명 검증에만 쓰인다(개인키 연산 없음)" },
+]
 
 [licenses]
 version = 2

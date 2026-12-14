@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.id, u.id AS \"user_id?\" FROM account a LEFT JOIN \"user\" u ON u.id = a.user_id\n           WHERE a.provider_id = 'local-oidc' AND a.account_id = $1 LIMIT 2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "user_id?",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "5a9d74281eef1776c07a43c8c96458729af53411de4f5002622ed5731fdd83bb"
+}

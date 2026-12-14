@@ -1,6 +1,6 @@
 mod receipts;
 
-use std::{env, path::Path, sync::Arc, time::Duration};
+use std::{env, net::SocketAddr, path::Path, sync::Arc, time::Duration};
 
 use anyhow::{Context, bail};
 use ax_kernel::{ApiProblem, Config, layers};
@@ -106,7 +106,8 @@ async fn serve() -> anyhow::Result<()> {
     let app = layers::standard(
         Router::new()
             .route("/api/purchase-receipts", get(receipts::list))
-            .route("/openapi.json", get(|| async { Json(Contract::openapi()) })),
+            .route("/openapi.json", get(|| async { Json(Contract::openapi()) }))
+            .merge(Router::from(ax_auth::router())),
     )
     .layer(axum::middleware::map_response(
         |response: axum::response::Response| async {
@@ -116,7 +117,12 @@ async fn serve() -> anyhow::Result<()> {
     .with_state(state);
     let listener = tokio::net::TcpListener::bind(&config.bind_address).await?;
     tracing::info!(address = %config.bind_address, "listening");
-    axum::serve(listener, app).await?;
+    // Better Auth는 X-Forwarded-For가 없을 때 소켓 주소를 쓴다(Next가 넣는다). 인증 라우터도 같게 한다.
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .await?;
     Ok(())
 }
 

@@ -187,21 +187,28 @@ pub async fn create(
     .fetch_one(&mut **tx)
     .await
     .map_err(|error| db_error(&error))?;
+    let cookies = session_cookies(cfg, &row.token, !remember);
+    Ok((row, cookies))
+}
+
+/// Better Auth `setSessionCookie`: `dont_remember`이면 Max-Age 없는 세션 쿠키와 서명된
+/// `dont_remember` 쿠키, 아니면 Max-Age=604800 세션 쿠키 하나다.
+pub fn session_cookies(cfg: &Config, token: &str, dont_remember: bool) -> Vec<SetCookie> {
     let secure = is_secure(cfg);
     let mut cookies = vec![session_cookie(
-        &row.token,
+        token,
         &cfg.signing_secret,
         secure,
-        remember.then_some(EXPIRES_IN_SECONDS),
+        (!dont_remember).then_some(EXPIRES_IN_SECONDS),
     )];
-    if !remember {
+    if dont_remember {
         cookies.push(SetCookie {
             name: cookie::name("dont_remember", secure),
             value: cookie::sign("true", &cfg.signing_secret),
             attrs: Attrs::better_auth(None, secure),
         });
     }
-    Ok((row, cookies))
+    cookies
 }
 
 async fn find(pool: &PgPool, token: &str) -> Result<Option<SessionRow>, ApiProblem> {
@@ -279,7 +286,7 @@ pub(crate) fn db_error(error: &sqlx::Error) -> ApiProblem {
 }
 
 /// 같은 이름의 Cookie 헤더는 Node처럼 "; "로 잇고 바이트를 latin1로 읽는다.
-fn cookie_header(headers: &HeaderMap) -> String {
+pub(crate) fn cookie_header(headers: &HeaderMap) -> String {
     headers
         .get_all(header::COOKIE)
         .iter()
@@ -295,18 +302,18 @@ fn cookie_header(headers: &HeaderMap) -> String {
 }
 
 /// Better Auth `createCookieGetter`: baseURL이 https면 `__Secure-` 접두사와 Secure를 쓴다.
-fn is_secure(cfg: &Config) -> bool {
+pub(crate) fn is_secure(cfg: &Config) -> bool {
     cfg.app_origin.starts_with("https://")
 }
 
 /// JS `Date`처럼 밀리초까지만 쓴다.
-fn now() -> OffsetDateTime {
+pub(crate) fn now() -> OffsetDateTime {
     let now = OffsetDateTime::now_utc();
     now.replace_millisecond(now.millisecond()).unwrap_or(now)
 }
 
 /// Better Auth `generateId(32)`: a-z, A-Z, 0-9 32자.
-fn random_id() -> String {
+pub(crate) fn random_id() -> String {
     rand::rng()
         .sample_iter(Alphanumeric)
         .take(32)
