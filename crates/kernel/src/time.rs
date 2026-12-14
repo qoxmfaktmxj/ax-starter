@@ -9,6 +9,49 @@ use time::{Date, OffsetDateTime, PrimitiveDateTime, UtcOffset, macros::offset};
 /// 업무 기준 시간대 Asia/Seoul의 UTC 오프셋. 일광절약시간이 없어 고정이다.
 pub const BUSINESS_UTC_OFFSET: UtcOffset = offset!(+9);
 
+/// 업무 기준 시간대 이름(TS `packages/core/time-zone.ts` `businessTimeZone`). SQL에는 바인드 파라미터로 넘긴다.
+pub const BUSINESS_TIME_ZONE: &str = "Asia/Seoul";
+
+/// JS Date가 나타낼 수 있는 가장 큰 시각(밀리초, ±8.64e15).
+const JS_MAX_TIME: i64 = 8_640_000_000_000_000;
+const DAY_MS: i64 = 86_400_000;
+
+/// JS `new Date(ms).toISOString()`. 연이 0..=9999가 아니면 부호와 6자리 연도다.
+/// JS Date 범위 밖이면 TS가 RangeError를 던지는 자리라 `None`이다.
+pub fn js_iso_string(ms: i64) -> Option<String> {
+    if ms.abs() > JS_MAX_TIME {
+        return None;
+    }
+    let days = ms.div_euclid(DAY_MS);
+    let rest = ms.rem_euclid(DAY_MS);
+    let (y, m, d) = civil(days);
+    let year = if (0..=9999).contains(&y) {
+        format!("{y:04}")
+    } else {
+        format!("{}{:06}", if y < 0 { '-' } else { '+' }, y.abs())
+    };
+    Some(format!(
+        "{year}-{m:02}-{d:02}T{:02}:{:02}:{:02}.{:03}Z",
+        rest / 3_600_000,
+        rest / 60_000 % 60,
+        rest / 1000 % 60,
+        rest % 1000
+    ))
+}
+
+/// 1970-01-01부터 날짜 수의 그레고리력 연월일(H. Hinnant `civil_from_days`).
+fn civil(z: i64) -> (i64, i64, i64) {
+    let z = z + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    (yoe + era * 400 + i64::from(m <= 2), m, d)
+}
+
 /// `timestamp without time zone` 열을 UTC 벽시계로 읽고 쓰는 유일한 타입.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct DbTime(pub OffsetDateTime);

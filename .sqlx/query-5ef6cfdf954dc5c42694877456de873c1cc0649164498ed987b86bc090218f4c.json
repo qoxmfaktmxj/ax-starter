@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- organization/service.ts:97-115. 업무 시간대 오늘 적용 중인 법인 배정(시작일이 가장 늦은 유효 배정).\n-- 시간대는 TS businessTimeZone처럼 바인드 파라미터로 받는다.\nSELECT c.code, c.name\nFROM hr_corporation_assignments a\nJOIN hr_corporations c ON c.id = a.corporation_id\nWHERE a.org_id = $1\n  AND a.cancelled_at IS NULL\n  AND a.starts_on <= (now() AT TIME ZONE $2::text)::date\nORDER BY a.starts_on DESC\nLIMIT 1\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "code",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "5ef6cfdf954dc5c42694877456de873c1cc0649164498ed987b86bc090218f4c"
+}

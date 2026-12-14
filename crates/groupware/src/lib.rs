@@ -1,6 +1,7 @@
 //! 그룹웨어 업무 API. 첫 모듈은 화면이 공통으로 부르는 조회(`/api/me` 등)다.
 
 mod audit;
+mod home;
 mod me;
 mod storage;
 
@@ -18,5 +19,5 @@ where
     PgPool: FromRef<S>,
     Arc<Config>: FromRef<S>,
 {
-    me::router().merge(audit::router())
+    me::router().merge(audit::router()).merge(home::router())
 }

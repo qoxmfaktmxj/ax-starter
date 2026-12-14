@@ -1,3 +1,4 @@
+import type { WorkspaceHome } from "../../contracts/home";
 import { can, canReadField, type ExecutionContext } from "../../core/authz";
 import { ApiError } from "../auth/context";
 import { getLatestEducationDraft } from "../education-requests/service";
@@ -21,7 +22,7 @@ async function readSection<T>(read: Promise<T> | null) {
 export async function workspaceHome(
   ctx: ExecutionContext,
   includeApprovals: boolean,
-) {
+): Promise<WorkspaceHome> {
   const [initialMode, latestDraft, directory, approvals] = await Promise.all([
     getHomeMode(ctx),
     readSection(

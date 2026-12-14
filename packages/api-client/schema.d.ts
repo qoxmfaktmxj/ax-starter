@@ -68,6 +68,38 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/home": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["homeWorkspace"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/home/mode": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["homeMode"];
+    put: operations["updateHomeMode"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/me": {
     parameters: {
       query?: never;
@@ -76,6 +108,38 @@ export interface paths {
       cookie?: never;
     };
     get: operations["me"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/my-profile": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["myProfileSelf"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/my-profile/view": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["myProfileView"];
     put?: never;
     post?: never;
     delete?: never;
@@ -163,6 +227,38 @@ export interface components {
     AuditEvents: {
       rows: components["schemas"]["AuditEvent"][];
     };
+    DirectoryEmployee: {
+      employeeNo: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      /** Format: uuid */
+      orgId: string;
+      status: string;
+    };
+    DirectoryOrg: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      /** Format: uuid */
+      parentId?: string | null;
+    };
+    EducationCourse: {
+      code: string;
+      id: string;
+      name: string;
+    };
+    EducationDraftSummary: {
+      course?: null | components["schemas"]["EducationCourse"];
+      /** Format: uuid */
+      id: string;
+      /** Format: int32 */
+      rowVersion: number;
+      status: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
     FieldGrant: {
       export: boolean;
       read: boolean;
@@ -170,6 +266,22 @@ export interface components {
     };
     Health: {
       status: string;
+    };
+    HomeFailedSections: {
+      approvals: boolean;
+      education: boolean;
+      organization: boolean;
+    };
+    /** @enum {string} */
+    HomeMode: "portal" | "work";
+    HomeModeBody: {
+      mode: components["schemas"]["HomeMode"];
+    };
+    HomePendingApproval: {
+      /** Format: uuid */
+      id: string;
+      receipt: string;
+      title: string;
     };
     Me: {
       /** Format: uuid */
@@ -180,6 +292,34 @@ export interface components {
         [key: string]: components["schemas"]["FieldGrant"];
       };
       permissions: components["schemas"]["Permission"][];
+    };
+    MyProfile: {
+      /** @enum {string} */
+      dataScope: "ALL" | "ORG" | "SELF" | "ORG_TREE" | "CUSTOM";
+      permissions: components["schemas"]["Permission"][];
+      profile?: null | components["schemas"]["MyProfileSummary"];
+      salaryRead: boolean;
+    };
+    MyProfileSelf: {
+      self: components["schemas"]["OrganizationSelf"];
+    };
+    MyProfileSummary: {
+      corporation?: string | null;
+      employeeNo: string;
+      manager?: string | null;
+      name: string;
+      organization?: string | null;
+      status: string;
+    };
+    OrganizationCorporation: {
+      code: string;
+      name: string;
+    };
+    OrganizationSelf: {
+      corporation?: components["schemas"]["OrganizationCorporation"];
+      employee?: null | components["schemas"]["DirectoryEmployee"];
+      manager?: null | components["schemas"]["DirectoryEmployee"];
+      organization?: null | components["schemas"]["DirectoryOrg"];
     };
     /** @enum {string} */
     Permission:
@@ -375,6 +515,17 @@ export interface components {
       brand: string;
       profile?: string | null;
     };
+    WorkspaceHome: {
+      /** @enum {string} */
+      dataScope: "ALL" | "ORG" | "SELF" | "ORG_TREE" | "CUSTOM";
+      failed: components["schemas"]["HomeFailedSections"];
+      initialMode: components["schemas"]["HomeMode"];
+      latestDraft?: null | components["schemas"]["EducationDraftSummary"];
+      organization: components["schemas"]["OrganizationSelf"];
+      pendingApprovals: components["schemas"]["HomePendingApproval"][];
+      permissions: components["schemas"]["Permission"][];
+      salaryRead: boolean;
+    };
   };
   responses: never;
   parameters: never;
@@ -503,6 +654,155 @@ export interface operations {
       };
     };
   };
+  homeWorkspace: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WorkspaceHome"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  homeMode: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HomeModeBody"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  updateHomeMode: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["HomeModeBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HomeModeBody"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
   me: {
     parameters: {
       query?: never;
@@ -518,6 +818,92 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Me"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  myProfileSelf: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyProfileSelf"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  myProfileView: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyProfile"];
         };
       };
       401: {

@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- home/service.ts:24-30 getHomeMode. 요청 시점 권한 버전의 활성 계정만 읽는다(currentAccount, :9-17).\nSELECT home_mode::text AS \"mode!\"\nFROM app_users\nWHERE id = $1 AND active = 1 AND authz_version = $2\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "mode!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "7fe9304d07fe1991830639be27288a4ffb3a0f2207bee92df115225dbaec201b"
+}

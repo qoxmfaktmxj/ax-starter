@@ -32,3 +32,24 @@ async fn writes_utc_wall_clock(pool: PgPool) {
         .unwrap();
     assert_eq!(text, "2026-12-14 15:00:00");
 }
+
+#[test]
+fn js_iso_string_matches_date_to_iso_string() {
+    use ax_kernel::time::js_iso_string;
+    // 기대값은 Node 24 `new Date(ms).toISOString()`으로 잰 값이다. 범위 밖은 RangeError다.
+    for (ms, expected) in [
+        (0, "1970-01-01T00:00:00.000Z"),
+        (-1, "1969-12-31T23:59:59.999Z"),
+        (981_173_106_789, "2001-02-03T04:05:06.789Z"),
+        (8_640_000_000_000_000, "+275760-09-13T00:00:00.000Z"),
+        (-8_640_000_000_000_000, "-271821-04-20T00:00:00.000Z"),
+        (253_402_300_800_000, "+010000-01-01T00:00:00.000Z"),
+        (-62_167_219_200_000, "0000-01-01T00:00:00.000Z"),
+        (-62_167_219_200_001, "-000001-12-31T23:59:59.999Z"),
+    ] {
+        assert_eq!(js_iso_string(ms).as_deref(), Some(expected), "{ms}");
+    }
+    assert_eq!(js_iso_string(8_640_000_000_000_001), None);
+    assert_eq!(js_iso_string(-8_640_000_000_000_001), None);
+    assert_eq!(ax_kernel::time::BUSINESS_TIME_ZONE, "Asia/Seoul");
+}

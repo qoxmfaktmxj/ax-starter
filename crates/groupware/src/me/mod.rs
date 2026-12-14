@@ -57,7 +57,7 @@ struct Me {
 }
 
 // TS `DataScope`. 커널 DataScope의 Unsupported는 세션 Actor에 나오지 않아(context::resolve가 403) 계약에 넣지 않는다.
-fn data_scope() -> ObjectBuilder {
+pub(crate) fn data_scope() -> ObjectBuilder {
     ObjectBuilder::new()
         .schema_type(Type::String)
         .enum_values(Some(["ALL", "ORG", "SELF", "ORG_TREE", "CUSTOM"]))

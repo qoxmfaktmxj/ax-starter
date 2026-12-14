@@ -479,3 +479,50 @@ fn checked_int_matches_zod_number_checks() {
     assert_eq!(f.checked_int("n", js_number("0x2"), 1.0, None), Some(2));
     f.finish(|| Some(())).unwrap();
 }
+
+#[test]
+fn strict_reports_unrecognized_keys_after_field_issues_in_js_key_order() {
+    // Zod 4 `z.strictObject({ mode: z.enum(["portal", "work"]) })`. 기대값은 Node 24, Zod 4에서 잰 값이다
+    // (packages/contracts/home.ts homeModeUpdate). JS 객체 키 순서는 배열 인덱스 키(오름차순)가 먼저다.
+    let enum_message = r#"Invalid option: expected one of "portal"|"work""#;
+    let cases: Vec<(Value, Vec<(Value, String)>)> = vec![
+        (
+            json!({ "mode": "portal", "actorId": "x" }),
+            vec![(json!([]), r#"Unrecognized key: "actorId""#.to_owned())],
+        ),
+        (
+            json!({ "mode": "x", "b": 1, "a": 2 }),
+            vec![
+                (json!(["mode"]), enum_message.to_owned()),
+                (json!([]), r#"Unrecognized keys: "b", "a""#.to_owned()),
+            ],
+        ),
+        (
+            serde_json::from_str(r#"{"mode":"work","a\"b":1,"한":2}"#).unwrap(),
+            vec![(json!([]), r#"Unrecognized keys: "a"b", "한""#.to_owned())],
+        ),
+        (
+            serde_json::from_str(
+                r#"{"mode":"work","1":1,"b":2,"0":3,"01":4,"4294967295":5,"4294967294":6}"#,
+            )
+            .unwrap(),
+            vec![(
+                json!([]),
+                r#"Unrecognized keys: "0", "1", "4294967294", "b", "01", "4294967295""#.to_owned(),
+            )],
+        ),
+    ];
+    for (body, expected) in cases {
+        let object = body.as_object().unwrap();
+        let mut f = Fields::new(object);
+        f.one_of("mode", &["portal", "work"]);
+        f.strict(&["mode"]);
+        let problem = f.finish(|| Some(())).unwrap_err();
+        assert_eq!(issues(&problem), expected, "{body}");
+    }
+    let body = json!({ "mode": "work" });
+    let mut f = Fields::new(body.as_object().unwrap());
+    let mode = f.one_of("mode", &["portal", "work"]);
+    f.strict(&["mode"]);
+    assert_eq!(f.finish(|| mode).unwrap(), "work");
+}

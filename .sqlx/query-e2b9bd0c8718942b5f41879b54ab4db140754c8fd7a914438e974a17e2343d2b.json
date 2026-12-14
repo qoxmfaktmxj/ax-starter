@@ -1,0 +1,81 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- approvals/service.ts:259-275 listApprovals(\"pending\" | \"processed\"). $1 계정, $2 사원, $3 사원 조직,\n-- $4가 참이면 대기 단계, 거짓이면 이 계정이 처리한 단계가 있는 신청이다.\nSELECT r.id, r.receipt, r.status::text AS \"status!\", r.row_version, r.kind, r.title, r.applicant,\n       r.organization, floor(extract(epoch FROM r.submitted_at) * 1000)::int8 AS \"submitted_ms!\",\n       s.label AS \"current_step?\"\nFROM approval_requests r\nLEFT JOIN approval_steps s ON s.request_id = r.id AND s.status = 'PENDING'\nWHERE EXISTS (\n    SELECT 1 FROM approval_steps a\n    WHERE a.request_id = r.id AND a.account_id = $1 AND a.employee_id = $2\n      AND (a.required_org_id IS NULL OR a.required_org_id = $3)\n      AND (($4::bool AND a.status = 'PENDING') OR (NOT $4::bool AND a.acted_by = $1))\n)\nORDER BY r.submitted_at DESC, r.id DESC\nOFFSET $5\nLIMIT $6\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "receipt",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "status!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 4,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "applicant",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "organization",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "submitted_ms!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 9,
+        "name": "current_step?",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Bool",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false
+    ]
+  },
+  "hash": "e2b9bd0c8718942b5f41879b54ab4db140754c8fd7a914438e974a17e2343d2b"
+}

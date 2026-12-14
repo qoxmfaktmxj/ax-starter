@@ -8,8 +8,10 @@ publish = false
 workspace = true
 
 [dependencies]
+ax-approval = { path = "../approval" }
 ax-auth = { path = "../auth" }
 ax-kernel = { path = "../kernel" }
+ax-org = { path = "../org" }
 axum = "0.8"
 form_urlencoded = "1"
 serde = { version = "1", features = ["derive"] }

@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- home/service.ts:32-43 setHomeMode. 같은 조건의 단일 UPDATE이고 0행이면 호출 측이 403으로 바꾼다.\nUPDATE app_users\nSET home_mode = $3::text::home_mode\nWHERE id = $1 AND active = 1 AND authz_version = $2\nRETURNING home_mode::text AS \"mode!\"\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "mode!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "e0bccb0e257a8d4ccd6dc0525b2a6ef7cf71aadee77bba841ff59d8663aee441"
+}

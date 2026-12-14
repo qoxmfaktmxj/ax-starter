@@ -242,6 +242,13 @@ fn is_decimal_literal(text: &str) -> bool {
     mantissa_ok && exponent_ok
 }
 
+/// JS 배열 인덱스 키: 앞자리 0 없는 십진수이고 2^32 - 2 이하.
+fn array_index(key: &str) -> Option<u32> {
+    key.parse::<u32>()
+        .ok()
+        .filter(|index| *index != u32::MAX && index.to_string() == key)
+}
+
 /// Zod 4 object 검사처럼 shape 순서대로 필드를 읽고 실패를 모두 모은다. 정의 밖 키는 무시한다(strip).
 /// 필드 함수는 실패하면 `None`을 돌려주고 실패를 쌓는다. 마지막에 [`Fields::finish`]로 결과를 만든다.
 pub struct Fields<'a> {
@@ -269,6 +276,37 @@ impl<'a> Fields<'a> {
         } else {
             Err(validation_problem(self.failures))
         }
+    }
+
+    /// `z.strictObject(...)`: shape 밖 키가 있으면 필드 실패들 뒤에 경로 없는 실패 하나를 쌓는다.
+    /// 필드 함수를 모두 부른 뒤 마지막에 부른다. 키는 JS 객체 키 순서(배열 인덱스 키 오름차순, 나머지는
+    /// 넣은 순서)로 나열한다.
+    pub fn strict(&mut self, known: &[&str]) {
+        let mut indexes = Vec::new();
+        let mut names = Vec::new();
+        for key in self
+            .object
+            .keys()
+            .filter(|key| !known.contains(&key.as_str()))
+        {
+            match array_index(key) {
+                Some(index) => indexes.push((index, key)),
+                None => names.push(key),
+            }
+        }
+        indexes.sort_unstable_by_key(|(index, _)| *index);
+        let keys: Vec<String> = indexes
+            .into_iter()
+            .map(|(_, key)| key)
+            .chain(names)
+            .map(|key| format!("\"{key}\""))
+            .collect();
+        let message = match keys.as_slice() {
+            [] => return,
+            [key] => format!("Unrecognized key: {key}"),
+            _ => format!("Unrecognized keys: {}", keys.join(", ")),
+        };
+        self.failures.push((Vec::new(), message));
     }
 
     /// `z.string()`.

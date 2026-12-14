@@ -1,7 +1,8 @@
+import type { MyProfile } from "../../contracts/my-profile";
 import { can, canReadField, type ExecutionContext } from "../../core/authz";
 import { getOrganizationOverview } from "./service";
 
-export async function myProfile(ctx: ExecutionContext) {
+export async function myProfile(ctx: ExecutionContext): Promise<MyProfile> {
   const account = {
     permissions: [...ctx.permissions],
     dataScope: ctx.dataScope,

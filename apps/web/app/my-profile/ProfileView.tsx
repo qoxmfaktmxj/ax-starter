@@ -6,11 +6,11 @@ import { EmployeeStatusBadge } from "@/packages/ui/workspace/EmployeeStatusBadge
 import { availableShortcuts, groupwareMenu } from "../home/navigation";
 import { signOutWorkspace } from "../leaveWorkspace";
 import { scopeLabel } from "../useWorkspaceUser";
-import type { MyProfile } from "./loadMyProfile";
+import type { MyProfile } from "@/packages/contracts/my-profile";
 import { AttendancePanel } from "./AttendancePanel";
 import "./profile.css";
 
-export function ProfileView({ data }: { data: MyProfile }) {
+export function ProfileView({ data }: { data: MyProfile | null }) {
   const { t } = useLanguage();
   const profile = data?.profile;
   return (

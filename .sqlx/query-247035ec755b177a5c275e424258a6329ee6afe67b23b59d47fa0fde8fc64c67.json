@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- approvals/service.ts:213-232 eligibleEmployee(writing = false). 계정의 조직에 속한 삭제되지 않은 재직 사원.\nSELECT id, org_id\nFROM employees\nWHERE id = $1 AND org_id = $2 AND status = 'ACTIVE' AND deleted_at IS NULL\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "org_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "247035ec755b177a5c275e424258a6329ee6afe67b23b59d47fa0fde8fc64c67"
+}

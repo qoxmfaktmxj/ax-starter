@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- organization/service.ts:79-93. 본인 사원과 소속 조직(삭제되지 않은 사원, 계정의 조직과 같은 조직).\nSELECT e.id, e.employee_no, e.name, e.org_id, e.status,\n       o.code AS org_code, o.name AS org_name, o.parent_id AS org_parent_id,\n       o.manager_employee_id\nFROM employees e\nJOIN organizations o ON e.org_id = o.id\nWHERE e.id = $1 AND e.org_id = $2 AND e.deleted_at IS NULL\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_no",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "status",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "org_code",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "org_name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 7,
+        "name": "org_parent_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 8,
+        "name": "manager_employee_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "27ec096169b5b449a59738b4d436e727743ebc33790e4f77d4453ddd7ddbbb4f"
+}
