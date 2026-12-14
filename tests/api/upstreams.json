@@ -4,6 +4,8 @@
     "/api/purchase-receipts": "rust",
     "/api/projects": "rust",
     "/api/audit": "rust",
+    "/api/home": "rust",
+    "/api/my-profile": "rust",
     "/api/auth": "rust",
     "/api/me": "rust",
     "/api/runtime-config": "rust",
