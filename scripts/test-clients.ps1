@@ -18,6 +18,8 @@ function Verify-Stage([string]$Name) {
         if ($Name -eq 'Web') {
             Run docker ($config+@('run','--rm','test','pnpm','test:integration'))
             Run docker ($config+@('run','--rm','test','pnpm','test:api'))
+            # 로그인 레이트리밋(/sign-in/username 60초 30회, IP별)이 test:api에서 쓴 횟수를 e2e로 넘기지 않게 창 하나를 비운다.
+            Start-Sleep -Seconds 61
             Run docker ($config+@('run','--rm','test','pnpm','e2e'))
             return
         }
