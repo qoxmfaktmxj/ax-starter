@@ -1,0 +1,59 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, employee_id, org_id, active, role_code, data_scope, authz_version\n         FROM app_users WHERE issuer = $1 AND subject = $2 LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "active",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 4,
+        "name": "role_code",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "data_scope",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "authz_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "3062b687c30710270d2662b75414fd255721fc5aaed620c9026f8e49ef88a0aa"
+}

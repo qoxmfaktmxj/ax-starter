@@ -1,6 +1,6 @@
 mod receipts;
 
-use std::{env, net::SocketAddr, path::Path, sync::Arc, time::Duration};
+use std::{env, net::SocketAddr, path::Path, sync::Arc};
 
 use anyhow::{Context, bail};
 use ax_kernel::{ApiProblem, Config, layers};
@@ -15,8 +15,6 @@ use utoipa::OpenApi;
 struct AppState {
     db: PgPool,
     config: Arc<Config>,
-    client: reqwest::Client,
-    authorizer: reqwest::Url,
 }
 
 #[derive(OpenApi)]
@@ -93,15 +91,9 @@ async fn serve() -> anyhow::Result<()> {
         )
         .init();
     let config = Arc::new(Config::from_env()?);
-    let authorizer = reqwest::Url::parse(
-        &env::var("AUTHORITY_ORIGIN").context("AUTHORITY_ORIGIN is required")?,
-    )?
-    .join("/api/internal/receipt-access")?;
     let state = AppState {
         db: ax_kernel::db::connect(&config).await?,
-        client: http_client(&config)?,
         config: Arc::clone(&config),
-        authorizer,
     };
     let app = layers::standard(
         Router::new()
@@ -124,19 +116,4 @@ async fn serve() -> anyhow::Result<()> {
     )
     .await?;
     Ok(())
-}
-
-/// `AX_EXTRA_CA_FILE`이 있으면 그 CA를 신뢰 목록에 더한다.
-fn http_client(config: &Config) -> anyhow::Result<reqwest::Client> {
-    let mut builder = reqwest::Client::builder()
-        .timeout(Duration::from_secs(5))
-        .redirect(reqwest::redirect::Policy::none());
-    if let Some(path) = &config.extra_ca_file {
-        let pem = std::fs::read(path)
-            .with_context(|| format!("AX_EXTRA_CA_FILE을 읽지 못했습니다: {}", path.display()))?;
-        for certificate in reqwest::Certificate::from_pem_bundle(&pem)? {
-            builder = builder.add_root_certificate(certificate);
-        }
-    }
-    Ok(builder.build()?)
 }

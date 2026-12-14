@@ -1,5 +1,5 @@
 import { APIError } from "better-auth/api";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { account } from "./auth-schema";
 import { db } from "../db";
 import { appUsers } from "../db/schema";
@@ -71,6 +71,8 @@ export async function resolveRequestContext(
         inArray(account.providerId, ["local-oidc", "credential"]),
       ),
     )
+    // 두 provider를 가진 사용자는 먼저 만든 계정을 쓴다(Rust ax_auth::context와 같은 규칙).
+    .orderBy(asc(account.createdAt), asc(account.id))
     .limit(1);
   if (!linked) throw new ApiError(403, "FORBIDDEN", "업무 계정이 없습니다");
   // 비밀번호 계정은 아이디로, OIDC 계정은 IdP subject로 업무 계정을 찾는다.

@@ -1,0 +1,1612 @@
+{
+  "chatRoles": [
+    "PLATFORM_ADMIN",
+    "HR_ADMIN",
+    "ORG_MANAGER",
+    "PURCHASER",
+    "PURCHASE_REQUESTER",
+    "EDUCATION_REVIEWER",
+    "PURCHASE_MANAGER"
+  ],
+  "roles": [
+    {
+      "role": "PLATFORM_ADMIN",
+      "permissions": [
+        "personnel.manage",
+        "personnel.discipline",
+        "personnel.contact",
+        "personnel.military",
+        "org.master.manage",
+        "retirement.manage",
+        "hr.register.manage",
+        "recruiting.manage",
+        "performance.manage",
+        "benefits.manage",
+        "payroll.manage",
+        "leave.manage",
+        "training.manage",
+        "attendance.self",
+        "attendance.team",
+        "chat.retention.manage",
+        "mail.use",
+        "emp.read",
+        "emp.create",
+        "emp.update",
+        "emp.delete",
+        "emp.export",
+        "file.upload",
+        "file.download",
+        "file.delete",
+        "audit.read",
+        "org.manage",
+        "approval.policy.manage",
+        "purchase.request",
+        "education.draft",
+        "education.submit",
+        "approval.decide",
+        "finance.manage",
+        "assets.manage",
+        "sales.manage",
+        "projects.manage",
+        "manufacturing.manage",
+        "maintenance.manage",
+        "subcontract.manage",
+        "purchase.order.create",
+        "benefits.self",
+        "payroll.self",
+        "leave.self",
+        "training.self",
+        "performance.self",
+        "personnel.self",
+        "chat.use"
+      ],
+      "fieldGrants": {
+        "salary": {
+          "read": true,
+          "write": true,
+          "export": true
+        },
+        "evaluation": {
+          "read": true,
+          "write": true,
+          "export": false
+        },
+        "contact": {
+          "read": true,
+          "write": true,
+          "export": true
+        }
+      }
+    },
+    {
+      "role": "HR_ADMIN",
+      "permissions": [
+        "personnel.manage",
+        "personnel.discipline",
+        "personnel.contact",
+        "personnel.military",
+        "org.master.manage",
+        "retirement.manage",
+        "hr.register.manage",
+        "recruiting.manage",
+        "performance.manage",
+        "benefits.manage",
+        "payroll.manage",
+        "leave.manage",
+        "training.manage",
+        "attendance.self",
+        "attendance.team",
+        "chat.retention.manage",
+        "mail.use",
+        "emp.read",
+        "emp.create",
+        "emp.update",
+        "emp.delete",
+        "emp.export",
+        "file.upload",
+        "file.download",
+        "file.delete",
+        "audit.read",
+        "org.manage",
+        "approval.policy.manage",
+        "purchase.request",
+        "education.draft",
+        "education.submit",
+        "approval.decide",
+        "benefits.self",
+        "payroll.self",
+        "leave.self",
+        "training.self",
+        "performance.self",
+        "personnel.self",
+        "chat.use"
+      ],
+      "fieldGrants": {
+        "salary": {
+          "read": true,
+          "write": true,
+          "export": true
+        },
+        "evaluation": {
+          "read": true,
+          "write": true,
+          "export": false
+        },
+        "contact": {
+          "read": true,
+          "write": true,
+          "export": true
+        }
+      }
+    },
+    {
+      "role": "ORG_MANAGER",
+      "permissions": [
+        "benefits.manage",
+        "leave.manage",
+        "attendance.self",
+        "attendance.team",
+        "mail.use",
+        "emp.read",
+        "emp.create",
+        "emp.update",
+        "emp.export",
+        "file.upload",
+        "file.download",
+        "education.draft",
+        "education.submit",
+        "approval.decide",
+        "benefits.self",
+        "payroll.self",
+        "leave.self",
+        "training.self",
+        "performance.self",
+        "personnel.self",
+        "chat.use"
+      ],
+      "fieldGrants": {
+        "contact": {
+          "read": true,
+          "write": true,
+          "export": true
+        }
+      }
+    },
+    {
+      "role": "FINANCE_MANAGER",
+      "permissions": [
+        "finance.manage",
+        "assets.manage"
+      ],
+      "fieldGrants": {}
+    },
+    {
+      "role": "PRODUCTION_MANAGER",
+      "permissions": [
+        "manufacturing.manage",
+        "maintenance.manage",
+        "subcontract.manage"
+      ],
+      "fieldGrants": {}
+    },
+    {
+      "role": "SALES_MANAGER",
+      "permissions": [
+        "sales.manage",
+        "projects.manage"
+      ],
+      "fieldGrants": {}
+    },
+    {
+      "role": "PURCHASER",
+      "permissions": [
+        "purchase.order.create",
+        "mail.use",
+        "attendance.self",
+        "benefits.self",
+        "payroll.self",
+        "leave.self",
+        "training.self",
+        "performance.self",
+        "personnel.self",
+        "chat.use"
+      ],
+      "fieldGrants": {}
+    },
+    {
+      "role": "PURCHASE_REQUESTER",
+      "permissions": [
+        "purchase.request",
+        "mail.use",
+        "attendance.self",
+        "benefits.self",
+        "payroll.self",
+        "leave.self",
+        "training.self",
+        "performance.self",
+        "personnel.self",
+        "chat.use"
+      ],
+      "fieldGrants": {}
+    },
+    {
+      "role": "PURCHASE_MANAGER",
+      "permissions": [
+        "approval.decide",
+        "mail.use",
+        "attendance.self",
+        "benefits.self",
+        "payroll.self",
+        "leave.self",
+        "training.self",
+        "performance.self",
+        "personnel.self",
+        "chat.use"
+      ],
+      "fieldGrants": {}
+    },
+    {
+      "role": "EDUCATION_REVIEWER",
+      "permissions": [
+        "approval.decide",
+        "mail.use",
+        "attendance.self",
+        "benefits.self",
+        "payroll.self",
+        "leave.self",
+        "training.self",
+        "performance.self",
+        "personnel.self",
+        "chat.use"
+      ],
+      "fieldGrants": {}
+    },
+    {
+      "role": "UNKNOWN_ROLE",
+      "permissions": [],
+      "fieldGrants": {}
+    }
+  ],
+  "projections": [
+    {
+      "role": "PLATFORM_ADMIN",
+      "forExport": false,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00",
+        "rowVersion": 3
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "rowVersion": 3,
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00"
+      },
+      "auditSalaryRead": true
+    },
+    {
+      "role": "PLATFORM_ADMIN",
+      "forExport": false,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "email": "",
+        "monthlySalary": null,
+        "rowVersion": 1
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "rowVersion": 1,
+        "email": "",
+        "monthlySalary": null
+      },
+      "auditSalaryRead": true
+    },
+    {
+      "role": "PLATFORM_ADMIN",
+      "forExport": true,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00",
+        "rowVersion": 3
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "rowVersion": 3,
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00"
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "PLATFORM_ADMIN",
+      "forExport": true,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "email": "",
+        "monthlySalary": null,
+        "rowVersion": 1
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "rowVersion": 1,
+        "email": "",
+        "monthlySalary": null
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "HR_ADMIN",
+      "forExport": false,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00",
+        "rowVersion": 3
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "rowVersion": 3,
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00"
+      },
+      "auditSalaryRead": true
+    },
+    {
+      "role": "HR_ADMIN",
+      "forExport": false,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "email": "",
+        "monthlySalary": null,
+        "rowVersion": 1
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "rowVersion": 1,
+        "email": "",
+        "monthlySalary": null
+      },
+      "auditSalaryRead": true
+    },
+    {
+      "role": "HR_ADMIN",
+      "forExport": true,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00",
+        "rowVersion": 3
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "rowVersion": 3,
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00"
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "HR_ADMIN",
+      "forExport": true,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "email": "",
+        "monthlySalary": null,
+        "rowVersion": 1
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "rowVersion": 1,
+        "email": "",
+        "monthlySalary": null
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "ORG_MANAGER",
+      "forExport": false,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00",
+        "rowVersion": 3
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "rowVersion": 3,
+        "email": "employee@example.invalid"
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "ORG_MANAGER",
+      "forExport": false,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "email": "",
+        "monthlySalary": null,
+        "rowVersion": 1
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "rowVersion": 1,
+        "email": ""
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "ORG_MANAGER",
+      "forExport": true,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00",
+        "rowVersion": 3
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "rowVersion": 3,
+        "email": "employee@example.invalid"
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "ORG_MANAGER",
+      "forExport": true,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "email": "",
+        "monthlySalary": null,
+        "rowVersion": 1
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "rowVersion": 1,
+        "email": ""
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "FINANCE_MANAGER",
+      "forExport": false,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00",
+        "rowVersion": 3
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "rowVersion": 3
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "FINANCE_MANAGER",
+      "forExport": false,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "email": "",
+        "monthlySalary": null,
+        "rowVersion": 1
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "rowVersion": 1
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "FINANCE_MANAGER",
+      "forExport": true,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00",
+        "rowVersion": 3
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "rowVersion": 3
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "FINANCE_MANAGER",
+      "forExport": true,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "email": "",
+        "monthlySalary": null,
+        "rowVersion": 1
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "rowVersion": 1
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "PRODUCTION_MANAGER",
+      "forExport": false,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00",
+        "rowVersion": 3
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "rowVersion": 3
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "PRODUCTION_MANAGER",
+      "forExport": false,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "email": "",
+        "monthlySalary": null,
+        "rowVersion": 1
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "rowVersion": 1
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "PRODUCTION_MANAGER",
+      "forExport": true,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00",
+        "rowVersion": 3
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "rowVersion": 3
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "PRODUCTION_MANAGER",
+      "forExport": true,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "email": "",
+        "monthlySalary": null,
+        "rowVersion": 1
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "rowVersion": 1
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "SALES_MANAGER",
+      "forExport": false,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00",
+        "rowVersion": 3
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "rowVersion": 3
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "SALES_MANAGER",
+      "forExport": false,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "email": "",
+        "monthlySalary": null,
+        "rowVersion": 1
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "rowVersion": 1
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "SALES_MANAGER",
+      "forExport": true,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00",
+        "rowVersion": 3
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "rowVersion": 3
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "SALES_MANAGER",
+      "forExport": true,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "email": "",
+        "monthlySalary": null,
+        "rowVersion": 1
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "rowVersion": 1
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "PURCHASER",
+      "forExport": false,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00",
+        "rowVersion": 3
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "rowVersion": 3
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "PURCHASER",
+      "forExport": false,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "email": "",
+        "monthlySalary": null,
+        "rowVersion": 1
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "rowVersion": 1
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "PURCHASER",
+      "forExport": true,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00",
+        "rowVersion": 3
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "rowVersion": 3
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "PURCHASER",
+      "forExport": true,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "email": "",
+        "monthlySalary": null,
+        "rowVersion": 1
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "rowVersion": 1
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "PURCHASE_REQUESTER",
+      "forExport": false,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00",
+        "rowVersion": 3
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "rowVersion": 3
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "PURCHASE_REQUESTER",
+      "forExport": false,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "email": "",
+        "monthlySalary": null,
+        "rowVersion": 1
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "rowVersion": 1
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "PURCHASE_REQUESTER",
+      "forExport": true,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00",
+        "rowVersion": 3
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "rowVersion": 3
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "PURCHASE_REQUESTER",
+      "forExport": true,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "email": "",
+        "monthlySalary": null,
+        "rowVersion": 1
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "rowVersion": 1
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "PURCHASE_MANAGER",
+      "forExport": false,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00",
+        "rowVersion": 3
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "rowVersion": 3
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "PURCHASE_MANAGER",
+      "forExport": false,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "email": "",
+        "monthlySalary": null,
+        "rowVersion": 1
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "rowVersion": 1
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "PURCHASE_MANAGER",
+      "forExport": true,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00",
+        "rowVersion": 3
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "rowVersion": 3
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "PURCHASE_MANAGER",
+      "forExport": true,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "email": "",
+        "monthlySalary": null,
+        "rowVersion": 1
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "rowVersion": 1
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "EDUCATION_REVIEWER",
+      "forExport": false,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00",
+        "rowVersion": 3
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "rowVersion": 3
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "EDUCATION_REVIEWER",
+      "forExport": false,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "email": "",
+        "monthlySalary": null,
+        "rowVersion": 1
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "rowVersion": 1
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "EDUCATION_REVIEWER",
+      "forExport": true,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00",
+        "rowVersion": 3
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "rowVersion": 3
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "EDUCATION_REVIEWER",
+      "forExport": true,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "email": "",
+        "monthlySalary": null,
+        "rowVersion": 1
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "rowVersion": 1
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "UNKNOWN_ROLE",
+      "forExport": false,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00",
+        "rowVersion": 3
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "rowVersion": 3
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "UNKNOWN_ROLE",
+      "forExport": false,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "email": "",
+        "monthlySalary": null,
+        "rowVersion": 1
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "rowVersion": 1
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "UNKNOWN_ROLE",
+      "forExport": true,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00",
+        "rowVersion": 3
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "rowVersion": 3
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "UNKNOWN_ROLE",
+      "forExport": true,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "email": "",
+        "monthlySalary": null,
+        "rowVersion": 1
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "rowVersion": 1
+      },
+      "auditSalaryRead": false
+    }
+  ]
+}

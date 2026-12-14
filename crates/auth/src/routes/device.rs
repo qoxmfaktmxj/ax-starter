@@ -125,6 +125,7 @@ async fn reviewer(ctx: &Ctx) -> Result<Reviewer, Reply> {
         r#"SELECT a.provider_id, a.account_id, u.username
            FROM account a JOIN "user" u ON u.id = a.user_id
            WHERE a.user_id = $1 AND a.provider_id IN ('local-oidc', 'credential')
+           ORDER BY a.created_at, a.id
            LIMIT 1"#,
         browser.user_id
     )

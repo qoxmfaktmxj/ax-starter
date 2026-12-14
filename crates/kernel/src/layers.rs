@@ -7,19 +7,19 @@ use axum::{
     body::{Body, Bytes},
     error_handling::HandleErrorLayer,
     extract::{DefaultBodyLimit, FromRequest, Request},
-    http::{StatusCode, header},
+    http::{HeaderName, HeaderValue, StatusCode, header},
     middleware::{self, Next},
     response::{IntoResponse, Response},
 };
 use http_body_util::{BodyExt, LengthLimitError, Limited};
 use tower::{BoxError, ServiceBuilder, timeout::TimeoutLayer};
-use tower_http::{
-    catch_panic::CatchPanicLayer,
-    request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer},
-    trace::TraceLayer,
-};
+use tower_http::{catch_panic::CatchPanicLayer, trace::TraceLayer};
+use tracing::Span;
+use uuid::Uuid;
 
 use crate::ApiProblem;
+
+const X_REQUEST_ID: HeaderName = HeaderName::from_static("x-request-id");
 
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
 const JSON_BODY_MAX: usize = 2 * 1024 * 1024;
@@ -57,16 +57,50 @@ where
     )
 }
 
+tokio::task_local! {
+    static REQUEST_ID: Uuid;
+}
+
+/// 처리 중인 요청의 ID. [`standard`], [`upload`] 계층 밖이면 `None`이다.
+/// 응답 헤더 `x-request-id`, 추적 span, 오류 본문 `correlationId`가 이 값을 쓴다.
+pub fn request_id() -> Option<Uuid> {
+    REQUEST_ID.try_with(|id| *id).ok()
+}
+
 fn common<S>(router: Router<S>) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
 {
     router.layer(
         ServiceBuilder::new()
-            .layer(SetRequestIdLayer::x_request_id(MakeRequestUuid))
-            .layer(TraceLayer::new_for_http())
-            .layer(PropagateRequestIdLayer::x_request_id())
+            .layer(middleware::from_fn(with_request_id))
+            .layer(TraceLayer::new_for_http().make_span_with(request_span))
             .layer(CatchPanicLayer::custom(panicked)),
+    )
+}
+
+/// TS처럼 요청마다 서버가 새 UUID를 만든다. 클라이언트가 보낸 `x-request-id`는 덮어쓴다.
+async fn with_request_id(mut request: Request, next: Next) -> Response {
+    let id = Uuid::new_v4();
+    let value = HeaderValue::from_str(&id.to_string()).unwrap_or(HeaderValue::from_static(""));
+    request.headers_mut().insert(X_REQUEST_ID, value.clone());
+    let mut response = REQUEST_ID.scope(id, next.run(request)).await;
+    response.headers_mut().insert(X_REQUEST_ID, value);
+    response
+}
+
+fn request_span(request: &Request) -> Span {
+    let id = request
+        .headers()
+        .get(X_REQUEST_ID)
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or_default();
+    tracing::info_span!(
+        "request",
+        method = %request.method(),
+        uri = %request.uri(),
+        version = ?request.version(),
+        request_id = %id,
     )
 }
 

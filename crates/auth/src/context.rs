@@ -1,0 +1,111 @@
+//! 업무 API의 요청 컨텍스트. TS `packages/server/auth/context.ts` `resolveRequestContext`와 같다.
+
+use ax_kernel::{
+    ApiProblem, Config,
+    actor::{Actor, DataScope},
+    layers,
+};
+use axum::http::HeaderMap;
+use sqlx::PgPool;
+use uuid::Uuid;
+
+use crate::{
+    policy,
+    session::{self, RefreshMode, db_error},
+};
+
+/// 비밀번호 계정이 찾는 `app_users.issuer`(TS `PASSWORD_ISSUER`).
+pub const PASSWORD_ISSUER: &str = "local-password";
+
+const NO_ACCOUNT: &str = "업무 계정이 없습니다";
+
+/// 요청의 세션으로 업무 계정을 찾는다. 세션이 없으면 401, 업무 계정이 없거나 비활성이거나
+/// 접근 범위가 ALL, ORG, SELF가 아니면 403이다. 오류와 Actor의 correlation id는 요청 ID와 같다.
+pub async fn resolve(
+    pool: &PgPool,
+    headers: &HeaderMap,
+    cfg: &Config,
+) -> Result<Actor, ApiProblem> {
+    let correlation_id = correlation_id(headers);
+    lookup(pool, headers, cfg, correlation_id)
+        .await
+        .map_err(|mut problem| {
+            problem.correlation_id = correlation_id;
+            problem
+        })
+}
+
+/// 공통 계층이 넣은 `x-request-id`. 계층 밖에서 부르면 새 값을 만든다.
+fn correlation_id(headers: &HeaderMap) -> Uuid {
+    headers
+        .get("x-request-id")
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.parse().ok())
+        .or_else(layers::request_id)
+        .unwrap_or_else(Uuid::new_v4)
+}
+
+async fn lookup(
+    pool: &PgPool,
+    headers: &HeaderMap,
+    cfg: &Config,
+    correlation_id: Uuid,
+) -> Result<Actor, ApiProblem> {
+    let resolved = session::resolve(pool, headers, cfg, RefreshMode::Internal).await?;
+    let Some(session) = resolved.session else {
+        return Err(ApiProblem::unauthorized());
+    };
+    // 두 provider를 가진 사용자는 먼저 만든 계정을 쓴다(TS와 같은 정렬).
+    let linked = sqlx::query!(
+        r#"SELECT a.provider_id, a.account_id, u.username
+           FROM account a JOIN "user" u ON u.id = a.user_id
+           WHERE a.user_id = $1 AND a.provider_id IN ('local-oidc', 'credential')
+           ORDER BY a.created_at, a.id
+           LIMIT 1"#,
+        session.user_id
+    )
+    .fetch_optional(pool)
+    .await
+    .map_err(|error| db_error(&error))?
+    .ok_or_else(|| ApiProblem::forbidden(NO_ACCOUNT))?;
+    // 비밀번호 계정은 아이디로, OIDC 계정은 IdP subject로 업무 계정을 찾는다.
+    let (issuer, subject) = if linked.provider_id == "credential" {
+        (PASSWORD_ISSUER, linked.username.unwrap_or_default())
+    } else {
+        (cfg.oidc_issuer.as_str(), linked.account_id)
+    };
+    if subject.is_empty() {
+        return Err(ApiProblem::forbidden(NO_ACCOUNT));
+    }
+    let row = sqlx::query!(
+        "SELECT id, employee_id, org_id, active, role_code, data_scope, authz_version
+         FROM app_users WHERE issuer = $1 AND subject = $2 LIMIT 1",
+        issuer,
+        subject
+    )
+    .fetch_optional(pool)
+    .await
+    .map_err(|error| db_error(&error))?
+    .ok_or_else(|| ApiProblem::forbidden(NO_ACCOUNT))?;
+    if row.active == 0 {
+        return Err(ApiProblem::forbidden("활성화된 업무 계정이 아닙니다"));
+    }
+    let data_scope = match row.data_scope.as_str() {
+        "ALL" => DataScope::All,
+        "ORG" => DataScope::Org,
+        "SELF" => DataScope::SelfOnly,
+        _ => return Err(ApiProblem::forbidden("지원하지 않는 접근 범위입니다")),
+    };
+    Ok(Actor {
+        actor_id: row.id,
+        user_id: session.user_id,
+        session_id: session.id,
+        permissions: policy::for_role(&row.role_code).permissions,
+        role_code: row.role_code,
+        data_scope,
+        org_id: row.org_id,
+        employee_id: row.employee_id,
+        authz_version: row.authz_version,
+        correlation_id,
+    })
+}

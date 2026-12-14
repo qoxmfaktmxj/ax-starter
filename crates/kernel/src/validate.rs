@@ -41,9 +41,7 @@ fn problem(report: &Report) -> ApiProblem {
 }
 
 /// (경로, 메시지) 목록을 Zod `error.flatten()`의 `details`와 `issues` 형태로 바꾼다.
-pub(crate) fn validation_problem(
-    failures: impl IntoIterator<Item = (Vec<Value>, String)>,
-) -> ApiProblem {
+pub fn validation_problem(failures: impl IntoIterator<Item = (Vec<Value>, String)>) -> ApiProblem {
     let mut form_errors = Vec::new();
     let mut field_errors: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut issues = Vec::new();

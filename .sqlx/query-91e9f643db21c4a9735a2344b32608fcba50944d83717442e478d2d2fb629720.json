@@ -1,0 +1,46 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT active, authz_version, role_code, data_scope, org_id FROM app_users WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "active",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "authz_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "role_code",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "data_scope",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "org_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "91e9f643db21c4a9735a2344b32608fcba50944d83717442e478d2d2fb629720"
+}

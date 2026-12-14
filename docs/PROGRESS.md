@@ -1268,3 +1268,30 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 시험 먼저: `crates/auth/tests/oidc.rs`(시험용 Ed25519 IdP를 띄우는 새 시험 바이너리) 3건과 `routes.rs` `/error` 1건이 구현 전 실패(`output/rust-1.3/fix1-red.log`), 구현 후 통과(`output/rust-1.3/fix1-green.log`). `additionalData` 안의 키 순서는 본문을 serde_json Map으로 읽어 이름순이다. 저장값이라 응답에는 드러나지 않는다.
 - `auth.test.ts` 17건: errorURL 리디렉션의 Location(`/api/auth/error?...`)을 따라가 302 `/?error=..`를 확인한다. Caddy를 next로 돌린 기준선 auth/auth-handoff 29건, `AX_RECORD_SIDE=rust` 17건, Caddy rust 29건 통과. `node scripts/api-diff.mjs auth`: `auth: next와 rust 기록 69건 일치`.
 - `cargo test --workspace` 84건, `pnpm check` 종료 코드 0. 공유 하네스와 Caddy는 바꾸지 않아 Web 단계 전체는 다시 돌리지 않았다.
+
+## 2026-12-14 Rust 백엔드 단일화 1.4 요청 컨텍스트와 역할 정책
+
+성공 기준은 `ax_auth::context::resolve`가 TS `resolveRequestContext`와 같은 세션에서 같은 `actorId`와 같은 401/403을 내고, `ax_auth::policy`가 TS `policyForRole`/`projectEmployee`와 같은 결과를 내며, 입고 장부가 Next 내부 위임 없이 `context::resolve`로 동작해 `receipt-parity.mjs`가 통과하고, 요청마다 `correlationId`와 `x-request-id`가 하나의 값인 것이다.
+
+- 두 provider 사용자 수(Step 1): 사용자 local DB(`ax-platform-pilot`)는 조회하지 않았다. 격리 DB(Compose 프로젝트 `ax-t14-db`, `pnpm migrate`, `pnpm boss-init`, `pnpm seed` 직후의 `ax_e2e`)에서 0명이었다(`output/task-1.4/two-provider-count.log`). seed는 credential 계정 11개만 만들고 local-oidc 계정은 SSO 로그인 때 생기므로, 실제 local DB 값은 소유자가 아래 읽기 전용 SQL로 직접 확인해야 한다.
+
+  ```sql
+  BEGIN READ ONLY;
+  SELECT count(*) AS two_provider_users
+  FROM (
+    SELECT user_id FROM account
+    WHERE provider_id IN ('local-oidc', 'credential')
+    GROUP BY user_id
+    HAVING count(DISTINCT provider_id) = 2
+  ) AS linked;
+  COMMIT;
+  ```
+
+- 의도된 동작 변경(spec D2): TS `packages/server/auth/context.ts`와 Rust 모두 업무 account를 `ORDER BY account.created_at, account.id`로 고른다. TS `getDesktopReviewer`가 `resolveRequestContext`를 쓰므로 Rust `/api/auth/device` 승인자 조회에도 같은 정렬을 넣었다.
+- 같은 시험 데이터(`crates/auth/tests/fixtures/context-scenario.sql`)와 기대값(`context-cases.json`, 9건: 두 provider 사용자 3가지 정렬, 비활성, 지원하지 않는 범위, 업무 계정 없음 3가지, 없는 세션)을 TS `tests/integration/request-context.test.ts`와 Rust `crates/auth/tests/context.rs`가 함께 쓴다. TS 시험은 정렬 추가 전 3건 실패(`output/task-1.4/red-ts-context-full.log`), 추가 후 9건 통과. Rust도 정렬을 빼면 3건 모두 실패했다(`output/task-1.4/red-context-no-order.log`).
+- 역할 정책: `pnpm exec tsx scripts/policy-vectors.mjs`가 역할 10개와 정책 없는 역할 1개의 권한/필드 권한, 사원 투영 44건(역할 11 x 화면/출력 x 행 2)과 급여 조회 감사 여부를 `crates/auth/tests/fixtures/policy-vectors.json`에 쓴다. `crates/auth/tests/policy.rs` 4건이 같음을 확인하고 `attendance.self` 파생 6개와 `chat.use`를 따로 검사한다.
+- 입고 장부: `/api/internal/receipt-access` 호출과 `AUTHORITY_ORIGIN`을 지웠다. Rust가 TS 순서(요청 컨텍스트, page 검증, 업무 계정 재확인, `purchase.order.create`, 발주 조직 범위)와 메시지를 그대로 쓴다. page 검증은 JS `Number()`와 Zod 4 메시지를 맞췄다(44개 입력, Node에서 잰 값). DB 오류는 TS처럼 500 `INTERNAL`이고, 위임 실패용 503은 OpenAPI 계약에서 빠졌다(`pnpm api:generate`).
+- correlationId(0.1 검토 이월): 공통 계층이 요청마다 UUID를 만들어 요청/응답 `x-request-id`, 추적 span `request_id`, `ApiProblem.correlation_id`, `Actor.correlation_id`에 같은 값을 쓴다. 클라이언트가 보낸 `x-request-id`는 덮어쓴다. `crates/kernel/tests/layers.rs`가 모든 오류 응답(패닉, 504, 503, 413, 422, 401, 403)에서 본문과 헤더가 같은지 보고, `request_span.rs`가 패닉 로그 줄의 span과 이벤트에 같은 값이 있는지 본다.
+- 격리 Compose `ax-t14-parity`(`output/task-1.4/parity.log`, 종료 코드 0): purchasing e2e 4건으로 입고 행을 만든 뒤 `node tests/integration/receipt-parity.mjs` 15개 입력 통과(hr-admin 403, page 오류 422, 구매 담당자 1행). Caddy 경유 `/api/purchase-receipts` 401은 `X-AX-Upstream: rust`, 서버가 만든 `x-request-id`와 본문 `correlationId`가 같았고, `/api/internal/receipt-access`는 404였다. 프로젝트 자원과 이미지를 정리했다.
+- `cargo test --workspace` 94건(auth 52, kernel 36, server 6), `pnpm check`(경계 477파일) 종료 코드 0, `pnpm test` 32개 파일 237건 통과.
+- `scripts/test-clients.ps1 -Stage Web`(`output/task-1.4/test-clients-web.log`, 종료 코드 0): 격리 PostgreSQL 63개 파일 161건(새 `request-context.test.ts` 9건 포함), `test:api` 4개 파일 35건, Chromium 162건 통과.

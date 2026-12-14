@@ -1,0 +1,59 @@
+[
+  {
+    "name": "credential이 먼저 생긴 두 provider 사용자",
+    "token": "ctx-token-a",
+    "actorId": "c0000000-0000-4000-8000-000000000001"
+  },
+  {
+    "name": "local-oidc가 먼저 생긴 두 provider 사용자",
+    "token": "ctx-token-b",
+    "actorId": "c0000000-0000-4000-8000-000000000004"
+  },
+  {
+    "name": "생성 시각이 같으면 account id 순서",
+    "token": "ctx-token-c",
+    "actorId": "c0000000-0000-4000-8000-000000000006"
+  },
+  {
+    "name": "비활성 업무 계정",
+    "token": "ctx-token-inactive",
+    "status": 403,
+    "code": "FORBIDDEN",
+    "message": "활성화된 업무 계정이 아닙니다"
+  },
+  {
+    "name": "지원하지 않는 접근 범위",
+    "token": "ctx-token-scope",
+    "status": 403,
+    "code": "FORBIDDEN",
+    "message": "지원하지 않는 접근 범위입니다"
+  },
+  {
+    "name": "업무 계정 행 없음",
+    "token": "ctx-token-no-app-user",
+    "status": 403,
+    "code": "FORBIDDEN",
+    "message": "업무 계정이 없습니다"
+  },
+  {
+    "name": "업무 provider 계정 없음",
+    "token": "ctx-token-no-account",
+    "status": 403,
+    "code": "FORBIDDEN",
+    "message": "업무 계정이 없습니다"
+  },
+  {
+    "name": "아이디 없는 비밀번호 계정",
+    "token": "ctx-token-no-username",
+    "status": 403,
+    "code": "FORBIDDEN",
+    "message": "업무 계정이 없습니다"
+  },
+  {
+    "name": "없는 세션",
+    "token": "ctx-token-missing",
+    "status": 401,
+    "code": "UNAUTHENTICATED",
+    "message": "로그인이 필요합니다"
+  }
+]

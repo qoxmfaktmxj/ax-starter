@@ -28,7 +28,7 @@ services:
       api: { condition: service_started }
   api:
     profiles: !override [test]
-    # compose.yaml api의 x-local-env 중 x-test-env와 다른 값만 덮어쓴다. AUTHORITY_ORIGIN의 web은 test-web 별칭이다.
+    # compose.yaml api의 x-local-env 중 x-test-env와 다른 값만 덮어쓴다.
     environment:
       <<: *origin
       APP_PROFILE: test

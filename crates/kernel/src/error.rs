@@ -33,7 +33,8 @@ impl ApiProblem {
             status,
             code: code.to_owned(),
             message: message.to_owned(),
-            correlation_id: Uuid::new_v4(),
+            // 요청 안에서는 응답 `x-request-id`와 같은 값을 쓴다.
+            correlation_id: crate::layers::request_id().unwrap_or_else(Uuid::new_v4),
             details: None,
             issues: None,
         }

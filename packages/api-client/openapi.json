@@ -64,14 +64,6 @@
                 "schema": { "$ref": "#/components/schemas/ApiProblem" }
               }
             }
-          },
-          "503": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ApiProblem" }
-              }
-            }
           }
         },
         "security": [{ "webSession": [] }, { "desktopSession": [] }]

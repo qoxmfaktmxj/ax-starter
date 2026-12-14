@@ -2,9 +2,11 @@
 //! 데스크톱 Bearer, 레이트리밋, 그리고 `/api/auth/*` 엔드포인트.
 
 mod bearer;
+pub mod context;
 pub mod cookie;
 pub mod ip;
 pub mod password;
+pub mod policy;
 pub mod rate_limit;
 mod routes;
 pub mod session;

@@ -10,15 +10,16 @@ use ax_kernel::{
     layers::{self, BoundedMultipart},
 };
 use axum::{
-    Router,
+    Json, Router,
     body::{Body, Bytes, to_bytes},
     extract::FromRequestParts,
-    http::{Request, StatusCode, header, request::Parts},
+    http::{HeaderMap, Request, StatusCode, header, request::Parts},
     response::Response,
     routing::{get, post},
 };
-use serde_json::Value;
+use serde_json::{Value, json};
 use tower::ServiceExt;
+use uuid::Uuid;
 
 const MIB: usize = 1024 * 1024;
 const FILE_MAX: usize = 5 * MIB;
@@ -67,6 +68,16 @@ fn app() -> Router {
             get(|| async {
                 tokio::time::sleep(Duration::from_secs(31)).await;
                 "late"
+            }),
+        )
+        .route(
+            "/request-id",
+            get(|headers: HeaderMap| async move {
+                Json(json!({
+                    "header": headers["x-request-id"].to_str().unwrap(),
+                    "current": layers::request_id().map(|id| id.to_string()),
+                    "problem": ApiProblem::internal().correlation_id.to_string(),
+                }))
             }),
         )
         .route(
@@ -124,17 +135,25 @@ fn upload_request(path: &str, file_len: usize) -> Request<Body> {
         .unwrap()
 }
 
+/// 모든 응답에 UUID `x-request-id`가 있고, 오류 본문의 `correlationId`는 그 값과 같다.
 async fn send(request: Request<Body>) -> (Response<()>, Bytes) {
     let response = app().oneshot(request).await.unwrap();
-    assert!(
-        response.headers().contains_key("x-request-id"),
-        "x-request-id 응답 헤더가 필요합니다"
-    );
+    let request_id: Uuid = response
+        .headers()
+        .get("x-request-id")
+        .expect("x-request-id 응답 헤더가 필요합니다")
+        .to_str()
+        .unwrap()
+        .parse()
+        .expect("x-request-id는 서버가 만든 UUID여야 합니다");
     let (parts, body) = response.into_parts();
-    (
-        Response::from_parts(parts, ()),
-        to_bytes(body, usize::MAX).await.unwrap(),
-    )
+    let bytes = to_bytes(body, usize::MAX).await.unwrap();
+    if let Ok(Value::Object(body)) = serde_json::from_slice::<Value>(&bytes)
+        && let Some(correlation_id) = body.get("correlationId")
+    {
+        assert_eq!(correlation_id, &Value::from(request_id.to_string()));
+    }
+    (Response::from_parts(parts, ()), bytes)
 }
 
 fn problem(bytes: &Bytes) -> Value {
@@ -237,6 +256,25 @@ fn oversize_upload(origin: &str, cookie: bool) -> Request<Body> {
         headers.insert(header::COOKIE, "session=test".parse().unwrap());
     }
     request
+}
+
+#[tokio::test]
+async fn client_request_id_is_replaced_and_visible_to_handlers() {
+    let (response, bytes) = send(
+        Request::get("/request-id")
+            .header("x-request-id", "client-chosen")
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let header = response.headers()["x-request-id"].to_str().unwrap();
+    assert_ne!(header, "client-chosen");
+    // 핸들러가 본 요청 헤더, layers::request_id(), 처리 중 만든 ApiProblem이 응답 헤더와 같다.
+    let seen: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(seen["header"], header);
+    assert_eq!(seen["current"], header);
+    assert_eq!(seen["problem"], header);
 }
 
 #[tokio::test]

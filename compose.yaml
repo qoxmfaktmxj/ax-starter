@@ -128,7 +128,6 @@ services:
     environment:
       <<: *local-env
       BIND_ADDRESS: 0.0.0.0:8081
-      AUTHORITY_ORIGIN: http://web:3000
     volumes:
       - local-files:/data/files
     depends_on:

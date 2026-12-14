@@ -109,14 +109,6 @@ export interface operations {
           "application/json": components["schemas"]["ApiProblem"];
         };
       };
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ApiProblem"];
-        };
-      };
     };
   };
 }
