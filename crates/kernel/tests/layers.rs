@@ -1,6 +1,12 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use std::time::Duration;
+use std::{
+    sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    },
+    time::Duration,
+};
 
 use std::collections::HashMap;
 
@@ -17,6 +23,7 @@ use axum::{
     response::Response,
     routing::{get, post},
 };
+use futures_util::StreamExt;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 use uuid::Uuid;
@@ -427,5 +434,49 @@ async fn malformed_part_headers_are_internal_like_form_data() {
             "{headers}"
         );
         assert_eq!(problem(&bytes)["code"], "INTERNAL");
+    }
+}
+
+/// 읽은 바이트 수를 세는 업로드 본문. Content-Length와 실제 길이가 같다.
+fn counted_upload(origin: &str, cookie: bool) -> (Request<Body>, Arc<AtomicUsize>, usize) {
+    let body = multipart(BODY_MAX + 1);
+    let total = body.len();
+    let read = Arc::new(AtomicUsize::new(0));
+    let counter = Arc::clone(&read);
+    let chunks: Vec<Bytes> = body.chunks(64 * 1024).map(Bytes::copy_from_slice).collect();
+    let stream = futures_util::stream::iter(chunks).map(move |chunk| {
+        counter.fetch_add(chunk.len(), Ordering::SeqCst);
+        Ok::<_, std::convert::Infallible>(chunk)
+    });
+    let mut request = Request::post("/upload-auth")
+        .header(
+            header::CONTENT_TYPE,
+            format!("multipart/form-data; boundary={BOUNDARY}"),
+        )
+        .header(header::CONTENT_LENGTH, total)
+        .header(header::ORIGIN, origin)
+        .body(Body::from_stream(stream))
+        .unwrap();
+    if cookie {
+        request
+            .headers_mut()
+            .insert(header::COOKIE, "session=test".parse().unwrap());
+    }
+    (request, read, total)
+}
+
+/// 본문을 다 읽기 전에 거절해도 남은 본문을 버리며 끝까지 읽는다(Node http 서버와 같다).
+/// 읽지 않고 닫으면 앞단 Caddy가 본문을 쓰다 broken pipe를 만나 502를 낸다.
+#[tokio::test]
+async fn early_rejection_drains_the_rest_of_the_upload_body() {
+    for (origin, cookie, status) in [
+        (ORIGIN, false, StatusCode::UNAUTHORIZED),
+        ("http://evil.example.test", true, StatusCode::FORBIDDEN),
+        (ORIGIN, true, StatusCode::PAYLOAD_TOO_LARGE),
+    ] {
+        let (request, read, total) = counted_upload(origin, cookie);
+        let (response, _) = send(request).await;
+        assert_eq!(response.status(), status);
+        assert_eq!(read.load(Ordering::SeqCst), total, "{status}");
     }
 }

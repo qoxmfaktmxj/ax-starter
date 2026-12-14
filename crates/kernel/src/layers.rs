@@ -1,16 +1,25 @@
 //! spec D11의 공통 HTTP 계층.
 
-use std::{any::Any, convert::Infallible, error::Error, time::Duration};
+use std::{
+    any::Any,
+    convert::Infallible,
+    error::Error,
+    pin::Pin,
+    sync::{Arc, Mutex},
+    task::{Context, Poll},
+    time::{Duration, Instant},
+};
 
 use axum::{
     Router,
-    body::{Body, Bytes},
+    body::{Body, Bytes, HttpBody},
     error_handling::HandleErrorLayer,
     extract::{DefaultBodyLimit, FromRequest, Request},
     http::{HeaderMap, HeaderName, HeaderValue, StatusCode, header},
     middleware::{self, Next},
     response::{IntoResponse, Response},
 };
+use futures_util::{StreamExt, future::ready, stream::poll_fn};
 use http_body_util::{BodyExt, LengthLimitError, Limited};
 use tower::{BoxError, ServiceBuilder, timeout::TimeoutLayer};
 use tower_http::{catch_panic::CatchPanicLayer, trace::TraceLayer};
@@ -128,10 +137,40 @@ struct UploadLimits {
     body_max: usize,
 }
 
+/// 핸들러가 읽는 요청 본문과 계층이 남은 본문을 버릴 때 함께 쓰는 원본.
+type SharedBody = Arc<Mutex<Body>>;
+
+/// 원본 본문의 다음 데이터 조각. 잠금은 poll 동안만 잡는다.
+fn poll_shared(
+    shared: &SharedBody,
+    cx: &mut Context<'_>,
+) -> Poll<Option<Result<Bytes, axum::Error>>> {
+    let Ok(mut body) = shared.lock() else {
+        return Poll::Ready(None);
+    };
+    loop {
+        match Pin::new(&mut *body).poll_frame(cx) {
+            Poll::Ready(Some(Ok(frame))) => {
+                if let Ok(data) = frame.into_data() {
+                    return Poll::Ready(Some(Ok(data)));
+                }
+            }
+            Poll::Ready(Some(Err(error))) => return Poll::Ready(Some(Err(error))),
+            Poll::Ready(None) => return Poll::Ready(None),
+            Poll::Pending => return Poll::Pending,
+        }
+    }
+}
+
 async fn bounded_upload(limits: UploadLimits, mut request: Request, next: Next) -> Response {
     request.extensions_mut().insert(limits);
-    let request = request.map(|body| Body::new(Limited::new(body, limits.body_max)));
-    match tokio::time::timeout(UPLOAD_TIMEOUT, next.run(request)).await {
+    let (parts, body) = request.into_parts();
+    let shared: SharedBody = Arc::new(Mutex::new(body));
+    let reader = Arc::clone(&shared);
+    let body = Body::from_stream(poll_fn(move |cx| poll_shared(&reader, cx)));
+    let request = Request::from_parts(parts, Body::new(Limited::new(body, limits.body_max)));
+    let started = Instant::now();
+    let response = match tokio::time::timeout(UPLOAD_TIMEOUT, next.run(request)).await {
         Ok(response) => response,
         Err(_) => ApiProblem::new(
             StatusCode::SERVICE_UNAVAILABLE,
@@ -139,7 +178,15 @@ async fn bounded_upload(limits: UploadLimits, mut request: Request, next: Next) 
             "업로드 시간이 초과됐습니다",
         )
         .into_response(),
-    }
+    };
+    // 본문을 다 읽기 전에 거절했으면(401, 403, 413) Node http 서버처럼 남은 본문을 버리며 끝까지 읽는다.
+    // 읽지 않고 닫으면 앞단 프록시(Caddy)가 본문을 쓰다 끊겨 502가 된다. 업로드 시간 한도 안에서만 읽는다.
+    let rest = UPLOAD_TIMEOUT.saturating_sub(started.elapsed());
+    let drain = poll_fn(|cx| poll_shared(&shared, cx))
+        .take_while(|chunk| ready(chunk.is_ok()))
+        .for_each(|_| ready(()));
+    let _ = tokio::time::timeout(rest, drain).await;
+    response
 }
 
 fn too_large() -> ApiProblem {
