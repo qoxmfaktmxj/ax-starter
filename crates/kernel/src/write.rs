@@ -41,7 +41,8 @@ struct Account {
 /// 트랜잭션 안에서 요청 Actor의 `app_users` 행을 `lock` 수준으로 잠그고 다시 읽는다.
 /// 계정이 없거나 비활성이면 `None`이다. 권한 버전과 범위 대조, 오류 문구는 모듈마다 달라 호출 측이 한다.
 /// 돌려주는 Actor는 요청의 세션 정보(user_id, session_id, correlation_id)에 현재 계정 값과
-/// 현재 역할 정책(`policy(role_code)`)을 넣은 것이다. 모르는 접근 범위 값도 `None`이다.
+/// 현재 역할 정책(`policy(role_code)`)을 넣은 것이다. 접근 범위는 TS `approvalActor`처럼 막지 않고,
+/// 다섯 가지 밖의 값은 [`DataScope::Unsupported`]로 넘긴다.
 pub async fn reload(
     tx: &mut Tx,
     actor: &Actor,
@@ -91,7 +92,7 @@ pub async fn reload(
         "SELF" => DataScope::SelfOnly,
         "ORG_TREE" => DataScope::OrgTree,
         "CUSTOM" => DataScope::Custom,
-        _ => return Ok(None),
+        _ => DataScope::Unsupported,
     };
     Ok(Some(Actor {
         actor_id: actor.actor_id,

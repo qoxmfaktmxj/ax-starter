@@ -3,7 +3,7 @@
 //! 해시 입력은 operation마다 TS가 실제로 해시하는 값과 같아야 한다(모듈 계획 0.2절 표).
 //! 각 모듈은 `hash_input`으로 그 값을 만들고 [`run`]에 `payload`로 넘긴다.
 
-use std::fmt::Write as _;
+use std::{fmt::Write as _, future::Future};
 
 use serde_json::{Number, Value};
 use sha2::{Digest, Sha256};
@@ -200,29 +200,69 @@ pub async fn store(
 ///
 /// `actor`는 쓰기 트랜잭션 안에서 actor 잠금 후 재조회한 현재 계정이다. 같은 키의 동시 요청은 그 잠금으로 직렬화된다.
 /// `changed_fields`는 성공 감사 행에 그대로 들어간다(TS 기본값 `["status", "steps"]`는 호출 측이 명시).
-pub async fn run(
-    tx: &mut Tx,
+///
+/// 트랜잭션은 소유권으로 넘기고 돌려받는다. `f`는 `|mut tx| async move { ... (tx, result) }` 형태다.
+/// `AsyncFnOnce(&mut Tx)` 경계는 rustc가 Future의 Send를 증명하지 못해 axum 핸들러에서 쓸 수 없다.
+pub async fn run<F, Fut>(
+    mut tx: Tx,
     actor: &Actor,
     operation: &str,
     request_id: &str,
     payload: &Value,
     changed_fields: &[&str],
-    f: impl AsyncFnOnce(&mut Tx) -> Result<Value, ApiProblem>,
-) -> Result<Value, ApiProblem> {
+    f: F,
+) -> (Tx, Result<Value, ApiProblem>)
+where
+    F: FnOnce(Tx) -> Fut,
+    Fut: Future<Output = (Tx, Result<Value, ApiProblem>)> + Send,
+{
     let hash = digest(payload);
-    if let Some(previous) = lookup(tx, actor.actor_id, operation, request_id).await? {
-        if previous.authz_version != actor.authz_version {
-            return Err(ApiProblem::forbidden("권한이 변경되었습니다."));
+    match lookup(&mut tx, actor.actor_id, operation, request_id).await {
+        Err(problem) => return (tx, Err(problem)),
+        Ok(Some(previous)) => {
+            let replay = if previous.authz_version != actor.authz_version {
+                Err(ApiProblem::forbidden("권한이 변경되었습니다."))
+            } else if previous.payload_hash != hash {
+                Err(ApiProblem::conflict(
+                    "같은 요청 ID의 내용이 다릅니다.",
+                    "IDEMPOTENCY_KEY_REUSED",
+                ))
+            } else {
+                Ok(previous.result)
+            };
+            return (tx, replay);
         }
-        if previous.payload_hash != hash {
-            return Err(ApiProblem::conflict(
-                "같은 요청 ID의 내용이 다릅니다.",
-                "IDEMPOTENCY_KEY_REUSED",
-            ));
-        }
-        return Ok(previous.result);
+        Ok(None) => {}
     }
-    let result = f(tx).await?;
+    let (mut tx, result) = f(tx).await;
+    let finished = match result {
+        Ok(result) => {
+            finish(
+                &mut tx,
+                actor,
+                operation,
+                request_id,
+                &hash,
+                changed_fields,
+                result,
+            )
+            .await
+        }
+        Err(problem) => Err(problem),
+    };
+    (tx, finished)
+}
+
+/// 처음 실행한 명령의 결과와 성공 감사를 쓴다.
+async fn finish(
+    tx: &mut Tx,
+    actor: &Actor,
+    operation: &str,
+    request_id: &str,
+    hash: &str,
+    changed_fields: &[&str],
+    result: Value,
+) -> Result<Value, ApiProblem> {
     // TS는 `T extends { id: string }`로 결과 id를 강제한다.
     let Some(id) = result.get("id").and_then(Value::as_str) else {
         tracing::error!(operation, "command result has no string id");
@@ -234,7 +274,7 @@ pub async fn run(
         actor.actor_id,
         operation,
         request_id,
-        &hash,
+        hash,
         actor.authz_version,
         200,
         &result,

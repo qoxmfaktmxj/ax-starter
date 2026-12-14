@@ -19,10 +19,17 @@ use ax_kernel::{
     command, lock,
     write::{self, RowLock},
 };
-use axum::http::StatusCode;
+use axum::{
+    Extension, Json, Router,
+    body::Body,
+    extract::State,
+    http::{Request, StatusCode},
+    routing::post,
+};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use sqlx::PgPool;
+use tower::ServiceExt;
 use uuid::Uuid;
 
 fn read_json(path: &Path) -> Value {
@@ -234,24 +241,23 @@ async fn concurrent_same_key_commands_run_business_once(pool: PgPool) {
             policy,
             OPERATION,
             &[Permission::ProjectsManage],
-            move |mut tx, current| async move {
-                let result = command::run(
-                    &mut tx,
+            move |tx, current| async move {
+                command::run(
+                    tx,
                     &current,
                     OPERATION,
                     request_id,
                     payload,
                     &["title"],
-                    async |tx| {
+                    |mut tx| async move {
                         runs.fetch_add(1, Ordering::SeqCst);
                         // 다른 요청이 잠금 앞에서 기다리도록 시간을 둔다.
                         tokio::time::sleep(Duration::from_millis(300)).await;
-                        let id = insert_thing(tx, "동시 요청").await?;
-                        Ok(json!({ "id": id }))
+                        let id = insert_thing(&mut tx, "동시 요청").await;
+                        (tx, id.map(|id| json!({ "id": id })))
                     },
                 )
-                .await;
-                (tx, result)
+                .await
             },
         )
     };
@@ -465,18 +471,20 @@ async fn reused_key_inside_write_is_409_failed(pool: PgPool) {
                 policy,
                 OPERATION,
                 &[Permission::ProjectsManage],
-                |mut tx, current| async move {
-                    let result = command::run(
-                        &mut tx,
+                |tx, current| async move {
+                    command::run(
+                        tx,
                         &current,
                         OPERATION,
                         &request_id,
                         &payload,
                         &["title"],
-                        async |tx| Ok(json!({ "id": insert_thing(tx, title).await? })),
+                        |mut tx| async move {
+                            let id = insert_thing(&mut tx, title).await;
+                            (tx, id.map(|id| json!({ "id": id })))
+                        },
                     )
-                    .await;
-                    (tx, result)
+                    .await
                 },
             )
             .await
@@ -523,20 +531,104 @@ async fn reload_reads_current_account_at_each_lock_level(pool: PgPool) {
     );
 }
 
-/// axum 핸들러에서 쓰려면 Future가 Send여야 한다(컴파일되면 통과).
-/// 2.1 `command::run`의 `AsyncFnOnce(&mut Tx)` 경계는 같은 rustc 제약으로 Send를 증명하지 못해 여기서 부르지 않는다.
-#[allow(dead_code)]
-fn authorized_write_future_is_send(pool: &PgPool, actor: &Actor) {
-    fn assert_send<T: Send>(_: T) {}
-    assert_send(write::authorized_write(
-        pool,
-        actor,
+/// TS `approvalActor`는 `app_users.data_scope`(제약 없는 varchar(20))를 그대로 통과시킨다.
+/// 요청 시점 `context::resolve`(TS `contextFromRow`)만 ALL/ORG/SELF 밖을 403으로 막는다.
+#[sqlx::test]
+async fn unknown_data_scope_passes_through_like_ts(pool: PgPool) {
+    let actor = setup(&pool).await;
+    for (stored, expected) in [
+        ("REGION", DataScope::Unsupported),
+        ("org", DataScope::Unsupported),
+        ("ORG_TREE", DataScope::OrgTree),
+        ("CUSTOM", DataScope::Custom),
+    ] {
+        sqlx::query("UPDATE app_users SET data_scope = $2 WHERE id = $1")
+            .bind(actor.actor_id)
+            .bind(stored)
+            .execute(&pool)
+            .await
+            .unwrap();
+        let scope = write::authorized_write(
+            &pool,
+            &actor,
+            policy,
+            OPERATION,
+            &[Permission::ProjectsManage],
+            |tx, current| async move { (tx, Ok(current.data_scope)) },
+        )
+        .await
+        .unwrap();
+        assert_eq!(scope, expected, "{stored}");
+        // TS 문자열 비교처럼 알려진 범위와 같지 않다.
+        if expected == DataScope::Unsupported {
+            for known in [DataScope::All, DataScope::Org, DataScope::SelfOnly] {
+                assert_ne!(scope, known);
+            }
+        }
+    }
+    assert!(audits(&pool).await.is_empty());
+}
+
+// ---------- axum 핸들러 ----------
+
+/// 모듈 핸들러 형태: `authorized_write` 안에서 `command::run`을 부른다.
+/// 라우터에 등록되려면 Future가 Send여야 하므로 이 파일이 컴파일되는 것이 Send 증명이다.
+async fn create_thing(
+    State(pool): State<PgPool>,
+    Extension(actor): Extension<Actor>,
+    Json(body): Json<Value>,
+) -> Result<Json<Value>, ApiProblem> {
+    let request_id = body["requestId"].as_str().unwrap_or_default().to_owned();
+    let title = body["title"].as_str().unwrap_or_default().to_owned();
+    let result = write::authorized_write(
+        &pool,
+        &actor,
         policy,
         OPERATION,
         &[Permission::ProjectsManage],
-        |mut tx, current| async move {
-            let inserted = insert_thing(&mut tx, &current.role_code).await;
-            (tx, inserted)
+        |tx, current| async move {
+            command::run(
+                tx,
+                &current,
+                OPERATION,
+                &request_id,
+                &body,
+                &["title"],
+                |mut tx| async move {
+                    let id = insert_thing(&mut tx, &title).await;
+                    (tx, id.map(|id| json!({ "id": id })))
+                },
+            )
+            .await
         },
-    ));
+    )
+    .await?;
+    Ok(Json(result))
+}
+
+#[sqlx::test]
+async fn axum_handler_runs_authorized_command(pool: PgPool) {
+    let actor = setup(&pool).await;
+    let router = Router::new()
+        .route("/api/kernel-things", post(create_thing))
+        .layer(Extension(actor))
+        .with_state(pool.clone());
+    let body = json!({ "requestId": Uuid::new_v4().to_string(), "title": "핸들러" });
+    let mut results = Vec::new();
+    for _ in 0..2 {
+        let request = Request::builder()
+            .method("POST")
+            .uri("/api/kernel-things")
+            .header("content-type", "application/json")
+            .body(Body::from(body.to_string()))
+            .unwrap();
+        let response = router.clone().oneshot(request).await.unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        let bytes = axum::body::to_bytes(response.into_body(), 1 << 16)
+            .await
+            .unwrap();
+        results.push(serde_json::from_slice::<Value>(&bytes).unwrap());
+    }
+    assert_eq!(results[0], results[1], "재전송은 저장 결과");
+    assert_eq!(count(&pool, "SELECT count(*) FROM kernel_things").await, 1);
 }

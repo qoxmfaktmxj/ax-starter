@@ -13,6 +13,11 @@ pub enum DataScope {
     SelfOnly,
     OrgTree,
     Custom,
+    /// `app_users.data_scope`(제약 없는 varchar)의 위 다섯 밖 값. TS `approvalActor`는 원문을 그대로 넘기고
+    /// 업무 코드는 `=== "ALL"` 같은 비교만 하므로, 어떤 알려진 범위와도 같지 않은 값으로 나타낸다.
+    /// 요청 시점 `context::resolve`는 ALL/ORG/SELF 밖을 403으로 막아 세션 Actor에는 나오지 않는다.
+    #[serde(other)]
+    Unsupported,
 }
 
 /// 업무 권한. 직렬화 이름은 TS `packages/core/authz.ts` `Permission`과 같다.

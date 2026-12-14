@@ -231,24 +231,24 @@ async fn create(
     request_id: &str,
     payload: &Value,
 ) -> Result<Value, ApiProblem> {
-    let mut tx = pool.begin().await.unwrap();
+    let tx = pool.begin().await.unwrap();
     let title = payload["title"].as_str().unwrap_or_default().to_owned();
-    let result = command::run(
-        &mut tx,
+    let (tx, result) = command::run(
+        tx,
         actor,
         OPERATION,
         request_id,
         payload,
         &["title", "ownerId", "budget"],
-        async |tx| {
+        |mut tx| async move {
             let id = Uuid::new_v4();
-            sqlx::query("INSERT INTO kernel_things (id, title) VALUES ($1, $2)")
+            let inserted = sqlx::query("INSERT INTO kernel_things (id, title) VALUES ($1, $2)")
                 .bind(id)
                 .bind(title)
-                .execute(&mut **tx)
+                .execute(&mut *tx)
                 .await
-                .map_err(|_| ApiProblem::internal())?;
-            Ok(json!({ "id": id }))
+                .map_err(|_| ApiProblem::internal());
+            (tx, inserted.map(|_| json!({ "id": id })))
         },
     )
     .await;
@@ -351,21 +351,18 @@ async fn row_version_conflict_inside_command_stores_nothing(pool: PgPool) {
     let actor = setup(&pool).await;
     let request_id = Uuid::new_v4().to_string();
     let payload = json!({ "rowVersion": 3 });
-    let mut tx = pool.begin().await.unwrap();
-    let problem = command::run(
-        &mut tx,
+    let tx = pool.begin().await.unwrap();
+    let (tx, result) = command::run(
+        tx,
         &actor,
         OPERATION,
         &request_id,
         &payload,
         &["status"],
-        async |_tx| {
-            version::check(4, 3)?;
-            Ok(json!({ "id": "x" }))
-        },
+        |tx| async move { (tx, version::check(4, 3).map(|()| json!({ "id": "x" }))) },
     )
-    .await
-    .unwrap_err();
+    .await;
+    let problem = result.unwrap_err();
     tx.rollback().await.unwrap();
     assert_eq!(problem.status, StatusCode::CONFLICT);
     assert_eq!(problem.code, "VERSION_CONFLICT");
@@ -380,28 +377,34 @@ async fn row_version_conflict_inside_command_stores_nothing(pool: PgPool) {
 async fn failure_audit_survives_rollback(pool: PgPool) {
     let actor = setup(&pool).await;
     make_things_table(&pool).await;
-    let mut tx = pool.begin().await.unwrap();
-    let outcome = command::run(
-        &mut tx,
+    let tx = pool.begin().await.unwrap();
+    let actor_ref = &actor;
+    let (tx, outcome) = command::run(
+        tx,
         &actor,
         OPERATION,
         &Uuid::new_v4().to_string(),
         &json!({}),
         &["title"],
-        async |tx| {
-            sqlx::query("INSERT INTO kernel_things (id, title) VALUES ($1, '롤백될 행')")
-                .bind(Uuid::new_v4())
-                .execute(&mut **tx)
-                .await
-                .map_err(|_| ApiProblem::internal())?;
-            audit::write(
-                tx,
-                AuditEvent::new(&actor, "inside.tx", AuditOutcome::Success),
-            )
-            .await?;
-            Err::<Value, _>(ApiProblem::not_found(
-                "프로젝트, 작업 또는 사원을 찾을 수 없습니다.",
-            ))
+        |mut tx| async move {
+            // 여러 단계에 `?`를 쓰려면 tx를 빌리는 안쪽 async 블록을 먼저 끝내고 tx를 돌려준다.
+            let outcome = async {
+                sqlx::query("INSERT INTO kernel_things (id, title) VALUES ($1, '롤백될 행')")
+                    .bind(Uuid::new_v4())
+                    .execute(&mut *tx)
+                    .await
+                    .map_err(|_| ApiProblem::internal())?;
+                audit::write(
+                    &mut tx,
+                    AuditEvent::new(actor_ref, "inside.tx", AuditOutcome::Success),
+                )
+                .await?;
+                Err::<Value, _>(ApiProblem::not_found(
+                    "프로젝트, 작업 또는 사원을 찾을 수 없습니다.",
+                ))
+            }
+            .await;
+            (tx, outcome)
         },
     )
     .await;
