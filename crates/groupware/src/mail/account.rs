@@ -1,7 +1,7 @@
 //! 메일 계정. TS `packages/server/mail/account.ts` `mailAccount`.
 //! 비밀번호가 로그에 남지 않도록 계정 타입에는 `Debug`를 구현하지 않는다.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use ax_auth::{context::PASSWORD_ISSUER, policy};
 use ax_kernel::{
@@ -13,6 +13,7 @@ use ax_kernel::{
 use axum::http::StatusCode;
 use serde_json::Value;
 use sqlx::PgPool;
+use tokio_rustls::rustls::pki_types::{CertificateDer, pem::PemObject};
 
 use super::dto::is_email;
 
@@ -33,6 +34,8 @@ pub(super) struct MailAccount {
     pub fixture: bool,
     pub smtp: Endpoint,
     pub imap: Endpoint,
+    /// TLS가 기본 루트에 더해 신뢰할 CA PEM 묶음(`AX_EXTRA_CA_FILE`). TS는 `NODE_EXTRA_CA_CERTS`로 같은 파일을 쓴다.
+    pub extra_ca: Option<PathBuf>,
 }
 
 /// 시험 사서함 비밀번호(compose.yaml `GREENMAIL_OPTS`). fixture 프로필과 `AX_MAIL_FIXTURE=1`에서만 쓴다.
@@ -78,9 +81,11 @@ pub(super) async fn resolve(
         })
         .ok_or_else(|| ApiProblem::forbidden("메일 사용 권한이 변경되었습니다."))?;
     if let Some(path) = &config.mail_config_file {
-        return from_file(path, &actor.actor_id.to_string())
+        let mut account = from_file(path, &actor.actor_id.to_string())
             .await
-            .ok_or_else(unavailable);
+            .ok_or_else(unavailable)?;
+        account.extra_ca.clone_from(&config.extra_ca_file);
+        return Ok(account);
     }
     let password = row.issuer == PASSWORD_ISSUER;
     let known_issuer = password || row.issuer == config.oidc_issuer;
@@ -106,6 +111,7 @@ pub(super) async fn resolve(
         fixture: true,
         smtp: endpoint(3025),
         imap: endpoint(3143),
+        extra_ca: config.extra_ca_file.clone(),
     })
 }
 
@@ -141,7 +147,29 @@ fn parse_file(value: &Value, actor_id: &str) -> Option<MailAccount> {
         fixture: false,
         smtp,
         imap,
+        extra_ca: None,
     })
+}
+
+/// `AX_EXTRA_CA_FILE`의 PEM 묶음(auth `routes/oidc.rs`와 같은 파일). 설정이 없으면 빈 목록이다.
+/// 읽기나 해석에 실패하면 오류다(IMAP 503, SMTP는 보내기 전이므로 failed).
+pub(super) fn extra_roots(path: Option<&Path>) -> Result<Vec<CertificateDer<'static>>, ()> {
+    let Some(path) = path else {
+        return Ok(Vec::new());
+    };
+    let pem = std::fs::read(path).map_err(|error| {
+        tracing::error!(%error, "AX_EXTRA_CA_FILE read failed");
+    })?;
+    let certificates = CertificateDer::pem_slice_iter(&pem)
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|error| {
+            tracing::error!(%error, "AX_EXTRA_CA_FILE parse failed");
+        })?;
+    if certificates.is_empty() {
+        tracing::error!("AX_EXTRA_CA_FILE has no certificate");
+        return Err(());
+    }
+    Ok(certificates)
 }
 
 fn non_empty(value: &Value) -> Option<String> {
@@ -166,7 +194,7 @@ fn endpoint(value: &Value) -> Option<Endpoint> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     #![allow(clippy::unwrap_used)]
 
     use serde_json::json;
@@ -222,5 +250,40 @@ mod tests {
         let mut value = file(json!({ ID: entry }));
         value["imap"]["host"] = json!("");
         assert!(parse_file(&value, ID).is_none());
+    }
+
+    /// 시험 전용 자체 서명 CA 인증서(공개 인증서뿐이다. 개인키는 만들고 바로 지웠다).
+    const TEST_CA: &str = "-----BEGIN CERTIFICATE-----\n\
+MIIBnDCCAUGgAwIBAgIUaU7T5A1jQBqv25DAPnVmu4EQbOYwCgYIKoZIzj0EAwIw\n\
+GjEYMBYGA1UEAwwPYXgtdGVzdC1tYWlsLWNhMCAXDTI2MTIxNDIwMTAyMloYDzIx\n\
+MjYxMTIwMjAxMDIyWjAaMRgwFgYDVQQDDA9heC10ZXN0LW1haWwtY2EwWTATBgcq\n\
+hkjOPQIBBggqhkjOPQMBBwNCAAQwOWgQ+6v2RSnvB6OnW+fRSTsnq4x5PlQO01TC\n\
+ndLFhfYbFADQwvQjVp/Arerq4ykUOy2jkJrYRLc20x6tpDgCo2MwYTAdBgNVHQ4E\n\
+FgQUtUTVeayPxP5xfaVN0aO60bQQMnIwHwYDVR0jBBgwFoAUtUTVeayPxP5xfaVN\n\
+0aO60bQQMnIwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8EBAMCAgQwCgYIKoZI\n\
+zj0EAwIDSQAwRgIhALeu/zLbWuGVJ0FqIcsIWS+EPrKGwngbv80LKzWvbLI9AiEA\n\
+uLEEGsSulMNUn4QIJ2OrVyFYMhIYjZ7mAEYaLiChFZ8=\n\
+-----END CERTIFICATE-----\n";
+
+    /// TEST_CA를 임시 파일에 쓴다. 호출마다 다른 파일이다.
+    pub(in crate::mail) fn ca_file(content: &str) -> PathBuf {
+        let path = std::env::temp_dir().join(format!("ax-mail-ca-{}.pem", uuid::Uuid::new_v4()));
+        std::fs::write(&path, content).unwrap();
+        path
+    }
+
+    pub(in crate::mail) fn test_ca_file() -> PathBuf {
+        ca_file(TEST_CA)
+    }
+
+    #[test]
+    fn extra_ca_file_is_loaded_when_set() {
+        assert!(extra_roots(None).unwrap().is_empty());
+        let path = test_ca_file();
+        assert_eq!(extra_roots(Some(&path)).unwrap().len(), 1);
+        let twice = ca_file(&format!("{TEST_CA}{TEST_CA}"));
+        assert_eq!(extra_roots(Some(&twice)).unwrap().len(), 2);
+        assert!(extra_roots(Some(Path::new("/no/such/ax-ca.pem"))).is_err());
+        assert!(extra_roots(Some(&ca_file("not a certificate"))).is_err());
     }
 }

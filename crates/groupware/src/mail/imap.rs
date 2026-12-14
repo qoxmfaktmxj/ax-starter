@@ -29,7 +29,7 @@ use tokio_rustls::{
 };
 
 use super::{
-    account::MailAccount,
+    account::{self, MailAccount},
     dto::{MailDetail, MailPage, MailRow, inbox_key, is_js_space},
 };
 use crate::audit::js_date;
@@ -133,9 +133,22 @@ where
     }
 }
 
-async fn tls(host: &str, stream: TcpStream) -> Result<Io, Failure> {
+/// webpki 루트에 `AX_EXTRA_CA_FILE` CA를 더한다(Node `NODE_EXTRA_CA_CERTS`처럼 기본 루트에 추가).
+fn roots(extra_ca: Option<&std::path::Path>) -> Result<RootCertStore, Failure> {
     let mut roots = RootCertStore::empty();
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
+    for certificate in account::extra_roots(extra_ca).map_err(|()| Failure::Unavailable)? {
+        roots.add(certificate).map_err(|error| {
+            tracing::error!(%error, "AX_EXTRA_CA_FILE certificate rejected");
+            Failure::Unavailable
+        })?;
+    }
+    Ok(roots)
+}
+
+async fn tls(account: &MailAccount, stream: TcpStream) -> Result<Io, Failure> {
+    let host = account.imap.host.as_str();
+    let roots = roots(account.extra_ca.as_deref())?;
     // lettre(rustls-tls)와 같은 ring 공급자. 0.23.48부터 양자 내성 키 교환이 없다는 이유로 deprecated다.
     #[allow(deprecated)]
     let provider = CryptoProvider::get_default()
@@ -164,7 +177,7 @@ async fn connect(account: &MailAccount) -> Result<Session<Io>, Failure> {
     )
     .await?;
     let io = if endpoint.secure && !account.fixture {
-        tls(&endpoint.host, tcp).await?
+        tls(account, tcp).await?
     } else {
         Io::Plain(tcp)
     };
@@ -182,7 +195,7 @@ async fn connect(account: &MailAccount) -> Result<Session<Io>, Failure> {
         let Io::Plain(tcp) = client.into_inner() else {
             return Err(Failure::Unavailable);
         };
-        client = Client::new(tls(&endpoint.host, tcp).await?);
+        client = Client::new(tls(account, tcp).await?);
     }
     let login = async {
         client
@@ -324,6 +337,9 @@ pub(super) async fn inbox(account: &MailAccount, page: i64) -> Result<MailPage, 
 /// TS `openInbox(account, id)`. 키 형식(422)은 연결 전에 본다.
 pub(super) async fn open(account: &MailAccount, id: &str) -> Result<MailDetail, ApiProblem> {
     let (validity_text, uid) = inbox_key(id)?;
+    // 응답에는 요청하지 않은 메일의 FETCH(다른 세션의 플래그 변경 등)가 섞일 수 있다. 요청한 UID만 쓴다.
+    // u32를 넘는 UID는 어떤 메일과도 맞지 않는다(404).
+    let wanted = uid.parse::<u32>().ok();
     finish(
         async {
             let mut session = connect(account).await?;
@@ -340,7 +356,7 @@ pub(super) async fn open(account: &MailAccount, id: &str) -> Result<MailDetail, 
             let Some(message) = collect(stream)
                 .await?
                 .into_iter()
-                .find(|fetch| fetch.uid.is_some())
+                .find(|fetch| fetch.uid.is_some() && fetch.uid == wanted)
             else {
                 return Err(missing().into());
             };
@@ -357,6 +373,7 @@ pub(super) async fn open(account: &MailAccount, id: &str) -> Result<MailDetail, 
             let source = collect(stream)
                 .await?
                 .into_iter()
+                .filter(|fetch| fetch.uid.is_some() && fetch.uid == wanted)
                 .find_map(|fetch| fetch.body().map(<[u8]>::to_vec))
                 .ok_or_else(missing)?;
             let parsed = MessageParser::new()
@@ -458,6 +475,89 @@ mod tests {
         );
         let encoded = "Content-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n7ZmV7J24\r\n";
         assert_eq!(body_text(&parsed(encoded)), "확인");
+    }
+
+    /// 명령마다 정해 둔 응답을 보내는 IMAP 서버. UID FETCH 응답 앞에 다른 메일(UID 9)의 FETCH를 끼워 넣는다.
+    async fn scripted_imap() -> u16 {
+        use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        tokio::spawn(async move {
+            let (socket, _) = listener.accept().await.unwrap();
+            let (read, mut write) = socket.into_split();
+            let mut lines = BufReader::new(read).lines();
+            write.write_all(b"* OK ready\r\n").await.unwrap();
+            let address = r#"(("A" NIL "a" "ex.test"))"#;
+            let envelope = format!(
+                r#"ENVELOPE ("Mon, 14 Dec 2026 10:00:00 +0000" "hello" {address} {address} {address} NIL NIL NIL NIL "<m@ex.test>")"#
+            );
+            let other = "Subject: other\r\n\r\nwrong body";
+            let wanted = "Subject: hello\r\nMessage-ID: <m@ex.test>\r\n\r\nright body";
+            while let Ok(Some(line)) = lines.next_line().await {
+                let (tag, command) = line.split_once(' ').unwrap();
+                let reply = if command.starts_with("LOGIN") {
+                    String::new()
+                } else if command.starts_with("SELECT") {
+                    "* 5 EXISTS\r\n* OK [UIDVALIDITY 77] ok\r\n* FLAGS (\\Seen)\r\n".to_owned()
+                } else if command.contains("RFC822.SIZE") {
+                    format!(
+                        "* 3 FETCH (UID 9 FLAGS (\\Seen))\r\n* 5 FETCH (UID 12 FLAGS () INTERNALDATE \"14-Dec-2026 10:00:00 +0000\" RFC822.SIZE {} {envelope})\r\n",
+                        wanted.len()
+                    )
+                } else if command.contains("BODY.PEEK[]") {
+                    format!(
+                        "* 3 FETCH (UID 9 BODY[] {{{}}}\r\n{other})\r\n* 5 FETCH (UID 12 BODY[] {{{}}}\r\n{wanted})\r\n",
+                        other.len(),
+                        wanted.len()
+                    )
+                } else if command.contains("STORE") {
+                    "* 5 FETCH (UID 12 FLAGS (\\Seen))\r\n".to_owned()
+                } else {
+                    String::new()
+                };
+                write
+                    .write_all(format!("{reply}{tag} OK done\r\n").as_bytes())
+                    .await
+                    .unwrap();
+            }
+        });
+        port
+    }
+
+    /// UID FETCH 응답 중 요청한 UID의 것만 쓴다(다른 메일의 FETCH를 고르지 않는다).
+    #[tokio::test]
+    async fn open_uses_only_the_requested_uid() {
+        let port = scripted_imap().await;
+        let endpoint = crate::mail::account::Endpoint {
+            host: "127.0.0.1".to_owned(),
+            port,
+            secure: false,
+        };
+        let account = MailAccount {
+            address: "hr-admin@ax.example.test".to_owned(),
+            user: "hr-admin@ax.example.test".to_owned(),
+            pass: "test-only".to_owned(),
+            fixture: true,
+            smtp: endpoint.clone(),
+            imap: endpoint,
+            extra_ca: None,
+        };
+        let detail = open(&account, "77:12").await.unwrap();
+        assert_eq!(detail.row.id, "77:12");
+        assert_eq!(detail.row.subject, "hello");
+        assert_eq!(detail.row.address, "a@ex.test");
+        assert_eq!(detail.body, "right body");
+        assert_eq!(detail.message_id.as_deref(), Some("<m@ex.test>"));
+    }
+
+    #[test]
+    fn imap_roots_add_the_extra_ca() {
+        let base = roots(None).ok().unwrap().len();
+        assert_eq!(base, webpki_roots::TLS_SERVER_ROOTS.len());
+        let path = crate::mail::account::tests::test_ca_file();
+        assert_eq!(roots(Some(&path)).ok().unwrap().len(), base + 1);
+        let bad = crate::mail::account::tests::ca_file("not a certificate");
+        assert!(roots(Some(&bad)).is_err());
     }
 
     #[test]

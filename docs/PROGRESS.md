@@ -1530,7 +1530,29 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - `scripts/test-clients.ps1 -Stage Web`: 종료 코드 1. integration 161건, test:api 139건 통과. e2e는 161건 통과, 1건 건너뜀, `chat-live.spec.ts:70` 1건 실패다. 실패 원인은 자체 로그인의 429(`X-Retry-After: 58`)다. 같은 IP 로그인 버킷을 test:api 뒤쪽 파일과 앞선 e2e가 함께 썼다. 단독 실행은 통과했다(`e2e-chat-live.log`).
 - 남은 차이:
   - nodemailer 10은 ECONNREFUSED를 ESOCKET으로 바꿔 TS 실행에서는 연결 거절이 unknown이다. Rust는 brief대로 failed다.
-  - STARTTLS 미지원, 맞는 인증 방식 없음 같은 lettre 클라이언트 오류는 failed다.
+  - STARTTLS 미지원, 맞는 인증 방식 없음 같은 lettre 클라이언트 오류는 failed다. 서버가 AUTH를 알리지 않으면 nodemailer 10.6.1은 인증 없이 보내지만, lettre는 자격 증명이 있으면 인증 방식 없음 오류로 보내지 않는다(failed).
   - HTML만 있는 메일의 텍스트 변환은 mail-parser 규칙이다(mailparser html-to-text와 다를 수 있다).
-  - Message-ID는 RFC 2047 해독을 하지 않는다. `AX_EXTRA_CA_FILE`은 아직 읽지 않는다(webpki 루트만).
+  - Message-ID는 RFC 2047 해독을 하지 않는다.
   - 커널 `Fields::trimmed`는 UTF-16 단위로 센다. 메일은 코드 포인트로 직접 센다.
+
+### Task 3.5 검토 수정 1차
+
+- 받는 주소: lettre `Address` 검사가 Zod `z.email()`보다 좁았다.
+  - Zod가 받는 30개 벡터(Node 24, Zod 4.6.6, `output/task-3.5/email-vectors.ts`) 가운데 lettre가 7개를 거절했다. 수정 전 시험이 이를 확인했다.
+  - 거절한 것: `a@c-.de`, `a@c-.d-.ef`, 64자를 넘는 local part, 63자를 넘는 label, 70자 TLD.
+  - 이 주소는 TS에서는 보내지고 Rust에서는 failed였다.
+  - 수정: `is_email`을 통과한 주소는 `Address::new_dangerous`로 만든다. 봉투(`Envelope`)는 직접 준다. 이제 30개 모두 메시지가 되고, 봉투와 To 머리글은 받은 주소 그대로다.
+  - 남은 차이: lettre는 메시지를 만들 때 From 머리글을 다시 검사한다. 그래서 보내는 주소(설정 값)가 lettre 규칙 밖이면 failed다.
+- `AX_EXTRA_CA_FILE`: IMAP rustls 루트와 lettre `TlsParameters`에 webpki 루트와 함께 더한다(auth `routes/oidc.rs`처럼 PEM 묶음을 읽는다).
+  - 읽기나 해석에 실패하면 IMAP은 503이다. SMTP는 연결 전이므로 failed다.
+  - Node `NODE_EXTRA_CA_CERTS`는 경고만 내고 무시한다.
+  - 시험은 시험 전용 CA 인증서로 했다(공개 인증서뿐).
+- SMTP 시간 한도: lettre(async)는 `timeout`을 TCP 연결에만 쓴다. 인사말을 보내지 않는 서버에서는 300 ms 한도를 줘도 상대가 끊을 때(10초)까지 기다렸다(수정 전 시험 실패).
+  - 수정: 연결은 8초(nodemailer `connectionTimeout`)다. 연결 뒤 대화 전체는 20초(`socketTimeout`)로 묶고, 넘으면 unknown이다.
+  - 시험: 닫힌 포트는 failed, 말없는 서버는 unknown이다(300 ms 한도에서 5초 안에 끝난다).
+- IMAP 열기: UID FETCH 응답에서 요청한 UID의 FETCH만 쓴다(정보와 본문 모두).
+  - 다른 메일의 FETCH(UID 9)를 앞에 끼워 넣는 IMAP 서버 시험을 만들었다. 수정 전에는 그 FETCH를 골라 413이었다. 수정 뒤에는 요청한 메일을 연다.
+- 문서: 서버가 AUTH를 알리지 않으면 nodemailer 10.6.1은 인증 없이 보낸다. lettre는 자격 증명이 있으면 인증 방식 없음 오류로 보내지 않는다(failed). 처음 기록은 반대였다.
+- 결과
+  - `cargo test -p ax-groupware -p ax-kernel`: 141건 통과(메일 단위 20건).
+  - 격리 `ax-t35-dev` Rust 직접 `mail.test.ts` 4건, 2회 통과. `node scripts/api-diff.mjs mail`: `mail: next와 rust 기록 64건 일치`(2회).
