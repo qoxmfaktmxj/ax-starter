@@ -275,3 +275,29 @@ async fn rejects_symlinked_object_on_read() {
     );
     let _ = fs::remove_dir_all(&escape);
 }
+
+/// TS fs.ts:93-98 `pipeline(..., { signal })`: 한도가 지나면 쓰기를 멈추고 임시 파일을 지운다.
+#[tokio::test]
+async fn put_until_stops_writing_at_the_deadline_and_leaves_nothing() {
+    let root = Root::new();
+    let storage = root.storage();
+    let key = key();
+    let (mut client, server) = tokio::io::duplex(64);
+    client.write_all(b"partial").await.unwrap();
+    let deadline = tokio::time::Instant::now() + Duration::from_millis(100);
+    let error = storage
+        .put_until(&key, server, 100, Some(deadline))
+        .await
+        .unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::TimedOut);
+    drop(client);
+    assert!(root.names(&key).is_empty());
+    // 한도 안에 끝나면 put과 같다.
+    let later = tokio::time::Instant::now() + Duration::from_secs(30);
+    let stored = storage
+        .put_until(&key, &b"abc"[..], 3, Some(later))
+        .await
+        .unwrap();
+    assert_eq!(stored.size, 3);
+    assert_eq!(read_all(&storage, &key).await, b"abc");
+}

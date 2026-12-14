@@ -6,7 +6,7 @@ use ax_kernel::{
     actor::{Actor, Permission},
     audit::{self, AuditEvent, AuditOutcome},
     db::db_error,
-    layers::UploadField,
+    layers::{self, UploadField},
 };
 use ax_org::employees::{get_employee, read_scope};
 use axum::http::StatusCode;
@@ -156,6 +156,7 @@ pub(super) async fn upload(
     actor: &Actor,
     raw_employee: &str,
     file: UploadField,
+    deadline: tokio::time::Instant,
 ) -> Result<Uploaded, ApiProblem> {
     if !can(actor, Permission::FileUpload) {
         return Err(ApiProblem::forbidden("첨부 권한이 없습니다"));
@@ -190,36 +191,48 @@ pub(super) async fn upload(
     }
 
     let id = Uuid::new_v4();
-    let object_key = new_object_key(id);
     let storage = FsStorage::new(config.file_root.clone());
-    let stored = storage
-        .put(&object_key, &bytes[..], bytes.len() as u64)
-        .await
-        .map_err(|error| storage_error(&error))?;
-    let waived = config.is_fixture() && stored.sha256 == FIXTURE_HASH;
-    let inserted = insert(
-        pool,
-        actor,
-        raw_employee,
-        InsertFile {
-            id,
-            owner_id: employee,
-            name: &filename,
-            size: stored.size,
-            content_type: &content_type,
-            sha256: &stored.sha256,
-            object_key: &object_key,
-            waived,
-        },
-    )
-    .await;
-    if let Err(error) = inserted {
-        storage
-            .delete(&object_key)
+    let fixture = config.is_fixture();
+    let (pool, actor, raw_employee) = (pool.clone(), actor.clone(), raw_employee.to_owned());
+    // 요청이 끊겨 이 핸들러가 버려져도 저장, insert, insert 실패 뒤 객체 삭제는 따로 끝까지 한다(Node 핸들러처럼).
+    // 그래서 게시된 객체에는 언제나 첨부 행이 있다. 업로드 시간 한도는 TS처럼 저장의 쓰기에만 건다.
+    let stored = layers::spawn_in_request(async move {
+        let object_key = new_object_key(id);
+        let stored = storage
+            .put_until(&object_key, &bytes[..], bytes.len() as u64, Some(deadline))
             .await
             .map_err(|error| storage_error(&error))?;
-        return Err(error);
-    }
+        let waived = fixture && stored.sha256 == FIXTURE_HASH;
+        let inserted = insert(
+            &pool,
+            &actor,
+            &raw_employee,
+            InsertFile {
+                id,
+                owner_id: employee,
+                name: &filename,
+                size: stored.size,
+                content_type: &content_type,
+                sha256: &stored.sha256,
+                object_key: &object_key,
+                waived,
+            },
+        )
+        .await;
+        if let Err(error) = inserted {
+            storage
+                .delete(&object_key)
+                .await
+                .map_err(|error| storage_error(&error))?;
+            return Err(error);
+        }
+        Ok(waived)
+    })
+    .await;
+    let waived = stored.map_err(|error| {
+        tracing::error!(%error, "file_upload_task_failed");
+        ApiProblem::internal()
+    })??;
     Ok(Uploaded {
         file_id: id,
         state: if waived { "AVAILABLE" } else { "QUARANTINED" },

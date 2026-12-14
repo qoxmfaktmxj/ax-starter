@@ -7,7 +7,7 @@ use std::{
     pin::Pin,
     sync::{Arc, Mutex},
     task::{Context, Poll},
-    time::{Duration, Instant},
+    time::Duration,
 };
 
 use axum::{
@@ -19,7 +19,7 @@ use axum::{
     middleware::{self, Next},
     response::{IntoResponse, Response},
 };
-use futures_util::{StreamExt, future::ready, stream::poll_fn};
+use futures_util::{future::poll_fn as future_poll_fn, stream::poll_fn};
 use http_body_util::{BodyExt, LengthLimitError, Limited};
 use tower::{BoxError, ServiceBuilder, timeout::TimeoutLayer};
 use tower_http::{catch_panic::CatchPanicLayer, trace::TraceLayer};
@@ -33,6 +33,8 @@ const X_REQUEST_ID: HeaderName = HeaderName::from_static("x-request-id");
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
 const JSON_BODY_MAX: usize = 2 * 1024 * 1024;
 const UPLOAD_TIMEOUT: Duration = Duration::from_secs(30);
+/// 응답 뒤 남은 업로드 본문을 버리며 읽는 시간 한도.
+const DRAIN_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// 일반 API 라우트: 요청 ID, 추적, 패닉 500, 30초 타임아웃 504, JSON 본문 2 MiB.
 pub fn standard<S>(router: Router<S>) -> Router<S>
@@ -50,8 +52,10 @@ where
 
 /// 업로드 라우트: 공통 타임아웃과 2 MiB 대신 TS 업로드 계약을 쓴다
 /// (`packages/server/http.ts` `boundedFormData`). 이 계층은 본문을 `body_max`로 제한하고
-/// 한도를 요청 extension에 두며, 핸들러 전체가 30초를 넘으면 503 `RETRY`를 낸다.
-/// 본문은 읽지 않는다. 핸들러가 Origin과 인증을 확인한 뒤 [`BoundedMultipart`]로 읽는다.
+/// 한도를 요청 extension에 둔다. 본문은 읽지 않는다. 핸들러가 Origin과 인증을 확인한 뒤
+/// [`BoundedMultipart`]로 읽고, 30초 한도(503 `RETRY`)는 그때부터 센다(TS route.ts:29-37).
+/// 응답은 바로 보내고, 핸들러가 다 읽지 않은 본문은 배경에서 `body_max`까지, 5초 안에서만 버리며
+/// 읽은 뒤 버린다(연결 닫기).
 pub fn upload<S>(router: Router<S>, file_max: usize, body_max: usize) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
@@ -74,6 +78,19 @@ tokio::task_local! {
 /// 응답 헤더 `x-request-id`, 추적 span, 오류 본문 `correlationId`가 이 값을 쓴다.
 pub fn request_id() -> Option<Uuid> {
     REQUEST_ID.try_with(|id| *id).ok()
+}
+
+/// 요청 ID 범위를 이어 받는 tokio 작업. 클라이언트가 끊겨 핸들러가 버려져도 끝까지 해야 하는 일
+/// (Node처럼 저장 뒤 insert와 실패 정리)에 쓴다. 작업 안에서 만든 [`ApiProblem`]도 같은 `correlationId`다.
+pub fn spawn_in_request<F>(future: F) -> tokio::task::JoinHandle<F::Output>
+where
+    F: Future + Send + 'static,
+    F::Output: Send + 'static,
+{
+    match request_id() {
+        Some(id) => tokio::spawn(REQUEST_ID.scope(id, future)),
+        None => tokio::spawn(future),
+    }
 }
 
 fn common<S>(router: Router<S>) -> Router<S>
@@ -137,21 +154,24 @@ struct UploadLimits {
     body_max: usize,
 }
 
-/// 핸들러가 읽는 요청 본문과 계층이 남은 본문을 버릴 때 함께 쓰는 원본.
-type SharedBody = Arc<Mutex<Body>>;
+/// 핸들러가 읽는 요청 본문과 계층이 남은 본문을 버릴 때 함께 쓰는 원본, 지금까지 읽은 바이트 수.
+struct SharedBody {
+    body: Body,
+    read: usize,
+}
+
+type Shared = Arc<Mutex<SharedBody>>;
 
 /// 원본 본문의 다음 데이터 조각. 잠금은 poll 동안만 잡는다.
-fn poll_shared(
-    shared: &SharedBody,
-    cx: &mut Context<'_>,
-) -> Poll<Option<Result<Bytes, axum::Error>>> {
-    let Ok(mut body) = shared.lock() else {
+fn poll_shared(shared: &Shared, cx: &mut Context<'_>) -> Poll<Option<Result<Bytes, axum::Error>>> {
+    let Ok(mut shared) = shared.lock() else {
         return Poll::Ready(None);
     };
     loop {
-        match Pin::new(&mut *body).poll_frame(cx) {
+        match Pin::new(&mut shared.body).poll_frame(cx) {
             Poll::Ready(Some(Ok(frame))) => {
                 if let Ok(data) = frame.into_data() {
+                    shared.read += data.len();
                     return Poll::Ready(Some(Ok(data)));
                 }
             }
@@ -165,28 +185,33 @@ fn poll_shared(
 async fn bounded_upload(limits: UploadLimits, mut request: Request, next: Next) -> Response {
     request.extensions_mut().insert(limits);
     let (parts, body) = request.into_parts();
-    let shared: SharedBody = Arc::new(Mutex::new(body));
+    let shared: Shared = Arc::new(Mutex::new(SharedBody { body, read: 0 }));
     let reader = Arc::clone(&shared);
     let body = Body::from_stream(poll_fn(move |cx| poll_shared(&reader, cx)));
     let request = Request::from_parts(parts, Body::new(Limited::new(body, limits.body_max)));
-    let started = Instant::now();
-    let response = match tokio::time::timeout(UPLOAD_TIMEOUT, next.run(request)).await {
-        Ok(response) => response,
-        Err(_) => ApiProblem::new(
-            StatusCode::SERVICE_UNAVAILABLE,
-            "RETRY",
-            "업로드 시간이 초과됐습니다",
-        )
-        .into_response(),
-    };
-    // 본문을 다 읽기 전에 거절했으면(401, 403, 413) Node http 서버처럼 남은 본문을 버리며 끝까지 읽는다.
-    // 읽지 않고 닫으면 앞단 프록시(Caddy)가 본문을 쓰다 끊겨 502가 된다. 업로드 시간 한도 안에서만 읽는다.
-    let rest = UPLOAD_TIMEOUT.saturating_sub(started.elapsed());
-    let drain = poll_fn(|cx| poll_shared(&shared, cx))
-        .take_while(|chunk| ready(chunk.is_ok()))
-        .for_each(|_| ready(()));
-    let _ = tokio::time::timeout(rest, drain).await;
+    let response = next.run(request).await;
+    tokio::spawn(drain(shared, limits.body_max));
     response
+}
+
+/// 핸들러가 본문을 다 읽기 전에 응답했으면(401, 403, 413) 남은 본문을 버리며 읽는다. 읽지 않고 닫으면
+/// 앞단 프록시(Caddy)가 본문을 쓰다 끊겨 502가 된다. 이미 읽은 것을 포함해 `cap` 바이트(조각 단위)까지,
+/// [`DRAIN_TIMEOUT`] 안에서만 읽고 본문을 버린다. 본문이 남아 있으면 hyper가 연결을 닫는다.
+/// Node http 서버도 응답 뒤 도착한 본문을 읽고 닫는다. 한도를 넘는 본문은 잘리므로 앞단이 502를 낼 수 있다.
+async fn drain(shared: Shared, cap: usize) {
+    let read = async {
+        loop {
+            let read = shared.lock().map_or(cap, |shared| shared.read);
+            if read >= cap {
+                break;
+            }
+            match future_poll_fn(|cx| poll_shared(&shared, cx)).await {
+                Some(Ok(_)) => {}
+                _ => break,
+            }
+        }
+    };
+    let _ = tokio::time::timeout(DRAIN_TIMEOUT, read).await;
 }
 
 fn too_large() -> ApiProblem {
@@ -220,6 +245,9 @@ pub struct UploadField {
 /// 형식이 multipart가 아니면 422, 본문이나 파일이 한도를 넘으면 413 `FILE_TOO_LARGE`.
 pub struct BoundedMultipart {
     pub fields: Vec<UploadField>,
+    /// 업로드 시간 한도(본문을 읽기 시작한 때부터 30초). TS route.ts:29-32 `AbortSignal.timeout(30_000)`처럼
+    /// 본문 읽기와 저장(put)의 쓰기에 쓴다.
+    pub deadline: tokio::time::Instant,
 }
 
 impl<S> FromRequest<S> for BoundedMultipart
@@ -229,6 +257,7 @@ where
     type Rejection = ApiProblem;
 
     async fn from_request(request: Request, _: &S) -> Result<Self, Self::Rejection> {
+        let deadline = tokio::time::Instant::now() + UPLOAD_TIMEOUT;
         let limits = *request.extensions().get::<UploadLimits>().ok_or_else(|| {
             tracing::error!("upload_route_without_layer");
             ApiProblem::internal()
@@ -249,10 +278,15 @@ where
         if declared.is_some_and(|length| length > limits.body_max) {
             return Err(too_large());
         }
-        let bytes = request
-            .into_body()
-            .collect()
+        let bytes = tokio::time::timeout_at(deadline, request.into_body().collect())
             .await
+            .map_err(|_| {
+                ApiProblem::new(
+                    StatusCode::SERVICE_UNAVAILABLE,
+                    "RETRY",
+                    "업로드 시간이 초과됐습니다",
+                )
+            })?
             .map_err(|error| {
                 if is_length_limit(&error) {
                     too_large()
@@ -275,12 +309,16 @@ where
         {
             let (name, file_name, content_type) =
                 form_data_headers(field.headers()).ok_or_else(ApiProblem::internal)?;
+            let base64 = is_base64(field.headers());
             let mut data = Vec::new();
             while let Some(chunk) = field.chunk().await.map_err(|_| ApiProblem::internal())? {
                 data.extend_from_slice(&chunk);
                 if file_name.is_some() && data.len() > limits.file_max {
                     return Err(too_large());
                 }
+            }
+            if base64 {
+                data = node_base64(&data);
             }
             fields.push(UploadField {
                 name: Some(name),
@@ -289,7 +327,7 @@ where
                 bytes: Bytes::from(data),
             });
         }
-        Ok(Self { fields })
+        Ok(Self { fields, deadline })
     }
 }
 
@@ -315,6 +353,62 @@ fn form_data_headers(headers: &HeaderMap) -> Option<(String, Option<String>, Opt
         }
     };
     Some((name, Some(file_name), Some(content_type)))
+}
+
+/// undici `parseMultipartFormDataHeaders`: 마지막 `content-transfer-encoding` 값에서 앞뒤 공백과 탭을 뺀 것이
+/// 정확히 `base64`이면 본문을 푼다. 다른 값(quoted-printable, 7bit 등)은 그대로 둔다.
+fn is_base64(headers: &HeaderMap) -> bool {
+    headers
+        .get_all("content-transfer-encoding")
+        .iter()
+        .next_back()
+        .is_some_and(|value| {
+            let mut value = value.as_bytes();
+            while let [b' ' | b'\t', rest @ ..] = value {
+                value = rest;
+            }
+            while let [rest @ .., b' ' | b'\t'] = value {
+                value = rest;
+            }
+            value == b"base64"
+        })
+}
+
+/// Node `Buffer.from(text, "base64")`(undici가 base64 part에 쓴다): 표준과 URL-safe 문자를 받고, 다른 문자는
+/// 건너뛰며, `=`에서 멈추고, 끝의 2, 3문자 묶음은 1, 2바이트가 된다. UTF-8 아닌 바이트는 U+FFFD가 되어 건너뛰므로
+/// 바이트 단위로 읽어도 같다.
+fn node_base64(input: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(input.len() / 4 * 3);
+    let mut group = [0u8; 4];
+    let mut count = 0;
+    for byte in input {
+        let value = match byte {
+            b'A'..=b'Z' => byte - b'A',
+            b'a'..=b'z' => byte - b'a' + 26,
+            b'0'..=b'9' => byte - b'0' + 52,
+            b'+' | b'-' => 62,
+            b'/' | b'_' => 63,
+            b'=' => break,
+            _ => continue,
+        };
+        group[count] = value;
+        count += 1;
+        if count == 4 {
+            out.extend([
+                (group[0] << 2) | (group[1] >> 4),
+                (group[1] << 4) | (group[2] >> 2),
+                (group[2] << 6) | group[3],
+            ]);
+            count = 0;
+        }
+    }
+    if count >= 2 {
+        out.push((group[0] << 2) | (group[1] >> 4));
+    }
+    if count == 3 {
+        out.push((group[1] << 4) | (group[2] >> 2));
+    }
+    out
 }
 
 /// undici `isToken`: ASCII에서 제어 문자, 공백, 탭, `isTSpecial`(중괄호는 들지 않는다)을 뺀 것.

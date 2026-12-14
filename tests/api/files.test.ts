@@ -70,6 +70,7 @@ type Part = {
   name: string;
   filename?: string;
   type?: string;
+  headers?: string;
   data: Buffer | string;
 };
 
@@ -81,6 +82,7 @@ function multipart(...parts: Part[]) {
     if (part.filename !== undefined) head += `; filename="${part.filename}"`;
     head += "\r\n";
     if (part.type) head += `Content-Type: ${part.type}\r\n`;
+    if (part.headers) head += part.headers;
     chunks.push(
       Buffer.from(head + "\r\n"),
       Buffer.from(part.data),
@@ -400,6 +402,37 @@ describe("files", () => {
     );
   });
 
+  // 한도 안의 큰 본문을 읽기 전에 거절해도 Caddy를 거쳐 깨끗한 401, 403이다(502가 아니다). Next(Node)와 Rust
+  // 모두 응답 뒤 남은 본문을 버리며 읽는다. 3회 되풀이해 연결 끊김 경합을 본다.
+  it("한도 안 큰 업로드도 읽기 전 거절은 401, 403이다", async () => {
+    const big = Buffer.alloc(5 * 1024 * 1024, 7);
+    FIXTURE.copy(big);
+    const anonymous = api.anonymous();
+    for (let round = 0; round < 3; round += 1) {
+      expectProblem(
+        await upload(anonymous, EMP, png(big)),
+        401,
+        "UNAUTHENTICATED",
+        "로그인이 필요합니다",
+      );
+      expectProblem(
+        await upload(admin, EMP, png(big), {
+          ...MULTIPART,
+          origin: "http://evil.example",
+        }),
+        403,
+        "FORBIDDEN",
+        "허용되지 않은 요청 출처입니다",
+      );
+      expectProblem(
+        await upload(requester, EMP, png(big)),
+        403,
+        "FORBIDDEN",
+        "첨부 권한이 없습니다",
+      );
+    }
+  });
+
   it("확장자, MIME, 첫 바이트가 PNG나 PDF여야 한다", async () => {
     const cases: [Part, string][] = [
       [
@@ -666,6 +699,67 @@ describe("files", () => {
     const got = await download(admin, upperFile.fileId);
     expect(got.headers["content-type"]).toBe("image/png");
     await remove(admin, upperFile.fileId);
+  });
+
+  // Node formData()(undici)는 Content-Transfer-Encoding이 정확히 base64인 part를 Buffer.from(text, "base64")로
+  // 푼다. quoted-printable 같은 다른 값과 대문자 BASE64는 원문 그대로다.
+  it("base64 전송 인코딩 part는 풀고 다른 전송 인코딩은 그대로 받는다", async () => {
+    const encoded = FIXTURE.toString("base64").replace(/.{76}/g, "$&\r\n");
+    const b64 = await upload(
+      admin,
+      EMP,
+      multipart({
+        name: "file",
+        filename: "b64.png",
+        type: "image/png",
+        headers: "Content-Transfer-Encoding: base64\r\n",
+        data: encoded,
+      }),
+    );
+    expect(b64.status).toBe(201);
+    const b64File = uploaded.parse(b64.body);
+    expect(b64File).toMatchObject({ state: "AVAILABLE", scanStatus: "WAIVED" });
+    expect(await fileRow(b64File.fileId)).toMatchObject({
+      original_name: "b64.png",
+      size: FIXTURE.length,
+      sha256: FIXTURE_SHA,
+    });
+    const got = await download(admin, b64File.fileId);
+    expect(got.body).toEqual({ bytes: FIXTURE.length, sha256: FIXTURE_SHA });
+    await remove(admin, b64File.fileId);
+
+    const qp = await upload(
+      admin,
+      EMP,
+      multipart({
+        name: "file",
+        filename: "qp.pdf",
+        type: "application/pdf",
+        headers: "Content-Transfer-Encoding: quoted-printable\r\n",
+        data: PDF,
+      }),
+    );
+    expect(qp.status).toBe(201);
+    const qpFile = uploaded.parse(qp.body);
+    expect(await fileRow(qpFile.fileId)).toMatchObject({ size: PDF.length });
+    await remove(admin, qpFile.fileId);
+
+    expectProblem(
+      await upload(
+        admin,
+        EMP,
+        multipart({
+          name: "file",
+          filename: "upper.png",
+          type: "image/png",
+          headers: "Content-Transfer-Encoding: BASE64\r\n",
+          data: encoded,
+        }),
+      ),
+      422,
+      "VALIDATION",
+      "파일 형식이 올바르지 않습니다",
+    );
   });
 
   it("파일명에서 경로 구분자, 제어 문자, 따옴표, 세미콜론을 빼고 RFC 5987로 내려준다", async () => {

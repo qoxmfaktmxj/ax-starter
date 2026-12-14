@@ -1470,3 +1470,37 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
   - Next는 내려받기에 Content-Length 없이 chunked로 보낸다. Rust는 brief대로 Content-Length를 보낸다. api:diff는 이 헤더를 비교하지 않는다.
   - `file.upload` 감사 대상은 경로 id 원문이고 `employee.sensitive_read`는 정규화된 uuid다. 대문자나 중괄호 id일 때만 문자열이 다르다.
   - multipart `Content-Transfer-Encoding`과 중복 Content-Disposition, 깨진 본문의 세부 분할은 undici와 다를 수 있다.
+
+### Task 3.4 검토 수정 1차
+
+- 업로드 본문 drain
+  - 응답은 바로 보낸다. 핸들러가 다 읽지 않은 본문은 배경 작업이 읽는다. 한도는 이미 읽은 것을 포함해 5 MiB + 32 KiB(조각 단위)와 5초다. 그 뒤 본문을 버리고 hyper가 연결을 닫는다. 이전에는 인증 전 거절에도 최대 30초 동안 끝까지 읽은 뒤 응답했다.
+  - 커널 시험:
+    - 한도 안 5 MiB 본문의 401과 403: 응답 뒤 끝까지 읽는다.
+    - 익명 401에 끝없는 본문: 1초 안에 응답하고 한도까지만 읽는다.
+    - Content-Length 초과 413: 한도까지만 읽는다.
+    - 멈춘 본문: 5초 뒤 버린다.
+  - 수정 전 구현에서 4건이 실패했다. 끝없는 본문 시험은 끝나지 않아 실행을 멈췄다(`output/task-3.4/fix1-red-kernel.log`).
+  - Caddy 경유 익명 업로드(4, 6, 20 MiB, 각 3회)는 모두 2-11 ms에 401이었다. Caddy 오류 로그는 0이었다(`fix1-oversize-probe.log`). 한도를 넘는 본문은 잘리므로 앞단이 502를 낼 수 있지만, 이 측정에서는 나오지 않았다.
+- 업로드 시간 한도 범위
+  - TS route.ts:29-37처럼 `BoundedMultipart`가 본문을 읽기 시작할 때부터 30초를 센다(`deadline`). 본문 읽기는 503 RETRY다.
+  - 저장의 쓰기 단계는 `FsStorage::put_until`(fs.ts:93-98 `pipeline` signal)로 `TimedOut`, 500이다.
+  - 인증, insert, 감사는 한도 밖이다. 계층 전체를 감싸던 30초 timeout은 뺐다.
+  - 저장, insert, insert 실패 뒤 객체 삭제는 `layers::spawn_in_request`(요청 ID 유지)로 따로 실행한다. 그래서 요청이 끊겨도 끝까지 하고 고아 객체를 남기지 않는다.
+  - `crates/groupware/tests/files_upload.rs`: insert에 1초 트리거를 걸고, 진행 중에 요청을 abort한다. 수정 전에는 객체가 남고 행이 0이었다(`fix1-red-cancel.log`). 수정 뒤에는 객체 하나에 행 하나다.
+  - 커널 시험: 본문 뒤 31초 처리는 200이다. 한도는 본문 읽기부터 30초다.
+- multipart `Content-Transfer-Encoding`
+  - undici 7.30.1(Node 24.22.1)처럼 마지막 머리글 값의 앞뒤 공백, 탭을 뺀 값이 정확히 `base64`인 part를 Node `Buffer.from(text, "base64")` 규칙으로 푼다. 잘못된 문자는 건너뛰고, `=`에서 멈추고, URL-safe를 받고, 끝 묶음을 처리한다.
+  - quoted-printable, 7bit, 대문자 `BASE64` 등은 TS처럼 원문 그대로다. 커널 시험 30개 벡터는 Node로 잰 값이다.
+  - 남은 차이: 콜론 앞 공백(`Content-Transfer-Encoding :base64`)과 VT 같은 제어 문자가 든 머리글은 multer(httparse)가 거절해 500이다. undici는 받는다.
+- `files.test.ts` 15건(+2): base64 PNG 201(면제, sha256과 내려받기 바이트가 고정 시험 파일과 같다), quoted-printable PDF 원문 201, `BASE64` 422. 한도 안 5 MiB 본문의 익명 401, 다른 출처 403, 권한 없는 403을 3회 되풀이한다.
+- `tests/api/upstreams.json`: `/api/files` 키를 `^/api/files/`로 바꿨다. Caddy는 `/api/files/*`만 rust로 보낸다.
+- 결과
+  - Next 기준선(Caddy를 `6e5f5d2`로 잠시 되돌림): 15건 2회 통과.
+  - Rust 직접: 15건 2회 통과. `node scripts/api-diff.mjs files`: `files: next와 rust 기록 99건 일치`(2회).
+  - Caddy 경유: 15건 3회 통과, 502는 0. 3회차 첫 시도는 로그인 429였다. api 컨테이너를 재시작하고 다시 돌렸다(`fix1-caddy-run-3-429.log`).
+  - Upstream은 업로드, 목록, 내려받기, 삭제가 rust, `GET /api/employees/<id>`가 next다.
+  - Caddy 경유 전체 `pnpm test:api`: 10개 파일 132건 통과. `pnpm e2e tests/e2e/workspace-system.spec.ts`: 4건 통과.
+  - `cargo test -p ax-kernel -p ax-groupware -p ax-org` 통과(커널 layers 22건, storage 8건, files_upload 1건, files_scan 2건). Linux 컨테이너 storage: 11건 통과.
+  - `cargo test --workspace --locked`: 201건 통과. `pnpm check`: 종료 코드 0(아키텍처 480개 파일).
+  - `pnpm test`: 34개 파일 247건 통과. `node scripts/lock-inventory.mjs`: PASS. `scripts/test-clients.ps1 -Stage Web`은 코디네이터가 맡아 돌리지 않았다.

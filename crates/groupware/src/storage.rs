@@ -147,12 +147,26 @@ impl FsStorage {
     /// 크기가 `size`와 다르면 실패한다. 표식을 다시 확인한 뒤 하드 링크로 게시하므로 같은 키가 이미
     /// 있으면 실패한다. 임시 이름은 언제나 지운다.
     pub async fn put(&self, key: &str, body: impl AsyncRead + Unpin, size: u64) -> Result<Stored> {
+        self.put_until(key, body, size, None).await
+    }
+
+    /// [`FsStorage::put`]과 같고, `deadline`이 지나면 임시 파일 쓰기를 멈추고 `TimedOut`이다(fs.ts:93-98
+    /// `pipeline(..., { signal })`). 크기 검사, 표식 재검사, 하드 링크는 TS처럼 한도 밖이다.
+    pub async fn put_until(
+        &self,
+        key: &str,
+        body: impl AsyncRead + Unpin,
+        size: u64,
+        deadline: Option<tokio::time::Instant>,
+    ) -> Result<Stored> {
         let destination = self.ensure_parent(key).await?;
         let mut temp_name = destination.clone().into_os_string();
         temp_name.push(format!(".{}.tmp", Uuid::new_v4()));
         let temp = PathBuf::from(temp_name);
         let mut guard = TempFile(Some(temp.clone()));
-        let written = self.write_and_link(body, size, &temp, &destination).await;
+        let written = self
+            .write_and_link(body, size, &temp, &destination, deadline)
+            .await;
         guard.0 = None;
         match fs::remove_file(&temp).await {
             Err(error) if error.kind() != ErrorKind::NotFound => Err(error),
@@ -162,11 +176,36 @@ impl FsStorage {
 
     async fn write_and_link(
         &self,
-        mut body: impl AsyncRead + Unpin,
+        body: impl AsyncRead + Unpin,
         expected: u64,
         temp: &Path,
         destination: &Path,
+        deadline: Option<tokio::time::Instant>,
     ) -> Result<Stored> {
+        let write = Self::write(body, expected, temp);
+        let (size, hash) = match deadline {
+            Some(deadline) => tokio::time::timeout_at(deadline, write)
+                .await
+                .map_err(|_| Error::new(ErrorKind::TimedOut, "The operation was aborted"))??,
+            None => write.await?,
+        };
+        if size != expected {
+            return Err(Error::other("Storage size mismatch"));
+        }
+        self.check_marker().await?;
+        fs::hard_link(temp, destination).await?;
+        Ok(Stored {
+            size,
+            sha256: format!("{:x}", hash.finalize()),
+        })
+    }
+
+    /// 임시 파일(0600, 새로 만들기)에 본문을 쓰며 크기와 sha256을 센다.
+    async fn write(
+        mut body: impl AsyncRead + Unpin,
+        expected: u64,
+        temp: &Path,
+    ) -> Result<(u64, Sha256)> {
         let mut options = fs::OpenOptions::new();
         options.write(true).create_new(true);
         #[cfg(unix)]
@@ -188,16 +227,7 @@ impl FsStorage {
             file.write_all(&buffer[..read]).await?;
         }
         file.flush().await?;
-        drop(file);
-        if size != expected {
-            return Err(Error::other("Storage size mismatch"));
-        }
-        self.check_marker().await?;
-        fs::hard_link(temp, destination).await?;
-        Ok(Stored {
-            size,
-            sha256: format!("{:x}", hash.finalize()),
-        })
+        Ok((size, hash))
     }
 
     /// fs.ts:111 `get`: 확인한 객체 파일을 읽기로 연다.

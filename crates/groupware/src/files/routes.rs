@@ -61,13 +61,14 @@ pub(super) async fn upload(
     let actor = context::resolve(&pool, request.headers(), &config).await?;
     let body = BoundedMultipart::from_request(request, &()).await?;
     // FormData.get("file"): 같은 이름의 첫 항목. 파일이 아니면 route.ts:39-47의 422.
+    let deadline = body.deadline;
     let file = body
         .fields
         .into_iter()
         .find(|field| field.name.as_deref() == Some("file"))
         .filter(|field| field.file_name.is_some())
         .ok_or_else(|| ApiProblem::invalid("파일을 선택하세요"))?;
-    let uploaded = service::upload(&pool, &config, &actor, &id, file).await?;
+    let uploaded = service::upload(&pool, &config, &actor, &id, file, deadline).await?;
     Ok((StatusCode::CREATED, Json(uploaded)))
 }
 
