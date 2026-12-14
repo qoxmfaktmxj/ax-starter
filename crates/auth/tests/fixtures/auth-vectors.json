@@ -1,0 +1,198 @@
+{
+  "note": "scripts/auth-vectors.mjs가 만든 시험 전용 값이다. secret과 비밀번호는 실제 환경에서 쓰지 않는다.",
+  "betterAuthVersion": "1.7.7",
+  "secret": "vector-test-cbb6df4fea5a1af17d696fe69b2ffc0171213e120656deedc3e2073ec8d1b91f",
+  "otherSecret": "vector-other-1964e9513d446837ef8233d28a560eff61a4d67c3ae0e14325e1810cd28c1eb0",
+  "cookies": [
+    {
+      "kind": "session",
+      "name": "better-auth.session_token",
+      "rawValue": "edTA1hvqY7F0eUxozZOzY3nq7TwhVcMk.U5HJsTxWUFZYPiN2qdjDjXhiNlGufrtleSiRBlO3D%2Fc%3D",
+      "attributes": [
+        "Max-Age=604800",
+        "Path=/",
+        "HttpOnly",
+        "SameSite=Lax"
+      ],
+      "value": "edTA1hvqY7F0eUxozZOzY3nq7TwhVcMk",
+      "setCookie": "better-auth.session_token=edTA1hvqY7F0eUxozZOzY3nq7TwhVcMk.U5HJsTxWUFZYPiN2qdjDjXhiNlGufrtleSiRBlO3D%2Fc%3D; Max-Age=604800; Path=/; HttpOnly; SameSite=Lax"
+    },
+    {
+      "kind": "session-dont-remember",
+      "name": "better-auth.session_token",
+      "rawValue": "ZVzNaoyp3UnZdexb4eHu11qFfMYtvNK2.8JIfWr1mKCIPOHq8BJYb07tg9Dy7x6hCfjzFJiGhitg%3D",
+      "attributes": [
+        "Path=/",
+        "HttpOnly",
+        "SameSite=Lax"
+      ],
+      "value": "ZVzNaoyp3UnZdexb4eHu11qFfMYtvNK2",
+      "setCookie": "better-auth.session_token=ZVzNaoyp3UnZdexb4eHu11qFfMYtvNK2.8JIfWr1mKCIPOHq8BJYb07tg9Dy7x6hCfjzFJiGhitg%3D; Path=/; HttpOnly; SameSite=Lax"
+    },
+    {
+      "kind": "dont-remember",
+      "name": "better-auth.dont_remember",
+      "rawValue": "true.HMqL6%2BQ06p2hjBc6fk00Cbsi9X848z4LFGBWzg3qMRI%3D",
+      "attributes": [
+        "Path=/",
+        "HttpOnly",
+        "SameSite=Lax"
+      ],
+      "value": "true",
+      "setCookie": "better-auth.dont_remember=true.HMqL6%2BQ06p2hjBc6fk00Cbsi9X848z4LFGBWzg3qMRI%3D; Path=/; HttpOnly; SameSite=Lax"
+    },
+    {
+      "kind": "oidc-state",
+      "name": "better-auth.state",
+      "rawValue": "avrA5dA0xoLJBZqKu9PwneMkw0qR7j5a.4N2QpeZXw04NgjyAtpVAPVMwKj%2BwZZ4AXsKberM4%2F3I%3D",
+      "attributes": [
+        "Max-Age=300",
+        "Path=/",
+        "HttpOnly",
+        "SameSite=Lax"
+      ],
+      "value": "avrA5dA0xoLJBZqKu9PwneMkw0qR7j5a",
+      "setCookie": "better-auth.state=avrA5dA0xoLJBZqKu9PwneMkw0qR7j5a.4N2QpeZXw04NgjyAtpVAPVMwKj%2BwZZ4AXsKberM4%2F3I%3D; Max-Age=300; Path=/; HttpOnly; SameSite=Lax"
+    }
+  ],
+  "cookieCases": {
+    "sign": [
+      {
+        "value": "plain-token",
+        "raw": "plain-token.kbePPHHTbxSuNX75%2BzrUyjktbR%2Fa8yG%2FcaHuYkPm%2BAk%3D"
+      },
+      {
+        "value": "a b/~*'()!+=,%",
+        "raw": "a%20b%2F~*'()!%2B%3D%2C%25.ez%2BG1dN%2Be%2Fr2H2DhueW%2BS3PzpZoOyVIjF%2FBKuOw2emM%3D"
+      },
+      {
+        "value": "한글값",
+        "raw": "%ED%95%9C%EA%B8%80%EA%B0%92.CIZWQ%2FtWSjp8FhQKKHwcZ5TGpaORJpFfdgyF054a1Dg%3D"
+      },
+      {
+        "value": "a.b",
+        "raw": "a.b.ZJ2yIBVnvLve7t%2FcBdcEXrvlXhmZDYOYPMotZnAgO5w%3D"
+      },
+      {
+        "value": "",
+        "raw": ".QItEvTS6h3C5CZ%2FtEF%2BtiRGcvBVxBotSZVO%2BQDvb3i4%3D"
+      }
+    ],
+    "verify": [
+      {
+        "label": "signed:plain-token",
+        "raw": "plain-token.kbePPHHTbxSuNX75%2BzrUyjktbR%2Fa8yG%2FcaHuYkPm%2BAk%3D",
+        "value": "plain-token"
+      },
+      {
+        "label": "signed:a b/~*'()!+=,%",
+        "raw": "a%20b%2F~*'()!%2B%3D%2C%25.ez%2BG1dN%2Be%2Fr2H2DhueW%2BS3PzpZoOyVIjF%2FBKuOw2emM%3D",
+        "value": "a b/~*'()!+=,%"
+      },
+      {
+        "label": "signed:한글값",
+        "raw": "%ED%95%9C%EA%B8%80%EA%B0%92.CIZWQ%2FtWSjp8FhQKKHwcZ5TGpaORJpFfdgyF054a1Dg%3D",
+        "value": "한글값"
+      },
+      {
+        "label": "signed:a.b",
+        "raw": "a.b.ZJ2yIBVnvLve7t%2FcBdcEXrvlXhmZDYOYPMotZnAgO5w%3D",
+        "value": "a.b"
+      },
+      {
+        "label": "signed:",
+        "raw": ".QItEvTS6h3C5CZ%2FtEF%2BtiRGcvBVxBotSZVO%2BQDvb3i4%3D",
+        "value": null
+      },
+      {
+        "label": "decoded",
+        "raw": "vector-base-token.AYADhopzkgmTOYIN8ipnXweZ1QnR8fmoIKa2V0PtbQo=",
+        "value": "vector-base-token"
+      },
+      {
+        "label": "tampered-value",
+        "raw": "Xector-base-token.AYADhopzkgmTOYIN8ipnXweZ1QnR8fmoIKa2V0PtbQo%3D",
+        "value": null
+      },
+      {
+        "label": "tampered-signature",
+        "raw": "vector-base-token.AYADhppzkgmTOYIN8ipnXweZ1QnR8fmoIKa2V0PtbQo%3D",
+        "value": null
+      },
+      {
+        "label": "trailing-bits",
+        "raw": "vector-base-token.AYADhopzkgmTOYIN8ipnXweZ1QnR8fmoIKa2V0PtbQp%3D",
+        "value": "vector-base-token"
+      },
+      {
+        "label": "other-secret",
+        "raw": "vector-base-token.Dhmz5P1Bh7BkV%2F9pxzSimse%2FsxDuA5sRxS1jJxzUyVY%3D",
+        "value": null
+      },
+      {
+        "label": "no-dot",
+        "raw": "vector-base-token",
+        "value": null
+      },
+      {
+        "label": "short-signature",
+        "raw": "vector-base-token.AYADhopzkgmTOYIN8ipnXweZ1QnR8fmoIKa2V0PtbQo",
+        "value": null
+      },
+      {
+        "label": "empty-value",
+        "raw": ".AYADhopzkgmTOYIN8ipnXweZ1QnR8fmoIKa2V0PtbQo%3D",
+        "value": null
+      },
+      {
+        "label": "bad-percent",
+        "raw": "ab%zz.omjkgf72m/8Pe/I3ujijP4rIgQ8aF7qC5FMLy0IUe/s=",
+        "value": "ab%zz"
+      },
+      {
+        "label": "bad-utf8-percent",
+        "raw": "ab%C3.b8Y0F7aIjffAtd3XBN3i3KuPfz5qAZnovBu8wMY3M2E=",
+        "value": "ab%C3"
+      },
+      {
+        "label": "bad-percent-signature",
+        "raw": "vector-base-token.AYADhopzkgmTOYIN8ipnXweZ1QnR8fmoIKa2V0PtbQo%3D%zz",
+        "value": null
+      }
+    ]
+  },
+  "passwords": [
+    {
+      "label": "ascii",
+      "password": "vector-ascii-Pass-2026!",
+      "length": 23,
+      "hash": "61b3954d8a9e52fe0fafeeffa314ba3c:4b74f1d99bec43cfd0e1352e55b052f7fc4d987614c9c51629fdc6b7a2f8d427ef654a8fd7f71cf3707711a1060c1f0be211b38775cf14d6e21c0a6c9239a0ec"
+    },
+    {
+      "label": "hangul",
+      "password": "벡터시험용비밀번호-가나다라",
+      "length": 14,
+      "hash": "fca9d734c51d90e07fb700b988b3f2fd:c73067be418c93ebab0264333270f745720eeb922403b6e4c041622c0bc05e79791d4800197a2b56d4d93f060e002d6539ca1bf20c744adcf5a6ef2f780dc4a1"
+    },
+    {
+      "label": "nfkc",
+      "password": "ｖｅｃｔｏｒ①ﬁ㎏Å",
+      "length": 10,
+      "nfkc": "vector1fikgÅ",
+      "hash": "72f42cddbfee9736ff9cd49947fab95c:178d8ee157419901a2a1cdc308fb860bc1f19554ce64e96f742f7c42df1a7c3889643f643e8d59582d410375d9d42d8770d2397f57855d9a7fa17576d6c04b33"
+    },
+    {
+      "label": "nfd-hangul",
+      "password": "각한",
+      "length": 6,
+      "nfkc": "각한",
+      "hash": "f650ca738a8743eb3f970bd9ccef3d86:4ffcb8e22457f663b3e8ea8947ff40d053b6dd4a8ce9a10a32592535c61f43b80f934b3b41a79279b14bcfc9cf3ae1906df4b6e2a002942ccb0058e50b66ae0a"
+    },
+    {
+      "label": "max-128",
+      "password": "vector-128-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "length": 128,
+      "hash": "cdeebda4614c17d07b090c88dc63fc85:ddf6e1baab33203f6ccd19ef603a77c793dc268a19df4c9e6b6972f03c2c051d55b9bcabdba2303eb4b54f0a15ca5c8e02e6e74480f863faacb235b7cbda2572"
+    }
+  ]
+}

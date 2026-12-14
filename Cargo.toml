@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/kernel", "crates/server"]
+members = ["crates/auth", "crates/kernel", "crates/server"]
 exclude = ["apps/desktop", "output"]
 resolver = "3"
 
@@ -10,3 +10,16 @@ unsafe_code = "forbid"
 [workspace.lints.clippy]
 unwrap_used = "deny"
 expect_used = "deny"
+
+# scrypt(N=16384, r=16)는 최적화 없이 한 번에 수 초가 걸린다. 개발/시험 빌드에서도 최적화한다.
+[profile.dev.package.scrypt]
+opt-level = 3
+
+[profile.dev.package.salsa20]
+opt-level = 3
+
+[profile.dev.package.pbkdf2]
+opt-level = 3
+
+[profile.dev.package.sha2]
+opt-level = 3

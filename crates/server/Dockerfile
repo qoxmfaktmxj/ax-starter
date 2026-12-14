@@ -2,6 +2,7 @@ FROM rust:1.100-bookworm AS build
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
 COPY .sqlx .sqlx
+COPY crates/auth crates/auth
 COPY crates/kernel crates/kernel
 COPY crates/server crates/server
 ENV SQLX_OFFLINE=true
