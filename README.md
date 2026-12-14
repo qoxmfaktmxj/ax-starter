@@ -117,7 +117,7 @@ pnpm build                               # 포털 빌드
 ```
 
 - `test-clients.ps1`은 단계마다 `ax-check-<단계>-<임의값>` Compose 프로젝트(test 프로필)를 만들고, 끝나면 그 프로젝트의 컨테이너, 네트워크, volume과 전용 이미지 태그만 정리한다.
-- Devices 단계는 `cargo`(Windows x64 MSVC Rust)로 `apps/desktop`을 빌드하고 Chrome으로 Windows/PWA 검사를 실행한다. 기본 포트 3194/8194는 `AX_TEST_PORT`, `AX_TEST_IDP_PORT`로 바꾼다. 사내 CA가 필요하면 `AX_BUILD_CA_FILE`을 지정한다.
+- Devices 단계는 `cargo`(Windows x64 MSVC Rust)로 `apps/desktop`을 빌드하고 Chrome으로 Windows/PWA 검사를 실행한다. 실행하는 셸의 PATH에 `cargo`, MSVC, Windows SDK가 잡혀 있어야 한다(없으면 `cargo`를 찾지 못해 이 단계만 실패한다). 기본 포트 3194/8194는 `AX_TEST_PORT`, `AX_TEST_IDP_PORT`로 바꾼다. 사내 CA가 필요하면 `AX_BUILD_CA_FILE`을 지정한다.
 - `pnpm api:check`는 Rust OpenAPI와 생성 클라이언트의 차이를 검사하며 `cargo`가 필요하다.
 - 일회성 Docker 검사 규칙([AGENTS.md](AGENTS.md) 8항): 고유한 `-p` 이름을 쓰고, 끝나면 전용 자원인지 확인한 뒤 `docker compose -p <이름> --profile test down --volumes --remove-orphans`로 정리한다. `ax-platform-pilot`/`ax-starter`의 local volume, 다른 작업의 컨테이너, 공유 이미지는 보존하고 `docker system prune`은 쓰지 않는다.
 
