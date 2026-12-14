@@ -10,7 +10,7 @@ use tokio::fs;
 const MARKER: &str = ".ax-storage-marker";
 
 /// 루트가 심볼릭 링크가 아닌 실제 디렉터리이고(realpath가 같다) 그 안에 표식 파일이 있는지 본다.
-pub async fn check_marker(root: &Path) -> Result<()> {
+pub(crate) async fn check_marker(root: &Path) -> Result<()> {
     let info = fs::symlink_metadata(root).await?;
     if !info.is_dir() || !same_path(&fs::canonicalize(root).await?, root) {
         return Err(Error::new(ErrorKind::InvalidData, "Storage root invalid"));
