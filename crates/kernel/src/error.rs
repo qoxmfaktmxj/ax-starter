@@ -19,8 +19,10 @@ pub struct ApiProblem {
     pub code: String,
     pub message: String,
     pub correlation_id: Uuid,
+    // 키 순서를 지키는 Value(preserve_order)는 크기가 커서 `Result` 오류 크기를 줄이려고 `Box`로 둔다.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub details: Option<Value>,
+    #[schema(value_type = Option<Value>)]
+    pub details: Option<Box<Value>>,
     // 입력 검증 실패에만 쓴다(Zod `issues`와 같은 형태). `Result` 오류 크기를 줄이려고 `Box<[_]>`로 둔다.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[schema(value_type = Option<Vec<Value>>)]

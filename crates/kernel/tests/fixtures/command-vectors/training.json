@@ -1,0 +1,101 @@
+{
+  "module": "training",
+  "generatedBy": "scripts/command-vectors.mjs",
+  "operations": [
+    {
+      "operation": "training.requirement.assign",
+      "kind": "command",
+      "site": "packages/server/training/requirements.ts:121-138",
+      "composition": "publishTrainingRequirement.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000318",
+            "orgId": "a0000000-0000-4000-8000-000000000319",
+            "courseId": "a0000000-0000-4000-8000-00000000031a",
+            "dueOn": "2026-07-15"
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000318\",\"orgId\":\"a0000000-0000-4000-8000-000000000319\",\"courseId\":\"a0000000-0000-4000-8000-00000000031a\",\"dueOn\":\"2026-07-15\"}",
+          "sha256": "8526d18d00a37465cf9596a045fb0081cb22207bd1d41c07490b864d789aaab9"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "training.target.complete",
+      "kind": "command",
+      "site": "packages/server/training/requirements.ts:186-199",
+      "composition": "completeTrainingTarget.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000031c",
+            "targetId": "a0000000-0000-4000-8000-00000000031d",
+            "completedOn": "2026-07-18",
+            "evidence": " 가상 값 799 "
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000031c\",\"targetId\":\"a0000000-0000-4000-8000-00000000031d\",\"completedOn\":\"2026-07-18\",\"evidence\":\"가상 값 799\"}",
+          "sha256": "8359ae625580494bd4ee15845054c6ecdd625aa9cd04a0e61f08a544dfc54bc5"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "training.course.save",
+      "kind": "command",
+      "site": "packages/server/training/service.ts:141-155",
+      "composition": "trainingCourseCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000320",
+            "id": "a0000000-0000-4000-8000-000000000321",
+            "rowVersion": 1,
+            "code": "2026-07-22",
+            "name": " 가상 값 803 ",
+            "active": true
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000320\",\"id\":\"a0000000-0000-4000-8000-000000000321\",\"rowVersion\":1,\"code\":\"2026-07-22\",\"name\":\"가상 값 803\",\"active\":true}",
+          "sha256": "df11e21a7d5ed1251f03147a1cb7bc489ec7a2f9f76c0c658a87594881093202"
+        }
+      ],
+      "rejectedVariants": [
+        "b0:null:id",
+        "b0:null:rowVersion"
+      ]
+    },
+    {
+      "operation": "training.offering.save",
+      "kind": "command",
+      "site": "packages/server/training/service.ts:190-205",
+      "composition": "trainingOfferingCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000324",
+            "id": "a0000000-0000-4000-8000-000000000325",
+            "rowVersion": 1,
+            "courseId": "a0000000-0000-4000-8000-000000000326",
+            "code": "2026-07-27",
+            "enrollFrom": "2026-07-28",
+            "enrollThrough": "2026-07-29",
+            "startsOn": "2026-07-30",
+            "endsOn": "2026-07-31",
+            "capacity": 1,
+            "open": true
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000324\",\"id\":\"a0000000-0000-4000-8000-000000000325\",\"rowVersion\":1,\"courseId\":\"a0000000-0000-4000-8000-000000000326\",\"code\":\"2026-07-27\",\"enrollFrom\":\"2026-07-28\",\"enrollThrough\":\"2026-07-29\",\"startsOn\":\"2026-07-30\",\"endsOn\":\"2026-07-31\",\"capacity\":1,\"open\":true}",
+          "sha256": "8ce07b820425593a988bb637e5a212c4eca117f39fb48064256e1a802f850618"
+        }
+      ],
+      "rejectedVariants": [
+        "b0:null:id",
+        "b0:null:rowVersion"
+      ]
+    }
+  ]
+}

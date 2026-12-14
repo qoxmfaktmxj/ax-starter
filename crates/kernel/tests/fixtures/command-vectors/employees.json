@@ -1,0 +1,128 @@
+{
+  "module": "employees",
+  "generatedBy": "scripts/command-vectors.mjs",
+  "operations": [
+    {
+      "operation": "employee.batch",
+      "kind": "inline",
+      "site": "apps/web/app/api/employees/batch/route.ts:18, packages/server/employees/service.ts:222-224",
+      "composition": "batchSaveRequest.parse(body).changes 배열(요청 순서 그대로)",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000032c",
+            "changes": [
+              {
+                "kind": "insert",
+                "clientRowId": " 가상 값 813 ",
+                "values": {
+                  "employeeNo": "2026-08-03",
+                  "name": " 가상 값 815 ",
+                  "orgId": "a0000000-0000-4000-8000-000000000330",
+                  "position": " 가상 값 817 ",
+                  "hireDate": "2026-08-07",
+                  "status": "ACTIVE",
+                  "email": "",
+                  "monthlySalary": null
+                }
+              },
+              {
+                "kind": "insert",
+                "clientRowId": " 가상 값 819 ",
+                "values": {
+                  "employeeNo": "2026-08-09",
+                  "name": " 가상 값 821 ",
+                  "orgId": "a0000000-0000-4000-8000-000000000336",
+                  "position": " 가상 값 823 ",
+                  "hireDate": "2026-08-13",
+                  "status": "ACTIVE",
+                  "email": "",
+                  "monthlySalary": null
+                }
+              }
+            ]
+          },
+          "serialized": "[{\"kind\":\"insert\",\"clientRowId\":\" 가상 값 813 \",\"values\":{\"employeeNo\":\"2026-08-03\",\"name\":\"가상 값 815\",\"orgId\":\"a0000000-0000-4000-8000-000000000330\",\"position\":\" 가상 값 817 \",\"hireDate\":\"2026-08-07\",\"status\":\"ACTIVE\",\"email\":\"\",\"monthlySalary\":null}},{\"kind\":\"insert\",\"clientRowId\":\" 가상 값 819 \",\"values\":{\"employeeNo\":\"2026-08-09\",\"name\":\"가상 값 821\",\"orgId\":\"a0000000-0000-4000-8000-000000000336\",\"position\":\" 가상 값 823 \",\"hireDate\":\"2026-08-13\",\"status\":\"ACTIVE\",\"email\":\"\",\"monthlySalary\":null}}]",
+          "sha256": "40a3152be24194e74f2e9d07ccb483b7947b2345a99d40906aa87e2785354591"
+        },
+        {
+          "name": "b0:reverse:changes",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000032c",
+            "changes": [
+              {
+                "kind": "insert",
+                "clientRowId": " 가상 값 819 ",
+                "values": {
+                  "employeeNo": "2026-08-09",
+                  "name": " 가상 값 821 ",
+                  "orgId": "a0000000-0000-4000-8000-000000000336",
+                  "position": " 가상 값 823 ",
+                  "hireDate": "2026-08-13",
+                  "status": "ACTIVE",
+                  "email": "",
+                  "monthlySalary": null
+                }
+              },
+              {
+                "kind": "insert",
+                "clientRowId": " 가상 값 813 ",
+                "values": {
+                  "employeeNo": "2026-08-03",
+                  "name": " 가상 값 815 ",
+                  "orgId": "a0000000-0000-4000-8000-000000000330",
+                  "position": " 가상 값 817 ",
+                  "hireDate": "2026-08-07",
+                  "status": "ACTIVE",
+                  "email": "",
+                  "monthlySalary": null
+                }
+              }
+            ]
+          },
+          "serialized": "[{\"kind\":\"insert\",\"clientRowId\":\" 가상 값 819 \",\"values\":{\"employeeNo\":\"2026-08-09\",\"name\":\"가상 값 821\",\"orgId\":\"a0000000-0000-4000-8000-000000000336\",\"position\":\" 가상 값 823 \",\"hireDate\":\"2026-08-13\",\"status\":\"ACTIVE\",\"email\":\"\",\"monthlySalary\":null}},{\"kind\":\"insert\",\"clientRowId\":\" 가상 값 813 \",\"values\":{\"employeeNo\":\"2026-08-03\",\"name\":\"가상 값 815\",\"orgId\":\"a0000000-0000-4000-8000-000000000330\",\"position\":\" 가상 값 817 \",\"hireDate\":\"2026-08-07\",\"status\":\"ACTIVE\",\"email\":\"\",\"monthlySalary\":null}}]",
+          "sha256": "d38fa71d452c1b18792eb7fc16f71c83f4342da9dd3f47cb92199d46b994c63d"
+        },
+        {
+          "name": "b0:omit:changes[0].values.monthlySalary",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000032c",
+            "changes": [
+              {
+                "kind": "insert",
+                "clientRowId": " 가상 값 813 ",
+                "values": {
+                  "employeeNo": "2026-08-03",
+                  "name": " 가상 값 815 ",
+                  "orgId": "a0000000-0000-4000-8000-000000000330",
+                  "position": " 가상 값 817 ",
+                  "hireDate": "2026-08-07",
+                  "status": "ACTIVE",
+                  "email": ""
+                }
+              },
+              {
+                "kind": "insert",
+                "clientRowId": " 가상 값 819 ",
+                "values": {
+                  "employeeNo": "2026-08-09",
+                  "name": " 가상 값 821 ",
+                  "orgId": "a0000000-0000-4000-8000-000000000336",
+                  "position": " 가상 값 823 ",
+                  "hireDate": "2026-08-13",
+                  "status": "ACTIVE",
+                  "email": "",
+                  "monthlySalary": null
+                }
+              }
+            ]
+          },
+          "serialized": "[{\"kind\":\"insert\",\"clientRowId\":\" 가상 값 813 \",\"values\":{\"employeeNo\":\"2026-08-03\",\"name\":\"가상 값 815\",\"orgId\":\"a0000000-0000-4000-8000-000000000330\",\"position\":\" 가상 값 817 \",\"hireDate\":\"2026-08-07\",\"status\":\"ACTIVE\",\"email\":\"\"}},{\"kind\":\"insert\",\"clientRowId\":\" 가상 값 819 \",\"values\":{\"employeeNo\":\"2026-08-09\",\"name\":\"가상 값 821\",\"orgId\":\"a0000000-0000-4000-8000-000000000336\",\"position\":\" 가상 값 823 \",\"hireDate\":\"2026-08-13\",\"status\":\"ACTIVE\",\"email\":\"\",\"monthlySalary\":null}}]",
+          "sha256": "99ba77fefc92b62c7bf16c28ddb13e94249d4ec02c5c6fa60a21b973ee4113b9"
+        }
+      ],
+      "rejectedVariants": []
+    }
+  ]
+}

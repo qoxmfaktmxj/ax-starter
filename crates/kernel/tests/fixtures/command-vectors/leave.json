@@ -1,0 +1,955 @@
+{
+  "module": "leave",
+  "generatedBy": "scripts/command-vectors.mjs",
+  "operations": [
+    {
+      "operation": "leave.statutory.review",
+      "kind": "command",
+      "site": "packages/server/leave/accrual.ts:295-310",
+      "composition": "reviewLeaveAccrualCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000083",
+            "employeeId": "a0000000-0000-4000-8000-000000000084",
+            "policyId": "a0000000-0000-4000-8000-000000000085",
+            "kind": "FIRST_YEAR_MONTHLY",
+            "cycle": 1,
+            "version": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "eligibility": "APPLICABLE",
+            "employmentEvidence": " 가상 값 135 ",
+            "schedule": {
+              "kind": "FULL_TIME",
+              "standardDailyMinutes": 1
+            },
+            "attendance": {
+              "reference": " 가상 값 136 ",
+              "months": [
+                {
+                  "periodStart": "2026-05-18",
+                  "periodEnd": "2026-05-19",
+                  "scheduledDays": 1,
+                  "attendedDays": 1,
+                  "deemedDays": 1,
+                  "confirmedAbsentDays": 1,
+                  "unconfirmedDays": 1,
+                  "deemedEvidence": [
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 139 ",
+                      "startedOn": "2026-05-21"
+                    },
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 141 ",
+                      "startedOn": "2026-05-23"
+                    }
+                  ]
+                },
+                {
+                  "periodStart": "2026-05-24",
+                  "periodEnd": "2026-05-25",
+                  "scheduledDays": 1,
+                  "attendedDays": 1,
+                  "deemedDays": 1,
+                  "confirmedAbsentDays": 1,
+                  "unconfirmedDays": 1,
+                  "deemedEvidence": [
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 145 ",
+                      "startedOn": "2026-05-27"
+                    },
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 147 ",
+                      "startedOn": "2026-05-29"
+                    }
+                  ]
+                }
+              ]
+            },
+            "reviewConditions": [
+              "NONSTANDARD_CALENDAR",
+              "NONSTANDARD_CALENDAR"
+            ],
+            "manualDecision": "MATCHED",
+            "manualMatches": [
+              {
+                "grantId": "a0000000-0000-4000-8000-000000000095",
+                "minutes": 1
+              },
+              {
+                "grantId": "a0000000-0000-4000-8000-000000000096",
+                "minutes": 1
+              }
+            ],
+            "note": " 가상 값 151 "
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000083\",\"employeeId\":\"a0000000-0000-4000-8000-000000000084\",\"policyId\":\"a0000000-0000-4000-8000-000000000085\",\"kind\":\"FIRST_YEAR_MONTHLY\",\"cycle\":1,\"version\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"eligibility\":\"APPLICABLE\",\"employmentEvidence\":\"가상 값 135\",\"schedule\":{\"kind\":\"FULL_TIME\",\"standardDailyMinutes\":1},\"attendance\":{\"reference\":\"가상 값 136\",\"months\":[{\"periodStart\":\"2026-05-18\",\"periodEnd\":\"2026-05-19\",\"scheduledDays\":1,\"attendedDays\":1,\"deemedDays\":1,\"confirmedAbsentDays\":1,\"unconfirmedDays\":1,\"deemedEvidence\":[{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 139\",\"startedOn\":\"2026-05-21\"},{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 141\",\"startedOn\":\"2026-05-23\"}]},{\"periodStart\":\"2026-05-24\",\"periodEnd\":\"2026-05-25\",\"scheduledDays\":1,\"attendedDays\":1,\"deemedDays\":1,\"confirmedAbsentDays\":1,\"unconfirmedDays\":1,\"deemedEvidence\":[{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 145\",\"startedOn\":\"2026-05-27\"},{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 147\",\"startedOn\":\"2026-05-29\"}]}]},\"reviewConditions\":[\"NONSTANDARD_CALENDAR\",\"NONSTANDARD_CALENDAR\"],\"manualDecision\":\"MATCHED\",\"manualMatches\":[{\"grantId\":\"a0000000-0000-4000-8000-000000000095\",\"minutes\":1},{\"grantId\":\"a0000000-0000-4000-8000-000000000096\",\"minutes\":1}],\"note\":\"가상 값 151\"}",
+          "sha256": "334e14741a9bafe2886bfe66b730e7e31de38f705fb128e0268ec43c5ab01932"
+        },
+        {
+          "name": "b0:omit:attendance",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000083",
+            "employeeId": "a0000000-0000-4000-8000-000000000084",
+            "policyId": "a0000000-0000-4000-8000-000000000085",
+            "kind": "FIRST_YEAR_MONTHLY",
+            "cycle": 1,
+            "version": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "eligibility": "APPLICABLE",
+            "employmentEvidence": " 가상 값 135 ",
+            "schedule": {
+              "kind": "FULL_TIME",
+              "standardDailyMinutes": 1
+            },
+            "reviewConditions": [
+              "NONSTANDARD_CALENDAR",
+              "NONSTANDARD_CALENDAR"
+            ],
+            "manualDecision": "MATCHED",
+            "manualMatches": [
+              {
+                "grantId": "a0000000-0000-4000-8000-000000000095",
+                "minutes": 1
+              },
+              {
+                "grantId": "a0000000-0000-4000-8000-000000000096",
+                "minutes": 1
+              }
+            ],
+            "note": " 가상 값 151 "
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000083\",\"employeeId\":\"a0000000-0000-4000-8000-000000000084\",\"policyId\":\"a0000000-0000-4000-8000-000000000085\",\"kind\":\"FIRST_YEAR_MONTHLY\",\"cycle\":1,\"version\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"eligibility\":\"APPLICABLE\",\"employmentEvidence\":\"가상 값 135\",\"schedule\":{\"kind\":\"FULL_TIME\",\"standardDailyMinutes\":1},\"reviewConditions\":[\"NONSTANDARD_CALENDAR\",\"NONSTANDARD_CALENDAR\"],\"manualDecision\":\"MATCHED\",\"manualMatches\":[{\"grantId\":\"a0000000-0000-4000-8000-000000000095\",\"minutes\":1},{\"grantId\":\"a0000000-0000-4000-8000-000000000096\",\"minutes\":1}],\"note\":\"가상 값 151\"}",
+          "sha256": "d3b37ab2289360da20be1580fd9c900368f78d2ca07e5bfdbc608722a28672fe"
+        },
+        {
+          "name": "b0:reverse:attendance.months",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000083",
+            "employeeId": "a0000000-0000-4000-8000-000000000084",
+            "policyId": "a0000000-0000-4000-8000-000000000085",
+            "kind": "FIRST_YEAR_MONTHLY",
+            "cycle": 1,
+            "version": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "eligibility": "APPLICABLE",
+            "employmentEvidence": " 가상 값 135 ",
+            "schedule": {
+              "kind": "FULL_TIME",
+              "standardDailyMinutes": 1
+            },
+            "attendance": {
+              "reference": " 가상 값 136 ",
+              "months": [
+                {
+                  "periodStart": "2026-05-24",
+                  "periodEnd": "2026-05-25",
+                  "scheduledDays": 1,
+                  "attendedDays": 1,
+                  "deemedDays": 1,
+                  "confirmedAbsentDays": 1,
+                  "unconfirmedDays": 1,
+                  "deemedEvidence": [
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 145 ",
+                      "startedOn": "2026-05-27"
+                    },
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 147 ",
+                      "startedOn": "2026-05-29"
+                    }
+                  ]
+                },
+                {
+                  "periodStart": "2026-05-18",
+                  "periodEnd": "2026-05-19",
+                  "scheduledDays": 1,
+                  "attendedDays": 1,
+                  "deemedDays": 1,
+                  "confirmedAbsentDays": 1,
+                  "unconfirmedDays": 1,
+                  "deemedEvidence": [
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 139 ",
+                      "startedOn": "2026-05-21"
+                    },
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 141 ",
+                      "startedOn": "2026-05-23"
+                    }
+                  ]
+                }
+              ]
+            },
+            "reviewConditions": [
+              "NONSTANDARD_CALENDAR",
+              "NONSTANDARD_CALENDAR"
+            ],
+            "manualDecision": "MATCHED",
+            "manualMatches": [
+              {
+                "grantId": "a0000000-0000-4000-8000-000000000095",
+                "minutes": 1
+              },
+              {
+                "grantId": "a0000000-0000-4000-8000-000000000096",
+                "minutes": 1
+              }
+            ],
+            "note": " 가상 값 151 "
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000083\",\"employeeId\":\"a0000000-0000-4000-8000-000000000084\",\"policyId\":\"a0000000-0000-4000-8000-000000000085\",\"kind\":\"FIRST_YEAR_MONTHLY\",\"cycle\":1,\"version\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"eligibility\":\"APPLICABLE\",\"employmentEvidence\":\"가상 값 135\",\"schedule\":{\"kind\":\"FULL_TIME\",\"standardDailyMinutes\":1},\"attendance\":{\"reference\":\"가상 값 136\",\"months\":[{\"periodStart\":\"2026-05-24\",\"periodEnd\":\"2026-05-25\",\"scheduledDays\":1,\"attendedDays\":1,\"deemedDays\":1,\"confirmedAbsentDays\":1,\"unconfirmedDays\":1,\"deemedEvidence\":[{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 145\",\"startedOn\":\"2026-05-27\"},{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 147\",\"startedOn\":\"2026-05-29\"}]},{\"periodStart\":\"2026-05-18\",\"periodEnd\":\"2026-05-19\",\"scheduledDays\":1,\"attendedDays\":1,\"deemedDays\":1,\"confirmedAbsentDays\":1,\"unconfirmedDays\":1,\"deemedEvidence\":[{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 139\",\"startedOn\":\"2026-05-21\"},{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 141\",\"startedOn\":\"2026-05-23\"}]}]},\"reviewConditions\":[\"NONSTANDARD_CALENDAR\",\"NONSTANDARD_CALENDAR\"],\"manualDecision\":\"MATCHED\",\"manualMatches\":[{\"grantId\":\"a0000000-0000-4000-8000-000000000095\",\"minutes\":1},{\"grantId\":\"a0000000-0000-4000-8000-000000000096\",\"minutes\":1}],\"note\":\"가상 값 151\"}",
+          "sha256": "f457bd77da60a9c842c218f977f0dce80b823bdabfc248ac8e8a027d606b09dc"
+        },
+        {
+          "name": "b0:omit:attendance.months[0].deemedEvidence",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000083",
+            "employeeId": "a0000000-0000-4000-8000-000000000084",
+            "policyId": "a0000000-0000-4000-8000-000000000085",
+            "kind": "FIRST_YEAR_MONTHLY",
+            "cycle": 1,
+            "version": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "eligibility": "APPLICABLE",
+            "employmentEvidence": " 가상 값 135 ",
+            "schedule": {
+              "kind": "FULL_TIME",
+              "standardDailyMinutes": 1
+            },
+            "attendance": {
+              "reference": " 가상 값 136 ",
+              "months": [
+                {
+                  "periodStart": "2026-05-18",
+                  "periodEnd": "2026-05-19",
+                  "scheduledDays": 1,
+                  "attendedDays": 1,
+                  "deemedDays": 1,
+                  "confirmedAbsentDays": 1,
+                  "unconfirmedDays": 1
+                },
+                {
+                  "periodStart": "2026-05-24",
+                  "periodEnd": "2026-05-25",
+                  "scheduledDays": 1,
+                  "attendedDays": 1,
+                  "deemedDays": 1,
+                  "confirmedAbsentDays": 1,
+                  "unconfirmedDays": 1,
+                  "deemedEvidence": [
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 145 ",
+                      "startedOn": "2026-05-27"
+                    },
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 147 ",
+                      "startedOn": "2026-05-29"
+                    }
+                  ]
+                }
+              ]
+            },
+            "reviewConditions": [
+              "NONSTANDARD_CALENDAR",
+              "NONSTANDARD_CALENDAR"
+            ],
+            "manualDecision": "MATCHED",
+            "manualMatches": [
+              {
+                "grantId": "a0000000-0000-4000-8000-000000000095",
+                "minutes": 1
+              },
+              {
+                "grantId": "a0000000-0000-4000-8000-000000000096",
+                "minutes": 1
+              }
+            ],
+            "note": " 가상 값 151 "
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000083\",\"employeeId\":\"a0000000-0000-4000-8000-000000000084\",\"policyId\":\"a0000000-0000-4000-8000-000000000085\",\"kind\":\"FIRST_YEAR_MONTHLY\",\"cycle\":1,\"version\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"eligibility\":\"APPLICABLE\",\"employmentEvidence\":\"가상 값 135\",\"schedule\":{\"kind\":\"FULL_TIME\",\"standardDailyMinutes\":1},\"attendance\":{\"reference\":\"가상 값 136\",\"months\":[{\"periodStart\":\"2026-05-18\",\"periodEnd\":\"2026-05-19\",\"scheduledDays\":1,\"attendedDays\":1,\"deemedDays\":1,\"confirmedAbsentDays\":1,\"unconfirmedDays\":1},{\"periodStart\":\"2026-05-24\",\"periodEnd\":\"2026-05-25\",\"scheduledDays\":1,\"attendedDays\":1,\"deemedDays\":1,\"confirmedAbsentDays\":1,\"unconfirmedDays\":1,\"deemedEvidence\":[{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 145\",\"startedOn\":\"2026-05-27\"},{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 147\",\"startedOn\":\"2026-05-29\"}]}]},\"reviewConditions\":[\"NONSTANDARD_CALENDAR\",\"NONSTANDARD_CALENDAR\"],\"manualDecision\":\"MATCHED\",\"manualMatches\":[{\"grantId\":\"a0000000-0000-4000-8000-000000000095\",\"minutes\":1},{\"grantId\":\"a0000000-0000-4000-8000-000000000096\",\"minutes\":1}],\"note\":\"가상 값 151\"}",
+          "sha256": "e4ff3d465b48d6f9e04e1afbd9357c632d0a145e2a1094cb2e00168fcab53ddb"
+        },
+        {
+          "name": "b0:reverse:attendance.months[0].deemedEvidence",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000083",
+            "employeeId": "a0000000-0000-4000-8000-000000000084",
+            "policyId": "a0000000-0000-4000-8000-000000000085",
+            "kind": "FIRST_YEAR_MONTHLY",
+            "cycle": 1,
+            "version": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "eligibility": "APPLICABLE",
+            "employmentEvidence": " 가상 값 135 ",
+            "schedule": {
+              "kind": "FULL_TIME",
+              "standardDailyMinutes": 1
+            },
+            "attendance": {
+              "reference": " 가상 값 136 ",
+              "months": [
+                {
+                  "periodStart": "2026-05-18",
+                  "periodEnd": "2026-05-19",
+                  "scheduledDays": 1,
+                  "attendedDays": 1,
+                  "deemedDays": 1,
+                  "confirmedAbsentDays": 1,
+                  "unconfirmedDays": 1,
+                  "deemedEvidence": [
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 141 ",
+                      "startedOn": "2026-05-23"
+                    },
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 139 ",
+                      "startedOn": "2026-05-21"
+                    }
+                  ]
+                },
+                {
+                  "periodStart": "2026-05-24",
+                  "periodEnd": "2026-05-25",
+                  "scheduledDays": 1,
+                  "attendedDays": 1,
+                  "deemedDays": 1,
+                  "confirmedAbsentDays": 1,
+                  "unconfirmedDays": 1,
+                  "deemedEvidence": [
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 145 ",
+                      "startedOn": "2026-05-27"
+                    },
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 147 ",
+                      "startedOn": "2026-05-29"
+                    }
+                  ]
+                }
+              ]
+            },
+            "reviewConditions": [
+              "NONSTANDARD_CALENDAR",
+              "NONSTANDARD_CALENDAR"
+            ],
+            "manualDecision": "MATCHED",
+            "manualMatches": [
+              {
+                "grantId": "a0000000-0000-4000-8000-000000000095",
+                "minutes": 1
+              },
+              {
+                "grantId": "a0000000-0000-4000-8000-000000000096",
+                "minutes": 1
+              }
+            ],
+            "note": " 가상 값 151 "
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000083\",\"employeeId\":\"a0000000-0000-4000-8000-000000000084\",\"policyId\":\"a0000000-0000-4000-8000-000000000085\",\"kind\":\"FIRST_YEAR_MONTHLY\",\"cycle\":1,\"version\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"eligibility\":\"APPLICABLE\",\"employmentEvidence\":\"가상 값 135\",\"schedule\":{\"kind\":\"FULL_TIME\",\"standardDailyMinutes\":1},\"attendance\":{\"reference\":\"가상 값 136\",\"months\":[{\"periodStart\":\"2026-05-18\",\"periodEnd\":\"2026-05-19\",\"scheduledDays\":1,\"attendedDays\":1,\"deemedDays\":1,\"confirmedAbsentDays\":1,\"unconfirmedDays\":1,\"deemedEvidence\":[{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 141\",\"startedOn\":\"2026-05-23\"},{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 139\",\"startedOn\":\"2026-05-21\"}]},{\"periodStart\":\"2026-05-24\",\"periodEnd\":\"2026-05-25\",\"scheduledDays\":1,\"attendedDays\":1,\"deemedDays\":1,\"confirmedAbsentDays\":1,\"unconfirmedDays\":1,\"deemedEvidence\":[{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 145\",\"startedOn\":\"2026-05-27\"},{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 147\",\"startedOn\":\"2026-05-29\"}]}]},\"reviewConditions\":[\"NONSTANDARD_CALENDAR\",\"NONSTANDARD_CALENDAR\"],\"manualDecision\":\"MATCHED\",\"manualMatches\":[{\"grantId\":\"a0000000-0000-4000-8000-000000000095\",\"minutes\":1},{\"grantId\":\"a0000000-0000-4000-8000-000000000096\",\"minutes\":1}],\"note\":\"가상 값 151\"}",
+          "sha256": "56138e116fca49104b09a0e505537a46a91da94cd8b77634e6ca77484e13d3ab"
+        },
+        {
+          "name": "b0:omit:reviewConditions",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000083",
+            "employeeId": "a0000000-0000-4000-8000-000000000084",
+            "policyId": "a0000000-0000-4000-8000-000000000085",
+            "kind": "FIRST_YEAR_MONTHLY",
+            "cycle": 1,
+            "version": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "eligibility": "APPLICABLE",
+            "employmentEvidence": " 가상 값 135 ",
+            "schedule": {
+              "kind": "FULL_TIME",
+              "standardDailyMinutes": 1
+            },
+            "attendance": {
+              "reference": " 가상 값 136 ",
+              "months": [
+                {
+                  "periodStart": "2026-05-18",
+                  "periodEnd": "2026-05-19",
+                  "scheduledDays": 1,
+                  "attendedDays": 1,
+                  "deemedDays": 1,
+                  "confirmedAbsentDays": 1,
+                  "unconfirmedDays": 1,
+                  "deemedEvidence": [
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 139 ",
+                      "startedOn": "2026-05-21"
+                    },
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 141 ",
+                      "startedOn": "2026-05-23"
+                    }
+                  ]
+                },
+                {
+                  "periodStart": "2026-05-24",
+                  "periodEnd": "2026-05-25",
+                  "scheduledDays": 1,
+                  "attendedDays": 1,
+                  "deemedDays": 1,
+                  "confirmedAbsentDays": 1,
+                  "unconfirmedDays": 1,
+                  "deemedEvidence": [
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 145 ",
+                      "startedOn": "2026-05-27"
+                    },
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 147 ",
+                      "startedOn": "2026-05-29"
+                    }
+                  ]
+                }
+              ]
+            },
+            "manualDecision": "MATCHED",
+            "manualMatches": [
+              {
+                "grantId": "a0000000-0000-4000-8000-000000000095",
+                "minutes": 1
+              },
+              {
+                "grantId": "a0000000-0000-4000-8000-000000000096",
+                "minutes": 1
+              }
+            ],
+            "note": " 가상 값 151 "
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000083\",\"employeeId\":\"a0000000-0000-4000-8000-000000000084\",\"policyId\":\"a0000000-0000-4000-8000-000000000085\",\"kind\":\"FIRST_YEAR_MONTHLY\",\"cycle\":1,\"version\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"eligibility\":\"APPLICABLE\",\"employmentEvidence\":\"가상 값 135\",\"schedule\":{\"kind\":\"FULL_TIME\",\"standardDailyMinutes\":1},\"attendance\":{\"reference\":\"가상 값 136\",\"months\":[{\"periodStart\":\"2026-05-18\",\"periodEnd\":\"2026-05-19\",\"scheduledDays\":1,\"attendedDays\":1,\"deemedDays\":1,\"confirmedAbsentDays\":1,\"unconfirmedDays\":1,\"deemedEvidence\":[{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 139\",\"startedOn\":\"2026-05-21\"},{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 141\",\"startedOn\":\"2026-05-23\"}]},{\"periodStart\":\"2026-05-24\",\"periodEnd\":\"2026-05-25\",\"scheduledDays\":1,\"attendedDays\":1,\"deemedDays\":1,\"confirmedAbsentDays\":1,\"unconfirmedDays\":1,\"deemedEvidence\":[{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 145\",\"startedOn\":\"2026-05-27\"},{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 147\",\"startedOn\":\"2026-05-29\"}]}]},\"manualDecision\":\"MATCHED\",\"manualMatches\":[{\"grantId\":\"a0000000-0000-4000-8000-000000000095\",\"minutes\":1},{\"grantId\":\"a0000000-0000-4000-8000-000000000096\",\"minutes\":1}],\"note\":\"가상 값 151\"}",
+          "sha256": "f302557bde4bed56f0789a6e0bae687f30f88365504d8edfec454330b7fbeed0"
+        },
+        {
+          "name": "b0:reverse:reviewConditions",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000083",
+            "employeeId": "a0000000-0000-4000-8000-000000000084",
+            "policyId": "a0000000-0000-4000-8000-000000000085",
+            "kind": "FIRST_YEAR_MONTHLY",
+            "cycle": 1,
+            "version": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "eligibility": "APPLICABLE",
+            "employmentEvidence": " 가상 값 135 ",
+            "schedule": {
+              "kind": "FULL_TIME",
+              "standardDailyMinutes": 1
+            },
+            "attendance": {
+              "reference": " 가상 값 136 ",
+              "months": [
+                {
+                  "periodStart": "2026-05-18",
+                  "periodEnd": "2026-05-19",
+                  "scheduledDays": 1,
+                  "attendedDays": 1,
+                  "deemedDays": 1,
+                  "confirmedAbsentDays": 1,
+                  "unconfirmedDays": 1,
+                  "deemedEvidence": [
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 139 ",
+                      "startedOn": "2026-05-21"
+                    },
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 141 ",
+                      "startedOn": "2026-05-23"
+                    }
+                  ]
+                },
+                {
+                  "periodStart": "2026-05-24",
+                  "periodEnd": "2026-05-25",
+                  "scheduledDays": 1,
+                  "attendedDays": 1,
+                  "deemedDays": 1,
+                  "confirmedAbsentDays": 1,
+                  "unconfirmedDays": 1,
+                  "deemedEvidence": [
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 145 ",
+                      "startedOn": "2026-05-27"
+                    },
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 147 ",
+                      "startedOn": "2026-05-29"
+                    }
+                  ]
+                }
+              ]
+            },
+            "reviewConditions": [
+              "NONSTANDARD_CALENDAR",
+              "NONSTANDARD_CALENDAR"
+            ],
+            "manualDecision": "MATCHED",
+            "manualMatches": [
+              {
+                "grantId": "a0000000-0000-4000-8000-000000000095",
+                "minutes": 1
+              },
+              {
+                "grantId": "a0000000-0000-4000-8000-000000000096",
+                "minutes": 1
+              }
+            ],
+            "note": " 가상 값 151 "
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000083\",\"employeeId\":\"a0000000-0000-4000-8000-000000000084\",\"policyId\":\"a0000000-0000-4000-8000-000000000085\",\"kind\":\"FIRST_YEAR_MONTHLY\",\"cycle\":1,\"version\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"eligibility\":\"APPLICABLE\",\"employmentEvidence\":\"가상 값 135\",\"schedule\":{\"kind\":\"FULL_TIME\",\"standardDailyMinutes\":1},\"attendance\":{\"reference\":\"가상 값 136\",\"months\":[{\"periodStart\":\"2026-05-18\",\"periodEnd\":\"2026-05-19\",\"scheduledDays\":1,\"attendedDays\":1,\"deemedDays\":1,\"confirmedAbsentDays\":1,\"unconfirmedDays\":1,\"deemedEvidence\":[{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 139\",\"startedOn\":\"2026-05-21\"},{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 141\",\"startedOn\":\"2026-05-23\"}]},{\"periodStart\":\"2026-05-24\",\"periodEnd\":\"2026-05-25\",\"scheduledDays\":1,\"attendedDays\":1,\"deemedDays\":1,\"confirmedAbsentDays\":1,\"unconfirmedDays\":1,\"deemedEvidence\":[{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 145\",\"startedOn\":\"2026-05-27\"},{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 147\",\"startedOn\":\"2026-05-29\"}]}]},\"reviewConditions\":[\"NONSTANDARD_CALENDAR\",\"NONSTANDARD_CALENDAR\"],\"manualDecision\":\"MATCHED\",\"manualMatches\":[{\"grantId\":\"a0000000-0000-4000-8000-000000000095\",\"minutes\":1},{\"grantId\":\"a0000000-0000-4000-8000-000000000096\",\"minutes\":1}],\"note\":\"가상 값 151\"}",
+          "sha256": "334e14741a9bafe2886bfe66b730e7e31de38f705fb128e0268ec43c5ab01932"
+        },
+        {
+          "name": "b0:reverse:manualMatches",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000083",
+            "employeeId": "a0000000-0000-4000-8000-000000000084",
+            "policyId": "a0000000-0000-4000-8000-000000000085",
+            "kind": "FIRST_YEAR_MONTHLY",
+            "cycle": 1,
+            "version": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "eligibility": "APPLICABLE",
+            "employmentEvidence": " 가상 값 135 ",
+            "schedule": {
+              "kind": "FULL_TIME",
+              "standardDailyMinutes": 1
+            },
+            "attendance": {
+              "reference": " 가상 값 136 ",
+              "months": [
+                {
+                  "periodStart": "2026-05-18",
+                  "periodEnd": "2026-05-19",
+                  "scheduledDays": 1,
+                  "attendedDays": 1,
+                  "deemedDays": 1,
+                  "confirmedAbsentDays": 1,
+                  "unconfirmedDays": 1,
+                  "deemedEvidence": [
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 139 ",
+                      "startedOn": "2026-05-21"
+                    },
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 141 ",
+                      "startedOn": "2026-05-23"
+                    }
+                  ]
+                },
+                {
+                  "periodStart": "2026-05-24",
+                  "periodEnd": "2026-05-25",
+                  "scheduledDays": 1,
+                  "attendedDays": 1,
+                  "deemedDays": 1,
+                  "confirmedAbsentDays": 1,
+                  "unconfirmedDays": 1,
+                  "deemedEvidence": [
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 145 ",
+                      "startedOn": "2026-05-27"
+                    },
+                    {
+                      "kind": "WORK_INJURY",
+                      "days": 1,
+                      "reference": " 가상 값 147 ",
+                      "startedOn": "2026-05-29"
+                    }
+                  ]
+                }
+              ]
+            },
+            "reviewConditions": [
+              "NONSTANDARD_CALENDAR",
+              "NONSTANDARD_CALENDAR"
+            ],
+            "manualDecision": "MATCHED",
+            "manualMatches": [
+              {
+                "grantId": "a0000000-0000-4000-8000-000000000096",
+                "minutes": 1
+              },
+              {
+                "grantId": "a0000000-0000-4000-8000-000000000095",
+                "minutes": 1
+              }
+            ],
+            "note": " 가상 값 151 "
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000083\",\"employeeId\":\"a0000000-0000-4000-8000-000000000084\",\"policyId\":\"a0000000-0000-4000-8000-000000000085\",\"kind\":\"FIRST_YEAR_MONTHLY\",\"cycle\":1,\"version\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"eligibility\":\"APPLICABLE\",\"employmentEvidence\":\"가상 값 135\",\"schedule\":{\"kind\":\"FULL_TIME\",\"standardDailyMinutes\":1},\"attendance\":{\"reference\":\"가상 값 136\",\"months\":[{\"periodStart\":\"2026-05-18\",\"periodEnd\":\"2026-05-19\",\"scheduledDays\":1,\"attendedDays\":1,\"deemedDays\":1,\"confirmedAbsentDays\":1,\"unconfirmedDays\":1,\"deemedEvidence\":[{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 139\",\"startedOn\":\"2026-05-21\"},{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 141\",\"startedOn\":\"2026-05-23\"}]},{\"periodStart\":\"2026-05-24\",\"periodEnd\":\"2026-05-25\",\"scheduledDays\":1,\"attendedDays\":1,\"deemedDays\":1,\"confirmedAbsentDays\":1,\"unconfirmedDays\":1,\"deemedEvidence\":[{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 145\",\"startedOn\":\"2026-05-27\"},{\"kind\":\"WORK_INJURY\",\"days\":1,\"reference\":\"가상 값 147\",\"startedOn\":\"2026-05-29\"}]}]},\"reviewConditions\":[\"NONSTANDARD_CALENDAR\",\"NONSTANDARD_CALENDAR\"],\"manualDecision\":\"MATCHED\",\"manualMatches\":[{\"grantId\":\"a0000000-0000-4000-8000-000000000096\",\"minutes\":1},{\"grantId\":\"a0000000-0000-4000-8000-000000000095\",\"minutes\":1}],\"note\":\"가상 값 151\"}",
+          "sha256": "51c4f620ff15cf2871d257c7f818ef5fb2576f0b6552ede544357446799cc764"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "leave.statutory.apply",
+      "kind": "command",
+      "site": "packages/server/leave/accrual.ts:382-402",
+      "composition": "applyLeaveAccrualCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000098",
+            "reviewId": "a0000000-0000-4000-8000-000000000099",
+            "version": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000098\",\"reviewId\":\"a0000000-0000-4000-8000-000000000099\",\"version\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\"}",
+          "sha256": "72491a9065a5a0ce273b04b3c9210377bf86481e1333e0c6920bde63cbe90e98"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "leave.promotion.issueFirst",
+      "kind": "command",
+      "site": "packages/server/leave/promotion.ts:495-555",
+      "composition": "leavePromotionCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "action": "issueFirst",
+            "requestId": "a0000000-0000-4000-8000-00000000009b",
+            "entitlementId": "a0000000-0000-4000-8000-00000000009c",
+            "outsideReason": " 가상 값 157 "
+          },
+          "serialized": "{\"action\":\"issueFirst\",\"requestId\":\"a0000000-0000-4000-8000-00000000009b\",\"entitlementId\":\"a0000000-0000-4000-8000-00000000009c\",\"outsideReason\":\"가상 값 157\"}",
+          "sha256": "3be071e070ed790420c3324742ce1fccecb89fe10efb32312fb1db1e964233fb"
+        },
+        {
+          "name": "b0:omit:outsideReason",
+          "body": {
+            "action": "issueFirst",
+            "requestId": "a0000000-0000-4000-8000-00000000009b",
+            "entitlementId": "a0000000-0000-4000-8000-00000000009c"
+          },
+          "serialized": "{\"action\":\"issueFirst\",\"requestId\":\"a0000000-0000-4000-8000-00000000009b\",\"entitlementId\":\"a0000000-0000-4000-8000-00000000009c\"}",
+          "sha256": "35c14eca6949a05463ba5d7172ac8f48aa5a2f2cb36a7fabb085c3faef6680da"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "leave.promotion.acknowledge",
+      "kind": "command",
+      "site": "packages/server/leave/promotion.ts:495-555",
+      "composition": "leavePromotionCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b1:base",
+          "body": {
+            "action": "acknowledge",
+            "requestId": "a0000000-0000-4000-8000-00000000009e",
+            "noticeId": "a0000000-0000-4000-8000-00000000009f"
+          },
+          "serialized": "{\"action\":\"acknowledge\",\"requestId\":\"a0000000-0000-4000-8000-00000000009e\",\"noticeId\":\"a0000000-0000-4000-8000-00000000009f\"}",
+          "sha256": "c8037a39b2d6e131fcb9d09ff64ff5899dc3b4a450c35a38a2514a919dc405ed"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "leave.promotion.submitPlan",
+      "kind": "command",
+      "site": "packages/server/leave/promotion.ts:495-555",
+      "composition": "leavePromotionCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b2:base",
+          "body": {
+            "action": "submitPlan",
+            "requestId": "a0000000-0000-4000-8000-0000000000a0",
+            "entitlementId": "a0000000-0000-4000-8000-0000000000a1",
+            "rowVersion": 1,
+            "entries": [
+              {
+                "date": "2026-06-12",
+                "minutes": 1
+              },
+              {
+                "date": "2026-06-13",
+                "minutes": 1
+              }
+            ]
+          },
+          "serialized": "{\"action\":\"submitPlan\",\"requestId\":\"a0000000-0000-4000-8000-0000000000a0\",\"entitlementId\":\"a0000000-0000-4000-8000-0000000000a1\",\"rowVersion\":1,\"entries\":[{\"date\":\"2026-06-12\",\"minutes\":1},{\"date\":\"2026-06-13\",\"minutes\":1}]}",
+          "sha256": "d4a063822956eef7152d065b4abf1ec30709faca97e2507e93bc85a24b9a3692"
+        },
+        {
+          "name": "b2:reverse:entries",
+          "body": {
+            "action": "submitPlan",
+            "requestId": "a0000000-0000-4000-8000-0000000000a0",
+            "entitlementId": "a0000000-0000-4000-8000-0000000000a1",
+            "rowVersion": 1,
+            "entries": [
+              {
+                "date": "2026-06-13",
+                "minutes": 1
+              },
+              {
+                "date": "2026-06-12",
+                "minutes": 1
+              }
+            ]
+          },
+          "serialized": "{\"action\":\"submitPlan\",\"requestId\":\"a0000000-0000-4000-8000-0000000000a0\",\"entitlementId\":\"a0000000-0000-4000-8000-0000000000a1\",\"rowVersion\":1,\"entries\":[{\"date\":\"2026-06-13\",\"minutes\":1},{\"date\":\"2026-06-12\",\"minutes\":1}]}",
+          "sha256": "c693fd5d72a3c4c0eec9c979cd66d07abc9dba89945309b090bd730f399115de"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "leave.promotion.issueSecond",
+      "kind": "command",
+      "site": "packages/server/leave/promotion.ts:495-555",
+      "composition": "leavePromotionCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b3:base",
+          "body": {
+            "action": "issueSecond",
+            "requestId": "a0000000-0000-4000-8000-0000000000a4",
+            "entitlementId": "a0000000-0000-4000-8000-0000000000a5",
+            "rowVersion": 1,
+            "designations": [
+              {
+                "date": "2026-06-16",
+                "minutes": 1
+              },
+              {
+                "date": "2026-06-17",
+                "minutes": 1
+              }
+            ],
+            "outsideReason": " 가상 값 168 "
+          },
+          "serialized": "{\"action\":\"issueSecond\",\"requestId\":\"a0000000-0000-4000-8000-0000000000a4\",\"entitlementId\":\"a0000000-0000-4000-8000-0000000000a5\",\"rowVersion\":1,\"designations\":[{\"date\":\"2026-06-16\",\"minutes\":1},{\"date\":\"2026-06-17\",\"minutes\":1}],\"outsideReason\":\"가상 값 168\"}",
+          "sha256": "760d9f631b78f737d43b86d0592c10d10979410379807752f7b2516a97d1321e"
+        },
+        {
+          "name": "b3:reverse:designations",
+          "body": {
+            "action": "issueSecond",
+            "requestId": "a0000000-0000-4000-8000-0000000000a4",
+            "entitlementId": "a0000000-0000-4000-8000-0000000000a5",
+            "rowVersion": 1,
+            "designations": [
+              {
+                "date": "2026-06-17",
+                "minutes": 1
+              },
+              {
+                "date": "2026-06-16",
+                "minutes": 1
+              }
+            ],
+            "outsideReason": " 가상 값 168 "
+          },
+          "serialized": "{\"action\":\"issueSecond\",\"requestId\":\"a0000000-0000-4000-8000-0000000000a4\",\"entitlementId\":\"a0000000-0000-4000-8000-0000000000a5\",\"rowVersion\":1,\"designations\":[{\"date\":\"2026-06-17\",\"minutes\":1},{\"date\":\"2026-06-16\",\"minutes\":1}],\"outsideReason\":\"가상 값 168\"}",
+          "sha256": "cd1c69839d1d7fa747b06cacad983253f0b198f18489a58f9d256581364ba5c6"
+        },
+        {
+          "name": "b3:omit:outsideReason",
+          "body": {
+            "action": "issueSecond",
+            "requestId": "a0000000-0000-4000-8000-0000000000a4",
+            "entitlementId": "a0000000-0000-4000-8000-0000000000a5",
+            "rowVersion": 1,
+            "designations": [
+              {
+                "date": "2026-06-16",
+                "minutes": 1
+              },
+              {
+                "date": "2026-06-17",
+                "minutes": 1
+              }
+            ]
+          },
+          "serialized": "{\"action\":\"issueSecond\",\"requestId\":\"a0000000-0000-4000-8000-0000000000a4\",\"entitlementId\":\"a0000000-0000-4000-8000-0000000000a5\",\"rowVersion\":1,\"designations\":[{\"date\":\"2026-06-16\",\"minutes\":1},{\"date\":\"2026-06-17\",\"minutes\":1}]}",
+          "sha256": "cbb5ed2ef5d3e79d06fb708135588876e4d0701aca47ce221acc1ce6677cf24b"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "leave.change",
+      "kind": "inline",
+      "site": "apps/web/app/api/leave/route.ts:29, packages/server/leave/service.ts:874-876",
+      "composition": "leaveCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "action": "createPolicy",
+            "requestId": "a0000000-0000-4000-8000-000000000371",
+            "year": 2026,
+            "code": "2026-10-10",
+            "name": " 가상 값 883 ",
+            "unit": 1
+          },
+          "serialized": "{\"action\":\"createPolicy\",\"requestId\":\"a0000000-0000-4000-8000-000000000371\",\"year\":2026,\"code\":\"2026-10-10\",\"name\":\"가상 값 883\",\"unit\":1}",
+          "sha256": "f9dfb2171a9f30516cd7071ef5650ca4872dcd03ff7d021e23f83d02d8086d5f"
+        },
+        {
+          "name": "b1:base",
+          "body": {
+            "action": "grant",
+            "requestId": "a0000000-0000-4000-8000-000000000374",
+            "policyId": "a0000000-0000-4000-8000-000000000375",
+            "employeeId": "a0000000-0000-4000-8000-000000000376",
+            "minutes": 1
+          },
+          "serialized": "{\"action\":\"grant\",\"requestId\":\"a0000000-0000-4000-8000-000000000374\",\"policyId\":\"a0000000-0000-4000-8000-000000000375\",\"employeeId\":\"a0000000-0000-4000-8000-000000000376\",\"minutes\":1}",
+          "sha256": "38640125c5d38e471334deb5a374b9f43e6092512b218f13e7d2f164bbeb19f2"
+        },
+        {
+          "name": "b2:base",
+          "body": {
+            "action": "carry",
+            "requestId": "a0000000-0000-4000-8000-000000000377",
+            "employeeId": "a0000000-0000-4000-8000-000000000378",
+            "sourcePolicyId": "a0000000-0000-4000-8000-000000000379",
+            "targetPolicyId": "a0000000-0000-4000-8000-00000000037a",
+            "minutes": 1,
+            "limitMinutes": 1,
+            "validThrough": "2026-10-19"
+          },
+          "serialized": "{\"action\":\"carry\",\"requestId\":\"a0000000-0000-4000-8000-000000000377\",\"employeeId\":\"a0000000-0000-4000-8000-000000000378\",\"sourcePolicyId\":\"a0000000-0000-4000-8000-000000000379\",\"targetPolicyId\":\"a0000000-0000-4000-8000-00000000037a\",\"minutes\":1,\"limitMinutes\":1,\"validThrough\":\"2026-10-19\"}",
+          "sha256": "6fb9608c29e88fbb9ee475b5ceb65a52840c4cedbc11d69e4fddffa658fb8e3c"
+        },
+        {
+          "name": "b3:base",
+          "body": {
+            "action": "request",
+            "requestId": "a0000000-0000-4000-8000-00000000037c",
+            "policyId": "a0000000-0000-4000-8000-00000000037d",
+            "date": "2026-10-22",
+            "start": "09:00",
+            "end": "09:00",
+            "startDayOffset": 0,
+            "endDayOffset": 0,
+            "reason": " 가상 값 897 "
+          },
+          "serialized": "{\"action\":\"request\",\"requestId\":\"a0000000-0000-4000-8000-00000000037c\",\"policyId\":\"a0000000-0000-4000-8000-00000000037d\",\"date\":\"2026-10-22\",\"start\":\"09:00\",\"end\":\"09:00\",\"startDayOffset\":0,\"endDayOffset\":0,\"reason\":\"가상 값 897\"}",
+          "sha256": "c9b33474b4842f50cb76cbd52c5644db20836dea27da299325b50bbdc8a73f49"
+        },
+        {
+          "name": "b3:omit:startDayOffset",
+          "body": {
+            "action": "request",
+            "requestId": "a0000000-0000-4000-8000-00000000037c",
+            "policyId": "a0000000-0000-4000-8000-00000000037d",
+            "date": "2026-10-22",
+            "start": "09:00",
+            "end": "09:00",
+            "endDayOffset": 0,
+            "reason": " 가상 값 897 "
+          },
+          "serialized": "{\"action\":\"request\",\"requestId\":\"a0000000-0000-4000-8000-00000000037c\",\"policyId\":\"a0000000-0000-4000-8000-00000000037d\",\"date\":\"2026-10-22\",\"start\":\"09:00\",\"end\":\"09:00\",\"endDayOffset\":0,\"reason\":\"가상 값 897\"}",
+          "sha256": "c8efe279874f314eef73687bce69ccc71e08b197048fb46a82d3cf9fefb14c3f"
+        },
+        {
+          "name": "b3:omit:endDayOffset",
+          "body": {
+            "action": "request",
+            "requestId": "a0000000-0000-4000-8000-00000000037c",
+            "policyId": "a0000000-0000-4000-8000-00000000037d",
+            "date": "2026-10-22",
+            "start": "09:00",
+            "end": "09:00",
+            "startDayOffset": 0,
+            "reason": " 가상 값 897 "
+          },
+          "serialized": "{\"action\":\"request\",\"requestId\":\"a0000000-0000-4000-8000-00000000037c\",\"policyId\":\"a0000000-0000-4000-8000-00000000037d\",\"date\":\"2026-10-22\",\"start\":\"09:00\",\"end\":\"09:00\",\"startDayOffset\":0,\"reason\":\"가상 값 897\"}",
+          "sha256": "546e5508f02779e04027846b04d328cee04bf451c4f5f289241144a6d553bb7d"
+        },
+        {
+          "name": "b4:base",
+          "body": {
+            "action": "approve",
+            "requestId": "a0000000-0000-4000-8000-000000000382",
+            "leaveId": "a0000000-0000-4000-8000-000000000383",
+            "rowVersion": 1
+          },
+          "serialized": "{\"action\":\"approve\",\"requestId\":\"a0000000-0000-4000-8000-000000000382\",\"leaveId\":\"a0000000-0000-4000-8000-000000000383\",\"rowVersion\":1}",
+          "sha256": "7681e6b3d3191bf3d42d91a98e6fba70a5e367d670e615d053e567c00fd9f3d6"
+        },
+        {
+          "name": "b5:base",
+          "body": {
+            "action": "reject",
+            "requestId": "a0000000-0000-4000-8000-000000000382",
+            "leaveId": "a0000000-0000-4000-8000-000000000383",
+            "rowVersion": 1
+          },
+          "serialized": "{\"action\":\"reject\",\"requestId\":\"a0000000-0000-4000-8000-000000000382\",\"leaveId\":\"a0000000-0000-4000-8000-000000000383\",\"rowVersion\":1}",
+          "sha256": "ad0882ed4646c97cf4281712528313fc72842ec97c598aefd0f1bbea80ecf142"
+        },
+        {
+          "name": "b6:base",
+          "body": {
+            "action": "cancel",
+            "requestId": "a0000000-0000-4000-8000-000000000382",
+            "leaveId": "a0000000-0000-4000-8000-000000000383",
+            "rowVersion": 1
+          },
+          "serialized": "{\"action\":\"cancel\",\"requestId\":\"a0000000-0000-4000-8000-000000000382\",\"leaveId\":\"a0000000-0000-4000-8000-000000000383\",\"rowVersion\":1}",
+          "sha256": "3a71b263b3cbd08bcd89cddd95992f56eaa00e565ccdb6b42a4e19d83de7d441"
+        }
+      ],
+      "rejectedVariants": []
+    }
+  ]
+}

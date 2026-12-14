@@ -1,0 +1,200 @@
+{
+  "module": "maintenance",
+  "generatedBy": "scripts/command-vectors.mjs",
+  "operations": [
+    {
+      "operation": "maintenance.equipment",
+      "kind": "command",
+      "site": "packages/server/maintenance/service.ts:187-208",
+      "composition": "maintenanceCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "orgId": "a0000000-0000-4000-8000-0000000000a9",
+            "requestId": "a0000000-0000-4000-8000-0000000000aa",
+            "action": "equipment",
+            "code": " 가상 값 171 ",
+            "name": " 가상 값 172 ",
+            "location": " 가상 값 173 ",
+            "assetId": "a0000000-0000-4000-8000-0000000000ae"
+          },
+          "serialized": "{\"orgId\":\"a0000000-0000-4000-8000-0000000000a9\",\"requestId\":\"a0000000-0000-4000-8000-0000000000aa\",\"action\":\"equipment\",\"code\":\"가상 값 171\",\"name\":\"가상 값 172\",\"location\":\"가상 값 173\",\"assetId\":\"a0000000-0000-4000-8000-0000000000ae\"}",
+          "sha256": "f35892574c16a722050725ae2d5fff8485329f502c25f5aa423c8e5317b2cb13"
+        },
+        {
+          "name": "b0:omit:assetId",
+          "body": {
+            "orgId": "a0000000-0000-4000-8000-0000000000a9",
+            "requestId": "a0000000-0000-4000-8000-0000000000aa",
+            "action": "equipment",
+            "code": " 가상 값 171 ",
+            "name": " 가상 값 172 ",
+            "location": " 가상 값 173 "
+          },
+          "serialized": "{\"orgId\":\"a0000000-0000-4000-8000-0000000000a9\",\"requestId\":\"a0000000-0000-4000-8000-0000000000aa\",\"action\":\"equipment\",\"code\":\"가상 값 171\",\"name\":\"가상 값 172\",\"location\":\"가상 값 173\"}",
+          "sha256": "ef06d61cb5b6e8146af821040ce2a4a3e523f8df75391e256a85d9c7879a1025"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "maintenance.plan",
+      "kind": "command",
+      "site": "packages/server/maintenance/service.ts:187-208",
+      "composition": "maintenanceCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b1:base",
+          "body": {
+            "orgId": "a0000000-0000-4000-8000-0000000000af",
+            "requestId": "a0000000-0000-4000-8000-0000000000b0",
+            "action": "plan",
+            "code": " 가상 값 177 ",
+            "equipmentId": "a0000000-0000-4000-8000-0000000000b2",
+            "title": " 가상 값 179 ",
+            "dueDate": "2026-06-30",
+            "intervalDays": 1
+          },
+          "serialized": "{\"orgId\":\"a0000000-0000-4000-8000-0000000000af\",\"requestId\":\"a0000000-0000-4000-8000-0000000000b0\",\"action\":\"plan\",\"code\":\"가상 값 177\",\"equipmentId\":\"a0000000-0000-4000-8000-0000000000b2\",\"title\":\"가상 값 179\",\"dueDate\":\"2026-06-30\",\"intervalDays\":1}",
+          "sha256": "97d96c53c45f9d5f29699bad32721190039e31438b0d33ceb5666f7d9ac9c512"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "maintenance.schedule",
+      "kind": "command",
+      "site": "packages/server/maintenance/service.ts:187-208",
+      "composition": "maintenanceCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b2:base",
+          "body": {
+            "orgId": "a0000000-0000-4000-8000-0000000000b5",
+            "requestId": "a0000000-0000-4000-8000-0000000000b6",
+            "action": "schedule",
+            "planId": "a0000000-0000-4000-8000-0000000000b7",
+            "dueDate": "2026-07-04"
+          },
+          "serialized": "{\"orgId\":\"a0000000-0000-4000-8000-0000000000b5\",\"requestId\":\"a0000000-0000-4000-8000-0000000000b6\",\"action\":\"schedule\",\"planId\":\"a0000000-0000-4000-8000-0000000000b7\",\"dueDate\":\"2026-07-04\"}",
+          "sha256": "72f0d62dd7ac1b028201866f7a2cb76b915235e7f78174e969bc3e39544cdc47"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "maintenance.request",
+      "kind": "command",
+      "site": "packages/server/maintenance/service.ts:187-208",
+      "composition": "maintenanceCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b3:base",
+          "body": {
+            "orgId": "a0000000-0000-4000-8000-0000000000b9",
+            "requestId": "a0000000-0000-4000-8000-0000000000ba",
+            "action": "request",
+            "code": " 가상 값 187 ",
+            "equipmentId": "a0000000-0000-4000-8000-0000000000bc",
+            "source": "INTERNAL",
+            "requester": " 가상 값 189 ",
+            "title": " 가상 값 190 ",
+            "description": " 가상 값 191 "
+          },
+          "serialized": "{\"orgId\":\"a0000000-0000-4000-8000-0000000000b9\",\"requestId\":\"a0000000-0000-4000-8000-0000000000ba\",\"action\":\"request\",\"code\":\"가상 값 187\",\"equipmentId\":\"a0000000-0000-4000-8000-0000000000bc\",\"source\":\"INTERNAL\",\"requester\":\"가상 값 189\",\"title\":\"가상 값 190\",\"description\":\"가상 값 191\"}",
+          "sha256": "97495aee3802fb7fd943706a1f111d35c6f9dca71756a53af15fd475a0c00ed2"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "maintenance.assign",
+      "kind": "command",
+      "site": "packages/server/maintenance/service.ts:187-208",
+      "composition": "maintenanceCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b4:base",
+          "body": {
+            "orgId": "a0000000-0000-4000-8000-0000000000c0",
+            "requestId": "a0000000-0000-4000-8000-0000000000c1",
+            "ticketId": "a0000000-0000-4000-8000-0000000000c2",
+            "rowVersion": 1,
+            "action": "assign",
+            "assigneeId": "a0000000-0000-4000-8000-0000000000c3"
+          },
+          "serialized": "{\"orgId\":\"a0000000-0000-4000-8000-0000000000c0\",\"requestId\":\"a0000000-0000-4000-8000-0000000000c1\",\"ticketId\":\"a0000000-0000-4000-8000-0000000000c2\",\"rowVersion\":1,\"action\":\"assign\",\"assigneeId\":\"a0000000-0000-4000-8000-0000000000c3\"}",
+          "sha256": "8453cc9abd4364fd529387c1705e7f58789c3936f223213503f0cdb48575f15a"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "maintenance.start",
+      "kind": "command",
+      "site": "packages/server/maintenance/service.ts:187-208",
+      "composition": "maintenanceCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b5:base",
+          "body": {
+            "orgId": "a0000000-0000-4000-8000-0000000000c4",
+            "requestId": "a0000000-0000-4000-8000-0000000000c5",
+            "ticketId": "a0000000-0000-4000-8000-0000000000c6",
+            "rowVersion": 1,
+            "action": "start"
+          },
+          "serialized": "{\"orgId\":\"a0000000-0000-4000-8000-0000000000c4\",\"requestId\":\"a0000000-0000-4000-8000-0000000000c5\",\"ticketId\":\"a0000000-0000-4000-8000-0000000000c6\",\"rowVersion\":1,\"action\":\"start\"}",
+          "sha256": "37e331684470b0c8cd1329aa029ee515d79c4eae8bca947f3d90eeb8e3595a0c"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "maintenance.log",
+      "kind": "command",
+      "site": "packages/server/maintenance/service.ts:187-208",
+      "composition": "maintenanceCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b6:base",
+          "body": {
+            "orgId": "a0000000-0000-4000-8000-0000000000c7",
+            "requestId": "a0000000-0000-4000-8000-0000000000c8",
+            "ticketId": "a0000000-0000-4000-8000-0000000000c9",
+            "rowVersion": 1,
+            "action": "log",
+            "note": " 가상 값 202 ",
+            "minutes": 1
+          },
+          "serialized": "{\"orgId\":\"a0000000-0000-4000-8000-0000000000c7\",\"requestId\":\"a0000000-0000-4000-8000-0000000000c8\",\"ticketId\":\"a0000000-0000-4000-8000-0000000000c9\",\"rowVersion\":1,\"action\":\"log\",\"note\":\"가상 값 202\",\"minutes\":1}",
+          "sha256": "c535d17baefd4cf5d12cba97e343c9f6d804c69d79fe392ef8663df681bc70ec"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "maintenance.close",
+      "kind": "command",
+      "site": "packages/server/maintenance/service.ts:187-208",
+      "composition": "maintenanceCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b7:base",
+          "body": {
+            "orgId": "a0000000-0000-4000-8000-0000000000cb",
+            "requestId": "a0000000-0000-4000-8000-0000000000cc",
+            "ticketId": "a0000000-0000-4000-8000-0000000000cd",
+            "rowVersion": 1,
+            "action": "close",
+            "note": " 가상 값 206 "
+          },
+          "serialized": "{\"orgId\":\"a0000000-0000-4000-8000-0000000000cb\",\"requestId\":\"a0000000-0000-4000-8000-0000000000cc\",\"ticketId\":\"a0000000-0000-4000-8000-0000000000cd\",\"rowVersion\":1,\"action\":\"close\",\"note\":\"가상 값 206\"}",
+          "sha256": "74c9c5ac7f004837e6bf42cfe584fb43e1749ffd61a8290fb26a132bb6483d0b"
+        }
+      ],
+      "rejectedVariants": []
+    }
+  ]
+}

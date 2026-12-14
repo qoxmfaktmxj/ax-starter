@@ -1,0 +1,122 @@
+{
+  "module": "approvals",
+  "generatedBy": "scripts/command-vectors.mjs",
+  "operations": [
+    {
+      "operation": "policy.publish",
+      "kind": "command",
+      "site": "packages/server/approvals/policies.ts:219-228",
+      "composition": "policyEdit.extend({ requestId }).parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "kind": "education",
+            "revision": 1,
+            "steps": [
+              {
+                "label": " 가상 값 1 ",
+                "source": "ORG_MANAGER_OF_APPLICANT",
+                "employeeId": null
+              },
+              {
+                "label": " 가상 값 2 ",
+                "source": "ORG_MANAGER_OF_APPLICANT",
+                "employeeId": null
+              }
+            ],
+            "requestId": "a0000000-0000-4000-8000-000000000003"
+          },
+          "serialized": "{\"kind\":\"education\",\"revision\":1,\"steps\":[{\"label\":\"가상 값 1\",\"source\":\"ORG_MANAGER_OF_APPLICANT\",\"employeeId\":null},{\"label\":\"가상 값 2\",\"source\":\"ORG_MANAGER_OF_APPLICANT\",\"employeeId\":null}],\"requestId\":\"a0000000-0000-4000-8000-000000000003\"}",
+          "sha256": "97e1c25a88d807ed3dcc9a1f1b7990b1c243f79ab2935c8de6af046eb009aefb"
+        },
+        {
+          "name": "b0:reverse:steps",
+          "body": {
+            "kind": "education",
+            "revision": 1,
+            "steps": [
+              {
+                "label": " 가상 값 2 ",
+                "source": "ORG_MANAGER_OF_APPLICANT",
+                "employeeId": null
+              },
+              {
+                "label": " 가상 값 1 ",
+                "source": "ORG_MANAGER_OF_APPLICANT",
+                "employeeId": null
+              }
+            ],
+            "requestId": "a0000000-0000-4000-8000-000000000003"
+          },
+          "serialized": "{\"kind\":\"education\",\"revision\":1,\"steps\":[{\"label\":\"가상 값 2\",\"source\":\"ORG_MANAGER_OF_APPLICANT\",\"employeeId\":null},{\"label\":\"가상 값 1\",\"source\":\"ORG_MANAGER_OF_APPLICANT\",\"employeeId\":null}],\"requestId\":\"a0000000-0000-4000-8000-000000000003\"}",
+          "sha256": "be762a0f39052a96c0550e850bb9e70c44bc36cfef03a3546acfae8314d42dfd"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "approval.decision",
+      "kind": "command",
+      "site": "packages/server/approvals/service.ts:361-381",
+      "composition": "{ id: 경로 id, input: { ...decisionCommand.parse(body), action: 'decision' } }",
+      "ctx": {
+        "id": "c0000000-0000-4000-8000-000000000001"
+      },
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000004",
+            "rowVersion": 1,
+            "decision": "APPROVED"
+          },
+          "ctx": {
+            "id": "c0000000-0000-4000-8000-000000000001"
+          },
+          "serialized": "{\"id\":\"c0000000-0000-4000-8000-000000000001\",\"input\":{\"requestId\":\"a0000000-0000-4000-8000-000000000004\",\"rowVersion\":1,\"decision\":\"APPROVED\",\"action\":\"decision\"}}",
+          "sha256": "531f70e3ea93f952bb47a6dc16365f23889e05cd61948cb0b7c42207a33f33a1"
+        },
+        {
+          "name": "b1:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000005",
+            "rowVersion": 1,
+            "decision": "REJECTED",
+            "reason": " 가상 값 6 "
+          },
+          "ctx": {
+            "id": "c0000000-0000-4000-8000-000000000001"
+          },
+          "serialized": "{\"id\":\"c0000000-0000-4000-8000-000000000001\",\"input\":{\"requestId\":\"a0000000-0000-4000-8000-000000000005\",\"rowVersion\":1,\"decision\":\"REJECTED\",\"reason\":\"가상 값 6\",\"action\":\"decision\"}}",
+          "sha256": "9e5400e6ed4a1b4858e79f0bd887d5eeb3b24151ab7178164dfe8b28749fd7c0"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "approval.withdraw",
+      "kind": "command",
+      "site": "packages/server/approvals/service.ts:361-381",
+      "composition": "{ id: 경로 id, input: { ...withdrawCommand.parse(body), action: 'withdraw' } }",
+      "ctx": {
+        "id": "c0000000-0000-4000-8000-000000000001"
+      },
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000007",
+            "rowVersion": 1
+          },
+          "ctx": {
+            "id": "c0000000-0000-4000-8000-000000000001"
+          },
+          "serialized": "{\"id\":\"c0000000-0000-4000-8000-000000000001\",\"input\":{\"requestId\":\"a0000000-0000-4000-8000-000000000007\",\"rowVersion\":1,\"action\":\"withdraw\"}}",
+          "sha256": "92b3aefff25a783ecc84b1606da3a88db58fda2bb8ade5f67defc539cd219fd6"
+        }
+      ],
+      "rejectedVariants": []
+    }
+  ]
+}

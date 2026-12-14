@@ -1,0 +1,1364 @@
+{
+  "module": "attendance",
+  "generatedBy": "scripts/command-vectors.mjs",
+  "operations": [
+    {
+      "operation": "attendance.calendar.save",
+      "kind": "command",
+      "site": "packages/server/attendance/calendar.ts:102-119",
+      "composition": "workCalendarCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000022",
+            "orgId": "a0000000-0000-4000-8000-000000000023",
+            "date": "2026-02-06",
+            "kind": "HOLIDAY",
+            "name": " 가상 값 37 ",
+            "rowVersion": 1
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000022\",\"orgId\":\"a0000000-0000-4000-8000-000000000023\",\"date\":\"2026-02-06\",\"kind\":\"HOLIDAY\",\"name\":\"가상 값 37\",\"rowVersion\":1}",
+          "sha256": "f301cefaec344f9062e6a8bd8b92230b695a015feba50ac4e3cfabe42d0a2144"
+        },
+        {
+          "name": "b0:omit:rowVersion",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000022",
+            "orgId": "a0000000-0000-4000-8000-000000000023",
+            "date": "2026-02-06",
+            "kind": "HOLIDAY",
+            "name": " 가상 값 37 "
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000022\",\"orgId\":\"a0000000-0000-4000-8000-000000000023\",\"date\":\"2026-02-06\",\"kind\":\"HOLIDAY\",\"name\":\"가상 값 37\"}",
+          "sha256": "fa795b9ed05f3c49e8a7235daa0a64844544ff9c2d4879ec1dbea609b0ef91b5"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "attendance.calendar.national",
+      "kind": "command",
+      "site": "packages/server/attendance/national-holidays.ts:194-207",
+      "composition": "nationalHolidayCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000026",
+            "year": "2026",
+            "orgId": "a0000000-0000-4000-8000-000000000027",
+            "datasetVersion": " 가상 값 40 ",
+            "version": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000026\",\"year\":2026,\"orgId\":\"a0000000-0000-4000-8000-000000000027\",\"datasetVersion\":\" 가상 값 40 \",\"version\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\"}",
+          "sha256": "1397fce613632d75066d4c3f1c211201729a65a367d81c6bbbac16870aa00917"
+        },
+        {
+          "name": "b0:null:orgId",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000026",
+            "year": "2026",
+            "orgId": null,
+            "datasetVersion": " 가상 값 40 ",
+            "version": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000026\",\"year\":2026,\"orgId\":null,\"datasetVersion\":\" 가상 값 40 \",\"version\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\"}",
+          "sha256": "e8d621fbcf9a1fdccc5be7785250ac8789b7d451b43d75b039fe16e8bcee3503"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "attendance.regime.assign",
+      "kind": "command",
+      "site": "packages/server/attendance/regimes.ts:273-287",
+      "composition": "assignWorkRegimeCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementRef": " 가상 값 46 ",
+              "agreementDate": "2026-02-17",
+              "workRulesRef": " 가상 값 48 ",
+              "wageProtectionRef": " 가상 값 49 ",
+              "wageProtectionMethod": "FILED",
+              "eligibilityConfirmed": true,
+              "standardDayMinutes": 1,
+              "agreedTotalMinutes": 1,
+              "coreWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "flexWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "days": [
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-01"
+                },
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementRef\":\"가상 값 46\",\"agreementDate\":\"2026-02-17\",\"workRulesRef\":\"가상 값 48\",\"wageProtectionRef\":\"가상 값 49\",\"wageProtectionMethod\":\"FILED\",\"eligibilityConfirmed\":true,\"standardDayMinutes\":1,\"agreedTotalMinutes\":1,\"coreWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"flexWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"days\":[{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-01\"},{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"}]}}",
+          "sha256": "9d3f79249bcdf855a77d07a1f236bb20cb622ff7fbc2856346ebc75d447e33a2"
+        },
+        {
+          "name": "b0:omit:assignment.agreementRef",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementDate": "2026-02-17",
+              "workRulesRef": " 가상 값 48 ",
+              "wageProtectionRef": " 가상 값 49 ",
+              "wageProtectionMethod": "FILED",
+              "eligibilityConfirmed": true,
+              "standardDayMinutes": 1,
+              "agreedTotalMinutes": 1,
+              "coreWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "flexWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "days": [
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-01"
+                },
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementDate\":\"2026-02-17\",\"workRulesRef\":\"가상 값 48\",\"wageProtectionRef\":\"가상 값 49\",\"wageProtectionMethod\":\"FILED\",\"eligibilityConfirmed\":true,\"standardDayMinutes\":1,\"agreedTotalMinutes\":1,\"coreWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"flexWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"days\":[{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-01\"},{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"}]}}",
+          "sha256": "76ee09f510a905f5f63c8630e5df962192e8b48493aa374ac41db7a88cb58456"
+        },
+        {
+          "name": "b0:null:assignment.agreementRef",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementRef": null,
+              "agreementDate": "2026-02-17",
+              "workRulesRef": " 가상 값 48 ",
+              "wageProtectionRef": " 가상 값 49 ",
+              "wageProtectionMethod": "FILED",
+              "eligibilityConfirmed": true,
+              "standardDayMinutes": 1,
+              "agreedTotalMinutes": 1,
+              "coreWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "flexWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "days": [
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-01"
+                },
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementRef\":null,\"agreementDate\":\"2026-02-17\",\"workRulesRef\":\"가상 값 48\",\"wageProtectionRef\":\"가상 값 49\",\"wageProtectionMethod\":\"FILED\",\"eligibilityConfirmed\":true,\"standardDayMinutes\":1,\"agreedTotalMinutes\":1,\"coreWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"flexWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"days\":[{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-01\"},{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"}]}}",
+          "sha256": "06fc4d595a143e2ac95d8708e162700f79af6adb407f8f6c29cdf24afbf30b78"
+        },
+        {
+          "name": "b0:omit:assignment.agreementDate",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementRef": " 가상 값 46 ",
+              "workRulesRef": " 가상 값 48 ",
+              "wageProtectionRef": " 가상 값 49 ",
+              "wageProtectionMethod": "FILED",
+              "eligibilityConfirmed": true,
+              "standardDayMinutes": 1,
+              "agreedTotalMinutes": 1,
+              "coreWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "flexWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "days": [
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-01"
+                },
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementRef\":\"가상 값 46\",\"workRulesRef\":\"가상 값 48\",\"wageProtectionRef\":\"가상 값 49\",\"wageProtectionMethod\":\"FILED\",\"eligibilityConfirmed\":true,\"standardDayMinutes\":1,\"agreedTotalMinutes\":1,\"coreWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"flexWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"days\":[{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-01\"},{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"}]}}",
+          "sha256": "b41c12b29b2a15292d966f58bdc64d6c71fe17972a3b93671d1c77ae6e428b25"
+        },
+        {
+          "name": "b0:null:assignment.agreementDate",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementRef": " 가상 값 46 ",
+              "agreementDate": null,
+              "workRulesRef": " 가상 값 48 ",
+              "wageProtectionRef": " 가상 값 49 ",
+              "wageProtectionMethod": "FILED",
+              "eligibilityConfirmed": true,
+              "standardDayMinutes": 1,
+              "agreedTotalMinutes": 1,
+              "coreWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "flexWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "days": [
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-01"
+                },
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementRef\":\"가상 값 46\",\"agreementDate\":null,\"workRulesRef\":\"가상 값 48\",\"wageProtectionRef\":\"가상 값 49\",\"wageProtectionMethod\":\"FILED\",\"eligibilityConfirmed\":true,\"standardDayMinutes\":1,\"agreedTotalMinutes\":1,\"coreWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"flexWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"days\":[{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-01\"},{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"}]}}",
+          "sha256": "29aea51f550b6122ae5ad70039c41a3da8ea12964c9e3339bd0fe705621e8116"
+        },
+        {
+          "name": "b0:omit:assignment.workRulesRef",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementRef": " 가상 값 46 ",
+              "agreementDate": "2026-02-17",
+              "wageProtectionRef": " 가상 값 49 ",
+              "wageProtectionMethod": "FILED",
+              "eligibilityConfirmed": true,
+              "standardDayMinutes": 1,
+              "agreedTotalMinutes": 1,
+              "coreWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "flexWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "days": [
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-01"
+                },
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementRef\":\"가상 값 46\",\"agreementDate\":\"2026-02-17\",\"wageProtectionRef\":\"가상 값 49\",\"wageProtectionMethod\":\"FILED\",\"eligibilityConfirmed\":true,\"standardDayMinutes\":1,\"agreedTotalMinutes\":1,\"coreWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"flexWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"days\":[{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-01\"},{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"}]}}",
+          "sha256": "71d01dc7eca48ebe9c63e25ff0bc1e736e47fc56c3d388f30a5e342120a31ab6"
+        },
+        {
+          "name": "b0:null:assignment.workRulesRef",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementRef": " 가상 값 46 ",
+              "agreementDate": "2026-02-17",
+              "workRulesRef": null,
+              "wageProtectionRef": " 가상 값 49 ",
+              "wageProtectionMethod": "FILED",
+              "eligibilityConfirmed": true,
+              "standardDayMinutes": 1,
+              "agreedTotalMinutes": 1,
+              "coreWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "flexWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "days": [
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-01"
+                },
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementRef\":\"가상 값 46\",\"agreementDate\":\"2026-02-17\",\"workRulesRef\":null,\"wageProtectionRef\":\"가상 값 49\",\"wageProtectionMethod\":\"FILED\",\"eligibilityConfirmed\":true,\"standardDayMinutes\":1,\"agreedTotalMinutes\":1,\"coreWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"flexWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"days\":[{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-01\"},{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"}]}}",
+          "sha256": "14f0e24f2918050994d8d260fae91512031a9ad34a881d65158b2cee4ab260b2"
+        },
+        {
+          "name": "b0:omit:assignment.wageProtectionRef",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementRef": " 가상 값 46 ",
+              "agreementDate": "2026-02-17",
+              "workRulesRef": " 가상 값 48 ",
+              "wageProtectionMethod": "FILED",
+              "eligibilityConfirmed": true,
+              "standardDayMinutes": 1,
+              "agreedTotalMinutes": 1,
+              "coreWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "flexWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "days": [
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-01"
+                },
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementRef\":\"가상 값 46\",\"agreementDate\":\"2026-02-17\",\"workRulesRef\":\"가상 값 48\",\"wageProtectionMethod\":\"FILED\",\"eligibilityConfirmed\":true,\"standardDayMinutes\":1,\"agreedTotalMinutes\":1,\"coreWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"flexWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"days\":[{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-01\"},{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"}]}}",
+          "sha256": "987fe8b117cf48de1cd32fba700dfe1f47e60d76f0d2a13c3fb7f0bcb10c3154"
+        },
+        {
+          "name": "b0:null:assignment.wageProtectionRef",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementRef": " 가상 값 46 ",
+              "agreementDate": "2026-02-17",
+              "workRulesRef": " 가상 값 48 ",
+              "wageProtectionRef": null,
+              "wageProtectionMethod": "FILED",
+              "eligibilityConfirmed": true,
+              "standardDayMinutes": 1,
+              "agreedTotalMinutes": 1,
+              "coreWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "flexWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "days": [
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-01"
+                },
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementRef\":\"가상 값 46\",\"agreementDate\":\"2026-02-17\",\"workRulesRef\":\"가상 값 48\",\"wageProtectionRef\":null,\"wageProtectionMethod\":\"FILED\",\"eligibilityConfirmed\":true,\"standardDayMinutes\":1,\"agreedTotalMinutes\":1,\"coreWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"flexWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"days\":[{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-01\"},{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"}]}}",
+          "sha256": "3d25605d6a4d83589128a49790b5f2f98b69299f62224ab3ac0d24ace02ff099"
+        },
+        {
+          "name": "b0:omit:assignment.wageProtectionMethod",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementRef": " 가상 값 46 ",
+              "agreementDate": "2026-02-17",
+              "workRulesRef": " 가상 값 48 ",
+              "wageProtectionRef": " 가상 값 49 ",
+              "eligibilityConfirmed": true,
+              "standardDayMinutes": 1,
+              "agreedTotalMinutes": 1,
+              "coreWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "flexWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "days": [
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-01"
+                },
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementRef\":\"가상 값 46\",\"agreementDate\":\"2026-02-17\",\"workRulesRef\":\"가상 값 48\",\"wageProtectionRef\":\"가상 값 49\",\"eligibilityConfirmed\":true,\"standardDayMinutes\":1,\"agreedTotalMinutes\":1,\"coreWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"flexWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"days\":[{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-01\"},{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"}]}}",
+          "sha256": "bb1cccba63796251e896e3e8c13532acd1475b6181ce6267b0d83293965f20bf"
+        },
+        {
+          "name": "b0:null:assignment.wageProtectionMethod",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementRef": " 가상 값 46 ",
+              "agreementDate": "2026-02-17",
+              "workRulesRef": " 가상 값 48 ",
+              "wageProtectionRef": " 가상 값 49 ",
+              "wageProtectionMethod": null,
+              "eligibilityConfirmed": true,
+              "standardDayMinutes": 1,
+              "agreedTotalMinutes": 1,
+              "coreWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "flexWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "days": [
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-01"
+                },
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementRef\":\"가상 값 46\",\"agreementDate\":\"2026-02-17\",\"workRulesRef\":\"가상 값 48\",\"wageProtectionRef\":\"가상 값 49\",\"wageProtectionMethod\":null,\"eligibilityConfirmed\":true,\"standardDayMinutes\":1,\"agreedTotalMinutes\":1,\"coreWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"flexWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"days\":[{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-01\"},{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"}]}}",
+          "sha256": "fab97406b7163d01222e2a9af6279a732ca4cf38f1c53ce6c3ee89f4634bbc77"
+        },
+        {
+          "name": "b0:omit:assignment.standardDayMinutes",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementRef": " 가상 값 46 ",
+              "agreementDate": "2026-02-17",
+              "workRulesRef": " 가상 값 48 ",
+              "wageProtectionRef": " 가상 값 49 ",
+              "wageProtectionMethod": "FILED",
+              "eligibilityConfirmed": true,
+              "agreedTotalMinutes": 1,
+              "coreWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "flexWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "days": [
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-01"
+                },
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementRef\":\"가상 값 46\",\"agreementDate\":\"2026-02-17\",\"workRulesRef\":\"가상 값 48\",\"wageProtectionRef\":\"가상 값 49\",\"wageProtectionMethod\":\"FILED\",\"eligibilityConfirmed\":true,\"agreedTotalMinutes\":1,\"coreWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"flexWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"days\":[{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-01\"},{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"}]}}",
+          "sha256": "6bdd0d0f03a1fae3ffedacd6d2e1fb89ac078032566dcd16b3326d61fc61c9a5"
+        },
+        {
+          "name": "b0:null:assignment.standardDayMinutes",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementRef": " 가상 값 46 ",
+              "agreementDate": "2026-02-17",
+              "workRulesRef": " 가상 값 48 ",
+              "wageProtectionRef": " 가상 값 49 ",
+              "wageProtectionMethod": "FILED",
+              "eligibilityConfirmed": true,
+              "standardDayMinutes": null,
+              "agreedTotalMinutes": 1,
+              "coreWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "flexWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "days": [
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-01"
+                },
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementRef\":\"가상 값 46\",\"agreementDate\":\"2026-02-17\",\"workRulesRef\":\"가상 값 48\",\"wageProtectionRef\":\"가상 값 49\",\"wageProtectionMethod\":\"FILED\",\"eligibilityConfirmed\":true,\"standardDayMinutes\":null,\"agreedTotalMinutes\":1,\"coreWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"flexWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"days\":[{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-01\"},{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"}]}}",
+          "sha256": "00acfa576b0e1e475f91bac5df8558fcd90b7e9f94a07f89417d230566509f88"
+        },
+        {
+          "name": "b0:omit:assignment.agreedTotalMinutes",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementRef": " 가상 값 46 ",
+              "agreementDate": "2026-02-17",
+              "workRulesRef": " 가상 값 48 ",
+              "wageProtectionRef": " 가상 값 49 ",
+              "wageProtectionMethod": "FILED",
+              "eligibilityConfirmed": true,
+              "standardDayMinutes": 1,
+              "coreWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "flexWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "days": [
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-01"
+                },
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementRef\":\"가상 값 46\",\"agreementDate\":\"2026-02-17\",\"workRulesRef\":\"가상 값 48\",\"wageProtectionRef\":\"가상 값 49\",\"wageProtectionMethod\":\"FILED\",\"eligibilityConfirmed\":true,\"standardDayMinutes\":1,\"coreWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"flexWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"days\":[{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-01\"},{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"}]}}",
+          "sha256": "ef3804275b114693300e6eb85d9eb65a226fde750c9725e7f055f973e61ce3a9"
+        },
+        {
+          "name": "b0:null:assignment.agreedTotalMinutes",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementRef": " 가상 값 46 ",
+              "agreementDate": "2026-02-17",
+              "workRulesRef": " 가상 값 48 ",
+              "wageProtectionRef": " 가상 값 49 ",
+              "wageProtectionMethod": "FILED",
+              "eligibilityConfirmed": true,
+              "standardDayMinutes": 1,
+              "agreedTotalMinutes": null,
+              "coreWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "flexWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "days": [
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-01"
+                },
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementRef\":\"가상 값 46\",\"agreementDate\":\"2026-02-17\",\"workRulesRef\":\"가상 값 48\",\"wageProtectionRef\":\"가상 값 49\",\"wageProtectionMethod\":\"FILED\",\"eligibilityConfirmed\":true,\"standardDayMinutes\":1,\"agreedTotalMinutes\":null,\"coreWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"flexWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"days\":[{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-01\"},{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"}]}}",
+          "sha256": "94553006c32427e1f7bd5dae23153ca91dd1a61d510fefc287a20e37f2818eef"
+        },
+        {
+          "name": "b0:omit:assignment.coreWindow",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementRef": " 가상 값 46 ",
+              "agreementDate": "2026-02-17",
+              "workRulesRef": " 가상 값 48 ",
+              "wageProtectionRef": " 가상 값 49 ",
+              "wageProtectionMethod": "FILED",
+              "eligibilityConfirmed": true,
+              "standardDayMinutes": 1,
+              "agreedTotalMinutes": 1,
+              "flexWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "days": [
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-01"
+                },
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementRef\":\"가상 값 46\",\"agreementDate\":\"2026-02-17\",\"workRulesRef\":\"가상 값 48\",\"wageProtectionRef\":\"가상 값 49\",\"wageProtectionMethod\":\"FILED\",\"eligibilityConfirmed\":true,\"standardDayMinutes\":1,\"agreedTotalMinutes\":1,\"flexWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"days\":[{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-01\"},{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"}]}}",
+          "sha256": "b33dbe7ebf591a8225184805ee083cf69e77b99276ec55f6cf349bdb837b5fd8"
+        },
+        {
+          "name": "b0:null:assignment.coreWindow",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementRef": " 가상 값 46 ",
+              "agreementDate": "2026-02-17",
+              "workRulesRef": " 가상 값 48 ",
+              "wageProtectionRef": " 가상 값 49 ",
+              "wageProtectionMethod": "FILED",
+              "eligibilityConfirmed": true,
+              "standardDayMinutes": 1,
+              "agreedTotalMinutes": 1,
+              "coreWindow": null,
+              "flexWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "days": [
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-01"
+                },
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementRef\":\"가상 값 46\",\"agreementDate\":\"2026-02-17\",\"workRulesRef\":\"가상 값 48\",\"wageProtectionRef\":\"가상 값 49\",\"wageProtectionMethod\":\"FILED\",\"eligibilityConfirmed\":true,\"standardDayMinutes\":1,\"agreedTotalMinutes\":1,\"coreWindow\":null,\"flexWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"days\":[{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-01\"},{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"}]}}",
+          "sha256": "a79547100564d5657b150f01d5623f185f22e2943e6c5e2a59f1ef926aae339f"
+        },
+        {
+          "name": "b0:omit:assignment.flexWindow",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementRef": " 가상 값 46 ",
+              "agreementDate": "2026-02-17",
+              "workRulesRef": " 가상 값 48 ",
+              "wageProtectionRef": " 가상 값 49 ",
+              "wageProtectionMethod": "FILED",
+              "eligibilityConfirmed": true,
+              "standardDayMinutes": 1,
+              "agreedTotalMinutes": 1,
+              "coreWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "days": [
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-01"
+                },
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementRef\":\"가상 값 46\",\"agreementDate\":\"2026-02-17\",\"workRulesRef\":\"가상 값 48\",\"wageProtectionRef\":\"가상 값 49\",\"wageProtectionMethod\":\"FILED\",\"eligibilityConfirmed\":true,\"standardDayMinutes\":1,\"agreedTotalMinutes\":1,\"coreWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"days\":[{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-01\"},{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"}]}}",
+          "sha256": "0e4c1b977804fbafc82a3632e5512f8a22565c1cf3a50ee9e71222b5a4e57768"
+        },
+        {
+          "name": "b0:null:assignment.flexWindow",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementRef": " 가상 값 46 ",
+              "agreementDate": "2026-02-17",
+              "workRulesRef": " 가상 값 48 ",
+              "wageProtectionRef": " 가상 값 49 ",
+              "wageProtectionMethod": "FILED",
+              "eligibilityConfirmed": true,
+              "standardDayMinutes": 1,
+              "agreedTotalMinutes": 1,
+              "coreWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "flexWindow": null,
+              "days": [
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-01"
+                },
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementRef\":\"가상 값 46\",\"agreementDate\":\"2026-02-17\",\"workRulesRef\":\"가상 값 48\",\"wageProtectionRef\":\"가상 값 49\",\"wageProtectionMethod\":\"FILED\",\"eligibilityConfirmed\":true,\"standardDayMinutes\":1,\"agreedTotalMinutes\":1,\"coreWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"flexWindow\":null,\"days\":[{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-01\"},{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"}]}}",
+          "sha256": "189cba5e03c343f893aa7558eacd08eb1234f7d1230aebe9f3baaf81a4e678b8"
+        },
+        {
+          "name": "b0:reverse:assignment.days",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementRef": " 가상 값 46 ",
+              "agreementDate": "2026-02-17",
+              "workRulesRef": " 가상 값 48 ",
+              "wageProtectionRef": " 가상 값 49 ",
+              "wageProtectionMethod": "FILED",
+              "eligibilityConfirmed": true,
+              "standardDayMinutes": 1,
+              "agreedTotalMinutes": 1,
+              "coreWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "flexWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "days": [
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                },
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-01"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementRef\":\"가상 값 46\",\"agreementDate\":\"2026-02-17\",\"workRulesRef\":\"가상 값 48\",\"wageProtectionRef\":\"가상 값 49\",\"wageProtectionMethod\":\"FILED\",\"eligibilityConfirmed\":true,\"standardDayMinutes\":1,\"agreedTotalMinutes\":1,\"coreWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"flexWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"days\":[{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"},{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-01\"}]}}",
+          "sha256": "5cfac2b97c4d5a4fa9e69adf93798e569ffc91beef7dc83864829d02680de749"
+        },
+        {
+          "name": "b0:omit:assignment.days[0].breakStart",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementRef": " 가상 값 46 ",
+              "agreementDate": "2026-02-17",
+              "workRulesRef": " 가상 값 48 ",
+              "wageProtectionRef": " 가상 값 49 ",
+              "wageProtectionMethod": "FILED",
+              "eligibilityConfirmed": true,
+              "standardDayMinutes": 1,
+              "agreedTotalMinutes": 1,
+              "coreWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "flexWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "days": [
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-01"
+                },
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementRef\":\"가상 값 46\",\"agreementDate\":\"2026-02-17\",\"workRulesRef\":\"가상 값 48\",\"wageProtectionRef\":\"가상 값 49\",\"wageProtectionMethod\":\"FILED\",\"eligibilityConfirmed\":true,\"standardDayMinutes\":1,\"agreedTotalMinutes\":1,\"coreWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"flexWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"days\":[{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-01\"},{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"}]}}",
+          "sha256": "d4bd299c781929e9f1cf46e573b5c35439ffc6b1fc088263f7027a61ec0fb200"
+        },
+        {
+          "name": "b0:null:assignment.days[0].breakStart",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementRef": " 가상 값 46 ",
+              "agreementDate": "2026-02-17",
+              "workRulesRef": " 가상 값 48 ",
+              "wageProtectionRef": " 가상 값 49 ",
+              "wageProtectionMethod": "FILED",
+              "eligibilityConfirmed": true,
+              "standardDayMinutes": 1,
+              "agreedTotalMinutes": 1,
+              "coreWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "flexWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "days": [
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": null,
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-01"
+                },
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementRef\":\"가상 값 46\",\"agreementDate\":\"2026-02-17\",\"workRulesRef\":\"가상 값 48\",\"wageProtectionRef\":\"가상 값 49\",\"wageProtectionMethod\":\"FILED\",\"eligibilityConfirmed\":true,\"standardDayMinutes\":1,\"agreedTotalMinutes\":1,\"coreWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"flexWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"days\":[{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":null,\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-01\"},{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"}]}}",
+          "sha256": "a1591a052b55764d826d1a10383c3a4043027a147a8230dbb223160e4c1621fc"
+        },
+        {
+          "name": "b0:omit:assignment.days[0].breakEnd",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementRef": " 가상 값 46 ",
+              "agreementDate": "2026-02-17",
+              "workRulesRef": " 가상 값 48 ",
+              "wageProtectionRef": " 가상 값 49 ",
+              "wageProtectionMethod": "FILED",
+              "eligibilityConfirmed": true,
+              "standardDayMinutes": 1,
+              "agreedTotalMinutes": 1,
+              "coreWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "flexWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "days": [
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "notifiedOn": "2026-03-01"
+                },
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementRef\":\"가상 값 46\",\"agreementDate\":\"2026-02-17\",\"workRulesRef\":\"가상 값 48\",\"wageProtectionRef\":\"가상 값 49\",\"wageProtectionMethod\":\"FILED\",\"eligibilityConfirmed\":true,\"standardDayMinutes\":1,\"agreedTotalMinutes\":1,\"coreWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"flexWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"days\":[{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"notifiedOn\":\"2026-03-01\"},{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"}]}}",
+          "sha256": "04a911d252af8a51b6462e1e466639533e971ce3d232fd7edc934e1190322417"
+        },
+        {
+          "name": "b0:null:assignment.days[0].breakEnd",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementRef": " 가상 값 46 ",
+              "agreementDate": "2026-02-17",
+              "workRulesRef": " 가상 값 48 ",
+              "wageProtectionRef": " 가상 값 49 ",
+              "wageProtectionMethod": "FILED",
+              "eligibilityConfirmed": true,
+              "standardDayMinutes": 1,
+              "agreedTotalMinutes": 1,
+              "coreWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "flexWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "days": [
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": null,
+                  "notifiedOn": "2026-03-01"
+                },
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementRef\":\"가상 값 46\",\"agreementDate\":\"2026-02-17\",\"workRulesRef\":\"가상 값 48\",\"wageProtectionRef\":\"가상 값 49\",\"wageProtectionMethod\":\"FILED\",\"eligibilityConfirmed\":true,\"standardDayMinutes\":1,\"agreedTotalMinutes\":1,\"coreWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"flexWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"days\":[{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":null,\"notifiedOn\":\"2026-03-01\"},{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"}]}}",
+          "sha256": "932931c694c002c40e04be2ea61ef71974685ed7123b9d1e4d460c05cfda08fb"
+        },
+        {
+          "name": "b0:omit:assignment.days[0].notifiedOn",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementRef": " 가상 값 46 ",
+              "agreementDate": "2026-02-17",
+              "workRulesRef": " 가상 값 48 ",
+              "wageProtectionRef": " 가상 값 49 ",
+              "wageProtectionMethod": "FILED",
+              "eligibilityConfirmed": true,
+              "standardDayMinutes": 1,
+              "agreedTotalMinutes": 1,
+              "coreWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "flexWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "days": [
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00"
+                },
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementRef\":\"가상 값 46\",\"agreementDate\":\"2026-02-17\",\"workRulesRef\":\"가상 값 48\",\"wageProtectionRef\":\"가상 값 49\",\"wageProtectionMethod\":\"FILED\",\"eligibilityConfirmed\":true,\"standardDayMinutes\":1,\"agreedTotalMinutes\":1,\"coreWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"flexWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"days\":[{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\"},{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"}]}}",
+          "sha256": "e10e4fd4eed0f37f1c315e27d35dd9b9a7412cfd978051b003c9b21ad72e764a"
+        },
+        {
+          "name": "b0:null:assignment.days[0].notifiedOn",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000002a",
+            "employeeNo": " 가상 값 43 ",
+            "assignment": {
+              "kind": "SELECTIVE_STANDARD",
+              "from": "2026-02-14",
+              "to": "2026-02-15",
+              "agreementRef": " 가상 값 46 ",
+              "agreementDate": "2026-02-17",
+              "workRulesRef": " 가상 값 48 ",
+              "wageProtectionRef": " 가상 값 49 ",
+              "wageProtectionMethod": "FILED",
+              "eligibilityConfirmed": true,
+              "standardDayMinutes": 1,
+              "agreedTotalMinutes": 1,
+              "coreWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "flexWindow": {
+                "start": "09:00",
+                "end": "09:00"
+              },
+              "days": [
+                {
+                  "date": "2026-02-24",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": null
+                },
+                {
+                  "date": "2026-03-02",
+                  "start": "09:00",
+                  "end": "09:00",
+                  "breakStart": "09:00",
+                  "breakEnd": "09:00",
+                  "notifiedOn": "2026-03-07"
+                }
+              ]
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000002a\",\"employeeNo\":\" 가상 값 43 \",\"assignment\":{\"kind\":\"SELECTIVE_STANDARD\",\"from\":\"2026-02-14\",\"to\":\"2026-02-15\",\"agreementRef\":\"가상 값 46\",\"agreementDate\":\"2026-02-17\",\"workRulesRef\":\"가상 값 48\",\"wageProtectionRef\":\"가상 값 49\",\"wageProtectionMethod\":\"FILED\",\"eligibilityConfirmed\":true,\"standardDayMinutes\":1,\"agreedTotalMinutes\":1,\"coreWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"flexWindow\":{\"start\":\"09:00\",\"end\":\"09:00\"},\"days\":[{\"date\":\"2026-02-24\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":null},{\"date\":\"2026-03-02\",\"start\":\"09:00\",\"end\":\"09:00\",\"breakStart\":\"09:00\",\"breakEnd\":\"09:00\",\"notifiedOn\":\"2026-03-07\"}]}}",
+          "sha256": "3304dea3a312f3affe49d3542aa4c32d7fc202ba14eaee01381a2c666486e831"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "attendance.regime.close",
+      "kind": "command",
+      "site": "packages/server/attendance/regimes.ts:367-393",
+      "composition": "closeWorkRegimeCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000042",
+            "employeeNo": " 가상 값 67 ",
+            "assignmentId": "a0000000-0000-4000-8000-000000000044",
+            "version": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "reviewResolution": {
+              "acceptedIssueCodes": [
+                " 가상 값 70 ",
+                " 가상 값 71 "
+              ],
+              "actionMemo": " 가상 값 72 ",
+              "payrollReviewMemo": " 가상 값 73 "
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000042\",\"employeeNo\":\" 가상 값 67 \",\"assignmentId\":\"a0000000-0000-4000-8000-000000000044\",\"version\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"reviewResolution\":{\"acceptedIssueCodes\":[\"가상 값 70\",\"가상 값 71\"],\"actionMemo\":\"가상 값 72\",\"payrollReviewMemo\":\"가상 값 73\"}}",
+          "sha256": "f3fbe8ac1ce8c58d4e2ae64bfb520a14afe4c8851926853f8c661b02f861df3a"
+        },
+        {
+          "name": "b0:omit:reviewResolution",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000042",
+            "employeeNo": " 가상 값 67 ",
+            "assignmentId": "a0000000-0000-4000-8000-000000000044",
+            "version": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000042\",\"employeeNo\":\" 가상 값 67 \",\"assignmentId\":\"a0000000-0000-4000-8000-000000000044\",\"version\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\"}",
+          "sha256": "7b91e4b00aeef2b332af1a53e2ebd8f745997f61bdf0db71cf63214b3f4c0da3"
+        },
+        {
+          "name": "b0:reverse:reviewResolution.acceptedIssueCodes",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000042",
+            "employeeNo": " 가상 값 67 ",
+            "assignmentId": "a0000000-0000-4000-8000-000000000044",
+            "version": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "reviewResolution": {
+              "acceptedIssueCodes": [
+                " 가상 값 71 ",
+                " 가상 값 70 "
+              ],
+              "actionMemo": " 가상 값 72 ",
+              "payrollReviewMemo": " 가상 값 73 "
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000042\",\"employeeNo\":\" 가상 값 67 \",\"assignmentId\":\"a0000000-0000-4000-8000-000000000044\",\"version\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"reviewResolution\":{\"acceptedIssueCodes\":[\"가상 값 71\",\"가상 값 70\"],\"actionMemo\":\"가상 값 72\",\"payrollReviewMemo\":\"가상 값 73\"}}",
+          "sha256": "2163e05d0a66c670d40e2d98a63a2b9e76403347e88fca629abf68a217773388"
+        }
+      ],
+      "rejectedVariants": []
+    }
+  ]
+}

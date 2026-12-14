@@ -1,0 +1,96 @@
+{
+  "module": "projects",
+  "generatedBy": "scripts/command-vectors.mjs",
+  "operations": [
+    {
+      "operation": "projects.project",
+      "kind": "command",
+      "site": "packages/server/projects/service.ts:196-209",
+      "composition": "projectCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "orgId": "a0000000-0000-4000-8000-00000000022c",
+            "requestId": "a0000000-0000-4000-8000-00000000022d",
+            "action": "project",
+            "title": " 가상 값 558 ",
+            "ownerId": "a0000000-0000-4000-8000-00000000022f",
+            "budget": "2026"
+          },
+          "serialized": "{\"orgId\":\"a0000000-0000-4000-8000-00000000022c\",\"requestId\":\"a0000000-0000-4000-8000-00000000022d\",\"action\":\"project\",\"title\":\"가상 값 558\",\"ownerId\":\"a0000000-0000-4000-8000-00000000022f\",\"budget\":\"2026\"}",
+          "sha256": "ecd62e813d318a3c20931882bf2da1ab0f39ec9f59e5d912f611e79effd31bd8"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "projects.task",
+      "kind": "command",
+      "site": "packages/server/projects/service.ts:196-209",
+      "composition": "projectCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b1:base",
+          "body": {
+            "orgId": "a0000000-0000-4000-8000-000000000231",
+            "requestId": "a0000000-0000-4000-8000-000000000232",
+            "action": "task",
+            "projectId": "a0000000-0000-4000-8000-000000000233",
+            "title": " 가상 값 564 ",
+            "ownerId": "a0000000-0000-4000-8000-000000000235"
+          },
+          "serialized": "{\"orgId\":\"a0000000-0000-4000-8000-000000000231\",\"requestId\":\"a0000000-0000-4000-8000-000000000232\",\"action\":\"task\",\"projectId\":\"a0000000-0000-4000-8000-000000000233\",\"title\":\"가상 값 564\",\"ownerId\":\"a0000000-0000-4000-8000-000000000235\"}",
+          "sha256": "ca74d6807336411f0eac64f3b6baff9c2b410fd6158f0ae50a79c0dc3f5660bf"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "projects.status",
+      "kind": "command",
+      "site": "packages/server/projects/service.ts:196-209",
+      "composition": "projectCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b2:base",
+          "body": {
+            "orgId": "a0000000-0000-4000-8000-000000000236",
+            "requestId": "a0000000-0000-4000-8000-000000000237",
+            "action": "status",
+            "taskId": "a0000000-0000-4000-8000-000000000238",
+            "rowVersion": 1,
+            "status": "DOING"
+          },
+          "serialized": "{\"orgId\":\"a0000000-0000-4000-8000-000000000236\",\"requestId\":\"a0000000-0000-4000-8000-000000000237\",\"action\":\"status\",\"taskId\":\"a0000000-0000-4000-8000-000000000238\",\"rowVersion\":1,\"status\":\"DOING\"}",
+          "sha256": "ea181261619a714443cf8e17504025770c8250b6e5167c0185cbb1cdcff7f4d7"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "projects.time",
+      "kind": "command",
+      "site": "packages/server/projects/service.ts:196-209",
+      "composition": "projectCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b3:base",
+          "body": {
+            "orgId": "a0000000-0000-4000-8000-000000000239",
+            "requestId": "a0000000-0000-4000-8000-00000000023a",
+            "action": "time",
+            "taskId": "a0000000-0000-4000-8000-00000000023b",
+            "employeeId": "a0000000-0000-4000-8000-00000000023c",
+            "date": "2026-10-01",
+            "minutes": 1,
+            "hourlyRate": "2026"
+          },
+          "serialized": "{\"orgId\":\"a0000000-0000-4000-8000-000000000239\",\"requestId\":\"a0000000-0000-4000-8000-00000000023a\",\"action\":\"time\",\"taskId\":\"a0000000-0000-4000-8000-00000000023b\",\"employeeId\":\"a0000000-0000-4000-8000-00000000023c\",\"date\":\"2026-10-01\",\"minutes\":1,\"hourlyRate\":\"2026\"}",
+          "sha256": "80c6c0d978c522bb1350bdef4564f6785e829fa44d062c15bf92bd5f17991ea9"
+        }
+      ],
+      "rejectedVariants": []
+    }
+  ]
+}

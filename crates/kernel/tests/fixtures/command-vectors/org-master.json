@@ -1,0 +1,395 @@
+{
+  "module": "org-master",
+  "generatedBy": "scripts/command-vectors.mjs",
+  "operations": [
+    {
+      "operation": "org.corporation.save",
+      "kind": "command",
+      "site": "packages/server/org-master/corporations.ts:84-97",
+      "composition": "corporationCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "action": "save",
+            "requestId": "a0000000-0000-4000-8000-0000000001b4",
+            "id": "a0000000-0000-4000-8000-0000000001b5",
+            "rowVersion": 1,
+            "code": "2026-05-19",
+            "name": " 가상 값 439 ",
+            "businessNumber": "0123456789"
+          },
+          "serialized": "{\"action\":\"save\",\"requestId\":\"a0000000-0000-4000-8000-0000000001b4\",\"id\":\"a0000000-0000-4000-8000-0000000001b5\",\"rowVersion\":1,\"code\":\"2026-05-19\",\"name\":\"가상 값 439\",\"businessNumber\":\"0123456789\"}",
+          "sha256": "a3613cecbed32b1bce8528228d566e7111f9b0b87cf9c71fb8fdf52fb18667f0"
+        },
+        {
+          "name": "b0:null:id",
+          "body": {
+            "action": "save",
+            "requestId": "a0000000-0000-4000-8000-0000000001b4",
+            "id": null,
+            "rowVersion": 1,
+            "code": "2026-05-19",
+            "name": " 가상 값 439 ",
+            "businessNumber": "0123456789"
+          },
+          "serialized": "{\"action\":\"save\",\"requestId\":\"a0000000-0000-4000-8000-0000000001b4\",\"id\":null,\"rowVersion\":1,\"code\":\"2026-05-19\",\"name\":\"가상 값 439\",\"businessNumber\":\"0123456789\"}",
+          "sha256": "990ce028987d9327350cbc466483c8618dc76b2c14bfd7fa8bd60c415df2ff2b"
+        },
+        {
+          "name": "b0:null:rowVersion",
+          "body": {
+            "action": "save",
+            "requestId": "a0000000-0000-4000-8000-0000000001b4",
+            "id": "a0000000-0000-4000-8000-0000000001b5",
+            "rowVersion": null,
+            "code": "2026-05-19",
+            "name": " 가상 값 439 ",
+            "businessNumber": "0123456789"
+          },
+          "serialized": "{\"action\":\"save\",\"requestId\":\"a0000000-0000-4000-8000-0000000001b4\",\"id\":\"a0000000-0000-4000-8000-0000000001b5\",\"rowVersion\":null,\"code\":\"2026-05-19\",\"name\":\"가상 값 439\",\"businessNumber\":\"0123456789\"}",
+          "sha256": "273753884fed75c3eb96bdb58cd902e727f61b774952b59b1e9a4ea98ff21703"
+        },
+        {
+          "name": "b0:null:businessNumber",
+          "body": {
+            "action": "save",
+            "requestId": "a0000000-0000-4000-8000-0000000001b4",
+            "id": "a0000000-0000-4000-8000-0000000001b5",
+            "rowVersion": 1,
+            "code": "2026-05-19",
+            "name": " 가상 값 439 ",
+            "businessNumber": null
+          },
+          "serialized": "{\"action\":\"save\",\"requestId\":\"a0000000-0000-4000-8000-0000000001b4\",\"id\":\"a0000000-0000-4000-8000-0000000001b5\",\"rowVersion\":1,\"code\":\"2026-05-19\",\"name\":\"가상 값 439\",\"businessNumber\":null}",
+          "sha256": "05f5c6fc4ddb0eeddecb11f72fb05cf4912226ceb2e0aa6fd648c9d3b8ec6e62"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "org.corporation.assign",
+      "kind": "command",
+      "site": "packages/server/org-master/corporations.ts:84-97",
+      "composition": "corporationCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b1:base",
+          "body": {
+            "action": "assign",
+            "requestId": "a0000000-0000-4000-8000-0000000001b9",
+            "orgId": "a0000000-0000-4000-8000-0000000001ba",
+            "corporationId": "a0000000-0000-4000-8000-0000000001bb",
+            "startsOn": "2026-05-25",
+            "reason": " 가상 값 445 ",
+            "previousId": "a0000000-0000-4000-8000-0000000001be"
+          },
+          "serialized": "{\"action\":\"assign\",\"requestId\":\"a0000000-0000-4000-8000-0000000001b9\",\"orgId\":\"a0000000-0000-4000-8000-0000000001ba\",\"corporationId\":\"a0000000-0000-4000-8000-0000000001bb\",\"startsOn\":\"2026-05-25\",\"reason\":\"가상 값 445\",\"previousId\":\"a0000000-0000-4000-8000-0000000001be\"}",
+          "sha256": "445a6efa442428bc4a56af1de2ea78750372d8f5941e59e061cd877d635671b5"
+        },
+        {
+          "name": "b1:null:previousId",
+          "body": {
+            "action": "assign",
+            "requestId": "a0000000-0000-4000-8000-0000000001b9",
+            "orgId": "a0000000-0000-4000-8000-0000000001ba",
+            "corporationId": "a0000000-0000-4000-8000-0000000001bb",
+            "startsOn": "2026-05-25",
+            "reason": " 가상 값 445 ",
+            "previousId": null
+          },
+          "serialized": "{\"action\":\"assign\",\"requestId\":\"a0000000-0000-4000-8000-0000000001b9\",\"orgId\":\"a0000000-0000-4000-8000-0000000001ba\",\"corporationId\":\"a0000000-0000-4000-8000-0000000001bb\",\"startsOn\":\"2026-05-25\",\"reason\":\"가상 값 445\",\"previousId\":null}",
+          "sha256": "b2e0d80c900e8a92cd53cdc7128b4cf4cf64851d25b48b57867343c28e1fa7bd"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "org.corporation.cancel",
+      "kind": "command",
+      "site": "packages/server/org-master/corporations.ts:84-97",
+      "composition": "corporationCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b2:base",
+          "body": {
+            "action": "cancel",
+            "requestId": "a0000000-0000-4000-8000-0000000001bf",
+            "orgId": "a0000000-0000-4000-8000-0000000001c0",
+            "assignmentId": "a0000000-0000-4000-8000-0000000001c1"
+          },
+          "serialized": "{\"action\":\"cancel\",\"requestId\":\"a0000000-0000-4000-8000-0000000001bf\",\"orgId\":\"a0000000-0000-4000-8000-0000000001c0\",\"assignmentId\":\"a0000000-0000-4000-8000-0000000001c1\"}",
+          "sha256": "3723bdd3e5cab3974c45ebf3cd8f193b7263b70ce7d41c1b8e64729441d506cc"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "org.reorganization.save",
+      "kind": "command",
+      "site": "packages/server/org-master/reorganization.ts:429-442",
+      "composition": "reorganizationCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "action": "save",
+            "requestId": "a0000000-0000-4000-8000-0000000001c2",
+            "id": "a0000000-0000-4000-8000-0000000001c3",
+            "rowVersion": 1,
+            "title": " 가상 값 452 ",
+            "effectiveOn": "2026-06-03",
+            "reasonId": "a0000000-0000-4000-8000-0000000001c6",
+            "changes": [
+              {
+                "kind": "CREATE",
+                "orgId": "a0000000-0000-4000-8000-0000000001c7",
+                "code": "2026-06-06",
+                "name": " 가상 값 457 ",
+                "parentId": "a0000000-0000-4000-8000-0000000001ca"
+              },
+              {
+                "kind": "CREATE",
+                "orgId": "a0000000-0000-4000-8000-0000000001cb",
+                "code": "2026-06-10",
+                "name": " 가상 값 461 ",
+                "parentId": "a0000000-0000-4000-8000-0000000001ce"
+              }
+            ]
+          },
+          "serialized": "{\"action\":\"save\",\"requestId\":\"a0000000-0000-4000-8000-0000000001c2\",\"id\":\"a0000000-0000-4000-8000-0000000001c3\",\"rowVersion\":1,\"title\":\"가상 값 452\",\"effectiveOn\":\"2026-06-03\",\"reasonId\":\"a0000000-0000-4000-8000-0000000001c6\",\"changes\":[{\"kind\":\"CREATE\",\"orgId\":\"a0000000-0000-4000-8000-0000000001c7\",\"code\":\"2026-06-06\",\"name\":\"가상 값 457\",\"parentId\":\"a0000000-0000-4000-8000-0000000001ca\"},{\"kind\":\"CREATE\",\"orgId\":\"a0000000-0000-4000-8000-0000000001cb\",\"code\":\"2026-06-10\",\"name\":\"가상 값 461\",\"parentId\":\"a0000000-0000-4000-8000-0000000001ce\"}]}",
+          "sha256": "f6997ff7508129bc9fa3f755e3830a055a2821849e3eda45dd570aa80c4d3b89"
+        },
+        {
+          "name": "b0:null:id",
+          "body": {
+            "action": "save",
+            "requestId": "a0000000-0000-4000-8000-0000000001c2",
+            "id": null,
+            "rowVersion": 1,
+            "title": " 가상 값 452 ",
+            "effectiveOn": "2026-06-03",
+            "reasonId": "a0000000-0000-4000-8000-0000000001c6",
+            "changes": [
+              {
+                "kind": "CREATE",
+                "orgId": "a0000000-0000-4000-8000-0000000001c7",
+                "code": "2026-06-06",
+                "name": " 가상 값 457 ",
+                "parentId": "a0000000-0000-4000-8000-0000000001ca"
+              },
+              {
+                "kind": "CREATE",
+                "orgId": "a0000000-0000-4000-8000-0000000001cb",
+                "code": "2026-06-10",
+                "name": " 가상 값 461 ",
+                "parentId": "a0000000-0000-4000-8000-0000000001ce"
+              }
+            ]
+          },
+          "serialized": "{\"action\":\"save\",\"requestId\":\"a0000000-0000-4000-8000-0000000001c2\",\"id\":null,\"rowVersion\":1,\"title\":\"가상 값 452\",\"effectiveOn\":\"2026-06-03\",\"reasonId\":\"a0000000-0000-4000-8000-0000000001c6\",\"changes\":[{\"kind\":\"CREATE\",\"orgId\":\"a0000000-0000-4000-8000-0000000001c7\",\"code\":\"2026-06-06\",\"name\":\"가상 값 457\",\"parentId\":\"a0000000-0000-4000-8000-0000000001ca\"},{\"kind\":\"CREATE\",\"orgId\":\"a0000000-0000-4000-8000-0000000001cb\",\"code\":\"2026-06-10\",\"name\":\"가상 값 461\",\"parentId\":\"a0000000-0000-4000-8000-0000000001ce\"}]}",
+          "sha256": "221bb63f697c238b9cfca5d9e9e39f8f0ce182f80306d094c6ee1f3fbf8c38f4"
+        },
+        {
+          "name": "b0:null:rowVersion",
+          "body": {
+            "action": "save",
+            "requestId": "a0000000-0000-4000-8000-0000000001c2",
+            "id": "a0000000-0000-4000-8000-0000000001c3",
+            "rowVersion": null,
+            "title": " 가상 값 452 ",
+            "effectiveOn": "2026-06-03",
+            "reasonId": "a0000000-0000-4000-8000-0000000001c6",
+            "changes": [
+              {
+                "kind": "CREATE",
+                "orgId": "a0000000-0000-4000-8000-0000000001c7",
+                "code": "2026-06-06",
+                "name": " 가상 값 457 ",
+                "parentId": "a0000000-0000-4000-8000-0000000001ca"
+              },
+              {
+                "kind": "CREATE",
+                "orgId": "a0000000-0000-4000-8000-0000000001cb",
+                "code": "2026-06-10",
+                "name": " 가상 값 461 ",
+                "parentId": "a0000000-0000-4000-8000-0000000001ce"
+              }
+            ]
+          },
+          "serialized": "{\"action\":\"save\",\"requestId\":\"a0000000-0000-4000-8000-0000000001c2\",\"id\":\"a0000000-0000-4000-8000-0000000001c3\",\"rowVersion\":null,\"title\":\"가상 값 452\",\"effectiveOn\":\"2026-06-03\",\"reasonId\":\"a0000000-0000-4000-8000-0000000001c6\",\"changes\":[{\"kind\":\"CREATE\",\"orgId\":\"a0000000-0000-4000-8000-0000000001c7\",\"code\":\"2026-06-06\",\"name\":\"가상 값 457\",\"parentId\":\"a0000000-0000-4000-8000-0000000001ca\"},{\"kind\":\"CREATE\",\"orgId\":\"a0000000-0000-4000-8000-0000000001cb\",\"code\":\"2026-06-10\",\"name\":\"가상 값 461\",\"parentId\":\"a0000000-0000-4000-8000-0000000001ce\"}]}",
+          "sha256": "92ae071d2c29e06efa744a93b2cee8d9c789df2ba9b730a1c35eb67fbb59d230"
+        },
+        {
+          "name": "b0:null:reasonId",
+          "body": {
+            "action": "save",
+            "requestId": "a0000000-0000-4000-8000-0000000001c2",
+            "id": "a0000000-0000-4000-8000-0000000001c3",
+            "rowVersion": 1,
+            "title": " 가상 값 452 ",
+            "effectiveOn": "2026-06-03",
+            "reasonId": null,
+            "changes": [
+              {
+                "kind": "CREATE",
+                "orgId": "a0000000-0000-4000-8000-0000000001c7",
+                "code": "2026-06-06",
+                "name": " 가상 값 457 ",
+                "parentId": "a0000000-0000-4000-8000-0000000001ca"
+              },
+              {
+                "kind": "CREATE",
+                "orgId": "a0000000-0000-4000-8000-0000000001cb",
+                "code": "2026-06-10",
+                "name": " 가상 값 461 ",
+                "parentId": "a0000000-0000-4000-8000-0000000001ce"
+              }
+            ]
+          },
+          "serialized": "{\"action\":\"save\",\"requestId\":\"a0000000-0000-4000-8000-0000000001c2\",\"id\":\"a0000000-0000-4000-8000-0000000001c3\",\"rowVersion\":1,\"title\":\"가상 값 452\",\"effectiveOn\":\"2026-06-03\",\"reasonId\":null,\"changes\":[{\"kind\":\"CREATE\",\"orgId\":\"a0000000-0000-4000-8000-0000000001c7\",\"code\":\"2026-06-06\",\"name\":\"가상 값 457\",\"parentId\":\"a0000000-0000-4000-8000-0000000001ca\"},{\"kind\":\"CREATE\",\"orgId\":\"a0000000-0000-4000-8000-0000000001cb\",\"code\":\"2026-06-10\",\"name\":\"가상 값 461\",\"parentId\":\"a0000000-0000-4000-8000-0000000001ce\"}]}",
+          "sha256": "16fd610ad1467e91376327f92badaa040d0498fab6786cce230a384444a27789"
+        },
+        {
+          "name": "b0:reverse:changes",
+          "body": {
+            "action": "save",
+            "requestId": "a0000000-0000-4000-8000-0000000001c2",
+            "id": "a0000000-0000-4000-8000-0000000001c3",
+            "rowVersion": 1,
+            "title": " 가상 값 452 ",
+            "effectiveOn": "2026-06-03",
+            "reasonId": "a0000000-0000-4000-8000-0000000001c6",
+            "changes": [
+              {
+                "kind": "CREATE",
+                "orgId": "a0000000-0000-4000-8000-0000000001cb",
+                "code": "2026-06-10",
+                "name": " 가상 값 461 ",
+                "parentId": "a0000000-0000-4000-8000-0000000001ce"
+              },
+              {
+                "kind": "CREATE",
+                "orgId": "a0000000-0000-4000-8000-0000000001c7",
+                "code": "2026-06-06",
+                "name": " 가상 값 457 ",
+                "parentId": "a0000000-0000-4000-8000-0000000001ca"
+              }
+            ]
+          },
+          "serialized": "{\"action\":\"save\",\"requestId\":\"a0000000-0000-4000-8000-0000000001c2\",\"id\":\"a0000000-0000-4000-8000-0000000001c3\",\"rowVersion\":1,\"title\":\"가상 값 452\",\"effectiveOn\":\"2026-06-03\",\"reasonId\":\"a0000000-0000-4000-8000-0000000001c6\",\"changes\":[{\"kind\":\"CREATE\",\"orgId\":\"a0000000-0000-4000-8000-0000000001cb\",\"code\":\"2026-06-10\",\"name\":\"가상 값 461\",\"parentId\":\"a0000000-0000-4000-8000-0000000001ce\"},{\"kind\":\"CREATE\",\"orgId\":\"a0000000-0000-4000-8000-0000000001c7\",\"code\":\"2026-06-06\",\"name\":\"가상 값 457\",\"parentId\":\"a0000000-0000-4000-8000-0000000001ca\"}]}",
+          "sha256": "60b1f37ca23c1403d9c182a91de75856f6e5c696aa62efd6545060923fc46bab"
+        },
+        {
+          "name": "b0:null:changes[0].parentId",
+          "body": {
+            "action": "save",
+            "requestId": "a0000000-0000-4000-8000-0000000001c2",
+            "id": "a0000000-0000-4000-8000-0000000001c3",
+            "rowVersion": 1,
+            "title": " 가상 값 452 ",
+            "effectiveOn": "2026-06-03",
+            "reasonId": "a0000000-0000-4000-8000-0000000001c6",
+            "changes": [
+              {
+                "kind": "CREATE",
+                "orgId": "a0000000-0000-4000-8000-0000000001c7",
+                "code": "2026-06-06",
+                "name": " 가상 값 457 ",
+                "parentId": null
+              },
+              {
+                "kind": "CREATE",
+                "orgId": "a0000000-0000-4000-8000-0000000001cb",
+                "code": "2026-06-10",
+                "name": " 가상 값 461 ",
+                "parentId": "a0000000-0000-4000-8000-0000000001ce"
+              }
+            ]
+          },
+          "serialized": "{\"action\":\"save\",\"requestId\":\"a0000000-0000-4000-8000-0000000001c2\",\"id\":\"a0000000-0000-4000-8000-0000000001c3\",\"rowVersion\":1,\"title\":\"가상 값 452\",\"effectiveOn\":\"2026-06-03\",\"reasonId\":\"a0000000-0000-4000-8000-0000000001c6\",\"changes\":[{\"kind\":\"CREATE\",\"orgId\":\"a0000000-0000-4000-8000-0000000001c7\",\"code\":\"2026-06-06\",\"name\":\"가상 값 457\",\"parentId\":null},{\"kind\":\"CREATE\",\"orgId\":\"a0000000-0000-4000-8000-0000000001cb\",\"code\":\"2026-06-10\",\"name\":\"가상 값 461\",\"parentId\":\"a0000000-0000-4000-8000-0000000001ce\"}]}",
+          "sha256": "e18f115aa0e714f0cc9a2c4775d7592a8ddc5e935dbb0f4497cde45ecae9083a"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "org.reorganization.confirm",
+      "kind": "command",
+      "site": "packages/server/org-master/reorganization.ts:429-442",
+      "composition": "reorganizationCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b1:base",
+          "body": {
+            "action": "confirm",
+            "requestId": "a0000000-0000-4000-8000-0000000001cf",
+            "id": "a0000000-0000-4000-8000-0000000001d0",
+            "rowVersion": 1
+          },
+          "serialized": "{\"action\":\"confirm\",\"requestId\":\"a0000000-0000-4000-8000-0000000001cf\",\"id\":\"a0000000-0000-4000-8000-0000000001d0\",\"rowVersion\":1}",
+          "sha256": "f3181caa9b362f13ee4c48498b21eae68929072298a4350a6d90153e5a16d6a2"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "org.reorganization.cancel",
+      "kind": "command",
+      "site": "packages/server/org-master/reorganization.ts:429-442",
+      "composition": "reorganizationCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b2:base",
+          "body": {
+            "action": "cancel",
+            "requestId": "a0000000-0000-4000-8000-0000000001d1",
+            "id": "a0000000-0000-4000-8000-0000000001d2",
+            "rowVersion": 1
+          },
+          "serialized": "{\"action\":\"cancel\",\"requestId\":\"a0000000-0000-4000-8000-0000000001d1\",\"id\":\"a0000000-0000-4000-8000-0000000001d2\",\"rowVersion\":1}",
+          "sha256": "cd24aef810750dbd61f4a17afb1f0e0b3f25fdf434641855e875ea18e8cb61f0"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "org.master.save",
+      "kind": "command",
+      "site": "packages/server/org-master/service.ts:72-86",
+      "composition": "departmentCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-0000000001d3",
+            "id": "a0000000-0000-4000-8000-0000000001d4",
+            "rowVersion": 1,
+            "code": "2026-06-19",
+            "name": " 가상 값 470 ",
+            "parentId": "a0000000-0000-4000-8000-0000000001d7"
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-0000000001d3\",\"id\":\"a0000000-0000-4000-8000-0000000001d4\",\"rowVersion\":1,\"code\":\"2026-06-19\",\"name\":\"가상 값 470\",\"parentId\":\"a0000000-0000-4000-8000-0000000001d7\"}",
+          "sha256": "ad7ba52e597c89e1d2500d05fb06d48d46bdd5e5879220959bab3c3ff2b29126"
+        },
+        {
+          "name": "b0:null:parentId",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-0000000001d3",
+            "id": "a0000000-0000-4000-8000-0000000001d4",
+            "rowVersion": 1,
+            "code": "2026-06-19",
+            "name": " 가상 값 470 ",
+            "parentId": null
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-0000000001d3\",\"id\":\"a0000000-0000-4000-8000-0000000001d4\",\"rowVersion\":1,\"code\":\"2026-06-19\",\"name\":\"가상 값 470\",\"parentId\":null}",
+          "sha256": "8d74d4c493e5d6c13f961b1eec7666638a90f2e9a6d4cd61e71ad01f2858486d"
+        }
+      ],
+      "rejectedVariants": [
+        "b0:null:id",
+        "b0:null:rowVersion"
+      ]
+    }
+  ]
+}

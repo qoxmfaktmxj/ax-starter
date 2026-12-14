@@ -1,0 +1,931 @@
+{
+  "module": "payroll",
+  "generatedBy": "scripts/command-vectors.mjs",
+  "operations": [
+    {
+      "operation": "payroll.schedule.create",
+      "kind": "command",
+      "site": "packages/server/payroll/pay-schedule.ts:156-173",
+      "composition": "payScheduleCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "action": "create",
+            "requestId": "a0000000-0000-4000-8000-0000000001d8",
+            "orgId": "a0000000-0000-4000-8000-0000000001d9",
+            "previousId": "a0000000-0000-4000-8000-0000000001da",
+            "effectiveMonth": "2026-12",
+            "label": " 가상 값 476 ",
+            "monthOffset": 0,
+            "day": 1,
+            "adjustment": "NONE"
+          },
+          "serialized": "{\"action\":\"create\",\"requestId\":\"a0000000-0000-4000-8000-0000000001d8\",\"orgId\":\"a0000000-0000-4000-8000-0000000001d9\",\"previousId\":\"a0000000-0000-4000-8000-0000000001da\",\"effectiveMonth\":\"2026-12\",\"label\":\"가상 값 476\",\"monthOffset\":0,\"day\":1,\"adjustment\":\"NONE\"}",
+          "sha256": "d934d6c375ad47cf2419e199614e79d64bbc3a2474f5051d9a79dee844c1bb4f"
+        },
+        {
+          "name": "b0:null:previousId",
+          "body": {
+            "action": "create",
+            "requestId": "a0000000-0000-4000-8000-0000000001d8",
+            "orgId": "a0000000-0000-4000-8000-0000000001d9",
+            "previousId": null,
+            "effectiveMonth": "2026-12",
+            "label": " 가상 값 476 ",
+            "monthOffset": 0,
+            "day": 1,
+            "adjustment": "NONE"
+          },
+          "serialized": "{\"action\":\"create\",\"requestId\":\"a0000000-0000-4000-8000-0000000001d8\",\"orgId\":\"a0000000-0000-4000-8000-0000000001d9\",\"previousId\":null,\"effectiveMonth\":\"2026-12\",\"label\":\"가상 값 476\",\"monthOffset\":0,\"day\":1,\"adjustment\":\"NONE\"}",
+          "sha256": "cbbe9e5523bf5df86be5d3cac084cb4abc497cf668954fb821b3b1b4959373de"
+        },
+        {
+          "name": "b0:null:day",
+          "body": {
+            "action": "create",
+            "requestId": "a0000000-0000-4000-8000-0000000001d8",
+            "orgId": "a0000000-0000-4000-8000-0000000001d9",
+            "previousId": "a0000000-0000-4000-8000-0000000001da",
+            "effectiveMonth": "2026-12",
+            "label": " 가상 값 476 ",
+            "monthOffset": 0,
+            "day": null,
+            "adjustment": "NONE"
+          },
+          "serialized": "{\"action\":\"create\",\"requestId\":\"a0000000-0000-4000-8000-0000000001d8\",\"orgId\":\"a0000000-0000-4000-8000-0000000001d9\",\"previousId\":\"a0000000-0000-4000-8000-0000000001da\",\"effectiveMonth\":\"2026-12\",\"label\":\"가상 값 476\",\"monthOffset\":0,\"day\":null,\"adjustment\":\"NONE\"}",
+          "sha256": "3fc2b44cc6546bee9626d96879a3a7c3e48f0c228adaad52fee38072a2d05664"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "payroll.schedule.cancel",
+      "kind": "command",
+      "site": "packages/server/payroll/pay-schedule.ts:156-173",
+      "composition": "payScheduleCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b1:base",
+          "body": {
+            "action": "cancel",
+            "requestId": "a0000000-0000-4000-8000-0000000001dd",
+            "orgId": "a0000000-0000-4000-8000-0000000001de",
+            "id": "a0000000-0000-4000-8000-0000000001df"
+          },
+          "serialized": "{\"action\":\"cancel\",\"requestId\":\"a0000000-0000-4000-8000-0000000001dd\",\"orgId\":\"a0000000-0000-4000-8000-0000000001de\",\"id\":\"a0000000-0000-4000-8000-0000000001df\"}",
+          "sha256": "231e7bdfb1f9c87c574a1f433b366faba033ac107a853ab60141332a61601e7d"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "payroll.saveInsuranceNotice",
+      "kind": "command",
+      "site": "packages/server/payroll/service.ts:848-914, :642-649",
+      "composition": "payrollCommand.safeParse(body).data 전체. calculate이고 withholding에 inputs가 있으면 quoteWithholding 결과로 재구성한 증빙(:878-906)",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "action": "saveInsuranceNotice",
+            "employeeNo": " 가상 값 480 ",
+            "month": "2026-12",
+            "requestId": "a0000000-0000-4000-8000-0000000001e2",
+            "kind": "pension",
+            "rowVersion": 1,
+            "basisAmount": "2026",
+            "reference": " 가상 값 484 ",
+            "ordinaryAmount": "2026",
+            "adjustments": [
+              {
+                "sourceMonth": "2026-12",
+                "amount": "2026",
+                "reference": " 가상 값 488 "
+              },
+              {
+                "sourceMonth": "2026-12",
+                "amount": "2026",
+                "reference": " 가상 값 491 "
+              }
+            ],
+            "confirmed": true
+          },
+          "serialized": "{\"action\":\"saveInsuranceNotice\",\"employeeNo\":\"가상 값 480\",\"month\":\"2026-12\",\"requestId\":\"a0000000-0000-4000-8000-0000000001e2\",\"kind\":\"pension\",\"rowVersion\":1,\"basisAmount\":\"2026\",\"reference\":\"가상 값 484\",\"ordinaryAmount\":\"2026\",\"adjustments\":[{\"sourceMonth\":\"2026-12\",\"amount\":\"2026\",\"reference\":\"가상 값 488\"},{\"sourceMonth\":\"2026-12\",\"amount\":\"2026\",\"reference\":\"가상 값 491\"}],\"confirmed\":true}",
+          "sha256": "35aa4f506a783d4bd07f33024131ca933d9b427f42902506dedc094c91fcff0a"
+        },
+        {
+          "name": "b0:null:rowVersion",
+          "body": {
+            "action": "saveInsuranceNotice",
+            "employeeNo": " 가상 값 480 ",
+            "month": "2026-12",
+            "requestId": "a0000000-0000-4000-8000-0000000001e2",
+            "kind": "pension",
+            "rowVersion": null,
+            "basisAmount": "2026",
+            "reference": " 가상 값 484 ",
+            "ordinaryAmount": "2026",
+            "adjustments": [
+              {
+                "sourceMonth": "2026-12",
+                "amount": "2026",
+                "reference": " 가상 값 488 "
+              },
+              {
+                "sourceMonth": "2026-12",
+                "amount": "2026",
+                "reference": " 가상 값 491 "
+              }
+            ],
+            "confirmed": true
+          },
+          "serialized": "{\"action\":\"saveInsuranceNotice\",\"employeeNo\":\"가상 값 480\",\"month\":\"2026-12\",\"requestId\":\"a0000000-0000-4000-8000-0000000001e2\",\"kind\":\"pension\",\"rowVersion\":null,\"basisAmount\":\"2026\",\"reference\":\"가상 값 484\",\"ordinaryAmount\":\"2026\",\"adjustments\":[{\"sourceMonth\":\"2026-12\",\"amount\":\"2026\",\"reference\":\"가상 값 488\"},{\"sourceMonth\":\"2026-12\",\"amount\":\"2026\",\"reference\":\"가상 값 491\"}],\"confirmed\":true}",
+          "sha256": "eb7416b0106db7b7856a94d396e1d3c0d7d3e7ca1056f36543e3b4f69b71ef65"
+        },
+        {
+          "name": "b0:null:basisAmount",
+          "body": {
+            "action": "saveInsuranceNotice",
+            "employeeNo": " 가상 값 480 ",
+            "month": "2026-12",
+            "requestId": "a0000000-0000-4000-8000-0000000001e2",
+            "kind": "pension",
+            "rowVersion": 1,
+            "basisAmount": null,
+            "reference": " 가상 값 484 ",
+            "ordinaryAmount": "2026",
+            "adjustments": [
+              {
+                "sourceMonth": "2026-12",
+                "amount": "2026",
+                "reference": " 가상 값 488 "
+              },
+              {
+                "sourceMonth": "2026-12",
+                "amount": "2026",
+                "reference": " 가상 값 491 "
+              }
+            ],
+            "confirmed": true
+          },
+          "serialized": "{\"action\":\"saveInsuranceNotice\",\"employeeNo\":\"가상 값 480\",\"month\":\"2026-12\",\"requestId\":\"a0000000-0000-4000-8000-0000000001e2\",\"kind\":\"pension\",\"rowVersion\":1,\"basisAmount\":null,\"reference\":\"가상 값 484\",\"ordinaryAmount\":\"2026\",\"adjustments\":[{\"sourceMonth\":\"2026-12\",\"amount\":\"2026\",\"reference\":\"가상 값 488\"},{\"sourceMonth\":\"2026-12\",\"amount\":\"2026\",\"reference\":\"가상 값 491\"}],\"confirmed\":true}",
+          "sha256": "dd7e002b5861932d96aeec8b51f049ee6c90a443fc22440b88076fe7891094af"
+        },
+        {
+          "name": "b0:reverse:adjustments",
+          "body": {
+            "action": "saveInsuranceNotice",
+            "employeeNo": " 가상 값 480 ",
+            "month": "2026-12",
+            "requestId": "a0000000-0000-4000-8000-0000000001e2",
+            "kind": "pension",
+            "rowVersion": 1,
+            "basisAmount": "2026",
+            "reference": " 가상 값 484 ",
+            "ordinaryAmount": "2026",
+            "adjustments": [
+              {
+                "sourceMonth": "2026-12",
+                "amount": "2026",
+                "reference": " 가상 값 491 "
+              },
+              {
+                "sourceMonth": "2026-12",
+                "amount": "2026",
+                "reference": " 가상 값 488 "
+              }
+            ],
+            "confirmed": true
+          },
+          "serialized": "{\"action\":\"saveInsuranceNotice\",\"employeeNo\":\"가상 값 480\",\"month\":\"2026-12\",\"requestId\":\"a0000000-0000-4000-8000-0000000001e2\",\"kind\":\"pension\",\"rowVersion\":1,\"basisAmount\":\"2026\",\"reference\":\"가상 값 484\",\"ordinaryAmount\":\"2026\",\"adjustments\":[{\"sourceMonth\":\"2026-12\",\"amount\":\"2026\",\"reference\":\"가상 값 491\"},{\"sourceMonth\":\"2026-12\",\"amount\":\"2026\",\"reference\":\"가상 값 488\"}],\"confirmed\":true}",
+          "sha256": "047f9f911d42ef5ee6e1ab5d7e80ab0db03d7a025ca02d755dce88889ace6a5b"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "payroll.saveItem",
+      "kind": "command",
+      "site": "packages/server/payroll/service.ts:848-914, :642-649",
+      "composition": "payrollCommand.safeParse(body).data 전체. calculate이고 withholding에 inputs가 있으면 quoteWithholding 결과로 재구성한 증빙(:878-906)",
+      "cases": [
+        {
+          "name": "b1:base",
+          "body": {
+            "action": "saveItem",
+            "requestId": "a0000000-0000-4000-8000-0000000001ec",
+            "employeeNo": " 가상 값 493 ",
+            "code": "AB_494",
+            "name": " 가상 값 495 ",
+            "kind": "earning",
+            "enabled": true,
+            "rowVersion": 1,
+            "accountCode": "2026",
+            "nonTaxable": "MEAL"
+          },
+          "serialized": "{\"action\":\"saveItem\",\"requestId\":\"a0000000-0000-4000-8000-0000000001ec\",\"employeeNo\":\"가상 값 493\",\"code\":\"AB_494\",\"name\":\"가상 값 495\",\"kind\":\"earning\",\"enabled\":true,\"rowVersion\":1,\"accountCode\":\"2026\",\"nonTaxable\":\"MEAL\"}",
+          "sha256": "1a4babb36362b695f8c1f1419b858e42015eb98148700aa324953c4b1b1118f4"
+        },
+        {
+          "name": "b1:null:rowVersion",
+          "body": {
+            "action": "saveItem",
+            "requestId": "a0000000-0000-4000-8000-0000000001ec",
+            "employeeNo": " 가상 값 493 ",
+            "code": "AB_494",
+            "name": " 가상 값 495 ",
+            "kind": "earning",
+            "enabled": true,
+            "rowVersion": null,
+            "accountCode": "2026",
+            "nonTaxable": "MEAL"
+          },
+          "serialized": "{\"action\":\"saveItem\",\"requestId\":\"a0000000-0000-4000-8000-0000000001ec\",\"employeeNo\":\"가상 값 493\",\"code\":\"AB_494\",\"name\":\"가상 값 495\",\"kind\":\"earning\",\"enabled\":true,\"rowVersion\":null,\"accountCode\":\"2026\",\"nonTaxable\":\"MEAL\"}",
+          "sha256": "4cc666743d65ce114af0f9a79210b36699b13ecf0759580867477793dbb74bc7"
+        },
+        {
+          "name": "b1:omit:accountCode",
+          "body": {
+            "action": "saveItem",
+            "requestId": "a0000000-0000-4000-8000-0000000001ec",
+            "employeeNo": " 가상 값 493 ",
+            "code": "AB_494",
+            "name": " 가상 값 495 ",
+            "kind": "earning",
+            "enabled": true,
+            "rowVersion": 1,
+            "nonTaxable": "MEAL"
+          },
+          "serialized": "{\"action\":\"saveItem\",\"requestId\":\"a0000000-0000-4000-8000-0000000001ec\",\"employeeNo\":\"가상 값 493\",\"code\":\"AB_494\",\"name\":\"가상 값 495\",\"kind\":\"earning\",\"enabled\":true,\"rowVersion\":1,\"nonTaxable\":\"MEAL\"}",
+          "sha256": "94deb2fe5bd2e5a44c8ae2dbce688a5fa311646dcd45f3691d983d9a49f67665"
+        },
+        {
+          "name": "b1:null:accountCode",
+          "body": {
+            "action": "saveItem",
+            "requestId": "a0000000-0000-4000-8000-0000000001ec",
+            "employeeNo": " 가상 값 493 ",
+            "code": "AB_494",
+            "name": " 가상 값 495 ",
+            "kind": "earning",
+            "enabled": true,
+            "rowVersion": 1,
+            "accountCode": null,
+            "nonTaxable": "MEAL"
+          },
+          "serialized": "{\"action\":\"saveItem\",\"requestId\":\"a0000000-0000-4000-8000-0000000001ec\",\"employeeNo\":\"가상 값 493\",\"code\":\"AB_494\",\"name\":\"가상 값 495\",\"kind\":\"earning\",\"enabled\":true,\"rowVersion\":1,\"accountCode\":null,\"nonTaxable\":\"MEAL\"}",
+          "sha256": "cce27282d948390145c7267f3b3530bc1d3409a853095e37541debd0e03cf939"
+        },
+        {
+          "name": "b1:omit:nonTaxable",
+          "body": {
+            "action": "saveItem",
+            "requestId": "a0000000-0000-4000-8000-0000000001ec",
+            "employeeNo": " 가상 값 493 ",
+            "code": "AB_494",
+            "name": " 가상 값 495 ",
+            "kind": "earning",
+            "enabled": true,
+            "rowVersion": 1,
+            "accountCode": "2026"
+          },
+          "serialized": "{\"action\":\"saveItem\",\"requestId\":\"a0000000-0000-4000-8000-0000000001ec\",\"employeeNo\":\"가상 값 493\",\"code\":\"AB_494\",\"name\":\"가상 값 495\",\"kind\":\"earning\",\"enabled\":true,\"rowVersion\":1,\"accountCode\":\"2026\"}",
+          "sha256": "669332ea5b31ad5a91f34022c7236518f515a0f07638f73fd7d09f67bcf3da37"
+        },
+        {
+          "name": "b1:null:nonTaxable",
+          "body": {
+            "action": "saveItem",
+            "requestId": "a0000000-0000-4000-8000-0000000001ec",
+            "employeeNo": " 가상 값 493 ",
+            "code": "AB_494",
+            "name": " 가상 값 495 ",
+            "kind": "earning",
+            "enabled": true,
+            "rowVersion": 1,
+            "accountCode": "2026",
+            "nonTaxable": null
+          },
+          "serialized": "{\"action\":\"saveItem\",\"requestId\":\"a0000000-0000-4000-8000-0000000001ec\",\"employeeNo\":\"가상 값 493\",\"code\":\"AB_494\",\"name\":\"가상 값 495\",\"kind\":\"earning\",\"enabled\":true,\"rowVersion\":1,\"accountCode\":\"2026\",\"nonTaxable\":null}",
+          "sha256": "37be6c24a0aeeb28e84b400750771ff9f1f0d7657a9e07cd17091ab805d1c126"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "payroll.calculate",
+      "kind": "command",
+      "site": "packages/server/payroll/service.ts:848-914, :642-649",
+      "composition": "payrollCommand.safeParse(body).data 전체. calculate이고 withholding에 inputs가 있으면 quoteWithholding 결과로 재구성한 증빙(:878-906)",
+      "cases": [
+        {
+          "name": "b2:base",
+          "body": {
+            "action": "calculate",
+            "employeeNo": " 가상 값 497 ",
+            "month": "2026-12",
+            "requestId": "a0000000-0000-4000-8000-0000000001f3",
+            "payDate": "2026-07-20",
+            "salaryBasisVersion": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "salaryProration": {
+              "version": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+              "amount": "2026",
+              "reference": " 가상 값 504 "
+            },
+            "statutoryVerification": " 가상 값 505 ",
+            "withholding": {
+              "inputs": {
+                "taxableMonthly": "2026",
+                "familyCount": 2,
+                "eligibleChildren": 1,
+                "rate": 80,
+                "regularResidentMain": true
+              },
+              "itemCode": "AB_507",
+              "expectedTax": "0",
+              "sourceSha256": "7b5acca8405fc40ddcc8524db65f067eb5eff267b5a8c2d1b2fde2c129490346",
+              "localTaxItemCode": "AB_510",
+              "overrideReason": " 가상 값 511 "
+            },
+            "insurance": [
+              {
+                "noticeId": "a0000000-0000-4000-8000-000000000200",
+                "itemCode": "AB_513"
+              },
+              {
+                "noticeId": "a0000000-0000-4000-8000-000000000202",
+                "itemCode": "AB_515"
+              }
+            ],
+            "rowVersion": 1,
+            "amounts": [
+              {
+                "code": "AB_516",
+                "amount": "2026",
+                "reason": " 가상 값 518 "
+              },
+              {
+                "code": "AB_519",
+                "amount": "2026",
+                "reason": " 가상 값 521 "
+              }
+            ]
+          },
+          "serialized": "{\"action\":\"calculate\",\"employeeNo\":\"가상 값 497\",\"month\":\"2026-12\",\"requestId\":\"a0000000-0000-4000-8000-0000000001f3\",\"payDate\":\"2026-07-20\",\"salaryBasisVersion\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"salaryProration\":{\"version\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"amount\":\"2026\",\"reference\":\"가상 값 504\"},\"statutoryVerification\":\"가상 값 505\",\"withholding\":{\"itemCode\":\"AB_507\",\"incomeTax\":\"0\",\"rate\":80,\"effectiveFrom\":\"2026-03-01\",\"sourceSha256\":\"7b5acca8405fc40ddcc8524db65f067eb5eff267b5a8c2d1b2fde2c129490346\",\"sourceUrl\":\"https://teht.hometax.go.kr/doc/sf/a/a/%EA%B7%BC%EB%A1%9C%EC%86%8C%EB%93%9D%20%EA%B0%84%EC%9D%B4%EC%84%B8%EC%95%A1%ED%91%9C_2026.03.01.xlsx\",\"source\":\"manual\",\"overrideReason\":\"가상 값 511\",\"localTaxItemCode\":\"AB_510\"},\"insurance\":[{\"noticeId\":\"a0000000-0000-4000-8000-000000000200\",\"itemCode\":\"AB_513\"},{\"noticeId\":\"a0000000-0000-4000-8000-000000000202\",\"itemCode\":\"AB_515\"}],\"rowVersion\":1,\"amounts\":[{\"code\":\"AB_516\",\"amount\":\"2026\",\"reason\":\"가상 값 518\"},{\"code\":\"AB_519\",\"amount\":\"2026\",\"reason\":\"가상 값 521\"}]}",
+          "sha256": "dd60d6d38784d1fd39e9091275acaab51c64b82a955fec1d619f75b01071a4f1"
+        },
+        {
+          "name": "b2:omit:salaryBasisVersion",
+          "body": {
+            "action": "calculate",
+            "employeeNo": " 가상 값 497 ",
+            "month": "2026-12",
+            "requestId": "a0000000-0000-4000-8000-0000000001f3",
+            "payDate": "2026-07-20",
+            "salaryProration": {
+              "version": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+              "amount": "2026",
+              "reference": " 가상 값 504 "
+            },
+            "statutoryVerification": " 가상 값 505 ",
+            "withholding": {
+              "inputs": {
+                "taxableMonthly": "2026",
+                "familyCount": 2,
+                "eligibleChildren": 1,
+                "rate": 80,
+                "regularResidentMain": true
+              },
+              "itemCode": "AB_507",
+              "expectedTax": "0",
+              "sourceSha256": "7b5acca8405fc40ddcc8524db65f067eb5eff267b5a8c2d1b2fde2c129490346",
+              "localTaxItemCode": "AB_510",
+              "overrideReason": " 가상 값 511 "
+            },
+            "insurance": [
+              {
+                "noticeId": "a0000000-0000-4000-8000-000000000200",
+                "itemCode": "AB_513"
+              },
+              {
+                "noticeId": "a0000000-0000-4000-8000-000000000202",
+                "itemCode": "AB_515"
+              }
+            ],
+            "rowVersion": 1,
+            "amounts": [
+              {
+                "code": "AB_516",
+                "amount": "2026",
+                "reason": " 가상 값 518 "
+              },
+              {
+                "code": "AB_519",
+                "amount": "2026",
+                "reason": " 가상 값 521 "
+              }
+            ]
+          },
+          "serialized": "{\"action\":\"calculate\",\"employeeNo\":\"가상 값 497\",\"month\":\"2026-12\",\"requestId\":\"a0000000-0000-4000-8000-0000000001f3\",\"payDate\":\"2026-07-20\",\"salaryProration\":{\"version\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"amount\":\"2026\",\"reference\":\"가상 값 504\"},\"statutoryVerification\":\"가상 값 505\",\"withholding\":{\"itemCode\":\"AB_507\",\"incomeTax\":\"0\",\"rate\":80,\"effectiveFrom\":\"2026-03-01\",\"sourceSha256\":\"7b5acca8405fc40ddcc8524db65f067eb5eff267b5a8c2d1b2fde2c129490346\",\"sourceUrl\":\"https://teht.hometax.go.kr/doc/sf/a/a/%EA%B7%BC%EB%A1%9C%EC%86%8C%EB%93%9D%20%EA%B0%84%EC%9D%B4%EC%84%B8%EC%95%A1%ED%91%9C_2026.03.01.xlsx\",\"source\":\"manual\",\"overrideReason\":\"가상 값 511\",\"localTaxItemCode\":\"AB_510\"},\"insurance\":[{\"noticeId\":\"a0000000-0000-4000-8000-000000000200\",\"itemCode\":\"AB_513\"},{\"noticeId\":\"a0000000-0000-4000-8000-000000000202\",\"itemCode\":\"AB_515\"}],\"rowVersion\":1,\"amounts\":[{\"code\":\"AB_516\",\"amount\":\"2026\",\"reason\":\"가상 값 518\"},{\"code\":\"AB_519\",\"amount\":\"2026\",\"reason\":\"가상 값 521\"}]}",
+          "sha256": "9e43fa411e5b19636455afe559a46255bd643c393e63f428c43c3903ad8d130d"
+        },
+        {
+          "name": "b2:omit:salaryProration",
+          "body": {
+            "action": "calculate",
+            "employeeNo": " 가상 값 497 ",
+            "month": "2026-12",
+            "requestId": "a0000000-0000-4000-8000-0000000001f3",
+            "payDate": "2026-07-20",
+            "salaryBasisVersion": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "statutoryVerification": " 가상 값 505 ",
+            "withholding": {
+              "inputs": {
+                "taxableMonthly": "2026",
+                "familyCount": 2,
+                "eligibleChildren": 1,
+                "rate": 80,
+                "regularResidentMain": true
+              },
+              "itemCode": "AB_507",
+              "expectedTax": "0",
+              "sourceSha256": "7b5acca8405fc40ddcc8524db65f067eb5eff267b5a8c2d1b2fde2c129490346",
+              "localTaxItemCode": "AB_510",
+              "overrideReason": " 가상 값 511 "
+            },
+            "insurance": [
+              {
+                "noticeId": "a0000000-0000-4000-8000-000000000200",
+                "itemCode": "AB_513"
+              },
+              {
+                "noticeId": "a0000000-0000-4000-8000-000000000202",
+                "itemCode": "AB_515"
+              }
+            ],
+            "rowVersion": 1,
+            "amounts": [
+              {
+                "code": "AB_516",
+                "amount": "2026",
+                "reason": " 가상 값 518 "
+              },
+              {
+                "code": "AB_519",
+                "amount": "2026",
+                "reason": " 가상 값 521 "
+              }
+            ]
+          },
+          "serialized": "{\"action\":\"calculate\",\"employeeNo\":\"가상 값 497\",\"month\":\"2026-12\",\"requestId\":\"a0000000-0000-4000-8000-0000000001f3\",\"payDate\":\"2026-07-20\",\"salaryBasisVersion\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"statutoryVerification\":\"가상 값 505\",\"withholding\":{\"itemCode\":\"AB_507\",\"incomeTax\":\"0\",\"rate\":80,\"effectiveFrom\":\"2026-03-01\",\"sourceSha256\":\"7b5acca8405fc40ddcc8524db65f067eb5eff267b5a8c2d1b2fde2c129490346\",\"sourceUrl\":\"https://teht.hometax.go.kr/doc/sf/a/a/%EA%B7%BC%EB%A1%9C%EC%86%8C%EB%93%9D%20%EA%B0%84%EC%9D%B4%EC%84%B8%EC%95%A1%ED%91%9C_2026.03.01.xlsx\",\"source\":\"manual\",\"overrideReason\":\"가상 값 511\",\"localTaxItemCode\":\"AB_510\"},\"insurance\":[{\"noticeId\":\"a0000000-0000-4000-8000-000000000200\",\"itemCode\":\"AB_513\"},{\"noticeId\":\"a0000000-0000-4000-8000-000000000202\",\"itemCode\":\"AB_515\"}],\"rowVersion\":1,\"amounts\":[{\"code\":\"AB_516\",\"amount\":\"2026\",\"reason\":\"가상 값 518\"},{\"code\":\"AB_519\",\"amount\":\"2026\",\"reason\":\"가상 값 521\"}]}",
+          "sha256": "b8b783a601925ccb53a989223dcea4d7b3792d1f8cc15b8af354bed688c0b93e"
+        },
+        {
+          "name": "b2:omit:withholding",
+          "body": {
+            "action": "calculate",
+            "employeeNo": " 가상 값 497 ",
+            "month": "2026-12",
+            "requestId": "a0000000-0000-4000-8000-0000000001f3",
+            "payDate": "2026-07-20",
+            "salaryBasisVersion": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "salaryProration": {
+              "version": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+              "amount": "2026",
+              "reference": " 가상 값 504 "
+            },
+            "statutoryVerification": " 가상 값 505 ",
+            "insurance": [
+              {
+                "noticeId": "a0000000-0000-4000-8000-000000000200",
+                "itemCode": "AB_513"
+              },
+              {
+                "noticeId": "a0000000-0000-4000-8000-000000000202",
+                "itemCode": "AB_515"
+              }
+            ],
+            "rowVersion": 1,
+            "amounts": [
+              {
+                "code": "AB_516",
+                "amount": "2026",
+                "reason": " 가상 값 518 "
+              },
+              {
+                "code": "AB_519",
+                "amount": "2026",
+                "reason": " 가상 값 521 "
+              }
+            ]
+          },
+          "serialized": "{\"action\":\"calculate\",\"employeeNo\":\"가상 값 497\",\"month\":\"2026-12\",\"requestId\":\"a0000000-0000-4000-8000-0000000001f3\",\"payDate\":\"2026-07-20\",\"salaryBasisVersion\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"salaryProration\":{\"version\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"amount\":\"2026\",\"reference\":\"가상 값 504\"},\"statutoryVerification\":\"가상 값 505\",\"insurance\":[{\"noticeId\":\"a0000000-0000-4000-8000-000000000200\",\"itemCode\":\"AB_513\"},{\"noticeId\":\"a0000000-0000-4000-8000-000000000202\",\"itemCode\":\"AB_515\"}],\"rowVersion\":1,\"amounts\":[{\"code\":\"AB_516\",\"amount\":\"2026\",\"reason\":\"가상 값 518\"},{\"code\":\"AB_519\",\"amount\":\"2026\",\"reason\":\"가상 값 521\"}]}",
+          "sha256": "e618d6e9c08b422a0a488f43acd185cdf737ddbc0ecda8835270834747bf8599"
+        },
+        {
+          "name": "b2:omit:withholding.localTaxItemCode",
+          "body": {
+            "action": "calculate",
+            "employeeNo": " 가상 값 497 ",
+            "month": "2026-12",
+            "requestId": "a0000000-0000-4000-8000-0000000001f3",
+            "payDate": "2026-07-20",
+            "salaryBasisVersion": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "salaryProration": {
+              "version": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+              "amount": "2026",
+              "reference": " 가상 값 504 "
+            },
+            "statutoryVerification": " 가상 값 505 ",
+            "withholding": {
+              "inputs": {
+                "taxableMonthly": "2026",
+                "familyCount": 2,
+                "eligibleChildren": 1,
+                "rate": 80,
+                "regularResidentMain": true
+              },
+              "itemCode": "AB_507",
+              "expectedTax": "0",
+              "sourceSha256": "7b5acca8405fc40ddcc8524db65f067eb5eff267b5a8c2d1b2fde2c129490346",
+              "overrideReason": " 가상 값 511 "
+            },
+            "insurance": [
+              {
+                "noticeId": "a0000000-0000-4000-8000-000000000200",
+                "itemCode": "AB_513"
+              },
+              {
+                "noticeId": "a0000000-0000-4000-8000-000000000202",
+                "itemCode": "AB_515"
+              }
+            ],
+            "rowVersion": 1,
+            "amounts": [
+              {
+                "code": "AB_516",
+                "amount": "2026",
+                "reason": " 가상 값 518 "
+              },
+              {
+                "code": "AB_519",
+                "amount": "2026",
+                "reason": " 가상 값 521 "
+              }
+            ]
+          },
+          "serialized": "{\"action\":\"calculate\",\"employeeNo\":\"가상 값 497\",\"month\":\"2026-12\",\"requestId\":\"a0000000-0000-4000-8000-0000000001f3\",\"payDate\":\"2026-07-20\",\"salaryBasisVersion\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"salaryProration\":{\"version\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"amount\":\"2026\",\"reference\":\"가상 값 504\"},\"statutoryVerification\":\"가상 값 505\",\"withholding\":{\"itemCode\":\"AB_507\",\"incomeTax\":\"0\",\"rate\":80,\"effectiveFrom\":\"2026-03-01\",\"sourceSha256\":\"7b5acca8405fc40ddcc8524db65f067eb5eff267b5a8c2d1b2fde2c129490346\",\"sourceUrl\":\"https://teht.hometax.go.kr/doc/sf/a/a/%EA%B7%BC%EB%A1%9C%EC%86%8C%EB%93%9D%20%EA%B0%84%EC%9D%B4%EC%84%B8%EC%95%A1%ED%91%9C_2026.03.01.xlsx\",\"source\":\"manual\",\"overrideReason\":\"가상 값 511\"},\"insurance\":[{\"noticeId\":\"a0000000-0000-4000-8000-000000000200\",\"itemCode\":\"AB_513\"},{\"noticeId\":\"a0000000-0000-4000-8000-000000000202\",\"itemCode\":\"AB_515\"}],\"rowVersion\":1,\"amounts\":[{\"code\":\"AB_516\",\"amount\":\"2026\",\"reason\":\"가상 값 518\"},{\"code\":\"AB_519\",\"amount\":\"2026\",\"reason\":\"가상 값 521\"}]}",
+          "sha256": "02f296efee857d252da16787d5bc77453a76335bbce70d6d1b8c0a08167e31c9"
+        },
+        {
+          "name": "b2:omit:withholding.overrideReason",
+          "body": {
+            "action": "calculate",
+            "employeeNo": " 가상 값 497 ",
+            "month": "2026-12",
+            "requestId": "a0000000-0000-4000-8000-0000000001f3",
+            "payDate": "2026-07-20",
+            "salaryBasisVersion": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "salaryProration": {
+              "version": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+              "amount": "2026",
+              "reference": " 가상 값 504 "
+            },
+            "statutoryVerification": " 가상 값 505 ",
+            "withholding": {
+              "inputs": {
+                "taxableMonthly": "2026",
+                "familyCount": 2,
+                "eligibleChildren": 1,
+                "rate": 80,
+                "regularResidentMain": true
+              },
+              "itemCode": "AB_507",
+              "expectedTax": "0",
+              "sourceSha256": "7b5acca8405fc40ddcc8524db65f067eb5eff267b5a8c2d1b2fde2c129490346",
+              "localTaxItemCode": "AB_510"
+            },
+            "insurance": [
+              {
+                "noticeId": "a0000000-0000-4000-8000-000000000200",
+                "itemCode": "AB_513"
+              },
+              {
+                "noticeId": "a0000000-0000-4000-8000-000000000202",
+                "itemCode": "AB_515"
+              }
+            ],
+            "rowVersion": 1,
+            "amounts": [
+              {
+                "code": "AB_516",
+                "amount": "2026",
+                "reason": " 가상 값 518 "
+              },
+              {
+                "code": "AB_519",
+                "amount": "2026",
+                "reason": " 가상 값 521 "
+              }
+            ]
+          },
+          "serialized": "{\"action\":\"calculate\",\"employeeNo\":\"가상 값 497\",\"month\":\"2026-12\",\"requestId\":\"a0000000-0000-4000-8000-0000000001f3\",\"payDate\":\"2026-07-20\",\"salaryBasisVersion\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"salaryProration\":{\"version\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"amount\":\"2026\",\"reference\":\"가상 값 504\"},\"statutoryVerification\":\"가상 값 505\",\"withholding\":{\"itemCode\":\"AB_507\",\"incomeTax\":\"0\",\"rate\":80,\"effectiveFrom\":\"2026-03-01\",\"sourceSha256\":\"7b5acca8405fc40ddcc8524db65f067eb5eff267b5a8c2d1b2fde2c129490346\",\"sourceUrl\":\"https://teht.hometax.go.kr/doc/sf/a/a/%EA%B7%BC%EB%A1%9C%EC%86%8C%EB%93%9D%20%EA%B0%84%EC%9D%B4%EC%84%B8%EC%95%A1%ED%91%9C_2026.03.01.xlsx\",\"source\":\"manual\",\"localTaxItemCode\":\"AB_510\"},\"insurance\":[{\"noticeId\":\"a0000000-0000-4000-8000-000000000200\",\"itemCode\":\"AB_513\"},{\"noticeId\":\"a0000000-0000-4000-8000-000000000202\",\"itemCode\":\"AB_515\"}],\"rowVersion\":1,\"amounts\":[{\"code\":\"AB_516\",\"amount\":\"2026\",\"reason\":\"가상 값 518\"},{\"code\":\"AB_519\",\"amount\":\"2026\",\"reason\":\"가상 값 521\"}]}",
+          "sha256": "936d05dfbdcfaf0ce948598b7bfda970e7e86661be4f9d536ec17ae5ce1a77e6"
+        },
+        {
+          "name": "b2:omit:insurance",
+          "body": {
+            "action": "calculate",
+            "employeeNo": " 가상 값 497 ",
+            "month": "2026-12",
+            "requestId": "a0000000-0000-4000-8000-0000000001f3",
+            "payDate": "2026-07-20",
+            "salaryBasisVersion": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "salaryProration": {
+              "version": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+              "amount": "2026",
+              "reference": " 가상 값 504 "
+            },
+            "statutoryVerification": " 가상 값 505 ",
+            "withholding": {
+              "inputs": {
+                "taxableMonthly": "2026",
+                "familyCount": 2,
+                "eligibleChildren": 1,
+                "rate": 80,
+                "regularResidentMain": true
+              },
+              "itemCode": "AB_507",
+              "expectedTax": "0",
+              "sourceSha256": "7b5acca8405fc40ddcc8524db65f067eb5eff267b5a8c2d1b2fde2c129490346",
+              "localTaxItemCode": "AB_510",
+              "overrideReason": " 가상 값 511 "
+            },
+            "rowVersion": 1,
+            "amounts": [
+              {
+                "code": "AB_516",
+                "amount": "2026",
+                "reason": " 가상 값 518 "
+              },
+              {
+                "code": "AB_519",
+                "amount": "2026",
+                "reason": " 가상 값 521 "
+              }
+            ]
+          },
+          "serialized": "{\"action\":\"calculate\",\"employeeNo\":\"가상 값 497\",\"month\":\"2026-12\",\"requestId\":\"a0000000-0000-4000-8000-0000000001f3\",\"payDate\":\"2026-07-20\",\"salaryBasisVersion\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"salaryProration\":{\"version\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"amount\":\"2026\",\"reference\":\"가상 값 504\"},\"statutoryVerification\":\"가상 값 505\",\"withholding\":{\"itemCode\":\"AB_507\",\"incomeTax\":\"0\",\"rate\":80,\"effectiveFrom\":\"2026-03-01\",\"sourceSha256\":\"7b5acca8405fc40ddcc8524db65f067eb5eff267b5a8c2d1b2fde2c129490346\",\"sourceUrl\":\"https://teht.hometax.go.kr/doc/sf/a/a/%EA%B7%BC%EB%A1%9C%EC%86%8C%EB%93%9D%20%EA%B0%84%EC%9D%B4%EC%84%B8%EC%95%A1%ED%91%9C_2026.03.01.xlsx\",\"source\":\"manual\",\"overrideReason\":\"가상 값 511\",\"localTaxItemCode\":\"AB_510\"},\"rowVersion\":1,\"amounts\":[{\"code\":\"AB_516\",\"amount\":\"2026\",\"reason\":\"가상 값 518\"},{\"code\":\"AB_519\",\"amount\":\"2026\",\"reason\":\"가상 값 521\"}]}",
+          "sha256": "927312c17210f49b289e30d02c247e4048959b6d4c6ed6d060edd041e9a8b51d"
+        },
+        {
+          "name": "b2:reverse:insurance",
+          "body": {
+            "action": "calculate",
+            "employeeNo": " 가상 값 497 ",
+            "month": "2026-12",
+            "requestId": "a0000000-0000-4000-8000-0000000001f3",
+            "payDate": "2026-07-20",
+            "salaryBasisVersion": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "salaryProration": {
+              "version": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+              "amount": "2026",
+              "reference": " 가상 값 504 "
+            },
+            "statutoryVerification": " 가상 값 505 ",
+            "withholding": {
+              "inputs": {
+                "taxableMonthly": "2026",
+                "familyCount": 2,
+                "eligibleChildren": 1,
+                "rate": 80,
+                "regularResidentMain": true
+              },
+              "itemCode": "AB_507",
+              "expectedTax": "0",
+              "sourceSha256": "7b5acca8405fc40ddcc8524db65f067eb5eff267b5a8c2d1b2fde2c129490346",
+              "localTaxItemCode": "AB_510",
+              "overrideReason": " 가상 값 511 "
+            },
+            "insurance": [
+              {
+                "noticeId": "a0000000-0000-4000-8000-000000000202",
+                "itemCode": "AB_515"
+              },
+              {
+                "noticeId": "a0000000-0000-4000-8000-000000000200",
+                "itemCode": "AB_513"
+              }
+            ],
+            "rowVersion": 1,
+            "amounts": [
+              {
+                "code": "AB_516",
+                "amount": "2026",
+                "reason": " 가상 값 518 "
+              },
+              {
+                "code": "AB_519",
+                "amount": "2026",
+                "reason": " 가상 값 521 "
+              }
+            ]
+          },
+          "serialized": "{\"action\":\"calculate\",\"employeeNo\":\"가상 값 497\",\"month\":\"2026-12\",\"requestId\":\"a0000000-0000-4000-8000-0000000001f3\",\"payDate\":\"2026-07-20\",\"salaryBasisVersion\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"salaryProration\":{\"version\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"amount\":\"2026\",\"reference\":\"가상 값 504\"},\"statutoryVerification\":\"가상 값 505\",\"withholding\":{\"itemCode\":\"AB_507\",\"incomeTax\":\"0\",\"rate\":80,\"effectiveFrom\":\"2026-03-01\",\"sourceSha256\":\"7b5acca8405fc40ddcc8524db65f067eb5eff267b5a8c2d1b2fde2c129490346\",\"sourceUrl\":\"https://teht.hometax.go.kr/doc/sf/a/a/%EA%B7%BC%EB%A1%9C%EC%86%8C%EB%93%9D%20%EA%B0%84%EC%9D%B4%EC%84%B8%EC%95%A1%ED%91%9C_2026.03.01.xlsx\",\"source\":\"manual\",\"overrideReason\":\"가상 값 511\",\"localTaxItemCode\":\"AB_510\"},\"insurance\":[{\"noticeId\":\"a0000000-0000-4000-8000-000000000202\",\"itemCode\":\"AB_515\"},{\"noticeId\":\"a0000000-0000-4000-8000-000000000200\",\"itemCode\":\"AB_513\"}],\"rowVersion\":1,\"amounts\":[{\"code\":\"AB_516\",\"amount\":\"2026\",\"reason\":\"가상 값 518\"},{\"code\":\"AB_519\",\"amount\":\"2026\",\"reason\":\"가상 값 521\"}]}",
+          "sha256": "24dffb4ee657312e7edcdc410406f1d8bc94644933adaaea9f8e9aa0246141f4"
+        },
+        {
+          "name": "b2:null:rowVersion",
+          "body": {
+            "action": "calculate",
+            "employeeNo": " 가상 값 497 ",
+            "month": "2026-12",
+            "requestId": "a0000000-0000-4000-8000-0000000001f3",
+            "payDate": "2026-07-20",
+            "salaryBasisVersion": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "salaryProration": {
+              "version": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+              "amount": "2026",
+              "reference": " 가상 값 504 "
+            },
+            "statutoryVerification": " 가상 값 505 ",
+            "withholding": {
+              "inputs": {
+                "taxableMonthly": "2026",
+                "familyCount": 2,
+                "eligibleChildren": 1,
+                "rate": 80,
+                "regularResidentMain": true
+              },
+              "itemCode": "AB_507",
+              "expectedTax": "0",
+              "sourceSha256": "7b5acca8405fc40ddcc8524db65f067eb5eff267b5a8c2d1b2fde2c129490346",
+              "localTaxItemCode": "AB_510",
+              "overrideReason": " 가상 값 511 "
+            },
+            "insurance": [
+              {
+                "noticeId": "a0000000-0000-4000-8000-000000000200",
+                "itemCode": "AB_513"
+              },
+              {
+                "noticeId": "a0000000-0000-4000-8000-000000000202",
+                "itemCode": "AB_515"
+              }
+            ],
+            "rowVersion": null,
+            "amounts": [
+              {
+                "code": "AB_516",
+                "amount": "2026",
+                "reason": " 가상 값 518 "
+              },
+              {
+                "code": "AB_519",
+                "amount": "2026",
+                "reason": " 가상 값 521 "
+              }
+            ]
+          },
+          "serialized": "{\"action\":\"calculate\",\"employeeNo\":\"가상 값 497\",\"month\":\"2026-12\",\"requestId\":\"a0000000-0000-4000-8000-0000000001f3\",\"payDate\":\"2026-07-20\",\"salaryBasisVersion\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"salaryProration\":{\"version\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"amount\":\"2026\",\"reference\":\"가상 값 504\"},\"statutoryVerification\":\"가상 값 505\",\"withholding\":{\"itemCode\":\"AB_507\",\"incomeTax\":\"0\",\"rate\":80,\"effectiveFrom\":\"2026-03-01\",\"sourceSha256\":\"7b5acca8405fc40ddcc8524db65f067eb5eff267b5a8c2d1b2fde2c129490346\",\"sourceUrl\":\"https://teht.hometax.go.kr/doc/sf/a/a/%EA%B7%BC%EB%A1%9C%EC%86%8C%EB%93%9D%20%EA%B0%84%EC%9D%B4%EC%84%B8%EC%95%A1%ED%91%9C_2026.03.01.xlsx\",\"source\":\"manual\",\"overrideReason\":\"가상 값 511\",\"localTaxItemCode\":\"AB_510\"},\"insurance\":[{\"noticeId\":\"a0000000-0000-4000-8000-000000000200\",\"itemCode\":\"AB_513\"},{\"noticeId\":\"a0000000-0000-4000-8000-000000000202\",\"itemCode\":\"AB_515\"}],\"rowVersion\":null,\"amounts\":[{\"code\":\"AB_516\",\"amount\":\"2026\",\"reason\":\"가상 값 518\"},{\"code\":\"AB_519\",\"amount\":\"2026\",\"reason\":\"가상 값 521\"}]}",
+          "sha256": "ace0df9fdf52833e7bfa983376759dd98dd3e71545a9fd3058bd827abc333460"
+        },
+        {
+          "name": "b2:reverse:amounts",
+          "body": {
+            "action": "calculate",
+            "employeeNo": " 가상 값 497 ",
+            "month": "2026-12",
+            "requestId": "a0000000-0000-4000-8000-0000000001f3",
+            "payDate": "2026-07-20",
+            "salaryBasisVersion": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "salaryProration": {
+              "version": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+              "amount": "2026",
+              "reference": " 가상 값 504 "
+            },
+            "statutoryVerification": " 가상 값 505 ",
+            "withholding": {
+              "inputs": {
+                "taxableMonthly": "2026",
+                "familyCount": 2,
+                "eligibleChildren": 1,
+                "rate": 80,
+                "regularResidentMain": true
+              },
+              "itemCode": "AB_507",
+              "expectedTax": "0",
+              "sourceSha256": "7b5acca8405fc40ddcc8524db65f067eb5eff267b5a8c2d1b2fde2c129490346",
+              "localTaxItemCode": "AB_510",
+              "overrideReason": " 가상 값 511 "
+            },
+            "insurance": [
+              {
+                "noticeId": "a0000000-0000-4000-8000-000000000200",
+                "itemCode": "AB_513"
+              },
+              {
+                "noticeId": "a0000000-0000-4000-8000-000000000202",
+                "itemCode": "AB_515"
+              }
+            ],
+            "rowVersion": 1,
+            "amounts": [
+              {
+                "code": "AB_519",
+                "amount": "2026",
+                "reason": " 가상 값 521 "
+              },
+              {
+                "code": "AB_516",
+                "amount": "2026",
+                "reason": " 가상 값 518 "
+              }
+            ]
+          },
+          "serialized": "{\"action\":\"calculate\",\"employeeNo\":\"가상 값 497\",\"month\":\"2026-12\",\"requestId\":\"a0000000-0000-4000-8000-0000000001f3\",\"payDate\":\"2026-07-20\",\"salaryBasisVersion\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"salaryProration\":{\"version\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\",\"amount\":\"2026\",\"reference\":\"가상 값 504\"},\"statutoryVerification\":\"가상 값 505\",\"withholding\":{\"itemCode\":\"AB_507\",\"incomeTax\":\"0\",\"rate\":80,\"effectiveFrom\":\"2026-03-01\",\"sourceSha256\":\"7b5acca8405fc40ddcc8524db65f067eb5eff267b5a8c2d1b2fde2c129490346\",\"sourceUrl\":\"https://teht.hometax.go.kr/doc/sf/a/a/%EA%B7%BC%EB%A1%9C%EC%86%8C%EB%93%9D%20%EA%B0%84%EC%9D%B4%EC%84%B8%EC%95%A1%ED%91%9C_2026.03.01.xlsx\",\"source\":\"manual\",\"overrideReason\":\"가상 값 511\",\"localTaxItemCode\":\"AB_510\"},\"insurance\":[{\"noticeId\":\"a0000000-0000-4000-8000-000000000200\",\"itemCode\":\"AB_513\"},{\"noticeId\":\"a0000000-0000-4000-8000-000000000202\",\"itemCode\":\"AB_515\"}],\"rowVersion\":1,\"amounts\":[{\"code\":\"AB_519\",\"amount\":\"2026\",\"reason\":\"가상 값 521\"},{\"code\":\"AB_516\",\"amount\":\"2026\",\"reason\":\"가상 값 518\"}]}",
+          "sha256": "bedefe774d16f1582bc4b9f1975857b32cb2ced552fd71f7921e8e10f680c3f2"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "payroll.finalize",
+      "kind": "command",
+      "site": "packages/server/payroll/service.ts:848-914, :642-649",
+      "composition": "payrollCommand.safeParse(body).data 전체. calculate이고 withholding에 inputs가 있으면 quoteWithholding 결과로 재구성한 증빙(:878-906)",
+      "cases": [
+        {
+          "name": "b3:base",
+          "body": {
+            "action": "finalize",
+            "employeeNo": " 가상 값 522 ",
+            "month": "2026-12",
+            "requestId": "a0000000-0000-4000-8000-00000000020c",
+            "rowVersion": 1,
+            "reviewed": true
+          },
+          "serialized": "{\"action\":\"finalize\",\"employeeNo\":\"가상 값 522\",\"month\":\"2026-12\",\"requestId\":\"a0000000-0000-4000-8000-00000000020c\",\"rowVersion\":1,\"reviewed\":true}",
+          "sha256": "d60c2dfb88c56c37a6d2af8aa5736efafc8062a8c351d7505cf0a4e9e5b2d959"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "payroll.finalizeBatch",
+      "kind": "command",
+      "site": "packages/server/payroll/service.ts:848-914, :642-649",
+      "composition": "payrollCommand.safeParse(body).data 전체. calculate이고 withholding에 inputs가 있으면 quoteWithholding 결과로 재구성한 증빙(:878-906)",
+      "cases": [
+        {
+          "name": "b4:base",
+          "body": {
+            "action": "finalizeBatch",
+            "requestId": "a0000000-0000-4000-8000-00000000020d",
+            "orgId": "a0000000-0000-4000-8000-00000000020e",
+            "month": "2026-12",
+            "rows": [
+              {
+                "employeeNo": " 가상 값 528 ",
+                "rowVersion": 1,
+                "reviewed": true
+              },
+              {
+                "employeeNo": " 가상 값 529 ",
+                "rowVersion": 1,
+                "reviewed": true
+              }
+            ]
+          },
+          "serialized": "{\"action\":\"finalizeBatch\",\"requestId\":\"a0000000-0000-4000-8000-00000000020d\",\"orgId\":\"a0000000-0000-4000-8000-00000000020e\",\"month\":\"2026-12\",\"rows\":[{\"employeeNo\":\"가상 값 528\",\"rowVersion\":1,\"reviewed\":true},{\"employeeNo\":\"가상 값 529\",\"rowVersion\":1,\"reviewed\":true}]}",
+          "sha256": "7a3fb0081b8e72f13c6080e6e8e914a7dd35cc3a5fc71743f827a4f94de3c411"
+        },
+        {
+          "name": "b4:reverse:rows",
+          "body": {
+            "action": "finalizeBatch",
+            "requestId": "a0000000-0000-4000-8000-00000000020d",
+            "orgId": "a0000000-0000-4000-8000-00000000020e",
+            "month": "2026-12",
+            "rows": [
+              {
+                "employeeNo": " 가상 값 529 ",
+                "rowVersion": 1,
+                "reviewed": true
+              },
+              {
+                "employeeNo": " 가상 값 528 ",
+                "rowVersion": 1,
+                "reviewed": true
+              }
+            ]
+          },
+          "serialized": "{\"action\":\"finalizeBatch\",\"requestId\":\"a0000000-0000-4000-8000-00000000020d\",\"orgId\":\"a0000000-0000-4000-8000-00000000020e\",\"month\":\"2026-12\",\"rows\":[{\"employeeNo\":\"가상 값 529\",\"rowVersion\":1,\"reviewed\":true},{\"employeeNo\":\"가상 값 528\",\"rowVersion\":1,\"reviewed\":true}]}",
+          "sha256": "b17dfb943aac7060bacf05caeacc5434f215344d37455357ee6a5d58aafe436d"
+        }
+      ],
+      "rejectedVariants": []
+    }
+  ]
+}

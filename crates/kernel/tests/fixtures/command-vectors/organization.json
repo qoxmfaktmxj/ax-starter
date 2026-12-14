@@ -1,0 +1,39 @@
+{
+  "module": "organization",
+  "generatedBy": "scripts/command-vectors.mjs",
+  "operations": [
+    {
+      "operation": "organization.update",
+      "kind": "inline",
+      "site": "apps/web/app/api/organization/route.ts:30, packages/server/organization/service.ts:254-257",
+      "composition": "[kind, targetId, employeeId, rowVersion]",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000339",
+            "kind": "account",
+            "targetId": "a0000000-0000-4000-8000-00000000033a",
+            "employeeId": "a0000000-0000-4000-8000-00000000033b",
+            "rowVersion": 1
+          },
+          "serialized": "[\"account\",\"a0000000-0000-4000-8000-00000000033a\",\"a0000000-0000-4000-8000-00000000033b\",1]",
+          "sha256": "2b4a4e26c378cdf2d2eee965fc0c33db0c1fd5d9371784e123139ac8e26f9150"
+        },
+        {
+          "name": "b0:null:employeeId",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000339",
+            "kind": "account",
+            "targetId": "a0000000-0000-4000-8000-00000000033a",
+            "employeeId": null,
+            "rowVersion": 1
+          },
+          "serialized": "[\"account\",\"a0000000-0000-4000-8000-00000000033a\",null,1]",
+          "sha256": "b2a572b910bd7c14d4e95384bcc1717c4f48cdf2dc69bf95f0489599931b3d1c"
+        }
+      ],
+      "rejectedVariants": []
+    }
+  ]
+}

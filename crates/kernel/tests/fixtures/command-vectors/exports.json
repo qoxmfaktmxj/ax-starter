@@ -1,0 +1,43 @@
+{
+  "module": "exports",
+  "generatedBy": "scripts/command-vectors.mjs",
+  "operations": [
+    {
+      "operation": "export",
+      "kind": "outside",
+      "site": "apps/web/app/api/exports/route.ts:16, packages/server/exports/service.ts:22-30",
+      "composition": "{ format, query, selectedIds } (export_jobs.payload_hash)",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-0000000003b6",
+            "format": "xlsx",
+            "selectedIds": [
+              "a0000000-0000-4000-8000-0000000003ba",
+              "a0000000-0000-4000-8000-0000000003bb"
+            ]
+          },
+          "serialized": "{\"format\":\"xlsx\",\"selectedIds\":[\"a0000000-0000-4000-8000-0000000003ba\",\"a0000000-0000-4000-8000-0000000003bb\"]}",
+          "sha256": "c8e60cbd6733ce39f911e604b30e73abf5ec96357c9052dc9ea4c8db16b9add0"
+        },
+        {
+          "name": "b0:reverse:selectedIds",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-0000000003b6",
+            "format": "xlsx",
+            "selectedIds": [
+              "a0000000-0000-4000-8000-0000000003bb",
+              "a0000000-0000-4000-8000-0000000003ba"
+            ]
+          },
+          "serialized": "{\"format\":\"xlsx\",\"selectedIds\":[\"a0000000-0000-4000-8000-0000000003bb\",\"a0000000-0000-4000-8000-0000000003ba\"]}",
+          "sha256": "8d1f24b0fb045560178f1f15a7d75110b17b3331aa9e51f70d6d47abf1e42f7e"
+        }
+      ],
+      "rejectedVariants": [
+        "b0:omit:selectedIds"
+      ]
+    }
+  ]
+}

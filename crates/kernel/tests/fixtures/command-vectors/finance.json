@@ -1,0 +1,391 @@
+{
+  "module": "finance",
+  "generatedBy": "scripts/command-vectors.mjs",
+  "operations": [
+    {
+      "operation": "finance.bank.register",
+      "kind": "command",
+      "site": "packages/server/finance/bank.ts:181-189",
+      "composition": "parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "accountId": "a0000000-0000-4000-8000-00000000004c",
+            "requestId": "a0000000-0000-4000-8000-00000000004d",
+            "transactionDate": "2026-03-20",
+            "reference": " 가상 값 79 ",
+            "direction": "DEPOSIT",
+            "amount": "2026"
+          },
+          "serialized": "{\"accountId\":\"a0000000-0000-4000-8000-00000000004c\",\"requestId\":\"a0000000-0000-4000-8000-00000000004d\",\"transactionDate\":\"2026-03-20\",\"reference\":\"가상 값 79\",\"direction\":\"DEPOSIT\",\"amount\":\"2026\"}",
+          "sha256": "63918c9caa6739905d69a53f8cda80189e63fe08405001bb48c548f981b8c024"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "finance.bank.match",
+      "kind": "command",
+      "site": "packages/server/finance/bank.ts:275-283",
+      "composition": "parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "id": "a0000000-0000-4000-8000-000000000051",
+            "rowVersion": 1,
+            "requestId": "a0000000-0000-4000-8000-000000000052",
+            "ledgerId": "a0000000-0000-4000-8000-000000000053"
+          },
+          "serialized": "{\"id\":\"a0000000-0000-4000-8000-000000000051\",\"rowVersion\":1,\"requestId\":\"a0000000-0000-4000-8000-000000000052\",\"ledgerId\":\"a0000000-0000-4000-8000-000000000053\"}",
+          "sha256": "eeb312b2fef197ee2208a071465d87185e866393c39b99f865ef09dcf13e319f"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "finance.credit.issue",
+      "kind": "command",
+      "site": "packages/server/finance/credits.ts:275-283",
+      "composition": "parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000054",
+            "returnLineId": "a0000000-0000-4000-8000-000000000055",
+            "quantity": "2026",
+            "postingDate": "2026-03-29",
+            "description": " 가상 값 88 "
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000054\",\"returnLineId\":\"a0000000-0000-4000-8000-000000000055\",\"quantity\":\"2026\",\"postingDate\":\"2026-03-29\",\"description\":\"가상 값 88\"}",
+          "sha256": "6196d2f8b6ed6c232bd78096d26197da34cffa57f06a1e867e4523ae0a6965c7"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "finance.credit.allocate",
+      "kind": "command",
+      "site": "packages/server/finance/credits.ts:400-408",
+      "composition": "parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "id": "a0000000-0000-4000-8000-000000000059",
+            "rowVersion": 1,
+            "requestId": "a0000000-0000-4000-8000-00000000005a",
+            "invoiceId": "a0000000-0000-4000-8000-00000000005b",
+            "invoiceRowVersion": 1,
+            "amount": "2026",
+            "postingDate": "2026-04-04"
+          },
+          "serialized": "{\"id\":\"a0000000-0000-4000-8000-000000000059\",\"rowVersion\":1,\"requestId\":\"a0000000-0000-4000-8000-00000000005a\",\"invoiceId\":\"a0000000-0000-4000-8000-00000000005b\",\"invoiceRowVersion\":1,\"amount\":\"2026\",\"postingDate\":\"2026-04-04\"}",
+          "sha256": "2ab5c4d7ce498b5c824a3ab7ffea6c2294ffcc1a5b293eb921e3f731008d647e"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "finance.credit.refund",
+      "kind": "command",
+      "site": "packages/server/finance/credits.ts:485-493",
+      "composition": "parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "id": "a0000000-0000-4000-8000-00000000005e",
+            "rowVersion": 1,
+            "requestId": "a0000000-0000-4000-8000-00000000005f",
+            "bankAccountId": "a0000000-0000-4000-8000-000000000060",
+            "amount": "2026",
+            "postingDate": "2026-04-09",
+            "description": " 가상 값 99 "
+          },
+          "serialized": "{\"id\":\"a0000000-0000-4000-8000-00000000005e\",\"rowVersion\":1,\"requestId\":\"a0000000-0000-4000-8000-00000000005f\",\"bankAccountId\":\"a0000000-0000-4000-8000-000000000060\",\"amount\":\"2026\",\"postingDate\":\"2026-04-09\",\"description\":\"가상 값 99\"}",
+          "sha256": "0fa8b6d1cd54e0ea41ecdf0c520a0668be6baa60f89767b7c3112e416268c18c"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "finance.period.review",
+      "kind": "command",
+      "site": "packages/server/finance/periods.ts:182-190",
+      "composition": "parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "month": "2026-12",
+            "requestId": "a0000000-0000-4000-8000-000000000065"
+          },
+          "serialized": "{\"month\":\"2026-12\",\"requestId\":\"a0000000-0000-4000-8000-000000000065\"}",
+          "sha256": "0fd3f0eecc82c4d64c9a76efcadeded52b2621439996da8377c16f232235c579"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "finance.period.close",
+      "kind": "command",
+      "site": "packages/server/finance/periods.ts:224-232",
+      "composition": "parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "month": "2026-12",
+            "requestId": "a0000000-0000-4000-8000-000000000067",
+            "rowVersion": 1
+          },
+          "serialized": "{\"month\":\"2026-12\",\"requestId\":\"a0000000-0000-4000-8000-000000000067\",\"rowVersion\":1}",
+          "sha256": "3c8d46659976ddc4787c29f149bc5be3a6b8d80e79fa59adcba255eac25fe7ef"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "finance.account.save",
+      "kind": "command",
+      "site": "packages/server/finance/service.ts:123-131",
+      "composition": "parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000068",
+            "code": "2026",
+            "name": " 가상 값 106 ",
+            "type": "ASSET",
+            "active": true,
+            "isBank": true,
+            "id": "a0000000-0000-4000-8000-00000000006b",
+            "rowVersion": 1
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000068\",\"code\":\"2026\",\"name\":\"가상 값 106\",\"type\":\"ASSET\",\"active\":true,\"isBank\":true,\"id\":\"a0000000-0000-4000-8000-00000000006b\",\"rowVersion\":1}",
+          "sha256": "7259dde045a345cd261a3a84cf9de4bb472684c2a8b7c14343e170791dac8d7e"
+        },
+        {
+          "name": "b0:omit:isBank",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000068",
+            "code": "2026",
+            "name": " 가상 값 106 ",
+            "type": "ASSET",
+            "active": true,
+            "id": "a0000000-0000-4000-8000-00000000006b",
+            "rowVersion": 1
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000068\",\"code\":\"2026\",\"name\":\"가상 값 106\",\"type\":\"ASSET\",\"active\":true,\"id\":\"a0000000-0000-4000-8000-00000000006b\",\"rowVersion\":1}",
+          "sha256": "658503aee34403911dccec76bc1dbe3674ce72cd72ce8be0f4ca075bf1143838"
+        },
+        {
+          "name": "b1:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000068",
+            "code": "2026",
+            "name": " 가상 값 106 ",
+            "type": "ASSET",
+            "active": true,
+            "isBank": true
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000068\",\"code\":\"2026\",\"name\":\"가상 값 106\",\"type\":\"ASSET\",\"active\":true,\"isBank\":true}",
+          "sha256": "7177ec2f800bc7a90b70e4e86d25a0ffd4680f07c62a893f4c789f8229a8be3a"
+        },
+        {
+          "name": "b1:omit:isBank",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000068",
+            "code": "2026",
+            "name": " 가상 값 106 ",
+            "type": "ASSET",
+            "active": true
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000068\",\"code\":\"2026\",\"name\":\"가상 값 106\",\"type\":\"ASSET\",\"active\":true}",
+          "sha256": "bf06209acece14af9c979d4a463121d267742ed8e6e1fefc788b2dc45bab334a"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "finance.journal.save",
+      "kind": "command",
+      "site": "packages/server/finance/service.ts:547-555",
+      "composition": "parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000006c",
+            "postingDate": "2026-04-20",
+            "description": " 가상 값 110 ",
+            "lines": [
+              {
+                "accountId": "a0000000-0000-4000-8000-00000000006f",
+                "debit": "2026",
+                "credit": "2026"
+              },
+              {
+                "accountId": "a0000000-0000-4000-8000-000000000072",
+                "debit": "2026",
+                "credit": "2026"
+              }
+            ],
+            "id": "a0000000-0000-4000-8000-000000000075",
+            "rowVersion": 1
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000006c\",\"postingDate\":\"2026-04-20\",\"description\":\"가상 값 110\",\"lines\":[{\"accountId\":\"a0000000-0000-4000-8000-00000000006f\",\"debit\":\"2026\",\"credit\":\"2026\"},{\"accountId\":\"a0000000-0000-4000-8000-000000000072\",\"debit\":\"2026\",\"credit\":\"2026\"}],\"id\":\"a0000000-0000-4000-8000-000000000075\",\"rowVersion\":1}",
+          "sha256": "491cee5549b0e5818a56241486248d6ab0cb9085b67aaf745f1e633fa2eeacf8"
+        },
+        {
+          "name": "b0:reverse:lines",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000006c",
+            "postingDate": "2026-04-20",
+            "description": " 가상 값 110 ",
+            "lines": [
+              {
+                "accountId": "a0000000-0000-4000-8000-000000000072",
+                "debit": "2026",
+                "credit": "2026"
+              },
+              {
+                "accountId": "a0000000-0000-4000-8000-00000000006f",
+                "debit": "2026",
+                "credit": "2026"
+              }
+            ],
+            "id": "a0000000-0000-4000-8000-000000000075",
+            "rowVersion": 1
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000006c\",\"postingDate\":\"2026-04-20\",\"description\":\"가상 값 110\",\"lines\":[{\"accountId\":\"a0000000-0000-4000-8000-000000000072\",\"debit\":\"2026\",\"credit\":\"2026\"},{\"accountId\":\"a0000000-0000-4000-8000-00000000006f\",\"debit\":\"2026\",\"credit\":\"2026\"}],\"id\":\"a0000000-0000-4000-8000-000000000075\",\"rowVersion\":1}",
+          "sha256": "e13c111616d86827618b5dbe96f9e9dda03884658059e939c34bda10f34e544a"
+        },
+        {
+          "name": "b1:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000006c",
+            "postingDate": "2026-04-20",
+            "description": " 가상 값 110 ",
+            "lines": [
+              {
+                "accountId": "a0000000-0000-4000-8000-00000000006f",
+                "debit": "2026",
+                "credit": "2026"
+              },
+              {
+                "accountId": "a0000000-0000-4000-8000-000000000072",
+                "debit": "2026",
+                "credit": "2026"
+              }
+            ]
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000006c\",\"postingDate\":\"2026-04-20\",\"description\":\"가상 값 110\",\"lines\":[{\"accountId\":\"a0000000-0000-4000-8000-00000000006f\",\"debit\":\"2026\",\"credit\":\"2026\"},{\"accountId\":\"a0000000-0000-4000-8000-000000000072\",\"debit\":\"2026\",\"credit\":\"2026\"}]}",
+          "sha256": "630ac810705af5fc595ea6fd5431325ef8647013cf72cff99bb367166a9667fa"
+        },
+        {
+          "name": "b1:reverse:lines",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000006c",
+            "postingDate": "2026-04-20",
+            "description": " 가상 값 110 ",
+            "lines": [
+              {
+                "accountId": "a0000000-0000-4000-8000-000000000072",
+                "debit": "2026",
+                "credit": "2026"
+              },
+              {
+                "accountId": "a0000000-0000-4000-8000-00000000006f",
+                "debit": "2026",
+                "credit": "2026"
+              }
+            ]
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000006c\",\"postingDate\":\"2026-04-20\",\"description\":\"가상 값 110\",\"lines\":[{\"accountId\":\"a0000000-0000-4000-8000-000000000072\",\"debit\":\"2026\",\"credit\":\"2026\"},{\"accountId\":\"a0000000-0000-4000-8000-00000000006f\",\"debit\":\"2026\",\"credit\":\"2026\"}]}",
+          "sha256": "4bd84331a377222ffbbeed25cce6b8043014d52f708a5de8774d3423e33aa95f"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "finance.journal.post",
+      "kind": "command",
+      "site": "packages/server/finance/service.ts:584-592",
+      "composition": "parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "id": "a0000000-0000-4000-8000-000000000076",
+            "rowVersion": 1,
+            "requestId": "a0000000-0000-4000-8000-000000000077"
+          },
+          "serialized": "{\"id\":\"a0000000-0000-4000-8000-000000000076\",\"rowVersion\":1,\"requestId\":\"a0000000-0000-4000-8000-000000000077\"}",
+          "sha256": "304b112bfd912363ee18337aecdf2a3c7d3603ef1a45a2de0e08e68b29b615c6"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "finance.purchase.invoice",
+      "kind": "command",
+      "site": "packages/server/finance/settlements.ts:174-182",
+      "composition": "parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000078",
+            "receiptId": "a0000000-0000-4000-8000-000000000079",
+            "accountId": "a0000000-0000-4000-8000-00000000007a",
+            "reference": " 가상 값 123 ",
+            "postingDate": "2026-05-05",
+            "unitPrice": "2026"
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000078\",\"receiptId\":\"a0000000-0000-4000-8000-000000000079\",\"accountId\":\"a0000000-0000-4000-8000-00000000007a\",\"reference\":\"가상 값 123\",\"postingDate\":\"2026-05-05\",\"unitPrice\":\"2026\"}",
+          "sha256": "8463d7254e313537ba774296ea646d145f22e1252dab488c4333c470184f2f76"
+        },
+        {
+          "name": "b0:omit:accountId",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000078",
+            "receiptId": "a0000000-0000-4000-8000-000000000079",
+            "reference": " 가상 값 123 ",
+            "postingDate": "2026-05-05",
+            "unitPrice": "2026"
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000078\",\"receiptId\":\"a0000000-0000-4000-8000-000000000079\",\"reference\":\"가상 값 123\",\"postingDate\":\"2026-05-05\",\"unitPrice\":\"2026\"}",
+          "sha256": "a2f3c497ffb19e639c6574e6558f94156e7e040ce1bd536efabce8beff050ac7"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "finance.settle",
+      "kind": "command",
+      "site": "packages/server/finance/settlements.ts:397-405",
+      "composition": "parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "id": "a0000000-0000-4000-8000-00000000007e",
+            "rowVersion": 1,
+            "requestId": "a0000000-0000-4000-8000-00000000007f",
+            "postingDate": "2026-05-09",
+            "amount": "2026",
+            "description": " 가상 값 130 "
+          },
+          "serialized": "{\"id\":\"a0000000-0000-4000-8000-00000000007e\",\"rowVersion\":1,\"requestId\":\"a0000000-0000-4000-8000-00000000007f\",\"postingDate\":\"2026-05-09\",\"amount\":\"2026\",\"description\":\"가상 값 130\"}",
+          "sha256": "48328ef95e2fa8c2376adf3ab48eda4b708e65cc85bcd80e6679533fe9ec0924"
+        }
+      ],
+      "rejectedVariants": []
+    }
+  ]
+}

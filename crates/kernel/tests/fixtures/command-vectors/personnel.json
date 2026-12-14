@@ -1,0 +1,111 @@
+{
+  "module": "personnel",
+  "generatedBy": "scripts/command-vectors.mjs",
+  "operations": [
+    {
+      "operation": "personnel.change",
+      "kind": "inline",
+      "site": "apps/web/app/api/personnel/route.ts:35, packages/server/personnel/service.ts:326",
+      "composition": "personnelCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "action": "create",
+            "requestId": "a0000000-0000-4000-8000-00000000034d",
+            "employeeId": "a0000000-0000-4000-8000-00000000034e",
+            "details": {
+              "kind": "CAREER",
+              "employer": " 가상 값 847 ",
+              "position": " 가상 값 848 ",
+              "from": "2026-09-07",
+              "to": "2026-09-08"
+            },
+            "source": "EMPLOYEE_STATEMENT"
+          },
+          "serialized": "{\"action\":\"create\",\"requestId\":\"a0000000-0000-4000-8000-00000000034d\",\"employeeId\":\"a0000000-0000-4000-8000-00000000034e\",\"details\":{\"kind\":\"CAREER\",\"employer\":\"가상 값 847\",\"position\":\"가상 값 848\",\"from\":\"2026-09-07\",\"to\":\"2026-09-08\"},\"source\":\"EMPLOYEE_STATEMENT\"}",
+          "sha256": "6aec802278b68e2fc3605aa84365fd092de7a7b244e82eae99606a3fba4654b2"
+        },
+        {
+          "name": "b0:null:details.to",
+          "body": {
+            "action": "create",
+            "requestId": "a0000000-0000-4000-8000-00000000034d",
+            "employeeId": "a0000000-0000-4000-8000-00000000034e",
+            "details": {
+              "kind": "CAREER",
+              "employer": " 가상 값 847 ",
+              "position": " 가상 값 848 ",
+              "from": "2026-09-07",
+              "to": null
+            },
+            "source": "EMPLOYEE_STATEMENT"
+          },
+          "serialized": "{\"action\":\"create\",\"requestId\":\"a0000000-0000-4000-8000-00000000034d\",\"employeeId\":\"a0000000-0000-4000-8000-00000000034e\",\"details\":{\"kind\":\"CAREER\",\"employer\":\"가상 값 847\",\"position\":\"가상 값 848\",\"from\":\"2026-09-07\",\"to\":null},\"source\":\"EMPLOYEE_STATEMENT\"}",
+          "sha256": "068c619096037425d32645a388ea1ae200f600a8e9e85c3066be6600748a4600"
+        },
+        {
+          "name": "b1:base",
+          "body": {
+            "action": "update",
+            "requestId": "a0000000-0000-4000-8000-000000000353",
+            "recordId": "a0000000-0000-4000-8000-000000000354",
+            "rowVersion": 1,
+            "details": {
+              "kind": "CAREER",
+              "employer": " 가상 값 853 ",
+              "position": " 가상 값 854 ",
+              "from": "2026-09-13",
+              "to": "2026-09-14"
+            },
+            "source": "EMPLOYEE_STATEMENT"
+          },
+          "serialized": "{\"action\":\"update\",\"requestId\":\"a0000000-0000-4000-8000-000000000353\",\"recordId\":\"a0000000-0000-4000-8000-000000000354\",\"rowVersion\":1,\"details\":{\"kind\":\"CAREER\",\"employer\":\"가상 값 853\",\"position\":\"가상 값 854\",\"from\":\"2026-09-13\",\"to\":\"2026-09-14\"},\"source\":\"EMPLOYEE_STATEMENT\"}",
+          "sha256": "499aec78c49e0fa3c1f95e8ca3d1b3f46fe2c9de4045e6d72620a1d1f2999604"
+        },
+        {
+          "name": "b1:null:details.to",
+          "body": {
+            "action": "update",
+            "requestId": "a0000000-0000-4000-8000-000000000353",
+            "recordId": "a0000000-0000-4000-8000-000000000354",
+            "rowVersion": 1,
+            "details": {
+              "kind": "CAREER",
+              "employer": " 가상 값 853 ",
+              "position": " 가상 값 854 ",
+              "from": "2026-09-13",
+              "to": null
+            },
+            "source": "EMPLOYEE_STATEMENT"
+          },
+          "serialized": "{\"action\":\"update\",\"requestId\":\"a0000000-0000-4000-8000-000000000353\",\"recordId\":\"a0000000-0000-4000-8000-000000000354\",\"rowVersion\":1,\"details\":{\"kind\":\"CAREER\",\"employer\":\"가상 값 853\",\"position\":\"가상 값 854\",\"from\":\"2026-09-13\",\"to\":null},\"source\":\"EMPLOYEE_STATEMENT\"}",
+          "sha256": "f9a7cc82b24a3220ccd61dc64ef98eccffc067894ba490e4f16069c770d586c9"
+        },
+        {
+          "name": "b2:base",
+          "body": {
+            "action": "approve",
+            "requestId": "a0000000-0000-4000-8000-000000000359",
+            "recordId": "a0000000-0000-4000-8000-00000000035a",
+            "rowVersion": 1
+          },
+          "serialized": "{\"action\":\"approve\",\"requestId\":\"a0000000-0000-4000-8000-000000000359\",\"recordId\":\"a0000000-0000-4000-8000-00000000035a\",\"rowVersion\":1}",
+          "sha256": "98130f906df09d7b0c71869169b186e399a9ed86fce45bf8bd0e8f09927cd2ee"
+        },
+        {
+          "name": "b3:base",
+          "body": {
+            "action": "discard",
+            "requestId": "a0000000-0000-4000-8000-000000000359",
+            "recordId": "a0000000-0000-4000-8000-00000000035a",
+            "rowVersion": 1
+          },
+          "serialized": "{\"action\":\"discard\",\"requestId\":\"a0000000-0000-4000-8000-000000000359\",\"recordId\":\"a0000000-0000-4000-8000-00000000035a\",\"rowVersion\":1}",
+          "sha256": "e22093b7085af973d32fa8bcff9c74bf0a75c1c1ddc8421a0b7e7363d26b76e3"
+        }
+      ],
+      "rejectedVariants": []
+    }
+  ]
+}

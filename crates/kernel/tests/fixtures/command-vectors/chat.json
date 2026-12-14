@@ -1,0 +1,179 @@
+{
+  "module": "chat",
+  "generatedBy": "scripts/command-vectors.mjs",
+  "operations": [
+    {
+      "operation": "chat.create",
+      "kind": "inline",
+      "site": "packages/server/chat/service.ts:470-481",
+      "composition": "[employeeId(재조회 계정 값), chatCommand.parse(body)]",
+      "ctx": {
+        "employeeId": "c0000000-0000-4000-8000-000000000002"
+      },
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "action": "create",
+            "requestId": "a0000000-0000-4000-8000-000000000399",
+            "title": " 가상 값 922 ",
+            "employeeIds": [
+              "a0000000-0000-4000-8000-00000000039b",
+              "a0000000-0000-4000-8000-00000000039c"
+            ]
+          },
+          "ctx": {
+            "employeeId": "c0000000-0000-4000-8000-000000000002"
+          },
+          "serialized": "[\"c0000000-0000-4000-8000-000000000002\",{\"action\":\"create\",\"requestId\":\"a0000000-0000-4000-8000-000000000399\",\"title\":\"가상 값 922\",\"employeeIds\":[\"a0000000-0000-4000-8000-00000000039b\",\"a0000000-0000-4000-8000-00000000039c\"]}]",
+          "sha256": "238d23df71f2264b0bbb6c509587bcd1a99039abdf0aad65a5eed633f7d7c858"
+        },
+        {
+          "name": "b0:reverse:employeeIds",
+          "body": {
+            "action": "create",
+            "requestId": "a0000000-0000-4000-8000-000000000399",
+            "title": " 가상 값 922 ",
+            "employeeIds": [
+              "a0000000-0000-4000-8000-00000000039c",
+              "a0000000-0000-4000-8000-00000000039b"
+            ]
+          },
+          "ctx": {
+            "employeeId": "c0000000-0000-4000-8000-000000000002"
+          },
+          "serialized": "[\"c0000000-0000-4000-8000-000000000002\",{\"action\":\"create\",\"requestId\":\"a0000000-0000-4000-8000-000000000399\",\"title\":\"가상 값 922\",\"employeeIds\":[\"a0000000-0000-4000-8000-00000000039b\",\"a0000000-0000-4000-8000-00000000039c\"]}]",
+          "sha256": "238d23df71f2264b0bbb6c509587bcd1a99039abdf0aad65a5eed633f7d7c858"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "chat.invite",
+      "kind": "inline",
+      "site": "packages/server/chat/service.ts:470-481",
+      "composition": "[employeeId(재조회 계정 값), chatCommand.parse(body)]",
+      "ctx": {
+        "employeeId": "c0000000-0000-4000-8000-000000000002"
+      },
+      "cases": [
+        {
+          "name": "b1:base",
+          "body": {
+            "action": "invite",
+            "requestId": "a0000000-0000-4000-8000-00000000039d",
+            "roomId": "a0000000-0000-4000-8000-00000000039e",
+            "employeeIds": [
+              "a0000000-0000-4000-8000-00000000039f",
+              "a0000000-0000-4000-8000-0000000003a0"
+            ],
+            "history": "sinceInvite"
+          },
+          "ctx": {
+            "employeeId": "c0000000-0000-4000-8000-000000000002"
+          },
+          "serialized": "[\"c0000000-0000-4000-8000-000000000002\",{\"action\":\"invite\",\"requestId\":\"a0000000-0000-4000-8000-00000000039d\",\"roomId\":\"a0000000-0000-4000-8000-00000000039e\",\"employeeIds\":[\"a0000000-0000-4000-8000-00000000039f\",\"a0000000-0000-4000-8000-0000000003a0\"],\"history\":\"sinceInvite\"}]",
+          "sha256": "a88c8412b71ddc6d21472ed06dd9639b6066ce564c6838e8aaaa8e667d96a32b"
+        },
+        {
+          "name": "b1:reverse:employeeIds",
+          "body": {
+            "action": "invite",
+            "requestId": "a0000000-0000-4000-8000-00000000039d",
+            "roomId": "a0000000-0000-4000-8000-00000000039e",
+            "employeeIds": [
+              "a0000000-0000-4000-8000-0000000003a0",
+              "a0000000-0000-4000-8000-00000000039f"
+            ],
+            "history": "sinceInvite"
+          },
+          "ctx": {
+            "employeeId": "c0000000-0000-4000-8000-000000000002"
+          },
+          "serialized": "[\"c0000000-0000-4000-8000-000000000002\",{\"action\":\"invite\",\"requestId\":\"a0000000-0000-4000-8000-00000000039d\",\"roomId\":\"a0000000-0000-4000-8000-00000000039e\",\"employeeIds\":[\"a0000000-0000-4000-8000-00000000039f\",\"a0000000-0000-4000-8000-0000000003a0\"],\"history\":\"sinceInvite\"}]",
+          "sha256": "a88c8412b71ddc6d21472ed06dd9639b6066ce564c6838e8aaaa8e667d96a32b"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "chat.send",
+      "kind": "inline",
+      "site": "packages/server/chat/service.ts:470-481",
+      "composition": "[employeeId(재조회 계정 값), chatCommand.parse(body)]",
+      "ctx": {
+        "employeeId": "c0000000-0000-4000-8000-000000000002"
+      },
+      "cases": [
+        {
+          "name": "b2:base",
+          "body": {
+            "action": "send",
+            "requestId": "a0000000-0000-4000-8000-0000000003a1",
+            "roomId": "a0000000-0000-4000-8000-0000000003a2",
+            "body": " 가상 값 931 "
+          },
+          "ctx": {
+            "employeeId": "c0000000-0000-4000-8000-000000000002"
+          },
+          "serialized": "[\"c0000000-0000-4000-8000-000000000002\",{\"action\":\"send\",\"requestId\":\"a0000000-0000-4000-8000-0000000003a1\",\"roomId\":\"a0000000-0000-4000-8000-0000000003a2\",\"body\":\"가상 값 931\"}]",
+          "sha256": "0386da8c17da045de905208c56b048a654180446d0c39325639f896ee7e2bf56"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "chat.notifications",
+      "kind": "inline",
+      "site": "packages/server/chat/service.ts:470-481",
+      "composition": "[employeeId(재조회 계정 값), chatCommand.parse(body)]",
+      "ctx": {
+        "employeeId": "c0000000-0000-4000-8000-000000000002"
+      },
+      "cases": [
+        {
+          "name": "b3:base",
+          "body": {
+            "action": "notifications",
+            "roomId": "a0000000-0000-4000-8000-0000000003a4",
+            "requestId": "a0000000-0000-4000-8000-0000000003a5",
+            "mode": "all",
+            "version": 1
+          },
+          "ctx": {
+            "employeeId": "c0000000-0000-4000-8000-000000000002"
+          },
+          "serialized": "[\"c0000000-0000-4000-8000-000000000002\",{\"action\":\"notifications\",\"roomId\":\"a0000000-0000-4000-8000-0000000003a4\",\"requestId\":\"a0000000-0000-4000-8000-0000000003a5\",\"mode\":\"all\",\"version\":1}]",
+          "sha256": "2483442fe2ff43a8df49d51228fb8aae10f58a1c392c967a27225304e0f9f14d"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "chat.retention",
+      "kind": "inline",
+      "site": "packages/server/chat/service.ts:470-481",
+      "composition": "[employeeId(재조회 계정 값), chatCommand.parse(body)]",
+      "ctx": {
+        "employeeId": "c0000000-0000-4000-8000-000000000002"
+      },
+      "cases": [
+        {
+          "name": "b4:base",
+          "body": {
+            "action": "retention",
+            "requestId": "a0000000-0000-4000-8000-0000000003a6",
+            "days": 0,
+            "version": 1
+          },
+          "ctx": {
+            "employeeId": "c0000000-0000-4000-8000-000000000002"
+          },
+          "serialized": "[\"c0000000-0000-4000-8000-000000000002\",{\"action\":\"retention\",\"requestId\":\"a0000000-0000-4000-8000-0000000003a6\",\"days\":0,\"version\":1}]",
+          "sha256": "e46d4d5e6a2dae2d5cf35d8d77e05f7ad25e93e7a9b4bb5a972cd1d8e2bd7267"
+        }
+      ],
+      "rejectedVariants": []
+    }
+  ]
+}

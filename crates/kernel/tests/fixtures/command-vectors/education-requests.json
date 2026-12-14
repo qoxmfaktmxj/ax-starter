@@ -1,0 +1,84 @@
+{
+  "module": "education-requests",
+  "generatedBy": "scripts/command-vectors.mjs",
+  "operations": [
+    {
+      "operation": "education.submit",
+      "kind": "command",
+      "site": "packages/server/education-requests/approval.ts:118-136",
+      "composition": "{ id: 경로 id, input: submitCommand.parse(body) }",
+      "ctx": {
+        "id": "c0000000-0000-4000-8000-000000000001"
+      },
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000004a",
+            "rowVersion": 1,
+            "reviewToken": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          },
+          "ctx": {
+            "id": "c0000000-0000-4000-8000-000000000001"
+          },
+          "serialized": "{\"id\":\"c0000000-0000-4000-8000-000000000001\",\"input\":{\"requestId\":\"a0000000-0000-4000-8000-00000000004a\",\"rowVersion\":1,\"reviewToken\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\"}}",
+          "sha256": "b4f1318501cd5ab1d9fecd1923c32e1f4a83c11307ff600bedcccf9517fb48c0"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "education.draft.save",
+      "kind": "inline",
+      "site": "packages/server/education-requests/service.ts:293-296",
+      "composition": "educationRequestSave.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000346",
+            "courseId": " 가상 값 839 ",
+            "reason": " 가상 값 840 "
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000346\",\"courseId\":\" 가상 값 839 \",\"reason\":\" 가상 값 840 \"}",
+          "sha256": "6fe5ce8a58bc33935ab3d29871bfedf3aadeb0b2599e1bfb8c8588ee526b30dc"
+        },
+        {
+          "name": "b0:null:courseId",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000346",
+            "courseId": null,
+            "reason": " 가상 값 840 "
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000346\",\"courseId\":null,\"reason\":\" 가상 값 840 \"}",
+          "sha256": "845b64f61fef27c0dccdb8a6485df53a6af69651a9928879ba8fec589b98c2bd"
+        },
+        {
+          "name": "b1:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000349",
+            "courseId": " 가상 값 842 ",
+            "reason": " 가상 값 843 ",
+            "id": "a0000000-0000-4000-8000-00000000034c",
+            "rowVersion": 1
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000349\",\"courseId\":\" 가상 값 842 \",\"reason\":\" 가상 값 843 \",\"id\":\"a0000000-0000-4000-8000-00000000034c\",\"rowVersion\":1}",
+          "sha256": "c0841addaebdf8098adbcbdf774ceec579cae644da58b3207d2a98f0816f31d0"
+        },
+        {
+          "name": "b1:null:courseId",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000349",
+            "courseId": null,
+            "reason": " 가상 값 843 ",
+            "id": "a0000000-0000-4000-8000-00000000034c",
+            "rowVersion": 1
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000349\",\"courseId\":null,\"reason\":\" 가상 값 843 \",\"id\":\"a0000000-0000-4000-8000-00000000034c\",\"rowVersion\":1}",
+          "sha256": "522d107ba7eaf98904822dca87c708d6216c621f1ce408b41a8b08efbed56914"
+        }
+      ],
+      "rejectedVariants": []
+    }
+  ]
+}

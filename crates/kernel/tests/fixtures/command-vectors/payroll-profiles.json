@@ -1,0 +1,41 @@
+{
+  "module": "payroll-profiles",
+  "generatedBy": "scripts/command-vectors.mjs",
+  "operations": [
+    {
+      "operation": "payroll.profile",
+      "kind": "inline",
+      "site": "apps/web/app/api/payroll-profiles/route.ts:35, packages/server/payroll-profiles/service.ts:270-274",
+      "composition": "payrollProfileCommand.parse(payrollProfileCommand.parse(body)) 전체(route와 service가 두 번 parse)",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "action": "schedule",
+            "requestId": "a0000000-0000-4000-8000-000000000384",
+            "employeeId": "a0000000-0000-4000-8000-000000000385",
+            "effectiveFrom": "2026-01-03",
+            "monthlySalary": "2026",
+            "evidenceRef": " 가상 값 904 ",
+            "reason": " 가상 값 905 "
+          },
+          "serialized": "{\"action\":\"schedule\",\"requestId\":\"a0000000-0000-4000-8000-000000000384\",\"employeeId\":\"a0000000-0000-4000-8000-000000000385\",\"effectiveFrom\":\"2026-01-03\",\"monthlySalary\":\"2026\",\"evidenceRef\":\"가상 값 904\",\"reason\":\"가상 값 905\"}",
+          "sha256": "bde5077ff4afe34f24a6cc9baa9cf8c39faca4cfd422738c6e6a85439a312743"
+        },
+        {
+          "name": "b1:base",
+          "body": {
+            "action": "cancel",
+            "requestId": "a0000000-0000-4000-8000-00000000038a",
+            "profileId": "a0000000-0000-4000-8000-00000000038b",
+            "rowVersion": 1,
+            "reason": " 가상 값 908 "
+          },
+          "serialized": "{\"action\":\"cancel\",\"requestId\":\"a0000000-0000-4000-8000-00000000038a\",\"profileId\":\"a0000000-0000-4000-8000-00000000038b\",\"rowVersion\":1,\"reason\":\"가상 값 908\"}",
+          "sha256": "f2b70fc70c8e7263df2328184f17fa386c31c5ecd91c9b87783b107ad82927e0"
+        }
+      ],
+      "rejectedVariants": []
+    }
+  ]
+}

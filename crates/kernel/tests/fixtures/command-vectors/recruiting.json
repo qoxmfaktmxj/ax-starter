@@ -1,0 +1,98 @@
+{
+  "module": "recruiting",
+  "generatedBy": "scripts/command-vectors.mjs",
+  "operations": [
+    {
+      "operation": "recruiting.change",
+      "kind": "inline",
+      "site": "apps/web/app/api/recruiting/route.ts:35, packages/server/recruiting/service.ts:330-332",
+      "composition": "recruitmentCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "action": "createPosting",
+            "requestId": "a0000000-0000-4000-8000-00000000035b",
+            "orgId": "a0000000-0000-4000-8000-00000000035c",
+            "code": "2026-09-19",
+            "title": " 가상 값 862 ",
+            "position": " 가상 값 863 "
+          },
+          "serialized": "{\"action\":\"createPosting\",\"requestId\":\"a0000000-0000-4000-8000-00000000035b\",\"orgId\":\"a0000000-0000-4000-8000-00000000035c\",\"code\":\"2026-09-19\",\"title\":\"가상 값 862\",\"position\":\"가상 값 863\"}",
+          "sha256": "72a61802e5253485420363a74df2828ea4d9a700d3b6df680d4831ad25f2fb70"
+        },
+        {
+          "name": "b1:base",
+          "body": {
+            "action": "closePosting",
+            "requestId": "a0000000-0000-4000-8000-000000000360",
+            "postingId": "a0000000-0000-4000-8000-000000000361",
+            "rowVersion": 1
+          },
+          "serialized": "{\"action\":\"closePosting\",\"requestId\":\"a0000000-0000-4000-8000-000000000360\",\"postingId\":\"a0000000-0000-4000-8000-000000000361\",\"rowVersion\":1}",
+          "sha256": "7bec3d5d300d83bb89a6196ecf4bde81c4513630b2ea621b2081426d6b3c0285"
+        },
+        {
+          "name": "b2:base",
+          "body": {
+            "action": "createCandidate",
+            "requestId": "a0000000-0000-4000-8000-000000000362",
+            "postingId": "a0000000-0000-4000-8000-000000000363",
+            "name": " 가상 값 868 ",
+            "email": "user870@example.invalid"
+          },
+          "serialized": "{\"action\":\"createCandidate\",\"requestId\":\"a0000000-0000-4000-8000-000000000362\",\"postingId\":\"a0000000-0000-4000-8000-000000000363\",\"name\":\"가상 값 868\",\"email\":\"user870@example.invalid\"}",
+          "sha256": "5d8201d2fc4193cd620b2f26491d45d230d8af390babf51045c1e52d7fb12848"
+        },
+        {
+          "name": "b3:base",
+          "body": {
+            "action": "scheduleInterview",
+            "candidateId": "a0000000-0000-4000-8000-000000000367",
+            "rowVersion": 1,
+            "requestId": "a0000000-0000-4000-8000-000000000368",
+            "interviewAt": "2026-10-01T09:00"
+          },
+          "serialized": "{\"action\":\"scheduleInterview\",\"candidateId\":\"a0000000-0000-4000-8000-000000000367\",\"rowVersion\":1,\"requestId\":\"a0000000-0000-4000-8000-000000000368\",\"interviewAt\":\"2026-10-01T09:00\"}",
+          "sha256": "c5bfc695bad5aaf90ae9c7e37682a0b3a2055bc208140906b2d07ca247b22d77"
+        },
+        {
+          "name": "b4:base",
+          "body": {
+            "action": "pass",
+            "candidateId": "a0000000-0000-4000-8000-00000000036a",
+            "rowVersion": 1,
+            "requestId": "a0000000-0000-4000-8000-00000000036b"
+          },
+          "serialized": "{\"action\":\"pass\",\"candidateId\":\"a0000000-0000-4000-8000-00000000036a\",\"rowVersion\":1,\"requestId\":\"a0000000-0000-4000-8000-00000000036b\"}",
+          "sha256": "23fdde5b1a84e6877550dcce09fe085318e4e4227dcc16ea3db737c2585bf52d"
+        },
+        {
+          "name": "b5:base",
+          "body": {
+            "action": "reject",
+            "candidateId": "a0000000-0000-4000-8000-00000000036a",
+            "rowVersion": 1,
+            "requestId": "a0000000-0000-4000-8000-00000000036b"
+          },
+          "serialized": "{\"action\":\"reject\",\"candidateId\":\"a0000000-0000-4000-8000-00000000036a\",\"rowVersion\":1,\"requestId\":\"a0000000-0000-4000-8000-00000000036b\"}",
+          "sha256": "9780eea33ed74c3806dd39b026bf575d40679cd47c2a7522b5df602606234e56"
+        },
+        {
+          "name": "b6:base",
+          "body": {
+            "action": "hire",
+            "candidateId": "a0000000-0000-4000-8000-00000000036c",
+            "rowVersion": 1,
+            "requestId": "a0000000-0000-4000-8000-00000000036d",
+            "hireDate": "2026-10-06",
+            "employeeNo": "2026-10-08"
+          },
+          "serialized": "{\"action\":\"hire\",\"candidateId\":\"a0000000-0000-4000-8000-00000000036c\",\"rowVersion\":1,\"requestId\":\"a0000000-0000-4000-8000-00000000036d\",\"hireDate\":\"2026-10-06\",\"employeeNo\":\"2026-10-08\"}",
+          "sha256": "343717665e48d0a3d0033b018e9545f80267e4d966be6fa0d07bc9d09572139d"
+        }
+      ],
+      "rejectedVariants": []
+    }
+  ]
+}

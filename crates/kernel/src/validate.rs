@@ -60,7 +60,9 @@ pub fn validation_problem(failures: impl IntoIterator<Item = (Vec<Value>, String
         issues.push(json!({ "path": segments, "message": message }));
     }
     let mut problem = ApiProblem::invalid("입력값을 확인하세요");
-    problem.details = Some(json!({ "formErrors": form_errors, "fieldErrors": field_errors }));
+    problem.details = Some(Box::new(
+        json!({ "formErrors": form_errors, "fieldErrors": field_errors }),
+    ));
     problem.issues = Some(issues.into_boxed_slice());
     problem
 }

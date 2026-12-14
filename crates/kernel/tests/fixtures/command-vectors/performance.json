@@ -1,0 +1,211 @@
+{
+  "module": "performance",
+  "generatedBy": "scripts/command-vectors.mjs",
+  "operations": [
+    {
+      "operation": "performance.saveCycle",
+      "kind": "command",
+      "site": "packages/server/performance/service.ts:191-387",
+      "composition": "performanceCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "action": "saveCycle",
+            "requestId": "a0000000-0000-4000-8000-000000000219",
+            "id": "a0000000-0000-4000-8000-00000000021a",
+            "rowVersion": 1,
+            "orgId": "a0000000-0000-4000-8000-00000000021b",
+            "title": " 가상 값 540 ",
+            "beginsOn": "2026-08-30",
+            "endsOn": "2026-08-31",
+            "criteria": [
+              {
+                "name": " 가상 값 543 ",
+                "description": " 가상 값 544 "
+              },
+              {
+                "name": " 가상 값 545 ",
+                "description": " 가상 값 546 "
+              }
+            ]
+          },
+          "serialized": "{\"action\":\"saveCycle\",\"requestId\":\"a0000000-0000-4000-8000-000000000219\",\"id\":\"a0000000-0000-4000-8000-00000000021a\",\"rowVersion\":1,\"orgId\":\"a0000000-0000-4000-8000-00000000021b\",\"title\":\"가상 값 540\",\"beginsOn\":\"2026-08-30\",\"endsOn\":\"2026-08-31\",\"criteria\":[{\"name\":\"가상 값 543\",\"description\":\"가상 값 544\"},{\"name\":\"가상 값 545\",\"description\":\"가상 값 546\"}]}",
+          "sha256": "f91cc5d4f168be89d97d2dc92bd9e2b6f8650ec0881a048c98c2b7712d190e4a"
+        },
+        {
+          "name": "b0:null:id",
+          "body": {
+            "action": "saveCycle",
+            "requestId": "a0000000-0000-4000-8000-000000000219",
+            "id": null,
+            "rowVersion": 1,
+            "orgId": "a0000000-0000-4000-8000-00000000021b",
+            "title": " 가상 값 540 ",
+            "beginsOn": "2026-08-30",
+            "endsOn": "2026-08-31",
+            "criteria": [
+              {
+                "name": " 가상 값 543 ",
+                "description": " 가상 값 544 "
+              },
+              {
+                "name": " 가상 값 545 ",
+                "description": " 가상 값 546 "
+              }
+            ]
+          },
+          "serialized": "{\"action\":\"saveCycle\",\"requestId\":\"a0000000-0000-4000-8000-000000000219\",\"id\":null,\"rowVersion\":1,\"orgId\":\"a0000000-0000-4000-8000-00000000021b\",\"title\":\"가상 값 540\",\"beginsOn\":\"2026-08-30\",\"endsOn\":\"2026-08-31\",\"criteria\":[{\"name\":\"가상 값 543\",\"description\":\"가상 값 544\"},{\"name\":\"가상 값 545\",\"description\":\"가상 값 546\"}]}",
+          "sha256": "9195344dc81792a2143db2988b972dd28e5662ed7a202da8aa20096209219d7c"
+        },
+        {
+          "name": "b0:null:rowVersion",
+          "body": {
+            "action": "saveCycle",
+            "requestId": "a0000000-0000-4000-8000-000000000219",
+            "id": "a0000000-0000-4000-8000-00000000021a",
+            "rowVersion": null,
+            "orgId": "a0000000-0000-4000-8000-00000000021b",
+            "title": " 가상 값 540 ",
+            "beginsOn": "2026-08-30",
+            "endsOn": "2026-08-31",
+            "criteria": [
+              {
+                "name": " 가상 값 543 ",
+                "description": " 가상 값 544 "
+              },
+              {
+                "name": " 가상 값 545 ",
+                "description": " 가상 값 546 "
+              }
+            ]
+          },
+          "serialized": "{\"action\":\"saveCycle\",\"requestId\":\"a0000000-0000-4000-8000-000000000219\",\"id\":\"a0000000-0000-4000-8000-00000000021a\",\"rowVersion\":null,\"orgId\":\"a0000000-0000-4000-8000-00000000021b\",\"title\":\"가상 값 540\",\"beginsOn\":\"2026-08-30\",\"endsOn\":\"2026-08-31\",\"criteria\":[{\"name\":\"가상 값 543\",\"description\":\"가상 값 544\"},{\"name\":\"가상 값 545\",\"description\":\"가상 값 546\"}]}",
+          "sha256": "7529df062ad3b077b2903bb1ba74f0860fe1db8b46dd234caa63a46aac365fac"
+        },
+        {
+          "name": "b0:reverse:criteria",
+          "body": {
+            "action": "saveCycle",
+            "requestId": "a0000000-0000-4000-8000-000000000219",
+            "id": "a0000000-0000-4000-8000-00000000021a",
+            "rowVersion": 1,
+            "orgId": "a0000000-0000-4000-8000-00000000021b",
+            "title": " 가상 값 540 ",
+            "beginsOn": "2026-08-30",
+            "endsOn": "2026-08-31",
+            "criteria": [
+              {
+                "name": " 가상 값 545 ",
+                "description": " 가상 값 546 "
+              },
+              {
+                "name": " 가상 값 543 ",
+                "description": " 가상 값 544 "
+              }
+            ]
+          },
+          "serialized": "{\"action\":\"saveCycle\",\"requestId\":\"a0000000-0000-4000-8000-000000000219\",\"id\":\"a0000000-0000-4000-8000-00000000021a\",\"rowVersion\":1,\"orgId\":\"a0000000-0000-4000-8000-00000000021b\",\"title\":\"가상 값 540\",\"beginsOn\":\"2026-08-30\",\"endsOn\":\"2026-08-31\",\"criteria\":[{\"name\":\"가상 값 545\",\"description\":\"가상 값 546\"},{\"name\":\"가상 값 543\",\"description\":\"가상 값 544\"}]}",
+          "sha256": "f25baee88f938a586632605e403de02b0effa51f4ed646c08eef06573010f7bf"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "performance.assign",
+      "kind": "command",
+      "site": "packages/server/performance/service.ts:191-387",
+      "composition": "performanceCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b1:base",
+          "body": {
+            "action": "assign",
+            "requestId": "a0000000-0000-4000-8000-000000000223",
+            "cycleId": "a0000000-0000-4000-8000-000000000224",
+            "rowVersion": 1,
+            "employeeNo": " 가상 값 549 ",
+            "evaluatorNo": " 가상 값 550 "
+          },
+          "serialized": "{\"action\":\"assign\",\"requestId\":\"a0000000-0000-4000-8000-000000000223\",\"cycleId\":\"a0000000-0000-4000-8000-000000000224\",\"rowVersion\":1,\"employeeNo\":\"가상 값 549\",\"evaluatorNo\":\"가상 값 550\"}",
+          "sha256": "10981c47a102be8949223e10883c64f440d2f2473064c22ab27672f25129b805"
+        },
+        {
+          "name": "b1:null:rowVersion",
+          "body": {
+            "action": "assign",
+            "requestId": "a0000000-0000-4000-8000-000000000223",
+            "cycleId": "a0000000-0000-4000-8000-000000000224",
+            "rowVersion": null,
+            "employeeNo": " 가상 값 549 ",
+            "evaluatorNo": " 가상 값 550 "
+          },
+          "serialized": "{\"action\":\"assign\",\"requestId\":\"a0000000-0000-4000-8000-000000000223\",\"cycleId\":\"a0000000-0000-4000-8000-000000000224\",\"rowVersion\":null,\"employeeNo\":\"가상 값 549\",\"evaluatorNo\":\"가상 값 550\"}",
+          "sha256": "db4ebf981588af93d154b504f314f0f8375811739169d2514bb9fa181ea4eddb"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "performance.submit",
+      "kind": "command",
+      "site": "packages/server/performance/service.ts:191-387",
+      "composition": "performanceCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b2:base",
+          "body": {
+            "action": "submit",
+            "requestId": "a0000000-0000-4000-8000-000000000227",
+            "id": "a0000000-0000-4000-8000-000000000228",
+            "rowVersion": 1,
+            "scores": [
+              1,
+              1
+            ],
+            "feedback": " 가상 값 553 "
+          },
+          "serialized": "{\"action\":\"submit\",\"requestId\":\"a0000000-0000-4000-8000-000000000227\",\"id\":\"a0000000-0000-4000-8000-000000000228\",\"rowVersion\":1,\"scores\":[1,1],\"feedback\":\"가상 값 553\"}",
+          "sha256": "ecd92ffbe06807a16a560d22c2296e18a3b9a23f46d6b947edd765268af479c6"
+        },
+        {
+          "name": "b2:reverse:scores",
+          "body": {
+            "action": "submit",
+            "requestId": "a0000000-0000-4000-8000-000000000227",
+            "id": "a0000000-0000-4000-8000-000000000228",
+            "rowVersion": 1,
+            "scores": [
+              1,
+              1
+            ],
+            "feedback": " 가상 값 553 "
+          },
+          "serialized": "{\"action\":\"submit\",\"requestId\":\"a0000000-0000-4000-8000-000000000227\",\"id\":\"a0000000-0000-4000-8000-000000000228\",\"rowVersion\":1,\"scores\":[1,1],\"feedback\":\"가상 값 553\"}",
+          "sha256": "ecd92ffbe06807a16a560d22c2296e18a3b9a23f46d6b947edd765268af479c6"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "performance.finalize",
+      "kind": "command",
+      "site": "packages/server/performance/service.ts:191-387",
+      "composition": "performanceCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b3:base",
+          "body": {
+            "action": "finalize",
+            "requestId": "a0000000-0000-4000-8000-00000000022a",
+            "id": "a0000000-0000-4000-8000-00000000022b",
+            "rowVersion": 1
+          },
+          "serialized": "{\"action\":\"finalize\",\"requestId\":\"a0000000-0000-4000-8000-00000000022a\",\"id\":\"a0000000-0000-4000-8000-00000000022b\",\"rowVersion\":1}",
+          "sha256": "83545c81cd3e286f980d40d2c24a62d27996940409c61dbc4216af477834d108"
+        }
+      ],
+      "rejectedVariants": []
+    }
+  ]
+}

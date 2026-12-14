@@ -1,0 +1,1196 @@
+{
+  "module": "retirement",
+  "generatedBy": "scripts/command-vectors.mjs",
+  "operations": [
+    {
+      "operation": "severance.calculate",
+      "kind": "command",
+      "site": "packages/server/retirement/severance.ts:339-353",
+      "composition": "severanceCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000026c",
+            "caseId": "a0000000-0000-4000-8000-00000000026d",
+            "action": "calculate",
+            "rowVersion": 1,
+            "evidence": {
+              "plan": "STATUTORY",
+              "continuityConfirmed": true,
+              "serviceEvidenceRef": " 가상 값 622 ",
+              "scheduledMinutes4Weeks": 1,
+              "stableWorkingHours": true,
+              "serviceExclusions": [
+                {
+                  "from": "2026-01-24",
+                  "to": "2026-01-25",
+                  "evidenceRef": " 가상 값 625 ",
+                  "protectedPeriodExcluded": false,
+                  "reason": "AGREED_PERSONAL_LEAVE",
+                  "basis": "COLLECTIVE_AGREEMENT"
+                },
+                {
+                  "from": "2026-01-27",
+                  "to": "2026-01-28",
+                  "evidenceRef": " 가상 값 628 ",
+                  "protectedPeriodExcluded": false,
+                  "reason": "AGREED_PERSONAL_LEAVE",
+                  "basis": "COLLECTIVE_AGREEMENT"
+                }
+              ],
+              "wagePeriods": [
+                {
+                  "from": "2026-01-30",
+                  "to": "2026-01-31",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 632 ",
+                  "source": "PAYROLL",
+                  "payrollRunId": "a0000000-0000-4000-8000-000000000279",
+                  "unpaidWage": {
+                    "amount": "2026",
+                    "evidenceRef": " 가상 값 635 "
+                  }
+                },
+                {
+                  "from": "2026-02-06",
+                  "to": "2026-02-07",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 639 ",
+                  "source": "PAYROLL",
+                  "payrollRunId": "a0000000-0000-4000-8000-000000000280",
+                  "unpaidWage": {
+                    "amount": "2026",
+                    "evidenceRef": " 가상 값 642 "
+                  }
+                }
+              ],
+              "excludedPeriods": [
+                {
+                  "from": "2026-02-13",
+                  "to": "2026-02-14",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 646 ",
+                  "reason": "PROBATION"
+                },
+                {
+                  "from": "2026-02-17",
+                  "to": "2026-02-18",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 650 ",
+                  "reason": "PROBATION"
+                }
+              ],
+              "bonus": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 652 "
+              },
+              "annualLeaveAllowance": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 654 "
+              },
+              "ordinaryDailyWage": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 656 "
+              }
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000026c\",\"caseId\":\"a0000000-0000-4000-8000-00000000026d\",\"action\":\"calculate\",\"rowVersion\":1,\"evidence\":{\"plan\":\"STATUTORY\",\"continuityConfirmed\":true,\"serviceEvidenceRef\":\"가상 값 622\",\"scheduledMinutes4Weeks\":1,\"stableWorkingHours\":true,\"serviceExclusions\":[{\"from\":\"2026-01-24\",\"to\":\"2026-01-25\",\"evidenceRef\":\"가상 값 625\",\"protectedPeriodExcluded\":false,\"reason\":\"AGREED_PERSONAL_LEAVE\",\"basis\":\"COLLECTIVE_AGREEMENT\"},{\"from\":\"2026-01-27\",\"to\":\"2026-01-28\",\"evidenceRef\":\"가상 값 628\",\"protectedPeriodExcluded\":false,\"reason\":\"AGREED_PERSONAL_LEAVE\",\"basis\":\"COLLECTIVE_AGREEMENT\"}],\"wagePeriods\":[{\"from\":\"2026-01-30\",\"to\":\"2026-01-31\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 632\",\"source\":\"PAYROLL\",\"payrollRunId\":\"a0000000-0000-4000-8000-000000000279\",\"unpaidWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 635\"}},{\"from\":\"2026-02-06\",\"to\":\"2026-02-07\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 639\",\"source\":\"PAYROLL\",\"payrollRunId\":\"a0000000-0000-4000-8000-000000000280\",\"unpaidWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 642\"}}],\"excludedPeriods\":[{\"from\":\"2026-02-13\",\"to\":\"2026-02-14\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 646\",\"reason\":\"PROBATION\"},{\"from\":\"2026-02-17\",\"to\":\"2026-02-18\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 650\",\"reason\":\"PROBATION\"}],\"bonus\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 652\"},\"annualLeaveAllowance\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 654\"},\"ordinaryDailyWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 656\"}}}",
+          "sha256": "f51b8a1bd7ec96d7b7e6ca2fa95651b98f3695e28a58ea84af16766bc7a2daee"
+        },
+        {
+          "name": "b0:null:rowVersion",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000026c",
+            "caseId": "a0000000-0000-4000-8000-00000000026d",
+            "action": "calculate",
+            "rowVersion": null,
+            "evidence": {
+              "plan": "STATUTORY",
+              "continuityConfirmed": true,
+              "serviceEvidenceRef": " 가상 값 622 ",
+              "scheduledMinutes4Weeks": 1,
+              "stableWorkingHours": true,
+              "serviceExclusions": [
+                {
+                  "from": "2026-01-24",
+                  "to": "2026-01-25",
+                  "evidenceRef": " 가상 값 625 ",
+                  "protectedPeriodExcluded": false,
+                  "reason": "AGREED_PERSONAL_LEAVE",
+                  "basis": "COLLECTIVE_AGREEMENT"
+                },
+                {
+                  "from": "2026-01-27",
+                  "to": "2026-01-28",
+                  "evidenceRef": " 가상 값 628 ",
+                  "protectedPeriodExcluded": false,
+                  "reason": "AGREED_PERSONAL_LEAVE",
+                  "basis": "COLLECTIVE_AGREEMENT"
+                }
+              ],
+              "wagePeriods": [
+                {
+                  "from": "2026-01-30",
+                  "to": "2026-01-31",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 632 ",
+                  "source": "PAYROLL",
+                  "payrollRunId": "a0000000-0000-4000-8000-000000000279",
+                  "unpaidWage": {
+                    "amount": "2026",
+                    "evidenceRef": " 가상 값 635 "
+                  }
+                },
+                {
+                  "from": "2026-02-06",
+                  "to": "2026-02-07",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 639 ",
+                  "source": "PAYROLL",
+                  "payrollRunId": "a0000000-0000-4000-8000-000000000280",
+                  "unpaidWage": {
+                    "amount": "2026",
+                    "evidenceRef": " 가상 값 642 "
+                  }
+                }
+              ],
+              "excludedPeriods": [
+                {
+                  "from": "2026-02-13",
+                  "to": "2026-02-14",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 646 ",
+                  "reason": "PROBATION"
+                },
+                {
+                  "from": "2026-02-17",
+                  "to": "2026-02-18",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 650 ",
+                  "reason": "PROBATION"
+                }
+              ],
+              "bonus": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 652 "
+              },
+              "annualLeaveAllowance": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 654 "
+              },
+              "ordinaryDailyWage": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 656 "
+              }
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000026c\",\"caseId\":\"a0000000-0000-4000-8000-00000000026d\",\"action\":\"calculate\",\"rowVersion\":null,\"evidence\":{\"plan\":\"STATUTORY\",\"continuityConfirmed\":true,\"serviceEvidenceRef\":\"가상 값 622\",\"scheduledMinutes4Weeks\":1,\"stableWorkingHours\":true,\"serviceExclusions\":[{\"from\":\"2026-01-24\",\"to\":\"2026-01-25\",\"evidenceRef\":\"가상 값 625\",\"protectedPeriodExcluded\":false,\"reason\":\"AGREED_PERSONAL_LEAVE\",\"basis\":\"COLLECTIVE_AGREEMENT\"},{\"from\":\"2026-01-27\",\"to\":\"2026-01-28\",\"evidenceRef\":\"가상 값 628\",\"protectedPeriodExcluded\":false,\"reason\":\"AGREED_PERSONAL_LEAVE\",\"basis\":\"COLLECTIVE_AGREEMENT\"}],\"wagePeriods\":[{\"from\":\"2026-01-30\",\"to\":\"2026-01-31\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 632\",\"source\":\"PAYROLL\",\"payrollRunId\":\"a0000000-0000-4000-8000-000000000279\",\"unpaidWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 635\"}},{\"from\":\"2026-02-06\",\"to\":\"2026-02-07\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 639\",\"source\":\"PAYROLL\",\"payrollRunId\":\"a0000000-0000-4000-8000-000000000280\",\"unpaidWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 642\"}}],\"excludedPeriods\":[{\"from\":\"2026-02-13\",\"to\":\"2026-02-14\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 646\",\"reason\":\"PROBATION\"},{\"from\":\"2026-02-17\",\"to\":\"2026-02-18\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 650\",\"reason\":\"PROBATION\"}],\"bonus\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 652\"},\"annualLeaveAllowance\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 654\"},\"ordinaryDailyWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 656\"}}}",
+          "sha256": "380a4bd6c154451759325ccd3cbafab5cbf94c5a64ff4ad2fdb6c9bc2ee4f7d0"
+        },
+        {
+          "name": "b0:omit:evidence.serviceEvidenceRef",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000026c",
+            "caseId": "a0000000-0000-4000-8000-00000000026d",
+            "action": "calculate",
+            "rowVersion": 1,
+            "evidence": {
+              "plan": "STATUTORY",
+              "continuityConfirmed": true,
+              "scheduledMinutes4Weeks": 1,
+              "stableWorkingHours": true,
+              "serviceExclusions": [
+                {
+                  "from": "2026-01-24",
+                  "to": "2026-01-25",
+                  "evidenceRef": " 가상 값 625 ",
+                  "protectedPeriodExcluded": false,
+                  "reason": "AGREED_PERSONAL_LEAVE",
+                  "basis": "COLLECTIVE_AGREEMENT"
+                },
+                {
+                  "from": "2026-01-27",
+                  "to": "2026-01-28",
+                  "evidenceRef": " 가상 값 628 ",
+                  "protectedPeriodExcluded": false,
+                  "reason": "AGREED_PERSONAL_LEAVE",
+                  "basis": "COLLECTIVE_AGREEMENT"
+                }
+              ],
+              "wagePeriods": [
+                {
+                  "from": "2026-01-30",
+                  "to": "2026-01-31",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 632 ",
+                  "source": "PAYROLL",
+                  "payrollRunId": "a0000000-0000-4000-8000-000000000279",
+                  "unpaidWage": {
+                    "amount": "2026",
+                    "evidenceRef": " 가상 값 635 "
+                  }
+                },
+                {
+                  "from": "2026-02-06",
+                  "to": "2026-02-07",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 639 ",
+                  "source": "PAYROLL",
+                  "payrollRunId": "a0000000-0000-4000-8000-000000000280",
+                  "unpaidWage": {
+                    "amount": "2026",
+                    "evidenceRef": " 가상 값 642 "
+                  }
+                }
+              ],
+              "excludedPeriods": [
+                {
+                  "from": "2026-02-13",
+                  "to": "2026-02-14",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 646 ",
+                  "reason": "PROBATION"
+                },
+                {
+                  "from": "2026-02-17",
+                  "to": "2026-02-18",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 650 ",
+                  "reason": "PROBATION"
+                }
+              ],
+              "bonus": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 652 "
+              },
+              "annualLeaveAllowance": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 654 "
+              },
+              "ordinaryDailyWage": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 656 "
+              }
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000026c\",\"caseId\":\"a0000000-0000-4000-8000-00000000026d\",\"action\":\"calculate\",\"rowVersion\":1,\"evidence\":{\"plan\":\"STATUTORY\",\"continuityConfirmed\":true,\"scheduledMinutes4Weeks\":1,\"stableWorkingHours\":true,\"serviceExclusions\":[{\"from\":\"2026-01-24\",\"to\":\"2026-01-25\",\"evidenceRef\":\"가상 값 625\",\"protectedPeriodExcluded\":false,\"reason\":\"AGREED_PERSONAL_LEAVE\",\"basis\":\"COLLECTIVE_AGREEMENT\"},{\"from\":\"2026-01-27\",\"to\":\"2026-01-28\",\"evidenceRef\":\"가상 값 628\",\"protectedPeriodExcluded\":false,\"reason\":\"AGREED_PERSONAL_LEAVE\",\"basis\":\"COLLECTIVE_AGREEMENT\"}],\"wagePeriods\":[{\"from\":\"2026-01-30\",\"to\":\"2026-01-31\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 632\",\"source\":\"PAYROLL\",\"payrollRunId\":\"a0000000-0000-4000-8000-000000000279\",\"unpaidWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 635\"}},{\"from\":\"2026-02-06\",\"to\":\"2026-02-07\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 639\",\"source\":\"PAYROLL\",\"payrollRunId\":\"a0000000-0000-4000-8000-000000000280\",\"unpaidWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 642\"}}],\"excludedPeriods\":[{\"from\":\"2026-02-13\",\"to\":\"2026-02-14\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 646\",\"reason\":\"PROBATION\"},{\"from\":\"2026-02-17\",\"to\":\"2026-02-18\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 650\",\"reason\":\"PROBATION\"}],\"bonus\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 652\"},\"annualLeaveAllowance\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 654\"},\"ordinaryDailyWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 656\"}}}",
+          "sha256": "d933d786215ac95931b25eb40eb3e8e5881e55b479962e386236e57632b01c88"
+        },
+        {
+          "name": "b0:null:evidence.scheduledMinutes4Weeks",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000026c",
+            "caseId": "a0000000-0000-4000-8000-00000000026d",
+            "action": "calculate",
+            "rowVersion": 1,
+            "evidence": {
+              "plan": "STATUTORY",
+              "continuityConfirmed": true,
+              "serviceEvidenceRef": " 가상 값 622 ",
+              "scheduledMinutes4Weeks": null,
+              "stableWorkingHours": true,
+              "serviceExclusions": [
+                {
+                  "from": "2026-01-24",
+                  "to": "2026-01-25",
+                  "evidenceRef": " 가상 값 625 ",
+                  "protectedPeriodExcluded": false,
+                  "reason": "AGREED_PERSONAL_LEAVE",
+                  "basis": "COLLECTIVE_AGREEMENT"
+                },
+                {
+                  "from": "2026-01-27",
+                  "to": "2026-01-28",
+                  "evidenceRef": " 가상 값 628 ",
+                  "protectedPeriodExcluded": false,
+                  "reason": "AGREED_PERSONAL_LEAVE",
+                  "basis": "COLLECTIVE_AGREEMENT"
+                }
+              ],
+              "wagePeriods": [
+                {
+                  "from": "2026-01-30",
+                  "to": "2026-01-31",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 632 ",
+                  "source": "PAYROLL",
+                  "payrollRunId": "a0000000-0000-4000-8000-000000000279",
+                  "unpaidWage": {
+                    "amount": "2026",
+                    "evidenceRef": " 가상 값 635 "
+                  }
+                },
+                {
+                  "from": "2026-02-06",
+                  "to": "2026-02-07",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 639 ",
+                  "source": "PAYROLL",
+                  "payrollRunId": "a0000000-0000-4000-8000-000000000280",
+                  "unpaidWage": {
+                    "amount": "2026",
+                    "evidenceRef": " 가상 값 642 "
+                  }
+                }
+              ],
+              "excludedPeriods": [
+                {
+                  "from": "2026-02-13",
+                  "to": "2026-02-14",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 646 ",
+                  "reason": "PROBATION"
+                },
+                {
+                  "from": "2026-02-17",
+                  "to": "2026-02-18",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 650 ",
+                  "reason": "PROBATION"
+                }
+              ],
+              "bonus": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 652 "
+              },
+              "annualLeaveAllowance": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 654 "
+              },
+              "ordinaryDailyWage": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 656 "
+              }
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000026c\",\"caseId\":\"a0000000-0000-4000-8000-00000000026d\",\"action\":\"calculate\",\"rowVersion\":1,\"evidence\":{\"plan\":\"STATUTORY\",\"continuityConfirmed\":true,\"serviceEvidenceRef\":\"가상 값 622\",\"scheduledMinutes4Weeks\":null,\"stableWorkingHours\":true,\"serviceExclusions\":[{\"from\":\"2026-01-24\",\"to\":\"2026-01-25\",\"evidenceRef\":\"가상 값 625\",\"protectedPeriodExcluded\":false,\"reason\":\"AGREED_PERSONAL_LEAVE\",\"basis\":\"COLLECTIVE_AGREEMENT\"},{\"from\":\"2026-01-27\",\"to\":\"2026-01-28\",\"evidenceRef\":\"가상 값 628\",\"protectedPeriodExcluded\":false,\"reason\":\"AGREED_PERSONAL_LEAVE\",\"basis\":\"COLLECTIVE_AGREEMENT\"}],\"wagePeriods\":[{\"from\":\"2026-01-30\",\"to\":\"2026-01-31\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 632\",\"source\":\"PAYROLL\",\"payrollRunId\":\"a0000000-0000-4000-8000-000000000279\",\"unpaidWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 635\"}},{\"from\":\"2026-02-06\",\"to\":\"2026-02-07\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 639\",\"source\":\"PAYROLL\",\"payrollRunId\":\"a0000000-0000-4000-8000-000000000280\",\"unpaidWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 642\"}}],\"excludedPeriods\":[{\"from\":\"2026-02-13\",\"to\":\"2026-02-14\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 646\",\"reason\":\"PROBATION\"},{\"from\":\"2026-02-17\",\"to\":\"2026-02-18\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 650\",\"reason\":\"PROBATION\"}],\"bonus\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 652\"},\"annualLeaveAllowance\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 654\"},\"ordinaryDailyWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 656\"}}}",
+          "sha256": "54a07dc418af9d1ace444f8f1102f86342f441c52428d1bdee0bd0ed0ce5b5b4"
+        },
+        {
+          "name": "b0:omit:evidence.serviceExclusions",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000026c",
+            "caseId": "a0000000-0000-4000-8000-00000000026d",
+            "action": "calculate",
+            "rowVersion": 1,
+            "evidence": {
+              "plan": "STATUTORY",
+              "continuityConfirmed": true,
+              "serviceEvidenceRef": " 가상 값 622 ",
+              "scheduledMinutes4Weeks": 1,
+              "stableWorkingHours": true,
+              "wagePeriods": [
+                {
+                  "from": "2026-01-30",
+                  "to": "2026-01-31",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 632 ",
+                  "source": "PAYROLL",
+                  "payrollRunId": "a0000000-0000-4000-8000-000000000279",
+                  "unpaidWage": {
+                    "amount": "2026",
+                    "evidenceRef": " 가상 값 635 "
+                  }
+                },
+                {
+                  "from": "2026-02-06",
+                  "to": "2026-02-07",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 639 ",
+                  "source": "PAYROLL",
+                  "payrollRunId": "a0000000-0000-4000-8000-000000000280",
+                  "unpaidWage": {
+                    "amount": "2026",
+                    "evidenceRef": " 가상 값 642 "
+                  }
+                }
+              ],
+              "excludedPeriods": [
+                {
+                  "from": "2026-02-13",
+                  "to": "2026-02-14",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 646 ",
+                  "reason": "PROBATION"
+                },
+                {
+                  "from": "2026-02-17",
+                  "to": "2026-02-18",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 650 ",
+                  "reason": "PROBATION"
+                }
+              ],
+              "bonus": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 652 "
+              },
+              "annualLeaveAllowance": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 654 "
+              },
+              "ordinaryDailyWage": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 656 "
+              }
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000026c\",\"caseId\":\"a0000000-0000-4000-8000-00000000026d\",\"action\":\"calculate\",\"rowVersion\":1,\"evidence\":{\"plan\":\"STATUTORY\",\"continuityConfirmed\":true,\"serviceEvidenceRef\":\"가상 값 622\",\"scheduledMinutes4Weeks\":1,\"stableWorkingHours\":true,\"wagePeriods\":[{\"from\":\"2026-01-30\",\"to\":\"2026-01-31\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 632\",\"source\":\"PAYROLL\",\"payrollRunId\":\"a0000000-0000-4000-8000-000000000279\",\"unpaidWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 635\"}},{\"from\":\"2026-02-06\",\"to\":\"2026-02-07\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 639\",\"source\":\"PAYROLL\",\"payrollRunId\":\"a0000000-0000-4000-8000-000000000280\",\"unpaidWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 642\"}}],\"excludedPeriods\":[{\"from\":\"2026-02-13\",\"to\":\"2026-02-14\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 646\",\"reason\":\"PROBATION\"},{\"from\":\"2026-02-17\",\"to\":\"2026-02-18\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 650\",\"reason\":\"PROBATION\"}],\"bonus\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 652\"},\"annualLeaveAllowance\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 654\"},\"ordinaryDailyWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 656\"}}}",
+          "sha256": "95ddcb16a744854bddc2d0496caf4b12b45223babacb04cd918e72efac4dbe6a"
+        },
+        {
+          "name": "b0:reverse:evidence.serviceExclusions",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000026c",
+            "caseId": "a0000000-0000-4000-8000-00000000026d",
+            "action": "calculate",
+            "rowVersion": 1,
+            "evidence": {
+              "plan": "STATUTORY",
+              "continuityConfirmed": true,
+              "serviceEvidenceRef": " 가상 값 622 ",
+              "scheduledMinutes4Weeks": 1,
+              "stableWorkingHours": true,
+              "serviceExclusions": [
+                {
+                  "from": "2026-01-27",
+                  "to": "2026-01-28",
+                  "evidenceRef": " 가상 값 628 ",
+                  "protectedPeriodExcluded": false,
+                  "reason": "AGREED_PERSONAL_LEAVE",
+                  "basis": "COLLECTIVE_AGREEMENT"
+                },
+                {
+                  "from": "2026-01-24",
+                  "to": "2026-01-25",
+                  "evidenceRef": " 가상 값 625 ",
+                  "protectedPeriodExcluded": false,
+                  "reason": "AGREED_PERSONAL_LEAVE",
+                  "basis": "COLLECTIVE_AGREEMENT"
+                }
+              ],
+              "wagePeriods": [
+                {
+                  "from": "2026-01-30",
+                  "to": "2026-01-31",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 632 ",
+                  "source": "PAYROLL",
+                  "payrollRunId": "a0000000-0000-4000-8000-000000000279",
+                  "unpaidWage": {
+                    "amount": "2026",
+                    "evidenceRef": " 가상 값 635 "
+                  }
+                },
+                {
+                  "from": "2026-02-06",
+                  "to": "2026-02-07",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 639 ",
+                  "source": "PAYROLL",
+                  "payrollRunId": "a0000000-0000-4000-8000-000000000280",
+                  "unpaidWage": {
+                    "amount": "2026",
+                    "evidenceRef": " 가상 값 642 "
+                  }
+                }
+              ],
+              "excludedPeriods": [
+                {
+                  "from": "2026-02-13",
+                  "to": "2026-02-14",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 646 ",
+                  "reason": "PROBATION"
+                },
+                {
+                  "from": "2026-02-17",
+                  "to": "2026-02-18",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 650 ",
+                  "reason": "PROBATION"
+                }
+              ],
+              "bonus": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 652 "
+              },
+              "annualLeaveAllowance": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 654 "
+              },
+              "ordinaryDailyWage": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 656 "
+              }
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000026c\",\"caseId\":\"a0000000-0000-4000-8000-00000000026d\",\"action\":\"calculate\",\"rowVersion\":1,\"evidence\":{\"plan\":\"STATUTORY\",\"continuityConfirmed\":true,\"serviceEvidenceRef\":\"가상 값 622\",\"scheduledMinutes4Weeks\":1,\"stableWorkingHours\":true,\"serviceExclusions\":[{\"from\":\"2026-01-27\",\"to\":\"2026-01-28\",\"evidenceRef\":\"가상 값 628\",\"protectedPeriodExcluded\":false,\"reason\":\"AGREED_PERSONAL_LEAVE\",\"basis\":\"COLLECTIVE_AGREEMENT\"},{\"from\":\"2026-01-24\",\"to\":\"2026-01-25\",\"evidenceRef\":\"가상 값 625\",\"protectedPeriodExcluded\":false,\"reason\":\"AGREED_PERSONAL_LEAVE\",\"basis\":\"COLLECTIVE_AGREEMENT\"}],\"wagePeriods\":[{\"from\":\"2026-01-30\",\"to\":\"2026-01-31\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 632\",\"source\":\"PAYROLL\",\"payrollRunId\":\"a0000000-0000-4000-8000-000000000279\",\"unpaidWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 635\"}},{\"from\":\"2026-02-06\",\"to\":\"2026-02-07\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 639\",\"source\":\"PAYROLL\",\"payrollRunId\":\"a0000000-0000-4000-8000-000000000280\",\"unpaidWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 642\"}}],\"excludedPeriods\":[{\"from\":\"2026-02-13\",\"to\":\"2026-02-14\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 646\",\"reason\":\"PROBATION\"},{\"from\":\"2026-02-17\",\"to\":\"2026-02-18\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 650\",\"reason\":\"PROBATION\"}],\"bonus\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 652\"},\"annualLeaveAllowance\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 654\"},\"ordinaryDailyWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 656\"}}}",
+          "sha256": "2b79c80ec0f643c5db7589c1d1577a9445e6dc443c7a3b02956dd85fee83a79e"
+        },
+        {
+          "name": "b0:reverse:evidence.wagePeriods",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000026c",
+            "caseId": "a0000000-0000-4000-8000-00000000026d",
+            "action": "calculate",
+            "rowVersion": 1,
+            "evidence": {
+              "plan": "STATUTORY",
+              "continuityConfirmed": true,
+              "serviceEvidenceRef": " 가상 값 622 ",
+              "scheduledMinutes4Weeks": 1,
+              "stableWorkingHours": true,
+              "serviceExclusions": [
+                {
+                  "from": "2026-01-24",
+                  "to": "2026-01-25",
+                  "evidenceRef": " 가상 값 625 ",
+                  "protectedPeriodExcluded": false,
+                  "reason": "AGREED_PERSONAL_LEAVE",
+                  "basis": "COLLECTIVE_AGREEMENT"
+                },
+                {
+                  "from": "2026-01-27",
+                  "to": "2026-01-28",
+                  "evidenceRef": " 가상 값 628 ",
+                  "protectedPeriodExcluded": false,
+                  "reason": "AGREED_PERSONAL_LEAVE",
+                  "basis": "COLLECTIVE_AGREEMENT"
+                }
+              ],
+              "wagePeriods": [
+                {
+                  "from": "2026-02-06",
+                  "to": "2026-02-07",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 639 ",
+                  "source": "PAYROLL",
+                  "payrollRunId": "a0000000-0000-4000-8000-000000000280",
+                  "unpaidWage": {
+                    "amount": "2026",
+                    "evidenceRef": " 가상 값 642 "
+                  }
+                },
+                {
+                  "from": "2026-01-30",
+                  "to": "2026-01-31",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 632 ",
+                  "source": "PAYROLL",
+                  "payrollRunId": "a0000000-0000-4000-8000-000000000279",
+                  "unpaidWage": {
+                    "amount": "2026",
+                    "evidenceRef": " 가상 값 635 "
+                  }
+                }
+              ],
+              "excludedPeriods": [
+                {
+                  "from": "2026-02-13",
+                  "to": "2026-02-14",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 646 ",
+                  "reason": "PROBATION"
+                },
+                {
+                  "from": "2026-02-17",
+                  "to": "2026-02-18",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 650 ",
+                  "reason": "PROBATION"
+                }
+              ],
+              "bonus": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 652 "
+              },
+              "annualLeaveAllowance": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 654 "
+              },
+              "ordinaryDailyWage": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 656 "
+              }
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000026c\",\"caseId\":\"a0000000-0000-4000-8000-00000000026d\",\"action\":\"calculate\",\"rowVersion\":1,\"evidence\":{\"plan\":\"STATUTORY\",\"continuityConfirmed\":true,\"serviceEvidenceRef\":\"가상 값 622\",\"scheduledMinutes4Weeks\":1,\"stableWorkingHours\":true,\"serviceExclusions\":[{\"from\":\"2026-01-24\",\"to\":\"2026-01-25\",\"evidenceRef\":\"가상 값 625\",\"protectedPeriodExcluded\":false,\"reason\":\"AGREED_PERSONAL_LEAVE\",\"basis\":\"COLLECTIVE_AGREEMENT\"},{\"from\":\"2026-01-27\",\"to\":\"2026-01-28\",\"evidenceRef\":\"가상 값 628\",\"protectedPeriodExcluded\":false,\"reason\":\"AGREED_PERSONAL_LEAVE\",\"basis\":\"COLLECTIVE_AGREEMENT\"}],\"wagePeriods\":[{\"from\":\"2026-02-06\",\"to\":\"2026-02-07\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 639\",\"source\":\"PAYROLL\",\"payrollRunId\":\"a0000000-0000-4000-8000-000000000280\",\"unpaidWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 642\"}},{\"from\":\"2026-01-30\",\"to\":\"2026-01-31\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 632\",\"source\":\"PAYROLL\",\"payrollRunId\":\"a0000000-0000-4000-8000-000000000279\",\"unpaidWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 635\"}}],\"excludedPeriods\":[{\"from\":\"2026-02-13\",\"to\":\"2026-02-14\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 646\",\"reason\":\"PROBATION\"},{\"from\":\"2026-02-17\",\"to\":\"2026-02-18\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 650\",\"reason\":\"PROBATION\"}],\"bonus\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 652\"},\"annualLeaveAllowance\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 654\"},\"ordinaryDailyWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 656\"}}}",
+          "sha256": "90e4b0f939bee8fa3e5f3eaf0387c36478e612f53479786fd2f364d74322879c"
+        },
+        {
+          "name": "b0:omit:evidence.wagePeriods[0].unpaidWage",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000026c",
+            "caseId": "a0000000-0000-4000-8000-00000000026d",
+            "action": "calculate",
+            "rowVersion": 1,
+            "evidence": {
+              "plan": "STATUTORY",
+              "continuityConfirmed": true,
+              "serviceEvidenceRef": " 가상 값 622 ",
+              "scheduledMinutes4Weeks": 1,
+              "stableWorkingHours": true,
+              "serviceExclusions": [
+                {
+                  "from": "2026-01-24",
+                  "to": "2026-01-25",
+                  "evidenceRef": " 가상 값 625 ",
+                  "protectedPeriodExcluded": false,
+                  "reason": "AGREED_PERSONAL_LEAVE",
+                  "basis": "COLLECTIVE_AGREEMENT"
+                },
+                {
+                  "from": "2026-01-27",
+                  "to": "2026-01-28",
+                  "evidenceRef": " 가상 값 628 ",
+                  "protectedPeriodExcluded": false,
+                  "reason": "AGREED_PERSONAL_LEAVE",
+                  "basis": "COLLECTIVE_AGREEMENT"
+                }
+              ],
+              "wagePeriods": [
+                {
+                  "from": "2026-01-30",
+                  "to": "2026-01-31",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 632 ",
+                  "source": "PAYROLL",
+                  "payrollRunId": "a0000000-0000-4000-8000-000000000279"
+                },
+                {
+                  "from": "2026-02-06",
+                  "to": "2026-02-07",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 639 ",
+                  "source": "PAYROLL",
+                  "payrollRunId": "a0000000-0000-4000-8000-000000000280",
+                  "unpaidWage": {
+                    "amount": "2026",
+                    "evidenceRef": " 가상 값 642 "
+                  }
+                }
+              ],
+              "excludedPeriods": [
+                {
+                  "from": "2026-02-13",
+                  "to": "2026-02-14",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 646 ",
+                  "reason": "PROBATION"
+                },
+                {
+                  "from": "2026-02-17",
+                  "to": "2026-02-18",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 650 ",
+                  "reason": "PROBATION"
+                }
+              ],
+              "bonus": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 652 "
+              },
+              "annualLeaveAllowance": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 654 "
+              },
+              "ordinaryDailyWage": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 656 "
+              }
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000026c\",\"caseId\":\"a0000000-0000-4000-8000-00000000026d\",\"action\":\"calculate\",\"rowVersion\":1,\"evidence\":{\"plan\":\"STATUTORY\",\"continuityConfirmed\":true,\"serviceEvidenceRef\":\"가상 값 622\",\"scheduledMinutes4Weeks\":1,\"stableWorkingHours\":true,\"serviceExclusions\":[{\"from\":\"2026-01-24\",\"to\":\"2026-01-25\",\"evidenceRef\":\"가상 값 625\",\"protectedPeriodExcluded\":false,\"reason\":\"AGREED_PERSONAL_LEAVE\",\"basis\":\"COLLECTIVE_AGREEMENT\"},{\"from\":\"2026-01-27\",\"to\":\"2026-01-28\",\"evidenceRef\":\"가상 값 628\",\"protectedPeriodExcluded\":false,\"reason\":\"AGREED_PERSONAL_LEAVE\",\"basis\":\"COLLECTIVE_AGREEMENT\"}],\"wagePeriods\":[{\"from\":\"2026-01-30\",\"to\":\"2026-01-31\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 632\",\"source\":\"PAYROLL\",\"payrollRunId\":\"a0000000-0000-4000-8000-000000000279\"},{\"from\":\"2026-02-06\",\"to\":\"2026-02-07\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 639\",\"source\":\"PAYROLL\",\"payrollRunId\":\"a0000000-0000-4000-8000-000000000280\",\"unpaidWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 642\"}}],\"excludedPeriods\":[{\"from\":\"2026-02-13\",\"to\":\"2026-02-14\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 646\",\"reason\":\"PROBATION\"},{\"from\":\"2026-02-17\",\"to\":\"2026-02-18\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 650\",\"reason\":\"PROBATION\"}],\"bonus\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 652\"},\"annualLeaveAllowance\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 654\"},\"ordinaryDailyWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 656\"}}}",
+          "sha256": "2b4c1c8bc53871a29bab3e1532c33e1baa9bba07071fb0746defc7df94154bdc"
+        },
+        {
+          "name": "b0:reverse:evidence.excludedPeriods",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000026c",
+            "caseId": "a0000000-0000-4000-8000-00000000026d",
+            "action": "calculate",
+            "rowVersion": 1,
+            "evidence": {
+              "plan": "STATUTORY",
+              "continuityConfirmed": true,
+              "serviceEvidenceRef": " 가상 값 622 ",
+              "scheduledMinutes4Weeks": 1,
+              "stableWorkingHours": true,
+              "serviceExclusions": [
+                {
+                  "from": "2026-01-24",
+                  "to": "2026-01-25",
+                  "evidenceRef": " 가상 값 625 ",
+                  "protectedPeriodExcluded": false,
+                  "reason": "AGREED_PERSONAL_LEAVE",
+                  "basis": "COLLECTIVE_AGREEMENT"
+                },
+                {
+                  "from": "2026-01-27",
+                  "to": "2026-01-28",
+                  "evidenceRef": " 가상 값 628 ",
+                  "protectedPeriodExcluded": false,
+                  "reason": "AGREED_PERSONAL_LEAVE",
+                  "basis": "COLLECTIVE_AGREEMENT"
+                }
+              ],
+              "wagePeriods": [
+                {
+                  "from": "2026-01-30",
+                  "to": "2026-01-31",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 632 ",
+                  "source": "PAYROLL",
+                  "payrollRunId": "a0000000-0000-4000-8000-000000000279",
+                  "unpaidWage": {
+                    "amount": "2026",
+                    "evidenceRef": " 가상 값 635 "
+                  }
+                },
+                {
+                  "from": "2026-02-06",
+                  "to": "2026-02-07",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 639 ",
+                  "source": "PAYROLL",
+                  "payrollRunId": "a0000000-0000-4000-8000-000000000280",
+                  "unpaidWage": {
+                    "amount": "2026",
+                    "evidenceRef": " 가상 값 642 "
+                  }
+                }
+              ],
+              "excludedPeriods": [
+                {
+                  "from": "2026-02-17",
+                  "to": "2026-02-18",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 650 ",
+                  "reason": "PROBATION"
+                },
+                {
+                  "from": "2026-02-13",
+                  "to": "2026-02-14",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 646 ",
+                  "reason": "PROBATION"
+                }
+              ],
+              "bonus": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 652 "
+              },
+              "annualLeaveAllowance": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 654 "
+              },
+              "ordinaryDailyWage": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 656 "
+              }
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000026c\",\"caseId\":\"a0000000-0000-4000-8000-00000000026d\",\"action\":\"calculate\",\"rowVersion\":1,\"evidence\":{\"plan\":\"STATUTORY\",\"continuityConfirmed\":true,\"serviceEvidenceRef\":\"가상 값 622\",\"scheduledMinutes4Weeks\":1,\"stableWorkingHours\":true,\"serviceExclusions\":[{\"from\":\"2026-01-24\",\"to\":\"2026-01-25\",\"evidenceRef\":\"가상 값 625\",\"protectedPeriodExcluded\":false,\"reason\":\"AGREED_PERSONAL_LEAVE\",\"basis\":\"COLLECTIVE_AGREEMENT\"},{\"from\":\"2026-01-27\",\"to\":\"2026-01-28\",\"evidenceRef\":\"가상 값 628\",\"protectedPeriodExcluded\":false,\"reason\":\"AGREED_PERSONAL_LEAVE\",\"basis\":\"COLLECTIVE_AGREEMENT\"}],\"wagePeriods\":[{\"from\":\"2026-01-30\",\"to\":\"2026-01-31\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 632\",\"source\":\"PAYROLL\",\"payrollRunId\":\"a0000000-0000-4000-8000-000000000279\",\"unpaidWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 635\"}},{\"from\":\"2026-02-06\",\"to\":\"2026-02-07\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 639\",\"source\":\"PAYROLL\",\"payrollRunId\":\"a0000000-0000-4000-8000-000000000280\",\"unpaidWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 642\"}}],\"excludedPeriods\":[{\"from\":\"2026-02-17\",\"to\":\"2026-02-18\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 650\",\"reason\":\"PROBATION\"},{\"from\":\"2026-02-13\",\"to\":\"2026-02-14\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 646\",\"reason\":\"PROBATION\"}],\"bonus\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 652\"},\"annualLeaveAllowance\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 654\"},\"ordinaryDailyWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 656\"}}}",
+          "sha256": "b2bc8db248804ade1893acc09fde0a82de1c58d285139fbd744d987a275a7989"
+        },
+        {
+          "name": "b0:null:evidence.bonus",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000026c",
+            "caseId": "a0000000-0000-4000-8000-00000000026d",
+            "action": "calculate",
+            "rowVersion": 1,
+            "evidence": {
+              "plan": "STATUTORY",
+              "continuityConfirmed": true,
+              "serviceEvidenceRef": " 가상 값 622 ",
+              "scheduledMinutes4Weeks": 1,
+              "stableWorkingHours": true,
+              "serviceExclusions": [
+                {
+                  "from": "2026-01-24",
+                  "to": "2026-01-25",
+                  "evidenceRef": " 가상 값 625 ",
+                  "protectedPeriodExcluded": false,
+                  "reason": "AGREED_PERSONAL_LEAVE",
+                  "basis": "COLLECTIVE_AGREEMENT"
+                },
+                {
+                  "from": "2026-01-27",
+                  "to": "2026-01-28",
+                  "evidenceRef": " 가상 값 628 ",
+                  "protectedPeriodExcluded": false,
+                  "reason": "AGREED_PERSONAL_LEAVE",
+                  "basis": "COLLECTIVE_AGREEMENT"
+                }
+              ],
+              "wagePeriods": [
+                {
+                  "from": "2026-01-30",
+                  "to": "2026-01-31",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 632 ",
+                  "source": "PAYROLL",
+                  "payrollRunId": "a0000000-0000-4000-8000-000000000279",
+                  "unpaidWage": {
+                    "amount": "2026",
+                    "evidenceRef": " 가상 값 635 "
+                  }
+                },
+                {
+                  "from": "2026-02-06",
+                  "to": "2026-02-07",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 639 ",
+                  "source": "PAYROLL",
+                  "payrollRunId": "a0000000-0000-4000-8000-000000000280",
+                  "unpaidWage": {
+                    "amount": "2026",
+                    "evidenceRef": " 가상 값 642 "
+                  }
+                }
+              ],
+              "excludedPeriods": [
+                {
+                  "from": "2026-02-13",
+                  "to": "2026-02-14",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 646 ",
+                  "reason": "PROBATION"
+                },
+                {
+                  "from": "2026-02-17",
+                  "to": "2026-02-18",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 650 ",
+                  "reason": "PROBATION"
+                }
+              ],
+              "bonus": null,
+              "annualLeaveAllowance": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 654 "
+              },
+              "ordinaryDailyWage": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 656 "
+              }
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000026c\",\"caseId\":\"a0000000-0000-4000-8000-00000000026d\",\"action\":\"calculate\",\"rowVersion\":1,\"evidence\":{\"plan\":\"STATUTORY\",\"continuityConfirmed\":true,\"serviceEvidenceRef\":\"가상 값 622\",\"scheduledMinutes4Weeks\":1,\"stableWorkingHours\":true,\"serviceExclusions\":[{\"from\":\"2026-01-24\",\"to\":\"2026-01-25\",\"evidenceRef\":\"가상 값 625\",\"protectedPeriodExcluded\":false,\"reason\":\"AGREED_PERSONAL_LEAVE\",\"basis\":\"COLLECTIVE_AGREEMENT\"},{\"from\":\"2026-01-27\",\"to\":\"2026-01-28\",\"evidenceRef\":\"가상 값 628\",\"protectedPeriodExcluded\":false,\"reason\":\"AGREED_PERSONAL_LEAVE\",\"basis\":\"COLLECTIVE_AGREEMENT\"}],\"wagePeriods\":[{\"from\":\"2026-01-30\",\"to\":\"2026-01-31\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 632\",\"source\":\"PAYROLL\",\"payrollRunId\":\"a0000000-0000-4000-8000-000000000279\",\"unpaidWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 635\"}},{\"from\":\"2026-02-06\",\"to\":\"2026-02-07\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 639\",\"source\":\"PAYROLL\",\"payrollRunId\":\"a0000000-0000-4000-8000-000000000280\",\"unpaidWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 642\"}}],\"excludedPeriods\":[{\"from\":\"2026-02-13\",\"to\":\"2026-02-14\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 646\",\"reason\":\"PROBATION\"},{\"from\":\"2026-02-17\",\"to\":\"2026-02-18\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 650\",\"reason\":\"PROBATION\"}],\"bonus\":null,\"annualLeaveAllowance\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 654\"},\"ordinaryDailyWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 656\"}}}",
+          "sha256": "44de9b7aab1cc2a318c8eb5f9807fd1974aebcb67c39428c759836adf5207c00"
+        },
+        {
+          "name": "b0:null:evidence.annualLeaveAllowance",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000026c",
+            "caseId": "a0000000-0000-4000-8000-00000000026d",
+            "action": "calculate",
+            "rowVersion": 1,
+            "evidence": {
+              "plan": "STATUTORY",
+              "continuityConfirmed": true,
+              "serviceEvidenceRef": " 가상 값 622 ",
+              "scheduledMinutes4Weeks": 1,
+              "stableWorkingHours": true,
+              "serviceExclusions": [
+                {
+                  "from": "2026-01-24",
+                  "to": "2026-01-25",
+                  "evidenceRef": " 가상 값 625 ",
+                  "protectedPeriodExcluded": false,
+                  "reason": "AGREED_PERSONAL_LEAVE",
+                  "basis": "COLLECTIVE_AGREEMENT"
+                },
+                {
+                  "from": "2026-01-27",
+                  "to": "2026-01-28",
+                  "evidenceRef": " 가상 값 628 ",
+                  "protectedPeriodExcluded": false,
+                  "reason": "AGREED_PERSONAL_LEAVE",
+                  "basis": "COLLECTIVE_AGREEMENT"
+                }
+              ],
+              "wagePeriods": [
+                {
+                  "from": "2026-01-30",
+                  "to": "2026-01-31",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 632 ",
+                  "source": "PAYROLL",
+                  "payrollRunId": "a0000000-0000-4000-8000-000000000279",
+                  "unpaidWage": {
+                    "amount": "2026",
+                    "evidenceRef": " 가상 값 635 "
+                  }
+                },
+                {
+                  "from": "2026-02-06",
+                  "to": "2026-02-07",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 639 ",
+                  "source": "PAYROLL",
+                  "payrollRunId": "a0000000-0000-4000-8000-000000000280",
+                  "unpaidWage": {
+                    "amount": "2026",
+                    "evidenceRef": " 가상 값 642 "
+                  }
+                }
+              ],
+              "excludedPeriods": [
+                {
+                  "from": "2026-02-13",
+                  "to": "2026-02-14",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 646 ",
+                  "reason": "PROBATION"
+                },
+                {
+                  "from": "2026-02-17",
+                  "to": "2026-02-18",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 650 ",
+                  "reason": "PROBATION"
+                }
+              ],
+              "bonus": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 652 "
+              },
+              "annualLeaveAllowance": null,
+              "ordinaryDailyWage": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 656 "
+              }
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000026c\",\"caseId\":\"a0000000-0000-4000-8000-00000000026d\",\"action\":\"calculate\",\"rowVersion\":1,\"evidence\":{\"plan\":\"STATUTORY\",\"continuityConfirmed\":true,\"serviceEvidenceRef\":\"가상 값 622\",\"scheduledMinutes4Weeks\":1,\"stableWorkingHours\":true,\"serviceExclusions\":[{\"from\":\"2026-01-24\",\"to\":\"2026-01-25\",\"evidenceRef\":\"가상 값 625\",\"protectedPeriodExcluded\":false,\"reason\":\"AGREED_PERSONAL_LEAVE\",\"basis\":\"COLLECTIVE_AGREEMENT\"},{\"from\":\"2026-01-27\",\"to\":\"2026-01-28\",\"evidenceRef\":\"가상 값 628\",\"protectedPeriodExcluded\":false,\"reason\":\"AGREED_PERSONAL_LEAVE\",\"basis\":\"COLLECTIVE_AGREEMENT\"}],\"wagePeriods\":[{\"from\":\"2026-01-30\",\"to\":\"2026-01-31\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 632\",\"source\":\"PAYROLL\",\"payrollRunId\":\"a0000000-0000-4000-8000-000000000279\",\"unpaidWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 635\"}},{\"from\":\"2026-02-06\",\"to\":\"2026-02-07\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 639\",\"source\":\"PAYROLL\",\"payrollRunId\":\"a0000000-0000-4000-8000-000000000280\",\"unpaidWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 642\"}}],\"excludedPeriods\":[{\"from\":\"2026-02-13\",\"to\":\"2026-02-14\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 646\",\"reason\":\"PROBATION\"},{\"from\":\"2026-02-17\",\"to\":\"2026-02-18\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 650\",\"reason\":\"PROBATION\"}],\"bonus\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 652\"},\"annualLeaveAllowance\":null,\"ordinaryDailyWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 656\"}}}",
+          "sha256": "b7a6678b3d6df349e80367f9309f01be5c53aaf5047fd5dd6ed3b8c2141aef8d"
+        },
+        {
+          "name": "b0:null:evidence.ordinaryDailyWage",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000026c",
+            "caseId": "a0000000-0000-4000-8000-00000000026d",
+            "action": "calculate",
+            "rowVersion": 1,
+            "evidence": {
+              "plan": "STATUTORY",
+              "continuityConfirmed": true,
+              "serviceEvidenceRef": " 가상 값 622 ",
+              "scheduledMinutes4Weeks": 1,
+              "stableWorkingHours": true,
+              "serviceExclusions": [
+                {
+                  "from": "2026-01-24",
+                  "to": "2026-01-25",
+                  "evidenceRef": " 가상 값 625 ",
+                  "protectedPeriodExcluded": false,
+                  "reason": "AGREED_PERSONAL_LEAVE",
+                  "basis": "COLLECTIVE_AGREEMENT"
+                },
+                {
+                  "from": "2026-01-27",
+                  "to": "2026-01-28",
+                  "evidenceRef": " 가상 값 628 ",
+                  "protectedPeriodExcluded": false,
+                  "reason": "AGREED_PERSONAL_LEAVE",
+                  "basis": "COLLECTIVE_AGREEMENT"
+                }
+              ],
+              "wagePeriods": [
+                {
+                  "from": "2026-01-30",
+                  "to": "2026-01-31",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 632 ",
+                  "source": "PAYROLL",
+                  "payrollRunId": "a0000000-0000-4000-8000-000000000279",
+                  "unpaidWage": {
+                    "amount": "2026",
+                    "evidenceRef": " 가상 값 635 "
+                  }
+                },
+                {
+                  "from": "2026-02-06",
+                  "to": "2026-02-07",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 639 ",
+                  "source": "PAYROLL",
+                  "payrollRunId": "a0000000-0000-4000-8000-000000000280",
+                  "unpaidWage": {
+                    "amount": "2026",
+                    "evidenceRef": " 가상 값 642 "
+                  }
+                }
+              ],
+              "excludedPeriods": [
+                {
+                  "from": "2026-02-13",
+                  "to": "2026-02-14",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 646 ",
+                  "reason": "PROBATION"
+                },
+                {
+                  "from": "2026-02-17",
+                  "to": "2026-02-18",
+                  "amount": "2026",
+                  "evidenceRef": " 가상 값 650 ",
+                  "reason": "PROBATION"
+                }
+              ],
+              "bonus": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 652 "
+              },
+              "annualLeaveAllowance": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 654 "
+              },
+              "ordinaryDailyWage": null
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000026c\",\"caseId\":\"a0000000-0000-4000-8000-00000000026d\",\"action\":\"calculate\",\"rowVersion\":1,\"evidence\":{\"plan\":\"STATUTORY\",\"continuityConfirmed\":true,\"serviceEvidenceRef\":\"가상 값 622\",\"scheduledMinutes4Weeks\":1,\"stableWorkingHours\":true,\"serviceExclusions\":[{\"from\":\"2026-01-24\",\"to\":\"2026-01-25\",\"evidenceRef\":\"가상 값 625\",\"protectedPeriodExcluded\":false,\"reason\":\"AGREED_PERSONAL_LEAVE\",\"basis\":\"COLLECTIVE_AGREEMENT\"},{\"from\":\"2026-01-27\",\"to\":\"2026-01-28\",\"evidenceRef\":\"가상 값 628\",\"protectedPeriodExcluded\":false,\"reason\":\"AGREED_PERSONAL_LEAVE\",\"basis\":\"COLLECTIVE_AGREEMENT\"}],\"wagePeriods\":[{\"from\":\"2026-01-30\",\"to\":\"2026-01-31\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 632\",\"source\":\"PAYROLL\",\"payrollRunId\":\"a0000000-0000-4000-8000-000000000279\",\"unpaidWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 635\"}},{\"from\":\"2026-02-06\",\"to\":\"2026-02-07\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 639\",\"source\":\"PAYROLL\",\"payrollRunId\":\"a0000000-0000-4000-8000-000000000280\",\"unpaidWage\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 642\"}}],\"excludedPeriods\":[{\"from\":\"2026-02-13\",\"to\":\"2026-02-14\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 646\",\"reason\":\"PROBATION\"},{\"from\":\"2026-02-17\",\"to\":\"2026-02-18\",\"amount\":\"2026\",\"evidenceRef\":\"가상 값 650\",\"reason\":\"PROBATION\"}],\"bonus\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 652\"},\"annualLeaveAllowance\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 654\"},\"ordinaryDailyWage\":null}}",
+          "sha256": "33b4a465e1c01a0da85bd151cbdded3b3db67ab766137612c2f7d59220a35335"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "severance.finalize",
+      "kind": "command",
+      "site": "packages/server/retirement/severance.ts:339-353",
+      "composition": "severanceCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b1:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000291",
+            "caseId": "a0000000-0000-4000-8000-000000000292",
+            "action": "finalize",
+            "rowVersion": 1,
+            "reviewed": true
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000291\",\"caseId\":\"a0000000-0000-4000-8000-000000000292\",\"action\":\"finalize\",\"rowVersion\":1,\"reviewed\":true}",
+          "sha256": "95993a97980c0d81d4bf769b8e52183868580b4265aa31b5e34674b9120e21f0"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "severance.settle",
+      "kind": "command",
+      "site": "packages/server/retirement/severance.ts:339-353",
+      "composition": "severanceCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b2:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000293",
+            "caseId": "a0000000-0000-4000-8000-000000000294",
+            "action": "settle",
+            "rowVersion": 1,
+            "reviewed": true,
+            "payout": {
+              "payoutDate": "2026-03-03",
+              "irpTransfer": {
+                "amount": "2026",
+                "evidenceRef": " 가상 값 663 "
+              }
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000293\",\"caseId\":\"a0000000-0000-4000-8000-000000000294\",\"action\":\"settle\",\"rowVersion\":1,\"reviewed\":true,\"payout\":{\"payoutDate\":\"2026-03-03\",\"irpTransfer\":{\"amount\":\"2026\",\"evidenceRef\":\"가상 값 663\"}}}",
+          "sha256": "0add77e84413a5106871e7f2b767a5fae0ed16648057ced379f4689ef34a48c3"
+        },
+        {
+          "name": "b2:null:payout.irpTransfer",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000293",
+            "caseId": "a0000000-0000-4000-8000-000000000294",
+            "action": "settle",
+            "rowVersion": 1,
+            "reviewed": true,
+            "payout": {
+              "payoutDate": "2026-03-03",
+              "irpTransfer": null
+            }
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000293\",\"caseId\":\"a0000000-0000-4000-8000-000000000294\",\"action\":\"settle\",\"rowVersion\":1,\"reviewed\":true,\"payout\":{\"payoutDate\":\"2026-03-03\",\"irpTransfer\":null}}",
+          "sha256": "e25ceea0581af9b5b9314d693d46e1e069f14bd9614cf33814c8f8543062696b"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "retirement.change",
+      "kind": "inline",
+      "site": "apps/web/app/api/retirement/route.ts:35, packages/server/retirement/service.ts:476-478",
+      "composition": "retirementCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "action": "createItem",
+            "requestId": "a0000000-0000-4000-8000-00000000038d",
+            "code": "2026-01-11",
+            "title": " 가상 값 911 ",
+            "required": true
+          },
+          "serialized": "{\"action\":\"createItem\",\"requestId\":\"a0000000-0000-4000-8000-00000000038d\",\"code\":\"2026-01-11\",\"title\":\"가상 값 911\",\"required\":true}",
+          "sha256": "03ddfe931f9534968235382836ad559ddf3b0cf55e7a1f76a6b71c0499eda703"
+        },
+        {
+          "name": "b1:base",
+          "body": {
+            "action": "createCase",
+            "requestId": "a0000000-0000-4000-8000-000000000390",
+            "employeeId": "a0000000-0000-4000-8000-000000000391",
+            "date": "2026-01-15",
+            "reason": " 가상 값 915 "
+          },
+          "serialized": "{\"action\":\"createCase\",\"requestId\":\"a0000000-0000-4000-8000-000000000390\",\"employeeId\":\"a0000000-0000-4000-8000-000000000391\",\"date\":\"2026-01-15\",\"reason\":\"가상 값 915\"}",
+          "sha256": "3229941abce958442b315f2ad7c663ddf768766836ad3920b380b9c2a6aa63f6"
+        },
+        {
+          "name": "b2:base",
+          "body": {
+            "action": "checkItem",
+            "requestId": "a0000000-0000-4000-8000-000000000394",
+            "caseId": "a0000000-0000-4000-8000-000000000395",
+            "rowVersion": 1,
+            "itemId": "a0000000-0000-4000-8000-000000000396",
+            "checked": true
+          },
+          "serialized": "{\"action\":\"checkItem\",\"requestId\":\"a0000000-0000-4000-8000-000000000394\",\"caseId\":\"a0000000-0000-4000-8000-000000000395\",\"rowVersion\":1,\"itemId\":\"a0000000-0000-4000-8000-000000000396\",\"checked\":true}",
+          "sha256": "d0a64af77726d573963bd4dd4d3d2bae789e958f1fb6fa523dfa846d3f99c76b"
+        },
+        {
+          "name": "b3:base",
+          "body": {
+            "action": "confirm",
+            "requestId": "a0000000-0000-4000-8000-000000000397",
+            "caseId": "a0000000-0000-4000-8000-000000000398",
+            "rowVersion": 1
+          },
+          "serialized": "{\"action\":\"confirm\",\"requestId\":\"a0000000-0000-4000-8000-000000000397\",\"caseId\":\"a0000000-0000-4000-8000-000000000398\",\"rowVersion\":1}",
+          "sha256": "262dd91064c2ec142270e251f84a7c21f2ec66d15ce49b6082d77887a20e98eb"
+        },
+        {
+          "name": "b4:base",
+          "body": {
+            "action": "cancel",
+            "requestId": "a0000000-0000-4000-8000-000000000397",
+            "caseId": "a0000000-0000-4000-8000-000000000398",
+            "rowVersion": 1
+          },
+          "serialized": "{\"action\":\"cancel\",\"requestId\":\"a0000000-0000-4000-8000-000000000397\",\"caseId\":\"a0000000-0000-4000-8000-000000000398\",\"rowVersion\":1}",
+          "sha256": "169954f803bfc40ebcdc9b7bbca5f5fe9623e14e71f2082f8775f9ef825eecd1"
+        }
+      ],
+      "rejectedVariants": []
+    }
+  ]
+}

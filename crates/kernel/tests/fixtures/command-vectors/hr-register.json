@@ -1,0 +1,75 @@
+{
+  "module": "hr-register",
+  "generatedBy": "scripts/command-vectors.mjs",
+  "operations": [
+    {
+      "operation": "hr.register",
+      "kind": "inline",
+      "site": "apps/web/app/api/hr-register/route.ts:35, packages/server/hr-register/service.ts:326-328",
+      "composition": "hrRegisterCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "action": "createBasis",
+            "requestId": "a0000000-0000-4000-8000-00000000033c",
+            "kind": "GRADE",
+            "code": "2026-08-18",
+            "name": " 가상 값 830 "
+          },
+          "serialized": "{\"action\":\"createBasis\",\"requestId\":\"a0000000-0000-4000-8000-00000000033c\",\"kind\":\"GRADE\",\"code\":\"2026-08-18\",\"name\":\"가상 값 830\"}",
+          "sha256": "6d99290836aa67195e8c6cdd156b8c45454980ebc09fca2254fe970f390dc922"
+        },
+        {
+          "name": "b1:base",
+          "body": {
+            "action": "applyAppointment",
+            "requestId": "a0000000-0000-4000-8000-00000000033f",
+            "employeeId": "a0000000-0000-4000-8000-000000000340",
+            "rowVersion": 1,
+            "effectiveDate": "2026-08-22",
+            "orgId": "a0000000-0000-4000-8000-000000000342",
+            "gradeId": "a0000000-0000-4000-8000-000000000343",
+            "positionId": "a0000000-0000-4000-8000-000000000344",
+            "reasonId": "a0000000-0000-4000-8000-000000000345"
+          },
+          "serialized": "{\"action\":\"applyAppointment\",\"requestId\":\"a0000000-0000-4000-8000-00000000033f\",\"employeeId\":\"a0000000-0000-4000-8000-000000000340\",\"rowVersion\":1,\"effectiveDate\":\"2026-08-22\",\"orgId\":\"a0000000-0000-4000-8000-000000000342\",\"gradeId\":\"a0000000-0000-4000-8000-000000000343\",\"positionId\":\"a0000000-0000-4000-8000-000000000344\",\"reasonId\":\"a0000000-0000-4000-8000-000000000345\"}",
+          "sha256": "7fc4f42873e28bc62185aaf23817de66f5dbc3c52d05bfd4a4157add5ad54219"
+        },
+        {
+          "name": "b1:null:gradeId",
+          "body": {
+            "action": "applyAppointment",
+            "requestId": "a0000000-0000-4000-8000-00000000033f",
+            "employeeId": "a0000000-0000-4000-8000-000000000340",
+            "rowVersion": 1,
+            "effectiveDate": "2026-08-22",
+            "orgId": "a0000000-0000-4000-8000-000000000342",
+            "gradeId": null,
+            "positionId": "a0000000-0000-4000-8000-000000000344",
+            "reasonId": "a0000000-0000-4000-8000-000000000345"
+          },
+          "serialized": "{\"action\":\"applyAppointment\",\"requestId\":\"a0000000-0000-4000-8000-00000000033f\",\"employeeId\":\"a0000000-0000-4000-8000-000000000340\",\"rowVersion\":1,\"effectiveDate\":\"2026-08-22\",\"orgId\":\"a0000000-0000-4000-8000-000000000342\",\"gradeId\":null,\"positionId\":\"a0000000-0000-4000-8000-000000000344\",\"reasonId\":\"a0000000-0000-4000-8000-000000000345\"}",
+          "sha256": "24b0c201428db8eea2cfd59f993583b5603832afc995448c318d33939e662108"
+        },
+        {
+          "name": "b1:null:positionId",
+          "body": {
+            "action": "applyAppointment",
+            "requestId": "a0000000-0000-4000-8000-00000000033f",
+            "employeeId": "a0000000-0000-4000-8000-000000000340",
+            "rowVersion": 1,
+            "effectiveDate": "2026-08-22",
+            "orgId": "a0000000-0000-4000-8000-000000000342",
+            "gradeId": "a0000000-0000-4000-8000-000000000343",
+            "positionId": null,
+            "reasonId": "a0000000-0000-4000-8000-000000000345"
+          },
+          "serialized": "{\"action\":\"applyAppointment\",\"requestId\":\"a0000000-0000-4000-8000-00000000033f\",\"employeeId\":\"a0000000-0000-4000-8000-000000000340\",\"rowVersion\":1,\"effectiveDate\":\"2026-08-22\",\"orgId\":\"a0000000-0000-4000-8000-000000000342\",\"gradeId\":\"a0000000-0000-4000-8000-000000000343\",\"positionId\":null,\"reasonId\":\"a0000000-0000-4000-8000-000000000345\"}",
+          "sha256": "2c93905c909e49f21a01f7f7bcfaaaeac83d7d1a394d758598d7b6a0cc6addce"
+        }
+      ],
+      "rejectedVariants": []
+    }
+  ]
+}

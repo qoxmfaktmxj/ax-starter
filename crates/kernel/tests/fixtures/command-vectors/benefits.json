@@ -1,0 +1,226 @@
+{
+  "module": "benefits",
+  "generatedBy": "scripts/command-vectors.mjs",
+  "operations": [
+    {
+      "operation": "benefits.policy.save",
+      "kind": "outside",
+      "site": "packages/server/benefits/service.ts:321-323, :391-398",
+      "composition": "[cmd.id ?? '', cmd] (benefit_commands.signature)",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-0000000003a7",
+            "id": "a0000000-0000-4000-8000-0000000003a8",
+            "rowVersion": 1,
+            "orgId": "a0000000-0000-4000-8000-0000000003a9",
+            "code": "2026-02-08",
+            "name": " 가상 값 939 ",
+            "limitAmount": 1,
+            "cycle": "ONCE",
+            "startsOn": "2026-02-10",
+            "endsOn": "2026-02-11",
+            "active": true,
+            "payrollKind": "earning"
+          },
+          "serialized": "[\"a0000000-0000-4000-8000-0000000003a8\",{\"requestId\":\"a0000000-0000-4000-8000-0000000003a7\",\"id\":\"a0000000-0000-4000-8000-0000000003a8\",\"rowVersion\":1,\"orgId\":\"a0000000-0000-4000-8000-0000000003a9\",\"code\":\"2026-02-08\",\"name\":\"가상 값 939\",\"limitAmount\":1,\"cycle\":\"ONCE\",\"startsOn\":\"2026-02-10\",\"endsOn\":\"2026-02-11\",\"active\":true,\"payrollKind\":\"earning\"}]",
+          "sha256": "306ac9eeeb3a9d621544ad8d42409393de6d9e567e41526fb7cd9d24b6638e4a"
+        },
+        {
+          "name": "b0:null:orgId",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-0000000003a7",
+            "id": "a0000000-0000-4000-8000-0000000003a8",
+            "rowVersion": 1,
+            "orgId": null,
+            "code": "2026-02-08",
+            "name": " 가상 값 939 ",
+            "limitAmount": 1,
+            "cycle": "ONCE",
+            "startsOn": "2026-02-10",
+            "endsOn": "2026-02-11",
+            "active": true,
+            "payrollKind": "earning"
+          },
+          "serialized": "[\"a0000000-0000-4000-8000-0000000003a8\",{\"requestId\":\"a0000000-0000-4000-8000-0000000003a7\",\"id\":\"a0000000-0000-4000-8000-0000000003a8\",\"rowVersion\":1,\"orgId\":null,\"code\":\"2026-02-08\",\"name\":\"가상 값 939\",\"limitAmount\":1,\"cycle\":\"ONCE\",\"startsOn\":\"2026-02-10\",\"endsOn\":\"2026-02-11\",\"active\":true,\"payrollKind\":\"earning\"}]",
+          "sha256": "ed6b055b619e07233f5de6d2d84a9fbb8426dd8d28ea4e26c9199e3e10706e83"
+        },
+        {
+          "name": "b0:omit:cycle",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-0000000003a7",
+            "id": "a0000000-0000-4000-8000-0000000003a8",
+            "rowVersion": 1,
+            "orgId": "a0000000-0000-4000-8000-0000000003a9",
+            "code": "2026-02-08",
+            "name": " 가상 값 939 ",
+            "limitAmount": 1,
+            "startsOn": "2026-02-10",
+            "endsOn": "2026-02-11",
+            "active": true,
+            "payrollKind": "earning"
+          },
+          "serialized": "[\"a0000000-0000-4000-8000-0000000003a8\",{\"requestId\":\"a0000000-0000-4000-8000-0000000003a7\",\"id\":\"a0000000-0000-4000-8000-0000000003a8\",\"rowVersion\":1,\"orgId\":\"a0000000-0000-4000-8000-0000000003a9\",\"code\":\"2026-02-08\",\"name\":\"가상 값 939\",\"limitAmount\":1,\"startsOn\":\"2026-02-10\",\"endsOn\":\"2026-02-11\",\"active\":true,\"payrollKind\":\"earning\"}]",
+          "sha256": "2e8f709902e19f2485f473cc8859671c917f7831fe9af82fe5c872ff312c0c39"
+        },
+        {
+          "name": "b0:default:payrollKind",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-0000000003a7",
+            "id": "a0000000-0000-4000-8000-0000000003a8",
+            "rowVersion": 1,
+            "orgId": "a0000000-0000-4000-8000-0000000003a9",
+            "code": "2026-02-08",
+            "name": " 가상 값 939 ",
+            "limitAmount": 1,
+            "cycle": "ONCE",
+            "startsOn": "2026-02-10",
+            "endsOn": "2026-02-11",
+            "active": true
+          },
+          "serialized": "[\"a0000000-0000-4000-8000-0000000003a8\",{\"requestId\":\"a0000000-0000-4000-8000-0000000003a7\",\"id\":\"a0000000-0000-4000-8000-0000000003a8\",\"rowVersion\":1,\"orgId\":\"a0000000-0000-4000-8000-0000000003a9\",\"code\":\"2026-02-08\",\"name\":\"가상 값 939\",\"limitAmount\":1,\"cycle\":\"ONCE\",\"startsOn\":\"2026-02-10\",\"endsOn\":\"2026-02-11\",\"active\":true,\"payrollKind\":null}]",
+          "sha256": "7e99f289eafe40b7a25fbd5e6c02306dfac05bf27ce359842d3887a15c09f07e"
+        },
+        {
+          "name": "b0:null:payrollKind",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-0000000003a7",
+            "id": "a0000000-0000-4000-8000-0000000003a8",
+            "rowVersion": 1,
+            "orgId": "a0000000-0000-4000-8000-0000000003a9",
+            "code": "2026-02-08",
+            "name": " 가상 값 939 ",
+            "limitAmount": 1,
+            "cycle": "ONCE",
+            "startsOn": "2026-02-10",
+            "endsOn": "2026-02-11",
+            "active": true,
+            "payrollKind": null
+          },
+          "serialized": "[\"a0000000-0000-4000-8000-0000000003a8\",{\"requestId\":\"a0000000-0000-4000-8000-0000000003a7\",\"id\":\"a0000000-0000-4000-8000-0000000003a8\",\"rowVersion\":1,\"orgId\":\"a0000000-0000-4000-8000-0000000003a9\",\"code\":\"2026-02-08\",\"name\":\"가상 값 939\",\"limitAmount\":1,\"cycle\":\"ONCE\",\"startsOn\":\"2026-02-10\",\"endsOn\":\"2026-02-11\",\"active\":true,\"payrollKind\":null}]",
+          "sha256": "7e99f289eafe40b7a25fbd5e6c02306dfac05bf27ce359842d3887a15c09f07e"
+        }
+      ],
+      "rejectedVariants": [
+        "b0:null:id",
+        "b0:null:rowVersion"
+      ]
+    },
+    {
+      "operation": "benefits.request.submit",
+      "kind": "outside",
+      "site": "packages/server/benefits/service.ts:321-323, :491-498",
+      "composition": "[cmd.policyId, cmd] (benefit_commands.signature)",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-0000000003ae",
+            "policyId": "a0000000-0000-4000-8000-0000000003af",
+            "policyVersion": 1,
+            "amount": 1,
+            "description": " 가상 값 944 "
+          },
+          "serialized": "[\"a0000000-0000-4000-8000-0000000003af\",{\"requestId\":\"a0000000-0000-4000-8000-0000000003ae\",\"policyId\":\"a0000000-0000-4000-8000-0000000003af\",\"policyVersion\":1,\"amount\":1,\"description\":\"가상 값 944\"}]",
+          "sha256": "8968222e68e47b8ed0ad3131a769a958cfbb092d8e68351c239a11ac302e8b20"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "benefits.request.decide",
+      "kind": "outside",
+      "site": "packages/server/benefits/service.ts:321-323, :616-623",
+      "composition": "[경로 id, cmd] (benefit_commands.signature)",
+      "ctx": {
+        "id": "c0000000-0000-4000-8000-000000000001"
+      },
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-0000000003b1",
+            "rowVersion": 1,
+            "decision": "APPROVED",
+            "approvedAmount": 1,
+            "payrollMonth": "2026-12"
+          },
+          "ctx": {
+            "id": "c0000000-0000-4000-8000-000000000001"
+          },
+          "serialized": "[\"c0000000-0000-4000-8000-000000000001\",{\"requestId\":\"a0000000-0000-4000-8000-0000000003b1\",\"rowVersion\":1,\"decision\":\"APPROVED\",\"approvedAmount\":1,\"payrollMonth\":\"2026-12\"}]",
+          "sha256": "c46fa1f111ffbc79babb49864562092986122d6f653fab9e0aba4c1b1daf4dd7"
+        },
+        {
+          "name": "b0:default:payrollMonth",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-0000000003b1",
+            "rowVersion": 1,
+            "decision": "APPROVED",
+            "approvedAmount": 1
+          },
+          "ctx": {
+            "id": "c0000000-0000-4000-8000-000000000001"
+          },
+          "serialized": "[\"c0000000-0000-4000-8000-000000000001\",{\"requestId\":\"a0000000-0000-4000-8000-0000000003b1\",\"rowVersion\":1,\"decision\":\"APPROVED\",\"approvedAmount\":1,\"payrollMonth\":null}]",
+          "sha256": "6d89aa4925d863a2df4a44bea6b19194c1a141807c0ad6374343252ebd35ea02"
+        },
+        {
+          "name": "b0:null:payrollMonth",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-0000000003b1",
+            "rowVersion": 1,
+            "decision": "APPROVED",
+            "approvedAmount": 1,
+            "payrollMonth": null
+          },
+          "ctx": {
+            "id": "c0000000-0000-4000-8000-000000000001"
+          },
+          "serialized": "[\"c0000000-0000-4000-8000-000000000001\",{\"requestId\":\"a0000000-0000-4000-8000-0000000003b1\",\"rowVersion\":1,\"decision\":\"APPROVED\",\"approvedAmount\":1,\"payrollMonth\":null}]",
+          "sha256": "6d89aa4925d863a2df4a44bea6b19194c1a141807c0ad6374343252ebd35ea02"
+        },
+        {
+          "name": "b1:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-0000000003b3",
+            "rowVersion": 1,
+            "decision": "REJECTED",
+            "reason": " 가상 값 948 "
+          },
+          "ctx": {
+            "id": "c0000000-0000-4000-8000-000000000001"
+          },
+          "serialized": "[\"c0000000-0000-4000-8000-000000000001\",{\"requestId\":\"a0000000-0000-4000-8000-0000000003b3\",\"rowVersion\":1,\"decision\":\"REJECTED\",\"reason\":\"가상 값 948\"}]",
+          "sha256": "a8e285b238009fe14f63dca2b182eeb4cbcd863c5c5d86a06e9434f93f5a9ed2"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "benefits.request.withdraw",
+      "kind": "outside",
+      "site": "packages/server/benefits/service.ts:321-323, :701-708",
+      "composition": "[경로 id, cmd] (benefit_commands.signature)",
+      "ctx": {
+        "id": "c0000000-0000-4000-8000-000000000001"
+      },
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-0000000003b5",
+            "rowVersion": 1
+          },
+          "ctx": {
+            "id": "c0000000-0000-4000-8000-000000000001"
+          },
+          "serialized": "[\"c0000000-0000-4000-8000-000000000001\",{\"requestId\":\"a0000000-0000-4000-8000-0000000003b5\",\"rowVersion\":1}]",
+          "sha256": "5b0ef395dfc1304a53b9424ee437e7547e51e6aa3e160db81bb47604c0e0235d"
+        }
+      ],
+      "rejectedVariants": []
+    }
+  ]
+}

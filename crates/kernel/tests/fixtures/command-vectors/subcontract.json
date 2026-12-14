@@ -1,0 +1,303 @@
+{
+  "module": "subcontract",
+  "generatedBy": "scripts/command-vectors.mjs",
+  "operations": [
+    {
+      "operation": "subcontract.order",
+      "kind": "command",
+      "site": "packages/server/subcontract/service.ts:223-236",
+      "composition": "subcontractCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "orgId": "a0000000-0000-4000-8000-0000000002ff",
+            "requestId": "a0000000-0000-4000-8000-000000000300",
+            "quantity": "2026",
+            "action": "order",
+            "supplierId": "a0000000-0000-4000-8000-000000000302",
+            "bomId": "a0000000-0000-4000-8000-000000000303",
+            "sourceId": "a0000000-0000-4000-8000-000000000304",
+            "targetId": "a0000000-0000-4000-8000-000000000305"
+          },
+          "serialized": "{\"orgId\":\"a0000000-0000-4000-8000-0000000002ff\",\"requestId\":\"a0000000-0000-4000-8000-000000000300\",\"quantity\":\"2026\",\"action\":\"order\",\"supplierId\":\"a0000000-0000-4000-8000-000000000302\",\"bomId\":\"a0000000-0000-4000-8000-000000000303\",\"sourceId\":\"a0000000-0000-4000-8000-000000000304\",\"targetId\":\"a0000000-0000-4000-8000-000000000305\"}",
+          "sha256": "6d3cd9ed8589e4fdbb2a6a3e3232c520f662ee8ddd697a1c2a5124ae4e4e8794"
+        }
+      ],
+      "rejectedVariants": [
+        "b1:omit:lotAllocations[0].newLot",
+        "b2:omit:lotAllocations[0].newLot"
+      ]
+    },
+    {
+      "operation": "subcontract.send",
+      "kind": "command",
+      "site": "packages/server/subcontract/service.ts:223-236",
+      "composition": "subcontractCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b1:base",
+          "body": {
+            "orgId": "a0000000-0000-4000-8000-000000000306",
+            "requestId": "a0000000-0000-4000-8000-000000000307",
+            "quantity": "2026",
+            "action": "send",
+            "orderId": "a0000000-0000-4000-8000-000000000309",
+            "rowVersion": 1,
+            "lotAllocations": [
+              {
+                "itemId": "a0000000-0000-4000-8000-00000000030a",
+                "warehouseId": "a0000000-0000-4000-8000-00000000030b",
+                "direction": "IN",
+                "quantity": "2026",
+                "newLot": {
+                  "code": " 가상 값 782 ",
+                  "manufacturedOn": "2026-07-03",
+                  "expiresOn": "2026-07-04"
+                }
+              },
+              {
+                "itemId": "a0000000-0000-4000-8000-000000000311",
+                "warehouseId": "a0000000-0000-4000-8000-000000000312",
+                "direction": "IN",
+                "quantity": "2026",
+                "newLot": {
+                  "code": " 가상 값 789 ",
+                  "manufacturedOn": "2026-07-10",
+                  "expiresOn": "2026-07-11"
+                }
+              }
+            ]
+          },
+          "serialized": "{\"orgId\":\"a0000000-0000-4000-8000-000000000306\",\"requestId\":\"a0000000-0000-4000-8000-000000000307\",\"quantity\":\"2026\",\"action\":\"send\",\"orderId\":\"a0000000-0000-4000-8000-000000000309\",\"rowVersion\":1,\"lotAllocations\":[{\"itemId\":\"a0000000-0000-4000-8000-00000000030a\",\"warehouseId\":\"a0000000-0000-4000-8000-00000000030b\",\"direction\":\"IN\",\"quantity\":\"2026\",\"newLot\":{\"code\":\"가상 값 782\",\"manufacturedOn\":\"2026-07-03\",\"expiresOn\":\"2026-07-04\"}},{\"itemId\":\"a0000000-0000-4000-8000-000000000311\",\"warehouseId\":\"a0000000-0000-4000-8000-000000000312\",\"direction\":\"IN\",\"quantity\":\"2026\",\"newLot\":{\"code\":\"가상 값 789\",\"manufacturedOn\":\"2026-07-10\",\"expiresOn\":\"2026-07-11\"}}]}",
+          "sha256": "8cb918105d66086c5765bdce588f165e5bc9658a06893be18409aa77b216f009"
+        },
+        {
+          "name": "b1:omit:lotAllocations",
+          "body": {
+            "orgId": "a0000000-0000-4000-8000-000000000306",
+            "requestId": "a0000000-0000-4000-8000-000000000307",
+            "quantity": "2026",
+            "action": "send",
+            "orderId": "a0000000-0000-4000-8000-000000000309",
+            "rowVersion": 1
+          },
+          "serialized": "{\"orgId\":\"a0000000-0000-4000-8000-000000000306\",\"requestId\":\"a0000000-0000-4000-8000-000000000307\",\"quantity\":\"2026\",\"action\":\"send\",\"orderId\":\"a0000000-0000-4000-8000-000000000309\",\"rowVersion\":1}",
+          "sha256": "9775c55ac992b78d2a03395e5e4f3b733e7e1055fff287f7c98d9249316116ba"
+        },
+        {
+          "name": "b1:reverse:lotAllocations",
+          "body": {
+            "orgId": "a0000000-0000-4000-8000-000000000306",
+            "requestId": "a0000000-0000-4000-8000-000000000307",
+            "quantity": "2026",
+            "action": "send",
+            "orderId": "a0000000-0000-4000-8000-000000000309",
+            "rowVersion": 1,
+            "lotAllocations": [
+              {
+                "itemId": "a0000000-0000-4000-8000-000000000311",
+                "warehouseId": "a0000000-0000-4000-8000-000000000312",
+                "direction": "IN",
+                "quantity": "2026",
+                "newLot": {
+                  "code": " 가상 값 789 ",
+                  "manufacturedOn": "2026-07-10",
+                  "expiresOn": "2026-07-11"
+                }
+              },
+              {
+                "itemId": "a0000000-0000-4000-8000-00000000030a",
+                "warehouseId": "a0000000-0000-4000-8000-00000000030b",
+                "direction": "IN",
+                "quantity": "2026",
+                "newLot": {
+                  "code": " 가상 값 782 ",
+                  "manufacturedOn": "2026-07-03",
+                  "expiresOn": "2026-07-04"
+                }
+              }
+            ]
+          },
+          "serialized": "{\"orgId\":\"a0000000-0000-4000-8000-000000000306\",\"requestId\":\"a0000000-0000-4000-8000-000000000307\",\"quantity\":\"2026\",\"action\":\"send\",\"orderId\":\"a0000000-0000-4000-8000-000000000309\",\"rowVersion\":1,\"lotAllocations\":[{\"itemId\":\"a0000000-0000-4000-8000-000000000311\",\"warehouseId\":\"a0000000-0000-4000-8000-000000000312\",\"direction\":\"IN\",\"quantity\":\"2026\",\"newLot\":{\"code\":\"가상 값 789\",\"manufacturedOn\":\"2026-07-10\",\"expiresOn\":\"2026-07-11\"}},{\"itemId\":\"a0000000-0000-4000-8000-00000000030a\",\"warehouseId\":\"a0000000-0000-4000-8000-00000000030b\",\"direction\":\"IN\",\"quantity\":\"2026\",\"newLot\":{\"code\":\"가상 값 782\",\"manufacturedOn\":\"2026-07-03\",\"expiresOn\":\"2026-07-04\"}}]}",
+          "sha256": "5fc056da5b7fc3f2b95ff247bb314b4d6268db8fa39a92e9bfabfd346438f695"
+        },
+        {
+          "name": "b1:omit:lotAllocations[0].newLot.expiresOn",
+          "body": {
+            "orgId": "a0000000-0000-4000-8000-000000000306",
+            "requestId": "a0000000-0000-4000-8000-000000000307",
+            "quantity": "2026",
+            "action": "send",
+            "orderId": "a0000000-0000-4000-8000-000000000309",
+            "rowVersion": 1,
+            "lotAllocations": [
+              {
+                "itemId": "a0000000-0000-4000-8000-00000000030a",
+                "warehouseId": "a0000000-0000-4000-8000-00000000030b",
+                "direction": "IN",
+                "quantity": "2026",
+                "newLot": {
+                  "code": " 가상 값 782 ",
+                  "manufacturedOn": "2026-07-03"
+                }
+              },
+              {
+                "itemId": "a0000000-0000-4000-8000-000000000311",
+                "warehouseId": "a0000000-0000-4000-8000-000000000312",
+                "direction": "IN",
+                "quantity": "2026",
+                "newLot": {
+                  "code": " 가상 값 789 ",
+                  "manufacturedOn": "2026-07-10",
+                  "expiresOn": "2026-07-11"
+                }
+              }
+            ]
+          },
+          "serialized": "{\"orgId\":\"a0000000-0000-4000-8000-000000000306\",\"requestId\":\"a0000000-0000-4000-8000-000000000307\",\"quantity\":\"2026\",\"action\":\"send\",\"orderId\":\"a0000000-0000-4000-8000-000000000309\",\"rowVersion\":1,\"lotAllocations\":[{\"itemId\":\"a0000000-0000-4000-8000-00000000030a\",\"warehouseId\":\"a0000000-0000-4000-8000-00000000030b\",\"direction\":\"IN\",\"quantity\":\"2026\",\"newLot\":{\"code\":\"가상 값 782\",\"manufacturedOn\":\"2026-07-03\"}},{\"itemId\":\"a0000000-0000-4000-8000-000000000311\",\"warehouseId\":\"a0000000-0000-4000-8000-000000000312\",\"direction\":\"IN\",\"quantity\":\"2026\",\"newLot\":{\"code\":\"가상 값 789\",\"manufacturedOn\":\"2026-07-10\",\"expiresOn\":\"2026-07-11\"}}]}",
+          "sha256": "23d2454b2445d5fa436de0a2a147757684454091dfa87e449e6577a631265f7f"
+        }
+      ],
+      "rejectedVariants": [
+        "b1:omit:lotAllocations[0].newLot",
+        "b2:omit:lotAllocations[0].newLot"
+      ]
+    },
+    {
+      "operation": "subcontract.receive",
+      "kind": "command",
+      "site": "packages/server/subcontract/service.ts:223-236",
+      "composition": "subcontractCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b2:base",
+          "body": {
+            "orgId": "a0000000-0000-4000-8000-000000000306",
+            "requestId": "a0000000-0000-4000-8000-000000000307",
+            "quantity": "2026",
+            "action": "receive",
+            "orderId": "a0000000-0000-4000-8000-000000000309",
+            "rowVersion": 1,
+            "lotAllocations": [
+              {
+                "itemId": "a0000000-0000-4000-8000-00000000030a",
+                "warehouseId": "a0000000-0000-4000-8000-00000000030b",
+                "direction": "IN",
+                "quantity": "2026",
+                "newLot": {
+                  "code": " 가상 값 782 ",
+                  "manufacturedOn": "2026-07-03",
+                  "expiresOn": "2026-07-04"
+                }
+              },
+              {
+                "itemId": "a0000000-0000-4000-8000-000000000311",
+                "warehouseId": "a0000000-0000-4000-8000-000000000312",
+                "direction": "IN",
+                "quantity": "2026",
+                "newLot": {
+                  "code": " 가상 값 789 ",
+                  "manufacturedOn": "2026-07-10",
+                  "expiresOn": "2026-07-11"
+                }
+              }
+            ]
+          },
+          "serialized": "{\"orgId\":\"a0000000-0000-4000-8000-000000000306\",\"requestId\":\"a0000000-0000-4000-8000-000000000307\",\"quantity\":\"2026\",\"action\":\"receive\",\"orderId\":\"a0000000-0000-4000-8000-000000000309\",\"rowVersion\":1,\"lotAllocations\":[{\"itemId\":\"a0000000-0000-4000-8000-00000000030a\",\"warehouseId\":\"a0000000-0000-4000-8000-00000000030b\",\"direction\":\"IN\",\"quantity\":\"2026\",\"newLot\":{\"code\":\"가상 값 782\",\"manufacturedOn\":\"2026-07-03\",\"expiresOn\":\"2026-07-04\"}},{\"itemId\":\"a0000000-0000-4000-8000-000000000311\",\"warehouseId\":\"a0000000-0000-4000-8000-000000000312\",\"direction\":\"IN\",\"quantity\":\"2026\",\"newLot\":{\"code\":\"가상 값 789\",\"manufacturedOn\":\"2026-07-10\",\"expiresOn\":\"2026-07-11\"}}]}",
+          "sha256": "d3402532cac09ff7df2699f709cf0ce77bef27c1d4e733c47b079074ca5113c3"
+        },
+        {
+          "name": "b2:omit:lotAllocations",
+          "body": {
+            "orgId": "a0000000-0000-4000-8000-000000000306",
+            "requestId": "a0000000-0000-4000-8000-000000000307",
+            "quantity": "2026",
+            "action": "receive",
+            "orderId": "a0000000-0000-4000-8000-000000000309",
+            "rowVersion": 1
+          },
+          "serialized": "{\"orgId\":\"a0000000-0000-4000-8000-000000000306\",\"requestId\":\"a0000000-0000-4000-8000-000000000307\",\"quantity\":\"2026\",\"action\":\"receive\",\"orderId\":\"a0000000-0000-4000-8000-000000000309\",\"rowVersion\":1}",
+          "sha256": "c159bc8dcd2fda4500c7aef6bfd8793f1f55e98010a2423769afffa874b0e44f"
+        },
+        {
+          "name": "b2:reverse:lotAllocations",
+          "body": {
+            "orgId": "a0000000-0000-4000-8000-000000000306",
+            "requestId": "a0000000-0000-4000-8000-000000000307",
+            "quantity": "2026",
+            "action": "receive",
+            "orderId": "a0000000-0000-4000-8000-000000000309",
+            "rowVersion": 1,
+            "lotAllocations": [
+              {
+                "itemId": "a0000000-0000-4000-8000-000000000311",
+                "warehouseId": "a0000000-0000-4000-8000-000000000312",
+                "direction": "IN",
+                "quantity": "2026",
+                "newLot": {
+                  "code": " 가상 값 789 ",
+                  "manufacturedOn": "2026-07-10",
+                  "expiresOn": "2026-07-11"
+                }
+              },
+              {
+                "itemId": "a0000000-0000-4000-8000-00000000030a",
+                "warehouseId": "a0000000-0000-4000-8000-00000000030b",
+                "direction": "IN",
+                "quantity": "2026",
+                "newLot": {
+                  "code": " 가상 값 782 ",
+                  "manufacturedOn": "2026-07-03",
+                  "expiresOn": "2026-07-04"
+                }
+              }
+            ]
+          },
+          "serialized": "{\"orgId\":\"a0000000-0000-4000-8000-000000000306\",\"requestId\":\"a0000000-0000-4000-8000-000000000307\",\"quantity\":\"2026\",\"action\":\"receive\",\"orderId\":\"a0000000-0000-4000-8000-000000000309\",\"rowVersion\":1,\"lotAllocations\":[{\"itemId\":\"a0000000-0000-4000-8000-000000000311\",\"warehouseId\":\"a0000000-0000-4000-8000-000000000312\",\"direction\":\"IN\",\"quantity\":\"2026\",\"newLot\":{\"code\":\"가상 값 789\",\"manufacturedOn\":\"2026-07-10\",\"expiresOn\":\"2026-07-11\"}},{\"itemId\":\"a0000000-0000-4000-8000-00000000030a\",\"warehouseId\":\"a0000000-0000-4000-8000-00000000030b\",\"direction\":\"IN\",\"quantity\":\"2026\",\"newLot\":{\"code\":\"가상 값 782\",\"manufacturedOn\":\"2026-07-03\",\"expiresOn\":\"2026-07-04\"}}]}",
+          "sha256": "58e40b1c5008eb636e87c57dc449c763a0fb729bf69af323a863f5c24dd06134"
+        },
+        {
+          "name": "b2:omit:lotAllocations[0].newLot.expiresOn",
+          "body": {
+            "orgId": "a0000000-0000-4000-8000-000000000306",
+            "requestId": "a0000000-0000-4000-8000-000000000307",
+            "quantity": "2026",
+            "action": "receive",
+            "orderId": "a0000000-0000-4000-8000-000000000309",
+            "rowVersion": 1,
+            "lotAllocations": [
+              {
+                "itemId": "a0000000-0000-4000-8000-00000000030a",
+                "warehouseId": "a0000000-0000-4000-8000-00000000030b",
+                "direction": "IN",
+                "quantity": "2026",
+                "newLot": {
+                  "code": " 가상 값 782 ",
+                  "manufacturedOn": "2026-07-03"
+                }
+              },
+              {
+                "itemId": "a0000000-0000-4000-8000-000000000311",
+                "warehouseId": "a0000000-0000-4000-8000-000000000312",
+                "direction": "IN",
+                "quantity": "2026",
+                "newLot": {
+                  "code": " 가상 값 789 ",
+                  "manufacturedOn": "2026-07-10",
+                  "expiresOn": "2026-07-11"
+                }
+              }
+            ]
+          },
+          "serialized": "{\"orgId\":\"a0000000-0000-4000-8000-000000000306\",\"requestId\":\"a0000000-0000-4000-8000-000000000307\",\"quantity\":\"2026\",\"action\":\"receive\",\"orderId\":\"a0000000-0000-4000-8000-000000000309\",\"rowVersion\":1,\"lotAllocations\":[{\"itemId\":\"a0000000-0000-4000-8000-00000000030a\",\"warehouseId\":\"a0000000-0000-4000-8000-00000000030b\",\"direction\":\"IN\",\"quantity\":\"2026\",\"newLot\":{\"code\":\"가상 값 782\",\"manufacturedOn\":\"2026-07-03\"}},{\"itemId\":\"a0000000-0000-4000-8000-000000000311\",\"warehouseId\":\"a0000000-0000-4000-8000-000000000312\",\"direction\":\"IN\",\"quantity\":\"2026\",\"newLot\":{\"code\":\"가상 값 789\",\"manufacturedOn\":\"2026-07-10\",\"expiresOn\":\"2026-07-11\"}}]}",
+          "sha256": "997a3a36ea43901a26bd9179407d76bcd7655ee9a8f9e7438f07688802f6677c"
+        }
+      ],
+      "rejectedVariants": [
+        "b1:omit:lotAllocations[0].newLot",
+        "b2:omit:lotAllocations[0].newLot"
+      ]
+    }
+  ]
+}

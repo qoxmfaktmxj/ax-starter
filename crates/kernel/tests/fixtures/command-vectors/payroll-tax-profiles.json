@@ -1,0 +1,52 @@
+{
+  "module": "payroll-tax-profiles",
+  "generatedBy": "scripts/command-vectors.mjs",
+  "operations": [
+    {
+      "operation": "payroll.taxProfile.schedule",
+      "kind": "command",
+      "site": "packages/server/payroll-tax-profiles/service.ts:205-241",
+      "composition": "payrollTaxProfileCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "action": "schedule",
+            "requestId": "a0000000-0000-4000-8000-000000000212",
+            "employeeId": "a0000000-0000-4000-8000-000000000213",
+            "effectiveFrom": "2026-08-21",
+            "familyCount": 2,
+            "eligibleChildren": 1,
+            "rate": 80,
+            "mealExempt": true,
+            "reason": " 가상 값 533 "
+          },
+          "serialized": "{\"action\":\"schedule\",\"requestId\":\"a0000000-0000-4000-8000-000000000212\",\"employeeId\":\"a0000000-0000-4000-8000-000000000213\",\"effectiveFrom\":\"2026-08-21\",\"familyCount\":2,\"eligibleChildren\":1,\"rate\":80,\"mealExempt\":true,\"reason\":\"가상 값 533\"}",
+          "sha256": "1f997b538a3836ec7d7b293f4e69163cec1af9e53ce5a3ff5046fe3f91522bce"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "payroll.taxProfile.cancel",
+      "kind": "command",
+      "site": "packages/server/payroll-tax-profiles/service.ts:205-241",
+      "composition": "payrollTaxProfileCommand.safeParse(body).data 전체",
+      "cases": [
+        {
+          "name": "b1:base",
+          "body": {
+            "action": "cancel",
+            "requestId": "a0000000-0000-4000-8000-000000000216",
+            "profileId": "a0000000-0000-4000-8000-000000000217",
+            "rowVersion": 1,
+            "reason": " 가상 값 536 "
+          },
+          "serialized": "{\"action\":\"cancel\",\"requestId\":\"a0000000-0000-4000-8000-000000000216\",\"profileId\":\"a0000000-0000-4000-8000-000000000217\",\"rowVersion\":1,\"reason\":\"가상 값 536\"}",
+          "sha256": "5bb578529bb424cbf9cffe928612eaed3fb5c65b2b7b31afdc95b768463680cf"
+        }
+      ],
+      "rejectedVariants": []
+    }
+  ]
+}

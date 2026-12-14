@@ -1,0 +1,595 @@
+{
+  "module": "purchasing",
+  "generatedBy": "scripts/command-vectors.mjs",
+  "operations": [
+    {
+      "operation": "purchase.return.create",
+      "kind": "command",
+      "site": "packages/server/purchasing/returns.ts:266-285",
+      "composition": "purchaseReturnCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000023f",
+            "receiptId": "a0000000-0000-4000-8000-000000000240",
+            "quantity": 1,
+            "reason": " 가상 값 577 ",
+            "lotAllocations": [
+              {
+                "lotId": "a0000000-0000-4000-8000-000000000242",
+                "quantity": "2026"
+              },
+              {
+                "lotId": "a0000000-0000-4000-8000-000000000244",
+                "quantity": "2026"
+              }
+            ]
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000023f\",\"receiptId\":\"a0000000-0000-4000-8000-000000000240\",\"quantity\":1,\"reason\":\"가상 값 577\",\"lotAllocations\":[{\"lotId\":\"a0000000-0000-4000-8000-000000000242\",\"quantity\":\"2026\"},{\"lotId\":\"a0000000-0000-4000-8000-000000000244\",\"quantity\":\"2026\"}]}",
+          "sha256": "72ad6eb77d74a16d521ed40181bbb3c5aee51007e837ba5e81f4fe4824adf630"
+        },
+        {
+          "name": "b0:omit:lotAllocations",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000023f",
+            "receiptId": "a0000000-0000-4000-8000-000000000240",
+            "quantity": 1,
+            "reason": " 가상 값 577 "
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000023f\",\"receiptId\":\"a0000000-0000-4000-8000-000000000240\",\"quantity\":1,\"reason\":\"가상 값 577\"}",
+          "sha256": "97b08d2081b70a1d0b96095eecd18045646a291a72f1831bdcbb2bf1eb48bc2b"
+        },
+        {
+          "name": "b0:reverse:lotAllocations",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000023f",
+            "receiptId": "a0000000-0000-4000-8000-000000000240",
+            "quantity": 1,
+            "reason": " 가상 값 577 ",
+            "lotAllocations": [
+              {
+                "lotId": "a0000000-0000-4000-8000-000000000244",
+                "quantity": "2026"
+              },
+              {
+                "lotId": "a0000000-0000-4000-8000-000000000242",
+                "quantity": "2026"
+              }
+            ]
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000023f\",\"receiptId\":\"a0000000-0000-4000-8000-000000000240\",\"quantity\":1,\"reason\":\"가상 값 577\",\"lotAllocations\":[{\"lotId\":\"a0000000-0000-4000-8000-000000000244\",\"quantity\":\"2026\"},{\"lotId\":\"a0000000-0000-4000-8000-000000000242\",\"quantity\":\"2026\"}]}",
+          "sha256": "a6f82183a5cb90f0e57e43af99942ce9fb4a7fd8a739db48353e1627d4b17939"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "purchase.rfq.create",
+      "kind": "command",
+      "site": "packages/server/purchasing/rfq.ts:119-131",
+      "composition": "{ approvalId, supplierIds: [...supplierIds].sort() } (UTF-16 코드 단위 기본 정렬)",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000246",
+            "approvalId": "a0000000-0000-4000-8000-000000000247",
+            "supplierIds": [
+              "a0000000-0000-4000-8000-000000000248",
+              "a0000000-0000-4000-8000-000000000249"
+            ]
+          },
+          "serialized": "{\"approvalId\":\"a0000000-0000-4000-8000-000000000247\",\"supplierIds\":[\"a0000000-0000-4000-8000-000000000248\",\"a0000000-0000-4000-8000-000000000249\"]}",
+          "sha256": "4fc632ab76cdd1dcb5aae47502276c8ee9f2bdfeecf8768a35e2cb190073874c"
+        },
+        {
+          "name": "b0:reverse:supplierIds",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000246",
+            "approvalId": "a0000000-0000-4000-8000-000000000247",
+            "supplierIds": [
+              "a0000000-0000-4000-8000-000000000249",
+              "a0000000-0000-4000-8000-000000000248"
+            ]
+          },
+          "serialized": "{\"approvalId\":\"a0000000-0000-4000-8000-000000000247\",\"supplierIds\":[\"a0000000-0000-4000-8000-000000000248\",\"a0000000-0000-4000-8000-000000000249\"]}",
+          "sha256": "4fc632ab76cdd1dcb5aae47502276c8ee9f2bdfeecf8768a35e2cb190073874c"
+        },
+        {
+          "name": "b0:mixed-case-sort",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000246",
+            "approvalId": "a0000000-0000-4000-8000-000000000247",
+            "supplierIds": [
+              "b0000000-0000-4000-8000-000000000001",
+              "B0000000-0000-4000-8000-000000000002",
+              "a0000000-0000-4000-8000-000000000003",
+              "A0000000-0000-4000-8000-000000000004"
+            ]
+          },
+          "serialized": "{\"approvalId\":\"a0000000-0000-4000-8000-000000000247\",\"supplierIds\":[\"A0000000-0000-4000-8000-000000000004\",\"B0000000-0000-4000-8000-000000000002\",\"a0000000-0000-4000-8000-000000000003\",\"b0000000-0000-4000-8000-000000000001\"]}",
+          "sha256": "cfa444f552ae7abee276ce32f0b9f0d0303baf6214d2965f336c742fa162b68c"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "purchase.rfq.quote",
+      "kind": "command",
+      "site": "packages/server/purchasing/rfq.ts:284-297",
+      "composition": "{ id: 경로 id, ...rfqCommand.parse(body) } (경로 id가 첫 키)",
+      "ctx": {
+        "id": "c0000000-0000-4000-8000-000000000001"
+      },
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "action": "quote",
+            "requestId": "a0000000-0000-4000-8000-00000000024a",
+            "rowVersion": 1,
+            "supplierId": "a0000000-0000-4000-8000-00000000024b",
+            "validUntil": "2026-10-16",
+            "lines": [
+              {
+                "sourceLineId": "a0000000-0000-4000-8000-00000000024d",
+                "unitPrice": "2026",
+                "leadTimeDays": 1
+              },
+              {
+                "sourceLineId": "a0000000-0000-4000-8000-00000000024f",
+                "unitPrice": "2026",
+                "leadTimeDays": 1
+              }
+            ]
+          },
+          "ctx": {
+            "id": "c0000000-0000-4000-8000-000000000001"
+          },
+          "serialized": "{\"id\":\"c0000000-0000-4000-8000-000000000001\",\"action\":\"quote\",\"requestId\":\"a0000000-0000-4000-8000-00000000024a\",\"rowVersion\":1,\"supplierId\":\"a0000000-0000-4000-8000-00000000024b\",\"validUntil\":\"2026-10-16\",\"lines\":[{\"sourceLineId\":\"a0000000-0000-4000-8000-00000000024d\",\"unitPrice\":\"2026\",\"leadTimeDays\":1},{\"sourceLineId\":\"a0000000-0000-4000-8000-00000000024f\",\"unitPrice\":\"2026\",\"leadTimeDays\":1}]}",
+          "sha256": "fef01014397b68a1282b3df897d2b7e0ee7a856edc97c498e4318b516a0bdeb6"
+        },
+        {
+          "name": "b0:reverse:lines",
+          "body": {
+            "action": "quote",
+            "requestId": "a0000000-0000-4000-8000-00000000024a",
+            "rowVersion": 1,
+            "supplierId": "a0000000-0000-4000-8000-00000000024b",
+            "validUntil": "2026-10-16",
+            "lines": [
+              {
+                "sourceLineId": "a0000000-0000-4000-8000-00000000024f",
+                "unitPrice": "2026",
+                "leadTimeDays": 1
+              },
+              {
+                "sourceLineId": "a0000000-0000-4000-8000-00000000024d",
+                "unitPrice": "2026",
+                "leadTimeDays": 1
+              }
+            ]
+          },
+          "ctx": {
+            "id": "c0000000-0000-4000-8000-000000000001"
+          },
+          "serialized": "{\"id\":\"c0000000-0000-4000-8000-000000000001\",\"action\":\"quote\",\"requestId\":\"a0000000-0000-4000-8000-00000000024a\",\"rowVersion\":1,\"supplierId\":\"a0000000-0000-4000-8000-00000000024b\",\"validUntil\":\"2026-10-16\",\"lines\":[{\"sourceLineId\":\"a0000000-0000-4000-8000-00000000024f\",\"unitPrice\":\"2026\",\"leadTimeDays\":1},{\"sourceLineId\":\"a0000000-0000-4000-8000-00000000024d\",\"unitPrice\":\"2026\",\"leadTimeDays\":1}]}",
+          "sha256": "fd68d4e9db8640c118c1d3fc28b9f53a64fb8f05095fd5f9528f94039f2e168c"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "purchase.rfq.select",
+      "kind": "command",
+      "site": "packages/server/purchasing/rfq.ts:284-297",
+      "composition": "{ id: 경로 id, ...rfqCommand.parse(body) } (경로 id가 첫 키)",
+      "ctx": {
+        "id": "c0000000-0000-4000-8000-000000000001"
+      },
+      "cases": [
+        {
+          "name": "b1:base",
+          "body": {
+            "action": "select",
+            "requestId": "a0000000-0000-4000-8000-000000000251",
+            "rowVersion": 1,
+            "quoteId": "a0000000-0000-4000-8000-000000000252",
+            "reason": " 가상 값 595 "
+          },
+          "ctx": {
+            "id": "c0000000-0000-4000-8000-000000000001"
+          },
+          "serialized": "{\"id\":\"c0000000-0000-4000-8000-000000000001\",\"action\":\"select\",\"requestId\":\"a0000000-0000-4000-8000-000000000251\",\"rowVersion\":1,\"quoteId\":\"a0000000-0000-4000-8000-000000000252\",\"reason\":\"가상 값 595\"}",
+          "sha256": "fbd48d0c2d581c1ca98e085e3ffa7d4d4528adefa2cf14c9f32cfc51adf238aa"
+        },
+        {
+          "name": "b1:omit:reason",
+          "body": {
+            "action": "select",
+            "requestId": "a0000000-0000-4000-8000-000000000251",
+            "rowVersion": 1,
+            "quoteId": "a0000000-0000-4000-8000-000000000252"
+          },
+          "ctx": {
+            "id": "c0000000-0000-4000-8000-000000000001"
+          },
+          "serialized": "{\"id\":\"c0000000-0000-4000-8000-000000000001\",\"action\":\"select\",\"requestId\":\"a0000000-0000-4000-8000-000000000251\",\"rowVersion\":1,\"quoteId\":\"a0000000-0000-4000-8000-000000000252\"}",
+          "sha256": "64280aa62fe12290d2278c2cb637105207bfd2ab0bb271318705eb8dfe0698a5"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "purchase.rfq.order",
+      "kind": "command",
+      "site": "packages/server/purchasing/rfq.ts:284-297",
+      "composition": "{ id: 경로 id, ...rfqCommand.parse(body) } (경로 id가 첫 키)",
+      "ctx": {
+        "id": "c0000000-0000-4000-8000-000000000001"
+      },
+      "cases": [
+        {
+          "name": "b2:base",
+          "body": {
+            "action": "order",
+            "requestId": "a0000000-0000-4000-8000-000000000254",
+            "rowVersion": 1
+          },
+          "ctx": {
+            "id": "c0000000-0000-4000-8000-000000000001"
+          },
+          "serialized": "{\"id\":\"c0000000-0000-4000-8000-000000000001\",\"action\":\"order\",\"requestId\":\"a0000000-0000-4000-8000-000000000254\",\"rowVersion\":1}",
+          "sha256": "155f4d5f7c2408a90da942fff01fd2b3a3db90d22c2a55e4d05b5ea524499c6d"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "purchase.save",
+      "kind": "command",
+      "site": "packages/server/purchasing/service.ts:103-115",
+      "composition": "purchaseSave.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000255",
+            "lines": [
+              {
+                "id": "a0000000-0000-4000-8000-000000000256",
+                "itemId": "a0000000-0000-4000-8000-000000000257",
+                "quantity": 1
+              },
+              {
+                "id": "a0000000-0000-4000-8000-000000000258",
+                "itemId": "a0000000-0000-4000-8000-000000000259",
+                "quantity": 1
+              }
+            ]
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000255\",\"lines\":[{\"id\":\"a0000000-0000-4000-8000-000000000256\",\"itemId\":\"a0000000-0000-4000-8000-000000000257\",\"quantity\":1},{\"id\":\"a0000000-0000-4000-8000-000000000258\",\"itemId\":\"a0000000-0000-4000-8000-000000000259\",\"quantity\":1}]}",
+          "sha256": "1dd246900c678d87e8dc1cb68b8b81b7389b314d0db399bdf66f8ef2d3169bf7"
+        },
+        {
+          "name": "b0:reverse:lines",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000255",
+            "lines": [
+              {
+                "id": "a0000000-0000-4000-8000-000000000258",
+                "itemId": "a0000000-0000-4000-8000-000000000259",
+                "quantity": 1
+              },
+              {
+                "id": "a0000000-0000-4000-8000-000000000256",
+                "itemId": "a0000000-0000-4000-8000-000000000257",
+                "quantity": 1
+              }
+            ]
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000255\",\"lines\":[{\"id\":\"a0000000-0000-4000-8000-000000000258\",\"itemId\":\"a0000000-0000-4000-8000-000000000259\",\"quantity\":1},{\"id\":\"a0000000-0000-4000-8000-000000000256\",\"itemId\":\"a0000000-0000-4000-8000-000000000257\",\"quantity\":1}]}",
+          "sha256": "bf2b04b8a009c2e25c73f5613b2f63fd3dea3908545269fc52a34d1e247effb2"
+        },
+        {
+          "name": "b0:null:lines[0].itemId",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000255",
+            "lines": [
+              {
+                "id": "a0000000-0000-4000-8000-000000000256",
+                "itemId": null,
+                "quantity": 1
+              },
+              {
+                "id": "a0000000-0000-4000-8000-000000000258",
+                "itemId": "a0000000-0000-4000-8000-000000000259",
+                "quantity": 1
+              }
+            ]
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000255\",\"lines\":[{\"id\":\"a0000000-0000-4000-8000-000000000256\",\"itemId\":null,\"quantity\":1},{\"id\":\"a0000000-0000-4000-8000-000000000258\",\"itemId\":\"a0000000-0000-4000-8000-000000000259\",\"quantity\":1}]}",
+          "sha256": "a6251c7271d5d58e7002be584b094dd41e900fc821ee39ec9ff2ac7fe9cefc8c"
+        },
+        {
+          "name": "b0:null:lines[0].quantity",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000255",
+            "lines": [
+              {
+                "id": "a0000000-0000-4000-8000-000000000256",
+                "itemId": "a0000000-0000-4000-8000-000000000257",
+                "quantity": null
+              },
+              {
+                "id": "a0000000-0000-4000-8000-000000000258",
+                "itemId": "a0000000-0000-4000-8000-000000000259",
+                "quantity": 1
+              }
+            ]
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-000000000255\",\"lines\":[{\"id\":\"a0000000-0000-4000-8000-000000000256\",\"itemId\":\"a0000000-0000-4000-8000-000000000257\",\"quantity\":null},{\"id\":\"a0000000-0000-4000-8000-000000000258\",\"itemId\":\"a0000000-0000-4000-8000-000000000259\",\"quantity\":1}]}",
+          "sha256": "9276a6a038329b6f9dd975fd8c450b49f8b78b5623bbf69bdc6bf29ace3a001b"
+        },
+        {
+          "name": "b1:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000025a",
+            "lines": [
+              {
+                "id": "a0000000-0000-4000-8000-00000000025b",
+                "itemId": "a0000000-0000-4000-8000-00000000025c",
+                "quantity": 1
+              },
+              {
+                "id": "a0000000-0000-4000-8000-00000000025d",
+                "itemId": "a0000000-0000-4000-8000-00000000025e",
+                "quantity": 1
+              }
+            ],
+            "id": "a0000000-0000-4000-8000-00000000025f",
+            "rowVersion": 1
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000025a\",\"lines\":[{\"id\":\"a0000000-0000-4000-8000-00000000025b\",\"itemId\":\"a0000000-0000-4000-8000-00000000025c\",\"quantity\":1},{\"id\":\"a0000000-0000-4000-8000-00000000025d\",\"itemId\":\"a0000000-0000-4000-8000-00000000025e\",\"quantity\":1}],\"id\":\"a0000000-0000-4000-8000-00000000025f\",\"rowVersion\":1}",
+          "sha256": "523387d46ddc190f68a7d996facf677d1de2eb2898505230c59f6f62f3607717"
+        },
+        {
+          "name": "b1:reverse:lines",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000025a",
+            "lines": [
+              {
+                "id": "a0000000-0000-4000-8000-00000000025d",
+                "itemId": "a0000000-0000-4000-8000-00000000025e",
+                "quantity": 1
+              },
+              {
+                "id": "a0000000-0000-4000-8000-00000000025b",
+                "itemId": "a0000000-0000-4000-8000-00000000025c",
+                "quantity": 1
+              }
+            ],
+            "id": "a0000000-0000-4000-8000-00000000025f",
+            "rowVersion": 1
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000025a\",\"lines\":[{\"id\":\"a0000000-0000-4000-8000-00000000025d\",\"itemId\":\"a0000000-0000-4000-8000-00000000025e\",\"quantity\":1},{\"id\":\"a0000000-0000-4000-8000-00000000025b\",\"itemId\":\"a0000000-0000-4000-8000-00000000025c\",\"quantity\":1}],\"id\":\"a0000000-0000-4000-8000-00000000025f\",\"rowVersion\":1}",
+          "sha256": "60c1ac70efc8e4bca924c753159d8982be7e393d0a4bb8c173536e510bd3a162"
+        },
+        {
+          "name": "b1:null:lines[0].itemId",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000025a",
+            "lines": [
+              {
+                "id": "a0000000-0000-4000-8000-00000000025b",
+                "itemId": null,
+                "quantity": 1
+              },
+              {
+                "id": "a0000000-0000-4000-8000-00000000025d",
+                "itemId": "a0000000-0000-4000-8000-00000000025e",
+                "quantity": 1
+              }
+            ],
+            "id": "a0000000-0000-4000-8000-00000000025f",
+            "rowVersion": 1
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000025a\",\"lines\":[{\"id\":\"a0000000-0000-4000-8000-00000000025b\",\"itemId\":null,\"quantity\":1},{\"id\":\"a0000000-0000-4000-8000-00000000025d\",\"itemId\":\"a0000000-0000-4000-8000-00000000025e\",\"quantity\":1}],\"id\":\"a0000000-0000-4000-8000-00000000025f\",\"rowVersion\":1}",
+          "sha256": "7139d12a6a96bb6d5d30f9a340d9506577fc85e23725b2d6e4c8c9ea2f24b14e"
+        },
+        {
+          "name": "b1:null:lines[0].quantity",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-00000000025a",
+            "lines": [
+              {
+                "id": "a0000000-0000-4000-8000-00000000025b",
+                "itemId": "a0000000-0000-4000-8000-00000000025c",
+                "quantity": null
+              },
+              {
+                "id": "a0000000-0000-4000-8000-00000000025d",
+                "itemId": "a0000000-0000-4000-8000-00000000025e",
+                "quantity": 1
+              }
+            ],
+            "id": "a0000000-0000-4000-8000-00000000025f",
+            "rowVersion": 1
+          },
+          "serialized": "{\"requestId\":\"a0000000-0000-4000-8000-00000000025a\",\"lines\":[{\"id\":\"a0000000-0000-4000-8000-00000000025b\",\"itemId\":\"a0000000-0000-4000-8000-00000000025c\",\"quantity\":null},{\"id\":\"a0000000-0000-4000-8000-00000000025d\",\"itemId\":\"a0000000-0000-4000-8000-00000000025e\",\"quantity\":1}],\"id\":\"a0000000-0000-4000-8000-00000000025f\",\"rowVersion\":1}",
+          "sha256": "8a87ebaa497571c24dc1de44eeacb80772d4c8bbc3aed4d49f08480f82b4d998"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "purchase.submit",
+      "kind": "command",
+      "site": "packages/server/purchasing/service.ts:209-220",
+      "composition": "{ id: 경로 id, input: submitCommand.parse(body) }",
+      "ctx": {
+        "id": "c0000000-0000-4000-8000-000000000001"
+      },
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000260",
+            "rowVersion": 1,
+            "reviewToken": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          },
+          "ctx": {
+            "id": "c0000000-0000-4000-8000-000000000001"
+          },
+          "serialized": "{\"id\":\"c0000000-0000-4000-8000-000000000001\",\"input\":{\"requestId\":\"a0000000-0000-4000-8000-000000000260\",\"rowVersion\":1,\"reviewToken\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\"}}",
+          "sha256": "2808c5822343ee414d6080cefb79e4b712f76edbefd95eb5b25fa62b929791b6"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "purchase.order.create",
+      "kind": "command",
+      "site": "packages/server/purchasing/service.ts:442-458",
+      "composition": "{ id: 경로 id, supplierId, lines } (lines는 sourceLineId.localeCompare로 정렬한 parse 결과)",
+      "ctx": {
+        "id": "c0000000-0000-4000-8000-000000000001"
+      },
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000262",
+            "supplierId": "a0000000-0000-4000-8000-000000000263",
+            "lines": [
+              {
+                "sourceLineId": "a0000000-0000-4000-8000-000000000264",
+                "quantity": 1
+              },
+              {
+                "sourceLineId": "a0000000-0000-4000-8000-000000000265",
+                "quantity": 1
+              }
+            ]
+          },
+          "ctx": {
+            "id": "c0000000-0000-4000-8000-000000000001"
+          },
+          "serialized": "{\"id\":\"c0000000-0000-4000-8000-000000000001\",\"supplierId\":\"a0000000-0000-4000-8000-000000000263\",\"lines\":[{\"sourceLineId\":\"a0000000-0000-4000-8000-000000000264\",\"quantity\":1},{\"sourceLineId\":\"a0000000-0000-4000-8000-000000000265\",\"quantity\":1}]}",
+          "sha256": "bc1fc35f06258372c1c4eb62f000870fc0e6aa5b2fc1b7019e2cf1f6de26b9d0"
+        },
+        {
+          "name": "b0:reverse:lines",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000262",
+            "supplierId": "a0000000-0000-4000-8000-000000000263",
+            "lines": [
+              {
+                "sourceLineId": "a0000000-0000-4000-8000-000000000265",
+                "quantity": 1
+              },
+              {
+                "sourceLineId": "a0000000-0000-4000-8000-000000000264",
+                "quantity": 1
+              }
+            ]
+          },
+          "ctx": {
+            "id": "c0000000-0000-4000-8000-000000000001"
+          },
+          "serialized": "{\"id\":\"c0000000-0000-4000-8000-000000000001\",\"supplierId\":\"a0000000-0000-4000-8000-000000000263\",\"lines\":[{\"sourceLineId\":\"a0000000-0000-4000-8000-000000000264\",\"quantity\":1},{\"sourceLineId\":\"a0000000-0000-4000-8000-000000000265\",\"quantity\":1}]}",
+          "sha256": "bc1fc35f06258372c1c4eb62f000870fc0e6aa5b2fc1b7019e2cf1f6de26b9d0"
+        },
+        {
+          "name": "b0:mixed-case-sort",
+          "body": {
+            "requestId": "a0000000-0000-4000-8000-000000000262",
+            "supplierId": "a0000000-0000-4000-8000-000000000263",
+            "lines": [
+              {
+                "sourceLineId": "B0000000-0000-4000-8000-000000000001",
+                "quantity": 1
+              },
+              {
+                "sourceLineId": "a0000000-0000-4000-8000-000000000002",
+                "quantity": 2
+              },
+              {
+                "sourceLineId": "AA000000-0000-4000-8000-000000000003",
+                "quantity": 3
+              },
+              {
+                "sourceLineId": "aa000000-0000-4000-8000-000000000003",
+                "quantity": 4
+              },
+              {
+                "sourceLineId": "0a000000-0000-4000-8000-000000000005",
+                "quantity": 5
+              }
+            ]
+          },
+          "ctx": {
+            "id": "c0000000-0000-4000-8000-000000000001"
+          },
+          "serialized": "{\"id\":\"c0000000-0000-4000-8000-000000000001\",\"supplierId\":\"a0000000-0000-4000-8000-000000000263\",\"lines\":[{\"sourceLineId\":\"0a000000-0000-4000-8000-000000000005\",\"quantity\":5},{\"sourceLineId\":\"a0000000-0000-4000-8000-000000000002\",\"quantity\":2},{\"sourceLineId\":\"aa000000-0000-4000-8000-000000000003\",\"quantity\":4},{\"sourceLineId\":\"AA000000-0000-4000-8000-000000000003\",\"quantity\":3},{\"sourceLineId\":\"B0000000-0000-4000-8000-000000000001\",\"quantity\":1}]}",
+          "sha256": "25492bcc90f729a7b020f45bca644bf29f96aa4504cde18e267040bfd09f4847"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "purchase.order.confirm",
+      "kind": "command",
+      "site": "packages/server/purchasing/service.ts:467-484",
+      "composition": "{ approvalId: 경로 id, ...fulfillmentCommand.parse(body) }",
+      "ctx": {
+        "id": "c0000000-0000-4000-8000-000000000001"
+      },
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "action": "confirm",
+            "orderId": "a0000000-0000-4000-8000-000000000266",
+            "requestId": "a0000000-0000-4000-8000-000000000267"
+          },
+          "ctx": {
+            "id": "c0000000-0000-4000-8000-000000000001"
+          },
+          "serialized": "{\"approvalId\":\"c0000000-0000-4000-8000-000000000001\",\"action\":\"confirm\",\"orderId\":\"a0000000-0000-4000-8000-000000000266\",\"requestId\":\"a0000000-0000-4000-8000-000000000267\"}",
+          "sha256": "aeea132bf3307e33854cdd8c61618135b880e879056fcac016c0dd5cb333d921"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "purchase.receipt.create",
+      "kind": "command",
+      "site": "packages/server/purchasing/service.ts:467-484",
+      "composition": "{ approvalId: 경로 id, ...fulfillmentCommand.parse(body) }",
+      "ctx": {
+        "id": "c0000000-0000-4000-8000-000000000001"
+      },
+      "cases": [
+        {
+          "name": "b1:base",
+          "body": {
+            "action": "receive",
+            "orderId": "a0000000-0000-4000-8000-000000000268",
+            "requestId": "a0000000-0000-4000-8000-000000000269",
+            "sourceLineId": "a0000000-0000-4000-8000-00000000026a",
+            "quantity": 1,
+            "location": " 가상 값 619 "
+          },
+          "ctx": {
+            "id": "c0000000-0000-4000-8000-000000000001"
+          },
+          "serialized": "{\"approvalId\":\"c0000000-0000-4000-8000-000000000001\",\"action\":\"receive\",\"orderId\":\"a0000000-0000-4000-8000-000000000268\",\"requestId\":\"a0000000-0000-4000-8000-000000000269\",\"sourceLineId\":\"a0000000-0000-4000-8000-00000000026a\",\"quantity\":1,\"location\":\"가상 값 619\"}",
+          "sha256": "26ee6323479758f50332685dba6dc82b502bf1d6fc18b63ae6a44bdf4b098b2c"
+        }
+      ],
+      "rejectedVariants": []
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "module": "assets",
+  "generatedBy": "scripts/command-vectors.mjs",
+  "operations": [
+    {
+      "operation": "assets.class",
+      "kind": "command",
+      "site": "packages/server/assets/service.ts:137-148",
+      "composition": "assetCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b0:base",
+          "body": {
+            "type": "class",
+            "requestId": "a0000000-0000-4000-8000-000000000008",
+            "code": " 가상 값 9 ",
+            "name": " 가상 값 10 ",
+            "months": 1,
+            "assetAccount": "a0000000-0000-4000-8000-00000000000b",
+            "expenseAccount": "a0000000-0000-4000-8000-00000000000c",
+            "accumulatedAccount": "a0000000-0000-4000-8000-00000000000d"
+          },
+          "serialized": "{\"type\":\"class\",\"requestId\":\"a0000000-0000-4000-8000-000000000008\",\"code\":\"가상 값 9\",\"name\":\"가상 값 10\",\"months\":1,\"assetAccount\":\"a0000000-0000-4000-8000-00000000000b\",\"expenseAccount\":\"a0000000-0000-4000-8000-00000000000c\",\"accumulatedAccount\":\"a0000000-0000-4000-8000-00000000000d\"}",
+          "sha256": "5b5ab3b0ebd2df3e2d938958b2009d2624245f7ed6555ab9a564c87389a8cbf7"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "assets.acquire",
+      "kind": "command",
+      "site": "packages/server/assets/service.ts:137-148",
+      "composition": "assetCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b1:base",
+          "body": {
+            "type": "acquire",
+            "requestId": "a0000000-0000-4000-8000-00000000000e",
+            "code": " 가상 값 15 ",
+            "name": " 가상 값 16 ",
+            "classId": "a0000000-0000-4000-8000-000000000011",
+            "acquired": "2026-01-19",
+            "available": "2026-01-20",
+            "cost": "2026",
+            "residual": "2026",
+            "cashAccount": "a0000000-0000-4000-8000-000000000016"
+          },
+          "serialized": "{\"type\":\"acquire\",\"requestId\":\"a0000000-0000-4000-8000-00000000000e\",\"code\":\"가상 값 15\",\"name\":\"가상 값 16\",\"classId\":\"a0000000-0000-4000-8000-000000000011\",\"acquired\":\"2026-01-19\",\"available\":\"2026-01-20\",\"cost\":\"2026\",\"residual\":\"2026\",\"cashAccount\":\"a0000000-0000-4000-8000-000000000016\"}",
+          "sha256": "e8de8a76199d2d7eb8b9c9b6551591682479437434cef7dd4f14c08423642b94"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "assets.depreciate",
+      "kind": "command",
+      "site": "packages/server/assets/service.ts:137-148",
+      "composition": "assetCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b2:base",
+          "body": {
+            "type": "depreciate",
+            "requestId": "a0000000-0000-4000-8000-000000000017",
+            "assetId": "a0000000-0000-4000-8000-000000000018",
+            "expectedPeriod": 1
+          },
+          "serialized": "{\"type\":\"depreciate\",\"requestId\":\"a0000000-0000-4000-8000-000000000017\",\"assetId\":\"a0000000-0000-4000-8000-000000000018\",\"expectedPeriod\":1}",
+          "sha256": "ca93e74df1ef9c95816336a1dc71902591dc8acfbd4b436c8a29763250319771"
+        }
+      ],
+      "rejectedVariants": []
+    },
+    {
+      "operation": "assets.dispose",
+      "kind": "command",
+      "site": "packages/server/assets/service.ts:137-148",
+      "composition": "assetCommand.parse(body) 전체",
+      "cases": [
+        {
+          "name": "b3:base",
+          "body": {
+            "type": "dispose",
+            "requestId": "a0000000-0000-4000-8000-000000000019",
+            "assetId": "a0000000-0000-4000-8000-00000000001a",
+            "expectedPosted": 1,
+            "kind": "SALE",
+            "date": "2026-01-28",
+            "proceeds": "2026",
+            "vatAmount": "2026",
+            "vatAccount": "a0000000-0000-4000-8000-00000000001e",
+            "bankAccount": "a0000000-0000-4000-8000-00000000001f",
+            "gainLossAccount": "a0000000-0000-4000-8000-000000000020",
+            "reference": " 가상 값 33 "
+          },
+          "serialized": "{\"type\":\"dispose\",\"requestId\":\"a0000000-0000-4000-8000-000000000019\",\"assetId\":\"a0000000-0000-4000-8000-00000000001a\",\"expectedPosted\":1,\"kind\":\"SALE\",\"date\":\"2026-01-28\",\"proceeds\":\"2026\",\"vatAmount\":\"2026\",\"vatAccount\":\"a0000000-0000-4000-8000-00000000001e\",\"bankAccount\":\"a0000000-0000-4000-8000-00000000001f\",\"gainLossAccount\":\"a0000000-0000-4000-8000-000000000020\",\"reference\":\"가상 값 33\"}",
+          "sha256": "d23c10bab182602b28a5bc010477632c44cdea81b04f6223b52545aff1837bba"
+        },
+        {
+          "name": "b3:omit:vatAmount",
+          "body": {
+            "type": "dispose",
+            "requestId": "a0000000-0000-4000-8000-000000000019",
+            "assetId": "a0000000-0000-4000-8000-00000000001a",
+            "expectedPosted": 1,
+            "kind": "SALE",
+            "date": "2026-01-28",
+            "proceeds": "2026",
+            "vatAccount": "a0000000-0000-4000-8000-00000000001e",
+            "bankAccount": "a0000000-0000-4000-8000-00000000001f",
+            "gainLossAccount": "a0000000-0000-4000-8000-000000000020",
+            "reference": " 가상 값 33 "
+          },
+          "serialized": "{\"type\":\"dispose\",\"requestId\":\"a0000000-0000-4000-8000-000000000019\",\"assetId\":\"a0000000-0000-4000-8000-00000000001a\",\"expectedPosted\":1,\"kind\":\"SALE\",\"date\":\"2026-01-28\",\"proceeds\":\"2026\",\"vatAccount\":\"a0000000-0000-4000-8000-00000000001e\",\"bankAccount\":\"a0000000-0000-4000-8000-00000000001f\",\"gainLossAccount\":\"a0000000-0000-4000-8000-000000000020\",\"reference\":\"가상 값 33\"}",
+          "sha256": "a992268f95b1b10fbe5eb4c8c753261e67c35d5d1a35ed2447eee7cc817d449b"
+        },
+        {
+          "name": "b3:omit:vatAccount",
+          "body": {
+            "type": "dispose",
+            "requestId": "a0000000-0000-4000-8000-000000000019",
+            "assetId": "a0000000-0000-4000-8000-00000000001a",
+            "expectedPosted": 1,
+            "kind": "SALE",
+            "date": "2026-01-28",
+            "proceeds": "2026",
+            "vatAmount": "2026",
+            "bankAccount": "a0000000-0000-4000-8000-00000000001f",
+            "gainLossAccount": "a0000000-0000-4000-8000-000000000020",
+            "reference": " 가상 값 33 "
+          },
+          "serialized": "{\"type\":\"dispose\",\"requestId\":\"a0000000-0000-4000-8000-000000000019\",\"assetId\":\"a0000000-0000-4000-8000-00000000001a\",\"expectedPosted\":1,\"kind\":\"SALE\",\"date\":\"2026-01-28\",\"proceeds\":\"2026\",\"vatAmount\":\"2026\",\"bankAccount\":\"a0000000-0000-4000-8000-00000000001f\",\"gainLossAccount\":\"a0000000-0000-4000-8000-000000000020\",\"reference\":\"가상 값 33\"}",
+          "sha256": "ecc91c73465f1981474dbeb3bdd591626bf0cb8af4b431241cb11fd9beae1c92"
+        },
+        {
+          "name": "b3:null:vatAccount",
+          "body": {
+            "type": "dispose",
+            "requestId": "a0000000-0000-4000-8000-000000000019",
+            "assetId": "a0000000-0000-4000-8000-00000000001a",
+            "expectedPosted": 1,
+            "kind": "SALE",
+            "date": "2026-01-28",
+            "proceeds": "2026",
+            "vatAmount": "2026",
+            "vatAccount": null,
+            "bankAccount": "a0000000-0000-4000-8000-00000000001f",
+            "gainLossAccount": "a0000000-0000-4000-8000-000000000020",
+            "reference": " 가상 값 33 "
+          },
+          "serialized": "{\"type\":\"dispose\",\"requestId\":\"a0000000-0000-4000-8000-000000000019\",\"assetId\":\"a0000000-0000-4000-8000-00000000001a\",\"expectedPosted\":1,\"kind\":\"SALE\",\"date\":\"2026-01-28\",\"proceeds\":\"2026\",\"vatAmount\":\"2026\",\"vatAccount\":null,\"bankAccount\":\"a0000000-0000-4000-8000-00000000001f\",\"gainLossAccount\":\"a0000000-0000-4000-8000-000000000020\",\"reference\":\"가상 값 33\"}",
+          "sha256": "ea20207c29b9a39bdfbe80b833402dd8307db1667f9abe132875dfe37d9c3e9f"
+        },
+        {
+          "name": "b3:null:bankAccount",
+          "body": {
+            "type": "dispose",
+            "requestId": "a0000000-0000-4000-8000-000000000019",
+            "assetId": "a0000000-0000-4000-8000-00000000001a",
+            "expectedPosted": 1,
+            "kind": "SALE",
+            "date": "2026-01-28",
+            "proceeds": "2026",
+            "vatAmount": "2026",
+            "vatAccount": "a0000000-0000-4000-8000-00000000001e",
+            "bankAccount": null,
+            "gainLossAccount": "a0000000-0000-4000-8000-000000000020",
+            "reference": " 가상 값 33 "
+          },
+          "serialized": "{\"type\":\"dispose\",\"requestId\":\"a0000000-0000-4000-8000-000000000019\",\"assetId\":\"a0000000-0000-4000-8000-00000000001a\",\"expectedPosted\":1,\"kind\":\"SALE\",\"date\":\"2026-01-28\",\"proceeds\":\"2026\",\"vatAmount\":\"2026\",\"vatAccount\":\"a0000000-0000-4000-8000-00000000001e\",\"bankAccount\":null,\"gainLossAccount\":\"a0000000-0000-4000-8000-000000000020\",\"reference\":\"가상 값 33\"}",
+          "sha256": "19d82f2838a0d73aaf63ad88cf61370402484b5a560dcec3446aa6efb21b716f"
+        },
+        {
+          "name": "b3:null:gainLossAccount",
+          "body": {
+            "type": "dispose",
+            "requestId": "a0000000-0000-4000-8000-000000000019",
+            "assetId": "a0000000-0000-4000-8000-00000000001a",
+            "expectedPosted": 1,
+            "kind": "SALE",
+            "date": "2026-01-28",
+            "proceeds": "2026",
+            "vatAmount": "2026",
+            "vatAccount": "a0000000-0000-4000-8000-00000000001e",
+            "bankAccount": "a0000000-0000-4000-8000-00000000001f",
+            "gainLossAccount": null,
+            "reference": " 가상 값 33 "
+          },
+          "serialized": "{\"type\":\"dispose\",\"requestId\":\"a0000000-0000-4000-8000-000000000019\",\"assetId\":\"a0000000-0000-4000-8000-00000000001a\",\"expectedPosted\":1,\"kind\":\"SALE\",\"date\":\"2026-01-28\",\"proceeds\":\"2026\",\"vatAmount\":\"2026\",\"vatAccount\":\"a0000000-0000-4000-8000-00000000001e\",\"bankAccount\":\"a0000000-0000-4000-8000-00000000001f\",\"gainLossAccount\":null,\"reference\":\"가상 값 33\"}",
+          "sha256": "b40ce84a571b8df7937f6118efc3aa4608cc01f82a4228b2520186a25e049e15"
+        }
+      ],
+      "rejectedVariants": []
+    }
+  ]
+}
