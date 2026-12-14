@@ -183,7 +183,7 @@ handle /api/* {
 **Files:** Create `crates/auth/src/routes/{mod.rs,username.rs,email.rs,social.rs,callback.rs,sign_out.rs,get_session.rs,device.rs,oidc.rs}`, `tests/api/auth.test.ts`, `tests/api/auth-handoff.test.ts`
 
 **Interfaces:**
-- Produces: `ax_auth::router<S>() -> OpenApiRouter<S>`(Task 0.1 상태 조립 규칙): `POST /api/auth/sign-in/username`, `POST /api/auth/sign-in/email`(활성: `emailAndPassword.enabled=true`, `packages/server/auth/auth.ts:94`), `POST /api/auth/sign-up/email`(`disableSignUp`이라 거부), `POST /api/auth/sign-in/social`, `GET /api/auth/callback/local-oidc`, `POST /api/auth/sign-out`, `GET /api/auth/get-session`, `POST /api/auth/device/code`, `GET /api/auth/device`, `POST /api/auth/device/approve`, `POST /api/auth/device/deny`, `POST /api/auth/device/token`. 그 밖의 `/api/auth/*`는 404.
+- Produces: `ax_auth::router<S>() -> OpenApiRouter<S>`(Task 0.1 상태 조립 규칙): `POST /api/auth/sign-in/username`, `POST /api/auth/sign-in/email`(활성: `emailAndPassword.enabled=true`, `packages/server/auth/auth.ts:94`), `POST /api/auth/sign-up/email`(`disableSignUp`이라 거부), `POST /api/auth/sign-in/social`, `GET /api/auth/callback/local-oidc`, `POST /api/auth/sign-out`, `GET /api/auth/get-session`, `POST /api/auth/device/code`, `GET /api/auth/device`, `POST /api/auth/device/approve`, `POST /api/auth/device/deny`, `POST /api/auth/device/token`, `GET /api/auth/error`(Better Auth 기본 오류 화면, OIDC 실패 시 기본 이동 대상). 그 밖의 `/api/auth/*`는 404.
 
 - [ ] **Step 1:** `auth.test.ts`(Next 기준선 먼저):
   - username 성공 시 쿠키 HttpOnly, SameSite=Lax, Path=/, Max-Age=604800. rememberMe=false는 Max-Age 없음과 `dont_remember`. 틀린 비밀번호 401. seed 계정 이메일과 비밀번호로 `sign-in/email` 성공(응답 본문, 쿠키), 틀린 비밀번호 실패 응답. `sign-up/email`은 거부(`password-auth.test.ts:65-80`).
