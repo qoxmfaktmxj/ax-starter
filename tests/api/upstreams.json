@@ -2,6 +2,7 @@
   "default": "next",
   "routes": {
     "/api/purchase-receipts": "rust",
+    "/api/auth": "rust",
     "/openapi.json": "rust",
     "/api/internal": "none"
   }

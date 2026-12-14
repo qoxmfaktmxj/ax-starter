@@ -1244,3 +1244,18 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - `scripts/test-clients.ps1 -Stage Web`(`output/task-0.2/web-stage.log`): 격리 PostgreSQL 62개 파일 152건, `test:api` 1개 파일 3건, Chromium 162건 통과(종료 코드 0). `test:api`는 integration 다음, e2e 앞에서 실행한다.
 - 사전 측정: Caddy access log(JSON)를 켠 격리 Compose(`output/task-0.2/perf-run.ps1`, 종료 코드 0)에서 `pnpm test:integration`(62개 파일 152건)과 `pnpm e2e`(162건)를 한 번씩 돌렸고, `output/task-0.2/perf-aggregate.mjs`로 `output/perf-baseline.json`을 만들었다. `/api/*` 요청 3310건에서 요청 본문 최대는 1411 B(`POST /api/severance`), 응답 시간 최대는 0.41 s(`GET /api/mail`)였다. 2 MiB의 50%나 30 s의 50%를 넘는 경로가 없어 D11 한도는 바꾸지 않았다.
 - 측정 한계: integration은 Service를 직접 호출하므로 Caddy를 지나지 않아 로그에 잡히지 않는다. 요청 크기는 `Content-Length` 헤더 값이라 chunked 업로드는 0으로 계산된다. `GET /api/chat/live`는 WebSocket(101)이라 연결 유지 시간(최대 62 s)을 응답 시간에서 제외했다.
+
+## 2026-12-14 Rust 백엔드 단일화 1.3 인증 엔드포인트
+
+성공 기준은 `/api/auth/*` 전체가 Rust(`ax_auth::router`)에서 Better Auth 1.7.7과 같은 응답을 내고, `tests/api/auth.test.ts`가 Next(Caddy)와 Rust(`api.via("rust")`) 양쪽에서 통과하며 `api:diff auth`가 차이 0, next와 rust를 오가는 이어받기 시험이 양방향으로 통과한 뒤 Caddy를 rust로 돌리는 것이다.
+
+- 순서: Next 기준선(`auth.test.ts` 16건) 통과, `crates/auth/tests/routes.rs` 10건 작성 후 컴파일 실패 확인(`output/rust-1.3/red-compile.log`), 구현 후 통과, `AX_RECORD_SIDE=rust`로 16건 통과, `node scripts/api-diff.mjs auth` 결과 `auth: next와 rust 기록 64건 일치`.
+- api-diff 정규화 추가(단위 시험 먼저): sign-in/email `token`과 get-session `session.token`의 DB 대조, `session.id` 형식, IdP `code`, device/token `expires_in`(604799 또는 604800), approve/deny `userCode`, `x-ax-test-race` 묶음 정렬. 첫 비교에서 `userCode` 6건 차이가 나와 규칙을 더했다.
+- `tests/api/auth-handoff.test.ts` 12건(양방향 6건씩): 갱신 대상 세션(DB 7일, Max-Age=604800 쿠키 1개, disableRefresh는 그대로), 상대가 쓴 expires_at 시간대, rememberMe=false 미갱신, OIDC 시작/콜백 분리, 기기 코드 발급/선점/승인/교환 교차, 거절과 만료 응답.
+- Next 측정: 저장된 비밀번호 해시가 `salt:key` 형식이 아니면 sign-in/username, sign-in/email 모두 500 빈 본문이다. Rust도 같게 했다.
+- Caddy `@rust`에 `/api/auth /api/auth/*`를 넣고 `node scripts/caddy-order.mjs` PASS. `pnpm test:api`(4개 파일 34건)가 rust 전환, next 복원, rust 재전환에서 모두 통과했다.
+- `openidconnect`가 필수로 쓰는 rsa의 RUSTSEC-2023-0071은 공개키 검증에만 쓰여 `deny.toml`에서 사유와 함께 제외했다. `utoipa-axum`은 utoipa 5와 맞는 0.2.0을 쓴다.
+- `scripts/test-clients.ps1 -Stage Web` 첫 실행에서 e2e `chat-live` 1건이 로그인 429로 실패했다. Caddy를 거친 `auth.test.ts`의 sign-in 요청이 test 컨테이너 IP 버킷(60초 30회)을 써서, 같은 IP로 바로 이어 도는 e2e 로그인이 막힌 것이다. dev 스택에서 `test:api` 직후 e2e 앞 18건을 돌려 Next와 Rust 양쪽에서 같은 실패를 재현했고, `auth.test.ts`가 마지막 sign-in 뒤 60초를 기다리게 고친 뒤 통과했다(52c4b89).
+- 재실행 `scripts/test-clients.ps1 -Stage Web`(`output/task-1.3/test-clients-web-2.log`, 종료 코드 0): 격리 PostgreSQL 62개 파일 152건, `test:api` 4개 파일 34건, Chromium 162건 통과.
+- `scripts/test-clients.ps1 -Stage Devices`(`output/task-1.3/test-clients-devices.log`, 종료 코드 0): WebView2 기기 코드/브라우저 SSO 승인, Windows 실창, Windows 알림, 모바일 터치, 설치형 PWA 390px 단계 통과.
+- `cargo test --workspace` 79건, `pnpm check` 통과.

@@ -47,7 +47,7 @@
 	# 모듈 이관은 @rust path 목록에 정확 경로와 /*만 추가하고 scripts/caddy-order.mjs를 실행한다.
 	handle /api/* {
 		route {
-			@rust path /api/purchase-receipts /api/purchase-receipts/*
+			@rust path /api/purchase-receipts /api/purchase-receipts/* /api/auth /api/auth/*
 			reverse_proxy @rust api:8081 {
 				header_down Cache-Control "private, no-store"
 				header_down X-AX-Upstream rust
