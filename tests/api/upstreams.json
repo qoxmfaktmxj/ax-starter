@@ -3,6 +3,10 @@
   "routes": {
     "/api/purchase-receipts": "rust",
     "/api/auth": "rust",
+    "/api/me": "rust",
+    "/api/runtime-config": "rust",
+    "/api/health": "rust",
+    "/api/desktop-reviewer": "rust",
     "/openapi.json": "rust",
     "/api/internal": "none"
   }
