@@ -61,7 +61,7 @@ Next Route Handler, TypeScript 업무 Service, Better Auth, Drizzle 실행 경�
 - 만료 세션은 조회 시 쿠키 삭제와 행 삭제.
 - `session` INSERT는 `updated_at`을 명시한다(DB default 없음).
 - Bearer: 미만료 `desktop_authorized=true` 행의 원문 토큰만. 잘못된 Bearer는 유효한 쿠키가 함께 있어도 401이며 `/api/auth` 엔드포인트에도 적용한다.
-- 레이트리밋: 설치본의 `getIP`(신뢰 헤더 설정 없음이면 경로별 공용 버킷 `no-trusted-ip`)와 기본 특수 규칙, 메모리 저장을 그대로 따른다. `/device` GET은 300초에 5회.
+- 레이트리밋: 설치본의 `getIP`(설정이 없으면 기본 헤더 `x-forwarded-for`의 단일 값, 정하지 못하면 경로별 공용 버킷 `no-trusted-ip`)와 기본 특수 규칙, 메모리 저장을 그대로 따른다. `/device` GET은 300초에 5회.
 - 기기 승인: 비밀번호 전용 계정 세션의 approve는 401(`활성 SSO 업무 계정이 필요합니다.`), 승인 권한 없는 SSO 세션은 403. `/device` 최초 조회자가 코드를 선점하고 다른 승인자는 거부. `/device/token`은 `authorization_pending`, `slow_down`, `access_denied`, `expired_token`과 동시 교환 1회 성공을 Better Auth와 같게 응답.
 - OIDC: TS가 만든 진행 중 요청(`auth-state:<state>` verification JSON + 서명 `better-auth.state` 쿠키)을 Rust 콜백이 받아 처리할 수 있어야 한다. PKCE S256, nonce, discovery JWKS 서명/issuer/audience 검사, callbackURL 동일 출처 제한, 실패 시 errorURL 리디렉션.
 

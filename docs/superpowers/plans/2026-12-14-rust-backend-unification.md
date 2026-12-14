@@ -167,7 +167,7 @@ handle /api/* {
 - Produces:
   - `session::resolve(pool, headers, cfg, mode: RefreshMode) -> Result<Resolved, ApiProblem>`, `enum RefreshMode { GetSession { disable_refresh: bool }, Internal }`(`disable_refresh`는 `get-session?disableRefresh=true`에서 온다), `Resolved { session: Option<SessionRow>, set_cookies: Vec<SetCookie> }`. `RefreshMode::GetSession`은 갱신 쿠키와 만료 시 삭제 쿠키를 `set_cookies`에 담고, `RefreshMode::Internal`은 DB만 갱신(`set_cookies`는 비움). 잘못된 Bearer는 `Err(401)`. 호출 측 핸들러가 `set_cookies`를 응답에 붙인다.
   - `session::create(tx, user_id, remember: bool, desktop_authorized: bool, ip, ua) -> (SessionRow, Vec<SetCookie>)`(`updated_at` 명시).
-  - `rate_limit::check(key: &RateKey, path) -> Result<(), RetryAfter>`, `ip::client_ip(headers, peer) -> Option<IpAddr>`: Better Auth 1.7.7 `getIP`와 같은 규칙(신뢰 헤더 설정 없음이면 None, 경로별 공용 버킷 `no-trusted-ip`).
+  - `rate_limit::check(key: &RateKey, path) -> Result<(), RetryAfter>`, `ip::client_ip(headers) -> Option<IpAddr>`: Better Auth 1.7.7 `getIP`와 같은 규칙(설정이 없으면 기본 헤더 `x-forwarded-for`의 값이 정확히 하나일 때만 그 IP, 아니면 None이고 경로별 공용 버킷 `no-trusted-ip`. 소켓 주소는 쓰지 않는다. Caddy가 클라이언트 XFF를 덮어쓰므로 위조로 우회할 수 없다).
 
 - [ ] **Step 1:** 테스트:
   - 만료 세션은 None, 행 삭제, 삭제 쿠키.
