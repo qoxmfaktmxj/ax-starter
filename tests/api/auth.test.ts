@@ -1,5 +1,6 @@
 import { networkInterfaces } from "node:os";
-import { describe, expect, it } from "vitest";
+import { setTimeout as delay } from "node:timers/promises";
+import { afterAll, describe, expect, it } from "vitest";
 import { api, Client, db, expectUpstream, type ApiResponse } from "./harness";
 
 // AX_RECORD_SIDE=rust면 Caddy를 거치지 않고 api:8081로 보낸다. Caddy가 붙이는 X-Forwarded-For를
@@ -23,6 +24,14 @@ function client() {
   return rust ? api.via("rust") : api.anonymous();
 }
 
+// sign-in/username, sign-in/social은 IP마다 60초 30회다. Caddy를 거치면 이 컨테이너 IP 버킷을
+// 뒤이어 도는 e2e(같은 IP의 새 test 컨테이너)와 함께 쓰므로, 끝에서 마지막 로그인 뒤 60초가 지나기를 기다린다.
+let lastSignIn = 0;
+afterAll(async () => {
+  if (!rust && lastSignIn)
+    await delay(Math.max(0, lastSignIn + 61_000 - Date.now()));
+}, 70_000);
+
 async function call(
   c: Client,
   method: string,
@@ -34,6 +43,7 @@ async function call(
     rust && ownAddress
       ? { "x-forwarded-for": ownAddress, ...headers }
       : headers;
+  if (path.startsWith("/api/auth/sign-in/")) lastSignIn = Date.now();
   const res = await c.request(method, path, body, sent);
   expectUpstream(res, path);
   return res;
