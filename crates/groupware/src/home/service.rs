@@ -93,13 +93,15 @@ fn read_section<T>(read: Result<Option<T>, ApiProblem>) -> Result<(Option<T>, bo
     }
 }
 
-/// TS `workspaceHome(ctx, true)`(home/workspace.ts:21). TS는 네 조회를 `Promise.all`로 함께 돌리고 먼저
+/// TS `workspaceHome(ctx, includeApprovals)`(home/workspace.ts:21). TS는 네 조회를 `Promise.all`로 함께 돌리고 먼저
 /// 실패한 401/403을 던진다. 여기서는 TS 배열 순서(화면 방식, 교육, 조직, 결재)대로 차례로 부른다.
+/// `include_approvals`가 false(시스템 홈)면 TS처럼 결재 목록을 아예 부르지 않는다.
 pub(super) async fn workspace_home(
     pool: &PgPool,
     actor: &Actor,
+    include_approvals: bool,
 ) -> Result<WorkspaceHome, ApiProblem> {
-    let can = |permission| actor.permissions.contains(&permission);
+    let can = |permission| policy::can(actor, permission);
     let initial_mode = accounts::home_mode(pool, actor).await?;
     let (latest_draft, education_failed) = read_section(if can(Permission::EducationDraft) {
         education::latest_draft(pool, actor).await
@@ -113,19 +115,20 @@ pub(super) async fn workspace_home(
     } else {
         Ok(None)
     })?;
-    let (approvals, approvals_failed) = read_section(if can(Permission::ApprovalDecide) {
-        approvals::list(
-            pool,
-            actor,
-            ApprovalBox::Pending,
-            1,
-            ApprovalPageSize::Three,
-        )
-        .await
-        .map(Some)
-    } else {
-        Ok(None)
-    })?;
+    let (approvals, approvals_failed) =
+        read_section(if include_approvals && can(Permission::ApprovalDecide) {
+            approvals::list(
+                pool,
+                actor,
+                ApprovalBox::Pending,
+                1,
+                ApprovalPageSize::Three,
+            )
+            .await
+            .map(Some)
+        } else {
+            Ok(None)
+        })?;
     Ok(WorkspaceHome {
         initial_mode,
         permissions: policy::ordered_permissions(&actor.role_code),
@@ -161,7 +164,7 @@ pub(super) async fn my_profile(pool: &PgPool, actor: &Actor) -> Result<MyProfile
         salary_read: policy::can_read_field(actor, Field::Salary, false),
         profile: None,
     };
-    if !actor.permissions.contains(&Permission::EmpRead) {
+    if !policy::can(actor, Permission::EmpRead) {
         return Ok(view);
     }
     let own = organization::overview(pool, actor, OverviewView::SelfOnly)

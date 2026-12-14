@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use ax_auth::context::PASSWORD_ISSUER;
+use ax_auth::{context::PASSWORD_ISSUER, policy::can};
 use ax_kernel::{
     ApiProblem,
     actor::{Actor, DataScope, Permission},
@@ -111,10 +111,10 @@ fn forbidden() -> ApiProblem {
 
 /// service.ts:46-53 `isManager`. `session`은 요청 시점 Actor, `current`는 재조회한 계정이다.
 fn is_manager(session: &Actor, current: &Actor) -> bool {
-    session.permissions.contains(&Permission::OrgManage)
+    can(session, Permission::OrgManage)
         && session.data_scope == DataScope::All
         && current.data_scope == DataScope::All
-        && current.permissions.contains(&Permission::OrgManage)
+        && can(current, Permission::OrgManage)
 }
 
 /// TS `getOrganizationOverview`(service.ts:55). REPEATABLE READ 읽기 전용 트랜잭션에서 계정을 잠그지 않고
@@ -133,8 +133,8 @@ pub async fn overview(
         .await?
         .filter(|current| {
             current.authz_version == actor.authz_version
-                && actor.permissions.contains(&Permission::EmpRead)
-                && current.permissions.contains(&Permission::EmpRead)
+                && can(actor, Permission::EmpRead)
+                && can(current, Permission::EmpRead)
         })
         .ok_or_else(forbidden)?;
     let own = own(&mut tx, &current).await?;

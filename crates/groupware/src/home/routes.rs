@@ -58,7 +58,23 @@ pub(super) async fn workspace(
     headers: HeaderMap,
 ) -> Result<Json<WorkspaceHome>, ApiProblem> {
     let actor = context::resolve(&pool, &headers, &config).await?;
-    service::workspace_home(&pool, &actor).await.map(Json)
+    service::workspace_home(&pool, &actor, true).await.map(Json)
+}
+
+// `GET /api/home/system`: HR, ERP 시스템 홈(`?system=`). 인증 뒤 `workspaceHome(ctx, false)`, 결재 목록을 부르지 않는다.
+#[utoipa::path(get, path = "/api/home/system", tag = "home", operation_id = "homeSystemWorkspace",
+    security(("webSession" = []), ("desktopSession" = [])),
+    responses((status = 200, body = WorkspaceHome), (status = 401, body = ApiProblem),
+        (status = 403, body = ApiProblem), (status = 500, body = ApiProblem)))]
+pub(super) async fn system_workspace(
+    State(pool): State<PgPool>,
+    State(config): State<Arc<Config>>,
+    headers: HeaderMap,
+) -> Result<Json<WorkspaceHome>, ApiProblem> {
+    let actor = context::resolve(&pool, &headers, &config).await?;
+    service::workspace_home(&pool, &actor, false)
+        .await
+        .map(Json)
 }
 
 // `GET /api/home/mode`.

@@ -4,8 +4,9 @@ import { redirect } from "next/navigation";
 
 // 서버 컴포넌트 로더가 요청한 사람의 세션으로 업무 API(ax-server)를 부른다.
 // 401은 로그인으로 보내고 403은 null이며, 그 밖의 실패는 오류 화면으로 넘긴다.
+// AX_API_ORIGIN이 비어 있으면 기본 주소를 쓴다.
 const apiOrigin =
-  process.env.AX_API_ORIGIN ??
+  process.env.AX_API_ORIGIN ||
   (process.env.NODE_ENV === "development"
     ? "http://127.0.0.1:3391"
     : "http://api:8081");

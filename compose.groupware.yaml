@@ -1,6 +1,6 @@
-# 이미지는 저장소에서 빌드한다(web/worker는 runtime, boss-init은 tools, migrate/seed는 api 이미지).
+# 이미지는 저장소에서 빌드한다(web/worker는 runtime, boss-init은 tools, api/migrate/seed는 api 이미지).
 # 이 저장소 변경(scripts/boss-init.ts 등) 뒤에는 먼저 다시 빌드한다:
-#   docker compose -p ax-groupware-demo -f compose.yaml -f compose.groupware.yaml --profile local build web migrate boss-init seed
+#   docker compose -p ax-groupware-demo -f compose.yaml -f compose.groupware.yaml --profile local build web api migrate boss-init seed
 services:
   web:
     image: ax-groupware-demo-runtime:local
@@ -8,6 +8,12 @@ services:
     environment: &demo
       APP_ORIGIN: http://localhost:3188
       OIDC_ISSUER: http://oidc.localhost:8188/default
+    # 홈, 내 정보 화면 로더가 ax-server(api)를 부른다.
+    depends_on:
+      api: { condition: service_started }
+  # SSO 업무 계정은 seed가 OIDC_ISSUER로 넣으므로 api도 같은 issuer로 찾아야 한다.
+  api:
+    environment: *demo
   worker:
     image: ax-groupware-demo-runtime:local
     environment: *demo

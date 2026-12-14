@@ -3,6 +3,7 @@
 
 use std::collections::BTreeSet;
 
+use ax_auth::policy::can;
 use ax_kernel::{
     ApiProblem,
     actor::{Actor, Permission},
@@ -52,14 +53,13 @@ pub async fn latest_draft(
         .execute(&mut *tx)
         .await
         .map_err(|error| db_error(&error))?;
-    if !actor.permissions.contains(&Permission::EducationDraft) {
+    if !can(actor, Permission::EducationDraft) {
         return Err(ApiProblem::forbidden("내 신청함 접근 권한이 없습니다"));
     }
     let current = write::reload(&mut tx, actor, RowLock::Unlocked, policy)
         .await?
         .filter(|current| {
-            current.authz_version == actor.authz_version
-                && current.permissions.contains(&Permission::EducationDraft)
+            current.authz_version == actor.authz_version && can(current, Permission::EducationDraft)
         })
         .ok_or_else(|| ApiProblem::forbidden("내 신청함 접근 권한이 변경되었습니다"))?;
     let row = sqlx::query_file!("src/education/sql/latest.sql", current.actor_id)

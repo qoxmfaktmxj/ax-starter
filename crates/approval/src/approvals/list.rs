@@ -6,6 +6,7 @@ use ax_kernel::{
     ApiProblem,
     actor::{Actor, Permission},
     db::{Tx, db_error},
+    rules::{DocumentKind, document_number},
     time::js_iso_string,
     write,
 };
@@ -84,11 +85,6 @@ fn owned_kinds(session: &Actor, current: &Actor) -> Vec<String> {
         .collect()
 }
 
-/// TS `documentNumber("approvalReceipt", receipt)`(packages/core/document-number.ts).
-fn receipt(sequence: i64) -> String {
-    format!("AX-{sequence:08}")
-}
-
 struct Eligible {
     id: Uuid,
     org_id: Uuid,
@@ -129,7 +125,7 @@ struct Row {
 fn summary(row: Row) -> Result<ApprovalSummary, ApiProblem> {
     Ok(ApprovalSummary {
         id: row.id,
-        receipt: receipt(row.receipt),
+        receipt: document_number(DocumentKind::ApprovalReceipt, row.receipt),
         status: row.status,
         row_version: row.row_version,
         kind: row.kind,

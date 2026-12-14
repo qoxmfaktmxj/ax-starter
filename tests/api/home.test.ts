@@ -11,7 +11,7 @@ import {
   RawBody,
 } from "./harness";
 
-// 홈과 내 정보(GET /api/home, GET/PUT /api/home/mode, GET /api/my-profile, GET /api/my-profile/view).
+// 홈과 내 정보(GET /api/home, GET /api/home/system, GET/PUT /api/home/mode, GET /api/my-profile, GET /api/my-profile/view).
 // tests/integration/home-mode.test.ts를 HTTP로 옮기고(원본은 Task 10.4까지 둔다), 원본 시험이 없는
 // /api/home, /api/my-profile, /api/my-profile/view는 권한별(emp.read 없음, approval.decide 없음,
 // 역할 정책 없음) 응답 모양과 readSection 실패 처리를 더한다.
@@ -283,10 +283,19 @@ async function insertRequest(
   title: string,
   submittedAt: string,
 ) {
+  // 같은 제출 시각이면 id 내림차순이라, 실행마다 같은 순서가 되도록 id를 접수 번호로 고정한다(api-diff 대조).
   const { rows } = await db.query(
-    `insert into approval_requests (receipt, kind, title, owner_id, employee_id, org_id, applicant, organization, submitted_at)
-     values ($1, 'education', $2, $3, $4, $5, '홈 시험 사원', '홈 시험 조직', $6) returning id`,
-    [receipt, title, owner, employees[0], orgA, submittedAt],
+    `insert into approval_requests (id, receipt, kind, title, owner_id, employee_id, org_id, applicant, organization, submitted_at)
+     values ($7, $1, 'education', $2, $3, $4, $5, '홈 시험 사원', '홈 시험 조직', $6) returning id`,
+    [
+      receipt,
+      title,
+      owner,
+      employees[0],
+      orgA,
+      submittedAt,
+      `a7e00000-0000-4000-8000-${String(receipt).padStart(12, "0")}`,
+    ],
   );
   return rows[0].id as string;
 }
@@ -499,12 +508,13 @@ describe("홈 화면 방식(원본 home-mode.test.ts)", () => {
 
 describe("GET /api/home", () => {
   it("세션이 없으면 401이다", async () => {
-    expectProblem(
-      await get(api.anonymous(), "/api/home"),
-      401,
-      "UNAUTHENTICATED",
-      "로그인이 필요합니다",
-    );
+    for (const path of ["/api/home", "/api/home/system"])
+      expectProblem(
+        await get(api.anonymous(), path),
+        401,
+        "UNAUTHENTICATED",
+        "로그인이 필요합니다",
+      );
   });
 
   it("조직장은 최신 초안, 본인 조직 정보, 빈 결재 미리보기를 받는다", async () => {
@@ -617,6 +627,15 @@ describe("GET /api/home", () => {
     expect(rows[0].title).toBe("대기 2");
   });
 
+  // 시스템 홈(workspaceHome(ctx, false))은 결재 목록을 부르지 않는다. 나머지 영역은 /api/home과 같다.
+  it("시스템 홈은 결재 미리보기 없이 같은 화면 데이터를 준다", async () => {
+    for (const key of ["reviewer", "member", "admin"] as const) {
+      const full = ok(await get(clients[key], "/api/home"), home);
+      const system = ok(await get(clients[key], "/api/home/system"), home);
+      expect(system).toEqual({ ...full, pendingApprovals: [] });
+    }
+  });
+
   it("approval.decide와 emp.read가 없는 계정은 모든 영역이 비어 있다", async () => {
     for (const [key, role] of [
       ["buyer", "PURCHASE_REQUESTER"],
@@ -659,6 +678,13 @@ describe("GET /api/home", () => {
         approvals: true,
       });
       expect(reviewer.pendingApprovals).toEqual([]);
+      // 시스템 홈은 결재 목록을 부르지 않아 깨진 결재 행이 있어도 실패가 아니다.
+      const system = ok(await get(clients.reviewer, "/api/home/system"), home);
+      expect(system.failed).toEqual({
+        education: false,
+        organization: false,
+        approvals: false,
+      });
       const member = ok(await get(clients.member, "/api/home"), home);
       expect(member.failed).toEqual({
         education: true,
@@ -686,6 +712,7 @@ describe("GET /api/home", () => {
     try {
       for (const res of [
         await get(nobody, "/api/home"),
+        await get(nobody, "/api/home/system"),
         await get(nobody, "/api/home/mode"),
         await putMode(nobody, { mode: "portal" }),
         await get(nobody, "/api/my-profile"),

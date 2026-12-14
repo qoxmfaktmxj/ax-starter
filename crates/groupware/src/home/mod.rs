@@ -1,4 +1,4 @@
-//! 홈과 내 정보. TS `apps/web/app/api/{home,home/mode,my-profile,my-profile/view}/route.ts`,
+//! 홈과 내 정보. TS `apps/web/app/api/{home,home/system,home/mode,my-profile,my-profile/view}/route.ts`,
 //! `packages/server/home/{service,workspace}.ts`, `packages/server/organization/my-profile.ts`.
 
 mod routes;
@@ -19,6 +19,7 @@ where
 {
     OpenApiRouter::new()
         .routes(routes!(routes::workspace))
+        .routes(routes!(routes::system_workspace))
         .routes(routes!(routes::mode, routes::update_mode))
         .routes(routes!(routes::my_profile))
         .routes(routes!(routes::my_profile_view))
