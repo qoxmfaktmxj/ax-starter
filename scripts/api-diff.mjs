@@ -40,6 +40,7 @@ const deviceTokenExpiresIn = [604799, 604800];
 const uuid = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 const isoTime =
   /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})/g;
+const inboxKey = /^[1-9]\d{0,19}:[1-9]\d{0,9}$/;
 const authQuery = new RegExp(
   `([?&](?:${Object.keys(authFormats).join("|")})=)([^&#\\s"]+)`,
   "g",
@@ -65,6 +66,8 @@ function normalizeSide(records, side) {
   return records.map((rec, index) => {
     const where = (path) => `${side} #${index} ${rec.path} ${path}`;
     const inAuth = rec.path.split("?")[0].startsWith("/api/auth/");
+    // 받은편지함 id(uidValidity:uid)는 메일 서버 상태라 실행마다 다르다(Task 3.5).
+    const inMail = /^\/api\/mail(\/|$)/.test(rec.path.split("?")[0]);
     const auth = (kind, value, mode, path) => {
       const key = `${kind}:${value}`;
       if (mode === "issue") {
@@ -75,7 +78,7 @@ function normalizeSide(records, side) {
       return `<${kind}#${issued.get(key)}>`;
     };
     const text = (value, path, mode) =>
-      value
+      (inMail && inboxKey.test(value) ? "<inbox-key>" : value)
         .replace(uuid, (m) =>
           m === m.toLowerCase()
             ? "<uuid:lower>"

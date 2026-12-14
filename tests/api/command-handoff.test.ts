@@ -341,3 +341,136 @@ describe.skipIf(!onRust(PATH))(
     }
   },
 );
+
+// 메일 보내기(mail/service.ts sendMail). command_results 대신 sent_mail(owner_id, request_id)가 멱등 키다.
+// 다른 내용은 409 IDEMPOTENCY_KEY_REUSED "같은 요청 ID의 메일 내용이 다릅니다."이고, 동시 재전송은 actor
+// 잠금으로 직렬화되어 한 건만 SMTP로 보낸다. 늦게 온 쪽은 저장된 행을 돌려주므로 state가 submitting이거나
+// accepted일 수 있다(mail/service.ts:122). 받는 사람은 다른 시험이 읽지 않는 시험 사서함이다.
+const MAIL_PATH = "/api/mail";
+const MAIL_SENDER = "education-reviewer";
+const mailRow = z
+  .object({
+    id: z.uuid(),
+    subject: z.string(),
+    date: z.string(),
+    address: z.string(),
+    state: z.enum(["submitting", "accepted", "failed", "unknown"]),
+  })
+  .strict();
+let mailer: Client;
+let mailerId: string;
+const mailRequests: string[] = [];
+const mailStates = new Set<string>();
+
+function mailBody(requestId: string) {
+  mailRequests.push(requestId);
+  return {
+    requestId,
+    recipient: "partner@partner.example.test",
+    subject: "인계 시험 메일 " + requestId,
+    body: "요청 ID 인계 시험",
+  };
+}
+function sendMail(side: Side, body: unknown) {
+  return api.via(side, mailer).request("POST", MAIL_PATH, body);
+}
+// 발신 행 수, 그 행의 성공 감사 수, 최종 상태.
+async function mailEffects(requestId: string) {
+  const { rows } = await db.query(
+    `select m.id, m.state,
+            (select count(*) from audit_events a
+              where a.action = 'mail.send' and a.outcome = 'SUCCESS'
+                and a.subject_ids @> jsonb_build_array(m.id::text))::int as audits
+       from sent_mail m where m.owner_id = $1 and m.request_id = $2`,
+    [mailerId, requestId],
+  );
+  return rows.map((r) => ({ state: r.state, audits: r.audits }));
+}
+const once = [{ state: "accepted", audits: 1 }];
+function mailOutcome(res: ApiResponse) {
+  if (res.status !== 200) return outcome(res);
+  const { state, ...rest } = mailRow.parse(res.body);
+  mailStates.add(state);
+  return { status: 200, body: rest };
+}
+
+describe("mail.send: sent_mail 요청 ID", () => {
+  beforeAll(async () => {
+    mailer = await api.as(MAIL_SENDER);
+    const { rows } = await db.query(
+      `select id from app_users where issuer = 'local-password' and subject = $1`,
+      [MAIL_SENDER],
+    );
+    mailerId = rows[0].id;
+  });
+  afterAll(async () => {
+    await db.query(
+      `delete from sent_mail where owner_id = $1 and request_id = any($2::uuid[])`,
+      [mailerId, mailRequests],
+    );
+  });
+
+  it("Next 단독: 재전송, 동시 요청, 다른 본문", async () => {
+    const body = mailBody(randomUUID());
+    const first = await sendMail("next", body);
+    expect(first.status).toBe(200);
+    expect(mailRow.parse(first.body).state).toBe("accepted");
+    const again = await sendMail("next", body);
+    expect(mailOutcome(again)).toEqual(mailOutcome(first));
+    expect(await mailEffects(body.requestId)).toEqual(once);
+
+    const pair = mailBody(randomUUID());
+    const [a, b] = await Promise.all([
+      sendMail("next", pair),
+      sendMail("next", pair),
+    ]);
+    expect(mailOutcome(a)).toEqual(mailOutcome(b));
+    expect(await mailEffects(pair.requestId)).toEqual(once);
+
+    const reused = await sendMail("next", { ...body, subject: "다른 제목" });
+    expect(outcome(reused)).toEqual({
+      status: 409,
+      body: {
+        code: "IDEMPOTENCY_KEY_REUSED",
+        message: "같은 요청 ID의 메일 내용이 다릅니다.",
+      },
+    });
+  });
+
+  describe.skipIf(!onRust(MAIL_PATH))(
+    "Next와 Rust 인계 (mail이 rust일 때)",
+    () => {
+      it("Next가 보낸 요청 ID를 Rust에 재전송하면 저장된 행을 돌려준다", async () => {
+        const body = mailBody(randomUUID().toUpperCase());
+        const first = await sendMail("next", body);
+        const replay = await sendMail("rust", body);
+        expect(replay.status).toBe(200);
+        expect(mailRow.parse(replay.body)).toEqual(mailRow.parse(first.body));
+        expect(await mailEffects(body.requestId)).toEqual(once);
+        const reused = await sendMail("rust", { ...body, body: "다른 본문" });
+        expect(outcome(reused)).toEqual({
+          status: 409,
+          body: {
+            code: "IDEMPOTENCY_KEY_REUSED",
+            message: "같은 요청 ID의 메일 내용이 다릅니다.",
+          },
+        });
+      });
+
+      it(`같은 요청을 Next와 Rust에 동시에 ${ROUNDS}회`, async () => {
+        for (let round = 0; round < ROUNDS; round++) {
+          const body = mailBody(randomUUID());
+          const [a, b] = await Promise.all([
+            sendMail("next", body),
+            sendMail("rust", body),
+          ]);
+          expect(mailOutcome(a)).toEqual(mailOutcome(b));
+          expect(await mailEffects(body.requestId)).toEqual(once);
+        }
+        expect(
+          [...mailStates].every((s) => ["submitting", "accepted"].includes(s)),
+        ).toBe(true);
+      }, 120_000);
+    },
+  );
+});
