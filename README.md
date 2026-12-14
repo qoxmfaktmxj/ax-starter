@@ -153,7 +153,7 @@ PWA는 같은 포털 URL을 쓴다. Android USB 개발 기기는 `adb reverse tc
 ## 현재 상태 (2026-12-14 기준)
 
 - 마이그레이션은 `0000`부터 `0037_purchasing_rfq_returns`까지 38개다([마지막 SQL](packages/server/db/migrations/0037_purchasing_rfq_returns.sql)). 최근 반영: 국가 공휴일(0034), 과세 프로필/지방소득세/급여 계정 매핑(0035), 연차 사용촉진(0036), 공급사 견적 비교와 구매 반품(0037).
-- 마지막 전체 회귀(2026-12-14 화면 수정): `scripts/test-clients.ps1 -Stage All`에서 격리 PostgreSQL 61개 파일 151건, Chromium 162건, Windows 실창과 설치형 PWA 390px 단계 통과. 보안 점검/공용화 후 재회귀는 통합 62개 파일까지 통과하고 Chromium 도중 PC 메모리 부족으로 중지됐다. 실패로 기록된 2건은 3190 단독 실행에서 통과했고, Windows/PWA 단계는 다시 돌려야 한다([기록](docs/PROGRESS.md)). `pnpm check`(476개 소스)와 단위 31개 파일 221건 통과.
+- 마지막 전체 회귀(2026-12-14 보안 점검/공용화 후): `scripts/test-clients.ps1`에서 격리 PostgreSQL 62개 파일 152건, Chromium 162건, Windows 실창과 설치형 PWA 390px 단계 통과([기록](docs/PROGRESS.md)). `pnpm check`(476개 소스)와 단위 31개 파일 221건 통과.
 - 실제 화면 캡처: [교대 작업](docs/screenshots/overnight/README.md), [퇴직소득세/세금계산서/조직개편/부적합](docs/screenshots/wave8/README.md).
 
 알려진 남은 항목:
