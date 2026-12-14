@@ -160,6 +160,7 @@ export async function startChatGateway() {
         return;
       }
       sockets.handleUpgrade(request, socket, head, (ws) => {
+        logger.info({ actorId: a.id }, "chat_ws_ready");
         const p: Peer = {
           ws,
           headers,

@@ -1556,3 +1556,32 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 결과
   - `cargo test -p ax-groupware -p ax-kernel`: 141건 통과(메일 단위 20건).
   - 격리 `ax-t35-dev` Rust 직접 `mail.test.ts` 4건, 2회 통과. `node scripts/api-diff.mjs mail`: `mail: next와 rust 기록 64건 일치`(2회).
+
+## 2026-12-15 Task 3.6 채팅과 WebSocket 이관 (ax-groupware::chat)
+
+- 경로: `GET /api/chat`(queryChat), `POST /api/chat`(changeChat), `PUT /api/chat`(markChatRead), WebSocket `GET /api/chat/live`(chatLive). TS `packages/server/chat/service.ts`, `apps/web/app/api/chat/route.ts`, `apps/worker/chat-gateway.ts`의 순서를 옮겼다.
+  - 명령: `chatCommand.parse`(422), `app_users` FOR UPDATE 재조회(`write::reload`, 403 "채팅을 사용할 권한이 없습니다."), 보관 권한(403), 요청 ID 재전송(권한 버전 403, 다른 해시 409 CONFLICT "이미 사용한 요청 ID입니다.", 같으면 저장 결과와 방 참여 확인), 실행, `command_results` 저장, 성공 감사(source groupware), 같은 트랜잭션의 `pg_notify('ax_chat_events', ...)`.
+  - 해시 입력 `[employeeId, cmd]`는 `crates/kernel/tests/fixtures/command-vectors/chat.json` 7건과 바이트 단위로 같다.
+  - TS 채팅은 advisory 잠금이 없어 Rust도 `lock::xact_text`를 쓰지 않는다. 같은 계정 명령은 `app_users` FOR UPDATE로 직렬화된다. `node scripts/lock-inventory.mjs` PASS.
+  - WebSocket: axum `ws`(tungstenite 0.29)와 `sqlx::PgListener`. Origin과 경로 정확 일치(403), LISTEN 없음 503, cookie/authorization만 넘겨 401/403 거절, ready 먼저, 받은 메시지 1008, 1024바이트 초과 1009, 오류 4401/4403/1011, 대기 바이트 256 KiB 초과 1013, LISTEN 끊김과 대기 128개 이상 1012, 20초 ping과 pong 없으면 끊기, 이벤트마다 세션 재확인(403 "채팅 계정이 변경되었습니다.").
+  - LISTEN은 5초 안에 연결하고 끊기면 모든 연결을 1012로 닫은 뒤 1초 뒤 다시 연결한다. 연결 시 `chat_listen`, 업그레이드 시 `ws_upgrade` tracing 이벤트.
+  - 공개 `ax_groupware::chat::prune_expired(pool)`(Phase 9 worker용).
+  - 커널 `Fields::fail_path`(배열 원소 경로 `[key, index]`). Zod 4.6.6 메시지(코드 포인트 길이, 배열 길이 오류 우선, `>0`, 판별자)를 단위 시험으로 고정했다(`output/task-3.6/zod-probe*.ts`).
+  - SQL 22개, `.sqlx` 22개, OpenAPI 4개(태그 chat).
+- Node 게이트웨이: handleUpgrade 성공 콜백에 `chat_ws_ready` 로그를 더했다. `apps/web/next.config.ts`의 `rewrites()`를 지웠다. Worker 게이트웨이(`apps/worker/index.ts:18`)는 Phase 9까지 둔다.
+- 시험: `tests/api/chat.test.ts` 8건, `command-handoff.test.ts`에 chat 5개 operation 인계. Rust 통합 시험 `crates/groupware/tests/chat_delivery.rs` 3건, `chat_prune.rs` 2건(TS `chatDelivery` 7곳, `pruneExpiredChat` 2곳 이전).
+- 격리 Compose `ax-t36-dev` 결과:
+  - Next 기준선 8건 2회 통과, 기준선끼리 api-diff 188건 일치. 구현 전 `AX_RECORD_SIDE=rust` 8건 모두 실패(`red-rust.log`).
+  - Rust 직접 8건 통과(`rust-run-1.log`). `node scripts/api-diff.mjs chat`: `chat: next와 rust 기록 188건 일치`.
+  - Caddy `@rust path`에 `/api/chat /api/chat/*`, `upstreams.json` rust. `node scripts/caddy-order.mjs` PASS, `caddy adapt` 종료 코드 0. `GET /api/chat`, `POST`, `PUT`, `GET /api/chat/live`(426) 모두 `x-ax-upstream: rust`(`upstream-check.log`).
+  - Caddy 경유 `chat.test.ts`와 `command-handoff.test.ts` 43건 통과(건너뜀 0).
+  - `pnpm e2e tests/e2e/chat-live.spec.ts tests/e2e/shared-chat.spec.ts tests/e2e/group-chat.spec.ts` 3건 통과. api `ws_upgrade` 0에서 15, worker `chat_ws_ready` 0.
+  - 되돌림: Caddyfile에서 두 경로를 빼자 upstream next, 같은 e2e 3건 통과, worker `chat_ws_ready` 16, api `ws_upgrade` 15 그대로(ready는 spec이 확인한다). 그 뒤 rust로 복원했다.
+  - rewrite 삭제 뒤 이미지를 다시 빌드하고 같은 e2e 3건 통과(api `ws_upgrade` 15에서 31, worker `chat_ws_ready` 0).
+  - Caddy 경유 전체 `pnpm test:api` 12개 파일: 첫 실행 로그인 429로 9건 실패(`test-api-all-429.log`). api 재시작 뒤 157건 통과, auth.test.ts 7건 429 실패(`test-api-all-429-2.log`). api 재시작 뒤 `auth.test.ts` 단독 17건 통과(`test-api-auth.log`).
+- `cargo test --workspace --locked` 236건 통과. `pnpm test` 247건 통과. `pnpm check` 종료 코드 0(아키텍처 480개 파일, cargo deny ok, sqlx prepare --check, api:check).
+- `scripts/test-clients.ps1 -Stage Web`: 종료 코드 1. integration 161건 통과. test:api 164건 중 157건 통과, `auth.test.ts` 7건이 로그인 429로 실패해 e2e는 돌지 않았다. 실행 순서는 chat, files, projects, command-handoff, home, auth였고, 같은 60초 창에 chat 시험의 로그인이 더해졌다. 검사 프로젝트 자원은 스크립트가 지웠다.
+- 남은 차이:
+  - `/api/chat/live`에 GET 밖의 메서드는 axum 405다(Node는 업그레이드가 아니면 426).
+  - `bufferedAmount`는 송신 대기열에 넣고 아직 쓰지 않은 텍스트 바이트로 센다(tungstenite는 쓰기 버퍼 크기를 드러내지 않는다).
+  - 1009(1024바이트 초과)는 단위나 e2e 시험이 없다.

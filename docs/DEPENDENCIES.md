@@ -6,7 +6,7 @@ Windows 채팅 알림은 Cargo.lock의 Microsoft windows 0.61.3, windows-core 0.
 
 Windows 그룹웨어에서 사용하는 `gpui-component-assets` 0.5.1은 `gpui-component` 0.5.1의 체크 표시 등 표준 아이콘을 실행 파일에 포함한다. 패키지 manifest에서 Apache-2.0을 확인했다. [Windows 의존성](../apps/approval-desktop/Cargo.toml)
 
-채팅 게이트웨이는 Worker의 `ws` 8.23.1(MIT)을, Windows 클라이언트는 `async-tungstenite` 0.35.0(MIT)을 사용한다. Compose의 웹과 Worker는 프로필별 내부 네트워크를 공유한다. 웹의 `/api/chat/live`는 해당 네트워크에서 `ax-chat-events:3011`로 연결한다. 호스트에서 개발할 때 기본 대상은 `127.0.0.1:3011`이고, 웹 빌드 시 `AX_CHAT_WS_TARGET`으로 변경할 수 있다.
+채팅 게이트웨이 `/api/chat/live`는 ax-server(`ax-groupware::chat`)가 axum `ws`(`tokio-tungstenite`/`tungstenite` 0.29, MIT/Apache-2.0)로 처리하고, Caddy `@rust path`가 이 경로를 api로 보낸다. Next rewrite는 Task 3.6에서 지웠다. Worker의 `ws` 8.23.1(MIT) 게이트웨이(`ax-chat-events:3011`)는 Phase 9까지 남는다. Windows 클라이언트는 `async-tungstenite` 0.35.0(MIT)을 사용한다.
 
 | 구성                         | 채택                                                         | 확인 내용                                                                                                                           |
 | ---------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
