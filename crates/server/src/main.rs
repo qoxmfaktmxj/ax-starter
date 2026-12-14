@@ -1,14 +1,19 @@
 mod receipts;
 
-use axum::{Json, Router, http::header, response::IntoResponse, routing::get};
-use receipts::{ApiProblem, Receipt, Register};
-use sqlx::postgres::PgPoolOptions;
-use std::{env, time::Duration};
+use std::{env, sync::Arc, time::Duration};
+
+use anyhow::{Context, bail};
+use ax_kernel::{ApiProblem, Config, layers};
+use axum::{Json, Router, extract::FromRef, http::header, response::IntoResponse, routing::get};
+use receipts::{Receipt, Register};
+use sqlx::PgPool;
 use utoipa::OpenApi;
 
-#[derive(Clone)]
-struct Platform {
-    db: sqlx::PgPool,
+/// 라우터 상태. 업무 크레이트는 `FromRef`로 필요한 부분만 받는다.
+#[derive(Clone, FromRef)]
+struct AppState {
+    db: PgPool,
+    config: Arc<Config>,
     client: reqwest::Client,
     authorizer: reqwest::Url,
 }
@@ -43,39 +48,63 @@ impl utoipa::Modify for SessionSchemes {
 }
 
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    if env::args().nth(1).as_deref() == Some("openapi") {
-        println!("{}", Contract::openapi().to_pretty_json()?);
-        return Ok(());
+async fn main() -> anyhow::Result<()> {
+    match env::args().nth(1).as_deref() {
+        Some("openapi") => {
+            println!("{}", Contract::openapi().to_pretty_json()?);
+            Ok(())
+        }
+        Some("serve") => serve().await,
+        _ => bail!("사용법: ax-server serve | ax-server openapi"),
     }
-    let db = PgPoolOptions::new()
-        .max_connections(5)
-        .acquire_timeout(Duration::from_secs(5))
-        .connect(&env::var("DATABASE_URL")?)
-        .await?;
-    let authorizer = reqwest::Url::parse(&env::var("AUTHORITY_ORIGIN")?)?
-        .join("/api/internal/receipt-access")?;
-    let state = Platform {
-        db,
-        client: reqwest::Client::builder()
-            .timeout(Duration::from_secs(5))
-            .redirect(reqwest::redirect::Policy::none())
-            .build()?,
+}
+
+async fn serve() -> anyhow::Result<()> {
+    tracing_subscriber::fmt()
+        .json()
+        .with_env_filter(
+            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
+        )
+        .init();
+    let config = Arc::new(Config::from_env()?);
+    let authorizer = reqwest::Url::parse(
+        &env::var("AUTHORITY_ORIGIN").context("AUTHORITY_ORIGIN is required")?,
+    )?
+    .join("/api/internal/receipt-access")?;
+    let state = AppState {
+        db: ax_kernel::db::connect(&config).await?,
+        client: http_client(&config)?,
+        config: Arc::clone(&config),
         authorizer,
     };
-    let app = Router::new()
-        .route("/api/purchase-receipts", get(receipts::list))
-        .route("/openapi.json", get(|| async { Json(Contract::openapi()) }))
-        .layer(axum::middleware::map_response(
-            |response: axum::response::Response| async {
-                ([(header::CACHE_CONTROL, "private, no-store")], response).into_response()
-            },
-        ))
-        .with_state(state);
-    let listener = tokio::net::TcpListener::bind(
-        env::var("BIND_ADDRESS").unwrap_or_else(|_| "127.0.0.1:3391".into()),
+    let app = layers::standard(
+        Router::new()
+            .route("/api/purchase-receipts", get(receipts::list))
+            .route("/openapi.json", get(|| async { Json(Contract::openapi()) })),
     )
-    .await?;
+    .layer(axum::middleware::map_response(
+        |response: axum::response::Response| async {
+            ([(header::CACHE_CONTROL, "private, no-store")], response).into_response()
+        },
+    ))
+    .with_state(state);
+    let listener = tokio::net::TcpListener::bind(&config.bind_address).await?;
+    tracing::info!(address = %config.bind_address, "listening");
     axum::serve(listener, app).await?;
     Ok(())
+}
+
+/// `AX_EXTRA_CA_FILE`이 있으면 그 CA를 신뢰 목록에 더한다.
+fn http_client(config: &Config) -> anyhow::Result<reqwest::Client> {
+    let mut builder = reqwest::Client::builder()
+        .timeout(Duration::from_secs(5))
+        .redirect(reqwest::redirect::Policy::none());
+    if let Some(path) = &config.extra_ca_file {
+        let pem = std::fs::read(path)
+            .with_context(|| format!("AX_EXTRA_CA_FILE을 읽지 못했습니다: {}", path.display()))?;
+        for certificate in reqwest::Certificate::from_pem_bundle(&pem)? {
+            builder = builder.add_root_certificate(certificate);
+        }
+    }
+    Ok(builder.build()?)
 }

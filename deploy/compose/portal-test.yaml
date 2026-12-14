@@ -25,12 +25,22 @@ services:
     ports: !override []
     depends_on: !override
       test-web: { condition: service_started }
-      receipt-api: { condition: service_started }
-  receipt-api:
+      api: { condition: service_started }
+  api:
     profiles: !override [test]
+    # compose.yaml api의 x-local-env 중 x-test-env와 다른 값만 덮어쓴다. AUTHORITY_ORIGIN의 web은 test-web 별칭이다.
     environment:
-      DATABASE_URL: postgres://ax_receipt_reader:local-receipts-fixture@test-db:5432/ax_e2e
-      AUTHORITY_ORIGIN: http://test-web:3000
+      <<: *origin
+      APP_PROFILE: test
+      OIDC_ISSUER: http://test-oidc:8080/default
+      BETTER_AUTH_SECRET: isolated-test-secret-012345678901234567890
+      DATABASE_URL: postgres://ax:ax@test-db:5432/ax_e2e
+    volumes: !override
+      - test-files:/data/files
+    depends_on: !override
+      test-db: { condition: service_healthy }
+      test-init-files: { condition: service_completed_successfully }
+      test-setup-e2e: { condition: service_completed_successfully }
   receipt-reader:
     profiles: !override [test]
     environment:

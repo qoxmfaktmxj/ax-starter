@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id,\n       to_char(r.received_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS \"received_at!\",\n       a.organization, 'PO-' || lpad(p.number::text, greatest(8, length(p.number::text)), '0') AS \"number!\", l.code, l.name, l.unit, r.quantity, r.location\nFROM purchase_receipts r\nJOIN purchase_orders p ON p.id = r.order_id\nJOIN approval_requests a ON a.id = p.approval_id\nJOIN purchase_lines l ON l.approval_id = a.id AND l.source_line_id = r.source_line_id\nWHERE ($1::uuid IS NULL OR a.org_id = $1)\nORDER BY r.received_at DESC, r.id DESC\nLIMIT 21 OFFSET $2\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "received_at!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "organization",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "number!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "unit",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "quantity",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 8,
+        "name": "location",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      false,
+      null,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "863f9017f31c51bf64e33a58598174faf391fedced11ce4f218aee289015602b"
+}

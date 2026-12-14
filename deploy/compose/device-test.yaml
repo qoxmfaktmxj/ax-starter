@@ -8,6 +8,8 @@ services:
     environment: *device
   test-setup-e2e:
     environment: *device
+  api:
+    environment: *device
   test-oidc:
     ports: ["127.0.0.1:${AX_TEST_IDP_PORT:-8194}:${AX_TEST_IDP_PORT:-8194}"]
     environment:

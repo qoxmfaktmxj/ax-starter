@@ -1,10 +1,14 @@
 FROM rust:1.100-bookworm AS build
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
+COPY .sqlx .sqlx
+COPY crates/kernel crates/kernel
 COPY crates/server crates/server
+ENV SQLX_OFFLINE=true
 RUN --mount=type=secret,id=build_ca if [ -s /run/secrets/build_ca ]; then export CARGO_HTTP_CAINFO=/run/secrets/build_ca; fi && cargo build --locked --release -p ax-server
 
 FROM debian:bookworm-slim
 COPY --from=build /src/target/release/ax-server /usr/local/bin/ax-server
-USER 65532:65532
+# 파일 volume 소유자(uid 10001)와 같은 사용자로 실행한다.
+USER 10001:10001
 ENTRYPOINT ["ax-server"]

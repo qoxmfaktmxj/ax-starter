@@ -13,17 +13,6 @@ services:
     command: ["psql", "-X", "-f", "/reader.sql"]
     depends_on:
       db: { condition: service_healthy }
-  receipt-api:
-    build:
-      context: .
-      dockerfile: crates/server/Dockerfile
-    profiles: [local]
-    environment:
-      BIND_ADDRESS: 0.0.0.0:8081
-      DATABASE_URL: postgres://ax_receipt_reader:local-receipts-fixture@db:5432/ax_local
-      AUTHORITY_ORIGIN: http://web:3000
-    depends_on:
-      receipt-reader: { condition: service_completed_successfully }
   portal:
     labels:
       ax.workspace.caddy-config: ${AX_PORTAL_CONFIG_REV:-manual}
@@ -36,13 +25,15 @@ services:
       - ./deploy/caddy/entry.html:/srv/portal-entry.html:ro
     depends_on:
       web: { condition: service_started }
-      receipt-api: { condition: service_started }
+      api: { condition: service_started }
   web:
     image: ${COMPOSE_PROJECT_NAME}-runtime:local
     ports: !override []
     environment: &pilot
       APP_ORIGIN: http://localhost:3190
       OIDC_ISSUER: http://oidc.localhost:8190/default
+  api:
+    environment: *pilot
   worker:
     image: ${COMPOSE_PROJECT_NAME}-runtime:local
     environment: *pilot

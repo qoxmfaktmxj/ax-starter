@@ -45,3 +45,10 @@ services:
   migrate:
     environment: *site
     secrets: [site_ca]
+  api:
+    environment:
+      APP_ORIGIN: https://${AX_PORTAL_HOST}
+      OIDC_ISSUER: https://${AX_IDP_HOST}/default
+      BETTER_AUTH_SECRET: ${AX_AUTH_SECRET:?32자 이상 세션 서명 비밀값}
+      AX_EXTRA_CA_FILE: /run/secrets/site_ca
+    secrets: [site_ca]

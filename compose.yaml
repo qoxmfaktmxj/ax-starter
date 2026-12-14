@@ -106,6 +106,22 @@ services:
       oidc: { condition: service_started }
       init-files: { condition: service_completed_successfully }
 
+  api:
+    build:
+      context: .
+      dockerfile: crates/server/Dockerfile
+    profiles: [local]
+    command: [serve]
+    environment:
+      <<: *local-env
+      BIND_ADDRESS: 0.0.0.0:8081
+      AUTHORITY_ORIGIN: http://web:3000
+    volumes:
+      - local-files:/data/files
+    depends_on:
+      db: { condition: service_healthy }
+      init-files: { condition: service_completed_successfully }
+
   worker:
     image: ax-starter-runtime:local
     networks:

@@ -12,7 +12,7 @@ services:
   seed:
     build:
       secrets: [build_ca]
-  receipt-api:
+  api:
     build:
       secrets: [build_ca]
   test:
