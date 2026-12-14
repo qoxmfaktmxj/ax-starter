@@ -10,7 +10,8 @@ if (!module) {
 const root = process.env.AX_RECORD_ROOT ?? "output/api-record";
 const failures = [];
 
-// 매번 새로 발급되는 인증 값. 형식을 검사한 뒤 같은 흐름 안의 등장 순서로 번호를 붙인다.
+// 매번 새로 발급되는 인증 값은 /api/auth/ 경로에서만 바꾼다. 형식을 검사하고,
+// 응답에서 발급된 값이 뒤 요청에서 그대로 쓰였는지를 번호로 남긴다.
 const authFormats = {
   device_code: /^[A-Za-z0-9]{32,}$/,
   user_code: /^[A-Za-z0-9-]{6,16}$/,
@@ -18,9 +19,14 @@ const authFormats = {
   nonce: /^[A-Za-z0-9_-]{16,}$/,
   code_challenge: /^[A-Za-z0-9_-]{43}$/,
 };
+const bodyKinds = ["device_code", "user_code"];
+const sessionTokenKey = {
+  "/api/auth/sign-in/username": "token",
+  "/api/auth/device/token": "access_token",
+};
 const uuid = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 const isoTime =
-  /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})/g;
+  /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})/g;
 const authQuery = new RegExp(
   `([?&](?:${Object.keys(authFormats).join("|")})=)([^&#\\s"]+)`,
   "g",
@@ -40,93 +46,99 @@ function load(side) {
     .map((line) => JSON.parse(line));
 }
 
-function normalizer(side, index) {
-  const seen = new Map();
-  const where = (path) => `${side} #${index} ${path}`;
-  const auth = (kind, value, path) => {
-    if (!authFormats[kind].test(value))
-      failures.push(`${where(path)}: ${kind} 형식이 다르다`);
-    const key = `${kind}:${value}`;
-    if (!seen.has(key)) seen.set(key, seen.size + 1);
-    return `<${kind}#${seen.get(key)}>`;
-  };
-  const text = (value, path) =>
-    value
-      .replace(
-        authQuery,
-        (_, head, v) => head + auth(head.slice(1, -1), v, path),
-      )
-      .replace(uuid, "<uuid>")
-      .replace(isoTime, "<time>");
-  const walk = (value, path) => {
-    if (Array.isArray(value))
-      return value.map((v, i) => walk(v, `${path}[${i}]`));
-    if (value && typeof value === "object")
-      return Object.fromEntries(
-        Object.entries(value).map(([k, v]) => [
-          k,
-          walkKey(k, v, `${path}.${k}`),
-        ]),
-      );
-    return typeof value === "string" ? text(value, path) : value;
-  };
-  const walkKey = (key, value, path) => {
-    if (typeof value === "string") {
-      if (key === "correlationId") return "<correlationId>";
-      if (key in authFormats) return auth(key, value, path);
-    }
-    return walk(value, path);
-  };
-  return { walk, text, where };
-}
-
-function normalizeCookie(line) {
-  return line
-    .replace(/^([^=;]+)=[^;]*/, "$1=<cookie>")
-    .replace(/Expires=[^;]+/i, "Expires=<time>");
-}
-
-function normalize(rec, side, index) {
-  const n = normalizer(side, index);
-  const body = rec.body;
-  if (body && typeof body === "object" && !Array.isArray(body)) {
-    // 세션 토큰은 그 실행의 DB session.token과 같은지 확인한 뒤 바꾼다.
-    const tokens = ["token", "access_token"].filter(
-      (k) => typeof body[k] === "string",
-    );
-    if (tokens.length && rec.sessionTokenInDb !== true)
-      failures.push(
-        `${n.where(rec.path)}: ${tokens.join(", ")}이 DB session.token과 다르다`,
-      );
-  }
-  const sessionBody =
-    body && typeof body === "object" && !Array.isArray(body)
-      ? Object.fromEntries(
-          Object.entries(body).map(([k, v]) => [
-            k,
-            (k === "token" || k === "access_token") && typeof v === "string"
-              ? "<session-token>"
-              : v,
-          ]),
+// 한 쪽 기록 전체가 하나의 흐름이다. issued는 응답에서 발급된 값의 번호를 모은다.
+function normalizeSide(records, side) {
+  const issued = new Map();
+  return records.map((rec, index) => {
+    const where = (path) => `${side} #${index} ${rec.path} ${path}`;
+    const inAuth = rec.path.split("?")[0].startsWith("/api/auth/");
+    const auth = (kind, value, mode, path) => {
+      const key = `${kind}:${value}`;
+      if (mode === "issue") {
+        if (!authFormats[kind].test(value))
+          failures.push(`${where(path)}: ${kind} 형식이 다르다`);
+        if (!issued.has(key)) issued.set(key, issued.size + 1);
+      } else if (!issued.has(key)) return `<${kind}:unissued>`;
+      return `<${kind}#${issued.get(key)}>`;
+    };
+    const text = (value, path, mode) =>
+      value
+        .replace(uuid, (m) =>
+          m === m.toLowerCase()
+            ? "<uuid:lower>"
+            : m === m.toUpperCase()
+              ? "<uuid:upper>"
+              : "<uuid:mixed>",
         )
-      : body;
-  const headers = {};
-  for (const name of comparedHeaders) {
-    const value = rec.headers[name];
-    if (value === undefined) continue;
-    headers[name] =
-      name === "set-cookie"
-        ? [value].flat().map((line) => n.text(normalizeCookie(line), name))
-        : n.text(String(value), name);
-  }
-  return {
-    method: rec.method,
-    path: n.text(rec.path, "path"),
-    requestBody: n.walk(rec.requestBody, "requestBody"),
-    status: rec.status,
-    headers,
-    body: n.walk(sessionBody, "body"),
-  };
+        .replace(
+          isoTime,
+          (_, frac, tz) => `<time:${tz}.${frac ? frac.length - 1 : 0}>`,
+        )
+        .replace(authQuery, (_, head, v) =>
+          inAuth ? head + auth(head.slice(1, -1), v, mode, path) : head + v,
+        );
+    const walk = (value, path, mode, top) => {
+      if (Array.isArray(value))
+        return value.map((v, i) => walk(v, `${path}[${i}]`, mode, false));
+      if (value && typeof value === "object")
+        return Object.fromEntries(
+          Object.entries(value).map(([k, v]) => [
+            k,
+            walkKey(k, v, `${path}.${k}`, mode, top),
+          ]),
+        );
+      return typeof value === "string" ? text(value, path, mode) : value;
+    };
+    const walkKey = (key, value, path, mode, top) => {
+      if (typeof value === "string") {
+        if (key === "correlationId") return "<correlationId>";
+        if (inAuth && top && bodyKinds.includes(key))
+          return auth(key, value, mode, path);
+      }
+      return walk(value, path, mode, false);
+    };
+
+    let body = rec.body;
+    const tokenKey = sessionTokenKey[rec.path.split("?")[0]];
+    if (
+      tokenKey &&
+      body &&
+      typeof body === "object" &&
+      typeof body[tokenKey] === "string"
+    ) {
+      // 세션 토큰은 그 실행의 DB session.token과 같은지 확인한 뒤 바꾼다.
+      if (rec.sessionTokenInDb !== true)
+        failures.push(`${where(tokenKey)}: DB session.token과 다르다`);
+      body = { ...body, [tokenKey]: "<session-token>" };
+    }
+    const headers = {};
+    for (const name of comparedHeaders) {
+      const value = rec.headers[name];
+      if (value === undefined) continue;
+      headers[name] =
+        name === "set-cookie"
+          ? [value]
+              .flat()
+              .map((line) =>
+                text(
+                  line
+                    .replace(/^([^=;]+)=[^;]*/, "$1=<cookie>")
+                    .replace(/Expires=[^;]+/i, "Expires=<time>"),
+                  name,
+                  "issue",
+                ),
+              )
+          : text(String(value), name, "issue");
+    }
+    return {
+      method: rec.method,
+      path: text(rec.path, "path", "use"),
+      requestBody: walk(rec.requestBody, "requestBody", "use", true),
+      status: rec.status,
+      headers,
+      body: walk(body, "body", "issue", true),
+    };
+  });
 }
 
 function diff(a, b, path) {
@@ -147,14 +159,20 @@ function diff(a, b, path) {
   }
 }
 
-const next = load("next");
-const rust = load("rust");
-if (next.length !== rust.length)
-  failures.push(`요청 수가 다르다 next=${next.length} rust=${rust.length}`);
-for (let i = 0; i < Math.min(next.length, rust.length); i++) {
-  const label = `#${i} ${next[i].method} ${next[i].path}`;
-  diff(normalize(next[i], "next", i), normalize(rust[i], "rust", i), label);
-}
+const nextRecords = load("next");
+const rustRecords = load("rust");
+if (nextRecords.length !== rustRecords.length)
+  failures.push(
+    `요청 수가 다르다 next=${nextRecords.length} rust=${rustRecords.length}`,
+  );
+const next = normalizeSide(nextRecords, "next");
+const rust = normalizeSide(rustRecords, "rust");
+for (let i = 0; i < Math.min(next.length, rust.length); i++)
+  diff(
+    next[i],
+    rust[i],
+    `#${i} ${nextRecords[i].method} ${nextRecords[i].path}`,
+  );
 
 if (failures.length) {
   console.error(`${module}: 차이 ${failures.length}건`);

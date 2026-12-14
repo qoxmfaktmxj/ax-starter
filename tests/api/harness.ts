@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { appendFileSync, mkdirSync } from "node:fs";
+import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { request as httpRequest } from "node:http";
 import { basename } from "node:path";
 import { hashPassword } from "better-auth/crypto";
@@ -34,10 +34,17 @@ function fixturePassword() {
   return value;
 }
 
+// 파일마다 이 프로세스의 첫 기록에서 비워, 이전 실행의 기록이 섞이지 않게 한다.
+const started = new Set<string>();
 function recordFile() {
   const testPath = expect.getState().testPath ?? "unknown.test.ts";
   mkdirSync(`${recordRoot}/${side}`, { recursive: true });
-  return `${recordRoot}/${side}/${basename(testPath).replace(/\.test\.ts$/, "")}.jsonl`;
+  const file = `${recordRoot}/${side}/${basename(testPath).replace(/\.test\.ts$/, "")}.jsonl`;
+  if (!started.has(file)) {
+    started.add(file);
+    writeFileSync(file, "");
+  }
+  return file;
 }
 
 function parseBody(contentType: string, raw: Buffer): unknown {
