@@ -18,12 +18,25 @@ const authFormats = {
   state: /^[A-Za-z0-9_-]{16,}$/,
   nonce: /^[A-Za-z0-9_-]{16,}$/,
   code_challenge: /^[A-Za-z0-9_-]{43}$/,
+  // IdP가 발급한 인가 코드. 응답에 없으므로 양쪽 모두 unissued로 바뀐다.
+  code: /^[A-Za-z0-9_-]{16,}$/,
 };
-const bodyKinds = ["device_code", "user_code"];
-const sessionTokenKey = {
-  "/api/auth/sign-in/username": "token",
-  "/api/auth/device/token": "access_token",
+// 최상위 본문 키와 그 값의 종류. approve/deny 요청은 user_code를 userCode로 보낸다.
+const bodyKinds = {
+  device_code: "device_code",
+  user_code: "user_code",
+  userCode: "user_code",
 };
+// 세션 토큰이 들어 있는 응답 본문 위치.
+const sessionTokenPath = {
+  "/api/auth/sign-in/username": ["token"],
+  "/api/auth/sign-in/email": ["token"],
+  "/api/auth/device/token": ["access_token"],
+  "/api/auth/get-session": ["session", "token"],
+};
+const sessionId = /^[A-Za-z0-9]{32}$/;
+// device/token expires_in은 세션 생성과 응답 사이 밀리초에 따라 604799 또는 604800이다.
+const deviceTokenExpiresIn = [604799, 604800];
 const uuid = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 const isoTime =
   /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})/g;
@@ -92,24 +105,44 @@ function normalizeSide(records, side) {
     const walkKey = (key, value, path, mode, top) => {
       if (typeof value === "string") {
         if (key === "correlationId") return "<correlationId>";
-        if (inAuth && top && bodyKinds.includes(key))
-          return auth(key, value, mode, path);
+        if (inAuth && top && Object.hasOwn(bodyKinds, key))
+          return auth(bodyKinds[key], value, mode, path);
       }
       return walk(value, path, mode, false);
     };
 
-    let body = rec.body;
-    const tokenKey = sessionTokenKey[rec.path.split("?")[0]];
+    const pathname = rec.path.split("?")[0];
+    const body = structuredClone(rec.body);
+    const tokenPath = sessionTokenPath[pathname];
+    const holder = tokenPath
+      ?.slice(0, -1)
+      .reduce((v, k) => (v && typeof v === "object" ? v[k] : undefined), body);
+    const tokenKey = tokenPath?.at(-1);
     if (
-      tokenKey &&
-      body &&
-      typeof body === "object" &&
-      typeof body[tokenKey] === "string"
+      holder &&
+      typeof holder === "object" &&
+      typeof holder[tokenKey] === "string"
     ) {
       // 세션 토큰은 그 실행의 DB session.token과 같은지 확인한 뒤 바꾼다.
       if (rec.sessionTokenInDb !== true)
-        failures.push(`${where(tokenKey)}: DB session.token과 다르다`);
-      body = { ...body, [tokenKey]: "<session-token>" };
+        failures.push(
+          `${where(tokenPath.join("."))}: DB session.token과 다르다`,
+        );
+      holder[tokenKey] = "<session-token>";
+      if (tokenPath.length > 1 && "id" in holder) {
+        if (!sessionId.test(String(holder.id)))
+          failures.push(`${where("session.id")}: 형식이 다르다`);
+        holder.id = "<session-id>";
+      }
+    }
+    if (
+      pathname === "/api/auth/device/token" &&
+      body &&
+      typeof body.expires_in === "number"
+    ) {
+      if (!deviceTokenExpiresIn.includes(body.expires_in))
+        failures.push(`${where("expires_in")}: 범위 밖 ${body.expires_in}`);
+      body.expires_in = "<expires-in>";
     }
     const headers = {};
     for (const name of comparedHeaders) {
@@ -131,6 +164,7 @@ function normalizeSide(records, side) {
           : text(String(value), name, "issue");
     }
     return {
+      race: rec.requestHeaders?.["x-ax-test-race"],
       method: rec.method,
       path: text(rec.path, "path", "use"),
       requestBody: walk(rec.requestBody, "requestBody", "use", true),
@@ -165,8 +199,24 @@ if (nextRecords.length !== rustRecords.length)
   failures.push(
     `요청 수가 다르다 next=${nextRecords.length} rust=${rustRecords.length}`,
   );
-const next = normalizeSide(nextRecords, "next");
-const rust = normalizeSide(rustRecords, "rust");
+// 같은 경합 묶음(연속한 같은 x-ax-test-race 요청)은 완료 순서가 실행마다 다르므로 정렬해 비교한다.
+function orderRaces(records) {
+  const out = [];
+  for (let i = 0; i < records.length; ) {
+    let j = i + 1;
+    if (records[i].race)
+      while (j < records.length && records[j].race === records[i].race) j++;
+    out.push(
+      ...records
+        .slice(i, j)
+        .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
+    );
+    i = j;
+  }
+  return out;
+}
+const next = orderRaces(normalizeSide(nextRecords, "next"));
+const rust = orderRaces(normalizeSide(rustRecords, "rust"));
 for (let i = 0; i < Math.min(next.length, rust.length); i++)
   diff(
     next[i],

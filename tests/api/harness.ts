@@ -136,11 +136,14 @@ export class Client {
     sent: Record<string, string>,
     res: ApiResponse,
   ) {
-    const { token, access_token: accessToken } = (res.body ?? {}) as Record<
-      string,
-      unknown
-    >;
-    const issued = [token, accessToken].filter(
+    const {
+      token,
+      access_token: accessToken,
+      session,
+    } = (res.body ?? {}) as Record<string, unknown>;
+    const sessionToken = (session as { token?: unknown } | null | undefined)
+      ?.token;
+    const issued = [token, accessToken, sessionToken].filter(
       (v): v is string => typeof v === "string",
     );
     // 세션 토큰은 그 실행의 DB session.token과 같은지 api-diff가 확인한다.

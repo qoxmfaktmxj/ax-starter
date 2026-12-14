@@ -165,6 +165,106 @@ describe("api-diff", () => {
   );
   fails("요청 수가 다름", [rec(), rec()], [rec()], /요청 수/);
 
+  const session = (token: string, id: string, inDb = true) =>
+    rec({
+      path: "/api/auth/get-session",
+      body: { session: { token, userId: "u1", id }, user: { id: "u1" } },
+      sessionTokenInDb: inDb,
+    });
+  const S1 = "a".repeat(32);
+  const S2 = "b".repeat(32);
+
+  it("인증 응답의 세션 토큰, 세션 id, IdP code, 만료 초는 정규화한다", () => {
+    const email = (token: string) =>
+      rec({
+        method: "POST",
+        path: "/api/auth/sign-in/email",
+        body: { token },
+        sessionTokenInDb: true,
+      });
+    const callback = (code: string) =>
+      rec({ path: `/api/auth/callback/local-oidc?code=${code}&state=x` });
+    const token = (expires: number) =>
+      rec({
+        method: "POST",
+        path: "/api/auth/device/token",
+        body: { access_token: "t", expires_in: expires },
+        sessionTokenInDb: true,
+      });
+    const r = run(
+      [email("t1"), session("t1", S1), callback("c".repeat(43)), token(604799)],
+      [email("t2"), session("t2", S2), callback("d".repeat(43)), token(604800)],
+    );
+    expect(r.stderr).toBe("");
+    expect(r.status).toBe(0);
+  });
+
+  fails(
+    "get-session 토큰이 DB 값과 다름",
+    [session("t1", S1)],
+    [session("t2", S2, false)],
+    /session\.token/,
+  );
+  fails(
+    "세션 id 형식이 다름",
+    [session("t1", S1)],
+    [session("t2", "short")],
+    /session\.id/,
+  );
+  fails(
+    "device/token 만료 초가 범위 밖",
+    [
+      rec({
+        path: "/api/auth/device/token",
+        body: { expires_in: 604799 },
+      }),
+    ],
+    [
+      rec({
+        path: "/api/auth/device/token",
+        body: { expires_in: 86400 },
+      }),
+    ],
+    /expires_in/,
+  );
+
+  it("approve/deny 요청의 userCode는 발급한 user_code 번호로 비교한다", () => {
+    const approve = (user: string) =>
+      rec({
+        method: "POST",
+        path: "/api/auth/device/approve",
+        requestBody: { userCode: user },
+      });
+    const ok = run(
+      [...device(D1, "ABCD2345"), approve("ABCD2345")],
+      [...device(D2, "WXYZ6789"), approve("WXYZ6789")],
+    );
+    expect(ok.stderr).toBe("");
+    expect(ok.status).toBe(0);
+    const bad = run(
+      [...device(D1, "ABCD2345"), approve("ABCD2345")],
+      [...device(D2, "WXYZ6789"), approve("OTHER234")],
+    );
+    expect(bad.status).toBe(1);
+    expect(bad.stderr).toMatch(/userCode/);
+  });
+
+  it("같은 경합 묶음은 순서와 무관하게 비교한다", () => {
+    const race = (status: number) =>
+      rec({
+        method: "POST",
+        path: "/api/auth/device/token",
+        requestHeaders: { "x-ax-test-race": "device-token" },
+        status,
+        body: { status },
+      });
+    const r = run([race(200), race(400)], [race(400), race(200)]);
+    expect(r.stderr).toBe("");
+    expect(r.status).toBe(0);
+    const bad = run([race(200), race(400)], [race(400), race(400)]);
+    expect(bad.status).toBe(1);
+  });
+
   it("인증 경로 밖의 state 필드는 값이 다르면 실패한다", () => {
     const r = run(
       [rec({ body: { state: "A".repeat(32) } })],
