@@ -72,12 +72,23 @@ services:
   migrate:
     build:
       context: .
+      dockerfile: crates/server/Dockerfile
+    profiles: [local]
+    environment: *local-env
+    command: [migrate]
+    depends_on:
+      db: { condition: service_healthy }
+
+  # pg-boss 큐 생성. Phase 9에서 Rust 워커가 대체하면 제거한다.
+  boss-init:
+    build:
+      context: .
       target: tools
     profiles: [local]
     environment: *local-env
-    command: pnpm migrate
+    command: node --import tsx scripts/boss-init.ts
     depends_on:
-      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
 
   seed:
     build:
@@ -88,6 +99,7 @@ services:
     command: pnpm seed
     depends_on:
       db: { condition: service_healthy }
+      boss-init: { condition: service_completed_successfully }
 
   web:
     image: ax-starter-runtime:local
@@ -105,6 +117,7 @@ services:
       db: { condition: service_healthy }
       oidc: { condition: service_started }
       init-files: { condition: service_completed_successfully }
+      boss-init: { condition: service_completed_successfully }
 
   api:
     build:
@@ -136,6 +149,7 @@ services:
     depends_on:
       db: { condition: service_healthy }
       init-files: { condition: service_completed_successfully }
+      boss-init: { condition: service_completed_successfully }
 
   tools:
     build:
@@ -180,15 +194,36 @@ services:
     volumes:
       - test-files:/data/files
 
+  test-migrate:
+    build:
+      context: .
+      dockerfile: crates/server/Dockerfile
+    profiles: [test]
+    environment: *test-env
+    command: [migrate]
+    depends_on:
+      test-db: { condition: service_healthy }
+
+  test-boss-init:
+    build:
+      context: .
+      target: tools
+    profiles: [test]
+    environment: *test-env
+    command: node --import tsx scripts/boss-init.ts
+    depends_on:
+      test-migrate: { condition: service_completed_successfully }
+
   test-setup-e2e:
     build:
       context: .
       target: tools
     profiles: [test]
     environment: *test-env
-    command: sh -c 'pnpm migrate && pnpm seed'
+    command: pnpm seed
     depends_on:
       test-db: { condition: service_healthy }
+      test-boss-init: { condition: service_completed_successfully }
 
   test-web:
     image: ax-starter-runtime:test

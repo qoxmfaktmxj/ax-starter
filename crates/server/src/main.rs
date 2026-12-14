@@ -1,9 +1,10 @@
 mod receipts;
 
-use std::{env, sync::Arc, time::Duration};
+use std::{env, path::Path, sync::Arc, time::Duration};
 
 use anyhow::{Context, bail};
 use ax_kernel::{ApiProblem, Config, layers};
+use ax_server::migrate;
 use axum::{Json, Router, extract::FromRef, http::header, response::IntoResponse, routing::get};
 use receipts::{Receipt, Register};
 use sqlx::PgPool;
@@ -55,8 +56,33 @@ async fn main() -> anyhow::Result<()> {
             Ok(())
         }
         Some("serve") => serve().await,
-        _ => bail!("사용법: ax-server serve | ax-server openapi"),
+        Some("migrate") => match env::args().nth(2).as_deref() {
+            None => apply_migrations().await,
+            Some("new") => {
+                let name = env::args()
+                    .nth(3)
+                    .context("사용법: ax-server migrate new <name>")?;
+                println!(
+                    "{}",
+                    migrate::new_migration(Path::new(MIGRATIONS_DIR), &name)?.display()
+                );
+                Ok(())
+            }
+            Some(_) => bail!("사용법: ax-server migrate | ax-server migrate new <name>"),
+        },
+        _ => bail!("사용법: ax-server serve | ax-server migrate | ax-server openapi"),
     }
+}
+
+/// 저장소 루트(컨테이너는 /app) 기준이다.
+const MIGRATIONS_DIR: &str = "db/migrations";
+
+async fn apply_migrations() -> anyhow::Result<()> {
+    let config = Config::from_env()?;
+    let pool = ax_kernel::db::connect(&config).await?;
+    let applied = migrate::run(&pool, Path::new(MIGRATIONS_DIR)).await?;
+    println!("applied {applied} migrations");
+    Ok(())
 }
 
 async fn serve() -> anyhow::Result<()> {

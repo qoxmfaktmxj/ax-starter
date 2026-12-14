@@ -1,2 +1,2 @@
-# SQLx 오프라인 검사(.sqlx)는 SQL 파일 내용의 해시를 쓰므로 줄바꿈을 고정한다.
-/crates/**/*.sql text eol=lf
+# SQLx 오프라인 검사(.sqlx)와 Drizzle 호환 마이그레이션 해시는 SQL 파일 내용을 쓰므로 줄바꿈을 고정한다.
+*.sql text eol=lf

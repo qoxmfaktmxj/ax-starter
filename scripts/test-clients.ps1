@@ -13,7 +13,7 @@ function Verify-Stage([string]$Name) {
     Write-Host "검사 프로젝트 $project"
     try {
         Run docker ($config+@('config','--quiet'))
-        Run docker ($config+@('build','test-web','test','test-setup-e2e','api'))
+        Run docker ($config+@('build','test-web','test','test-migrate','test-boss-init','test-setup-e2e','api'))
         Run docker ($config+@('up','-d','--no-build','portal','test-worker'))
         if ($Name -eq 'Web') {
             Run docker ($config+@('run','--rm','test','pnpm','test:integration'))

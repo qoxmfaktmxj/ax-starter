@@ -69,7 +69,7 @@ git diff da692f8 8f62ed1 -- apps/web/app/my-profile/DayWorkPanel.tsx
 | 포털 경로, 공통 화면, 그리드 | [React 진입점](../apps/web-portal/main.tsx), [업무 화면](../apps/web/app), [공통 UI](../packages/ui/workspace/Workspace.tsx), [그리드](../packages/grid/DataGrid.tsx) |
 | 개인/관리자 근태 | [공유 계약](../packages/contracts/day-work.ts), [순수 계산](../packages/core/day-work.ts), [근태 서비스](../packages/server/attendance), [내 인사정보 화면](../apps/web/app/my-profile/DayWorkPanel.tsx) |
 | 휴가, 근로제, 급여 근거 | [휴가 계산](../packages/server/leave/calculation.ts), [근로제 사실 집계](../packages/server/attendance/regime-facts.ts), [급여 근거](../packages/server/payroll/regime-basis.ts), [월급 기준](../packages/server/payroll/salary-basis.ts) |
-| ERP, DB 이관 | [업무별 서비스](../packages/server), [DB 이관과 스냅샷](../packages/server/db/migrations), [마지막 SQL](../packages/server/db/migrations/0028_pay_profiles_sales_returns.sql) |
+| ERP, DB 이관 | [업무별 서비스](../packages/server), [DB 이관과 스냅샷](../db/migrations), [마지막 SQL](../db/migrations/0028_pay_profiles_sales_returns.sql) |
 | 기존 회귀 확장 | [주간근무 단위](../tests/unit/day-work.test.ts), [근무표 DB](../tests/integration/day-work.test.ts), [근로제와 급여](../tests/integration/work-regime-payroll.test.ts), [근태 웹 흐름](../tests/e2e/day-work.spec.ts), [Windows/PWA](../tests/clients) |
 
 Vite 포털은 기존 업무 컴포넌트를 공유한다. Next Route Handler 뒤의 업무 서비스와 PostgreSQL/Drizzle가 대부분의 데이터를 담당한다. 입고 장부 읽기는 Rust/Axum/SQLx 경로가 있으며 출력은 Worker가 담당한다. 기존 문서의 초기 MVP 범위와 최신 구현이 다르면 실제 코드, 최신 진행 기록과 검사 증거를 우선 확인한다. 권한/소속/필드, 멱등 키, 버전 충돌, 마감, 감사는 서버에서 판정한다. [아키텍처](../ARCHITECTURE.md), [저장소 작업 규칙](../AGENTS.md), [진행 기록](PROGRESS.md)

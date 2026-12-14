@@ -100,7 +100,7 @@ pnpm start
 `pnpm start`는 실행할 때마다 `migrate` 컨테이너로 미적용 마이그레이션을 적용한다. 시드는 빈 DB에서만 실행되므로, 기존 DB에 ERP 전용 계정이나 새 계정과목(예: 2310)이 필요하면 `seed:business`를 migrate 컨테이너에서 실행한다. 호스트에서 직접 실행하면 `APP_PROFILE`이 없어 거부된다. 기존 계정과 비밀번호는 바꾸지 않는다.
 
 ```powershell
-docker compose -p ax-platform-pilot -f compose.yaml -f compose.override.yaml --profile local run --rm migrate pnpm seed:business
+docker compose -p ax-platform-pilot -f compose.yaml -f compose.override.yaml --profile local run --rm tools pnpm seed:business
 ```
 
 중요한 로컬 데이터가 있으면 반영 전에 `pg_dump`로 백업한다. 로컬 DB/파일 volume은 기본 명령에서 삭제하지 않는다. 상태 확인은 `docker compose -p ax-platform-pilot -f compose.yaml -f compose.override.yaml --profile local ps`로 한다.
@@ -152,7 +152,7 @@ PWA는 같은 포털 URL을 쓴다. Android USB 개발 기기는 `adb reverse tc
 
 ## 현재 상태 (2026-12-14 기준)
 
-- 마이그레이션은 `0000`부터 `0037_purchasing_rfq_returns`까지 38개다([마지막 SQL](packages/server/db/migrations/0037_purchasing_rfq_returns.sql)). 최근 반영: 국가 공휴일(0034), 과세 프로필/지방소득세/급여 계정 매핑(0035), 연차 사용촉진(0036), 공급사 견적 비교와 구매 반품(0037).
+- 마이그레이션은 `0000`부터 `0037_purchasing_rfq_returns`까지 38개다([마지막 SQL](db/migrations/0037_purchasing_rfq_returns.sql)). 최근 반영: 국가 공휴일(0034), 과세 프로필/지방소득세/급여 계정 매핑(0035), 연차 사용촉진(0036), 공급사 견적 비교와 구매 반품(0037).
 - 마지막 전체 회귀(2026-12-14 보안 점검/공용화 후): `scripts/test-clients.ps1`에서 격리 PostgreSQL 62개 파일 152건, Chromium 162건, Windows 실창과 설치형 PWA 390px 단계 통과([기록](docs/PROGRESS.md)). `pnpm check`(476개 소스)와 단위 31개 파일 221건 통과.
 - 실제 화면 캡처: [교대 작업](docs/screenshots/overnight/README.md), [퇴직소득세/세금계산서/조직개편/부적합](docs/screenshots/wave8/README.md).
 

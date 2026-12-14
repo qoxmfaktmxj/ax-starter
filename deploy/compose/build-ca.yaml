@@ -9,6 +9,15 @@ services:
   migrate:
     build:
       secrets: [build_ca]
+  boss-init:
+    build:
+      secrets: [build_ca]
+  test-migrate:
+    build:
+      secrets: [build_ca]
+  test-boss-init:
+    build:
+      secrets: [build_ca]
   seed:
     build:
       secrets: [build_ca]

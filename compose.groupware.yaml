@@ -16,6 +16,8 @@ services:
       default:
         aliases: [oidc.localhost]
   migrate:
+    environment: *demo
+  boss-init:
     image: ax-groupware-demo-tools:local
     environment: *demo
   seed:
