@@ -529,13 +529,12 @@ fn request_id_format_matches_zod_uuid() {
     }
 }
 
-// garde 0.22.1의 `rename`은 오류 경로에 반영되지 않는다(derive가 alias를 쓰지 않음).
-// 오류 경로가 Zod와 같은 "requestId"가 되도록 Rust 필드 이름을 본문 키와 같게 둔다.
-#[allow(non_snake_case)]
+// 모듈 DTO 관례(snake_case 필드 + serde camelCase). 오류 경로는 Valid가 "requestId"로 바꾼다.
 #[derive(Deserialize, garde::Validate)]
+#[serde(rename_all = "camelCase")]
 struct WithRequestId {
     #[garde(custom(ax_kernel::validate::uuid))]
-    requestId: String,
+    request_id: String,
 }
 
 /// 형식 오류는 Zod `.parse` 실패와 같은 422 VALIDATION, issues `[{path:["requestId"], message:"Invalid UUID"}]`.
@@ -553,7 +552,7 @@ async fn invalid_request_id_is_zod_422() {
         "/cmd",
         post(
             |ax_kernel::validate::Valid(input): ax_kernel::validate::Valid<WithRequestId>| async move {
-                input.requestId
+                input.request_id
             },
         ),
     );

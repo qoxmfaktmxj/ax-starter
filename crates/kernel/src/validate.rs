@@ -8,7 +8,30 @@ use serde_json::{Value, json};
 use crate::{ApiProblem, http::JsonBody};
 
 /// garde로 검증한 JSON 본문. 실패는 TS Zod 오류와 같은 422 `details`/`issues`로 바꾼다.
+///
+/// DTO 관례: 요청 DTO는 `#[serde(rename_all = "camelCase")]`와 snake_case 필드를 쓴다.
+/// garde 오류 경로는 Rust 필드 이름이라(garde 0.22.1 `rename`은 경로에 반영되지 않는다),
+/// 여기서 키 구간을 lowerCamelCase로 바꿔 Zod 경로와 맞춘다. 배열 인덱스는 그대로 둔다.
+/// JSON 키가 필드 이름의 camelCase 형태가 아닌 필드(serde `rename`, 맵 키 등)는 경로가 달라질 수 있으므로
+/// 그 필드의 422 경로 시험을 따로 둔다.
 pub struct Valid<T>(pub T);
+
+/// `unit_price` -> `unitPrice`. 밑줄 뒤 첫 글자를 대문자로 하고 밑줄을 뺀다.
+fn camel_case(key: &str) -> String {
+    let mut out = String::with_capacity(key.len());
+    let mut upper = false;
+    for c in key.chars() {
+        if c == '_' {
+            upper = true;
+        } else if upper {
+            out.extend(c.to_uppercase());
+            upper = false;
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
 
 impl<T, S> FromRequest<S> for Valid<T>
 where
@@ -31,7 +54,7 @@ fn problem(report: &Report) -> ApiProblem {
             .__iter()
             .rev()
             .filter_map(|(kind, component)| match kind {
-                Kind::Key => Some(Value::from(component.as_str())),
+                Kind::Key => Some(Value::from(camel_case(component.as_str()))),
                 Kind::Index => component.parse::<u64>().ok().map(Value::from),
                 Kind::None => None,
             })
