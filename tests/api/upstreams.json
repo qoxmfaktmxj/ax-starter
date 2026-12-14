@@ -1,0 +1,8 @@
+{
+  "default": "next",
+  "routes": {
+    "/api/purchase-receipts": "rust",
+    "/openapi.json": "rust",
+    "/api/internal": "none"
+  }
+}

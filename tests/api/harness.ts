@@ -1,0 +1,255 @@
+import { createHash, randomUUID } from "node:crypto";
+import { appendFileSync, mkdirSync } from "node:fs";
+import { request as httpRequest } from "node:http";
+import { basename } from "node:path";
+import { hashPassword } from "better-auth/crypto";
+import { Pool } from "pg";
+import { expect } from "vitest";
+import upstreams from "./upstreams.json";
+
+const ORIGIN = "http://portal:8080";
+const baseUrl = process.env.API_BASE_URL ?? ORIGIN;
+const direct = { next: "http://web:3000", rust: "http://api:8081" } as const;
+const side = process.env.AX_RECORD_SIDE ?? "next";
+const recordRoot = process.env.AX_RECORD_ROOT ?? "output/api-record";
+
+function connectionString() {
+  const url = new URL(process.env.DATABASE_URL ?? "");
+  url.pathname = `/${process.env.API_DB ?? "ax_e2e"}`;
+  return url.toString();
+}
+
+export const db = new Pool({ connectionString: connectionString(), max: 2 });
+
+export type ApiResponse = {
+  status: number;
+  body: unknown;
+  headers: Record<string, string | string[]>;
+  direct: boolean;
+};
+
+function fixturePassword() {
+  const value = process.env.LOCAL_FIXTURE_PASSWORD;
+  if (!value) throw new Error("LOCAL_FIXTURE_PASSWORD is required");
+  return value;
+}
+
+function recordFile() {
+  const testPath = expect.getState().testPath ?? "unknown.test.ts";
+  mkdirSync(`${recordRoot}/${side}`, { recursive: true });
+  return `${recordRoot}/${side}/${basename(testPath).replace(/\.test\.ts$/, "")}.jsonl`;
+}
+
+function parseBody(contentType: string, raw: Buffer): unknown {
+  if (raw.length === 0) return null;
+  if (contentType.includes("json")) return JSON.parse(raw.toString("utf8"));
+  if (contentType.startsWith("text/")) return raw.toString("utf8");
+  return {
+    bytes: raw.length,
+    sha256: createHash("sha256").update(raw).digest("hex"),
+  };
+}
+
+function send(
+  base: string,
+  method: string,
+  path: string,
+  payload: string | undefined,
+  headers: Record<string, string>,
+): Promise<ApiResponse> {
+  return new Promise((resolve, reject) => {
+    const req = httpRequest(new URL(path, base), { method, headers }, (res) => {
+      const chunks: Buffer[] = [];
+      res.on("data", (chunk: Buffer) => chunks.push(chunk));
+      res.on("end", () => {
+        const out: Record<string, string | string[]> = {};
+        for (const [name, value] of Object.entries(res.headers))
+          if (value !== undefined) out[name] = value;
+        try {
+          resolve({
+            status: res.statusCode ?? 0,
+            headers: out,
+            body: parseBody(
+              String(out["content-type"] ?? ""),
+              Buffer.concat(chunks),
+            ),
+            direct: base !== baseUrl,
+          });
+        } catch (error) {
+          reject(error);
+        }
+      });
+    });
+    req.on("error", reject);
+    req.end(payload);
+  });
+}
+
+export class Client {
+  constructor(
+    private readonly base: string,
+    readonly jar: Map<string, string> = new Map(),
+  ) {}
+
+  async request(
+    method: string,
+    path: string,
+    body?: unknown,
+    headers: Record<string, string> = {},
+  ): Promise<ApiResponse> {
+    const payload = body === undefined ? undefined : JSON.stringify(body);
+    const sent: Record<string, string> = {
+      host: new URL(ORIGIN).host,
+      origin: ORIGIN,
+      ...headers,
+    };
+    if (payload !== undefined) {
+      sent["content-type"] ??= "application/json";
+      sent["content-length"] = String(Buffer.byteLength(payload));
+    }
+    if (this.jar.size)
+      sent.cookie = [...this.jar].map(([k, v]) => `${k}=${v}`).join("; ");
+    const res = await send(this.base, method, path, payload, sent);
+    for (const line of [res.headers["set-cookie"] ?? []].flat()) {
+      const [pair = ""] = line.split(";");
+      const at = pair.indexOf("=");
+      const name = pair.slice(0, at).trim();
+      const value = pair.slice(at + 1).trim();
+      if (value === "" || /Max-Age=0/i.test(line)) this.jar.delete(name);
+      else this.jar.set(name, value);
+    }
+    await this.record(method, path, payload, sent, res);
+    return res;
+  }
+
+  private async record(
+    method: string,
+    path: string,
+    payload: string | undefined,
+    sent: Record<string, string>,
+    res: ApiResponse,
+  ) {
+    const { token, access_token: accessToken } = (res.body ?? {}) as Record<
+      string,
+      unknown
+    >;
+    const issued = [token, accessToken].filter(
+      (v): v is string => typeof v === "string",
+    );
+    // 세션 토큰은 그 실행의 DB session.token과 같은지 api-diff가 확인한다.
+    const sessionTokenInDb = issued.length
+      ? (
+          await db.query("select 1 from session where token = any($1)", [
+            issued,
+          ])
+        ).rowCount === issued.length
+      : undefined;
+    const requestHeaders: Record<string, string> = {};
+    for (const [name, value] of Object.entries(sent))
+      if (!["cookie", "host", "origin", "content-length"].includes(name))
+        requestHeaders[name] = value;
+    appendFileSync(
+      recordFile(),
+      JSON.stringify({
+        method,
+        path,
+        requestHeaders,
+        requestBody: payload === undefined ? null : JSON.parse(payload),
+        status: res.status,
+        headers: res.headers,
+        body: res.body,
+        direct: res.direct,
+        sessionTokenInDb,
+      }) + "\n",
+    );
+  }
+}
+
+function matchRoute(path: string) {
+  const pathname = path.split("?")[0] ?? path;
+  const found = Object.entries(upstreams.routes).find(
+    ([prefix]) => pathname === prefix || pathname.startsWith(prefix + "/"),
+  );
+  return found?.[1] ?? upstreams.default;
+}
+
+// Caddy를 거친 응답만 검사한다. api.via 직접 호출은 Caddy 헤더가 없다.
+export function expectUpstream(res: ApiResponse, path: string) {
+  if (res.direct) return;
+  const expected = matchRoute(path);
+  expect(res.headers["x-ax-upstream"], `upstream of ${path}`).toBe(
+    expected === "none" ? undefined : expected,
+  );
+}
+
+const created: string[] = [];
+
+export const api = {
+  anonymous: () => new Client(baseUrl),
+
+  async as(username: string, opts: { rememberMe?: boolean } = {}) {
+    const client = new Client(baseUrl);
+    const res = await client.request("POST", "/api/auth/sign-in/username", {
+      username,
+      password: fixturePassword(),
+      ...opts,
+    });
+    if (res.status !== 200)
+      throw new Error(`sign-in ${username} failed: ${res.status}`);
+    return client;
+  },
+
+  async createUser(input: {
+    username: string;
+    role: string;
+    orgId: string;
+    dataScope: string;
+    employeeId?: string;
+  }) {
+    const id = `api-test-${randomUUID()}`;
+    const hash = await hashPassword(fixturePassword());
+    await db.query(
+      `insert into "user" (id, name, email, email_verified, username, display_username)
+       values ($1, $2, $3, false, $2, $2)`,
+      [id, input.username, `${input.username}@password.example.invalid`],
+    );
+    await db.query(
+      `insert into account (id, account_id, provider_id, user_id, password, updated_at)
+       values ($1, $2, 'credential', $2, $3, now())`,
+      [`${id}-credential`, id, hash],
+    );
+    await db.query(
+      `insert into app_users (issuer, subject, employee_id, org_id, role_code, data_scope)
+       values ('local-password', $1, $2, $3, $4, $5)`,
+      [
+        input.username,
+        input.employeeId ?? null,
+        input.orgId,
+        input.role,
+        input.dataScope,
+      ],
+    );
+    created.push(id);
+    return this.as(input.username);
+  },
+
+  // createUser가 만든 계정만 지운다. app_users는 subject(아이디)로 찾는다.
+  async cleanup() {
+    for (const id of created.splice(0)) {
+      const { rows } = await db.query(
+        `select username from "user" where id = $1`,
+        [id],
+      );
+      await db.query(
+        `delete from app_users where issuer = 'local-password' and subject = $1`,
+        [rows[0]?.username],
+      );
+      await db.query(`delete from "user" where id = $1`, [id]);
+    }
+  },
+
+  // from의 쿠키를 그대로 가지고 Caddy를 거치지 않고 next 또는 rust로 직접 보낸다.
+  via(target: "next" | "rust", from?: Client) {
+    return new Client(direct[target], from?.jar);
+  },
+};

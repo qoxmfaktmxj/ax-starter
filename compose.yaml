@@ -231,6 +231,8 @@ services:
     environment:
       <<: *test-env
       DATABASE_URL: postgres://ax:ax@test-db:5432/ax_integration
+      API_BASE_URL: http://portal:8080
+      API_DB: ax_e2e
     volumes:
       - test-files:/data/files
       - ./output:/app/output

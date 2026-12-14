@@ -1235,3 +1235,12 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - `pnpm check`(아키텍처 476개 소스), 단위 31개 파일 221건 통과.
 - 3차 회귀(메모리 여유 13.6GB 확인 후): `./scripts/test-clients.ps1 -Stage All`(`output/wave9/regression-security3.log`)에서 격리 PostgreSQL 62개 파일 152건, Chromium 162건 통과(2차 실패 2건 포함). Devices 단계는 `tool-env.ps1`을 읽지 않고 실행해 `cargo`를 찾지 못했고, `. ./output/migration-261203/tool-env.ps1; ./scripts/test-clients.ps1 -Stage Devices`(`output/wave9/regression-security3-devices.log`)로 다시 돌려 WebView2 기기 승인, Windows 실창 저장/재조회, Windows 알림, 모바일 터치, 설치형 PWA 390px 단계가 exit 0으로 통과했다. 검사 프로젝트는 스크립트가 정리했다.
 - 고치지 않은 항목과 이유: 메일 외부 수신자 제한(그룹웨어 메일은 외부 발송이 목적, 사내 정책이 정해지면 추가), Dockerfile `tools` 단계 root 실행(local/CI 전용, 운영 `runtime` 단계는 이미 비root), receipt-reader 역할 비밀번호(내부 네트워크 전용 local/test 고정값, 좁은 SELECT 권한), CSP `style-src 'unsafe-inline'`(인라인 스타일 제거가 선행돼야 함), 다운로드 파일명(`Content-Disposition`은 이미 고정 이름 또는 검증된 월만 쓴다), `/api/me` 권한 노출(화면 계산용 설계). 화면의 상태 라벨 맵은 화면마다 enum과 문구가 달라 중복이 아니고, 화면 권한 문자열은 `Permission` 타입으로 컴파일 시 검사된다. 큰 파일 분리(사원 화면 1575줄, 급여 Service 1248줄, DataGrid 961줄)는 동작 변경 위험이 커서 별도 작업으로 남겼다.
+
+## 2026-12-14 Rust 백엔드 단일화 0.2 HTTP 동등성 하네스
+
+성공 기준은 Caddy 앞에서 HTTP로만 시험하는 하네스(`tests/api`)와 next/rust 기록 비교(`scripts/api-diff.mjs`)가 동작하고, `test:api`가 Next 기준선에서 통과하며, 요청 크기와 응답 시간의 사전 측정으로 spec D11 한도 조정 필요 여부를 확인하는 것이다.
+
+- 하네스: `api.as`, `api.createUser`, `api.via`, `Client.request`, `expectUpstream`, `db`(ax_e2e). 요청과 응답은 `output/api-record/<AX_RECORD_SIDE>/<시험 파일명>.jsonl`에 남는다. `api-diff.mjs`는 임의로 만든 기록 2쌍(정규화 대상만 다른 쌍, 메시지와 세션 토큰 일치가 틀린 쌍)으로 일치와 실패 판정을 확인했다.
+- `scripts/test-clients.ps1 -Stage Web`(`output/task-0.2/web-stage.log`): 격리 PostgreSQL 62개 파일 152건, `test:api` 1개 파일 3건, Chromium 162건 통과(종료 코드 0). `test:api`는 integration 다음, e2e 앞에서 실행한다.
+- 사전 측정: Caddy access log(JSON)를 켠 격리 Compose(`output/task-0.2/perf-run.ps1`, 종료 코드 0)에서 `pnpm test:integration`(62개 파일 152건)과 `pnpm e2e`(162건)를 한 번씩 돌렸고, `output/task-0.2/perf-aggregate.mjs`로 `output/perf-baseline.json`을 만들었다. `/api/*` 요청 3310건에서 요청 본문 최대는 1411 B(`POST /api/severance`), 응답 시간 최대는 0.41 s(`GET /api/mail`)였다. 2 MiB의 50%나 30 s의 50%를 넘는 경로가 없어 D11 한도는 바꾸지 않았다.
+- 측정 한계: integration은 Service를 직접 호출하므로 Caddy를 지나지 않아 로그에 잡히지 않는다. 요청 크기는 `Content-Length` 헤더 값이라 chunked 업로드는 0으로 계산된다. `GET /api/chat/live`는 WebSocket(101)이라 연결 유지 시간(최대 62 s)을 응답 시간에서 제외했다.

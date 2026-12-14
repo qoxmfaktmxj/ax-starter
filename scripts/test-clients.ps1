@@ -17,6 +17,7 @@ function Verify-Stage([string]$Name) {
         Run docker ($config+@('up','-d','--no-build','portal','test-worker'))
         if ($Name -eq 'Web') {
             Run docker ($config+@('run','--rm','test','pnpm','test:integration'))
+            Run docker ($config+@('run','--rm','test','pnpm','test:api'))
             Run docker ($config+@('run','--rm','test','pnpm','e2e'))
             return
         }

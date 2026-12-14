@@ -20,6 +20,8 @@
     "architecture": "tsx scripts/check-boundaries.ts",
     "test": "vitest run tests/unit",
     "test:integration": "tsx scripts/assert-test-db.ts && pnpm migrate && pnpm seed && vitest run tests/integration --maxWorkers 1",
+    "test:api": "vitest run --config vitest.api.config.ts",
+    "api:diff": "node scripts/api-diff.mjs",
     "e2e": "playwright test",
     "portal:build": "pnpm build",
     "api:generate": "node scripts/api-contract.mjs",
