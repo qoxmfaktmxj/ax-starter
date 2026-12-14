@@ -4,7 +4,9 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     include: ['tests/api/**/*.test.ts'],
-    testTimeout: 30000,
+    // api.as는 로그인 429에 x-retry-after(최대 61초)를 기다려 최대 2회 다시 보낸다. 그 대기가 들어가게 잡는다.
+    testTimeout: 150000,
+    hookTimeout: 150000,
     fileParallelism: false,
   },
 });
