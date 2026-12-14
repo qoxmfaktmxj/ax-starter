@@ -3,6 +3,7 @@
   "routes": {
     "/api/purchase-receipts": "rust",
     "/api/projects": "rust",
+    "/api/audit": "rust",
     "/api/auth": "rust",
     "/api/me": "rust",
     "/api/runtime-config": "rust",

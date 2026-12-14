@@ -1368,3 +1368,16 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 커널 단위 시험 13건 추가(`tests/validate.rs` 8, `tests/http.rs` 4, `tests/write.rs` 1).
 - 격리 `ax-t31-dev`: Next(Caddy 임시 next) 17건, Rust 직접 17건 통과, `api-diff projects` 119건 일치. Caddy 경유 전체 `pnpm test:api` 7개 파일 87건 통과(projects 17, command-handoff 15, 건너뜀 0). `pnpm e2e tests/e2e/projects.spec.ts` 1건 통과.
 - `cargo test --workspace --locked` 155건 통과(`fix1-cargo-test-workspace.log`. 3.1 본문의 147건은 잘못 센 값이고 같은 방식으로 다시 세면 142건이다), `pnpm check` 종료 코드 0, `pnpm api:check` 종료 코드 0, `pnpm test` 34개 파일 247건 통과, `node scripts/lock-inventory.mjs` PASS. Caddy와 Compose는 바꾸지 않아 Web 단계는 다시 돌리지 않았다.
+
+## 2026-12-15 Task 3.2 감사 조회 (ax-groupware::audit)
+
+성공 기준은 `GET /api/audit`를 Rust(`crates/groupware/src/audit`)가 Next와 같은 HTTP 계약으로 처리하고(`pnpm api:diff audit` 차이 0), `tests/api/audit.test.ts`가 Next, Rust 직접, Caddy 전환 뒤에 모두 통과하는 것이다.
+
+- `tests/api/audit.test.ts`(12건): 401, audit.read 없음 403 "감사 기록 권한이 없습니다", 조직 범위 403 "감사 기록은 전사 범위 계정만 조회할 수 있습니다"(권한이 범위보다 먼저), 전체 열 camelCase 키와 값 형식, 100행 최신순, 포함 경계와 밀리초 절삭, 오프셋 없는 옛 형식, 잘못된 from/to는 500 INTERNAL. audit_events는 추가만 되는 표라 고정 id와 2001, 2002년 고정 시각의 행을 넣고 항상 그 범위를 감싸 조회한다(다른 시험의 감사 행과 섞이지 않는다).
+- 잘못된 from/to는 `new Date(...)`가 Invalid Date가 되어 drizzle이 던진 RangeError를 errorResponse가 500 INTERNAL로 바꾼다. Next 기준선(`next-run-1.log`)에서 12건 통과로 고정했다.
+- `js_date.rs`: V8 `new Date(string)` 중 ES 날짜 시간 문자열(연장 연도, 날짜 뒤 Z, 2월 31일 같은 일 넘김, 24시, 밀리초 밖 자리 절삭, 범위 8.64e15)과 옛 형식 `Y-M-D`, `Y/M/D`, `Y.M.D`, `M/D/Y`, `Y-M`(+ 시각, Z/GMT/UTC/오프셋)을 재현한다. 값은 `TZ=UTC node`로 잰 표(`output/task-3.2/js-dates.txt`)와 단위 시험으로 대조한다. 월 이름, 요일, AM/PM, 괄호 주석 같은 나머지 옛 형식은 지원하지 않아 Invalid Date(500)로 본다. 오프셋 없는 시각은 컨테이너 시간대 UTC로 읽는다.
+- `service.rs`: `actor.permissions`의 audit.read, `data_scope == All` 판정(TS `can`, `ctx.dataScope`). 경계 문자열은 JS `toISOString` 형식으로 만들어 `$1::text::timestamptz`로 비교한다(drizzle이 보내는 값과 같다). 시각 열은 SQL `to_char`로 UTC 밀리초 3자리 문자열로 낸다.
+- SQL `audit/sql/list.sql` 1개(`query_file_as!`), `.sqlx` 1개. OpenAPI `listAuditEvents`, 스키마 `AuditEvents`, `AuditEvent`를 등록해 `packages/api-client`를 다시 만들었다(`pnpm api:generate`, `pnpm api:check` 통과).
+- 격리 Compose `ax-t32-dev`: Next 기준선 12건, 구현 전 `AX_RECORD_SIDE=rust` 12건 모두 실패(`red-rust.log`), 구현 후 Rust 직접 12건 통과(`rust-run-1.log`), `node scripts/api-diff.mjs audit`: `next와 rust 기록 55건 일치`(`api-diff.log`).
+- Caddy `@rust path`에 `/api/audit`(정확 경로), `upstreams.json` rust. `node scripts/caddy-order.mjs` PASS. 전환 뒤 Caddy 경유 `audit.test.ts` + `me.test.ts` 28건 통과, `pnpm e2e tests/e2e/audit-layout.spec.ts tests/e2e/auth-and-workspace.spec.ts` 7건 통과, Caddy 경유 전체 `pnpm test:api` 8개 파일 99건 통과. next 복귀(Caddyfile, upstreams next)에서 `audit.test.ts` 12건 통과한 뒤 rust로 되돌렸다. 쓰기 operation이 없어 `command-handoff.test.ts`에 더한 것은 없다.
+- `cargo test --workspace --locked` 162건 통과, `pnpm check` 종료 코드 0(api:check 포함), `pnpm test` 34개 파일 247건 통과, `node scripts/lock-inventory.mjs` PASS. 429 레이트리밋은 나오지 않았다.

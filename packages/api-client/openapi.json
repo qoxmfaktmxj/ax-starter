@@ -7,6 +7,61 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/audit": {
+      "get": {
+        "tags": ["audit"],
+        "operationId": "listAuditEvents",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuditEvents" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/desktop-reviewer": {
       "get": {
         "tags": ["me"],
@@ -359,6 +414,45 @@
           "details": {},
           "issues": { "type": ["array", "null"], "items": {} },
           "message": { "type": "string" }
+        }
+      },
+      "AuditEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "occurredAt",
+          "correlationId",
+          "action",
+          "outcome",
+          "source"
+        ],
+        "properties": {
+          "action": { "type": "string" },
+          "actorId": { "type": ["string", "null"], "format": "uuid" },
+          "changedFields": {
+            "type": ["array", "null"],
+            "items": { "type": "string" }
+          },
+          "client": { "type": ["string", "null"] },
+          "correlationId": { "type": "string", "format": "uuid" },
+          "id": { "type": "string", "format": "uuid" },
+          "occurredAt": { "type": "string", "format": "date-time" },
+          "outcome": { "type": "string" },
+          "source": { "type": "string" },
+          "subjectIds": {
+            "type": ["array", "null"],
+            "items": { "type": "string" }
+          }
+        }
+      },
+      "AuditEvents": {
+        "type": "object",
+        "required": ["rows"],
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AuditEvent" }
+          }
         }
       },
       "FieldGrant": {

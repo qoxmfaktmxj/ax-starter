@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+  "/api/audit": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["listAuditEvents"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/desktop-reviewer": {
     parameters: {
       query?: never;
@@ -127,6 +143,25 @@ export interface components {
       details?: unknown;
       issues?: unknown[] | null;
       message: string;
+    };
+    AuditEvent: {
+      action: string;
+      /** Format: uuid */
+      actorId?: string | null;
+      changedFields?: string[] | null;
+      client?: string | null;
+      /** Format: uuid */
+      correlationId: string;
+      /** Format: uuid */
+      id: string;
+      /** Format: date-time */
+      occurredAt: string;
+      outcome: string;
+      source: string;
+      subjectIds?: string[] | null;
+    };
+    AuditEvents: {
+      rows: components["schemas"]["AuditEvent"][];
     };
     FieldGrant: {
       export: boolean;
@@ -349,6 +384,52 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  listAuditEvents: {
+    parameters: {
+      query?: {
+        from?: string;
+        to?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AuditEvents"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
   desktop_reviewer: {
     parameters: {
       query?: never;
