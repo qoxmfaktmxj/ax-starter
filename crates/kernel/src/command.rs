@@ -143,11 +143,13 @@ pub struct StoredCommand {
 }
 
 /// 키 `(actor_id, operation, request_id)`의 저장 결과. 인라인 멱등 모듈도 쓴다.
+/// `request_id`는 본문 원문 그대로다(TS는 `z.uuid()` 검증만 하고 대소문자를 바꾸지 않고 저장한다).
+/// 형식 검증은 HTTP 경계에서 [`crate::validate::uuid`]로 한다.
 pub async fn lookup(
     tx: &mut Tx,
     actor_id: Uuid,
     operation: &str,
-    request_id: Uuid,
+    request_id: &str,
 ) -> Result<Option<StoredCommand>, ApiProblem> {
     sqlx::query_as!(
         StoredCommand,
@@ -155,7 +157,7 @@ pub async fn lookup(
          WHERE actor_id = $1 AND operation = $2 AND idempotency_key = $3",
         actor_id,
         operation,
-        request_id.to_string(),
+        request_id,
     )
     .fetch_optional(&mut **tx)
     .await
@@ -168,7 +170,7 @@ pub async fn store(
     tx: &mut Tx,
     actor_id: Uuid,
     operation: &str,
-    request_id: Uuid,
+    request_id: &str,
     payload_hash: &str,
     authz_version: i32,
     http_status: u16,
@@ -180,7 +182,7 @@ pub async fn store(
          VALUES ($1, $2, $3, $4, $5, $6, $7)",
         actor_id,
         operation,
-        request_id.to_string(),
+        request_id,
         payload_hash,
         authz_version,
         i32::from(http_status),
@@ -202,7 +204,7 @@ pub async fn run(
     tx: &mut Tx,
     actor: &Actor,
     operation: &str,
-    request_id: Uuid,
+    request_id: &str,
     payload: &Value,
     changed_fields: &[&str],
     f: impl AsyncFnOnce(&mut Tx) -> Result<Value, ApiProblem>,

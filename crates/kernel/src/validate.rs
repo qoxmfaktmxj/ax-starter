@@ -66,3 +66,31 @@ pub fn validation_problem(failures: impl IntoIterator<Item = (Vec<Value>, String
     problem.issues = Some(issues.into_boxed_slice());
     problem
 }
+
+/// Zod 4 `z.uuid()`(zod/v4/core/regexes.js `uuid()`)와 같은 판정:
+/// `^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$`.
+/// 대소문자는 바꾸지 않는다. 최댓값은 소문자만 받는다.
+pub fn is_uuid(value: &str) -> bool {
+    if value == "00000000-0000-0000-0000-000000000000"
+        || value == "ffffffff-ffff-ffff-ffff-ffffffffffff"
+    {
+        return true;
+    }
+    let bytes = value.as_bytes();
+    bytes.len() == 36
+        && bytes.iter().enumerate().all(|(i, b)| match i {
+            8 | 13 | 18 | 23 => *b == b'-',
+            14 => (b'1'..=b'8').contains(b),
+            19 => matches!(b, b'8' | b'9' | b'a' | b'b' | b'A' | b'B'),
+            _ => b.is_ascii_hexdigit(),
+        })
+}
+
+/// garde `custom` 검증기. 실패 메시지는 Zod 기본 메시지 "Invalid UUID"다.
+pub fn uuid(value: &str, _context: &()) -> garde::Result {
+    if is_uuid(value) {
+        Ok(())
+    } else {
+        Err(garde::Error::new("Invalid UUID"))
+    }
+}

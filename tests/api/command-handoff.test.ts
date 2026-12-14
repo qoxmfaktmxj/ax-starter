@@ -259,6 +259,23 @@ describe("Next 단독 기준", () => {
         message: "같은 요청 ID의 내용이 다릅니다.",
       });
     });
+
+  // TS는 z.uuid()가 받는 대문자 요청 ID를 원문 그대로 키에 저장한다.
+  it("대문자 요청 ID는 원문 그대로 키가 된다", async () => {
+    const body = await cases[0].prepare();
+    const requestId = randomUUID().toUpperCase();
+    const first = await post("next", body(requestId));
+    expect(first.status).toBe(200);
+    const { rows } = await db.query(
+      `select idempotency_key from command_results
+        where actor_id = $1 and operation = 'projects.project' and upper(idempotency_key) = $2`,
+      [actorId, requestId],
+    );
+    expect(rows.map((r) => r.idempotency_key)).toEqual([requestId]);
+    expect(outcome(await post("next", body(requestId)))).toEqual(
+      outcome(first),
+    );
+  });
 });
 
 describe.skipIf(!onRust(PATH))(
@@ -268,6 +285,18 @@ describe.skipIf(!onRust(PATH))(
       const res = await manager.request("GET", `${PATH}?orgId=${ORG_A}`);
       expect(res.status).toBe(200);
       expectUpstream(res, PATH);
+    });
+
+    it("Next가 저장한 대문자 요청 ID를 Rust가 그대로 찾는다", async () => {
+      const { effect } = baseline.get("projects.project") ?? {};
+      expect(effect).toBeDefined();
+      const body = await cases[0].prepare();
+      const requestId = randomUUID().toUpperCase();
+      const before = await effects("projects.project");
+      const first = await post("next", body(requestId));
+      const replay = await post("rust", body(requestId));
+      expect(outcome(replay)).toEqual(outcome(first));
+      expect(delta(before, await effects("projects.project"))).toEqual(effect);
     });
 
     for (const c of cases) {

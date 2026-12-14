@@ -228,7 +228,7 @@ async fn make_things_table(pool: &PgPool) {
 async fn create(
     pool: &PgPool,
     actor: &Actor,
-    request_id: Uuid,
+    request_id: &str,
     payload: &Value,
 ) -> Result<Value, ApiProblem> {
     let mut tx = pool.begin().await.unwrap();
@@ -263,10 +263,10 @@ async fn create(
 async fn replay_returns_stored_result_once(pool: PgPool) {
     let actor = setup(&pool).await;
     make_things_table(&pool).await;
-    let request_id = Uuid::new_v4();
+    let request_id = Uuid::new_v4().to_string();
     let payload = json!({ "orgId": "o", "requestId": request_id, "title": "가상 과제" });
-    let first = create(&pool, &actor, request_id, &payload).await.unwrap();
-    let second = create(&pool, &actor, request_id, &payload).await.unwrap();
+    let first = create(&pool, &actor, &request_id, &payload).await.unwrap();
+    let second = create(&pool, &actor, &request_id, &payload).await.unwrap();
     assert_eq!(first, second);
     assert_eq!(things(&pool).await, 1);
 
@@ -276,7 +276,7 @@ async fn replay_returns_stored_result_once(pool: PgPool) {
     )
     .bind(actor.actor_id)
     .bind(OPERATION)
-    .bind(request_id.to_string())
+    .bind(&request_id)
     .fetch_one(&pool)
     .await
     .unwrap();
@@ -307,11 +307,11 @@ async fn replay_returns_stored_result_once(pool: PgPool) {
 async fn different_payload_with_same_request_id_is_409(pool: PgPool) {
     let actor = setup(&pool).await;
     make_things_table(&pool).await;
-    let request_id = Uuid::new_v4();
-    create(&pool, &actor, request_id, &json!({ "title": "가" }))
+    let request_id = Uuid::new_v4().to_string();
+    create(&pool, &actor, &request_id, &json!({ "title": "가" }))
         .await
         .unwrap();
-    let problem = create(&pool, &actor, request_id, &json!({ "title": "나" }))
+    let problem = create(&pool, &actor, &request_id, &json!({ "title": "나" }))
         .await
         .unwrap_err();
     assert_eq!(problem.status, StatusCode::CONFLICT);
@@ -319,9 +319,14 @@ async fn different_payload_with_same_request_id_is_409(pool: PgPool) {
     assert_eq!(problem.message, "같은 요청 ID의 내용이 다릅니다.");
     assert_eq!(things(&pool).await, 1);
     // 다른 operation이나 다른 요청 ID는 별개 명령이다.
-    create(&pool, &actor, Uuid::new_v4(), &json!({ "title": "나" }))
-        .await
-        .unwrap();
+    create(
+        &pool,
+        &actor,
+        &Uuid::new_v4().to_string(),
+        &json!({ "title": "나" }),
+    )
+    .await
+    .unwrap();
     assert_eq!(things(&pool).await, 2);
 }
 
@@ -329,11 +334,11 @@ async fn different_payload_with_same_request_id_is_409(pool: PgPool) {
 async fn stored_result_from_older_authz_version_is_403(pool: PgPool) {
     let mut actor = setup(&pool).await;
     make_things_table(&pool).await;
-    let request_id = Uuid::new_v4();
+    let request_id = Uuid::new_v4().to_string();
     let payload = json!({ "title": "가" });
-    create(&pool, &actor, request_id, &payload).await.unwrap();
+    create(&pool, &actor, &request_id, &payload).await.unwrap();
     actor.authz_version = 4;
-    let problem = create(&pool, &actor, request_id, &payload)
+    let problem = create(&pool, &actor, &request_id, &payload)
         .await
         .unwrap_err();
     assert_eq!(problem.status, StatusCode::FORBIDDEN);
@@ -344,14 +349,14 @@ async fn stored_result_from_older_authz_version_is_403(pool: PgPool) {
 #[sqlx::test]
 async fn row_version_conflict_inside_command_stores_nothing(pool: PgPool) {
     let actor = setup(&pool).await;
-    let request_id = Uuid::new_v4();
+    let request_id = Uuid::new_v4().to_string();
     let payload = json!({ "rowVersion": 3 });
     let mut tx = pool.begin().await.unwrap();
     let problem = command::run(
         &mut tx,
         &actor,
         OPERATION,
-        request_id,
+        &request_id,
         &payload,
         &["status"],
         async |_tx| {
@@ -380,7 +385,7 @@ async fn failure_audit_survives_rollback(pool: PgPool) {
         &mut tx,
         &actor,
         OPERATION,
-        Uuid::new_v4(),
+        &Uuid::new_v4().to_string(),
         &json!({}),
         &["title"],
         async |tx| {
@@ -449,4 +454,142 @@ async fn audit_outcomes_use_ts_strings(pool: PgPool) {
             .await
             .unwrap();
     assert_eq!(outcomes, ["DENIED", "FAILED", "SUCCESS"]);
+}
+
+// ---------- 요청 ID 원문 키 ----------
+
+/// TS가 처리해 저장한 대문자 요청 ID를 Rust가 같은 원문으로 받으면 저장 결과를 돌려준다.
+/// 소문자로 바꾼 키는 TS처럼 다른 명령이다(대소문자를 바꾸지 않는다).
+#[sqlx::test]
+async fn uppercase_key_stored_by_ts_replays_byte_for_byte(pool: PgPool) {
+    let actor = setup(&pool).await;
+    make_things_table(&pool).await;
+    let key = "A0B1C2D3-0000-4000-8000-00000000ABCD";
+    let payload = json!({ "requestId": key, "title": "가" });
+    // TS command()가 저장한 행과 같은 값(키는 원문, 해시는 sha256(JSON.stringify)).
+    let stored = json!({ "id": "c0000000-0000-4000-8000-0000000000aa" });
+    sqlx::query(
+        "INSERT INTO command_results
+           (actor_id, operation, idempotency_key, payload_hash, authz_version, http_status, result)
+         VALUES ($1, $2, $3, $4, 3, 200, $5)",
+    )
+    .bind(actor.actor_id)
+    .bind(OPERATION)
+    .bind(key)
+    .bind(command::digest(&payload))
+    .bind(&stored)
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    assert_eq!(create(&pool, &actor, key, &payload).await.unwrap(), stored);
+    assert_eq!(
+        things(&pool).await,
+        0,
+        "저장 결과를 돌려주고 다시 실행하지 않는다"
+    );
+
+    let lower = key.to_lowercase();
+    let lower_payload = json!({ "requestId": lower, "title": "가" });
+    create(&pool, &actor, &lower, &lower_payload).await.unwrap();
+    assert_eq!(things(&pool).await, 1);
+    let mut keys: Vec<String> =
+        sqlx::query_scalar("SELECT idempotency_key FROM command_results WHERE actor_id = $1")
+            .bind(actor.actor_id)
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    keys.sort();
+    assert_eq!(keys, [key.to_owned(), lower]);
+}
+
+/// Zod 4 `z.uuid()`(regexes.js `uuid()`)와 같은 판정. 대소문자를 그대로 받고 다른 표기는 거부한다.
+#[test]
+fn request_id_format_matches_zod_uuid() {
+    let cases = [
+        ("a0000000-0000-4000-8000-000000000001", true),
+        ("A0000000-0000-4000-8000-000000000001", true),
+        ("a0000000-0000-8000-b000-0000000000ff", true),
+        ("00000000-0000-0000-0000-000000000000", true),
+        ("ffffffff-ffff-ffff-ffff-ffffffffffff", true),
+        ("FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF", false),
+        ("a0000000-0000-0000-8000-000000000001", false),
+        ("a0000000-0000-9000-8000-000000000001", false),
+        ("a0000000-0000-4000-c000-000000000001", false),
+        ("{a0000000-0000-4000-8000-000000000001}", false),
+        (" a0000000-0000-4000-8000-000000000001", false),
+        ("a0000000-0000-4000-8000-000000000001\n", false),
+        ("a0000000000040008000000000000001", false),
+        ("urn:uuid:a0000000-0000-4000-8000-000000000001", false),
+        ("g0000000-0000-4000-8000-000000000001", false),
+        ("", false),
+    ];
+    for (value, expected) in cases {
+        assert_eq!(ax_kernel::validate::is_uuid(value), expected, "{value:?}");
+    }
+}
+
+// garde 0.22.1의 `rename`은 오류 경로에 반영되지 않는다(derive가 alias를 쓰지 않음).
+// 오류 경로가 Zod와 같은 "requestId"가 되도록 Rust 필드 이름을 본문 키와 같게 둔다.
+#[allow(non_snake_case)]
+#[derive(Deserialize, garde::Validate)]
+struct WithRequestId {
+    #[garde(custom(ax_kernel::validate::uuid))]
+    requestId: String,
+}
+
+/// 형식 오류는 Zod `.parse` 실패와 같은 422 VALIDATION, issues `[{path:["requestId"], message:"Invalid UUID"}]`.
+#[tokio::test]
+async fn invalid_request_id_is_zod_422() {
+    use axum::{
+        Router,
+        body::{Body, to_bytes},
+        http::{Request, header},
+        routing::post,
+    };
+    use tower::ServiceExt;
+
+    let app = Router::new().route(
+        "/cmd",
+        post(
+            |ax_kernel::validate::Valid(input): ax_kernel::validate::Valid<WithRequestId>| async move {
+                input.requestId
+            },
+        ),
+    );
+    for (key, status) in [
+        ("A0000000-0000-4000-8000-000000000001", StatusCode::OK),
+        (
+            "{a0000000-0000-4000-8000-000000000001}",
+            StatusCode::UNPROCESSABLE_ENTITY,
+        ),
+    ] {
+        let response = app
+            .clone()
+            .oneshot(
+                Request::post("/cmd")
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(json!({ "requestId": key }).to_string()))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), status, "{key}");
+        let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        if status == StatusCode::OK {
+            assert_eq!(bytes, key.as_bytes(), "원문 그대로 넘긴다");
+            continue;
+        }
+        let body: Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(body["code"], "VALIDATION");
+        assert_eq!(body["message"], "입력값을 확인하세요");
+        assert_eq!(
+            body["details"],
+            json!({ "formErrors": [], "fieldErrors": { "requestId": ["Invalid UUID"] } })
+        );
+        assert_eq!(
+            body["issues"],
+            json!([{ "path": ["requestId"], "message": "Invalid UUID" }])
+        );
+    }
 }
