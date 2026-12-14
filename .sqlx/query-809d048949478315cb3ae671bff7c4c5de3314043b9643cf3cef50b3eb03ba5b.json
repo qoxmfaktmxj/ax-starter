@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE approval_policies SET version_id = $1, revision = 1 WHERE kind = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "809d048949478315cb3ae671bff7c4c5de3314043b9643cf3cef50b3eb03ba5b"
+}

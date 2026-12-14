@@ -93,13 +93,13 @@ services:
   seed:
     build:
       context: .
-      target: tools
+      dockerfile: crates/server/Dockerfile
     profiles: [local]
     environment: *local-env
-    command: pnpm seed
+    command: [seed]
     depends_on:
       db: { condition: service_healthy }
-      boss-init: { condition: service_completed_successfully }
+      migrate: { condition: service_completed_successfully }
 
   web:
     image: ax-starter-runtime:local
@@ -216,10 +216,10 @@ services:
   test-setup-e2e:
     build:
       context: .
-      target: tools
+      dockerfile: crates/server/Dockerfile
     profiles: [test]
     environment: *test-env
-    command: pnpm seed
+    command: [seed]
     depends_on:
       test-db: { condition: service_healthy }
       test-boss-init: { condition: service_completed_successfully }

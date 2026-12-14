@@ -1,4 +1,4 @@
-# 이미지는 저장소에서 빌드한다(web/worker는 runtime, boss-init/seed는 tools, migrate는 api 이미지).
+# 이미지는 저장소에서 빌드한다(web/worker는 runtime, boss-init은 tools, migrate/seed는 api 이미지).
 # 이 저장소 변경(scripts/boss-init.ts 등) 뒤에는 먼저 다시 빌드한다:
 #   docker compose -p ax-groupware-demo -f compose.yaml -f compose.groupware.yaml --profile local build web migrate boss-init seed
 services:
@@ -24,5 +24,4 @@ services:
     image: ax-groupware-demo-tools:local
     environment: *demo
   seed:
-    image: ax-groupware-demo-tools:local
     environment: *demo

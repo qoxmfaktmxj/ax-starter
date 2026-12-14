@@ -4,7 +4,7 @@ use std::{env, net::SocketAddr, path::Path, sync::Arc};
 
 use anyhow::{Context, bail};
 use ax_kernel::{ApiProblem, Config, layers};
-use ax_server::migrate;
+use ax_server::{migrate, seed};
 use axum::{Json, Router, extract::FromRef, http::header, response::IntoResponse, routing::get};
 use receipts::{Receipt, Register};
 use sqlx::PgPool;
@@ -68,7 +68,14 @@ async fn main() -> anyhow::Result<()> {
             }
             Some(_) => bail!("사용법: ax-server migrate | ax-server migrate new <name>"),
         },
-        _ => bail!("사용법: ax-server serve | ax-server migrate | ax-server openapi"),
+        Some("seed") => match env::args().nth(2).as_deref() {
+            None => run_seed(false).await,
+            Some("--business") => run_seed(true).await,
+            Some(_) => bail!("사용법: ax-server seed [--business]"),
+        },
+        _ => bail!(
+            "사용법: ax-server serve | ax-server migrate | ax-server seed [--business] | ax-server openapi"
+        ),
     }
 }
 
@@ -80,6 +87,21 @@ async fn apply_migrations() -> anyhow::Result<()> {
     let pool = ax_kernel::db::connect(&config).await?;
     let applied = migrate::run(&pool, Path::new(MIGRATIONS_DIR)).await?;
     println!("applied {applied} migrations");
+    Ok(())
+}
+
+async fn run_seed(business: bool) -> anyhow::Result<()> {
+    let config = Config::from_env()?;
+    let pool = ax_kernel::db::connect(&config).await?;
+    seed::run(&pool, &config, business).await?;
+    println!(
+        "{}",
+        if business {
+            "ERP 가상 계정 및 계정과목 준비 완료"
+        } else {
+            "Synthetic seed complete"
+        }
+    );
     Ok(())
 }
 

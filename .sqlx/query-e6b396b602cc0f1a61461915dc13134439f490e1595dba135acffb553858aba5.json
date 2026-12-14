@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO payroll_profiles (employee_id, org_id, effective_from, monthly_salary, evidence_ref, reason, source)\n                 VALUES ($1, $2, $3::text::date, $4::text::numeric, '가상 사원 시드', '격리 검사에 알려진 가상 급여 기준', 'BASELINE')\n                 ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e6b396b602cc0f1a61461915dc13134439f490e1595dba135acffb553858aba5"
+}

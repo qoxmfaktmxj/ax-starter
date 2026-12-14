@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO employees (id, employee_no, name, org_id, position, hire_date, status, email, monthly_salary)\n             VALUES ($1, $2, $3, $4, $5, $6::text::date, $7, $8, $9::text::numeric)\n             ON CONFLICT DO NOTHING RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Varchar",
+        "Varchar",
+        "Uuid",
+        "Varchar",
+        "Text",
+        "Varchar",
+        "Varchar",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "29cade5f3910e74c8cae24caf8cd5de369a154e3583971df67766517db24c56b"
+}

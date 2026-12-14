@@ -93,14 +93,14 @@ pnpm start
 | `sales-manager` | SALES_MANAGER(조직) | CRM, 견적/수주/납품/청구, 프로젝트 원가 |
 | `inactive-user` | 비활성 | 인증 경로와 무관하게 업무 접근 거부 확인 |
 
-계정 정의는 [scripts/seed.ts](scripts/seed.ts)와 [scripts/business-fixtures.ts](scripts/business-fixtures.ts)에 있다. 새 DB에서는 `seed`가 두 묶음을 모두 만든다.
+계정 정의는 [crates/server/src/seed](crates/server/src/seed)에 있다(`ax-server seed [--business]`). TS 원본 [scripts/seed.ts](scripts/seed.ts), [scripts/business-fixtures.ts](scripts/business-fixtures.ts)와의 일치는 `node scripts/seed-diff.mjs`로 확인한다. 새 DB에서는 `seed`가 두 묶음을 모두 만든다.
 
 ### 기존 DB 갱신
 
-`pnpm start`는 실행할 때마다 `migrate` 컨테이너로 미적용 마이그레이션을 적용한다. 시드는 빈 DB에서만 실행되므로, 기존 DB에 ERP 전용 계정이나 새 계정과목(예: 2310)이 필요하면 `seed:business`를 migrate 컨테이너에서 실행한다. 호스트에서 직접 실행하면 `APP_PROFILE`이 없어 거부된다. 기존 계정과 비밀번호는 바꾸지 않는다.
+`pnpm start`는 실행할 때마다 `migrate` 컨테이너로 미적용 마이그레이션을 적용한다. 시드는 빈 DB에서만 실행되므로, 기존 DB에 ERP 전용 계정이나 새 계정과목(예: 2310)이 필요하면 `seed --business`를 seed 컨테이너에서 실행한다. 호스트에서 직접 실행하면 `APP_PROFILE`이 없어 거부된다. 기존 계정과 비밀번호는 바꾸지 않는다.
 
 ```powershell
-docker compose -p ax-platform-pilot -f compose.yaml -f compose.override.yaml --profile local run --rm tools pnpm seed:business
+docker compose -p ax-platform-pilot -f compose.yaml -f compose.override.yaml --profile local run --rm seed seed --business
 ```
 
 중요한 로컬 데이터가 있으면 반영 전에 `pg_dump`로 백업한다. 로컬 DB/파일 volume은 기본 명령에서 삭제하지 않는다. 상태 확인은 `docker compose -p ax-platform-pilot -f compose.yaml -f compose.override.yaml --profile local ps`로 한다.

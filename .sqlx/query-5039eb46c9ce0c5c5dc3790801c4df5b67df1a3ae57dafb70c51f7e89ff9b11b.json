@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO payroll_profiles (employee_id, org_id, effective_from, monthly_salary, evidence_ref, reason, source)\n                 VALUES ($1, $2, GREATEST($3::text::date, (now() AT TIME ZONE 'Asia/Seoul')::date), $4::text::numeric, '가상 사원 시드', '신규 가상 사원 급여 기준', 'BASELINE')\n                 ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5039eb46c9ce0c5c5dc3790801c4df5b67df1a3ae57dafb70c51f7e89ff9b11b"
+}
