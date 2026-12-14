@@ -45,22 +45,27 @@ async fn public_tables(pool: &PgPool) -> i64 {
     .unwrap()
 }
 
-/// 저장소 마이그레이션을 임시 디렉터리로 복사한다. 새 SQL을 더하는 시험용이다.
+/// 저널의 처음 38개 항목과 그 SQL만 임시 디렉터리로 복사한다. 이후 마이그레이션이
+/// 저장소에 더해져도 이 시험의 개수(38, 137, 39)는 바뀌지 않는다.
 struct Workdir(PathBuf);
 
 impl Workdir {
-    fn copy_of_repo() -> Self {
+    fn first_38() -> Self {
         let root = std::env::temp_dir().join(format!("ax-migrate-{}", uuid::Uuid::new_v4()));
         fs::create_dir_all(root.join("meta")).unwrap();
-        for entry in fs::read_dir(REPO_MIGRATIONS).unwrap() {
-            let path = entry.unwrap().path();
-            if path.extension().is_some_and(|ext| ext == "sql") {
-                fs::copy(&path, root.join(path.file_name().unwrap())).unwrap();
-            }
+        let text =
+            fs::read_to_string(Path::new(REPO_MIGRATIONS).join("meta/_journal.json")).unwrap();
+        let mut journal: serde_json::Value = serde_json::from_str(&text).unwrap();
+        let entries = journal["entries"].as_array_mut().unwrap();
+        entries.truncate(38);
+        assert_eq!(entries.len(), 38);
+        for entry in entries.iter() {
+            let file = format!("{}.sql", entry["tag"].as_str().unwrap());
+            fs::copy(Path::new(REPO_MIGRATIONS).join(&file), root.join(&file)).unwrap();
         }
-        fs::copy(
-            Path::new(REPO_MIGRATIONS).join("meta/_journal.json"),
+        fs::write(
             root.join("meta/_journal.json"),
+            serde_json::to_string_pretty(&journal).unwrap() + "\n",
         )
         .unwrap();
         Self(root)
@@ -75,7 +80,8 @@ impl Drop for Workdir {
 
 #[sqlx::test]
 async fn applies_all_then_nothing(pool: PgPool) {
-    let dir = Path::new(REPO_MIGRATIONS);
+    let work = Workdir::first_38();
+    let dir = work.0.as_path();
     assert_eq!(migrate::run(&pool, dir).await.unwrap(), 38);
     assert_eq!(public_tables(&pool).await, 137);
     assert_eq!(journal(&pool).await.len(), 38);
@@ -85,9 +91,8 @@ async fn applies_all_then_nothing(pool: PgPool) {
 
 #[sqlx::test]
 async fn journal_rows_equal_what_drizzle_wrote(pool: PgPool) {
-    migrate::run(&pool, Path::new(REPO_MIGRATIONS))
-        .await
-        .unwrap();
+    let work = Workdir::first_38();
+    migrate::run(&pool, &work.0).await.unwrap();
     let expected: Vec<(String, i64)> = drizzle_rows()
         .into_iter()
         .map(|row| (row.hash, row.created_at))
@@ -115,18 +120,14 @@ async fn existing_install_applies_nothing(pool: PgPool) {
             .await
             .unwrap();
     }
-    assert_eq!(
-        migrate::run(&pool, Path::new(REPO_MIGRATIONS))
-            .await
-            .unwrap(),
-        0
-    );
+    let work = Workdir::first_38();
+    assert_eq!(migrate::run(&pool, &work.0).await.unwrap(), 0);
     assert_eq!(journal(&pool).await.len(), 38);
 }
 
 #[sqlx::test]
 async fn one_new_sql_applies_one(pool: PgPool) {
-    let work = Workdir::copy_of_repo();
+    let work = Workdir::first_38();
     migrate::run(&pool, &work.0).await.unwrap();
 
     let sql = migrate::new_migration(&work.0, "add_probe").unwrap();
@@ -145,7 +146,7 @@ async fn one_new_sql_applies_one(pool: PgPool) {
 
 #[sqlx::test]
 async fn failing_second_statement_rolls_everything_back(pool: PgPool) {
-    let work = Workdir::copy_of_repo();
+    let work = Workdir::first_38();
     migrate::run(&pool, &work.0).await.unwrap();
 
     let sql = migrate::new_migration(&work.0, "broken").unwrap();
