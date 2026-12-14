@@ -1,0 +1,38 @@
+[
+  {
+    "name": "employee.batch",
+    "source": "packages/server/employees/service.ts",
+    "input": "3f2b8c1e-9a4d-4e6f-8b2a-1c3d5e7f9a0b:employee.batch:a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+    "key": "5813982849624277360"
+  },
+  {
+    "name": "employee.batch uppercase requestId",
+    "source": "packages/server/employees/service.ts",
+    "input": "3f2b8c1e-9a4d-4e6f-8b2a-1c3d5e7f9a0b:employee.batch:A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D",
+    "key": "2334749744988763001"
+  },
+  {
+    "name": "export",
+    "source": "packages/server/exports/processor.ts",
+    "input": "export:7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "key": "-8757982176177954548"
+  },
+  {
+    "name": "empty",
+    "source": "raw",
+    "input": "",
+    "key": "-2039914840885289964"
+  },
+  {
+    "name": "korean",
+    "source": "raw",
+    "input": "사원 일괄 편집:가상-요청",
+    "key": "-6468701856290554077"
+  },
+  {
+    "name": "ascii",
+    "source": "raw",
+    "input": "abc",
+    "key": "-5010229573455851542"
+  }
+]

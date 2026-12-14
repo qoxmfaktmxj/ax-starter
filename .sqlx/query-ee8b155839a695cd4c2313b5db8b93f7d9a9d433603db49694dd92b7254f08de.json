@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT employee_id, org_id, active, role_code, data_scope, authz_version\n                 FROM app_users WHERE id = $1 FOR SHARE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "employee_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "active",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 3,
+        "name": "role_code",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "data_scope",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "authz_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "ee8b155839a695cd4c2313b5db8b93f7d9a9d433603db49694dd92b7254f08de"
+}
