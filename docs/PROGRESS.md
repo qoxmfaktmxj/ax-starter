@@ -1578,6 +1578,7 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
   - `pnpm e2e tests/e2e/chat-live.spec.ts tests/e2e/shared-chat.spec.ts tests/e2e/group-chat.spec.ts` 3건 통과. api `ws_upgrade` 0에서 15, worker `chat_ws_ready` 0.
   - 되돌림: Caddyfile에서 두 경로를 빼자 upstream next, 같은 e2e 3건 통과, worker `chat_ws_ready` 16, api `ws_upgrade` 15 그대로(ready는 spec이 확인한다). 그 뒤 rust로 복원했다.
   - rewrite 삭제 뒤 이미지를 다시 빌드하고 같은 e2e 3건 통과(api `ws_upgrade` 15에서 31, worker `chat_ws_ready` 0).
+  - 이제 next로 되돌리려면 Caddy `@rust path`에서 두 경로를 빼는 것과 함께 `apps/web/next.config.ts`의 `/api/chat/live` rewrite(`ax-chat-events:3011`)를 되살려야 한다. rewrite가 없으면 Next는 `/api/chat/live`를 404로 답한다.
   - Caddy 경유 전체 `pnpm test:api` 12개 파일: 첫 실행 로그인 429로 9건 실패(`test-api-all-429.log`). api 재시작 뒤 157건 통과, auth.test.ts 7건 429 실패(`test-api-all-429-2.log`). api 재시작 뒤 `auth.test.ts` 단독 17건 통과(`test-api-auth.log`).
 - `cargo test --workspace --locked` 236건 통과. `pnpm test` 247건 통과. `pnpm check` 종료 코드 0(아키텍처 480개 파일, cargo deny ok, sqlx prepare --check, api:check).
 - `scripts/test-clients.ps1 -Stage Web`: 종료 코드 1. integration 161건 통과. test:api 164건 중 157건 통과, `auth.test.ts` 7건이 로그인 429로 실패해 e2e는 돌지 않았다. 실행 순서는 chat, files, projects, command-handoff, home, auth였고, 같은 60초 창에 chat 시험의 로그인이 더해졌다. 검사 프로젝트 자원은 스크립트가 지웠다.
@@ -1585,3 +1586,13 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
   - `/api/chat/live`에 GET 밖의 메서드는 axum 405다(Node는 업그레이드가 아니면 426).
   - `bufferedAmount`는 송신 대기열에 넣고 아직 쓰지 않은 텍스트 바이트로 센다(tungstenite는 쓰기 버퍼 크기를 드러내지 않는다).
   - 1009(1024바이트 초과)는 단위나 e2e 시험이 없다.
+
+### Task 3.6 harness 레이트리밋과 검토 수정 1차
+
+- harness(커밋 7ced4f3): `api.as`는 sign-in 429에 `x-retry-after` + 1초 뒤 두 번까지 다시 보낸다. `/api/auth/sign-in/*` 시도 시각은 tmpdir 파일에 남는다. `auth.test.ts`는 시작 전에 마지막 시도 뒤 61초를 기다린다. `scripts/test-clients.ps1 -Stage Web`: 종료 코드 0(integration 161, test:api 166, e2e 162 통과, 1 건너뜀).
+- 커널 `Fields::trimmed` 길이를 UTF-16 단위에서 코드 포인트로 바꿨다(Zod 4.6 `util.codePointLength`). 이 변경은 projects 제목에 영향이 있다: 이모지 61-120자 제목은 이제 Next와 같이 200이다. chat은 로컬 도우미 대신 커널 `trimmed`를 쓴다.
+  - 남은 `encode_utf16().count()` 3곳은 Zod 검사가 아니라 그대로 둔다: auth `js_len`(Better Auth의 JS `length` 비교), mail `imap.rs` Message-ID(u 플래그 없는 JS 정규식 `{1,498}`), seed 비밀번호(JS `length >= 8`).
+  - mail `dto.rs`의 `length`는 한 필드에 여러 오류를 쌓는 검사라 커널 `trimmed`(오류 하나)와 다르다. 바꾸지 않았다(이미 코드 포인트다).
+- 실시간: 업그레이드 확인 뒤 등록 전에 LISTEN을 잃었으면 등록하면서 1012로 닫는다. Cookie 머리글이 여러 개면 Node처럼 "; "로 잇는다. LISTEN은 API 풀과 같은 접속 옵션의 1개짜리 풀을 따로 쓴다.
+- 시험: kernel `trimmed_counts_code_points`, chat `emoji_lengths_match_zod_probe`, live `register_closes_when_listen_was_lost`, 통합 시험 `chat_live.rs`(Origin, 쿼리 403, 다른 경로 404, 세션 없음 401, Cookie 두 개). `projects.test.ts`에 이모지 121자 422와 120자 200을 더했다.
+- 결과: `cargo test -p ax-kernel -p ax-groupware -p ax-ops` 통과. 격리 `ax-t36-dev`에서 Next(Caddy 임시 next)와 Rust 직접으로 `chat.test.ts`와 `projects.test.ts` 26건씩 통과. `api-diff chat` 188건, `projects` 122건 일치. `pnpm check` 종료 코드 0.

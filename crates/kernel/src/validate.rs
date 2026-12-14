@@ -349,10 +349,11 @@ impl<'a> Fields<'a> {
         }
     }
 
-    /// `z.string().trim().min(min).max(max)`. 길이는 JS처럼 UTF-16 단위다. trim한 값을 돌려준다.
+    /// `z.string().trim().min(min).max(max)`. 길이는 Zod 4.6 `util.codePointLength`처럼 코드 포인트 수다
+    /// (UTF-16 단위가 아니다). trim한 값을 돌려준다.
     pub fn trimmed(&mut self, key: &str, min: usize, max: usize) -> Option<String> {
         let value = js_trim(self.string(key)?);
-        let length = value.encode_utf16().count();
+        let length = value.chars().count();
         if length < min {
             self.fail(
                 key,

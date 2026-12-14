@@ -508,11 +508,15 @@ mod tests {
                 nel = '\u{85}'
             )
         );
-        let emoji = ProjectCommand::parse(&json!({
-            "action": "project", "orgId": ID, "requestId": ID, "ownerId": ID, "budget": "0",
-            "title": "😀".repeat(61)
-        }))
-        .unwrap_err();
+        // Zod 4.6 길이는 코드 포인트다: 이모지 120자는 받고 121자는 거절한다.
+        let title = |count: usize| {
+            ProjectCommand::parse(&json!({
+                "action": "project", "orgId": ID, "requestId": ID, "ownerId": ID, "budget": "0",
+                "title": "😀".repeat(count)
+            }))
+        };
+        assert!(title(120).is_ok());
+        let emoji = title(121).unwrap_err();
         assert_eq!(
             issues(&emoji),
             [(

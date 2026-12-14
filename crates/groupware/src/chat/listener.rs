@@ -5,7 +5,10 @@
 
 use std::{sync::Arc, time::Duration};
 
-use sqlx::postgres::PgListener;
+use sqlx::{
+    PgPool,
+    postgres::{PgListener, PgPoolOptions},
+};
 
 use super::live::Hub;
 
@@ -13,8 +16,16 @@ const CHANNEL: &str = "ax_chat_events";
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 const RETRY: Duration = Duration::from_secs(1);
 
+/// TS처럼 API 풀과 따로 연결 하나를 쓴다(`PgListener::connect`와 같은 1개짜리 풀, API 풀의 접속 옵션).
 async fn connect(hub: &Hub) -> Result<PgListener, sqlx::Error> {
-    let mut listener = PgListener::connect(hub.database_url()).await?;
+    let options = (*hub.pool().connect_options()).clone();
+    let pool: PgPool = PgPoolOptions::new()
+        .max_connections(1)
+        .max_lifetime(None)
+        .idle_timeout(None)
+        .connect_with(options)
+        .await?;
+    let mut listener = PgListener::connect_with(&pool).await?;
     listener.listen(CHANNEL).await?;
     Ok(listener)
 }

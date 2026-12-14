@@ -143,8 +143,9 @@ impl Hub {
         hub
     }
 
-    pub(super) fn database_url(&self) -> &str {
-        &self.config.database_url
+    /// LISTEN 전용 연결의 접속 옵션(API 풀과 같은 DB, 같은 세션 설정).
+    pub(super) fn pool(&self) -> &PgPool {
+        &self.pool
     }
 
     fn listening(&self) -> bool {
@@ -306,6 +307,19 @@ impl Hub {
         }
     }
 
+    /// 연결을 등록한다. 업그레이드 전 마지막 `listening` 확인과 등록 사이에 LISTEN을 잃었으면
+    /// `lost()`가 이 연결을 보지 못했으므로 여기서 1012로 닫는다.
+    fn register(&self, peer: &Arc<Peer>) -> u64 {
+        let id = self.next_id.fetch_add(1, Ordering::SeqCst);
+        if let Ok(mut peers) = self.peers.lock() {
+            peers.insert(id, Arc::clone(peer));
+        }
+        if !self.listening() {
+            peer.close(1012);
+        }
+        id
+    }
+
     /// 업그레이드가 끝난 연결(TS `handleUpgrade` 콜백).
     async fn serve(
         self: Arc<Self>,
@@ -327,10 +341,7 @@ impl Hub {
         });
         // 등록 전에 대기열에 넣어 어떤 알림보다 먼저 나간다.
         peer.send_text(json!({ "type": "ready", "employeeId": account.employee_id }).to_string());
-        let id = self.next_id.fetch_add(1, Ordering::SeqCst);
-        if let Ok(mut peers) = self.peers.lock() {
-            peers.insert(id, Arc::clone(&peer));
-        }
+        let id = self.register(&peer);
         connection(socket, &peer, outbox).await;
         peer.open.store(false, Ordering::SeqCst);
         if let Ok(mut peers) = self.peers.lock() {
@@ -467,11 +478,21 @@ pub(super) async fn live(State(hub): State<Arc<Hub>>, request: Request) -> Respo
     if !hub.listening() {
         return refuse(StatusCode::SERVICE_UNAVAILABLE);
     }
+    // Node `request.headers`처럼 여러 Cookie 머리글은 "; "로 잇고, Authorization은 첫 값만 쓴다.
     let mut headers = HeaderMap::new();
-    for name in [header::COOKIE, header::AUTHORIZATION] {
-        if let Some(value) = parts.headers.get(&name) {
-            headers.insert(name, value.clone());
-        }
+    let cookies: Vec<&[u8]> = parts
+        .headers
+        .get_all(header::COOKIE)
+        .iter()
+        .map(HeaderValue::as_bytes)
+        .collect();
+    if !cookies.is_empty()
+        && let Ok(value) = HeaderValue::from_bytes(&cookies.join(&b"; "[..]))
+    {
+        headers.insert(header::COOKIE, value);
+    }
+    if let Some(value) = parts.headers.get(header::AUTHORIZATION) {
+        headers.insert(header::AUTHORIZATION, value.clone());
     }
     let identity = match context::resolve(&hub.pool, &headers, &hub.config).await {
         Ok(session) => service::identity(&hub.pool, &session).await,
@@ -500,4 +521,75 @@ pub(super) async fn live(State(hub): State<Arc<Hub>>, request: Request) -> Respo
         .max_message_size(MAX_PAYLOAD)
         .max_frame_size(MAX_PAYLOAD)
         .on_upgrade(move |socket| hub.serve(socket, headers, account))
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used)]
+
+    use std::sync::{
+        Arc, Mutex,
+        atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
+    };
+
+    use ax_kernel::Config;
+    use sqlx::PgPool;
+    use tokio::sync::{Notify, mpsc};
+    use uuid::Uuid;
+
+    use super::{Hub, Out, Peer};
+
+    fn hub(listening: bool) -> Hub {
+        let config = Config::from_lookup(|key| match key {
+            "APP_PROFILE" => Some("test".to_owned()),
+            "APP_ORIGIN" => Some("http://portal:8080".to_owned()),
+            "DATABASE_URL" => Some("postgres://unused".to_owned()),
+            "BETTER_AUTH_SECRET" => Some("unit-test-secret-0123456789012345678901".to_owned()),
+            "OIDC_CLIENT_SECRET" => Some("unused".to_owned()),
+            "OIDC_ISSUER" => Some("http://unused".to_owned()),
+            _ => None,
+        })
+        .unwrap();
+        Hub {
+            pool: PgPool::connect_lazy("postgres://unused").unwrap(),
+            config: Arc::new(config),
+            peers: Mutex::new(std::collections::HashMap::new()),
+            next_id: AtomicU64::new(0),
+            listening: AtomicBool::new(listening),
+            pending: AtomicUsize::new(0),
+            queue: mpsc::unbounded_channel().0,
+        }
+    }
+
+    fn peer() -> (Arc<Peer>, mpsc::UnboundedReceiver<Out>) {
+        let (out, outbox) = mpsc::unbounded_channel();
+        let peer = Arc::new(Peer {
+            headers: axum::http::HeaderMap::new(),
+            actor_id: Uuid::new_v4(),
+            employee_id: Uuid::new_v4(),
+            alive: AtomicBool::new(true),
+            open: AtomicBool::new(true),
+            buffered: AtomicUsize::new(0),
+            out,
+            kill: Notify::new(),
+        });
+        (peer, outbox)
+    }
+
+    /// 업그레이드 확인 뒤 등록 전에 LISTEN을 잃었으면 등록하면서 1012로 닫는다.
+    #[tokio::test]
+    async fn register_closes_when_listen_was_lost() {
+        let hub = hub(false);
+        let (peer, mut outbox) = peer();
+        hub.register(&peer);
+        assert!(matches!(outbox.try_recv(), Ok(Out::Close(1012))));
+        assert!(!peer.open.load(Ordering::SeqCst));
+
+        let hub = self::hub(true);
+        let (peer, mut outbox) = self::peer();
+        hub.register(&peer);
+        assert!(outbox.try_recv().is_err());
+        assert!(peer.open.load(Ordering::SeqCst));
+        assert_eq!(hub.peers().len(), 1);
+    }
 }

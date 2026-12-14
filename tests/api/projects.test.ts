@@ -591,6 +591,15 @@ describe("명령 오류", () => {
         ownerId: id,
         title: "가".repeat(121),
       },
+      // Zod 4.6 길이는 코드 포인트다. 이모지 121자는 넘친다(UTF-16 단위로는 242).
+      {
+        action: "project",
+        orgId: id,
+        requestId: id,
+        title: "😀".repeat(121),
+        ownerId: id,
+        budget: "0",
+      },
       { action: "status", taskId: "x", rowVersion: 0, status: "TODO" },
       { action: "status", rowVersion: 1.5, status: 1 },
       { action: "status", rowVersion: "1" },
@@ -975,4 +984,25 @@ describe("멱등 (0.6)", () => {
         );
       expect(await successes(c.operation)).toBe(before + 1);
     });
+});
+
+describe("제목 길이", () => {
+  it("이모지 120자 제목은 코드 포인트 120자라 받는다", async () => {
+    const title = "😀".repeat(120);
+    const id = ok(
+      await post(clients.manager, {
+        action: "project",
+        requestId: randomUUID(),
+        orgId: orgA,
+        title,
+        ownerId: owner,
+        budget: "0",
+      }),
+    );
+    const { rows } = await db.query(
+      `select title from projects where id = $1`,
+      [id],
+    );
+    expect(rows[0].title).toBe(title);
+  });
 });

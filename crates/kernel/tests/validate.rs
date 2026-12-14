@@ -433,20 +433,28 @@ fn fields_collect_zod_issues_in_shape_order() {
     );
 }
 
-/// 문자열 길이는 JS처럼 UTF-16 단위다(서로게이트 쌍은 2).
+/// 문자열 길이는 Zod 4.6 `util.codePointLength`처럼 코드 포인트 수다(서로게이트 쌍도 1).
+/// 기대값은 Node 24, Zod 4.6.6에서 쟀다(`output/task-3.6/zod-probe.log`).
 #[test]
-fn trimmed_counts_utf16_units() {
-    let body = object(&json!({ "a": "😀😀", "b": "😀" }));
+fn trimmed_counts_code_points() {
+    let body = object(&json!({ "a": "😀".repeat(81), "b": "😀".repeat(80), "c": "😀😀" }));
     let mut f = Fields::new(&body);
-    assert!(f.trimmed("a", 1, 3).is_none());
-    assert_eq!(f.trimmed("b", 1, 3).as_deref(), Some("😀"));
+    assert!(f.trimmed("a", 1, 80).is_none());
+    assert_eq!(f.trimmed("b", 1, 80), Some("😀".repeat(80)));
+    assert!(f.trimmed("c", 3, 80).is_none());
     let problem = f.finish(|| Some(())).unwrap_err();
     assert_eq!(
         issues(&problem),
-        [(
-            json!(["a"]),
-            "Too big: expected string to have <=3 characters".to_owned()
-        )]
+        [
+            (
+                json!(["a"]),
+                "Too big: expected string to have <=80 characters".to_owned()
+            ),
+            (
+                json!(["c"]),
+                "Too small: expected string to have >=3 characters".to_owned()
+            )
+        ]
     );
 }
 

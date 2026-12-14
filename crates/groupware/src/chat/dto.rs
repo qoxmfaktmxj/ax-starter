@@ -1,12 +1,12 @@
 //! 요청과 응답 DTO. TS `packages/contracts/chat.ts`의 `chatCommand`, `readReceipt`, `chatQuery`, `chatSignal`(Zod 4)과
 //! 같은 판정, 같은 422 `details`/`issues` 메시지, 같은 해시 입력을 만든다.
-//! 문자열 길이는 Zod 4.6처럼 코드 포인트로 센다(커널 `Fields::trimmed`는 UTF-16 단위라 쓰지 않는다).
+//! 문자열 길이는 Zod 4.6처럼 코드 포인트로 센다(커널 `Fields::trimmed`).
 
 use std::collections::BTreeSet;
 
 use ax_kernel::{
     ApiProblem,
-    validate::{Fields, expect_object, is_uuid, js_number, js_trim, received, validation_problem},
+    validate::{Fields, expect_object, is_uuid, js_number, received, validation_problem},
 };
 use serde::Serialize;
 use serde_json::{Map, Value, json};
@@ -18,27 +18,6 @@ const INT4_MAX: f64 = 2_147_483_647.0;
 const COMMAND_DISCRIMINATOR: &str = "Invalid discriminator value. Expected 'create' | 'invite' | 'send' | 'notifications' | 'retention'";
 const QUERY_DISCRIMINATOR: &str =
     "Invalid discriminator value. Expected 'rooms' | 'people' | 'room' | 'retention'";
-
-/// `z.string().trim().min(min).max(max)`: 길이는 코드 포인트다. trim한 값을 돌려준다.
-fn trimmed(f: &mut Fields, key: &str, min: usize, max: usize) -> Option<String> {
-    let value = js_trim(f.string(key)?);
-    let length = value.chars().count();
-    if length < min {
-        f.fail(
-            key,
-            format!("Too small: expected string to have >={min} characters"),
-        );
-        None
-    } else if length > max {
-        f.fail(
-            key,
-            format!("Too big: expected string to have <={max} characters"),
-        );
-        None
-    } else {
-        Some(value.to_owned())
-    }
-}
 
 /// `z.number().int().positive()`(`max`가 있으면 `.max(max)`). `z.coerce.number()` 필드는 [`js_number`] 값을 넘긴다.
 /// 소수, NaN, 무한대는 그 오류 하나, 정수는 안전 정수 범위, `>0`, max를 모두 본다.
@@ -242,7 +221,7 @@ impl ChatCommand {
         let command = match action {
             Some("create") => {
                 let request_id = f.uuid("requestId");
-                let title = trimmed(&mut f, "title", 1, 80);
+                let title = f.trimmed("title", 1, 80);
                 let employee_ids = employee_ids(&mut f, object, "employeeIds");
                 f.strict(&["action", "requestId", "title", "employeeIds"]);
                 (|| {
@@ -277,7 +256,7 @@ impl ChatCommand {
             Some("send") => {
                 let request_id = f.uuid("requestId");
                 let room_id = f.uuid("roomId");
-                let body = trimmed(&mut f, "body", 1, 4000);
+                let body = f.trimmed("body", 1, 4000);
                 f.strict(&["action", "requestId", "roomId", "body"]);
                 (|| {
                     Some(Self::Send {
@@ -426,7 +405,7 @@ impl ChatQuery {
                 Some(Self::Retention)
             }
             Some("people") => {
-                let q = trimmed(&mut f, "q", 1, 254);
+                let q = f.trimmed("q", 1, 254);
                 f.strict(&["view", "q"]);
                 q.map(|q| Self::People { q })
             }
@@ -972,6 +951,39 @@ mod tests {
             format!(
                 r#"["{ID}",{{"action":"notifications","roomId":"{ID2}","requestId":"{ID}","mode":"off","version":2}}]"#
             )
+        );
+    }
+
+    /// `output/task-3.6/zod-probe.log`의 create-emoji80, create-emoji41, send-emoji: Zod 4.6.6은 모두 받는다
+    /// (UTF-16 단위로 세면 80자를 넘는 41자부터 거절했을 것이다). 81자는 거절한다.
+    #[test]
+    fn emoji_lengths_match_zod_probe() {
+        let create = |title: String| {
+            ChatCommand::parse(&json!({
+                "action": "create", "requestId": ID, "title": title, "employeeIds": [ID]
+            }))
+        };
+        for count in [80, 41] {
+            let parsed = create("😀".repeat(count)).unwrap();
+            assert_eq!(
+                serde_json::to_value(&parsed).unwrap()["title"],
+                json!("😀".repeat(count))
+            );
+        }
+        assert_eq!(
+            issues(&create("😀".repeat(81)).unwrap_err()),
+            [(
+                json!(["title"]),
+                "Too big: expected string to have <=80 characters".to_owned()
+            )]
+        );
+        let send = ChatCommand::parse(&json!({
+            "action": "send", "requestId": ID, "roomId": ID, "body": "😀".repeat(2001)
+        }))
+        .unwrap();
+        assert_eq!(
+            serde_json::to_value(&send).unwrap()["body"],
+            json!("😀".repeat(2001))
         );
     }
 
