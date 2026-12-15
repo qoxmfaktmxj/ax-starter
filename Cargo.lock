@@ -262,6 +262,7 @@ version = "0.1.0"
 dependencies = [
  "ax-auth",
  "ax-kernel",
+ "ax-rules",
  "axum",
  "form_urlencoded",
  "serde",
@@ -273,6 +274,16 @@ dependencies = [
  "utoipa",
  "utoipa-axum",
  "uuid",
+]
+
+[[package]]
+name = "ax-rules"
+version = "0.1.0"
+dependencies = [
+ "indexmap 2.14.2",
+ "serde",
+ "serde_json",
+ "utoipa",
 ]
 
 [[package]]

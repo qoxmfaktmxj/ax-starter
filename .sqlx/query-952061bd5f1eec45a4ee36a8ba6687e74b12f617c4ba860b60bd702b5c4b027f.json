@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/reorganization.ts:541-549. 취소.\nUPDATE hr_reorganizations\nSET status = 'CANCELLED', cancelled_at = $2, cancelled_by = $3, row_version = $4\nWHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "952061bd5f1eec45a4ee36a8ba6687e74b12f617c4ba860b60bd702b5c4b027f"
+}

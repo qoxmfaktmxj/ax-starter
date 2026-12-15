@@ -1321,6 +1321,69 @@
         "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
     },
+    "/api/org-master/chart": {
+      "get": {
+        "tags": ["org-master"],
+        "operationId": "orgMasterChart",
+        "parameters": [
+          {
+            "name": "asOf",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OrgChart" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/org-master/corporations": {
       "get": {
         "tags": ["org-master"],
@@ -1392,6 +1455,148 @@
           "content": {
             "application/json": {
               "schema": { "$ref": "#/components/schemas/CorporationCommand" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": { "application/json": { "schema": {} } }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/org-master/reorganizations": {
+      "get": {
+        "tags": ["org-master"],
+        "operationId": "orgMasterReorganizations",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReorganizationDirectory"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["org-master"],
+        "operationId": "orgMasterChangeReorganization",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ReorganizationCommand" }
             }
           },
           "required": true
@@ -2469,6 +2674,44 @@
           "status": { "type": "string" }
         }
       },
+      "OrgChart": {
+        "type": "object",
+        "required": ["today", "asOf", "departments", "members"],
+        "properties": {
+          "asOf": { "type": "string", "format": "date" },
+          "departments": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OrgChartNode" }
+          },
+          "members": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OrgChartMember" }
+          },
+          "today": { "type": "string", "format": "date" }
+        }
+      },
+      "OrgChartMember": {
+        "type": "object",
+        "required": ["id", "employeeNo", "name", "orgId"],
+        "properties": {
+          "employeeNo": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "orgId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "OrgChartNode": {
+        "type": "object",
+        "required": ["id", "code", "name", "directCount", "totalCount"],
+        "properties": {
+          "code": { "type": "string" },
+          "directCount": { "type": "integer", "minimum": 0 },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "parentId": { "type": ["string", "null"], "format": "uuid" },
+          "totalCount": { "type": "integer", "minimum": 0 }
+        }
+      },
       "OrgMasterDepartment": {
         "type": "object",
         "required": ["id", "code", "name", "rowVersion", "directEmployeeCount"],
@@ -2884,6 +3127,228 @@
             "type": "array",
             "items": { "$ref": "#/components/schemas/Receipt" }
           }
+        }
+      },
+      "ReorganizationChange": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["orgId", "code", "name", "kind"],
+            "properties": {
+              "code": { "type": "string", "pattern": "^[A-Z0-9_-]{1,20}$" },
+              "kind": { "type": "string", "enum": ["CREATE"] },
+              "name": { "type": "string", "maxLength": 120, "minLength": 1 },
+              "orgId": { "type": "string", "format": "uuid" },
+              "parentId": { "type": ["string", "null"], "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["orgId", "name", "kind"],
+            "properties": {
+              "kind": { "type": "string", "enum": ["RENAME"] },
+              "name": { "type": "string", "maxLength": 120, "minLength": 1 },
+              "orgId": { "type": "string", "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["orgId", "kind"],
+            "properties": {
+              "kind": { "type": "string", "enum": ["MOVE"] },
+              "orgId": { "type": "string", "format": "uuid" },
+              "parentId": { "type": ["string", "null"], "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["orgId", "kind"],
+            "properties": {
+              "kind": { "type": "string", "enum": ["CLOSE"] },
+              "orgId": { "type": "string", "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["employeeId", "orgId", "kind"],
+            "properties": {
+              "employeeId": { "type": "string", "format": "uuid" },
+              "kind": { "type": "string", "enum": ["ASSIGN"] },
+              "orgId": { "type": "string", "format": "uuid" }
+            }
+          }
+        ]
+      },
+      "ReorganizationChangeKind": {
+        "type": "string",
+        "enum": ["CREATE", "RENAME", "MOVE", "CLOSE", "ASSIGN"]
+      },
+      "ReorganizationCommand": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "requestId",
+              "title",
+              "effectiveOn",
+              "changes",
+              "action"
+            ],
+            "properties": {
+              "action": { "type": "string", "enum": ["save"] },
+              "changes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ReorganizationChange"
+                },
+                "maxItems": 200
+              },
+              "effectiveOn": { "type": "string", "format": "date" },
+              "id": { "type": ["string", "null"], "format": "uuid" },
+              "reasonId": { "type": ["string", "null"], "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": ["integer", "null"],
+                "format": "int64",
+                "minimum": 1
+              },
+              "title": { "type": "string", "maxLength": 120, "minLength": 1 }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["requestId", "id", "rowVersion", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["confirm"] },
+              "id": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["requestId", "id", "rowVersion", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["cancel"] },
+              "id": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          }
+        ]
+      },
+      "ReorganizationDetail": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "effectiveOn",
+          "status",
+          "changeCount",
+          "rowVersion",
+          "changes",
+          "diff",
+          "issues",
+          "before",
+          "after"
+        ],
+        "properties": {
+          "after": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OrgChartNode" }
+          },
+          "before": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OrgChartNode" }
+          },
+          "changeCount": { "type": "integer", "minimum": 0 },
+          "changes": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReorganizationChange" }
+          },
+          "diff": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReorganizationDiffRow" }
+          },
+          "effectiveOn": { "type": "string", "format": "date" },
+          "failure": { "type": ["string", "null"] },
+          "id": { "type": "string", "format": "uuid" },
+          "issues": { "type": "array", "items": { "type": "string" } },
+          "reasonId": { "type": ["string", "null"], "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "status": { "$ref": "#/components/schemas/ReorganizationStatus" },
+          "title": { "type": "string" }
+        }
+      },
+      "ReorganizationDiffRow": {
+        "type": "object",
+        "required": ["kind", "target", "before", "after"],
+        "properties": {
+          "after": { "type": "string" },
+          "before": { "type": "string" },
+          "kind": { "$ref": "#/components/schemas/ReorganizationChangeKind" },
+          "target": { "type": "string" }
+        }
+      },
+      "ReorganizationDirectory": {
+        "type": "object",
+        "required": ["today", "plans", "reasons"],
+        "properties": {
+          "plans": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReorganizationSummary" }
+          },
+          "reasons": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReorganizationReason" }
+          },
+          "selected": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/ReorganizationDetail" }
+            ]
+          },
+          "today": { "type": "string", "format": "date" }
+        }
+      },
+      "ReorganizationReason": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "ReorganizationStatus": {
+        "type": "string",
+        "enum": ["DRAFT", "CONFIRMED", "APPLIED", "CANCELLED", "FAILED"]
+      },
+      "ReorganizationSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "effectiveOn",
+          "status",
+          "changeCount",
+          "rowVersion"
+        ],
+        "properties": {
+          "changeCount": { "type": "integer", "format": "int32" },
+          "effectiveOn": { "type": "string", "format": "date" },
+          "failure": { "type": ["string", "null"] },
+          "id": { "type": "string", "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "status": { "$ref": "#/components/schemas/ReorganizationStatus" },
+          "title": { "type": "string" }
         }
       },
       "Reviewer": {

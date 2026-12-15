@@ -1,10 +1,12 @@
 //! 조직과 인사 업무(spec D1 ax-org). 홈과 내 정보가 쓰는 조직 개요 조회(Task 3.3)와 조직 화면,
 //! 전사 조직 기준, 법인 경로(`/api/organization`, `/api/org-master`, `/api/org-master/corporations`,
-//! Task 4.1)가 있다. 사원 단건 조회는 첨부(Task 3.4)가 먼저 옮겼다.
+//! Task 4.1), 조직도와 조직개편(`/api/org-master/chart`, `/api/org-master/reorganizations`, Task 4.2)이 있다.
+//! 사원 단건 조회는 첨부(Task 3.4)가 먼저 옮겼다.
 
 pub mod employees;
 pub mod org_master;
 pub mod organization;
+pub mod reorganization;
 
 use std::sync::Arc;
 
@@ -20,5 +22,7 @@ where
     PgPool: FromRef<S>,
     Arc<Config>: FromRef<S>,
 {
-    organization::router().merge(org_master::router())
+    organization::router()
+        .merge(org_master::router())
+        .merge(reorganization::router())
 }

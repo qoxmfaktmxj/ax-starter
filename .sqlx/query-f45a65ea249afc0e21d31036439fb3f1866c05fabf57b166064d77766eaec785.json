@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/reorganization.ts:672-679. 사원 소속 변경.\nUPDATE employees SET org_id = $2, row_version = row_version + 1, updated_at = $3 WHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f45a65ea249afc0e21d31036439fb3f1866c05fabf57b166064d77766eaec785"
+}

@@ -77,7 +77,9 @@ pub(super) struct CorporationHistory {
 
 /// `z.strictObject({ asOf: z.iso.date().optional(), orgId: z.uuid().optional() })
 /// .safeParse(Object.fromEntries(searchParams))`. 같은 이름이 여러 번 오면 마지막 값을 쓴다.
-fn parse_query(query: Option<&str>) -> Result<(Option<String>, Option<String>), ApiProblem> {
+pub(crate) fn parse_query(
+    query: Option<&str>,
+) -> Result<(Option<String>, Option<String>), ApiProblem> {
     let object: Map<String, Value> = form_urlencoded::parse(query.unwrap_or_default().as_bytes())
         .map(|(key, value)| (key.into_owned(), Value::from(value.into_owned())))
         .collect();
@@ -94,7 +96,7 @@ fn parse_query(query: Option<&str>) -> Result<(Option<String>, Option<String>), 
 }
 
 /// `YYYY-MM-DD`(TS `businessDate`).
-fn iso(date: Date) -> String {
+pub(crate) fn iso(date: Date) -> String {
     format!(
         "{:04}-{:02}-{:02}",
         date.year(),
@@ -104,7 +106,7 @@ fn iso(date: Date) -> String {
 }
 
 /// DB 시각(`serverTime`)의 업무 기준 날짜.
-async fn today(tx: &mut Tx) -> Result<(time::OffsetDateTime, String), ApiProblem> {
+pub(crate) async fn today(tx: &mut Tx) -> Result<(time::OffsetDateTime, String), ApiProblem> {
     let now = server_time(tx).await?;
     Ok((now, iso(business_date(now))))
 }

@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/reorganization.ts:151-169. 삭제하지 않은 사원. 퇴직일 없는 퇴직 상태는 뺀다.\nSELECT id::text AS \"id!\", employee_no, name, org_id::text AS \"org_id!\", hire_date::text AS \"hire_date!\",\n    retired_on::text AS retired_on\nFROM employees\nWHERE deleted_at IS NULL AND (retired_on IS NOT NULL OR status <> 'RETIRED')\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_no",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "org_id!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "hire_date!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "retired_on",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      false,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "9d060c01a4ac61253efd22a905c0ed64ed14106e0e01a557074b345dea659c86"
+}

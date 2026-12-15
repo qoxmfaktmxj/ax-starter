@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/reorganization.ts:141-150. 전체 부서(폐지 포함). ID는 TS처럼 소문자 문자열로 비교한다.\nSELECT id::text AS \"id!\", code, name, parent_id::text AS parent_id, closed_on::text AS closed_on,\n    manager_employee_id::text AS manager_id\nFROM organizations\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "parent_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "closed_on",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "manager_id",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      false,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "ad6624a1593bca2b4e839b7e1e4bfbaceb60463b61b7af34f33267b615cadc98"
+}

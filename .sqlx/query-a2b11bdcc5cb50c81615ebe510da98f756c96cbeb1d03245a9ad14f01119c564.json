@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/reorganization.ts:486-488. 수정 전 변경 항목.\nDELETE FROM hr_reorganization_changes WHERE plan_id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a2b11bdcc5cb50c81615ebe510da98f756c96cbeb1d03245a9ad14f01119c564"
+}

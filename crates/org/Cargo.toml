@@ -10,6 +10,7 @@ workspace = true
 [dependencies]
 ax-auth = { path = "../auth" }
 ax-kernel = { path = "../kernel" }
+ax-rules = { path = "../rules" }
 axum = "0.8"
 form_urlencoded = "1"
 serde = { version = "1", features = ["derive"] }
@@ -19,7 +20,7 @@ time = "0.3"
 tracing = "0.1"
 utoipa = { version = "5", features = ["uuid"] }
 utoipa-axum = "0.2"
-uuid = { version = "1", features = ["serde"] }
+uuid = { version = "1", features = ["serde", "v4"] }
 
 [dev-dependencies]
 serde_json = "1"

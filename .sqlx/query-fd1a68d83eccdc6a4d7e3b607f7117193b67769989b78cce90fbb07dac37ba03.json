@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/reorganization.ts:212-224. 기준일 뒤 첫 발령의 이전 소속(사원마다 하나).\nSELECT DISTINCT ON (employee_id) employee_id::text AS \"employee_id!\", before_assignment ->> 'orgId' AS org_id\nFROM hr_appointments\nWHERE effective_date > $1::text::date\nORDER BY employee_id, effective_date ASC, applied_at ASC, id ASC\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "employee_id!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "org_id",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "fd1a68d83eccdc6a4d7e3b607f7117193b67769989b78cce90fbb07dac37ba03"
+}

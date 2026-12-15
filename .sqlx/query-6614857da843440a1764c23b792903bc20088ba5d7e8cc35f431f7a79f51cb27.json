@@ -1,0 +1,56 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/reorganization.ts:385-406. 최근 개편안 100건과 변경 항목 수.\nSELECT r.id, r.title, r.effective_on::text AS \"effective_on!\", r.status::text AS \"status!\",\n    coalesce(c.total, 0)::int AS \"change_count!\", r.failure, r.row_version\nFROM hr_reorganizations r\nLEFT JOIN (\n    SELECT plan_id, count(*) AS total FROM hr_reorganization_changes GROUP BY plan_id\n) c ON c.plan_id = r.id\nORDER BY r.created_at DESC\nLIMIT 100\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "effective_on!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "status!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "change_count!",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "failure",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "row_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null,
+      null,
+      true,
+      false
+    ]
+  },
+  "hash": "6614857da843440a1764c23b792903bc20088ba5d7e8cc35f431f7a79f51cb27"
+}

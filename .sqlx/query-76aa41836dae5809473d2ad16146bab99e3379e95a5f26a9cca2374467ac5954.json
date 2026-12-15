@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/reorganization.ts:108-119. 개편안들의 변경 항목(순번 순).\nSELECT plan_id, change, before_unit FROM hr_reorganization_changes WHERE plan_id = ANY($1) ORDER BY seq ASC\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "plan_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "change",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 2,
+        "name": "before_unit",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "76aa41836dae5809473d2ad16146bab99e3379e95a5f26a9cca2374467ac5954"
+}

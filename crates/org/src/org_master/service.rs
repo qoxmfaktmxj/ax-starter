@@ -97,7 +97,7 @@ pub(super) fn is_code(text: &str) -> bool {
 }
 
 /// `z.uuid().nullable()`.
-pub(super) fn nullable_uuid(
+pub(crate) fn nullable_uuid(
     f: &mut Fields<'_>,
     key: &str,
     value: Option<&Value>,
@@ -109,7 +109,7 @@ pub(super) fn nullable_uuid(
 }
 
 /// `z.number().int().positive().nullable()`. 메시지는 쓰지 않으므로 하한 1로 같은 판정을 한다.
-pub(super) fn nullable_version(
+pub(crate) fn nullable_version(
     f: &mut Fields<'_>,
     key: &str,
     value: Option<&Value>,
@@ -121,7 +121,7 @@ pub(super) fn nullable_version(
 }
 
 /// `z.string().trim().regex(/^[A-Z0-9_-]{1,20}$/)`.
-pub(super) fn code(f: &mut Fields<'_>, key: &str) -> Option<String> {
+pub(crate) fn code(f: &mut Fields<'_>, key: &str) -> Option<String> {
     let value = js_trim(f.string(key)?);
     if is_code(value) {
         Some(value.to_owned())

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/reorganization.ts:618-625. 적용 실패.\nUPDATE hr_reorganizations SET status = 'FAILED', failure = $2, row_version = $3 WHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Varchar",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "38a4e88526b56db292e094d1853877990d06062e694c1e81732d5f8b25b69705"
+}

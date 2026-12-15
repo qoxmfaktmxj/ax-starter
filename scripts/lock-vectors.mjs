@@ -84,6 +84,7 @@ const cases = [
 const textCases = [
   "packages/server/org-master/service.ts",
   "packages/server/org-master/corporations.ts",
+  "packages/server/org-master/reorganization.ts",
 ].map((source) => {
   const input = textKey(source);
   return { name: input, source, form: "hashtextextended", input };

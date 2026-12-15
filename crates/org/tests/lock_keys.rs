@@ -24,6 +24,10 @@ fn text_lock_keys_match_ts_vectors() {
             "packages/server/org-master/corporations.ts",
             "src/org_master/corporations.rs",
         ),
+        (
+            "packages/server/org-master/reorganization.ts",
+            "src/reorganization/mod.rs",
+        ),
     ] {
         let vector = vectors.iter().find(|v| v["source"] == ts).unwrap();
         assert_eq!(vector["form"], "hashtextextended");

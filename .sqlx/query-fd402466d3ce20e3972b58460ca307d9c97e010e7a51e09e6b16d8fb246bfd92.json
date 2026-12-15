@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/reorganization.ts:521-529. 예약 확정.\nUPDATE hr_reorganizations\nSET status = 'CONFIRMED', confirmed_at = $2, confirmed_by = $3, row_version = $4\nWHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fd402466d3ce20e3972b58460ca307d9c97e010e7a51e09e6b16d8fb246bfd92"
+}

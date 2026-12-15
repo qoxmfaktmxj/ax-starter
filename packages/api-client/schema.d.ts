@@ -292,6 +292,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/org-master/chart": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["orgMasterChart"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/org-master/corporations": {
     parameters: {
       query?: never;
@@ -302,6 +318,22 @@ export interface paths {
     get: operations["orgMasterCorporations"];
     put?: never;
     post: operations["orgMasterChangeCorporation"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/org-master/reorganizations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["orgMasterReorganizations"];
+    put?: never;
+    post: operations["orgMasterChangeReorganization"];
     delete?: never;
     options?: never;
     head?: never;
@@ -769,6 +801,32 @@ export interface components {
       organization?: string | null;
       status: string;
     };
+    OrgChart: {
+      /** Format: date */
+      asOf: string;
+      departments: components["schemas"]["OrgChartNode"][];
+      members: components["schemas"]["OrgChartMember"][];
+      /** Format: date */
+      today: string;
+    };
+    OrgChartMember: {
+      employeeNo: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      /** Format: uuid */
+      orgId: string;
+    };
+    OrgChartNode: {
+      code: string;
+      directCount: number;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      /** Format: uuid */
+      parentId?: string | null;
+      totalCount: number;
+    };
     OrgMasterDepartment: {
       code: string;
       /** Format: int64 */
@@ -1011,6 +1069,142 @@ export interface components {
     Register: {
       hasNext: boolean;
       rows: components["schemas"]["Receipt"][];
+    };
+    ReorganizationChange:
+      | {
+          code: string;
+          /** @enum {string} */
+          kind: "CREATE";
+          name: string;
+          /** Format: uuid */
+          orgId: string;
+          /** Format: uuid */
+          parentId?: string | null;
+        }
+      | {
+          /** @enum {string} */
+          kind: "RENAME";
+          name: string;
+          /** Format: uuid */
+          orgId: string;
+        }
+      | {
+          /** @enum {string} */
+          kind: "MOVE";
+          /** Format: uuid */
+          orgId: string;
+          /** Format: uuid */
+          parentId?: string | null;
+        }
+      | {
+          /** @enum {string} */
+          kind: "CLOSE";
+          /** Format: uuid */
+          orgId: string;
+        }
+      | {
+          /** Format: uuid */
+          employeeId: string;
+          /** @enum {string} */
+          kind: "ASSIGN";
+          /** Format: uuid */
+          orgId: string;
+        };
+    /** @enum {string} */
+    ReorganizationChangeKind: "CREATE" | "RENAME" | "MOVE" | "CLOSE" | "ASSIGN";
+    ReorganizationCommand:
+      | {
+          /** @enum {string} */
+          action: "save";
+          changes: components["schemas"]["ReorganizationChange"][];
+          /** Format: date */
+          effectiveOn: string;
+          /** Format: uuid */
+          id?: string | null;
+          /** Format: uuid */
+          reasonId?: string | null;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion?: number | null;
+          title: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "confirm";
+          /** Format: uuid */
+          id: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        }
+      | {
+          /** @enum {string} */
+          action: "cancel";
+          /** Format: uuid */
+          id: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        };
+    ReorganizationDetail: {
+      after: components["schemas"]["OrgChartNode"][];
+      before: components["schemas"]["OrgChartNode"][];
+      changeCount: number;
+      changes: components["schemas"]["ReorganizationChange"][];
+      diff: components["schemas"]["ReorganizationDiffRow"][];
+      /** Format: date */
+      effectiveOn: string;
+      failure?: string | null;
+      /** Format: uuid */
+      id: string;
+      issues: string[];
+      /** Format: uuid */
+      reasonId?: string | null;
+      /** Format: int32 */
+      rowVersion: number;
+      status: components["schemas"]["ReorganizationStatus"];
+      title: string;
+    };
+    ReorganizationDiffRow: {
+      after: string;
+      before: string;
+      kind: components["schemas"]["ReorganizationChangeKind"];
+      target: string;
+    };
+    ReorganizationDirectory: {
+      plans: components["schemas"]["ReorganizationSummary"][];
+      reasons: components["schemas"]["ReorganizationReason"][];
+      selected?: null | components["schemas"]["ReorganizationDetail"];
+      /** Format: date */
+      today: string;
+    };
+    ReorganizationReason: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    /** @enum {string} */
+    ReorganizationStatus:
+      | "DRAFT"
+      | "CONFIRMED"
+      | "APPLIED"
+      | "CANCELLED"
+      | "FAILED";
+    ReorganizationSummary: {
+      /** Format: int32 */
+      changeCount: number;
+      /** Format: date */
+      effectiveOn: string;
+      failure?: string | null;
+      /** Format: uuid */
+      id: string;
+      /** Format: int32 */
+      rowVersion: number;
+      status: components["schemas"]["ReorganizationStatus"];
+      title: string;
     };
     Reviewer:
       | {
@@ -2355,6 +2549,60 @@ export interface operations {
       };
     };
   };
+  orgMasterChart: {
+    parameters: {
+      query?: {
+        asOf?: string;
+        orgId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrgChart"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
   orgMasterCorporations: {
     parameters: {
       query?: {
@@ -2419,6 +2667,146 @@ export interface operations {
     requestBody: {
       content: {
         "application/json": components["schemas"]["CorporationCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  orgMasterReorganizations: {
+    parameters: {
+      query?: {
+        id?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReorganizationDirectory"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  orgMasterChangeReorganization: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReorganizationCommand"];
       };
     };
     responses: {

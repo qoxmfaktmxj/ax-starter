@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/reorganization.ts:727-740. 업무 시간대 오늘까지 효력일이 된 예약(시간대는 바인드 파라미터).\nSELECT id FROM hr_reorganizations\nWHERE status = 'CONFIRMED' AND effective_on <= (clock_timestamp() AT TIME ZONE $1)::date\nORDER BY effective_on ASC, confirmed_at ASC\nLIMIT 20\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "b6f256b0d7d4e3b1fcea4dcc1ac8e0186b54a248201b45d7c1afe9a0d39b4a01"
+}

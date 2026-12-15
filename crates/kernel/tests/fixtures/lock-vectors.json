@@ -46,5 +46,11 @@
     "source": "packages/server/org-master/corporations.ts",
     "form": "hashtextextended",
     "input": "org.corporation.catalog"
+  },
+  {
+    "name": "org.master.hierarchy",
+    "source": "packages/server/org-master/reorganization.ts",
+    "form": "hashtextextended",
+    "input": "org.master.hierarchy"
   }
 ]

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/reorganization.ts:496-503. 변경 항목을 요청 순서대로(seq 0부터) 넣는다.\nINSERT INTO hr_reorganization_changes (plan_id, seq, change)\nSELECT $1, (t.ord - 1)::int, t.value\nFROM jsonb_array_elements($2::jsonb) WITH ORDINALITY AS t(value, ord)\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5ddd78d9356bbef674e98b15dac4870036bf70342105bc0d7908f4121f074753"
+}

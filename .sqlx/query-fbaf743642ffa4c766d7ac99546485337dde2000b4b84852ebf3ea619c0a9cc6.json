@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/reorganization.ts:683-699. 부서 변경 전 값(과거 조직도를 되돌릴 때 쓴다).\nUPDATE hr_reorganization_changes\nSET before_unit = $3\nWHERE plan_id = $1 AND change ->> 'orgId' = $2 AND change ->> 'kind' <> 'ASSIGN'\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fbaf743642ffa4c766d7ac99546485337dde2000b4b84852ebf3ea619c0a9cc6"
+}

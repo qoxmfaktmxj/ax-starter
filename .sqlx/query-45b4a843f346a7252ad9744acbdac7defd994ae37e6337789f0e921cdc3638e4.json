@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/reorganization.ts:482-485. 작성 중인 개편안 수정.\nUPDATE hr_reorganizations\nSET title = $2, effective_on = $3::text::date, reason_id = $4, row_version = $5\nWHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Varchar",
+        "Text",
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "45b4a843f346a7252ad9744acbdac7defd994ae37e6337789f0e921cdc3638e4"
+}

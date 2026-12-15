@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/reorganization.ts:712-719. 적용 완료.\nUPDATE hr_reorganizations SET status = 'APPLIED', applied_at = $2, row_version = $3 WHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "990d012ea99da76e642dcaf7d87ce0d0f427fddaad9966fa1715f103d6314233"
+}

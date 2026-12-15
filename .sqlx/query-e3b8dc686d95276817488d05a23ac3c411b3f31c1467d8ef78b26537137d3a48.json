@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/reorganization.ts:636-641. 신설 부서.\nINSERT INTO organizations (id, code, name, parent_id) VALUES ($1, $2, $3, $4)\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Varchar",
+        "Varchar",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e3b8dc686d95276817488d05a23ac3c411b3f31c1467d8ef78b26537137d3a48"
+}

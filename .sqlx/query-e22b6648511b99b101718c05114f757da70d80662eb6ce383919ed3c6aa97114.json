@@ -1,0 +1,67 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/reorganization.ts:98-137 loadPlans. 조건은 호출마다 다르다(id, 상태, 효력일 범위). 없는 조건은 null이다.\nSELECT id, title, effective_on::text AS \"effective_on!\", status::text AS \"status!\", reason_id, row_version,\n    failure, confirmed_by\nFROM hr_reorganizations\nWHERE ($1::uuid IS NULL OR id = $1)\n    AND ($2::text IS NULL OR status::text = $2)\n    AND ($3::text IS NULL OR effective_on > $3::text::date)\n    AND ($4::text IS NULL OR effective_on <= $4::text::date)\nORDER BY effective_on ASC, confirmed_at ASC, created_at ASC\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "effective_on!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "status!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "reason_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 6,
+        "name": "failure",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 7,
+        "name": "confirmed_by",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null,
+      true,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "e22b6648511b99b101718c05114f757da70d80662eb6ce383919ed3c6aa97114"
+}

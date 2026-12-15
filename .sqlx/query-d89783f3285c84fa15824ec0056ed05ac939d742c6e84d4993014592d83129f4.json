@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/reorganization.ts:490-493. 새 개편안.\nINSERT INTO hr_reorganizations (title, effective_on, reason_id, created_by)\nVALUES ($1, $2::text::date, $3, $4)\nRETURNING id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Text",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d89783f3285c84fa15824ec0056ed05ac939d742c6e84d4993014592d83129f4"
+}
