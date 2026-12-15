@@ -1720,3 +1720,29 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 호스트: `cargo test --workspace --locked` 291건 통과, 실패 0. `pnpm check` 종료 코드 0. `pnpm test` 34개 파일 247건 통과.
 - 남은 차이: 민감 열람 감사의 `changed_fields`는 TS NULL, Rust `[]`(커널 AuditEvent, groupware file 감사와 같은 선례).
 - `scripts/test-clients.ps1 -Stage Web`은 돌리지 않았다(Caddy 변경은 두 경로뿐이고 harness, compose 변경 없음).
+
+
+## 2026-12-15 Task 4.5 채용과 입사, 성과 평가 이관 (ax-org::{recruiting, performance})
+
+- 경로: `GET/POST /api/recruiting`(M 경로), `GET/POST /api/performance`(W 경로, `workspaceRoute`). TS `packages/server/{recruiting,performance}/{service,tables}.ts`, 계약 `packages/contracts/{recruiting,performance}.ts`, `apps/web/app/api/{recruiting,performance}/route.ts`를 옮겼다.
+  - `ax_org::recruiting`(`recruitingRead`, `changeRecruiting`): 인라인 멱등. 계정 `app_users` FOR NO KEY UPDATE, `command_results` 직접 조회와 저장(operation `recruiting.change`, 해시는 `recruitmentCommand.parse` 전체, 다른 해시 409 `RECRUITMENT_CONFLICT`), 오류면 롤백 뒤 DENIED(403)/FAILED 감사. 입사 처리는 같은 크레이트에서 `employees` 행을 만들고 그 전에 `lock::xact_text(tx, &format!("recruiting:{}", candidate.email))`를 잡는다.
+  - `ax_org::performance`(`performanceRead`, `changePerformance`): `write::authorized_write`(actor 잠금, FOR SHARE 재조회, required 없음)와 `command::run`(operation `performance.{saveCycle,assign,submit,finalize}`, 해시는 safeParse 결과 전체, 다른 해시 409 `IDEMPOTENCY_KEY_REUSED`). 평가 필드 권한(`manages`), safeParse 422 "기간, 평가 기준 또는 점수를 확인하세요.", cycle 422 "평가 기간을 선택하세요.", 409 `PERFORMANCE_CONFLICT`.
+  - 본문과 조회 조건 검사는 Zod 4.6 벡터(`crates/org/tests/fixtures/recruiting-performance-zod.json`, recruiting 136, recruitingQuery 21, performance 78, 생성기 `output/task-4.5/zod-vectors.ts`)와 같다. recruiting은 경로와 메시지까지, performance는 판정과 출력(TS가 세부를 버린다). 해시는 `command-vectors/recruiting.json` 7건, `performance.json` 9건(4 operation)과 바이트 단위로 같다.
+  - 잠금 벡터: `scripts/lock-vectors.mjs`가 TS 파라미터 문자열 잠금 `hashtextextended(${"recruiting:" + candidate.email}, 0)`을 template과 가상 입력으로 기록한다(11건, 문자열 4건). 커널 `sha256_key_matches_ts_vectors` 개수 11/4, `crates/org/tests/lock_keys.rs` `recruiting_lock_key_matches_ts_template` 추가.
+  - 공통 조각: `parse_id` 다섯 벌, `employees::batch::can_write`, `hr_register::basis_code`를 `crates/org/src/common.rs`의 `parse_id`, `can_write`, `upper_code`로 모았다(동작 같음, 별도 커밋).
+  - SQL 32개(recruiting 12, performance 20), `.sqlx` 32개 추가, OpenAPI 4개 operation.
+- 시험: `tests/api/recruiting.test.ts` 13건, `tests/api/performance.test.ts` 10건, `command-handoff.test.ts`에 recruiting.change(createPosting, hire)와 performance.{saveCycle, assign, submit, finalize} 인계 6사례. Rust ax-org 단위 6건(해시 2, Zod 벡터 3, 면접 시각 1), lock_keys 1건.
+- 격리 Compose `ax-t45-dev` 결과(호스트 Rust 도구 `output/migration-261203/tool-env.ps1`):
+  - Next 기준선: `sh output/task-4.5/dc.sh run --rm test pnpm test:api tests/api/recruiting.test.ts tests/api/performance.test.ts` 23건, `tests/api/command-handoff.test.ts -t recruiting.change` 6건 통과.
+  - 구현 전 `AX_RECORD_SIDE=rust` 23건 모두 404로 실패(`output/task-4.5/red-rust.log`).
+  - Rust 직접 23건 통과. 되돌림(HEAD Caddyfile, next) 기록과 Rust 직접 기록을 `AX_RECORD_ROOT=output/ax-t45-dev/suite/task-4.5/diff-e pnpm -s api:diff <모듈>`로 모듈마다 비교: `recruiting: next와 rust 기록 169건 일치`, `performance: next와 rust 기록 165건 일치`.
+  - 첫 비교에서 performance 차이 14건은 모두 평가 두 건 조회(#139)의 순서였다. `ORDER BY id`가 무작위 UUID라 실행마다 순서가 바뀐다. 그 조회 하나를 기록하지 않게 시험을 고쳤다(단언은 id로 정렬해 그대로 본다).
+  - Caddy `@rust path`에 `/api/recruiting /api/performance`, `upstreams.json`에 두 경로 rust. `node scripts/caddy-order.mjs` PASS, `caddy adapt` 종료 코드 0. Caddy 경유 23건 통과, 기록 recruiting 169건, performance 165건 모두 `x-ax-upstream: rust`.
+  - command-handoff `-t recruiting.change` 18건 통과(Next 6, 인계 12). 전체 `pnpm test:api` 21개 파일 330건 통과.
+  - e2e `pnpm e2e tests/e2e/recruiting.spec.ts tests/e2e/performance.spec.ts tests/e2e/performance-live.spec.ts`: 첫 실행에서 recruiting이 로그인 직후 `page.goto: Navigation to "http://portal:8080/recruiting" is interrupted by another navigation to "http://portal:8080/"`로 실패했다. 단독 재실행 통과, 세 파일 재실행 3건 통과. 로그인 뒤 홈 이동과 겹친 시험 경합으로 본다(API 응답과 무관).
+  - 되돌림: Caddyfile과 upstreams.json을 HEAD로 돌리자 두 파일 23건 통과, 업무 요청 upstream next(로그인 `/api/auth`만 rust). 그 뒤 rust로 복원했다.
+- 변이 확인: recruiting title 최대 100을 101로, performance 점수 상한 5를 6으로 바꾸자 각 Zod 벡터 시험이 실패했다. 되돌렸다.
+- `node scripts/lock-inventory.mjs`: `PASS: rust로 넘긴 모듈의 TS 잠금은 모두 Rust 대응이 있다`(recruiting 잠금은 `crates/org/src/recruiting/service.rs`).
+- 호스트: `cargo test --workspace --locked` 298건 통과, 실패 0. `pnpm check` 종료 코드 0. `pnpm test` 34개 파일 247건 통과.
+- `scripts/test-clients.ps1 -Stage Web`(ax-t45-dev를 내린 뒤 단독): 종료 코드 0. 검사 프로젝트 `ax-check-web-e075711972`, integration 63개 파일 161건, test:api 21개 파일 330건, Chromium 162건 통과. 로그인 429 재시작 없음.
+- 남은 차이: `performance.sensitive_read` 감사의 `changed_fields`는 TS NULL, Rust `[]`(커널 AuditEvent, Task 4.4와 같은 선례). 면접 시각의 UTC 연도가 1보다 작으면 TS는 DB가 ISO 문자열을 읽지 못해 500이고, Rust도 같은 자리에서 500을 낸다.

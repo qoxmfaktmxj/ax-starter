@@ -17,6 +17,8 @@
     "/api/employees": "rust",
     "/api/hr-register": "rust",
     "/api/personnel": "rust",
+    "/api/recruiting": "rust",
+    "/api/performance": "rust",
     "/api/auth": "rust",
     "/api/me": "rust",
     "/api/runtime-config": "rust",
