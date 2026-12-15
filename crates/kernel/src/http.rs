@@ -15,10 +15,24 @@ use axum::{
     http::{HeaderMap, StatusCode, header},
 };
 use serde::de::DeserializeOwned;
-use serde_json::Value;
+use serde_json::{Map, Value};
 use serde_path_to_error::Segment;
 
 use crate::{ApiProblem, Config, validate::validation_problem};
+
+/// `Object.fromEntries(new URL(request.url).searchParams)`. 같은 이름이 여러 번 오면 마지막 값을 쓴다.
+pub fn search_params(query: Option<&str>) -> Map<String, Value> {
+    form_urlencoded::parse(query.unwrap_or_default().as_bytes())
+        .map(|(key, value)| (key.into_owned(), Value::from(value.into_owned())))
+        .collect()
+}
+
+/// `new URL(request.url).searchParams.get(name)`. 같은 이름이 여러 번 오면 첫 값이다.
+pub fn search_param(query: Option<&str>, name: &str) -> Option<String> {
+    form_urlencoded::parse(query.unwrap_or_default().as_bytes())
+        .find(|(key, _)| key == name)
+        .map(|(_, value)| value.into_owned())
+}
 
 /// 요청 Origin이 `APP_ORIGIN`과 정확히 같아야 한다(TS `assertSameOrigin`).
 pub fn assert_same_origin(headers: &HeaderMap, config: &Config) -> Result<(), ApiProblem> {

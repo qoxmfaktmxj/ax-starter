@@ -14,8 +14,8 @@ use sqlx::PgPool;
 use utoipa_axum::{router::OpenApiRouter, routes};
 
 pub use service::require_org_master;
-// 조직개편(`crate::reorganization`)이 같은 조회 조건, 업무 날짜, Zod 필드 빌더를 쓴다.
-pub(crate) use corporations::{iso, parse_query, today};
+// 조직개편(`crate::reorganization`)이 같은 조회 조건과 Zod 필드 빌더를 쓴다.
+pub(crate) use corporations::parse_query;
 pub(crate) use service::{code, nullable_uuid, nullable_version};
 
 /// 쓰기와 재조회가 쓰는 현재 역할 정책.

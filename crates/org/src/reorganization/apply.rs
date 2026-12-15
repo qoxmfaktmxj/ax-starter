@@ -5,7 +5,7 @@ use ax_kernel::{
     ApiProblem,
     audit::{self, AuditEvent, AuditOutcome},
     db::{Tx, db_error},
-    time::{BUSINESS_TIME_ZONE, business_date, server_time},
+    time::{BUSINESS_TIME_ZONE, business_date, iso_date, server_time},
 };
 use ax_rules::reorganization::{self as rules, Change, OrgSnapshot, OrgState};
 use serde_json::json;
@@ -16,7 +16,7 @@ use super::{
     lock_hierarchy,
     service::{Filter, PlanStatus, load_plans, on, population},
 };
-use crate::{common::parse_id, org_master::iso};
+use crate::common::parse_id;
 
 /// TS `applyDueReorganizations`: 업무 시간대 오늘까지 효력일이 된 예약을 효력일, 확정 시각 순서로 20건까지
 /// 개편안마다 별도 트랜잭션으로 적용한다. 개편안 하나의 오류는 기록만 하고 다음으로 넘어간다. 적용한 건수를
@@ -89,7 +89,7 @@ async fn run(tx: &mut Tx, id: Uuid) -> Result<bool, ApiProblem> {
     .next()
     .ok_or_else(ApiProblem::internal)?;
     let now = server_time(tx).await?;
-    if plan.effective_on > iso(business_date(now)) {
+    if plan.effective_on > iso_date(business_date(now)) {
         return Ok(false);
     }
     let pop = population(tx).await?;

@@ -70,6 +70,29 @@ pub fn business_date(at: OffsetDateTime) -> Date {
     at.to_offset(BUSINESS_UTC_OFFSET).date()
 }
 
+/// `YYYY-MM-DD`(TS `businessDate`가 내는 문자열, `date` 열의 text 형식).
+pub fn iso_date(date: Date) -> String {
+    format!(
+        "{:04}-{:02}-{:02}",
+        date.year(),
+        u8::from(date.month()),
+        date.day()
+    )
+}
+
+/// 업무 기준 시간대의 오늘(TS `businessDate(new Date())`, 앱 시계). DB 시계는 [`db_today`]다.
+pub fn app_today() -> String {
+    iso_date(business_date(OffsetDateTime::now_utc()))
+}
+
+/// DB 시각([`server_time`])과 그 업무 기준 날짜(TS `businessDate(await serverTime(tx))`).
+pub async fn db_today(
+    tx: &mut crate::db::Tx,
+) -> Result<(OffsetDateTime, String), crate::ApiProblem> {
+    let now = server_time(tx).await?;
+    Ok((now, iso_date(business_date(now))))
+}
+
 impl Type<Postgres> for DbTime {
     fn type_info() -> PgTypeInfo {
         <PrimitiveDateTime as Type<Postgres>>::type_info()

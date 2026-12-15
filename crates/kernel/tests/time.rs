@@ -54,6 +54,35 @@ fn js_iso_string_matches_date_to_iso_string() {
     assert_eq!(ax_kernel::time::BUSINESS_TIME_ZONE, "Asia/Seoul");
 }
 
+#[test]
+fn iso_date_is_four_digit_year_date_text() {
+    use ax_kernel::time::iso_date;
+    assert_eq!(iso_date(date!(2026 - 02 - 03)), "2026-02-03");
+    assert_eq!(iso_date(date!(0999 - 12 - 31)), "0999-12-31");
+    assert_eq!(iso_date(date!(9998 - 12 - 31)), "9998-12-31");
+    let today = ax_kernel::time::app_today();
+    assert_eq!(
+        today,
+        iso_date(business_date(time::OffsetDateTime::now_utc()))
+    );
+}
+
+/// `db_today`는 DB 시각과 그 서울 날짜다(TS `businessDate(await serverTime(tx))`).
+#[sqlx::test]
+async fn db_today_is_seoul_date_of_db_clock(pool: PgPool) {
+    let mut tx = ax_kernel::db::begin(&pool).await.unwrap();
+    let (now, today) = ax_kernel::time::db_today(&mut tx).await.unwrap();
+    let seoul: String = sqlx::query_scalar(
+        "SELECT to_char($1::timestamptz AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD')",
+    )
+    .bind(now)
+    .fetch_one(&mut *tx)
+    .await
+    .unwrap();
+    assert_eq!(today, seoul);
+    tx.rollback().await.unwrap();
+}
+
 /// TS `serverTime`(attendance/service.ts:91-96)은 `clock_timestamp()::text`를 JS Date로 읽어 밀리초까지만 남는다.
 #[sqlx::test]
 async fn server_time_is_db_clock_in_milliseconds(pool: PgPool) {

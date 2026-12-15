@@ -7,13 +7,12 @@ use ax_kernel::{
     actor::{Actor, DataScope, Permission},
     command,
     db::{Tx, db_error},
-    time::business_date,
+    time::app_today,
     version, write,
 };
 use serde::Serialize;
 use serde_json::{Value, json};
 use sqlx::PgPool;
-use time::OffsetDateTime;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -425,7 +424,7 @@ async fn execute(
                 return Err(conflict());
             }
             // TS `input.date > businessDate(new Date())`: 서버 시계의 업무 기준 날짜와 문자열로 비교한다.
-            if date.as_str() > today().as_str() {
+            if date.as_str() > app_today().as_str() {
                 return Err(ApiProblem::invalid("투입일은 오늘까지 선택할 수 있습니다."));
             }
             let employee = id(employee_id)?;
@@ -482,15 +481,4 @@ async fn lock_task(tx: &mut Tx, org: Uuid, task_id: &str) -> Result<LockedTask, 
     .await
     .map_err(|error| db_error(&error))?
     .ok_or_else(missing)
-}
-
-/// 업무 기준 시간대(Asia/Seoul)의 오늘(`YYYY-MM-DD`). TS `businessDate(new Date())`.
-fn today() -> String {
-    let date = business_date(OffsetDateTime::now_utc());
-    format!(
-        "{:04}-{:02}-{:02}",
-        date.year(),
-        u8::from(date.month()),
-        date.day()
-    )
 }

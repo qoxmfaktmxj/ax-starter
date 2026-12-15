@@ -14,6 +14,7 @@ use ax_kernel::{
     audit::{self, AuditEvent, AuditOutcome},
     command,
     db::{Tx, db_error},
+    time::app_today,
     validate::{Fields, expect_object, is_uuid},
     write,
 };
@@ -25,7 +26,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::{
-    common::{can_write, next_version, not_object, parse_id, today},
+    common::{can_write, next_version, not_object, parse_id},
     org_master::{nullable_uuid, nullable_version, policy},
 };
 
@@ -482,7 +483,7 @@ pub async fn read(
     if !manager && employee_id.is_none() {
         return Err(forbidden());
     }
-    let today = today();
+    let today = app_today();
     let org = if actor.data_scope == DataScope::Org && manager {
         actor.org_id
     } else {
@@ -829,7 +830,7 @@ async fn execute(
                 scores, feedback, ..
             } = input
             {
-                let today = today();
+                let today = app_today();
                 let date = |key: &str| row.snapshot.get(key).and_then(Value::as_str);
                 if row.submitted
                     || date("beginsOn").is_some_and(|begins| today.as_str() < begins)
@@ -901,7 +902,7 @@ async fn assign(
     employee_no: &str,
     evaluator_no: &str,
 ) -> Result<Uuid, ApiProblem> {
-    if today() > cycle.ends_on {
+    if app_today() > cycle.ends_on {
         return Err(conflict("종료된 평가 기간에 배정할 수 없습니다."));
     }
     if employee_no == evaluator_no {

@@ -30,6 +30,23 @@ fn origin(value: &str) -> HeaderMap {
     headers
 }
 
+/// `Object.fromEntries(searchParams)`는 마지막 값, `searchParams.get`은 첫 값이다. `+`와 퍼센트 인코딩을 푼다.
+#[test]
+fn search_params_follow_url_search_params() {
+    use ax_kernel::http::{search_param, search_params};
+    let query = Some("page=1&date=2026-01-02&page=+2&name=%EA%B0%80%20x&empty=");
+    let object = search_params(query);
+    assert_eq!(
+        Value::Object(object),
+        serde_json::json!({ "page": " 2", "date": "2026-01-02", "name": "가 x", "empty": "" })
+    );
+    assert_eq!(search_param(query, "page").as_deref(), Some("1"));
+    assert_eq!(search_param(query, "empty").as_deref(), Some(""));
+    assert_eq!(search_param(query, "none"), None);
+    assert_eq!(search_param(None, "page"), None);
+    assert!(search_params(None).is_empty());
+}
+
 #[test]
 fn origin_must_match_exactly() {
     let config = config();

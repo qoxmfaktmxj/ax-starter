@@ -13,8 +13,9 @@ use ax_kernel::{
     audit::{self, AuditEvent, AuditOutcome},
     command,
     db::{Tx, db_error},
+    http::search_params,
     lock,
-    time::{BUSINESS_UTC_OFFSET, business_date, js_iso_string, server_time},
+    time::{BUSINESS_UTC_OFFSET, business_date, db_today, iso_date, js_iso_string, server_time},
     validate::{Fields, expect_object, is_email, is_iso_date, js_number, js_trim},
     write::{self, RowLock},
 };
@@ -27,10 +28,8 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::{
-    common::{
-        EMPLOYEE_NO, can_write, is_employee_no, next_version, parse_id, search_params, upper_code,
-    },
-    org_master::{iso, policy, today},
+    common::{EMPLOYEE_NO, can_write, is_employee_no, next_version, parse_id, upper_code},
+    org_master::policy,
 };
 
 /// command_results operation(service.ts:25).
@@ -507,7 +506,7 @@ pub async fn read(
         .map_err(|error| db_error(&error))?,
         None => Vec::new(),
     };
-    let (_, today) = today(&mut tx).await?;
+    let (_, today) = db_today(&mut tx).await?;
     tx.commit().await.map_err(|error| db_error(&error))?;
     let has_next_page = i64::try_from(candidates.len()).unwrap_or(i64::MAX) > PAGE_SIZE;
     let candidates = candidates
@@ -805,8 +804,8 @@ async fn apply(tx: &mut Tx, input: &RecruitmentCommand) -> Result<Change, ApiPro
                 ("PASSED", Some(at)) => at,
                 _ => return Err(conflict("합격 지원자만 사원 원장에 등록할 수 있습니다.")),
             };
-            let (_, today) = today(tx).await?;
-            if *hire_date > today || *hire_date < iso(business_date(interviewed)) {
+            let (_, today) = db_today(tx).await?;
+            if *hire_date > today || *hire_date < iso_date(business_date(interviewed)) {
                 return Err(ApiProblem::invalid(
                     "면접일 이후부터 오늘까지의 입사일을 선택하세요.",
                 ));

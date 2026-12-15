@@ -10,6 +10,8 @@ use ax_kernel::{
     actor::{Actor, Permission},
     command,
     db::{Tx, db_error},
+    http::search_params,
+    time::{db_today, iso_date},
     validate::{Fields, expect_object},
     write,
 };
@@ -24,10 +26,8 @@ use uuid::Uuid;
 
 use super::lock_hierarchy;
 use crate::{
-    common::{parse_id, search_params},
-    org_master::{
-        code, nullable_uuid, nullable_version, parse_query, policy, require_org_master, today,
-    },
+    common::parse_id,
+    org_master::{code, nullable_uuid, nullable_version, parse_query, policy, require_org_master},
 };
 
 const INVALID: &str = "조직개편안 입력값을 확인하세요.";
@@ -465,7 +465,7 @@ pub async fn chart(
 ) -> Result<OrgChart, ApiProblem> {
     let (as_of, org_id) = parse_query(query)?;
     let mut tx = begin_read(pool, session).await?;
-    let (_, today) = today(&mut tx).await?;
+    let (_, today) = db_today(&mut tx).await?;
     let as_of = as_of.unwrap_or_else(|| today.clone());
     let pop = population(&mut tx).await?;
     let state = state_at(&mut tx, &pop, &as_of, &today).await?;
@@ -518,7 +518,7 @@ pub async fn directory(
 ) -> Result<Directory, ApiProblem> {
     let id = parse_plan_query(query)?;
     let mut tx = begin_read(pool, session).await?;
-    let (_, today) = today(&mut tx).await?;
+    let (_, today) = db_today(&mut tx).await?;
     let rows = sqlx::query_file!("src/reorganization/sql/plans/summaries.sql")
         .fetch_all(&mut *tx)
         .await
@@ -581,7 +581,7 @@ fn previous_day(day: &str) -> Result<String, ApiProblem> {
     time::Date::from_calendar_date(year, month, date)
         .ok()
         .and_then(time::Date::previous_day)
-        .map(crate::org_master::iso)
+        .map(iso_date)
         .ok_or_else(ApiProblem::internal)
 }
 
@@ -908,7 +908,7 @@ async fn execute(
     input: &ReorganizationCommand,
 ) -> Result<Value, ApiProblem> {
     lock_hierarchy(tx).await?;
-    let (now, today) = today(tx).await?;
+    let (now, today) = db_today(tx).await?;
     let (target, expected) = input.target();
     let locked = match target {
         Some(raw) => sqlx::query_file!(

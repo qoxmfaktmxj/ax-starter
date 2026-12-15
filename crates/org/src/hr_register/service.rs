@@ -12,7 +12,9 @@ use ax_kernel::{
     audit::{self, AuditEvent, AuditOutcome},
     command,
     db::{Tx, db_error},
+    http::search_params,
     rules::like_contains,
+    time::{app_today, iso_date},
     validate::{Fields, expect_object, js_number},
     write::{self, RowLock},
 };
@@ -25,8 +27,8 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::{
-    common::{optional, parse_id, search_params, today, upper_code},
-    org_master::{iso, nullable_uuid, policy},
+    common::{optional, parse_id, upper_code},
+    org_master::{nullable_uuid, policy},
 };
 
 /// command_results operation(service.ts:27).
@@ -400,7 +402,7 @@ pub async fn read(
     tx.commit().await.map_err(|error| db_error(&error))?;
     let has_next_history_page = rows.len() > 20;
     Ok(HrRegister {
-        effective_date: today(),
+        effective_date: app_today(),
         basis,
         organizations,
         employees: employees
@@ -413,7 +415,7 @@ pub async fn read(
             .take(20)
             .map(|row| HrAppointment {
                 id: row.id,
-                effective_date: iso(row.effective_date),
+                effective_date: iso_date(row.effective_date),
                 reason: row.reason,
                 before: row.before_assignment,
                 after: row.after_assignment,
@@ -588,11 +590,11 @@ async fn apply(
     let latest = history(tx, employee.id, 1, 0).await?.into_iter().next();
     // TS는 YYYY-MM-DD 문자열로 비교한다.
     let effective = effective_date.as_str();
-    if effective > today().as_str()
-        || effective < iso(employee.hire_date).as_str()
+    if effective > app_today().as_str()
+        || effective < iso_date(employee.hire_date).as_str()
         || latest
             .as_ref()
-            .is_some_and(|row| effective < iso(row.effective_date).as_str())
+            .is_some_and(|row| effective < iso_date(row.effective_date).as_str())
     {
         return Err(ApiProblem::invalid(
             "입사일과 최근 발령일 이후부터 오늘까지의 시행일을 선택하세요",

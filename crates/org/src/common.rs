@@ -4,25 +4,14 @@ use ax_auth::policy::{Field, for_role};
 use ax_kernel::{
     ApiProblem,
     actor::Actor,
-    time::business_date,
     validate::{Fields, js_trim, received},
 };
 use serde_json::{Map, Value};
-use time::OffsetDateTime;
 use uuid::Uuid;
-
-use crate::org_master::iso;
 
 const CODE: &str = "/^[A-Za-z0-9_-]+$/";
 /// 사번 정규식 원문(`employeeValues.shape.employeeNo`).
 pub(crate) const EMPLOYEE_NO: &str = "/^[A-Z0-9-]{1,20}$/";
-
-/// `Object.fromEntries(new URL(request.url).searchParams)`. 같은 이름이 여러 번 오면 마지막 값을 쓴다.
-pub(crate) fn search_params(query: Option<&str>) -> Map<String, Value> {
-    form_urlencoded::parse(query.unwrap_or_default().as_bytes())
-        .map(|(key, value)| (key.into_owned(), Value::from(value.into_owned())))
-        .collect()
-}
 
 /// 키가 있을 때만 읽는다(`.optional()`). 키가 없으면 `Some(None)`.
 pub(crate) fn optional<T>(present: bool, read: impl FnOnce() -> Option<T>) -> Option<Option<T>> {
@@ -102,11 +91,6 @@ pub(crate) fn is_employee_no(text: &str) -> bool {
         && text
             .bytes()
             .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'-')
-}
-
-/// 업무 기준 시간대의 오늘(TS `businessDate(new Date())`, 앱 시계). DB 시계는 `org_master::today`다.
-pub(crate) fn today() -> String {
-    iso(business_date(OffsetDateTime::now_utc()))
 }
 
 /// `row_version + 1`. integer 열 한계를 넘으면 TS도 DB 오류(500)다.

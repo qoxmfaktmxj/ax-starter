@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use ax_auth::context;
-use ax_kernel::{ApiProblem, Config};
+use ax_kernel::{ApiProblem, Config, http::search_param};
 use axum::{
     Json,
     extract::{RawQuery, State},
@@ -12,13 +12,6 @@ use axum::{
 use sqlx::PgPool;
 
 use super::service::{self, AuditEvents};
-
-// `url.searchParams.get(name)`: 같은 키가 여럿이면 첫 값.
-fn first(query: &str, name: &str) -> Option<String> {
-    form_urlencoded::parse(query.as_bytes())
-        .find(|(key, _)| key == name)
-        .map(|(_, value)| value.into_owned())
-}
 
 // `GET /api/audit`: 인증 뒤 권한, 범위 순으로 본다. 응답에 Cache-Control을 넣지 않는다.
 // OpenAPI 계약에 설명이 들어가지 않도록 핸들러에는 문서 주석을 쓰지 않는다.
@@ -34,12 +27,12 @@ pub(super) async fn list(
     RawQuery(query): RawQuery,
 ) -> Result<Json<AuditEvents>, ApiProblem> {
     let actor = context::resolve(&pool, &headers, &config).await?;
-    let query = query.unwrap_or_default();
+    let query = query.as_deref();
     service::list(
         &pool,
         &actor,
-        first(&query, "from").as_deref(),
-        first(&query, "to").as_deref(),
+        search_param(query, "from").as_deref(),
+        search_param(query, "to").as_deref(),
     )
     .await
     .map(Json)

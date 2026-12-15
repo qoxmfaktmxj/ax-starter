@@ -6,15 +6,15 @@ use ax_kernel::{
     actor::Actor,
     command,
     db::{Tx, db_error},
+    http::search_params,
     lock,
-    time::{business_date, server_time},
+    time::db_today,
     validate::{Fields, expect_object},
     write,
 };
 use serde::Serialize;
 use serde_json::{Value, json};
 use sqlx::PgPool;
-use time::Date;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -22,7 +22,7 @@ use super::{
     policy,
     service::{code, nullable_uuid, nullable_version, require_org_master},
 };
-use crate::common::{parse_id, search_params};
+use crate::common::parse_id;
 
 const INVALID: &str = "법인 기준 입력값을 확인하세요.";
 
@@ -94,22 +94,6 @@ pub(crate) fn parse_query(
         .map_err(|_| ApiProblem::invalid("기준일과 부서를 확인하세요."))
 }
 
-/// `YYYY-MM-DD`(TS `businessDate`).
-pub(crate) fn iso(date: Date) -> String {
-    format!(
-        "{:04}-{:02}-{:02}",
-        date.year(),
-        u8::from(date.month()),
-        date.day()
-    )
-}
-
-/// DB 시각(`serverTime`)의 업무 기준 날짜.
-pub(crate) async fn today(tx: &mut Tx) -> Result<(time::OffsetDateTime, String), ApiProblem> {
-    let now = server_time(tx).await?;
-    Ok((now, iso(business_date(now))))
-}
-
 /// TS `readCorporations`: 조회 조건 422(계정 확인 전), 읽기 전용 REPEATABLE READ 트랜잭션에서 계정
 /// 재확인(잠금 없음), 전사 조직 기준 권한, 조회 순서다.
 pub(super) async fn read(
@@ -127,7 +111,7 @@ pub(super) async fn read(
         .map_err(|error| db_error(&error))?;
     let current = write::approval_actor(&mut tx, session, policy).await?;
     require_org_master(session, &current)?;
-    let (_, today) = today(&mut tx).await?;
+    let (_, today) = db_today(&mut tx).await?;
     let as_of = as_of.unwrap_or_else(|| today.clone());
     let corporations =
         sqlx::query_file_as!(Corporation, "src/org_master/sql/corporations/list.sql")
@@ -563,7 +547,7 @@ async fn locked_org(
     .await
     .map_err(|error| db_error(&error))?
     .ok_or_else(missing)?;
-    let (now, today) = today(tx).await?;
+    let (now, today) = db_today(tx).await?;
     let latest = sqlx::query_file_as!(Latest, "src/org_master/sql/corporations/latest.sql", org)
         .fetch_optional(&mut **tx)
         .await
