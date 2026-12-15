@@ -14,19 +14,19 @@ use ax_kernel::{
     db::{Tx, db_error},
     rules::like_contains,
     time::business_date,
-    validate::{Fields, expect_object, js_number, js_trim},
+    validate::{Fields, expect_object, js_number},
     write::{self, RowLock},
 };
 use axum::http::StatusCode;
 use serde::Serialize;
-use serde_json::{Map, Value, json};
+use serde_json::{Value, json};
 use sqlx::PgPool;
 use time::OffsetDateTime;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::{
-    common::{optional, search_params},
+    common::{optional, parse_id, search_params, upper_code},
     org_master::{iso, nullable_uuid, policy},
 };
 
@@ -35,7 +35,6 @@ pub const OPERATION: &str = "hr.register";
 const DENIED: &str = "인사 기준과 발령을 관리할 권한이 없습니다";
 const DISCRIMINATOR: &str =
     "Invalid discriminator value. Expected 'createBasis' | 'applyAppointment'";
-const CODE: &str = "/^[A-Za-z0-9_-]+$/";
 const KINDS: &[&str] = &["GRADE", "POSITION", "REASON"];
 const HISTORY_PAGE: i64 = 20;
 
@@ -155,23 +154,6 @@ pub struct HrAppointment {
     after: Value,
 }
 
-/// `z.string().trim().min(1).max(20).regex(/^[A-Za-z0-9_-]+$/).transform(toUpperCase)`. 길이는
-/// `Fields::trimmed`가 내고, 문자열이면 길이와 별개로 trim한 값의 정규식 실패도 함께 낸다(빈 값은 min과
-/// regex 둘 다).
-fn basis_code(f: &mut Fields<'_>, object: &Map<String, Value>, key: &str) -> Option<String> {
-    let sized = f.trimmed(key, 1, 20);
-    let value = js_trim(object.get(key)?.as_str()?);
-    let pattern = !value.is_empty()
-        && value
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-');
-    if !pattern {
-        f.fail(key, format!("Invalid string: must match pattern {CODE}"));
-        return None;
-    }
-    sized.map(|code| code.to_ascii_uppercase())
-}
-
 impl HrRegisterCommand {
     /// `hrRegisterCommand`(action 판별 union, 각 객체 strict). 실패하면 Zod 오류와 같은 422다.
     pub fn parse(body: &Value) -> Result<Self, ApiProblem> {
@@ -181,7 +163,7 @@ impl HrRegisterCommand {
             Some("createBasis") => {
                 let request_id = f.uuid("requestId");
                 let kind = f.one_of("kind", KINDS);
-                let code = basis_code(&mut f, object, "code");
+                let code = upper_code(&mut f, object, "code");
                 let name = f.trimmed("name", 1, 50);
                 f.strict(&["action", "requestId", "kind", "code", "name"]);
                 f.finish(|| {
@@ -281,10 +263,6 @@ impl HrRegisterQuery {
 
 fn denied() -> ApiProblem {
     ApiProblem::forbidden(DENIED)
-}
-
-fn parse_id(raw: &str) -> Result<Uuid, ApiProblem> {
-    Uuid::parse_str(raw).map_err(|_| ApiProblem::internal())
 }
 
 /// service.ts:42-64 `authorize`. 요청 시점 범위와 권한을 본 뒤 계정을 다시 읽는다(쓰기는 FOR NO KEY UPDATE).

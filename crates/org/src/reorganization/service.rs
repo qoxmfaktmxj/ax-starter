@@ -24,7 +24,7 @@ use uuid::Uuid;
 
 use super::lock_hierarchy;
 use crate::{
-    common::search_params,
+    common::{parse_id, search_params},
     org_master::{
         code, nullable_uuid, nullable_version, parse_query, policy, require_org_master, today,
     },
@@ -507,10 +507,6 @@ fn parse_plan_query(query: Option<&str>) -> Result<Option<String>, ApiProblem> {
     f.strict(&["id"]);
     f.finish(|| id)
         .map_err(|_| ApiProblem::invalid("조직개편안을 다시 선택하세요."))
-}
-
-pub(super) fn parse_id(raw: &str) -> Result<Uuid, ApiProblem> {
-    Uuid::parse_str(raw).map_err(|_| ApiProblem::internal())
 }
 
 /// TS `readReorganizations`: 조회 조건 422(계정 확인 전), 최근 개편안 100건, 발령 사유, 고른 개편안의 검토

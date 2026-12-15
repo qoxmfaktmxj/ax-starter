@@ -22,7 +22,7 @@ use super::{
     policy,
     service::{code, nullable_uuid, nullable_version, require_org_master},
 };
-use crate::common::search_params;
+use crate::common::{parse_id, search_params};
 
 const INVALID: &str = "법인 기준 입력값을 확인하세요.";
 
@@ -366,10 +366,6 @@ pub(super) async fn change(
         },
     )
     .await
-}
-
-fn parse_id(raw: &str) -> Result<Uuid, ApiProblem> {
-    Uuid::parse_str(raw).map_err(|_| ApiProblem::internal())
 }
 
 async fn execute(

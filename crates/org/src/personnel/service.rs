@@ -25,7 +25,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::{
-    common::{nested, optional, search_params},
+    common::{nested, optional, parse_id, search_params},
     org_master::policy,
 };
 
@@ -526,10 +526,6 @@ fn denied() -> ApiProblem {
 
 fn missing() -> ApiProblem {
     ApiProblem::not_found(MISSING)
-}
-
-fn parse_id(raw: &str) -> Result<Uuid, ApiProblem> {
-    Uuid::parse_str(raw).map_err(|_| ApiProblem::internal())
 }
 
 /// 민감 분류의 열람 권한(service.ts:34-38).

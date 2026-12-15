@@ -1,7 +1,15 @@
 //! ax-org 모듈이 함께 쓰는 Zod 재현 조각. 커널 [`Fields`]에 없는, 이 크레이트의 계약에만 나오는 모양이다.
 
-use ax_kernel::validate::{Fields, received};
+use ax_auth::policy::{Field, for_role};
+use ax_kernel::{
+    ApiProblem,
+    actor::Actor,
+    validate::{Fields, js_trim, received},
+};
 use serde_json::{Map, Value};
+use uuid::Uuid;
+
+const CODE: &str = "/^[A-Za-z0-9_-]+$/";
 
 /// `Object.fromEntries(new URL(request.url).searchParams)`. 같은 이름이 여러 번 오면 마지막 값을 쓴다.
 pub(crate) fn search_params(query: Option<&str>) -> Map<String, Value> {
@@ -46,4 +54,38 @@ pub(crate) fn nested<'a, T>(
             None
         }
     }
+}
+
+/// `z.string().trim().min(1).max(20).regex(/^[A-Za-z0-9_-]+$/).transform(toUpperCase)`. 길이는
+/// `Fields::trimmed`가 내고, 문자열이면 길이와 별개로 trim한 값의 정규식 실패도 함께 낸다(빈 값은 min과
+/// regex 둘 다).
+pub(crate) fn upper_code(
+    f: &mut Fields<'_>,
+    object: &Map<String, Value>,
+    key: &str,
+) -> Option<String> {
+    let sized = f.trimmed(key, 1, 20);
+    let value = js_trim(object.get(key)?.as_str()?);
+    let pattern = !value.is_empty()
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-');
+    if !pattern {
+        f.fail(key, format!("Invalid string: must match pattern {CODE}"));
+        return None;
+    }
+    sized.map(|code| code.to_ascii_uppercase())
+}
+
+/// 이미 검사한 UUID 문자열을 SQL 인자로 바꾼다. 실패하면 TS의 DB 오류처럼 500이다.
+pub(crate) fn parse_id(raw: &str) -> Result<Uuid, ApiProblem> {
+    Uuid::parse_str(raw).map_err(|_| ApiProblem::internal())
+}
+
+/// TS `ctx.fieldGrants[field]?.write`.
+pub(crate) fn can_write(actor: &Actor, field: Field) -> bool {
+    for_role(&actor.role_code)
+        .field_grants
+        .get(&field)
+        .is_some_and(|grant| grant.write)
 }

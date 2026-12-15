@@ -19,6 +19,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::policy;
+use crate::common::parse_id;
 
 /// 부서 저장 operation(service.ts:75). 실패 감사 action도 같다.
 pub(super) const SAVE: &str = "org.master.save";
@@ -201,10 +202,6 @@ pub(super) async fn save(
         .await
     })
     .await
-}
-
-fn parse_id(raw: &str) -> Result<Uuid, ApiProblem> {
-    Uuid::parse_str(raw).map_err(|_| ApiProblem::internal())
 }
 
 fn duplicate() -> ApiProblem {

@@ -14,7 +14,7 @@ use std::{
     str::FromStr,
 };
 
-use ax_auth::policy::{Field, can, for_role};
+use ax_auth::policy::{Field, can};
 use ax_kernel::{
     ApiProblem,
     actor::{Actor, DataScope, Permission},
@@ -39,7 +39,7 @@ use super::{
     read::scope_filter,
 };
 use crate::{
-    common::{nested, not_object, optional},
+    common::{can_write, nested, not_object, optional},
     org_master::policy,
 };
 
@@ -480,14 +480,6 @@ struct Outcome {
     status: StatusCode,
     result: Value,
     replay: bool,
-}
-
-/// TS `ctx.fieldGrants[field]?.write`.
-fn can_write(actor: &Actor, field: Field) -> bool {
-    for_role(&actor.role_code)
-        .field_grants
-        .get(&field)
-        .is_some_and(|grant| grant.write)
 }
 
 async fn failure(pool: &PgPool, actor: &Actor, outcome: AuditOutcome) -> Result<(), ApiProblem> {

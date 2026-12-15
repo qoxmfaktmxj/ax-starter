@@ -14,9 +14,9 @@ use uuid::Uuid;
 
 use super::{
     lock_hierarchy,
-    service::{Filter, PlanStatus, load_plans, on, parse_id, population},
+    service::{Filter, PlanStatus, load_plans, on, population},
 };
-use crate::org_master::iso;
+use crate::{common::parse_id, org_master::iso};
 
 /// TS `applyDueReorganizations`: 업무 시간대 오늘까지 효력일이 된 예약을 효력일, 확정 시각 순서로 20건까지
 /// 개편안마다 별도 트랜잭션으로 적용한다. 개편안 하나의 오류는 기록만 하고 다음으로 넘어간다. 적용한 건수를
