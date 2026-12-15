@@ -6,8 +6,10 @@ import { corporationCommand } from "../../packages/contracts/corporations";
 import { batchSaveRequest } from "../../packages/contracts/employees";
 import { hrRegisterCommand } from "../../packages/contracts/hr-register";
 import { departmentCommand } from "../../packages/contracts/org-master";
+import { performanceCommand } from "../../packages/contracts/performance";
 import { personnelCommand } from "../../packages/contracts/personnel";
 import { projectCommand } from "../../packages/contracts/projects";
+import { recruitmentCommand } from "../../packages/contracts/recruiting";
 import { reorganizationCommand } from "../../packages/contracts/reorganization";
 import {
   api,
@@ -1784,6 +1786,402 @@ describe("hr.register, personnel.change: command_results 인라인 요청 ID", (
             expect(recorded?.statuses).toContain(b.status);
             expect(orgOutcome(a)).toEqual(orgOutcome(b));
             expect(delta(before, await hrEffects(c))).toEqual(recorded?.effect);
+          }
+        }, 120_000);
+      },
+    );
+});
+
+// recruiting.change(Task 4.5)는 command_results 인라인 멱등이다. 해시 입력은 recruitmentCommand.parse(body)
+// 전체이고 다른 해시는 409 RECRUITMENT_CONFLICT "요청 ID가 다른 내용에 사용되었습니다."다. 같은 계정의 동시 요청은
+// app_users FOR NO KEY UPDATE 행 잠금으로 직렬화된다. 입사(hire)는 그 안에서 `recruiting:<email>` advisory 잠금도
+// 잡는다. performance.*(Task 4.5)는 공통 command()이고 해시 입력은 performanceCommand.safeParse().data 전체다
+// (approvalWrite의 actor 잠금). 시험 조직 코드, 공고 코드, 사번은 RHOF 접두사로 만들고 끝나면 지운다.
+const RP_TAG = "RHOF";
+const RP_USERS = {
+  recruiter: "api-handoff-rct",
+  manager: "api-handoff-prf",
+  evaluator: "api-handoff-eval",
+};
+type RpCase = {
+  operation: string;
+  action: string;
+  path: string;
+  user: keyof typeof RP_USERS;
+  prepare: () => Promise<(requestId: string) => Record<string, unknown>>;
+  changed: (body: Record<string, unknown>) => Record<string, unknown>;
+  digest: (body: Record<string, unknown>) => string;
+  reused: { code: string; message: string };
+};
+const rpClients: Record<keyof typeof RP_USERS, Client> = {} as never;
+const rpActors: Record<keyof typeof RP_USERS, string> = {} as never;
+let rpHome: string;
+let rpToday: string;
+let rpEvaluatorNo: string;
+let rpEvaluator: string;
+const rpTag = () => `${RP_TAG}-${randomUUID().slice(0, 8).toUpperCase()}`;
+function rpPost(side: Side, c: RpCase, body: unknown) {
+  return api.via(side, rpClients[c.user]).request("POST", c.path, body);
+}
+async function rpEffects(c: RpCase) {
+  const postings = `select id from recruitment_postings where code like $3`;
+  const orgs = `select id from organizations where code like $3`;
+  const { rows } = await db.query(
+    `select
+       (select count(*) from recruitment_postings where code like $3)::int as postings,
+       (select count(*) from recruitment_candidates where posting_id in (${postings}))::int as candidates,
+       (select coalesce(sum(row_version), 0) from recruitment_candidates
+          where posting_id in (${postings}))::int as candidateVersions,
+       (select count(*) from employees where employee_no like $3)::int as employees,
+       (select count(*) from performance_cycles where org_id in (${orgs}))::int as cycles,
+       (select coalesce(sum(row_version), 0) from performance_cycles
+          where org_id in (${orgs}))::int as cycleVersions,
+       (select count(*) from performance_reviews where org_id in (${orgs}))::int as reviews,
+       (select coalesce(sum(row_version), 0) from performance_reviews
+          where org_id in (${orgs}))::int as reviewVersions,
+       (select count(*) from audit_events
+          where actor_id = $1 and action = $2 and outcome = 'SUCCESS')::int as audits,
+       (select count(*) from command_results
+          where actor_id = $1 and operation = $4)::int as results`,
+    [rpActors[c.user], c.action, `${RP_TAG}-%`, c.operation],
+  );
+  return rows[0] as Record<string, number>;
+}
+async function rpEmployee(name: string) {
+  const employeeNo = rpTag();
+  const { rows } = await db.query(
+    `insert into employees (employee_no, name, org_id, hire_date)
+     values ($1, $2, $3, '2020-01-01') returning id`,
+    [employeeNo, name, rpHome],
+  );
+  return { id: rows[0].id as string, employeeNo };
+}
+const rpCriteria = [{ name: "인계 기준", description: "인계 설명" }];
+async function rpCycle(beginsOn: string, endsOn: string) {
+  const { rows } = await db.query(
+    `insert into performance_cycles (org_id, title, begins_on, ends_on, criteria)
+     values ($1, '인계 평가', $2, $3, $4) returning id`,
+    [rpHome, beginsOn, endsOn, JSON.stringify(rpCriteria)],
+  );
+  return rows[0].id as string;
+}
+async function rpReview(submitted: boolean) {
+  const cycleId = await rpCycle(rpToday, rpToday);
+  const target = await rpEmployee("인계 평가 대상");
+  const { rows } = await db.query(
+    `insert into performance_reviews
+       (cycle_id, org_id, employee_id, evaluator_id, snapshot, result, submitted_at, row_version)
+     values ($1, $2, $3, $4, $5, $6, case when $7 then now() end, case when $7 then 2 else 1 end)
+     returning id`,
+    [
+      cycleId,
+      rpHome,
+      target.id,
+      rpEvaluator,
+      JSON.stringify({
+        title: "인계 평가",
+        beginsOn: rpToday,
+        endsOn: rpToday,
+        criteria: rpCriteria,
+        employeeNo: target.employeeNo,
+        employeeName: "인계 평가 대상",
+        evaluatorNo: rpEvaluatorNo,
+        evaluatorName: "인계 평가자",
+      }),
+      submitted ? JSON.stringify({ scores: [3], feedback: "인계 의견" }) : null,
+      submitted,
+    ],
+  );
+  return rows[0].id as string;
+}
+async function rpCleanup() {
+  const orgs = `select id from organizations where code like $1`;
+  const postings = `select id from recruitment_postings where code like $1`;
+  const like = [`${RP_TAG}-%`];
+  const names = Object.values(RP_USERS);
+  await db.query(
+    `delete from performance_reviews where org_id in (${orgs})`,
+    like,
+  );
+  await db.query(
+    `delete from performance_cycles where org_id in (${orgs})`,
+    like,
+  );
+  await db.query(
+    `delete from recruitment_candidates where posting_id in (${postings})`,
+    like,
+  );
+  await db.query(`delete from recruitment_postings where code like $1`, like);
+  await db.query(
+    `delete from command_results where actor_id in (
+       select id from app_users where issuer = 'local-password' and subject = any($1))`,
+    [names],
+  );
+  await db.query(
+    `delete from app_users where issuer = 'local-password' and subject = any($1)`,
+    [names],
+  );
+  await db.query(`delete from "user" where username = any($1)`, [names]);
+  await db.query(
+    `delete from employees where employee_no like $1 or org_id in (${orgs})`,
+    like,
+  );
+  await db.query(`delete from organizations where code like $1`, like);
+}
+const recruitingReused = {
+  code: "RECRUITMENT_CONFLICT",
+  message: "요청 ID가 다른 내용에 사용되었습니다.",
+};
+const recruitingDigest = (b: Record<string, unknown>) =>
+  sha256(recruitmentCommand.parse(b));
+const performanceDigest = (b: Record<string, unknown>) =>
+  sha256(performanceCommand.parse(b));
+const rpCases: RpCase[] = [
+  {
+    operation: "recruiting.change",
+    action: "recruiting.createPosting",
+    path: "/api/recruiting",
+    user: "recruiter",
+    prepare: async () => {
+      const code = ` ${rpTag().toLowerCase()} `;
+      return (requestId) => ({
+        action: "createPosting",
+        requestId,
+        orgId: rpHome,
+        code,
+        title: " 인계 공고 ",
+        position: "담당",
+      });
+    },
+    changed: (body) => ({ ...body, title: "다른 공고" }),
+    digest: recruitingDigest,
+    reused: recruitingReused,
+  },
+  {
+    operation: "recruiting.change",
+    action: "recruiting.hire",
+    path: "/api/recruiting",
+    user: "recruiter",
+    prepare: async () => {
+      const code = rpTag();
+      const { rows } = await db.query(
+        `with posting as (
+           insert into recruitment_postings (code, title, position, org_id)
+           values ($1, '인계 공고', '담당', $2) returning id)
+         insert into recruitment_candidates (posting_id, name, email, stage, interview_at)
+         select id, '인계 지원자', $3, 'PASSED', timestamptz '2024-02-12 01:30:00+00'
+         from posting returning id`,
+        [code, rpHome, `${code.toLowerCase()}@example.test`],
+      );
+      const candidateId = rows[0].id as string;
+      const employeeNo = ` ${rpTag().toLowerCase()} `;
+      return (requestId) => ({
+        action: "hire",
+        candidateId,
+        rowVersion: 1,
+        requestId,
+        hireDate: "2024-02-13",
+        employeeNo,
+      });
+    },
+    changed: (body) => ({ ...body, hireDate: "2024-02-14" }),
+    digest: recruitingDigest,
+    reused: recruitingReused,
+  },
+  {
+    operation: "performance.saveCycle",
+    action: "performance.saveCycle",
+    path: "/api/performance",
+    user: "manager",
+    prepare: async () => (requestId) => ({
+      action: "saveCycle",
+      requestId,
+      id: null,
+      rowVersion: null,
+      orgId: rpHome,
+      title: " 인계 평가 ",
+      beginsOn: rpToday,
+      endsOn: rpToday,
+      criteria: [{ name: " 인계 기준 ", description: "인계 설명" }],
+    }),
+    changed: (body) => ({ ...body, title: "다른 평가" }),
+    digest: performanceDigest,
+    reused: commandReused,
+  },
+  {
+    operation: "performance.assign",
+    action: "performance.assign",
+    path: "/api/performance",
+    user: "manager",
+    prepare: async () => {
+      const cycleId = await rpCycle(rpToday, rpToday);
+      const target = await rpEmployee("인계 배정 대상");
+      return (requestId) => ({
+        action: "assign",
+        requestId,
+        cycleId,
+        rowVersion: null,
+        employeeNo: ` ${target.employeeNo} `,
+        evaluatorNo: rpEvaluatorNo,
+      });
+    },
+    changed: (body) => ({ ...body, rowVersion: 1 }),
+    digest: performanceDigest,
+    reused: commandReused,
+  },
+  {
+    operation: "performance.submit",
+    action: "performance.submit",
+    path: "/api/performance",
+    user: "evaluator",
+    prepare: async () => {
+      const id = await rpReview(false);
+      return (requestId) => ({
+        action: "submit",
+        requestId,
+        id,
+        rowVersion: 1,
+        scores: [3],
+        feedback: " 인계 의견 ",
+      });
+    },
+    changed: (body) => ({ ...body, scores: [4] }),
+    digest: performanceDigest,
+    reused: commandReused,
+  },
+  {
+    operation: "performance.finalize",
+    action: "performance.finalize",
+    path: "/api/performance",
+    user: "manager",
+    prepare: async () => {
+      const id = await rpReview(true);
+      return (requestId) => ({
+        action: "finalize",
+        requestId,
+        id,
+        rowVersion: 2,
+      });
+    },
+    changed: (body) => ({ ...body, rowVersion: 3 }),
+    digest: performanceDigest,
+    reused: commandReused,
+  },
+];
+const rpBaseline = new Map<
+  RpCase,
+  { effect: Record<string, number>; statuses: number[] }
+>();
+
+describe("recruiting.change, performance.*: 요청 ID 인계", () => {
+  beforeAll(async () => {
+    await rpCleanup();
+    rpHome = (
+      await db.query(
+        `insert into organizations (code, name) values ($1, '인계 채용 평가 조직') returning id`,
+        [`${RP_TAG}-HOME`],
+      )
+    ).rows[0].id;
+    const manager = await rpEmployee("인계 평가 관리자");
+    const evaluator = await rpEmployee("인계 평가자");
+    rpEvaluator = evaluator.id;
+    rpEvaluatorNo = evaluator.employeeNo;
+    const accounts: [keyof typeof RP_USERS, string, string, string?][] = [
+      ["recruiter", "HR_ADMIN", "ALL"],
+      ["manager", "HR_ADMIN", "ORG", manager.id],
+      ["evaluator", "ORG_MANAGER", "ORG", evaluator.id],
+    ];
+    for (const [key, role, dataScope, employeeId] of accounts) {
+      rpClients[key] = await api.createUser({
+        username: RP_USERS[key],
+        role,
+        orgId: rpHome,
+        dataScope,
+        employeeId,
+      });
+      rpActors[key] = (
+        await db.query(
+          `select id from app_users where issuer = 'local-password' and subject = $1`,
+          [RP_USERS[key]],
+        )
+      ).rows[0].id;
+    }
+    const workspace = await api
+      .via("next", rpClients.manager)
+      .request("GET", "/api/performance");
+    expect(workspace.status).toBe(200);
+    rpToday = (workspace.body as { today: string }).today;
+  });
+  afterAll(rpCleanup);
+
+  for (const c of rpCases)
+    it(`Next 단독 ${c.action}: 재전송, 동시 요청, 다른 본문`, async () => {
+      const single = await c.prepare();
+      const requestId = randomUUID();
+      const before = await rpEffects(c);
+      const first = await rpPost("next", c, single(requestId));
+      expect(first.status, JSON.stringify(first.body)).toBe(200);
+      const effect = delta(before, await rpEffects(c));
+      expect(effect.audits).toBe(1);
+      expect(effect.results).toBe(1);
+      const { rows } = await db.query(
+        `select payload_hash from command_results
+          where actor_id = $1 and operation = $2 and idempotency_key = $3`,
+        [rpActors[c.user], c.operation, requestId],
+      );
+      expect(rows[0]?.payload_hash).toBe(c.digest(single(requestId)));
+      const again = await rpPost("next", c, single(requestId));
+      expect(orgOutcome(again)).toEqual(orgOutcome(first));
+      expect(delta(before, await rpEffects(c))).toEqual(effect);
+
+      const pair = await c.prepare();
+      const pairId = randomUUID();
+      const pairBefore = await rpEffects(c);
+      const [a, b] = await Promise.all([
+        rpPost("next", c, pair(pairId)),
+        rpPost("next", c, pair(pairId)),
+      ]);
+      expect(orgOutcome(a)).toEqual(orgOutcome(b));
+      expect(delta(pairBefore, await rpEffects(c))).toEqual(effect);
+      rpBaseline.set(c, { effect, statuses: [a.status, b.status] });
+
+      const reused = await rpPost("next", c, c.changed(single(requestId)));
+      expect(orgOutcome(reused)).toEqual({ status: 409, body: c.reused });
+    });
+
+  for (const c of rpCases)
+    describe.skipIf(!onRust(c.path))(
+      `Next와 Rust 인계 ${c.action} (${c.path}가 rust일 때)`,
+      () => {
+        it("Next가 저장한 대문자 요청 ID를 Rust가 그대로 찾고 다른 본문은 409다", async () => {
+          const { effect } = rpBaseline.get(c) ?? {};
+          expect(effect).toBeDefined();
+          const body = await c.prepare();
+          const requestId = randomUUID().toUpperCase();
+          const before = await rpEffects(c);
+          const first = await rpPost("next", c, body(requestId));
+          const replay = await rpPost("rust", c, body(requestId));
+          expect(orgOutcome(replay)).toEqual(orgOutcome(first));
+          expect(delta(before, await rpEffects(c))).toEqual(effect);
+          const reused = await rpPost("rust", c, c.changed(body(requestId)));
+          expect(orgOutcome(reused)).toEqual({ status: 409, body: c.reused });
+        });
+
+        it(`같은 요청을 Next와 Rust에 동시에 ${ROUNDS}회`, async () => {
+          const recorded = rpBaseline.get(c);
+          expect(recorded).toBeDefined();
+          for (let round = 0; round < ROUNDS; round++) {
+            const body = await c.prepare();
+            const requestId = randomUUID();
+            const before = await rpEffects(c);
+            const [a, b] = await Promise.all([
+              rpPost("next", c, body(requestId)),
+              rpPost("rust", c, body(requestId)),
+            ]);
+            expect(recorded?.statuses).toContain(a.status);
+            expect(recorded?.statuses).toContain(b.status);
+            expect(orgOutcome(a)).toEqual(orgOutcome(b));
+            expect(delta(before, await rpEffects(c))).toEqual(recorded?.effect);
           }
         }, 120_000);
       },
