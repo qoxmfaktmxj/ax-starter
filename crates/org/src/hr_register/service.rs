@@ -19,7 +19,7 @@ use ax_kernel::{
 };
 use axum::http::StatusCode;
 use serde::Serialize;
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 use sqlx::PgPool;
 use time::OffsetDateTime;
 use utoipa::ToSchema;
@@ -155,29 +155,21 @@ pub struct HrAppointment {
     after: Value,
 }
 
-/// `z.string().trim().min(1).max(20).regex(/^[A-Za-z0-9_-]+$/).transform(toUpperCase)`. 길이와 정규식 실패를
-/// 함께 낸다(빈 값은 min과 regex 둘 다).
-fn basis_code(f: &mut Fields<'_>, key: &str) -> Option<String> {
-    let value = js_trim(f.string(key)?);
-    let length = value.chars().count();
-    let mut ok = true;
-    if length < 1 {
-        f.fail(key, "Too small: expected string to have >=1 characters");
-        ok = false;
-    }
-    if length > 20 {
-        f.fail(key, "Too big: expected string to have <=20 characters");
-        ok = false;
-    }
+/// `z.string().trim().min(1).max(20).regex(/^[A-Za-z0-9_-]+$/).transform(toUpperCase)`. 길이는
+/// `Fields::trimmed`가 내고, 문자열이면 길이와 별개로 trim한 값의 정규식 실패도 함께 낸다(빈 값은 min과
+/// regex 둘 다).
+fn basis_code(f: &mut Fields<'_>, object: &Map<String, Value>, key: &str) -> Option<String> {
+    let sized = f.trimmed(key, 1, 20);
+    let value = js_trim(object.get(key)?.as_str()?);
     let pattern = !value.is_empty()
         && value
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-');
     if !pattern {
         f.fail(key, format!("Invalid string: must match pattern {CODE}"));
-        ok = false;
+        return None;
     }
-    ok.then(|| value.to_ascii_uppercase())
+    sized.map(|code| code.to_ascii_uppercase())
 }
 
 impl HrRegisterCommand {
@@ -189,7 +181,7 @@ impl HrRegisterCommand {
             Some("createBasis") => {
                 let request_id = f.uuid("requestId");
                 let kind = f.one_of("kind", KINDS);
-                let code = basis_code(&mut f, "code");
+                let code = basis_code(&mut f, object, "code");
                 let name = f.trimmed("name", 1, 50);
                 f.strict(&["action", "requestId", "kind", "code", "name"]);
                 f.finish(|| {

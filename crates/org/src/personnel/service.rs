@@ -236,24 +236,16 @@ fn has_id_number(text: &str) -> bool {
         })
 }
 
-/// `title`: `z.string().trim().min(1).max(100).refine(식별번호 아님)`. 길이와 refine 실패를 함께 낸다.
-fn title(f: &mut Fields<'_>, key: &str) -> Option<String> {
-    let value = js_trim(f.string(key)?);
-    let length = value.chars().count();
-    let mut ok = true;
-    if length < 1 {
-        f.fail(key, "Too small: expected string to have >=1 characters");
-        ok = false;
-    }
-    if length > 100 {
-        f.fail(key, "Too big: expected string to have <=100 characters");
-        ok = false;
-    }
+/// `title`: `z.string().trim().min(1).max(100).refine(식별번호 아님)`. 길이는 `Fields::trimmed`가 내고,
+/// 문자열이면 길이와 별개로 trim한 값의 refine 실패도 함께 낸다.
+fn title(f: &mut Fields<'_>, object: &Map<String, Value>, key: &str) -> Option<String> {
+    let sized = f.trimmed(key, 1, 100);
+    let value = js_trim(object.get(key)?.as_str()?);
     if has_id_number(value) {
         f.fail(key, ID_NUMBER);
-        ok = false;
+        return None;
     }
-    ok.then(|| value.to_owned())
+    sized
 }
 
 /// `.nullable()`: null은 그대로, 나머지는 `read`.
@@ -291,8 +283,8 @@ fn phone(f: &mut Fields<'_>, key: &str) -> Option<String> {
 fn details(h: &mut Fields<'_>, object: &Map<String, Value>) -> Option<PersonnelDetails> {
     match object.get("kind").and_then(Value::as_str) {
         Some("CAREER") => {
-            let employer = title(h, "employer");
-            let position = title(h, "position");
+            let employer = title(h, object, "employer");
+            let position = title(h, object, "position");
             let from = h.iso_date("from");
             let to = nullable(object.get("to"), || h.iso_date("to"));
             h.strict(&["kind", "employer", "position", "from", "to"]);
@@ -312,7 +304,7 @@ fn details(h: &mut Fields<'_>, object: &Map<String, Value>) -> Option<PersonnelD
             })
         }
         Some("EDUCATION") => {
-            let school = title(h, "school");
+            let school = title(h, object, "school");
             let level = h.one_of(
                 "level",
                 &[
@@ -324,7 +316,7 @@ fn details(h: &mut Fields<'_>, object: &Map<String, Value>) -> Option<PersonnelD
                     "OTHER",
                 ],
             );
-            let major = nullable(object.get("major"), || title(h, "major"));
+            let major = nullable(object.get("major"), || title(h, object, "major"));
             let year = h.int("year", 1900.0, Some(2100.0));
             h.strict(&["kind", "school", "level", "major", "year"]);
             Some(PersonnelDetails::Education {
@@ -335,8 +327,8 @@ fn details(h: &mut Fields<'_>, object: &Map<String, Value>) -> Option<PersonnelD
             })
         }
         Some(kind @ ("CERTIFICATE" | "REWARD")) => {
-            let title_value = title(h, "title");
-            let issuer = title(h, "issuer");
+            let title_value = title(h, object, "title");
+            let issuer = title(h, object, "issuer");
             let date = h.iso_date("date");
             h.strict(&["kind", "title", "issuer", "date"]);
             let (title, issuer, date) = (title_value?, issuer?, date?);
