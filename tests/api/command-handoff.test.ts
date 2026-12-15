@@ -4,7 +4,9 @@ import { z } from "zod";
 import { chatCommand } from "../../packages/contracts/chat";
 import { corporationCommand } from "../../packages/contracts/corporations";
 import { batchSaveRequest } from "../../packages/contracts/employees";
+import { hrRegisterCommand } from "../../packages/contracts/hr-register";
 import { departmentCommand } from "../../packages/contracts/org-master";
+import { personnelCommand } from "../../packages/contracts/personnel";
 import { projectCommand } from "../../packages/contracts/projects";
 import { reorganizationCommand } from "../../packages/contracts/reorganization";
 import {
@@ -1484,6 +1486,304 @@ describe("employee.batch: command_results 인라인 요청 ID", () => {
             expect(recorded?.statuses).toContain(b.status);
             expect(orgOutcome(a)).toEqual(orgOutcome(b));
             expect(delta(before, await empEffects())).toEqual(recorded?.effect);
+          }
+        }, 120_000);
+      },
+    );
+});
+
+// hr.register와 personnel.change(Task 4.4)는 command_results 인라인 멱등이다. 해시 입력은 각각
+// hrRegisterCommand.parse(body), personnelCommand.parse(body) 전체다. 다른 해시는 hr.register가 409
+// IDEMPOTENCY_KEY_REUSED "같은 요청 ID에 다른 내용이 있습니다", personnel.change가 409 PERSONNEL_CONFLICT
+// "요청 ID가 다른 내용에 사용되었습니다."다. 같은 계정의 동시 요청은 app_users FOR NO KEY UPDATE 행 잠금으로
+// 직렬화된다(advisory 잠금 없음). 시험 조직 코드, 사번, 기준 코드는 HOFH 접두사로 만들고 끝나면 지운다.
+const HR_USER = "api-handoff-hr";
+const HR_TAG = "HOFH";
+type HrCase = {
+  operation: string;
+  action: string;
+  path: string;
+  prepare: () => Promise<(requestId: string) => Record<string, unknown>>;
+  changed: (body: Record<string, unknown>) => Record<string, unknown>;
+  digest: (body: Record<string, unknown>) => string;
+  reused: { code: string; message: string };
+};
+let hrClient: Client;
+let hrActor: string;
+let hrHome: string;
+let hrMoved: string;
+let hrReason: string;
+let hrToday: string;
+const hrTag = () => `${HR_TAG}-${randomUUID().slice(0, 8).toUpperCase()}`;
+function hrPost(side: Side, path: string, body: unknown) {
+  return api.via(side, hrClient).request("POST", path, body);
+}
+async function hrEffects(c: HrCase) {
+  const employees = `select id from employees where org_id in (
+    select id from organizations where code like $3)`;
+  const { rows } = await db.query(
+    `select
+       (select count(*) from hr_basis where code like $3)::int as basis,
+       (select count(*) from hr_appointments where employee_id in (${employees}))::int as appointments,
+       (select coalesce(sum(row_version), 0) from employees where id in (${employees}))::int as versions,
+       (select count(*) from personnel_records where employee_id in (${employees}))::int as records,
+       (select coalesce(sum(row_version), 0) from personnel_records
+          where employee_id in (${employees}))::int as recordVersions,
+       (select count(*) from audit_events
+          where actor_id = $1 and action = $2 and outcome = 'SUCCESS')::int as audits,
+       (select count(*) from command_results
+          where actor_id = $1 and operation = $4)::int as results`,
+    [hrActor, c.action, `${HR_TAG}-%`, c.operation],
+  );
+  return rows[0] as Record<string, number>;
+}
+async function hrEmployee() {
+  const { rows } = await db.query(
+    `insert into employees (employee_no, name, org_id, hire_date, position)
+     values ($1, '인계 인사 사원', $2, '2020-01-01', '담당') returning id`,
+    [hrTag(), hrHome],
+  );
+  return rows[0].id as string;
+}
+async function hrCleanup() {
+  const employees = `select id from employees where org_id in (
+    select id from organizations where code like $1)`;
+  const like = [`${HR_TAG}-%`];
+  await db.query(
+    `delete from personnel_records where employee_id in (${employees})`,
+    like,
+  );
+  await db.query(
+    `delete from hr_appointments where employee_id in (${employees})`,
+    like,
+  );
+  await db.query(`delete from hr_basis where code like $1`, like);
+  await db.query(
+    `delete from command_results where actor_id in (
+       select id from app_users where issuer = 'local-password' and subject = $1)`,
+    [HR_USER],
+  );
+  await db.query(
+    `delete from app_users where issuer = 'local-password' and subject = $1`,
+    [HR_USER],
+  );
+  await db.query(`delete from "user" where username = $1`, [HR_USER]);
+  await db.query(`delete from employees where id in (${employees})`, like);
+  await db.query(`delete from organizations where code like $1`, like);
+}
+const personnelReused = {
+  code: "PERSONNEL_CONFLICT",
+  message: "요청 ID가 다른 내용에 사용되었습니다.",
+};
+const hrDigest = (b: Record<string, unknown>) =>
+  sha256(hrRegisterCommand.parse(b));
+const personnelDigest = (b: Record<string, unknown>) =>
+  sha256(personnelCommand.parse(b));
+const career = {
+  kind: "CAREER",
+  employer: "인계 근무처",
+  position: "담당",
+  from: "2016-01-01",
+  to: null,
+};
+const hrCases: HrCase[] = [
+  {
+    operation: "hr.register",
+    action: "hr.register.basis.create",
+    path: "/api/hr-register",
+    prepare: async () => {
+      const code = hrTag().toLowerCase();
+      return (requestId) => ({
+        action: "createBasis",
+        requestId,
+        kind: "GRADE",
+        code: ` ${code} `,
+        name: "인계 직급",
+      });
+    },
+    changed: (body) => ({ ...body, name: "다른 직급" }),
+    digest: hrDigest,
+    reused: updateReused,
+  },
+  {
+    operation: "hr.register",
+    action: "hr.register.appointment.apply",
+    path: "/api/hr-register",
+    prepare: async () => {
+      const employeeId = await hrEmployee();
+      return (requestId) => ({
+        action: "applyAppointment",
+        requestId,
+        employeeId,
+        rowVersion: 1,
+        effectiveDate: hrToday,
+        orgId: hrMoved,
+        gradeId: null,
+        positionId: null,
+        reasonId: hrReason,
+      });
+    },
+    changed: (body) => ({ ...body, rowVersion: 2 }),
+    digest: hrDigest,
+    reused: updateReused,
+  },
+  {
+    operation: "personnel.change",
+    action: "personnel.create",
+    path: "/api/personnel",
+    prepare: async () => {
+      const employeeId = await hrEmployee();
+      return (requestId) => ({
+        action: "create",
+        requestId,
+        employeeId,
+        details: { ...career, employer: " 인계 근무처 " },
+        source: "EMPLOYEE_STATEMENT",
+      });
+    },
+    changed: (body) => ({ ...body, source: "HR_RECORD" }),
+    digest: personnelDigest,
+    reused: personnelReused,
+  },
+  {
+    operation: "personnel.change",
+    action: "personnel.approve",
+    path: "/api/personnel",
+    prepare: async () => {
+      const employeeId = await hrEmployee();
+      const { rows } = await db.query(
+        `insert into personnel_records (employee_id, kind, details, source, created_by)
+         values ($1, 'CAREER', $2, 'HR_RECORD', $3) returning id`,
+        [employeeId, career, hrActor],
+      );
+      const recordId = rows[0].id as string;
+      return (requestId) => ({
+        action: "approve",
+        requestId,
+        recordId,
+        rowVersion: 1,
+      });
+    },
+    changed: (body) => ({ ...body, action: "discard" }),
+    digest: personnelDigest,
+    reused: personnelReused,
+  },
+];
+const hrBaseline = new Map<
+  HrCase,
+  { effect: Record<string, number>; statuses: number[] }
+>();
+
+describe("hr.register, personnel.change: command_results 인라인 요청 ID", () => {
+  beforeAll(async () => {
+    await hrCleanup();
+    const org = async (code: string, name: string) =>
+      (
+        await db.query(
+          `insert into organizations (code, name) values ($1, $2) returning id`,
+          [code, name],
+        )
+      ).rows[0].id as string;
+    hrHome = await org(`${HR_TAG}-HOME`, "인계 인사 조직");
+    hrMoved = await org(`${HR_TAG}-MOVED`, "인계 발령 조직");
+    hrReason = (
+      await db.query(
+        `insert into hr_basis (kind, code, name) values ('REASON', $1, '인계 사유') returning id`,
+        [`${HR_TAG}-REASON`],
+      )
+    ).rows[0].id;
+    hrClient = await api.createUser({
+      username: HR_USER,
+      role: "HR_ADMIN",
+      orgId: hrHome,
+      dataScope: "ALL",
+    });
+    hrActor = (
+      await db.query(
+        `select id from app_users where issuer = 'local-password' and subject = $1`,
+        [HR_USER],
+      )
+    ).rows[0].id;
+    const register = await api
+      .via("next", hrClient)
+      .request("GET", "/api/hr-register");
+    expect(register.status).toBe(200);
+    hrToday = (register.body as { effectiveDate: string }).effectiveDate;
+  });
+  afterAll(hrCleanup);
+
+  for (const c of hrCases)
+    it(`Next 단독 ${c.action}: 재전송, 동시 요청, 다른 본문`, async () => {
+      const single = await c.prepare();
+      const requestId = randomUUID();
+      const before = await hrEffects(c);
+      const first = await hrPost("next", c.path, single(requestId));
+      expect(first.status, JSON.stringify(first.body)).toBe(200);
+      const effect = delta(before, await hrEffects(c));
+      expect(effect.audits).toBe(1);
+      expect(effect.results).toBe(1);
+      const { rows } = await db.query(
+        `select payload_hash from command_results
+          where actor_id = $1 and operation = $2 and idempotency_key = $3`,
+        [hrActor, c.operation, requestId],
+      );
+      expect(rows[0]?.payload_hash).toBe(c.digest(single(requestId)));
+      const again = await hrPost("next", c.path, single(requestId));
+      expect(orgOutcome(again)).toEqual(orgOutcome(first));
+      expect(delta(before, await hrEffects(c))).toEqual(effect);
+
+      const pair = await c.prepare();
+      const pairId = randomUUID();
+      const pairBefore = await hrEffects(c);
+      const [a, b] = await Promise.all([
+        hrPost("next", c.path, pair(pairId)),
+        hrPost("next", c.path, pair(pairId)),
+      ]);
+      expect(orgOutcome(a)).toEqual(orgOutcome(b));
+      expect(delta(pairBefore, await hrEffects(c))).toEqual(effect);
+      hrBaseline.set(c, { effect, statuses: [a.status, b.status] });
+
+      const reused = await hrPost("next", c.path, c.changed(single(requestId)));
+      expect(orgOutcome(reused)).toEqual({ status: 409, body: c.reused });
+    });
+
+  for (const c of hrCases)
+    describe.skipIf(!onRust(c.path))(
+      `Next와 Rust 인계 ${c.action} (${c.path}가 rust일 때)`,
+      () => {
+        it("Next가 저장한 대문자 요청 ID를 Rust가 그대로 찾고 다른 본문은 409다", async () => {
+          const { effect } = hrBaseline.get(c) ?? {};
+          expect(effect).toBeDefined();
+          const body = await c.prepare();
+          const requestId = randomUUID().toUpperCase();
+          const before = await hrEffects(c);
+          const first = await hrPost("next", c.path, body(requestId));
+          const replay = await hrPost("rust", c.path, body(requestId));
+          expect(orgOutcome(replay)).toEqual(orgOutcome(first));
+          expect(delta(before, await hrEffects(c))).toEqual(effect);
+          const reused = await hrPost(
+            "rust",
+            c.path,
+            c.changed(body(requestId)),
+          );
+          expect(orgOutcome(reused)).toEqual({ status: 409, body: c.reused });
+        });
+
+        it(`같은 요청을 Next와 Rust에 동시에 ${ROUNDS}회`, async () => {
+          const recorded = hrBaseline.get(c);
+          expect(recorded).toBeDefined();
+          for (let round = 0; round < ROUNDS; round++) {
+            const body = await c.prepare();
+            const requestId = randomUUID();
+            const before = await hrEffects(c);
+            const [a, b] = await Promise.all([
+              hrPost("next", c.path, body(requestId)),
+              hrPost("rust", c.path, body(requestId)),
+            ]);
+            expect(recorded?.statuses).toContain(a.status);
+            expect(recorded?.statuses).toContain(b.status);
+            expect(orgOutcome(a)).toEqual(orgOutcome(b));
+            expect(delta(before, await hrEffects(c))).toEqual(recorded?.effect);
           }
         }, 120_000);
       },
