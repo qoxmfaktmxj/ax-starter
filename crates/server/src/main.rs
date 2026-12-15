@@ -28,6 +28,7 @@ fn modules() -> OpenApiRouter<AppState> {
         .merge(ax_groupware::chat::live_router())
         .merge(ax_ops::router())
         .merge(ax_org::router())
+        .merge(ax_time::router())
 }
 
 /// 업로드 계층(`layers::upload`)을 이미 씌운 업무 라우터. `layers::standard` 밖에서 합친다.

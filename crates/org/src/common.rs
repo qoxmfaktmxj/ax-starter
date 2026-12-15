@@ -2,12 +2,13 @@
 
 use ax_auth::policy::{Field, for_role};
 use ax_kernel::{
-    ApiProblem,
     actor::Actor,
     validate::{Fields, js_trim, received},
 };
 use serde_json::{Map, Value};
-use uuid::Uuid;
+
+// 이미 검사한 UUID 문자열의 SQL 인자와 `row_version + 1`은 다른 크레이트도 쓰는 커널 조각이다.
+pub(crate) use ax_kernel::{validate::parse_id, version::next as next_version};
 
 const CODE: &str = "/^[A-Za-z0-9_-]+$/";
 /// 사번 정규식 원문(`employeeValues.shape.employeeNo`).
@@ -72,11 +73,6 @@ pub(crate) fn upper_code(
     sized.map(|code| code.to_ascii_uppercase())
 }
 
-/// 이미 검사한 UUID 문자열을 SQL 인자로 바꾼다. 실패하면 TS의 DB 오류처럼 500이다.
-pub(crate) fn parse_id(raw: &str) -> Result<Uuid, ApiProblem> {
-    Uuid::parse_str(raw).map_err(|_| ApiProblem::internal())
-}
-
 /// TS `ctx.fieldGrants[field]?.write`.
 pub(crate) fn can_write(actor: &Actor, field: Field) -> bool {
     for_role(&actor.role_code)
@@ -91,9 +87,4 @@ pub(crate) fn is_employee_no(text: &str) -> bool {
         && text
             .bytes()
             .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'-')
-}
-
-/// `row_version + 1`. integer 열 한계를 넘으면 TS도 DB 오류(500)다.
-pub(crate) fn next_version(version: i32) -> Result<i32, ApiProblem> {
-    version.checked_add(1).ok_or_else(ApiProblem::internal)
 }

@@ -295,9 +295,11 @@ dependencies = [
 name = "ax-rules"
 version = "0.1.0"
 dependencies = [
+ "ax-kernel",
  "indexmap 2.14.2",
  "serde",
  "serde_json",
+ "time",
  "utoipa",
 ]
 
@@ -312,6 +314,7 @@ dependencies = [
  "ax-ops",
  "ax-org",
  "ax-pay",
+ "ax-time",
  "axum",
  "form_urlencoded",
  "serde",
@@ -321,6 +324,23 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
+ "utoipa",
+ "utoipa-axum",
+ "uuid",
+]
+
+[[package]]
+name = "ax-time"
+version = "0.1.0"
+dependencies = [
+ "ax-auth",
+ "ax-kernel",
+ "ax-rules",
+ "axum",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "time",
  "utoipa",
  "utoipa-axum",
  "uuid",

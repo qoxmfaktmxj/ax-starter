@@ -8,8 +8,10 @@ publish = false
 workspace = true
 
 [dependencies]
+ax-kernel = { path = "../kernel" }
 indexmap = "2"
 serde = { version = "1", features = ["derive"] }
+time = { version = "0.3", features = ["macros", "parsing"] }
 utoipa = { version = "5", features = ["uuid"] }
 
 [dev-dependencies]

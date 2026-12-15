@@ -1,0 +1,1950 @@
+{
+ "source": "scripts/rule-vectors.mjs day-work",
+ "shiftDay": [
+  {
+   "day": "2026-11-30",
+   "delta": -1,
+   "result": "2026-11-29"
+  },
+  {
+   "day": "2026-11-30",
+   "delta": 1,
+   "result": "2026-12-01"
+  },
+  {
+   "day": "2026-11-30",
+   "delta": 0,
+   "result": "2026-11-30"
+  },
+  {
+   "day": "2026-11-30",
+   "delta": 31,
+   "result": "2026-12-31"
+  },
+  {
+   "day": "2026-11-30",
+   "delta": -366,
+   "result": "2025-11-29"
+  },
+  {
+   "day": "2027-01-01",
+   "delta": -1,
+   "result": "2026-12-31"
+  },
+  {
+   "day": "2027-01-01",
+   "delta": 1,
+   "result": "2027-01-02"
+  },
+  {
+   "day": "2027-01-01",
+   "delta": 0,
+   "result": "2027-01-01"
+  },
+  {
+   "day": "2027-01-01",
+   "delta": 31,
+   "result": "2027-02-01"
+  },
+  {
+   "day": "2027-01-01",
+   "delta": -366,
+   "result": "2025-12-31"
+  },
+  {
+   "day": "2024-02-29",
+   "delta": -1,
+   "result": "2024-02-28"
+  },
+  {
+   "day": "2024-02-29",
+   "delta": 1,
+   "result": "2024-03-01"
+  },
+  {
+   "day": "2024-02-29",
+   "delta": 0,
+   "result": "2024-02-29"
+  },
+  {
+   "day": "2024-02-29",
+   "delta": 31,
+   "result": "2024-03-31"
+  },
+  {
+   "day": "2024-02-29",
+   "delta": -366,
+   "result": "2023-02-28"
+  },
+  {
+   "day": "2024-12-31",
+   "delta": -1,
+   "result": "2024-12-30"
+  },
+  {
+   "day": "2024-12-31",
+   "delta": 1,
+   "result": "2025-01-01"
+  },
+  {
+   "day": "2024-12-31",
+   "delta": 0,
+   "result": "2024-12-31"
+  },
+  {
+   "day": "2024-12-31",
+   "delta": 31,
+   "result": "2025-01-31"
+  },
+  {
+   "day": "2024-12-31",
+   "delta": -366,
+   "result": "2023-12-31"
+  },
+  {
+   "day": "2026-03-01",
+   "delta": -1,
+   "result": "2026-02-28"
+  },
+  {
+   "day": "2026-03-01",
+   "delta": 1,
+   "result": "2026-03-02"
+  },
+  {
+   "day": "2026-03-01",
+   "delta": 0,
+   "result": "2026-03-01"
+  },
+  {
+   "day": "2026-03-01",
+   "delta": 31,
+   "result": "2026-04-01"
+  },
+  {
+   "day": "2026-03-01",
+   "delta": -366,
+   "result": "2025-02-28"
+  },
+  {
+   "day": "1900-01-01",
+   "delta": -1,
+   "result": "1899-12-31"
+  },
+  {
+   "day": "1900-01-01",
+   "delta": 1,
+   "result": "1900-01-02"
+  },
+  {
+   "day": "1900-01-01",
+   "delta": 0,
+   "result": "1900-01-01"
+  },
+  {
+   "day": "1900-01-01",
+   "delta": 31,
+   "result": "1900-02-01"
+  },
+  {
+   "day": "1900-01-01",
+   "delta": -366,
+   "result": "1898-12-31"
+  },
+  {
+   "day": "9998-12-31",
+   "delta": -1,
+   "result": "9998-12-30"
+  },
+  {
+   "day": "9998-12-31",
+   "delta": 1,
+   "result": "9999-01-01"
+  },
+  {
+   "day": "9998-12-31",
+   "delta": 0,
+   "result": "9998-12-31"
+  },
+  {
+   "day": "9998-12-31",
+   "delta": 31,
+   "result": "9999-01-31"
+  },
+  {
+   "day": "9998-12-31",
+   "delta": -366,
+   "result": "9997-12-30"
+  },
+  {
+   "day": "2023-02-28",
+   "delta": -1,
+   "result": "2023-02-27"
+  },
+  {
+   "day": "2023-02-28",
+   "delta": 1,
+   "result": "2023-03-01"
+  },
+  {
+   "day": "2023-02-28",
+   "delta": 0,
+   "result": "2023-02-28"
+  },
+  {
+   "day": "2023-02-28",
+   "delta": 31,
+   "result": "2023-03-31"
+  },
+  {
+   "day": "2023-02-28",
+   "delta": -366,
+   "result": "2022-02-27"
+  }
+ ],
+ "weekStart": [
+  {
+   "day": "2026-11-30",
+   "result": "2026-11-30"
+  },
+  {
+   "day": "2027-01-01",
+   "result": "2026-12-28"
+  },
+  {
+   "day": "2024-02-29",
+   "result": "2024-02-26"
+  },
+  {
+   "day": "2024-12-31",
+   "result": "2024-12-30"
+  },
+  {
+   "day": "2026-03-01",
+   "result": "2026-02-23"
+  },
+  {
+   "day": "1900-01-01",
+   "result": "1900-01-01"
+  },
+  {
+   "day": "9998-12-31",
+   "result": "9998-12-28"
+  },
+  {
+   "day": "2023-02-28",
+   "result": "2023-02-27"
+  }
+ ],
+ "monthEnd": [
+  {
+   "day": "2026-11-30",
+   "result": "2026-11-30"
+  },
+  {
+   "day": "2027-01-01",
+   "result": "2027-01-31"
+  },
+  {
+   "day": "2024-02-29",
+   "result": "2024-02-29"
+  },
+  {
+   "day": "2024-12-31",
+   "result": "2024-12-31"
+  },
+  {
+   "day": "2026-03-01",
+   "result": "2026-03-31"
+  },
+  {
+   "day": "1900-01-01",
+   "result": "1900-01-31"
+  },
+  {
+   "day": "9998-12-31",
+   "result": "9998-12-31"
+  },
+  {
+   "day": "2023-02-28",
+   "result": "2023-02-28"
+  },
+  {
+   "day": "2024-02-01",
+   "result": "2024-02-29"
+  },
+  {
+   "day": "2023-02-15",
+   "result": "2023-02-28"
+  }
+ ],
+ "planClock": [
+  {
+   "clock": "09:00",
+   "offset": null,
+   "result": 540
+  },
+  {
+   "clock": "00:30",
+   "offset": 1,
+   "result": 1470
+  },
+  {
+   "clock": "23:59",
+   "offset": 0,
+   "result": 1439
+  },
+  {
+   "clock": "06:00",
+   "offset": 1,
+   "result": 1800
+  }
+ ],
+ "plans": [
+  {
+   "plan": {
+    "from": "2026-11-30",
+    "to": "2026-11-30",
+    "weekdays": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "daysOff": [],
+    "start": "09:00",
+    "end": "18:00",
+    "breakStart": "12:00",
+    "breakEnd": "13:00"
+   },
+   "minutes": 480,
+   "overnight": false
+  },
+  {
+   "plan": {
+    "from": "2026-11-30",
+    "to": "2026-11-30",
+    "weekdays": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "daysOff": [],
+    "start": "09:00",
+    "end": "18:00",
+    "breakStart": null,
+    "breakEnd": null
+   },
+   "minutes": 540,
+   "overnight": false
+  },
+  {
+   "plan": {
+    "from": "2026-12-01",
+    "to": "2026-12-31",
+    "weekdays": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "daysOff": [],
+    "start": "21:00",
+    "end": "06:00",
+    "endDayOffset": 1,
+    "breakStart": "00:30",
+    "breakStartDayOffset": 1,
+    "breakEnd": "01:30",
+    "breakEndDayOffset": 1
+   },
+   "minutes": 480,
+   "overnight": true
+  },
+  {
+   "plan": {
+    "from": "2026-12-31",
+    "to": "2027-01-01",
+    "weekdays": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "daysOff": [],
+    "start": "22:00",
+    "end": "06:00",
+    "endDayOffset": 1,
+    "breakStart": "02:00",
+    "breakStartDayOffset": 1,
+    "breakEnd": "02:30",
+    "breakEndDayOffset": 1
+   },
+   "minutes": 450,
+   "overnight": true
+  },
+  {
+   "plan": {
+    "from": "2026-11-30",
+    "to": "2026-11-30",
+    "weekdays": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "daysOff": [],
+    "start": "23:00",
+    "end": "07:00",
+    "endDayOffset": 1,
+    "breakStart": "23:00",
+    "breakStartDayOffset": 0,
+    "breakEnd": "00:00",
+    "breakEndDayOffset": 1
+   },
+   "minutes": 420,
+   "overnight": true
+  }
+ ],
+ "intervals": [
+  {
+   "events": [
+    {
+     "at": "2026-11-30T00:10:00.000Z",
+     "kind": "IN",
+     "corrected": false
+    },
+    {
+     "at": "2026-11-30T03:00:00.000Z",
+     "kind": "BREAK",
+     "corrected": false
+    },
+    {
+     "at": "2026-11-30T04:00:00.000Z",
+     "kind": "RESUME",
+     "corrected": false
+    },
+    {
+     "at": "2026-11-30T09:10:00.000Z",
+     "kind": "OUT",
+     "corrected": false
+    }
+   ],
+   "result": [
+    {
+     "start": 1795997400000,
+     "end": 1796007600000
+    },
+    {
+     "start": 1796011200000,
+     "end": 1796029800000
+    }
+   ]
+  },
+  {
+   "events": [
+    {
+     "at": "2026-11-30T00:00:00.000Z",
+     "kind": "IN",
+     "corrected": false
+    }
+   ],
+   "result": []
+  },
+  {
+   "events": [],
+   "result": []
+  },
+  {
+   "events": [],
+   "result": []
+  },
+  {
+   "events": [],
+   "result": []
+  },
+  {
+   "events": [],
+   "result": []
+  },
+  {
+   "events": [],
+   "result": []
+  },
+  {
+   "events": [],
+   "result": []
+  },
+  {
+   "events": [],
+   "result": []
+  },
+  {
+   "events": [],
+   "result": []
+  },
+  {
+   "events": [
+    {
+     "at": "2026-11-29T01:00:00.000Z",
+     "kind": "IN",
+     "corrected": false
+    },
+    {
+     "at": "2026-11-29T02:00:00.000Z",
+     "kind": "OUT",
+     "corrected": true
+    }
+   ],
+   "result": [
+    {
+     "start": 1795914000000,
+     "end": 1795917600000
+    }
+   ]
+  },
+  {
+   "events": [
+    {
+     "at": "2026-11-29T01:00:00.000Z",
+     "kind": "IN",
+     "corrected": false
+    },
+    {
+     "at": "2026-11-29T02:00:00.000Z",
+     "kind": "OUT",
+     "corrected": false
+    }
+   ],
+   "result": [
+    {
+     "start": 1795914000000,
+     "end": 1795917600000
+    }
+   ]
+  },
+  {
+   "events": [
+    {
+     "at": "2026-11-29T01:00:00.000Z",
+     "kind": "IN",
+     "corrected": false
+    },
+    {
+     "at": "2026-11-29T02:00:00.000Z",
+     "kind": "OUT",
+     "corrected": false
+    }
+   ],
+   "result": [
+    {
+     "start": 1795914000000,
+     "end": 1795917600000
+    }
+   ]
+  },
+  {
+   "events": [
+    {
+     "at": "2026-11-30T01:00:00.000Z",
+     "kind": "OUT",
+     "corrected": false
+    }
+   ],
+   "result": []
+  },
+  {
+   "events": [],
+   "result": []
+  },
+  {
+   "events": [
+    {
+     "at": "2026-12-01T12:00:00.000Z",
+     "kind": "IN",
+     "corrected": false
+    },
+    {
+     "at": "2026-12-01T15:30:00.000Z",
+     "kind": "BREAK",
+     "corrected": false
+    },
+    {
+     "at": "2026-12-01T16:30:00.000Z",
+     "kind": "RESUME",
+     "corrected": false
+    },
+    {
+     "at": "2026-12-01T21:00:00.000Z",
+     "kind": "OUT",
+     "corrected": false
+    }
+   ],
+   "result": [
+    {
+     "start": 1796126400000,
+     "end": 1796139000000
+    },
+    {
+     "start": 1796142600000,
+     "end": 1796158800000
+    }
+   ]
+  },
+  {
+   "events": [],
+   "result": []
+  },
+  {
+   "events": [],
+   "result": []
+  },
+  {
+   "events": [],
+   "result": []
+  },
+  {
+   "events": [
+    {
+     "at": "2026-12-31T13:00:00.000Z",
+     "kind": "IN",
+     "corrected": false
+    }
+   ],
+   "result": []
+  },
+  {
+   "events": [
+    {
+     "at": "2026-12-31T13:00:00.000Z",
+     "kind": "IN",
+     "corrected": false
+    },
+    {
+     "at": "2026-12-31T17:00:00.000Z",
+     "kind": "BREAK",
+     "corrected": false
+    },
+    {
+     "at": "2026-12-31T17:30:00.000Z",
+     "kind": "RESUME",
+     "corrected": false
+    },
+    {
+     "at": "2026-12-31T21:00:00.000Z",
+     "kind": "OUT",
+     "corrected": false
+    }
+   ],
+   "result": [
+    {
+     "start": 1798722000000,
+     "end": 1798736400000
+    },
+    {
+     "start": 1798738200000,
+     "end": 1798750800000
+    }
+   ]
+  },
+  {
+   "events": [],
+   "result": []
+  },
+  {
+   "events": [
+    {
+     "at": "2026-11-29T20:00:00.000Z",
+     "kind": "IN",
+     "corrected": false
+    },
+    {
+     "at": "2026-11-30T14:30:00.000Z",
+     "kind": "OUT",
+     "corrected": false
+    }
+   ],
+   "result": [
+    {
+     "start": 1795982400000,
+     "end": 1796049000000
+    }
+   ]
+  }
+ ],
+ "compare": [
+  {
+   "date": "2026-11-30",
+   "plan": {
+    "from": "2026-11-30",
+    "to": "2026-11-30",
+    "weekdays": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "daysOff": [],
+    "start": "09:00",
+    "end": "18:00",
+    "breakStart": "12:00",
+    "breakEnd": "13:00"
+   },
+   "events": [
+    {
+     "at": "2026-11-30T00:10:00.000Z",
+     "kind": "IN",
+     "corrected": false
+    },
+    {
+     "at": "2026-11-30T03:00:00.000Z",
+     "kind": "BREAK",
+     "corrected": false
+    },
+    {
+     "at": "2026-11-30T04:00:00.000Z",
+     "kind": "RESUME",
+     "corrected": false
+    },
+    {
+     "at": "2026-11-30T09:10:00.000Z",
+     "kind": "OUT",
+     "corrected": false
+    }
+   ],
+   "prior": null,
+   "now": "2026-11-30T15:00:00.000Z",
+   "regime": null,
+   "serialized": "{\"date\":\"2026-11-30\",\"plan\":{\"from\":\"2026-11-30\",\"to\":\"2026-11-30\",\"weekdays\":[1,2,3,4,5],\"daysOff\":[],\"start\":\"09:00\",\"end\":\"18:00\",\"breakStart\":\"12:00\",\"breakEnd\":\"13:00\"},\"scheduled\":true,\"planned\":480,\"workedMs\":28800000,\"first\":\"2026-11-30T00:10:00.000Z\",\"last\":\"2026-11-30T09:10:00.000Z\",\"status\":\"complete\",\"events\":[{\"at\":\"2026-11-30T00:10:00.000Z\",\"kind\":\"IN\",\"corrected\":false},{\"at\":\"2026-11-30T03:00:00.000Z\",\"kind\":\"BREAK\",\"corrected\":false},{\"at\":\"2026-11-30T04:00:00.000Z\",\"kind\":\"RESUME\",\"corrected\":false},{\"at\":\"2026-11-30T09:10:00.000Z\",\"kind\":\"OUT\",\"corrected\":false}]}"
+  },
+  {
+   "date": "2026-11-30",
+   "plan": {
+    "from": "2026-11-30",
+    "to": "2026-11-30",
+    "weekdays": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "daysOff": [],
+    "start": "09:00",
+    "end": "18:00",
+    "breakStart": "12:00",
+    "breakEnd": "13:00"
+   },
+   "events": [
+    {
+     "at": "2026-11-30T00:00:00.000Z",
+     "kind": "IN",
+     "corrected": false
+    }
+   ],
+   "prior": null,
+   "now": "2026-11-30T15:00:00.000Z",
+   "regime": null,
+   "serialized": "{\"date\":\"2026-11-30\",\"plan\":{\"from\":\"2026-11-30\",\"to\":\"2026-11-30\",\"weekdays\":[1,2,3,4,5],\"daysOff\":[],\"start\":\"09:00\",\"end\":\"18:00\",\"breakStart\":\"12:00\",\"breakEnd\":\"13:00\"},\"scheduled\":true,\"planned\":480,\"workedMs\":0,\"first\":\"2026-11-30T00:00:00.000Z\",\"last\":null,\"status\":\"open\",\"events\":[{\"at\":\"2026-11-30T00:00:00.000Z\",\"kind\":\"IN\",\"corrected\":false}]}"
+  },
+  {
+   "date": "2026-11-29",
+   "plan": null,
+   "events": [],
+   "prior": "IN",
+   "now": "2026-11-30T15:00:00.000Z",
+   "regime": null,
+   "serialized": "{\"date\":\"2026-11-29\",\"plan\":null,\"scheduled\":false,\"planned\":0,\"workedMs\":0,\"first\":null,\"last\":null,\"status\":\"unassigned\",\"events\":[]}"
+  },
+  {
+   "date": "2026-11-30",
+   "plan": {
+    "from": "2026-11-30",
+    "to": "2026-11-30",
+    "weekdays": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "daysOff": [],
+    "start": "09:00",
+    "end": "18:00",
+    "breakStart": "12:00",
+    "breakEnd": "13:00"
+   },
+   "events": [],
+   "prior": null,
+   "now": "2026-11-30T15:00:00.000Z",
+   "regime": null,
+   "serialized": "{\"date\":\"2026-11-30\",\"plan\":{\"from\":\"2026-11-30\",\"to\":\"2026-11-30\",\"weekdays\":[1,2,3,4,5],\"daysOff\":[],\"start\":\"09:00\",\"end\":\"18:00\",\"breakStart\":\"12:00\",\"breakEnd\":\"13:00\"},\"scheduled\":true,\"planned\":480,\"workedMs\":0,\"first\":null,\"last\":null,\"status\":\"missing\",\"events\":[]}"
+  },
+  {
+   "date": "2026-11-30",
+   "plan": null,
+   "events": [],
+   "prior": null,
+   "now": "2026-11-30T15:00:00.000Z",
+   "regime": null,
+   "serialized": "{\"date\":\"2026-11-30\",\"plan\":null,\"scheduled\":false,\"planned\":0,\"workedMs\":0,\"first\":null,\"last\":null,\"status\":\"unassigned\",\"events\":[]}"
+  },
+  {
+   "date": "2026-11-30",
+   "plan": {
+    "from": "2026-11-30",
+    "to": "2026-11-30",
+    "weekdays": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "daysOff": [
+     "2026-11-30"
+    ],
+    "start": "09:00",
+    "end": "18:00",
+    "breakStart": "12:00",
+    "breakEnd": "13:00"
+   },
+   "events": [],
+   "prior": null,
+   "now": "2026-11-30T15:00:00.000Z",
+   "regime": null,
+   "serialized": "{\"date\":\"2026-11-30\",\"plan\":{\"from\":\"2026-11-30\",\"to\":\"2026-11-30\",\"weekdays\":[1,2,3,4,5],\"daysOff\":[\"2026-11-30\"],\"start\":\"09:00\",\"end\":\"18:00\",\"breakStart\":\"12:00\",\"breakEnd\":\"13:00\"},\"scheduled\":false,\"planned\":0,\"workedMs\":0,\"first\":null,\"last\":null,\"status\":\"rest\",\"events\":[]}"
+  },
+  {
+   "date": "2026-11-30",
+   "plan": {
+    "from": "2026-11-30",
+    "to": "2026-11-30",
+    "weekdays": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "daysOff": [],
+    "start": "09:00",
+    "end": "18:00",
+    "breakStart": "12:00",
+    "breakEnd": "13:00"
+   },
+   "events": [],
+   "prior": null,
+   "now": "2026-11-30T08:59:00.000Z",
+   "regime": null,
+   "serialized": "{\"date\":\"2026-11-30\",\"plan\":{\"from\":\"2026-11-30\",\"to\":\"2026-11-30\",\"weekdays\":[1,2,3,4,5],\"daysOff\":[],\"start\":\"09:00\",\"end\":\"18:00\",\"breakStart\":\"12:00\",\"breakEnd\":\"13:00\"},\"scheduled\":true,\"planned\":480,\"workedMs\":0,\"first\":null,\"last\":null,\"status\":\"planned\",\"events\":[]}"
+  },
+  {
+   "date": "2026-11-30",
+   "plan": {
+    "from": "2026-11-30",
+    "to": "2026-11-30",
+    "weekdays": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "daysOff": [],
+    "start": "09:00",
+    "end": "18:00",
+    "breakStart": "12:00",
+    "breakEnd": "13:00"
+   },
+   "events": [],
+   "prior": null,
+   "now": "2026-11-29T01:00:00.000Z",
+   "regime": null,
+   "serialized": "{\"date\":\"2026-11-30\",\"plan\":{\"from\":\"2026-11-30\",\"to\":\"2026-11-30\",\"weekdays\":[1,2,3,4,5],\"daysOff\":[],\"start\":\"09:00\",\"end\":\"18:00\",\"breakStart\":\"12:00\",\"breakEnd\":\"13:00\"},\"scheduled\":true,\"planned\":480,\"workedMs\":0,\"first\":null,\"last\":null,\"status\":\"planned\",\"events\":[]}"
+  },
+  {
+   "date": "2026-11-29",
+   "plan": {
+    "from": "2026-11-30",
+    "to": "2026-11-30",
+    "weekdays": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "daysOff": [],
+    "start": "09:00",
+    "end": "18:00",
+    "breakStart": "12:00",
+    "breakEnd": "13:00"
+   },
+   "events": [],
+   "prior": null,
+   "now": "2026-11-28T01:00:00.000Z",
+   "regime": null,
+   "serialized": "{\"date\":\"2026-11-29\",\"plan\":{\"from\":\"2026-11-30\",\"to\":\"2026-11-30\",\"weekdays\":[1,2,3,4,5],\"daysOff\":[],\"start\":\"09:00\",\"end\":\"18:00\",\"breakStart\":\"12:00\",\"breakEnd\":\"13:00\"},\"scheduled\":false,\"planned\":0,\"workedMs\":0,\"first\":null,\"last\":null,\"status\":\"rest\",\"events\":[]}"
+  },
+  {
+   "date": "2026-11-29",
+   "plan": null,
+   "events": [],
+   "prior": null,
+   "now": "2026-11-28T01:00:00.000Z",
+   "regime": {
+    "assignmentId": "11111111-1111-4111-8111-111111111111",
+    "kind": "FLEXIBLE",
+    "standardDayMinutes": 480
+   },
+   "serialized": "{\"date\":\"2026-11-29\",\"plan\":null,\"regime\":{\"assignmentId\":\"11111111-1111-4111-8111-111111111111\",\"kind\":\"FLEXIBLE\",\"standardDayMinutes\":480},\"scheduled\":false,\"planned\":0,\"workedMs\":0,\"first\":null,\"last\":null,\"status\":\"rest\",\"events\":[]}"
+  },
+  {
+   "date": "2026-11-29",
+   "plan": null,
+   "events": [
+    {
+     "at": "2026-11-29T01:00:00.000Z",
+     "kind": "IN",
+     "corrected": false
+    },
+    {
+     "at": "2026-11-29T02:00:00.000Z",
+     "kind": "OUT",
+     "corrected": true
+    }
+   ],
+   "prior": null,
+   "now": "2026-11-30T15:00:00.000Z",
+   "regime": null,
+   "serialized": "{\"date\":\"2026-11-29\",\"plan\":null,\"scheduled\":false,\"planned\":0,\"workedMs\":3600000,\"first\":\"2026-11-29T01:00:00.000Z\",\"last\":\"2026-11-29T02:00:00.000Z\",\"status\":\"review\",\"events\":[{\"at\":\"2026-11-29T01:00:00.000Z\",\"kind\":\"IN\",\"corrected\":false},{\"at\":\"2026-11-29T02:00:00.000Z\",\"kind\":\"OUT\",\"corrected\":true}]}"
+  },
+  {
+   "date": "2026-11-29",
+   "plan": {
+    "from": "2026-11-30",
+    "to": "2026-11-30",
+    "weekdays": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "daysOff": [],
+    "start": "09:00",
+    "end": "18:00",
+    "breakStart": "12:00",
+    "breakEnd": "13:00"
+   },
+   "events": [
+    {
+     "at": "2026-11-29T01:00:00.000Z",
+     "kind": "IN",
+     "corrected": false
+    },
+    {
+     "at": "2026-11-29T02:00:00.000Z",
+     "kind": "OUT",
+     "corrected": false
+    }
+   ],
+   "prior": null,
+   "now": "2026-11-30T15:00:00.000Z",
+   "regime": null,
+   "serialized": "{\"date\":\"2026-11-29\",\"plan\":{\"from\":\"2026-11-30\",\"to\":\"2026-11-30\",\"weekdays\":[1,2,3,4,5],\"daysOff\":[],\"start\":\"09:00\",\"end\":\"18:00\",\"breakStart\":\"12:00\",\"breakEnd\":\"13:00\"},\"scheduled\":false,\"planned\":0,\"workedMs\":3600000,\"first\":\"2026-11-29T01:00:00.000Z\",\"last\":\"2026-11-29T02:00:00.000Z\",\"status\":\"unscheduled\",\"events\":[{\"at\":\"2026-11-29T01:00:00.000Z\",\"kind\":\"IN\",\"corrected\":false},{\"at\":\"2026-11-29T02:00:00.000Z\",\"kind\":\"OUT\",\"corrected\":false}]}"
+  },
+  {
+   "date": "2026-11-29",
+   "plan": null,
+   "events": [
+    {
+     "at": "2026-11-29T01:00:00.000Z",
+     "kind": "IN",
+     "corrected": false
+    },
+    {
+     "at": "2026-11-29T02:00:00.000Z",
+     "kind": "OUT",
+     "corrected": false
+    }
+   ],
+   "prior": null,
+   "now": "2026-11-30T15:00:00.000Z",
+   "regime": {
+    "assignmentId": "11111111-1111-4111-8111-111111111111",
+    "kind": "FLEXIBLE",
+    "standardDayMinutes": 480
+   },
+   "serialized": "{\"date\":\"2026-11-29\",\"plan\":null,\"regime\":{\"assignmentId\":\"11111111-1111-4111-8111-111111111111\",\"kind\":\"FLEXIBLE\",\"standardDayMinutes\":480},\"scheduled\":false,\"planned\":0,\"workedMs\":3600000,\"first\":\"2026-11-29T01:00:00.000Z\",\"last\":\"2026-11-29T02:00:00.000Z\",\"status\":\"unscheduled\",\"events\":[{\"at\":\"2026-11-29T01:00:00.000Z\",\"kind\":\"IN\",\"corrected\":false},{\"at\":\"2026-11-29T02:00:00.000Z\",\"kind\":\"OUT\",\"corrected\":false}]}"
+  },
+  {
+   "date": "2026-11-30",
+   "plan": {
+    "from": "2026-11-30",
+    "to": "2026-11-30",
+    "weekdays": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "daysOff": [],
+    "start": "09:00",
+    "end": "18:00",
+    "breakStart": "12:00",
+    "breakEnd": "13:00"
+   },
+   "events": [
+    {
+     "at": "2026-11-30T01:00:00.000Z",
+     "kind": "OUT",
+     "corrected": false
+    }
+   ],
+   "prior": "IN",
+   "now": "2026-11-30T15:00:00.000Z",
+   "regime": null,
+   "serialized": "{\"date\":\"2026-11-30\",\"plan\":{\"from\":\"2026-11-30\",\"to\":\"2026-11-30\",\"weekdays\":[1,2,3,4,5],\"daysOff\":[],\"start\":\"09:00\",\"end\":\"18:00\",\"breakStart\":\"12:00\",\"breakEnd\":\"13:00\"},\"scheduled\":true,\"planned\":480,\"workedMs\":0,\"first\":null,\"last\":\"2026-11-30T01:00:00.000Z\",\"status\":\"review\",\"events\":[{\"at\":\"2026-11-30T01:00:00.000Z\",\"kind\":\"OUT\",\"corrected\":false}]}"
+  },
+  {
+   "date": "2026-11-29",
+   "plan": null,
+   "events": [],
+   "prior": "BREAK",
+   "now": "2026-11-30T15:00:00.000Z",
+   "regime": {
+    "assignmentId": "11111111-1111-4111-8111-111111111111",
+    "kind": "SELECTIVE"
+   },
+   "serialized": "{\"date\":\"2026-11-29\",\"plan\":null,\"regime\":{\"assignmentId\":\"11111111-1111-4111-8111-111111111111\",\"kind\":\"SELECTIVE\"},\"scheduled\":false,\"planned\":0,\"workedMs\":0,\"first\":null,\"last\":null,\"status\":\"rest\",\"events\":[]}"
+  },
+  {
+   "date": "2026-12-01",
+   "plan": {
+    "from": "2026-12-01",
+    "to": "2026-12-02",
+    "weekdays": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "daysOff": [],
+    "start": "21:00",
+    "end": "06:00",
+    "endDayOffset": 1,
+    "breakStart": "00:30",
+    "breakStartDayOffset": 1,
+    "breakEnd": "01:30",
+    "breakEndDayOffset": 1
+   },
+   "events": [
+    {
+     "at": "2026-12-01T12:00:00.000Z",
+     "kind": "IN",
+     "corrected": false
+    },
+    {
+     "at": "2026-12-01T15:30:00.000Z",
+     "kind": "BREAK",
+     "corrected": false
+    },
+    {
+     "at": "2026-12-01T16:30:00.000Z",
+     "kind": "RESUME",
+     "corrected": false
+    },
+    {
+     "at": "2026-12-01T21:00:00.000Z",
+     "kind": "OUT",
+     "corrected": false
+    }
+   ],
+   "prior": null,
+   "now": "2026-12-01T22:00:00.000Z",
+   "regime": null,
+   "serialized": "{\"date\":\"2026-12-01\",\"plan\":{\"from\":\"2026-12-01\",\"to\":\"2026-12-02\",\"weekdays\":[1,2,3,4,5,6,7],\"daysOff\":[],\"start\":\"21:00\",\"end\":\"06:00\",\"endDayOffset\":1,\"breakStart\":\"00:30\",\"breakStartDayOffset\":1,\"breakEnd\":\"01:30\",\"breakEndDayOffset\":1},\"scheduled\":true,\"planned\":480,\"workedMs\":28800000,\"nightWorkedMs\":25200000,\"first\":\"2026-12-01T12:00:00.000Z\",\"last\":\"2026-12-01T21:00:00.000Z\",\"status\":\"complete\",\"events\":[{\"at\":\"2026-12-01T12:00:00.000Z\",\"kind\":\"IN\",\"corrected\":false},{\"at\":\"2026-12-01T15:30:00.000Z\",\"kind\":\"BREAK\",\"corrected\":false},{\"at\":\"2026-12-01T16:30:00.000Z\",\"kind\":\"RESUME\",\"corrected\":false},{\"at\":\"2026-12-01T21:00:00.000Z\",\"kind\":\"OUT\",\"corrected\":false}]}"
+  },
+  {
+   "date": "2026-12-02",
+   "plan": {
+    "from": "2026-12-01",
+    "to": "2026-12-02",
+    "weekdays": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "daysOff": [],
+    "start": "21:00",
+    "end": "06:00",
+    "endDayOffset": 1,
+    "breakStart": "00:30",
+    "breakStartDayOffset": 1,
+    "breakEnd": "01:30",
+    "breakEndDayOffset": 1
+   },
+   "events": [],
+   "prior": null,
+   "now": "2026-12-01T22:00:00.000Z",
+   "regime": null,
+   "serialized": "{\"date\":\"2026-12-02\",\"plan\":{\"from\":\"2026-12-01\",\"to\":\"2026-12-02\",\"weekdays\":[1,2,3,4,5,6,7],\"daysOff\":[],\"start\":\"21:00\",\"end\":\"06:00\",\"endDayOffset\":1,\"breakStart\":\"00:30\",\"breakStartDayOffset\":1,\"breakEnd\":\"01:30\",\"breakEndDayOffset\":1},\"scheduled\":true,\"planned\":480,\"workedMs\":0,\"first\":null,\"last\":null,\"status\":\"planned\",\"events\":[]}"
+  },
+  {
+   "date": "2026-12-01",
+   "plan": {
+    "from": "2026-12-01",
+    "to": "2026-12-02",
+    "weekdays": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "daysOff": [],
+    "start": "21:00",
+    "end": "06:00",
+    "endDayOffset": 1,
+    "breakStart": "00:30",
+    "breakStartDayOffset": 1,
+    "breakEnd": "01:30",
+    "breakEndDayOffset": 1
+   },
+   "events": [],
+   "prior": null,
+   "now": "2026-12-01T20:59:00.000Z",
+   "regime": null,
+   "serialized": "{\"date\":\"2026-12-01\",\"plan\":{\"from\":\"2026-12-01\",\"to\":\"2026-12-02\",\"weekdays\":[1,2,3,4,5,6,7],\"daysOff\":[],\"start\":\"21:00\",\"end\":\"06:00\",\"endDayOffset\":1,\"breakStart\":\"00:30\",\"breakStartDayOffset\":1,\"breakEnd\":\"01:30\",\"breakEndDayOffset\":1},\"scheduled\":true,\"planned\":480,\"workedMs\":0,\"first\":null,\"last\":null,\"status\":\"planned\",\"events\":[]}"
+  },
+  {
+   "date": "2026-12-01",
+   "plan": {
+    "from": "2026-12-01",
+    "to": "2026-12-02",
+    "weekdays": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "daysOff": [],
+    "start": "21:00",
+    "end": "06:00",
+    "endDayOffset": 1,
+    "breakStart": "00:30",
+    "breakStartDayOffset": 1,
+    "breakEnd": "01:30",
+    "breakEndDayOffset": 1
+   },
+   "events": [],
+   "prior": null,
+   "now": "2026-12-01T21:00:00.000Z",
+   "regime": null,
+   "serialized": "{\"date\":\"2026-12-01\",\"plan\":{\"from\":\"2026-12-01\",\"to\":\"2026-12-02\",\"weekdays\":[1,2,3,4,5,6,7],\"daysOff\":[],\"start\":\"21:00\",\"end\":\"06:00\",\"endDayOffset\":1,\"breakStart\":\"00:30\",\"breakStartDayOffset\":1,\"breakEnd\":\"01:30\",\"breakEndDayOffset\":1},\"scheduled\":true,\"planned\":480,\"workedMs\":0,\"first\":null,\"last\":null,\"status\":\"missing\",\"events\":[]}"
+  },
+  {
+   "date": "2026-12-31",
+   "plan": {
+    "from": "2026-12-31",
+    "to": "2027-01-01",
+    "weekdays": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "daysOff": [],
+    "start": "22:00",
+    "end": "06:00",
+    "endDayOffset": 1,
+    "breakStart": "02:00",
+    "breakStartDayOffset": 1,
+    "breakEnd": "02:30",
+    "breakEndDayOffset": 1
+   },
+   "events": [
+    {
+     "at": "2026-12-31T13:00:00.000Z",
+     "kind": "IN",
+     "corrected": false
+    }
+   ],
+   "prior": null,
+   "now": "2026-12-31T18:00:00.000Z",
+   "regime": null,
+   "serialized": "{\"date\":\"2026-12-31\",\"plan\":{\"from\":\"2026-12-31\",\"to\":\"2027-01-01\",\"weekdays\":[1,2,3,4,5,6,7],\"daysOff\":[],\"start\":\"22:00\",\"end\":\"06:00\",\"endDayOffset\":1,\"breakStart\":\"02:00\",\"breakStartDayOffset\":1,\"breakEnd\":\"02:30\",\"breakEndDayOffset\":1},\"scheduled\":true,\"planned\":450,\"workedMs\":0,\"first\":\"2026-12-31T13:00:00.000Z\",\"last\":null,\"status\":\"open\",\"events\":[{\"at\":\"2026-12-31T13:00:00.000Z\",\"kind\":\"IN\",\"corrected\":false}]}"
+  },
+  {
+   "date": "2026-12-31",
+   "plan": {
+    "from": "2026-12-31",
+    "to": "2027-01-01",
+    "weekdays": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "daysOff": [],
+    "start": "22:00",
+    "end": "06:00",
+    "endDayOffset": 1,
+    "breakStart": "02:00",
+    "breakStartDayOffset": 1,
+    "breakEnd": "02:30",
+    "breakEndDayOffset": 1
+   },
+   "events": [
+    {
+     "at": "2026-12-31T13:00:00.000Z",
+     "kind": "IN",
+     "corrected": false
+    },
+    {
+     "at": "2026-12-31T17:00:00.000Z",
+     "kind": "BREAK",
+     "corrected": false
+    },
+    {
+     "at": "2026-12-31T17:30:00.000Z",
+     "kind": "RESUME",
+     "corrected": false
+    },
+    {
+     "at": "2026-12-31T21:00:00.000Z",
+     "kind": "OUT",
+     "corrected": false
+    }
+   ],
+   "prior": null,
+   "now": "2026-12-31T22:00:00.000Z",
+   "regime": null,
+   "serialized": "{\"date\":\"2026-12-31\",\"plan\":{\"from\":\"2026-12-31\",\"to\":\"2027-01-01\",\"weekdays\":[1,2,3,4,5,6,7],\"daysOff\":[],\"start\":\"22:00\",\"end\":\"06:00\",\"endDayOffset\":1,\"breakStart\":\"02:00\",\"breakStartDayOffset\":1,\"breakEnd\":\"02:30\",\"breakEndDayOffset\":1},\"scheduled\":true,\"planned\":450,\"workedMs\":27000000,\"nightWorkedMs\":27000000,\"first\":\"2026-12-31T13:00:00.000Z\",\"last\":\"2026-12-31T21:00:00.000Z\",\"status\":\"complete\",\"events\":[{\"at\":\"2026-12-31T13:00:00.000Z\",\"kind\":\"IN\",\"corrected\":false},{\"at\":\"2026-12-31T17:00:00.000Z\",\"kind\":\"BREAK\",\"corrected\":false},{\"at\":\"2026-12-31T17:30:00.000Z\",\"kind\":\"RESUME\",\"corrected\":false},{\"at\":\"2026-12-31T21:00:00.000Z\",\"kind\":\"OUT\",\"corrected\":false}]}"
+  },
+  {
+   "date": "2027-01-01",
+   "plan": {
+    "from": "2026-12-31",
+    "to": "2027-01-01",
+    "weekdays": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "daysOff": [],
+    "start": "22:00",
+    "end": "06:00",
+    "endDayOffset": 1,
+    "breakStart": "02:00",
+    "breakStartDayOffset": 1,
+    "breakEnd": "02:30",
+    "breakEndDayOffset": 1
+   },
+   "events": [],
+   "prior": null,
+   "now": "2026-12-31T22:00:00.000Z",
+   "regime": null,
+   "serialized": "{\"date\":\"2027-01-01\",\"plan\":{\"from\":\"2026-12-31\",\"to\":\"2027-01-01\",\"weekdays\":[1,2,3,4,5,6,7],\"daysOff\":[],\"start\":\"22:00\",\"end\":\"06:00\",\"endDayOffset\":1,\"breakStart\":\"02:00\",\"breakStartDayOffset\":1,\"breakEnd\":\"02:30\",\"breakEndDayOffset\":1},\"scheduled\":true,\"planned\":450,\"workedMs\":0,\"first\":null,\"last\":null,\"status\":\"planned\",\"events\":[]}"
+  },
+  {
+   "date": "2026-11-30",
+   "plan": {
+    "from": "2026-11-30",
+    "to": "2026-11-30",
+    "weekdays": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "daysOff": [],
+    "start": "09:00",
+    "end": "18:00",
+    "breakStart": "12:00",
+    "breakEnd": "13:00"
+   },
+   "events": [
+    {
+     "at": "2026-11-29T20:00:00.000Z",
+     "kind": "IN",
+     "corrected": false
+    },
+    {
+     "at": "2026-11-30T14:30:00.000Z",
+     "kind": "OUT",
+     "corrected": false
+    }
+   ],
+   "prior": null,
+   "now": "2026-11-30T15:00:00.000Z",
+   "regime": null,
+   "serialized": "{\"date\":\"2026-11-30\",\"plan\":{\"from\":\"2026-11-30\",\"to\":\"2026-11-30\",\"weekdays\":[1,2,3,4,5],\"daysOff\":[],\"start\":\"09:00\",\"end\":\"18:00\",\"breakStart\":\"12:00\",\"breakEnd\":\"13:00\"},\"scheduled\":true,\"planned\":480,\"workedMs\":66600000,\"nightWorkedMs\":9000000,\"first\":\"2026-11-29T20:00:00.000Z\",\"last\":\"2026-11-30T14:30:00.000Z\",\"status\":\"complete\",\"events\":[{\"at\":\"2026-11-29T20:00:00.000Z\",\"kind\":\"IN\",\"corrected\":false},{\"at\":\"2026-11-30T14:30:00.000Z\",\"kind\":\"OUT\",\"corrected\":false}]}"
+  }
+ ],
+ "groups": [
+  {
+   "days": [
+    {
+     "date": "2026-11-30",
+     "plan": {
+      "from": "2026-11-30",
+      "to": "2026-11-30",
+      "weekdays": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "daysOff": [],
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     "scheduled": true,
+     "planned": 480,
+     "workedMs": 28800000,
+     "first": "2026-11-30T00:10:00.000Z",
+     "last": "2026-11-30T09:10:00.000Z",
+     "status": "complete",
+     "events": [
+      {
+       "at": "2026-11-30T00:10:00.000Z",
+       "kind": "IN",
+       "corrected": false
+      },
+      {
+       "at": "2026-11-30T03:00:00.000Z",
+       "kind": "BREAK",
+       "corrected": false
+      },
+      {
+       "at": "2026-11-30T04:00:00.000Z",
+       "kind": "RESUME",
+       "corrected": false
+      },
+      {
+       "at": "2026-11-30T09:10:00.000Z",
+       "kind": "OUT",
+       "corrected": false
+      }
+     ]
+    }
+   ],
+   "keep": [],
+   "serialized": "[{\"date\":\"2026-11-30\",\"plan\":{\"from\":\"2026-11-30\",\"to\":\"2026-11-30\",\"weekdays\":[1,2,3,4,5],\"daysOff\":[],\"start\":\"09:00\",\"end\":\"18:00\",\"breakStart\":\"12:00\",\"breakEnd\":\"13:00\"},\"scheduled\":true,\"planned\":480,\"workedMs\":28800000,\"first\":\"2026-11-30T00:10:00.000Z\",\"last\":\"2026-11-30T09:10:00.000Z\",\"status\":\"complete\",\"events\":[{\"at\":\"2026-11-30T00:10:00.000Z\",\"kind\":\"IN\",\"corrected\":false},{\"at\":\"2026-11-30T03:00:00.000Z\",\"kind\":\"BREAK\",\"corrected\":false},{\"at\":\"2026-11-30T04:00:00.000Z\",\"kind\":\"RESUME\",\"corrected\":false},{\"at\":\"2026-11-30T09:10:00.000Z\",\"kind\":\"OUT\",\"corrected\":false}]}]",
+   "totals": "{\"planned\":480,\"worked\":480,\"issues\":0}"
+  },
+  {
+   "days": [
+    {
+     "date": "2026-12-01",
+     "plan": {
+      "from": "2026-12-01",
+      "to": "2026-12-02",
+      "weekdays": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "daysOff": [],
+      "start": "21:00",
+      "end": "06:00",
+      "endDayOffset": 1,
+      "breakStart": "00:30",
+      "breakStartDayOffset": 1,
+      "breakEnd": "01:30",
+      "breakEndDayOffset": 1
+     },
+     "scheduled": true,
+     "planned": 480,
+     "workedMs": 28800000,
+     "nightWorkedMs": 25200000,
+     "first": "2026-12-01T12:00:00.000Z",
+     "last": "2026-12-01T21:00:00.000Z",
+     "status": "complete",
+     "events": [
+      {
+       "at": "2026-12-01T12:00:00.000Z",
+       "kind": "IN",
+       "corrected": false
+      },
+      {
+       "at": "2026-12-01T15:30:00.000Z",
+       "kind": "BREAK",
+       "corrected": false
+      },
+      {
+       "at": "2026-12-01T16:30:00.000Z",
+       "kind": "RESUME",
+       "corrected": false
+      },
+      {
+       "at": "2026-12-01T21:00:00.000Z",
+       "kind": "OUT",
+       "corrected": false
+      }
+     ]
+    },
+    {
+     "date": "2026-12-02",
+     "plan": {
+      "from": "2026-12-01",
+      "to": "2026-12-02",
+      "weekdays": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "daysOff": [],
+      "start": "21:00",
+      "end": "06:00",
+      "endDayOffset": 1,
+      "breakStart": "00:30",
+      "breakStartDayOffset": 1,
+      "breakEnd": "01:30",
+      "breakEndDayOffset": 1
+     },
+     "scheduled": true,
+     "planned": 480,
+     "workedMs": 0,
+     "first": null,
+     "last": null,
+     "status": "planned",
+     "events": []
+    }
+   ],
+   "keep": [],
+   "serialized": "[{\"date\":\"2026-12-01\",\"plan\":{\"from\":\"2026-12-01\",\"to\":\"2026-12-02\",\"weekdays\":[1,2,3,4,5,6,7],\"daysOff\":[],\"start\":\"21:00\",\"end\":\"06:00\",\"endDayOffset\":1,\"breakStart\":\"00:30\",\"breakStartDayOffset\":1,\"breakEnd\":\"01:30\",\"breakEndDayOffset\":1},\"scheduled\":true,\"planned\":480,\"workedMs\":28800000,\"nightWorkedMs\":25200000,\"first\":\"2026-12-01T12:00:00.000Z\",\"last\":\"2026-12-01T21:00:00.000Z\",\"status\":\"complete\",\"events\":[{\"at\":\"2026-12-01T12:00:00.000Z\",\"kind\":\"IN\",\"corrected\":false},{\"at\":\"2026-12-01T15:30:00.000Z\",\"kind\":\"BREAK\",\"corrected\":false},{\"at\":\"2026-12-01T16:30:00.000Z\",\"kind\":\"RESUME\",\"corrected\":false},{\"at\":\"2026-12-01T21:00:00.000Z\",\"kind\":\"OUT\",\"corrected\":false}],\"calendarWorkedMs\":10800000,\"calendarNightWorkedMs\":7200000,\"sourceWorkDates\":[\"2026-12-01\"]},{\"date\":\"2026-12-02\",\"plan\":{\"from\":\"2026-12-01\",\"to\":\"2026-12-02\",\"weekdays\":[1,2,3,4,5,6,7],\"daysOff\":[],\"start\":\"21:00\",\"end\":\"06:00\",\"endDayOffset\":1,\"breakStart\":\"00:30\",\"breakStartDayOffset\":1,\"breakEnd\":\"01:30\",\"breakEndDayOffset\":1},\"scheduled\":true,\"planned\":480,\"workedMs\":0,\"first\":null,\"last\":null,\"status\":\"planned\",\"events\":[],\"calendarWorkedMs\":18000000,\"calendarNightWorkedMs\":18000000,\"sourceWorkDates\":[\"2026-12-01\"]}]",
+   "totals": "{\"planned\":960,\"worked\":480,\"issues\":0,\"nightWorkedMinutes\":420,\"calendarWorkedMinutes\":480,\"calendarNightWorkedMinutes\":420}"
+  },
+  {
+   "days": [
+    {
+     "date": "2026-12-31",
+     "plan": {
+      "from": "2026-12-31",
+      "to": "2027-01-01",
+      "weekdays": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "daysOff": [],
+      "start": "22:00",
+      "end": "06:00",
+      "endDayOffset": 1,
+      "breakStart": "02:00",
+      "breakStartDayOffset": 1,
+      "breakEnd": "02:30",
+      "breakEndDayOffset": 1
+     },
+     "scheduled": true,
+     "planned": 450,
+     "workedMs": 27000000,
+     "nightWorkedMs": 27000000,
+     "first": "2026-12-31T13:00:00.000Z",
+     "last": "2026-12-31T21:00:00.000Z",
+     "status": "complete",
+     "events": [
+      {
+       "at": "2026-12-31T13:00:00.000Z",
+       "kind": "IN",
+       "corrected": false
+      },
+      {
+       "at": "2026-12-31T17:00:00.000Z",
+       "kind": "BREAK",
+       "corrected": false
+      },
+      {
+       "at": "2026-12-31T17:30:00.000Z",
+       "kind": "RESUME",
+       "corrected": false
+      },
+      {
+       "at": "2026-12-31T21:00:00.000Z",
+       "kind": "OUT",
+       "corrected": false
+      }
+     ]
+    },
+    {
+     "date": "2027-01-01",
+     "plan": {
+      "from": "2026-12-31",
+      "to": "2027-01-01",
+      "weekdays": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "daysOff": [],
+      "start": "22:00",
+      "end": "06:00",
+      "endDayOffset": 1,
+      "breakStart": "02:00",
+      "breakStartDayOffset": 1,
+      "breakEnd": "02:30",
+      "breakEndDayOffset": 1
+     },
+     "scheduled": true,
+     "planned": 450,
+     "workedMs": 0,
+     "first": null,
+     "last": null,
+     "status": "planned",
+     "events": []
+    }
+   ],
+   "keep": [],
+   "serialized": "[{\"date\":\"2026-12-31\",\"plan\":{\"from\":\"2026-12-31\",\"to\":\"2027-01-01\",\"weekdays\":[1,2,3,4,5,6,7],\"daysOff\":[],\"start\":\"22:00\",\"end\":\"06:00\",\"endDayOffset\":1,\"breakStart\":\"02:00\",\"breakStartDayOffset\":1,\"breakEnd\":\"02:30\",\"breakEndDayOffset\":1},\"scheduled\":true,\"planned\":450,\"workedMs\":27000000,\"nightWorkedMs\":27000000,\"first\":\"2026-12-31T13:00:00.000Z\",\"last\":\"2026-12-31T21:00:00.000Z\",\"status\":\"complete\",\"events\":[{\"at\":\"2026-12-31T13:00:00.000Z\",\"kind\":\"IN\",\"corrected\":false},{\"at\":\"2026-12-31T17:00:00.000Z\",\"kind\":\"BREAK\",\"corrected\":false},{\"at\":\"2026-12-31T17:30:00.000Z\",\"kind\":\"RESUME\",\"corrected\":false},{\"at\":\"2026-12-31T21:00:00.000Z\",\"kind\":\"OUT\",\"corrected\":false}],\"calendarWorkedMs\":7200000,\"calendarNightWorkedMs\":7200000,\"sourceWorkDates\":[\"2026-12-31\"]},{\"date\":\"2027-01-01\",\"plan\":{\"from\":\"2026-12-31\",\"to\":\"2027-01-01\",\"weekdays\":[1,2,3,4,5,6,7],\"daysOff\":[],\"start\":\"22:00\",\"end\":\"06:00\",\"endDayOffset\":1,\"breakStart\":\"02:00\",\"breakStartDayOffset\":1,\"breakEnd\":\"02:30\",\"breakEndDayOffset\":1},\"scheduled\":true,\"planned\":450,\"workedMs\":0,\"first\":null,\"last\":null,\"status\":\"planned\",\"events\":[],\"calendarWorkedMs\":19800000,\"calendarNightWorkedMs\":19800000,\"sourceWorkDates\":[\"2026-12-31\"]}]",
+   "totals": "{\"planned\":900,\"worked\":450,\"issues\":0,\"nightWorkedMinutes\":450,\"calendarWorkedMinutes\":450,\"calendarNightWorkedMinutes\":450}"
+  },
+  {
+   "days": [
+    {
+     "date": "2026-11-30",
+     "plan": {
+      "from": "2026-11-30",
+      "to": "2026-11-30",
+      "weekdays": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "daysOff": [],
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     "scheduled": true,
+     "planned": 480,
+     "workedMs": 28800000,
+     "first": "2026-11-30T00:10:00.000Z",
+     "last": "2026-11-30T09:10:00.000Z",
+     "status": "complete",
+     "events": [
+      {
+       "at": "2026-11-30T00:10:00.000Z",
+       "kind": "IN",
+       "corrected": false
+      },
+      {
+       "at": "2026-11-30T03:00:00.000Z",
+       "kind": "BREAK",
+       "corrected": false
+      },
+      {
+       "at": "2026-11-30T04:00:00.000Z",
+       "kind": "RESUME",
+       "corrected": false
+      },
+      {
+       "at": "2026-11-30T09:10:00.000Z",
+       "kind": "OUT",
+       "corrected": false
+      }
+     ]
+    },
+    {
+     "date": "2026-11-30",
+     "plan": {
+      "from": "2026-11-30",
+      "to": "2026-11-30",
+      "weekdays": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "daysOff": [],
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     "scheduled": true,
+     "planned": 480,
+     "workedMs": 0,
+     "first": null,
+     "last": null,
+     "status": "missing",
+     "events": []
+    },
+    {
+     "date": "2026-11-30",
+     "plan": null,
+     "scheduled": false,
+     "planned": 0,
+     "workedMs": 0,
+     "first": null,
+     "last": null,
+     "status": "unassigned",
+     "events": []
+    }
+   ],
+   "keep": [],
+   "serialized": "[{\"date\":\"2026-11-30\",\"plan\":{\"from\":\"2026-11-30\",\"to\":\"2026-11-30\",\"weekdays\":[1,2,3,4,5],\"daysOff\":[],\"start\":\"09:00\",\"end\":\"18:00\",\"breakStart\":\"12:00\",\"breakEnd\":\"13:00\"},\"scheduled\":true,\"planned\":480,\"workedMs\":28800000,\"first\":\"2026-11-30T00:10:00.000Z\",\"last\":\"2026-11-30T09:10:00.000Z\",\"status\":\"complete\",\"events\":[{\"at\":\"2026-11-30T00:10:00.000Z\",\"kind\":\"IN\",\"corrected\":false},{\"at\":\"2026-11-30T03:00:00.000Z\",\"kind\":\"BREAK\",\"corrected\":false},{\"at\":\"2026-11-30T04:00:00.000Z\",\"kind\":\"RESUME\",\"corrected\":false},{\"at\":\"2026-11-30T09:10:00.000Z\",\"kind\":\"OUT\",\"corrected\":false}]},{\"date\":\"2026-11-30\",\"plan\":{\"from\":\"2026-11-30\",\"to\":\"2026-11-30\",\"weekdays\":[1,2,3,4,5],\"daysOff\":[],\"start\":\"09:00\",\"end\":\"18:00\",\"breakStart\":\"12:00\",\"breakEnd\":\"13:00\"},\"scheduled\":true,\"planned\":480,\"workedMs\":0,\"first\":null,\"last\":null,\"status\":\"missing\",\"events\":[],\"calendarWorkedMs\":28800000,\"calendarNightWorkedMs\":0,\"sourceWorkDates\":[\"2026-11-30\"]},{\"date\":\"2026-11-30\",\"plan\":null,\"scheduled\":false,\"planned\":0,\"workedMs\":0,\"first\":null,\"last\":null,\"status\":\"unassigned\",\"events\":[],\"calendarWorkedMs\":28800000,\"calendarNightWorkedMs\":0,\"sourceWorkDates\":[\"2026-11-30\"]}]",
+   "totals": "{\"planned\":960,\"worked\":480,\"issues\":1,\"calendarWorkedMinutes\":1440,\"calendarNightWorkedMinutes\":0}"
+  },
+  {
+   "days": [
+    {
+     "date": "2026-12-01",
+     "plan": {
+      "from": "2026-12-01",
+      "to": "2026-12-02",
+      "weekdays": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "daysOff": [],
+      "start": "21:00",
+      "end": "06:00",
+      "endDayOffset": 1,
+      "breakStart": "00:30",
+      "breakStartDayOffset": 1,
+      "breakEnd": "01:30",
+      "breakEndDayOffset": 1
+     },
+     "scheduled": true,
+     "planned": 480,
+     "workedMs": 28800000,
+     "nightWorkedMs": 25200000,
+     "first": "2026-12-01T12:00:00.000Z",
+     "last": "2026-12-01T21:00:00.000Z",
+     "status": "complete",
+     "events": [
+      {
+       "at": "2026-12-01T12:00:00.000Z",
+       "kind": "IN",
+       "corrected": false
+      },
+      {
+       "at": "2026-12-01T15:30:00.000Z",
+       "kind": "BREAK",
+       "corrected": false
+      },
+      {
+       "at": "2026-12-01T16:30:00.000Z",
+       "kind": "RESUME",
+       "corrected": false
+      },
+      {
+       "at": "2026-12-01T21:00:00.000Z",
+       "kind": "OUT",
+       "corrected": false
+      }
+     ]
+    },
+    {
+     "date": "2026-12-02",
+     "plan": {
+      "from": "2026-12-01",
+      "to": "2026-12-02",
+      "weekdays": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "daysOff": [],
+      "start": "21:00",
+      "end": "06:00",
+      "endDayOffset": 1,
+      "breakStart": "00:30",
+      "breakStartDayOffset": 1,
+      "breakEnd": "01:30",
+      "breakEndDayOffset": 1
+     },
+     "scheduled": true,
+     "planned": 480,
+     "workedMs": 0,
+     "first": null,
+     "last": null,
+     "status": "planned",
+     "events": []
+    }
+   ],
+   "keep": [
+    1
+   ],
+   "serialized": "[{\"date\":\"2026-12-01\",\"plan\":{\"from\":\"2026-12-01\",\"to\":\"2026-12-02\",\"weekdays\":[1,2,3,4,5,6,7],\"daysOff\":[],\"start\":\"21:00\",\"end\":\"06:00\",\"endDayOffset\":1,\"breakStart\":\"00:30\",\"breakStartDayOffset\":1,\"breakEnd\":\"01:30\",\"breakEndDayOffset\":1},\"scheduled\":true,\"planned\":480,\"workedMs\":28800000,\"nightWorkedMs\":25200000,\"first\":\"2026-12-01T12:00:00.000Z\",\"last\":\"2026-12-01T21:00:00.000Z\",\"status\":\"complete\",\"events\":[{\"at\":\"2026-12-01T12:00:00.000Z\",\"kind\":\"IN\",\"corrected\":false},{\"at\":\"2026-12-01T15:30:00.000Z\",\"kind\":\"BREAK\",\"corrected\":false},{\"at\":\"2026-12-01T16:30:00.000Z\",\"kind\":\"RESUME\",\"corrected\":false},{\"at\":\"2026-12-01T21:00:00.000Z\",\"kind\":\"OUT\",\"corrected\":false}],\"calendarWorkedMs\":10800000,\"calendarNightWorkedMs\":7200000,\"sourceWorkDates\":[\"2026-12-01\"]},{\"date\":\"2026-12-02\",\"plan\":{\"from\":\"2026-12-01\",\"to\":\"2026-12-02\",\"weekdays\":[1,2,3,4,5,6,7],\"daysOff\":[],\"start\":\"21:00\",\"end\":\"06:00\",\"endDayOffset\":1,\"breakStart\":\"00:30\",\"breakStartDayOffset\":1,\"breakEnd\":\"01:30\",\"breakEndDayOffset\":1},\"scheduled\":true,\"planned\":480,\"workedMs\":0,\"first\":null,\"last\":null,\"status\":\"planned\",\"events\":[]}]",
+   "totals": "{\"planned\":960,\"worked\":480,\"issues\":0,\"nightWorkedMinutes\":420,\"calendarWorkedMinutes\":180,\"calendarNightWorkedMinutes\":120}"
+  },
+  {
+   "days": [
+    {
+     "date": "2026-11-30",
+     "plan": {
+      "from": "2026-11-30",
+      "to": "2026-11-30",
+      "weekdays": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "daysOff": [],
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     "scheduled": true,
+     "planned": 480,
+     "workedMs": 66600000,
+     "nightWorkedMs": 9000000,
+     "first": "2026-11-29T20:00:00.000Z",
+     "last": "2026-11-30T14:30:00.000Z",
+     "status": "complete",
+     "events": [
+      {
+       "at": "2026-11-29T20:00:00.000Z",
+       "kind": "IN",
+       "corrected": false
+      },
+      {
+       "at": "2026-11-30T14:30:00.000Z",
+       "kind": "OUT",
+       "corrected": false
+      }
+     ]
+    }
+   ],
+   "keep": [],
+   "serialized": "[{\"date\":\"2026-11-30\",\"plan\":{\"from\":\"2026-11-30\",\"to\":\"2026-11-30\",\"weekdays\":[1,2,3,4,5],\"daysOff\":[],\"start\":\"09:00\",\"end\":\"18:00\",\"breakStart\":\"12:00\",\"breakEnd\":\"13:00\"},\"scheduled\":true,\"planned\":480,\"workedMs\":66600000,\"nightWorkedMs\":9000000,\"first\":\"2026-11-29T20:00:00.000Z\",\"last\":\"2026-11-30T14:30:00.000Z\",\"status\":\"complete\",\"events\":[{\"at\":\"2026-11-29T20:00:00.000Z\",\"kind\":\"IN\",\"corrected\":false},{\"at\":\"2026-11-30T14:30:00.000Z\",\"kind\":\"OUT\",\"corrected\":false}]}]",
+   "totals": "{\"planned\":480,\"worked\":1110,\"issues\":0,\"nightWorkedMinutes\":150}"
+  }
+ ],
+ "shifts": [
+  {
+   "events": [
+    {
+     "at": "2026-12-01T12:00:00.000Z",
+     "kind": "IN",
+     "corrected": false
+    },
+    {
+     "at": "2026-12-01T21:00:00.000Z",
+     "kind": "OUT",
+     "corrected": false
+    },
+    {
+     "at": "2026-12-02T12:00:00.000Z",
+     "kind": "IN",
+     "corrected": false
+    }
+   ],
+   "prior": {},
+   "overnights": [],
+   "dates": [
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-02"
+   ]
+  },
+  {
+   "events": [
+    {
+     "at": "2026-12-01T12:00:00.000Z",
+     "kind": "IN",
+     "corrected": false
+    },
+    {
+     "at": "2026-12-01T21:00:00.000Z",
+     "kind": "OUT",
+     "corrected": false
+    },
+    {
+     "at": "2026-12-02T12:00:00.000Z",
+     "kind": "IN",
+     "corrected": false
+    }
+   ],
+   "prior": {},
+   "overnights": [
+    "2026-12-01",
+    "2026-12-02"
+   ],
+   "dates": [
+    "2026-12-01",
+    "2026-12-01",
+    "2026-12-02"
+   ]
+  },
+  {
+   "events": [
+    {
+     "at": "2026-12-01T16:00:00.000Z",
+     "kind": "BREAK",
+     "corrected": false
+    },
+    {
+     "at": "2026-12-01T17:00:00.000Z",
+     "kind": "RESUME",
+     "corrected": false
+    },
+    {
+     "at": "2026-12-01T21:00:00.000Z",
+     "kind": "OUT",
+     "corrected": false
+    }
+   ],
+   "prior": {
+    "kind": "IN",
+    "date": "2026-12-01"
+   },
+   "overnights": [
+    "2026-12-01"
+   ],
+   "dates": [
+    "2026-12-01",
+    "2026-12-01",
+    "2026-12-01"
+   ]
+  },
+  {
+   "events": [
+    {
+     "at": "2026-12-01T16:00:00.000Z",
+     "kind": "OUT",
+     "corrected": false
+    }
+   ],
+   "prior": {
+    "kind": "IN",
+    "date": "2026-12-01"
+   },
+   "overnights": [],
+   "dates": [
+    "2026-12-02"
+   ]
+  },
+  {
+   "events": [
+    {
+     "at": "2026-12-02T16:00:00.000Z",
+     "kind": "OUT",
+     "corrected": false
+    }
+   ],
+   "prior": {
+    "kind": "IN",
+    "date": "2026-12-01"
+   },
+   "overnights": [
+    "2026-12-01",
+    "2026-12-02"
+   ],
+   "dates": [
+    "2026-12-03"
+   ]
+  },
+  {
+   "events": [
+    {
+     "at": "2026-12-01T16:00:00.000Z",
+     "kind": "OUT",
+     "corrected": false
+    }
+   ],
+   "prior": {
+    "kind": "OUT",
+    "date": "2026-12-01"
+   },
+   "overnights": [
+    "2026-12-01"
+   ],
+   "dates": [
+    "2026-12-02"
+   ]
+  },
+  {
+   "events": [
+    {
+     "at": "2026-12-01T16:00:00.000Z",
+     "kind": "OUT",
+     "corrected": false
+    }
+   ],
+   "prior": {
+    "kind": "IN"
+   },
+   "overnights": [
+    "2026-12-01"
+   ],
+   "dates": [
+    "2026-12-02"
+   ]
+  }
+ ]
+}

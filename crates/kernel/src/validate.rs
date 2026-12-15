@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::{cmp::Ordering, collections::BTreeMap};
 
 use axum::extract::{FromRequest, Request};
 use garde::{Report, Validate, error::Kind};
@@ -138,6 +138,11 @@ pub fn is_email(value: &str) -> bool {
         && tld.len() >= 2
         && tld.chars().all(|c| c.is_ascii_alphabetic());
     local_ok && domain_ok
+}
+
+/// 이미 검사한 UUID 문자열([`is_uuid`])을 SQL 인자로 바꾼다. 실패하면 TS의 DB 오류처럼 500이다.
+pub fn parse_id(raw: &str) -> Result<Uuid, ApiProblem> {
+    Uuid::parse_str(raw).map_err(|_| ApiProblem::internal())
 }
 
 /// Postgres `uuid` 입력(`string_to_uuid`)이 받는 문자열: 선택적 중괄호, 16진수 32자, 4자리마다
@@ -283,6 +288,33 @@ pub fn js_number(text: &str) -> f64 {
         .map_or(f64::NAN, |value| sign * value)
 }
 
+/// JS `Number(value)`(JSON 본문 값의 `z.coerce.number()`, 비교 연산의 ToNumber). 키가 없으면 NaN, null은 0,
+/// 불리언은 0/1, 문자열은 [`js_number`]다. 배열은 `join(",")` 문자열이라 빈 배열은 0, 원소 하나는 그 원소의
+/// 문자열 값(null은 빈 문자열), 둘 이상은 쉼표가 들어가 NaN이다. 객체는 `"[object Object]"`라 NaN이다.
+pub fn js_number_value(value: Option<&Value>) -> f64 {
+    match value {
+        None | Some(Value::Object(_)) => f64::NAN,
+        Some(Value::Null) => 0.0,
+        Some(Value::Bool(flag)) => f64::from(u8::from(*flag)),
+        Some(Value::Number(number)) => number.as_f64().unwrap_or(f64::NAN),
+        Some(Value::String(text)) => js_number(text),
+        Some(Value::Array(items)) => array_number(items),
+    }
+}
+
+/// 배열 원소 하나의 문자열 값(`String(element)`, null은 빈 문자열)을 숫자로 읽는다.
+fn array_number(items: &[Value]) -> f64 {
+    match items {
+        [] => 0.0,
+        [Value::Null] => 0.0,
+        [Value::Bool(_) | Value::Object(_)] => f64::NAN,
+        [Value::Number(number)] => number.as_f64().unwrap_or(f64::NAN),
+        [Value::String(text)] => js_number(text),
+        [Value::Array(inner)] => array_number(inner),
+        _ => f64::NAN,
+    }
+}
+
 /// `StrUnsignedDecimalLiteral`: 숫자, 소수점, 지수만. 소수점 양쪽이 모두 비면 안 된다.
 fn is_decimal_literal(text: &str) -> bool {
     let (mantissa, exponent) = match text.find(['e', 'E']) {
@@ -298,6 +330,13 @@ fn is_decimal_literal(text: &str) -> bool {
         !exponent.is_empty() && digits(exponent)
     });
     mantissa_ok && exponent_ok
+}
+
+/// 문자열 길이 검사 종류(`.min().max()` 또는 `.length()`).
+#[derive(Clone, Copy)]
+enum Length {
+    Range(usize, usize),
+    Exact(usize),
 }
 
 /// JS 배열 인덱스 키: 앞자리 0 없는 십진수이고 2^32 - 2 이하.
@@ -448,7 +487,11 @@ impl<'a> Fields<'a> {
     /// `z.string().trim().min(min).max(max)`. 길이는 Zod 4.6 `util.codePointLength`처럼 코드 포인트 수다
     /// (UTF-16 단위가 아니다). trim한 값을 돌려준다.
     pub fn trimmed(&mut self, key: &str, min: usize, max: usize) -> Option<String> {
-        let value = js_trim(self.string(key)?);
+        let Some(value) = self.string(key) else {
+            self.length_after_type(key, Length::Range(min, max));
+            return None;
+        };
+        let value = js_trim(value);
         let length = value.chars().count();
         if length < min {
             self.fail(
@@ -469,7 +512,10 @@ impl<'a> Fields<'a> {
 
     /// `z.string().min(min).max(max)`(trim 없음). 길이는 코드 포인트 수다. 원문을 돌려준다.
     pub fn sized(&mut self, key: &str, min: usize, max: usize) -> Option<&'a str> {
-        let value = self.string(key)?;
+        let Some(value) = self.string(key) else {
+            self.length_after_type(key, Length::Range(min, max));
+            return None;
+        };
         let length = value.chars().count();
         if length < min {
             self.fail(
@@ -485,6 +531,84 @@ impl<'a> Fields<'a> {
             None
         } else {
             Some(value)
+        }
+    }
+
+    /// `z.string().length(length)`. 길이는 코드 포인트 수다. 원문을 돌려준다.
+    pub fn exact(&mut self, key: &str, length: usize) -> Option<&'a str> {
+        let Some(value) = self.string(key) else {
+            self.length_after_type(key, Length::Exact(length));
+            return None;
+        };
+        let count = value.chars().count();
+        if count == length {
+            return Some(value);
+        }
+        let side = if count > length {
+            "Too big"
+        } else {
+            "Too small"
+        };
+        self.fail(
+            key,
+            format!("{side}: expected string to have exactly {length} characters"),
+        );
+        None
+    }
+
+    /// Zod 4 길이 검사(`$ZodCheckMinLength` 등)는 `when`이 `value.length !== undefined`라 문자열 타입 오류 뒤에도
+    /// 배열과 `length` 키가 있는 객체에 돈다. 비교는 JS 관계 연산(ToNumber), 정확한 길이는 `===`다.
+    /// 메시지의 대상은 배열이 `array ... items`, 그 밖은 `unknown`이다(Node 24, Zod 4.6에서 잰 문구).
+    fn length_after_type(&mut self, key: &str, rule: Length) {
+        let (length, exact_number, array) = match self.object.get(key) {
+            Some(Value::Array(items)) => {
+                #[allow(clippy::cast_precision_loss)]
+                let length = items.len() as f64;
+                (length, Some(length), true)
+            }
+            Some(Value::Object(map)) => match map.get("length") {
+                Some(value) => (js_number_value(Some(value)), value.as_f64(), false),
+                None => return,
+            },
+            _ => return,
+        };
+        let message = |side: &str, relation: &str, bound: usize| {
+            if array {
+                format!("{side}: expected array to have {relation}{bound} items")
+            } else {
+                format!("{side}: expected unknown to be {relation}{bound}")
+            }
+        };
+        #[allow(clippy::cast_precision_loss)]
+        match rule {
+            Length::Range(min, max) => {
+                // min 0은 `.max()`만 있는 스키마라 하한 검사가 없다.
+                // JS `length >= min`이 거짓(NaN 포함)이면 실패다.
+                if min > 0
+                    && matches!(
+                        length.partial_cmp(&(min as f64)),
+                        None | Some(Ordering::Less)
+                    )
+                {
+                    self.fail(key, message("Too small", ">=", min));
+                }
+                if matches!(
+                    length.partial_cmp(&(max as f64)),
+                    None | Some(Ordering::Greater)
+                ) {
+                    self.fail(key, message("Too big", "<=", max));
+                }
+            }
+            Length::Exact(bound) => {
+                if exact_number != Some(bound as f64) {
+                    let side = if length > bound as f64 {
+                        "Too big"
+                    } else {
+                        "Too small"
+                    };
+                    self.fail(key, message(side, "exactly ", bound));
+                }
+            }
         }
     }
 

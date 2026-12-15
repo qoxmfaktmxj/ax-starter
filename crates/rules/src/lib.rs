@@ -1,3 +1,6 @@
 //! 서버 계산 규칙(spec D1 ax-rules). DB와 HTTP를 모르는 순수 함수만 둔다. TS `packages/core`의 계산을 옮긴다.
 
+pub mod attendance;
+pub mod day_work;
+pub mod national_holidays;
 pub mod reorganization;

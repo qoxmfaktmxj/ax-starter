@@ -6,7 +6,8 @@
 // 이 스크립트는 두 파일에서 그 식을 읽어 템플릿 문자열을 꺼내고, 같은 식(TS 코드와 같은 createHash 호출)으로 키를 계산한다.
 // 문자열 잠금 `pg_advisory_xact_lock(hashtextextended('<상수>', 0))`는 키를 DB가 계산하므로 입력 문자열만 기록한다
 // (form "hashtextextended", key 없음). Rust는 같은 문자열을 `lock::xact_text`에 넘기고, 각 모듈 시험이 이 값과 대조한다.
-// 문자열을 파라미터로 넘기는 `hashtextextended(${"<접두사>" + <변수>}, 0)`(recruiting/service.ts)은 식 원문을
+// 문자열을 파라미터로 넘기는 `hashtextextended(${"<접두사>" + <변수>}, 0)`(recruiting/service.ts,
+// attendance/schedule.ts)은 식 원문을
 // template에, 가상 값으로 채운 문자열을 input에 기록한다. Rust는 같은 접두사의 `format!`을 `lock::xact_text`에 넘긴다.
 // bigint 잠금 `pg_advisory_xact_lock(${<변수>})`(employees/service.ts)는 SHA-256 키를 BigInt 파라미터로 넘긴다.
 // 그 변수가 위 SHA-256 식의 결과인지 확인하고 form "bigint"로 기록한다(template은 TS 템플릿 원문). Rust는
@@ -137,6 +138,19 @@ textCases.push({
   form: "hashtextextended",
   template: recruiting.template,
   input: recruiting.prefix + recruitingValues[recruiting.variable],
+});
+
+const calendarSource = "packages/server/attendance/schedule.ts";
+const calendar = dynamicTextKey(calendarSource);
+const calendarValues = { orgId: "0a0b0c0d-0e0f-4a1b-8c2d-3e4f5a6b7c8d" };
+if (!(calendar.variable in calendarValues))
+  throw new Error(`모르는 템플릿 변수: ${calendar.variable}`);
+textCases.push({
+  name: "work-calendar org",
+  source: calendarSource,
+  form: "hashtextextended",
+  template: calendar.template,
+  input: calendar.prefix + calendarValues[calendar.variable],
 });
 
 const bigintSource = "packages/server/employees/service.ts";

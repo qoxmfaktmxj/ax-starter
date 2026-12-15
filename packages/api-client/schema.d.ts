@@ -4,6 +4,70 @@
  */
 
 export interface paths {
+  "/api/attendance": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["attendanceRead"];
+    put?: never;
+    post: operations["attendancePunch"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/attendance/calendar": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["attendanceCalendar"];
+    put?: never;
+    post: operations["attendanceSaveCalendar"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/attendance/calendar/national-holidays": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["attendanceNationalHolidays"];
+    put?: never;
+    post: operations["attendanceApplyNationalHolidays"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/attendance/team": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["attendanceTeam"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/audit": {
     parameters: {
       query?: never;
@@ -528,6 +592,8 @@ export interface components {
       issues?: unknown[] | null;
       message: string;
     };
+    /** @enum {string} */
+    AttendanceState: "off" | "working" | "break";
     AuditEvent: {
       action: string;
       /** Format: uuid */
@@ -547,6 +613,10 @@ export interface components {
     AuditEvents: {
       rows: components["schemas"]["AuditEvent"][];
     };
+    /** @enum {string} */
+    Block: "CLOSED" | "PAYROLL" | "LEAVE";
+    /** @enum {string} */
+    Category: "PUBLIC" | "SUBSTITUTE" | "ELECTION" | "TEMPORARY";
     ChatCommand:
       | {
           /** @enum {string} */
@@ -753,6 +823,18 @@ export interface components {
       /** Format: date */
       startsOn: string;
     };
+    Counts: {
+      /** Format: int64 */
+      ADD: number;
+      /** Format: int64 */
+      BLOCKED: number;
+      /** Format: int64 */
+      CONFLICT: number;
+      /** Format: int64 */
+      EXISTS: number;
+      /** Format: int64 */
+      STALE: number;
+    };
     DirectoryAccount: {
       active: boolean;
       /** Format: uuid */
@@ -940,6 +1022,11 @@ export interface components {
       position: string;
       status: string;
     };
+    Existing: {
+      kind: string;
+      name: string;
+      source: string;
+    };
     FieldGrant: {
       export: boolean;
       read: boolean;
@@ -1100,6 +1187,21 @@ export interface components {
       };
       permissions: components["schemas"]["Permission"][];
     };
+    MyAttendance: {
+      /** Format: date-time */
+      asOf: string;
+      canPunch: boolean;
+      carriedIn: boolean;
+      /** Format: date */
+      date: string;
+      events: components["schemas"]["Punch"][];
+      isToday: boolean;
+      /** Format: uuid */
+      previousId?: string | null;
+      state: components["schemas"]["AttendanceState"];
+      /** Format: int64 */
+      workedMinutes: number;
+    };
     MyProfile: {
       /** @enum {string} */
       dataScope: "ALL" | "ORG" | "SELF" | "ORG_TREE" | "CUSTOM";
@@ -1117,6 +1219,42 @@ export interface components {
       name: string;
       organization?: string | null;
       status: string;
+    };
+    NationalHolidayCommand: {
+      datasetVersion: string;
+      /** Format: uuid */
+      orgId?: string | null;
+      /** Format: uuid */
+      requestId: string;
+      version: string;
+      /** Format: int64 */
+      year: number;
+    };
+    NationalHolidayPreview: {
+      counts: components["schemas"]["Counts"];
+      datasetVersion: string;
+      gaps: string[];
+      /** Format: uuid */
+      orgId?: string | null;
+      organizations: components["schemas"]["Org"][];
+      rows: components["schemas"]["PreviewRow"][];
+      version: string;
+      /** Format: int64 */
+      year: number;
+      years: number[];
+    };
+    NationalHolidayRow: {
+      blocks?: components["schemas"]["Block"][] | null;
+      category?: null | components["schemas"]["Category"];
+      date: string;
+      existing?: null | components["schemas"]["Existing"];
+      name: string;
+      status: components["schemas"]["Status"];
+    };
+    Org: {
+      /** Format: uuid */
+      id: string;
+      name: string;
     };
     OrgChart: {
       /** Format: date */
@@ -1477,6 +1615,11 @@ export interface components {
       source: string;
       status: string;
     };
+    PreviewRow: components["schemas"]["NationalHolidayRow"] & {
+      /** Format: uuid */
+      orgId: string;
+      orgName: string;
+    };
     ProjectAction:
       | {
           /** @enum {string} */
@@ -1587,6 +1730,23 @@ export interface components {
       organizations: components["schemas"]["ProjectOrganization"][];
       projects: components["schemas"]["ProjectSummary"][];
     };
+    Punch: {
+      /** Format: date-time */
+      at: string;
+      corrected?: boolean | null;
+      /** Format: uuid */
+      id: string;
+      kind: components["schemas"]["PunchKind"];
+    };
+    PunchCommand: {
+      kind: components["schemas"]["PunchKind"];
+      /** Format: uuid */
+      previousId?: string | null;
+      /** Format: uuid */
+      requestId: string;
+    };
+    /** @enum {string} */
+    PunchKind: "IN" | "BREAK" | "RESUME" | "OUT";
     /** @description `readReceipt.parse(body)` 결과. */
     ReadReceipt: {
       /** Format: uuid */
@@ -1882,11 +2042,62 @@ export interface components {
       brand: string;
       profile?: string | null;
     };
+    /** @enum {string} */
+    Status: "ADD" | "EXISTS" | "CONFLICT" | "BLOCKED" | "STALE";
+    TeamAttendance: {
+      /** Format: date */
+      date: string;
+      hasNext: boolean;
+      organization: string;
+      /** Format: int64 */
+      page: number;
+      rows: components["schemas"]["TeamRow"][];
+    };
+    TeamRow: {
+      carriedIn: boolean;
+      employeeNo: string;
+      events: components["schemas"]["Punch"][];
+      name: string;
+      /** Format: date */
+      pendingDate?: string | null;
+      state: components["schemas"]["AttendanceState"];
+      /** Format: int64 */
+      workedMinutes: number;
+    };
     UploadedFile: {
       /** Format: uuid */
       fileId: string;
       scanStatus: string;
       state: string;
+    };
+    WorkCalendar: {
+      closed: boolean;
+      days: components["schemas"]["WorkCalendarDay"][];
+      /** Format: uuid */
+      orgId?: string | null;
+      organizations: components["schemas"]["Org"][];
+    };
+    WorkCalendarCommand: {
+      /** Format: date */
+      date: string;
+      kind: string;
+      name: string;
+      /** Format: uuid */
+      orgId: string;
+      /** Format: uuid */
+      requestId: string;
+      /** Format: int64 */
+      rowVersion?: number | null;
+    };
+    WorkCalendarDay: {
+      /** Format: date */
+      date: string;
+      /** Format: uuid */
+      id: string;
+      kind: string;
+      name: string;
+      /** Format: int32 */
+      rowVersion: number;
     };
     WorkspaceHome: {
       /** @enum {string} */
@@ -1908,6 +2119,466 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  attendanceRead: {
+    parameters: {
+      query?: {
+        date?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyAttendance"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  attendancePunch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PunchCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Punch"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  attendanceCalendar: {
+    parameters: {
+      query?: {
+        orgId?: string;
+        month?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WorkCalendar"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  attendanceSaveCalendar: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["WorkCalendarCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  attendanceNationalHolidays: {
+    parameters: {
+      query: {
+        year: string;
+        orgId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NationalHolidayPreview"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  attendanceApplyNationalHolidays: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NationalHolidayCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  attendanceTeam: {
+    parameters: {
+      query?: {
+        date?: string;
+        page?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TeamAttendance"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
   listAuditEvents: {
     parameters: {
       query?: {

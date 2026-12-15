@@ -329,6 +329,84 @@ fn js_number_matches_js_number_coercion() {
     }
 }
 
+/// JS `Number(value)`를 JSON 값에 적용한 결과(Node 24에서 잰 값).
+#[test]
+fn js_number_value_matches_js_number_of_json_values() {
+    use ax_kernel::validate::js_number_value;
+    for (value, expected) in [
+        (json!(null), 0.0),
+        (json!(true), 1.0),
+        (json!(false), 0.0),
+        (json!(2026), 2026.0),
+        (json!(" 2026\n"), 2026.0),
+        (json!([]), 0.0),
+        (json!([2026]), 2026.0),
+        (json!(["2026"]), 2026.0),
+        (json!([[2026]]), 2026.0),
+        (json!([null]), 0.0),
+        (json!([[]]), 0.0),
+    ] {
+        assert_eq!(js_number_value(Some(&value)), expected, "{value}");
+    }
+    assert!(js_number_value(None).is_nan());
+    for value in [
+        json!({}),
+        json!([true]),
+        json!([{}]),
+        json!([2026, 2027]),
+        json!("x"),
+    ] {
+        assert!(js_number_value(Some(&value)).is_nan(), "{value}");
+    }
+}
+
+/// Zod 4 길이 검사는 문자열 타입 오류 뒤에도 배열과 `length` 키가 있는 객체에 돈다(Node 24, Zod 4.6에서 잰 문구).
+#[test]
+fn length_checks_run_after_string_type_errors() {
+    let body = object(&json!({
+        "empty": [],
+        "long": [0, 0, 0],
+        "object": { "length": "x" },
+        "fit": ["a"],
+        "short": [],
+        "odd": { "length": "4" },
+        "exact": "abcd",
+        "big": "abcde",
+    }));
+    let mut f = Fields::new(&body);
+    assert_eq!(f.trimmed("empty", 1, 2), None);
+    assert_eq!(f.sized("long", 1, 2), None);
+    assert_eq!(f.sized("object", 1, 2), None);
+    assert_eq!(f.sized("fit", 1, 2), None);
+    assert_eq!(f.exact("short", 4), None);
+    assert_eq!(f.exact("odd", 4), None);
+    assert_eq!(f.exact("exact", 4), Some("abcd"));
+    assert_eq!(f.exact("big", 4), None);
+    let problem = f.finish(|| Some(())).unwrap_err();
+    let expect = |key: &str, message: &str| (json!([key]), message.to_owned());
+    assert_eq!(
+        issues(&problem),
+        [
+            expect("empty", "Invalid input: expected string, received array"),
+            expect("empty", "Too small: expected array to have >=1 items"),
+            expect("long", "Invalid input: expected string, received array"),
+            expect("long", "Too big: expected array to have <=2 items"),
+            expect("object", "Invalid input: expected string, received object"),
+            expect("object", "Too small: expected unknown to be >=1"),
+            expect("object", "Too big: expected unknown to be <=2"),
+            expect("fit", "Invalid input: expected string, received array"),
+            expect("short", "Invalid input: expected string, received array"),
+            expect("short", "Too small: expected array to have exactly 4 items"),
+            expect("odd", "Invalid input: expected string, received object"),
+            expect("odd", "Too small: expected unknown to be exactly 4"),
+            expect(
+                "big",
+                "Too big: expected string to have exactly 4 characters"
+            ),
+        ]
+    );
+}
+
 fn object(value: &Value) -> Map<String, Value> {
     value.as_object().unwrap().clone()
 }

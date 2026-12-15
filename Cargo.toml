@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/approval", "crates/auth", "crates/groupware", "crates/kernel", "crates/ops", "crates/org", "crates/pay", "crates/rules", "crates/server"]
+members = ["crates/approval", "crates/auth", "crates/groupware", "crates/kernel", "crates/ops", "crates/org", "crates/pay", "crates/rules", "crates/server", "crates/time"]
 exclude = ["apps/desktop", "output"]
 resolver = "3"
 

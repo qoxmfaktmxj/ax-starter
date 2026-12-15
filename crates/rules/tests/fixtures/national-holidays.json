@@ -1,0 +1,1191 @@
+{
+ "source": "scripts/rule-vectors.mjs national-holidays",
+ "dataset": {
+  "version": "KR-2026.12.11",
+  "years": {
+   "2026": {
+    "holidays": [
+     {
+      "date": "2026-01-01",
+      "name": "1월 1일",
+      "category": "PUBLIC"
+     },
+     {
+      "date": "2026-02-16",
+      "name": "설날 연휴",
+      "category": "PUBLIC",
+      "rule": "LUNAR"
+     },
+     {
+      "date": "2026-02-17",
+      "name": "설날",
+      "category": "PUBLIC",
+      "rule": "LUNAR"
+     },
+     {
+      "date": "2026-02-18",
+      "name": "설날 연휴",
+      "category": "PUBLIC",
+      "rule": "LUNAR"
+     },
+     {
+      "date": "2026-03-01",
+      "name": "삼일절",
+      "category": "PUBLIC",
+      "rule": "WEEKEND"
+     },
+     {
+      "date": "2026-03-02",
+      "name": "대체공휴일(삼일절)",
+      "category": "SUBSTITUTE"
+     },
+     {
+      "date": "2026-05-01",
+      "name": "노동절",
+      "category": "PUBLIC",
+      "rule": "WEEKEND"
+     },
+     {
+      "date": "2026-05-05",
+      "name": "어린이날",
+      "category": "PUBLIC",
+      "rule": "WEEKEND"
+     },
+     {
+      "date": "2026-05-24",
+      "name": "부처님오신날",
+      "category": "PUBLIC",
+      "rule": "WEEKEND"
+     },
+     {
+      "date": "2026-05-25",
+      "name": "대체공휴일(부처님오신날)",
+      "category": "SUBSTITUTE"
+     },
+     {
+      "date": "2026-06-03",
+      "name": "전국동시지방선거일",
+      "category": "ELECTION"
+     },
+     {
+      "date": "2026-06-06",
+      "name": "현충일",
+      "category": "PUBLIC"
+     },
+     {
+      "date": "2026-07-17",
+      "name": "제헌절",
+      "category": "PUBLIC",
+      "rule": "WEEKEND"
+     },
+     {
+      "date": "2026-08-15",
+      "name": "광복절",
+      "category": "PUBLIC",
+      "rule": "WEEKEND"
+     },
+     {
+      "date": "2026-08-17",
+      "name": "대체공휴일(광복절)",
+      "category": "SUBSTITUTE"
+     },
+     {
+      "date": "2026-09-24",
+      "name": "추석 연휴",
+      "category": "PUBLIC",
+      "rule": "LUNAR"
+     },
+     {
+      "date": "2026-09-25",
+      "name": "추석",
+      "category": "PUBLIC",
+      "rule": "LUNAR"
+     },
+     {
+      "date": "2026-09-26",
+      "name": "추석 연휴",
+      "category": "PUBLIC",
+      "rule": "LUNAR"
+     },
+     {
+      "date": "2026-10-03",
+      "name": "개천절",
+      "category": "PUBLIC",
+      "rule": "WEEKEND"
+     },
+     {
+      "date": "2026-10-05",
+      "name": "대체공휴일(개천절)",
+      "category": "SUBSTITUTE"
+     },
+     {
+      "date": "2026-10-09",
+      "name": "한글날",
+      "category": "PUBLIC",
+      "rule": "WEEKEND"
+     },
+     {
+      "date": "2026-12-25",
+      "name": "기독탄신일",
+      "category": "PUBLIC",
+      "rule": "WEEKEND"
+     }
+    ],
+    "gaps": []
+   },
+   "2027": {
+    "holidays": [
+     {
+      "date": "2027-01-01",
+      "name": "1월 1일",
+      "category": "PUBLIC"
+     },
+     {
+      "date": "2027-02-06",
+      "name": "설날 연휴",
+      "category": "PUBLIC",
+      "rule": "LUNAR"
+     },
+     {
+      "date": "2027-02-07",
+      "name": "설날",
+      "category": "PUBLIC",
+      "rule": "LUNAR"
+     },
+     {
+      "date": "2027-02-08",
+      "name": "설날 연휴",
+      "category": "PUBLIC",
+      "rule": "LUNAR"
+     },
+     {
+      "date": "2027-02-09",
+      "name": "대체공휴일(설날)",
+      "category": "SUBSTITUTE"
+     },
+     {
+      "date": "2027-03-01",
+      "name": "삼일절",
+      "category": "PUBLIC",
+      "rule": "WEEKEND"
+     },
+     {
+      "date": "2027-05-01",
+      "name": "노동절",
+      "category": "PUBLIC",
+      "rule": "WEEKEND"
+     },
+     {
+      "date": "2027-05-03",
+      "name": "대체공휴일(노동절)",
+      "category": "SUBSTITUTE"
+     },
+     {
+      "date": "2027-05-05",
+      "name": "어린이날",
+      "category": "PUBLIC",
+      "rule": "WEEKEND"
+     },
+     {
+      "date": "2027-05-13",
+      "name": "부처님오신날",
+      "category": "PUBLIC",
+      "rule": "WEEKEND"
+     },
+     {
+      "date": "2027-06-06",
+      "name": "현충일",
+      "category": "PUBLIC"
+     },
+     {
+      "date": "2027-07-17",
+      "name": "제헌절",
+      "category": "PUBLIC",
+      "rule": "WEEKEND"
+     },
+     {
+      "date": "2027-07-19",
+      "name": "대체공휴일(제헌절)",
+      "category": "SUBSTITUTE"
+     },
+     {
+      "date": "2027-08-15",
+      "name": "광복절",
+      "category": "PUBLIC",
+      "rule": "WEEKEND"
+     },
+     {
+      "date": "2027-08-16",
+      "name": "대체공휴일(광복절)",
+      "category": "SUBSTITUTE"
+     },
+     {
+      "date": "2027-09-14",
+      "name": "추석 연휴",
+      "category": "PUBLIC",
+      "rule": "LUNAR"
+     },
+     {
+      "date": "2027-09-15",
+      "name": "추석",
+      "category": "PUBLIC",
+      "rule": "LUNAR"
+     },
+     {
+      "date": "2027-09-16",
+      "name": "추석 연휴",
+      "category": "PUBLIC",
+      "rule": "LUNAR"
+     },
+     {
+      "date": "2027-10-03",
+      "name": "개천절",
+      "category": "PUBLIC",
+      "rule": "WEEKEND"
+     },
+     {
+      "date": "2027-10-04",
+      "name": "대체공휴일(개천절)",
+      "category": "SUBSTITUTE"
+     },
+     {
+      "date": "2027-10-09",
+      "name": "한글날",
+      "category": "PUBLIC",
+      "rule": "WEEKEND"
+     },
+     {
+      "date": "2027-10-11",
+      "name": "대체공휴일(한글날)",
+      "category": "SUBSTITUTE"
+     },
+     {
+      "date": "2027-12-25",
+      "name": "기독탄신일",
+      "category": "PUBLIC",
+      "rule": "WEEKEND"
+     },
+     {
+      "date": "2027-12-27",
+      "name": "대체공휴일(기독탄신일)",
+      "category": "SUBSTITUTE"
+     }
+    ],
+    "gaps": []
+   }
+  }
+ },
+ "years": [
+  {
+   "year": 2024,
+   "serialized": "null"
+  },
+  {
+   "year": 2025,
+   "serialized": "null"
+  },
+  {
+   "year": 2026,
+   "serialized": "{\"holidays\":[{\"date\":\"2026-01-01\",\"name\":\"1월 1일\",\"category\":\"PUBLIC\"},{\"date\":\"2026-02-16\",\"name\":\"설날 연휴\",\"category\":\"PUBLIC\"},{\"date\":\"2026-02-17\",\"name\":\"설날\",\"category\":\"PUBLIC\"},{\"date\":\"2026-02-18\",\"name\":\"설날 연휴\",\"category\":\"PUBLIC\"},{\"date\":\"2026-03-01\",\"name\":\"삼일절\",\"category\":\"PUBLIC\"},{\"date\":\"2026-03-02\",\"name\":\"대체공휴일(삼일절)\",\"category\":\"SUBSTITUTE\"},{\"date\":\"2026-05-01\",\"name\":\"노동절\",\"category\":\"PUBLIC\"},{\"date\":\"2026-05-05\",\"name\":\"어린이날\",\"category\":\"PUBLIC\"},{\"date\":\"2026-05-24\",\"name\":\"부처님오신날\",\"category\":\"PUBLIC\"},{\"date\":\"2026-05-25\",\"name\":\"대체공휴일(부처님오신날)\",\"category\":\"SUBSTITUTE\"},{\"date\":\"2026-06-03\",\"name\":\"전국동시지방선거일\",\"category\":\"ELECTION\"},{\"date\":\"2026-06-06\",\"name\":\"현충일\",\"category\":\"PUBLIC\"},{\"date\":\"2026-07-17\",\"name\":\"제헌절\",\"category\":\"PUBLIC\"},{\"date\":\"2026-08-15\",\"name\":\"광복절\",\"category\":\"PUBLIC\"},{\"date\":\"2026-08-17\",\"name\":\"대체공휴일(광복절)\",\"category\":\"SUBSTITUTE\"},{\"date\":\"2026-09-24\",\"name\":\"추석 연휴\",\"category\":\"PUBLIC\"},{\"date\":\"2026-09-25\",\"name\":\"추석\",\"category\":\"PUBLIC\"},{\"date\":\"2026-09-26\",\"name\":\"추석 연휴\",\"category\":\"PUBLIC\"},{\"date\":\"2026-10-03\",\"name\":\"개천절\",\"category\":\"PUBLIC\"},{\"date\":\"2026-10-05\",\"name\":\"대체공휴일(개천절)\",\"category\":\"SUBSTITUTE\"},{\"date\":\"2026-10-09\",\"name\":\"한글날\",\"category\":\"PUBLIC\"},{\"date\":\"2026-12-25\",\"name\":\"기독탄신일\",\"category\":\"PUBLIC\"}],\"gaps\":[]}"
+  },
+  {
+   "year": 2027,
+   "serialized": "{\"holidays\":[{\"date\":\"2027-01-01\",\"name\":\"1월 1일\",\"category\":\"PUBLIC\"},{\"date\":\"2027-02-06\",\"name\":\"설날 연휴\",\"category\":\"PUBLIC\"},{\"date\":\"2027-02-07\",\"name\":\"설날\",\"category\":\"PUBLIC\"},{\"date\":\"2027-02-08\",\"name\":\"설날 연휴\",\"category\":\"PUBLIC\"},{\"date\":\"2027-02-09\",\"name\":\"대체공휴일(설날)\",\"category\":\"SUBSTITUTE\"},{\"date\":\"2027-03-01\",\"name\":\"삼일절\",\"category\":\"PUBLIC\"},{\"date\":\"2027-05-01\",\"name\":\"노동절\",\"category\":\"PUBLIC\"},{\"date\":\"2027-05-03\",\"name\":\"대체공휴일(노동절)\",\"category\":\"SUBSTITUTE\"},{\"date\":\"2027-05-05\",\"name\":\"어린이날\",\"category\":\"PUBLIC\"},{\"date\":\"2027-05-13\",\"name\":\"부처님오신날\",\"category\":\"PUBLIC\"},{\"date\":\"2027-06-06\",\"name\":\"현충일\",\"category\":\"PUBLIC\"},{\"date\":\"2027-07-17\",\"name\":\"제헌절\",\"category\":\"PUBLIC\"},{\"date\":\"2027-07-19\",\"name\":\"대체공휴일(제헌절)\",\"category\":\"SUBSTITUTE\"},{\"date\":\"2027-08-15\",\"name\":\"광복절\",\"category\":\"PUBLIC\"},{\"date\":\"2027-08-16\",\"name\":\"대체공휴일(광복절)\",\"category\":\"SUBSTITUTE\"},{\"date\":\"2027-09-14\",\"name\":\"추석 연휴\",\"category\":\"PUBLIC\"},{\"date\":\"2027-09-15\",\"name\":\"추석\",\"category\":\"PUBLIC\"},{\"date\":\"2027-09-16\",\"name\":\"추석 연휴\",\"category\":\"PUBLIC\"},{\"date\":\"2027-10-03\",\"name\":\"개천절\",\"category\":\"PUBLIC\"},{\"date\":\"2027-10-04\",\"name\":\"대체공휴일(개천절)\",\"category\":\"SUBSTITUTE\"},{\"date\":\"2027-10-09\",\"name\":\"한글날\",\"category\":\"PUBLIC\"},{\"date\":\"2027-10-11\",\"name\":\"대체공휴일(한글날)\",\"category\":\"SUBSTITUTE\"},{\"date\":\"2027-12-25\",\"name\":\"기독탄신일\",\"category\":\"PUBLIC\"},{\"date\":\"2027-12-27\",\"name\":\"대체공휴일(기독탄신일)\",\"category\":\"SUBSTITUTE\"}],\"gaps\":[]}"
+  },
+  {
+   "year": 2028,
+   "serialized": "null"
+  }
+ ],
+ "derive": [
+  {
+   "holidays": [
+    {
+     "date": "2025-01-01",
+     "name": "신정",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2025-01-28",
+     "name": "설날 연휴",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2025-01-29",
+     "name": "설날",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2025-01-30",
+     "name": "설날 연휴",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2025-03-01",
+     "name": "삼일절",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    },
+    {
+     "date": "2025-05-05",
+     "name": "어린이날",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    },
+    {
+     "date": "2025-05-05",
+     "name": "부처님오신날",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    },
+    {
+     "date": "2025-06-06",
+     "name": "현충일",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2025-08-15",
+     "name": "광복절",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    },
+    {
+     "date": "2025-10-03",
+     "name": "개천절",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    },
+    {
+     "date": "2025-10-05",
+     "name": "추석 연휴",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2025-10-06",
+     "name": "추석",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2025-10-07",
+     "name": "추석 연휴",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2025-10-09",
+     "name": "한글날",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    },
+    {
+     "date": "2025-12-25",
+     "name": "성탄절",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    }
+   ],
+   "result": [
+    "2025-03-03",
+    "2025-05-06",
+    "2025-10-08"
+   ]
+  },
+  {
+   "holidays": [
+    {
+     "date": "2026-09-24",
+     "name": "설날",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2026-09-25",
+     "name": "설날",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2026-09-26",
+     "name": "설날",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    }
+   ],
+   "result": []
+  },
+  {
+   "holidays": [
+    {
+     "date": "2027-02-06",
+     "name": "설날",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2027-02-07",
+     "name": "설날",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2027-02-08",
+     "name": "설날",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    }
+   ],
+   "result": [
+    "2027-02-09"
+   ]
+  },
+  {
+   "holidays": [
+    {
+     "date": "2022-01-01",
+     "name": "신정",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2027-06-06",
+     "name": "현충일",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2026-06-06",
+     "name": "현충일",
+     "category": "PUBLIC"
+    }
+   ],
+   "result": []
+  },
+  {
+   "holidays": [
+    {
+     "date": "2026-02-14",
+     "name": "가상",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    },
+    {
+     "date": "2026-02-14",
+     "name": "가상2",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2026-02-15",
+     "name": "가상3",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2026-02-16",
+     "name": "가상4",
+     "category": "PUBLIC"
+    }
+   ],
+   "result": [
+    "2026-02-17",
+    "2026-02-18",
+    "2026-02-19"
+   ]
+  },
+  {
+   "holidays": [
+    {
+     "date": "2026-05-02",
+     "name": "가상",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2026-05-02",
+     "name": "가상2",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2026-05-04",
+     "name": "가상3",
+     "category": "SUBSTITUTE",
+     "rule": "WEEKEND"
+    }
+   ],
+   "result": [
+    "2026-05-04"
+   ]
+  },
+  {
+   "holidays": [
+    {
+     "date": "2026-01-01",
+     "name": "1월 1일",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2026-02-16",
+     "name": "설날 연휴",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2026-02-17",
+     "name": "설날",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2026-02-18",
+     "name": "설날 연휴",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2026-03-01",
+     "name": "삼일절",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    },
+    {
+     "date": "2026-03-02",
+     "name": "대체공휴일(삼일절)",
+     "category": "SUBSTITUTE"
+    },
+    {
+     "date": "2026-05-01",
+     "name": "노동절",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    },
+    {
+     "date": "2026-05-05",
+     "name": "어린이날",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    },
+    {
+     "date": "2026-05-24",
+     "name": "부처님오신날",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    },
+    {
+     "date": "2026-05-25",
+     "name": "대체공휴일(부처님오신날)",
+     "category": "SUBSTITUTE"
+    },
+    {
+     "date": "2026-06-03",
+     "name": "전국동시지방선거일",
+     "category": "ELECTION"
+    },
+    {
+     "date": "2026-06-06",
+     "name": "현충일",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2026-07-17",
+     "name": "제헌절",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    },
+    {
+     "date": "2026-08-15",
+     "name": "광복절",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    },
+    {
+     "date": "2026-08-17",
+     "name": "대체공휴일(광복절)",
+     "category": "SUBSTITUTE"
+    },
+    {
+     "date": "2026-09-24",
+     "name": "추석 연휴",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2026-09-25",
+     "name": "추석",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2026-09-26",
+     "name": "추석 연휴",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2026-10-03",
+     "name": "개천절",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    },
+    {
+     "date": "2026-10-05",
+     "name": "대체공휴일(개천절)",
+     "category": "SUBSTITUTE"
+    },
+    {
+     "date": "2026-10-09",
+     "name": "한글날",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    },
+    {
+     "date": "2026-12-25",
+     "name": "기독탄신일",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    }
+   ],
+   "result": [
+    "2026-03-02",
+    "2026-05-25",
+    "2026-08-17",
+    "2026-10-05"
+   ]
+  },
+  {
+   "holidays": [
+    {
+     "date": "2027-01-01",
+     "name": "1월 1일",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2027-02-06",
+     "name": "설날 연휴",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2027-02-07",
+     "name": "설날",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2027-02-08",
+     "name": "설날 연휴",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2027-02-09",
+     "name": "대체공휴일(설날)",
+     "category": "SUBSTITUTE"
+    },
+    {
+     "date": "2027-03-01",
+     "name": "삼일절",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    },
+    {
+     "date": "2027-05-01",
+     "name": "노동절",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    },
+    {
+     "date": "2027-05-03",
+     "name": "대체공휴일(노동절)",
+     "category": "SUBSTITUTE"
+    },
+    {
+     "date": "2027-05-05",
+     "name": "어린이날",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    },
+    {
+     "date": "2027-05-13",
+     "name": "부처님오신날",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    },
+    {
+     "date": "2027-06-06",
+     "name": "현충일",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2027-07-17",
+     "name": "제헌절",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    },
+    {
+     "date": "2027-07-19",
+     "name": "대체공휴일(제헌절)",
+     "category": "SUBSTITUTE"
+    },
+    {
+     "date": "2027-08-15",
+     "name": "광복절",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    },
+    {
+     "date": "2027-08-16",
+     "name": "대체공휴일(광복절)",
+     "category": "SUBSTITUTE"
+    },
+    {
+     "date": "2027-09-14",
+     "name": "추석 연휴",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2027-09-15",
+     "name": "추석",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2027-09-16",
+     "name": "추석 연휴",
+     "category": "PUBLIC",
+     "rule": "LUNAR"
+    },
+    {
+     "date": "2027-10-03",
+     "name": "개천절",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    },
+    {
+     "date": "2027-10-04",
+     "name": "대체공휴일(개천절)",
+     "category": "SUBSTITUTE"
+    },
+    {
+     "date": "2027-10-09",
+     "name": "한글날",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    },
+    {
+     "date": "2027-10-11",
+     "name": "대체공휴일(한글날)",
+     "category": "SUBSTITUTE"
+    },
+    {
+     "date": "2027-12-25",
+     "name": "기독탄신일",
+     "category": "PUBLIC",
+     "rule": "WEEKEND"
+    },
+    {
+     "date": "2027-12-27",
+     "name": "대체공휴일(기독탄신일)",
+     "category": "SUBSTITUTE"
+    }
+   ],
+   "result": [
+    "2027-02-09",
+    "2027-05-03",
+    "2027-07-19",
+    "2027-08-16",
+    "2027-10-04",
+    "2027-10-11",
+    "2027-12-27"
+   ]
+  }
+ ],
+ "classify": [
+  {
+   "holidays": [
+    {
+     "date": "2026-03-01",
+     "name": "삼일절",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2026-03-02",
+     "name": "대체공휴일",
+     "category": "SUBSTITUTE"
+    },
+    {
+     "date": "2026-05-05",
+     "name": "어린이날",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2026-06-03",
+     "name": "선거일",
+     "category": "ELECTION"
+    },
+    {
+     "date": "2026-10-09",
+     "name": "한글날",
+     "category": "PUBLIC"
+    }
+   ],
+   "marks": [
+    {
+     "date": "2026-03-01",
+     "kind": "HOLIDAY",
+     "name": "창립",
+     "source": "MANUAL"
+    },
+    {
+     "date": "2026-03-02",
+     "kind": "WORKDAY",
+     "name": "대체 근무",
+     "source": "MANUAL"
+    },
+    {
+     "date": "2026-06-03",
+     "kind": "WORKDAY",
+     "name": "근무",
+     "source": "MANUAL"
+    },
+    {
+     "date": "2026-07-01",
+     "kind": "HOLIDAY",
+     "name": "삭제된 날",
+     "source": "KR-2026.01.01"
+    },
+    {
+     "date": "2026-01-01",
+     "kind": "HOLIDAY",
+     "name": "옛 신정",
+     "source": "KR-2026.01.01"
+    },
+    {
+     "date": "2026-10-09",
+     "kind": "HOLIDAY",
+     "name": "한글날",
+     "source": "KR-2026.01.01"
+    }
+   ],
+   "blocks": {
+    "2026-05-05": [
+     "CLOSED",
+     "PAYROLL"
+    ],
+    "2026-06-03": [
+     "LEAVE"
+    ],
+    "2026-10-09": [
+     "CLOSED",
+     "PAYROLL",
+     "LEAVE"
+    ]
+   },
+   "serialized": "[{\"date\":\"2026-01-01\",\"name\":\"옛 신정\",\"category\":null,\"status\":\"STALE\",\"existing\":{\"kind\":\"HOLIDAY\",\"name\":\"옛 신정\",\"source\":\"KR-2026.01.01\"}},{\"date\":\"2026-03-01\",\"name\":\"삼일절\",\"category\":\"PUBLIC\",\"status\":\"EXISTS\",\"existing\":{\"kind\":\"HOLIDAY\",\"name\":\"창립\",\"source\":\"MANUAL\"}},{\"date\":\"2026-03-02\",\"name\":\"대체공휴일\",\"category\":\"SUBSTITUTE\",\"status\":\"CONFLICT\",\"existing\":{\"kind\":\"WORKDAY\",\"name\":\"대체 근무\",\"source\":\"MANUAL\"}},{\"date\":\"2026-05-05\",\"name\":\"어린이날\",\"category\":\"PUBLIC\",\"status\":\"BLOCKED\",\"blocks\":[\"CLOSED\",\"PAYROLL\"]},{\"date\":\"2026-06-03\",\"name\":\"선거일\",\"category\":\"ELECTION\",\"status\":\"CONFLICT\",\"existing\":{\"kind\":\"WORKDAY\",\"name\":\"근무\",\"source\":\"MANUAL\"}},{\"date\":\"2026-07-01\",\"name\":\"삭제된 날\",\"category\":null,\"status\":\"STALE\",\"existing\":{\"kind\":\"HOLIDAY\",\"name\":\"삭제된 날\",\"source\":\"KR-2026.01.01\"}},{\"date\":\"2026-10-09\",\"name\":\"한글날\",\"category\":\"PUBLIC\",\"status\":\"EXISTS\",\"existing\":{\"kind\":\"HOLIDAY\",\"name\":\"한글날\",\"source\":\"KR-2026.01.01\"}}]"
+  },
+  {
+   "holidays": [
+    {
+     "date": "2026-03-01",
+     "name": "삼일절",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2026-03-02",
+     "name": "대체공휴일",
+     "category": "SUBSTITUTE"
+    },
+    {
+     "date": "2026-05-05",
+     "name": "어린이날",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2026-06-03",
+     "name": "선거일",
+     "category": "ELECTION"
+    },
+    {
+     "date": "2026-10-09",
+     "name": "한글날",
+     "category": "PUBLIC"
+    }
+   ],
+   "marks": [],
+   "blocks": {},
+   "serialized": "[{\"date\":\"2026-03-01\",\"name\":\"삼일절\",\"category\":\"PUBLIC\",\"status\":\"ADD\"},{\"date\":\"2026-03-02\",\"name\":\"대체공휴일\",\"category\":\"SUBSTITUTE\",\"status\":\"ADD\"},{\"date\":\"2026-05-05\",\"name\":\"어린이날\",\"category\":\"PUBLIC\",\"status\":\"ADD\"},{\"date\":\"2026-06-03\",\"name\":\"선거일\",\"category\":\"ELECTION\",\"status\":\"ADD\"},{\"date\":\"2026-10-09\",\"name\":\"한글날\",\"category\":\"PUBLIC\",\"status\":\"ADD\"}]"
+  },
+  {
+   "holidays": [
+    {
+     "date": "2026-03-01",
+     "name": "삼일절",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2026-03-02",
+     "name": "대체공휴일",
+     "category": "SUBSTITUTE"
+    },
+    {
+     "date": "2026-05-05",
+     "name": "어린이날",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2026-06-03",
+     "name": "선거일",
+     "category": "ELECTION"
+    },
+    {
+     "date": "2026-10-09",
+     "name": "한글날",
+     "category": "PUBLIC"
+    }
+   ],
+   "marks": [],
+   "blocks": {
+    "2026-05-05": [
+     "CLOSED",
+     "PAYROLL"
+    ],
+    "2026-06-03": [
+     "LEAVE"
+    ],
+    "2026-10-09": [
+     "CLOSED",
+     "PAYROLL",
+     "LEAVE"
+    ]
+   },
+   "serialized": "[{\"date\":\"2026-03-01\",\"name\":\"삼일절\",\"category\":\"PUBLIC\",\"status\":\"ADD\"},{\"date\":\"2026-03-02\",\"name\":\"대체공휴일\",\"category\":\"SUBSTITUTE\",\"status\":\"ADD\"},{\"date\":\"2026-05-05\",\"name\":\"어린이날\",\"category\":\"PUBLIC\",\"status\":\"BLOCKED\",\"blocks\":[\"CLOSED\",\"PAYROLL\"]},{\"date\":\"2026-06-03\",\"name\":\"선거일\",\"category\":\"ELECTION\",\"status\":\"BLOCKED\",\"blocks\":[\"LEAVE\"]},{\"date\":\"2026-10-09\",\"name\":\"한글날\",\"category\":\"PUBLIC\",\"status\":\"BLOCKED\",\"blocks\":[\"CLOSED\",\"PAYROLL\",\"LEAVE\"]}]"
+  },
+  {
+   "holidays": [],
+   "marks": [
+    {
+     "date": "2026-03-01",
+     "kind": "HOLIDAY",
+     "name": "창립",
+     "source": "MANUAL"
+    },
+    {
+     "date": "2026-03-02",
+     "kind": "WORKDAY",
+     "name": "대체 근무",
+     "source": "MANUAL"
+    },
+    {
+     "date": "2026-06-03",
+     "kind": "WORKDAY",
+     "name": "근무",
+     "source": "MANUAL"
+    },
+    {
+     "date": "2026-07-01",
+     "kind": "HOLIDAY",
+     "name": "삭제된 날",
+     "source": "KR-2026.01.01"
+    },
+    {
+     "date": "2026-01-01",
+     "kind": "HOLIDAY",
+     "name": "옛 신정",
+     "source": "KR-2026.01.01"
+    },
+    {
+     "date": "2026-10-09",
+     "kind": "HOLIDAY",
+     "name": "한글날",
+     "source": "KR-2026.01.01"
+    }
+   ],
+   "blocks": {
+    "2026-05-05": [
+     "CLOSED",
+     "PAYROLL"
+    ],
+    "2026-06-03": [
+     "LEAVE"
+    ],
+    "2026-10-09": [
+     "CLOSED",
+     "PAYROLL",
+     "LEAVE"
+    ]
+   },
+   "serialized": "[{\"date\":\"2026-01-01\",\"name\":\"옛 신정\",\"category\":null,\"status\":\"STALE\",\"existing\":{\"kind\":\"HOLIDAY\",\"name\":\"옛 신정\",\"source\":\"KR-2026.01.01\"}},{\"date\":\"2026-07-01\",\"name\":\"삭제된 날\",\"category\":null,\"status\":\"STALE\",\"existing\":{\"kind\":\"HOLIDAY\",\"name\":\"삭제된 날\",\"source\":\"KR-2026.01.01\"}},{\"date\":\"2026-10-09\",\"name\":\"한글날\",\"category\":null,\"status\":\"STALE\",\"existing\":{\"kind\":\"HOLIDAY\",\"name\":\"한글날\",\"source\":\"KR-2026.01.01\"}}]"
+  },
+  {
+   "holidays": [
+    {
+     "date": "2026-01-01",
+     "name": "1월 1일",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2026-02-16",
+     "name": "설날 연휴",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2026-02-17",
+     "name": "설날",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2026-02-18",
+     "name": "설날 연휴",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2026-03-01",
+     "name": "삼일절",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2026-03-02",
+     "name": "대체공휴일(삼일절)",
+     "category": "SUBSTITUTE"
+    },
+    {
+     "date": "2026-05-01",
+     "name": "노동절",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2026-05-05",
+     "name": "어린이날",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2026-05-24",
+     "name": "부처님오신날",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2026-05-25",
+     "name": "대체공휴일(부처님오신날)",
+     "category": "SUBSTITUTE"
+    },
+    {
+     "date": "2026-06-03",
+     "name": "전국동시지방선거일",
+     "category": "ELECTION"
+    },
+    {
+     "date": "2026-06-06",
+     "name": "현충일",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2026-07-17",
+     "name": "제헌절",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2026-08-15",
+     "name": "광복절",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2026-08-17",
+     "name": "대체공휴일(광복절)",
+     "category": "SUBSTITUTE"
+    },
+    {
+     "date": "2026-09-24",
+     "name": "추석 연휴",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2026-09-25",
+     "name": "추석",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2026-09-26",
+     "name": "추석 연휴",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2026-10-03",
+     "name": "개천절",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2026-10-05",
+     "name": "대체공휴일(개천절)",
+     "category": "SUBSTITUTE"
+    },
+    {
+     "date": "2026-10-09",
+     "name": "한글날",
+     "category": "PUBLIC"
+    },
+    {
+     "date": "2026-12-25",
+     "name": "기독탄신일",
+     "category": "PUBLIC"
+    }
+   ],
+   "marks": [
+    {
+     "date": "2026-03-01",
+     "kind": "HOLIDAY",
+     "name": "창립",
+     "source": "MANUAL"
+    },
+    {
+     "date": "2026-03-02",
+     "kind": "WORKDAY",
+     "name": "대체 근무",
+     "source": "MANUAL"
+    },
+    {
+     "date": "2026-06-03",
+     "kind": "WORKDAY",
+     "name": "근무",
+     "source": "MANUAL"
+    },
+    {
+     "date": "2026-07-01",
+     "kind": "HOLIDAY",
+     "name": "삭제된 날",
+     "source": "KR-2026.01.01"
+    },
+    {
+     "date": "2026-01-01",
+     "kind": "HOLIDAY",
+     "name": "옛 신정",
+     "source": "KR-2026.01.01"
+    },
+    {
+     "date": "2026-10-09",
+     "kind": "HOLIDAY",
+     "name": "한글날",
+     "source": "KR-2026.01.01"
+    }
+   ],
+   "blocks": {
+    "2026-05-05": [
+     "CLOSED",
+     "PAYROLL"
+    ],
+    "2026-06-03": [
+     "LEAVE"
+    ],
+    "2026-10-09": [
+     "CLOSED",
+     "PAYROLL",
+     "LEAVE"
+    ]
+   },
+   "serialized": "[{\"date\":\"2026-01-01\",\"name\":\"1월 1일\",\"category\":\"PUBLIC\",\"status\":\"EXISTS\",\"existing\":{\"kind\":\"HOLIDAY\",\"name\":\"옛 신정\",\"source\":\"KR-2026.01.01\"}},{\"date\":\"2026-02-16\",\"name\":\"설날 연휴\",\"category\":\"PUBLIC\",\"status\":\"ADD\"},{\"date\":\"2026-02-17\",\"name\":\"설날\",\"category\":\"PUBLIC\",\"status\":\"ADD\"},{\"date\":\"2026-02-18\",\"name\":\"설날 연휴\",\"category\":\"PUBLIC\",\"status\":\"ADD\"},{\"date\":\"2026-03-01\",\"name\":\"삼일절\",\"category\":\"PUBLIC\",\"status\":\"EXISTS\",\"existing\":{\"kind\":\"HOLIDAY\",\"name\":\"창립\",\"source\":\"MANUAL\"}},{\"date\":\"2026-03-02\",\"name\":\"대체공휴일(삼일절)\",\"category\":\"SUBSTITUTE\",\"status\":\"CONFLICT\",\"existing\":{\"kind\":\"WORKDAY\",\"name\":\"대체 근무\",\"source\":\"MANUAL\"}},{\"date\":\"2026-05-01\",\"name\":\"노동절\",\"category\":\"PUBLIC\",\"status\":\"ADD\"},{\"date\":\"2026-05-05\",\"name\":\"어린이날\",\"category\":\"PUBLIC\",\"status\":\"BLOCKED\",\"blocks\":[\"CLOSED\",\"PAYROLL\"]},{\"date\":\"2026-05-24\",\"name\":\"부처님오신날\",\"category\":\"PUBLIC\",\"status\":\"ADD\"},{\"date\":\"2026-05-25\",\"name\":\"대체공휴일(부처님오신날)\",\"category\":\"SUBSTITUTE\",\"status\":\"ADD\"},{\"date\":\"2026-06-03\",\"name\":\"전국동시지방선거일\",\"category\":\"ELECTION\",\"status\":\"CONFLICT\",\"existing\":{\"kind\":\"WORKDAY\",\"name\":\"근무\",\"source\":\"MANUAL\"}},{\"date\":\"2026-06-06\",\"name\":\"현충일\",\"category\":\"PUBLIC\",\"status\":\"ADD\"},{\"date\":\"2026-07-01\",\"name\":\"삭제된 날\",\"category\":null,\"status\":\"STALE\",\"existing\":{\"kind\":\"HOLIDAY\",\"name\":\"삭제된 날\",\"source\":\"KR-2026.01.01\"}},{\"date\":\"2026-07-17\",\"name\":\"제헌절\",\"category\":\"PUBLIC\",\"status\":\"ADD\"},{\"date\":\"2026-08-15\",\"name\":\"광복절\",\"category\":\"PUBLIC\",\"status\":\"ADD\"},{\"date\":\"2026-08-17\",\"name\":\"대체공휴일(광복절)\",\"category\":\"SUBSTITUTE\",\"status\":\"ADD\"},{\"date\":\"2026-09-24\",\"name\":\"추석 연휴\",\"category\":\"PUBLIC\",\"status\":\"ADD\"},{\"date\":\"2026-09-25\",\"name\":\"추석\",\"category\":\"PUBLIC\",\"status\":\"ADD\"},{\"date\":\"2026-09-26\",\"name\":\"추석 연휴\",\"category\":\"PUBLIC\",\"status\":\"ADD\"},{\"date\":\"2026-10-03\",\"name\":\"개천절\",\"category\":\"PUBLIC\",\"status\":\"ADD\"},{\"date\":\"2026-10-05\",\"name\":\"대체공휴일(개천절)\",\"category\":\"SUBSTITUTE\",\"status\":\"ADD\"},{\"date\":\"2026-10-09\",\"name\":\"한글날\",\"category\":\"PUBLIC\",\"status\":\"EXISTS\",\"existing\":{\"kind\":\"HOLIDAY\",\"name\":\"한글날\",\"source\":\"KR-2026.01.01\"}},{\"date\":\"2026-12-25\",\"name\":\"기독탄신일\",\"category\":\"PUBLIC\",\"status\":\"ADD\"}]"
+  }
+ ]
+}

@@ -11,6 +11,7 @@ COPY crates/org crates/org
 COPY crates/pay crates/pay
 COPY crates/rules crates/rules
 COPY crates/server crates/server
+COPY crates/time crates/time
 ENV SQLX_OFFLINE=true
 RUN --mount=type=secret,id=build_ca if [ -s /run/secrets/build_ca ]; then export CARGO_HTTP_CAINFO=/run/secrets/build_ca; fi && cargo build --locked --release -p ax-server
 

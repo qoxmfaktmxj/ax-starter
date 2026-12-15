@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO work_calendar_days (org_id, date, kind, name, source, saved_by)\n             SELECT org_id, date::date, 'HOLIDAY', name, $4, $5\n             FROM UNNEST($1::uuid[], $2::text[], $3::text[]) WITH ORDINALITY AS t(org_id, date, name, n)\n             ORDER BY n\n             RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "TextArray",
+        "TextArray",
+        "Varchar",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "11828a30915b05b3c53112f6cbc77a61eaca559321f0e6126ad8a258525cd50b"
+}

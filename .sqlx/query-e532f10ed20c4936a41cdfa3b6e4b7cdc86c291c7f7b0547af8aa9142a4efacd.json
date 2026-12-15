@@ -1,0 +1,43 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, starts_on::text AS \"from!\", ends_on::text AS \"to!\",\n                  assignment AS \"assignment: Json<Assignment>\"\n           FROM work_regime_assignments\n           WHERE employee_id = $1 AND org_id = $2\n             AND starts_on <= $4::text::date AND ends_on >= $3::text::date\n           ORDER BY starts_on ASC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "from!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "to!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "assignment: Json<Assignment>",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null,
+      false
+    ]
+  },
+  "hash": "e532f10ed20c4936a41cdfa3b6e4b7cdc86c291c7f7b0547af8aa9142a4efacd"
+}

@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id FROM leave_requests\n         WHERE org_id = $1 AND leave_date = $2::text::date AND status IN ('PENDING', 'APPROVED')\n         LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "c387b2dba7acb74b7140fa09b302539de99d1e328bb12240e8ad1e2d988b08f8"
+}
