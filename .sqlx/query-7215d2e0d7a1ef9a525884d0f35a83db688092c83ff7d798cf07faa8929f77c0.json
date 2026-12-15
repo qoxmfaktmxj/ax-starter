@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- employees/service.ts:308-315 등록 조직 확인.\nSELECT \"id\" FROM \"organizations\" WHERE \"id\" = $1 LIMIT 1\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "7215d2e0d7a1ef9a525884d0f35a83db688092c83ff7d798cf07faa8929f77c0"
+}

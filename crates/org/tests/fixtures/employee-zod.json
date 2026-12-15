@@ -1,0 +1,4641 @@
+{
+  "source": "output/task-4.3/zod-vectors.ts (Node, zod 4.6 safeParse)",
+  "batch": [
+    {
+      "input": null,
+      "issues": [
+        {
+          "path": [],
+          "message": "Invalid input: expected object, received null"
+        }
+      ]
+    },
+    {
+      "input": [],
+      "issues": [
+        {
+          "path": [],
+          "message": "Invalid input: expected object, received array"
+        }
+      ]
+    },
+    {
+      "input": "x",
+      "issues": [
+        {
+          "path": [],
+          "message": "Invalid input: expected object, received string"
+        }
+      ]
+    },
+    {
+      "input": 1,
+      "issues": [
+        {
+          "path": [],
+          "message": "Invalid input: expected object, received number"
+        }
+      ]
+    },
+    {
+      "input": {},
+      "issues": [
+        {
+          "path": ["requestId"],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": ["changes"],
+          "message": "Invalid input: expected array, received undefined"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111"
+      },
+      "issues": [
+        {
+          "path": ["changes"],
+          "message": "Invalid input: expected array, received undefined"
+        }
+      ]
+    },
+    {
+      "input": {
+        "changes": [
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["requestId"],
+          "message": "Invalid input: expected string, received undefined"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": {}
+      },
+      "issues": [
+        {
+          "path": ["changes"],
+          "message": "Invalid input: expected array, received object"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": null
+      },
+      "issues": [
+        {
+          "path": ["changes"],
+          "message": "Invalid input: expected array, received null"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": []
+      },
+      "issues": [
+        {
+          "path": ["changes"],
+          "message": "Too small: expected array to have >=1 items"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1
+          }
+        ]
+      },
+      "output": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1
+          }
+        ],
+        "x": 1
+      },
+      "issues": [
+        {
+          "path": [],
+          "message": "Unrecognized key: \"x\""
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "x",
+        "changes": [
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["requestId"],
+          "message": "Invalid UUID"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1
+          }
+        ]
+      },
+      "output": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [null, 1, "x", [], true]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0],
+          "message": "Invalid input: expected object, received null"
+        },
+        {
+          "path": ["changes", 1],
+          "message": "Invalid input: expected object, received number"
+        },
+        {
+          "path": ["changes", 2],
+          "message": "Invalid input: expected object, received string"
+        },
+        {
+          "path": ["changes", 3],
+          "message": "Invalid input: expected object, received array"
+        },
+        {
+          "path": ["changes", 4],
+          "message": "Invalid input: expected object, received boolean"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {},
+          {
+            "kind": "x"
+          },
+          {
+            "kind": 1
+          },
+          {
+            "kind": null
+          },
+          {
+            "kind": "INSERT"
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "kind"],
+          "message": "Invalid discriminator value. Expected 'insert' | 'update' | 'delete'"
+        },
+        {
+          "path": ["changes", 1, "kind"],
+          "message": "Invalid discriminator value. Expected 'insert' | 'update' | 'delete'"
+        },
+        {
+          "path": ["changes", 2, "kind"],
+          "message": "Invalid discriminator value. Expected 'insert' | 'update' | 'delete'"
+        },
+        {
+          "path": ["changes", 3, "kind"],
+          "message": "Invalid discriminator value. Expected 'insert' | 'update' | 'delete'"
+        },
+        {
+          "path": ["changes", 4, "kind"],
+          "message": "Invalid discriminator value. Expected 'insert' | 'update' | 'delete'"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert"
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "clientRowId"],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": ["changes", 0, "values"],
+          "message": "Invalid input: expected object, received undefined"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "update"
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "rowId"],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": ["changes", 0, "rowVersion"],
+          "message": "Invalid input: expected number, received undefined"
+        },
+        {
+          "path": ["changes", 0, "values"],
+          "message": "Invalid input: expected object, received undefined"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "delete"
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "rowId"],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": ["changes", 0, "rowVersion"],
+          "message": "Invalid input: expected number, received undefined"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "0": 2,
+            "z": 1,
+            "kind": "insert",
+            "clientRowId": 5,
+            "values": {}
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "clientRowId"],
+          "message": "Invalid input: expected string, received number"
+        },
+        {
+          "path": ["changes", 0, "values", "employeeNo"],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": ["changes", 0, "values", "name"],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": ["changes", 0, "values", "orgId"],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": ["changes", 0, "values", "position"],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": ["changes", 0, "values", "hireDate"],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": ["changes", 0, "values", "status"],
+          "message": "Invalid option: expected one of \"ACTIVE\"|\"LEAVE\""
+        },
+        {
+          "path": ["changes", 0, "values", "email"],
+          "message": "Invalid input"
+        },
+        {
+          "path": ["changes", 0],
+          "message": "Unrecognized keys: \"0\", \"z\""
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "",
+            "values": {
+              "employeeNo": "e",
+              "name": "  ",
+              "orgId": "x",
+              "position": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "hireDate": "2024-02-30",
+              "status": "RETIRED",
+              "email": "a@b",
+              "monthlySalary": "01",
+              "extra": 1
+            }
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "clientRowId"],
+          "message": "Too small: expected string to have >=1 characters"
+        },
+        {
+          "path": ["changes", 0, "values", "employeeNo"],
+          "message": "Invalid string: must match pattern /^[A-Z0-9-]{1,20}$/"
+        },
+        {
+          "path": ["changes", 0, "values", "name"],
+          "message": "Too small: expected string to have >=1 characters"
+        },
+        {
+          "path": ["changes", 0, "values", "orgId"],
+          "message": "Invalid UUID"
+        },
+        {
+          "path": ["changes", 0, "values", "position"],
+          "message": "Too big: expected string to have <=50 characters"
+        },
+        {
+          "path": ["changes", 0, "values", "hireDate"],
+          "message": "Invalid ISO date"
+        },
+        {
+          "path": ["changes", 0, "values", "status"],
+          "message": "Invalid option: expected one of \"ACTIVE\"|\"LEAVE\""
+        },
+        {
+          "path": ["changes", 0, "values", "email"],
+          "message": "Invalid email address"
+        },
+        {
+          "path": ["changes", 0, "values", "monthlySalary"],
+          "message": "Invalid string: must match pattern /^(0|[1-9]\\d{0,15})(\\.\\d{1,2})?$/"
+        },
+        {
+          "path": ["changes", 0, "values"],
+          "message": "Unrecognized key: \"extra\""
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": []
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "values"],
+          "message": "Invalid input: expected object, received array"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": null
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "values"],
+          "message": "Invalid input: expected object, received null"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": "x"
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "values"],
+          "message": "Invalid input: expected object, received string"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": 5
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "b",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "",
+              "monthlySalary": 5
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "c",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@b.co"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "values": {
+              "employeeNo": "E1",
+              "name": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "values", "email"],
+          "message": "Invalid input"
+        },
+        {
+          "path": ["changes", 1, "values", "monthlySalary"],
+          "message": "Invalid input"
+        },
+        {
+          "path": ["changes", 2, "values", "email"],
+          "message": "Too big: expected string to have <=254 characters"
+        },
+        {
+          "path": ["changes", 3, "clientRowId"],
+          "message": "Too big: expected string to have <=100 characters"
+        },
+        {
+          "path": ["changes", 3, "values", "name"],
+          "message": "Too big: expected string to have <=80 characters"
+        },
+        {
+          "path": ["changes", 3, "values", "email"],
+          "message": "Invalid email address"
+        },
+        {
+          "path": ["changes", 3, "values", "email"],
+          "message": "Too big: expected string to have <=254 characters"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": null
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "b",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "",
+              "monthlySalary": null
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "c",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "",
+              "monthlySalary": true
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "d",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "",
+              "monthlySalary": ""
+            }
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "values", "email"],
+          "message": "Invalid input"
+        },
+        {
+          "path": ["changes", 2, "values", "monthlySalary"],
+          "message": "Invalid input"
+        },
+        {
+          "path": ["changes", 3, "values", "monthlySalary"],
+          "message": "Invalid string: must match pattern /^(0|[1-9]\\d{0,15})(\\.\\d{1,2})?$/"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "b",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "",
+              "monthlySalary": "1234567890123456.99"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "c",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "",
+              "monthlySalary": "0.1"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "e",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "",
+              "monthlySalary": "0"
+            }
+          }
+        ]
+      },
+      "output": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "b",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "",
+              "monthlySalary": "1234567890123456.99"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "c",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "",
+              "monthlySalary": "0.1"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "e",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "",
+              "monthlySalary": "0"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "",
+              "monthlySalary": "12345678901234567"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "b",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "",
+              "monthlySalary": "1.234"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "c",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "",
+              "monthlySalary": "-1"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "d",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "",
+              "monthlySalary": "1."
+            }
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "values", "monthlySalary"],
+          "message": "Invalid string: must match pattern /^(0|[1-9]\\d{0,15})(\\.\\d{1,2})?$/"
+        },
+        {
+          "path": ["changes", 1, "values", "monthlySalary"],
+          "message": "Invalid string: must match pattern /^(0|[1-9]\\d{0,15})(\\.\\d{1,2})?$/"
+        },
+        {
+          "path": ["changes", 2, "values", "monthlySalary"],
+          "message": "Invalid string: must match pattern /^(0|[1-9]\\d{0,15})(\\.\\d{1,2})?$/"
+        },
+        {
+          "path": ["changes", 3, "values", "monthlySalary"],
+          "message": "Invalid string: must match pattern /^(0|[1-9]\\d{0,15})(\\.\\d{1,2})?$/"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": {
+              "employeeNo": "",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "b",
+            "values": {
+              "employeeNo": "AAAAAAAAAAAAAAAAAAAAA",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "c",
+            "values": {
+              "employeeNo": "A-0A-0A-0A-0A-0A-0AB",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "d",
+            "values": {
+              "employeeNo": "가",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "values", "employeeNo"],
+          "message": "Invalid string: must match pattern /^[A-Z0-9-]{1,20}$/"
+        },
+        {
+          "path": ["changes", 1, "values", "employeeNo"],
+          "message": "Invalid string: must match pattern /^[A-Z0-9-]{1,20}$/"
+        },
+        {
+          "path": ["changes", 3, "values", "employeeNo"],
+          "message": "Invalid string: must match pattern /^[A-Z0-9-]{1,20}$/"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": {
+              "employeeNo": "E1",
+              "name": "  x  ",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "b",
+            "values": {
+              "employeeNo": "E1",
+              "name": " x﻿",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "c",
+            "values": {
+              "employeeNo": "E1",
+              "name": "",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "d",
+            "values": {
+              "employeeNo": "E1",
+              "name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "e",
+            "values": {
+              "employeeNo": "E1",
+              "name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 4, "values", "name"],
+          "message": "Too big: expected string to have <=80 characters"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "b",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "c",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": 1,
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "d",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-1-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "e",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-02-29",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "f",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2023-02-29",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 1, "values", "position"],
+          "message": "Too big: expected string to have <=50 characters"
+        },
+        {
+          "path": ["changes", 2, "values", "position"],
+          "message": "Invalid input: expected string, received number"
+        },
+        {
+          "path": ["changes", 3, "values", "hireDate"],
+          "message": "Invalid ISO date"
+        },
+        {
+          "path": ["changes", 5, "values", "hireDate"],
+          "message": "Invalid ISO date"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "LEAVE",
+              "email": ""
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "b",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": null,
+              "email": ""
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "c",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "d",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "00000000-0000-0000-0000-000000000000",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 1, "values", "status"],
+          "message": "Invalid option: expected one of \"ACTIVE\"|\"LEAVE\""
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": {
+              "name": "x"
+            }
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "values", "employeeNo"],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": ["changes", 0, "values", "orgId"],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": ["changes", 0, "values", "position"],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": ["changes", 0, "values", "hireDate"],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": ["changes", 0, "values", "status"],
+          "message": "Invalid option: expected one of \"ACTIVE\"|\"LEAVE\""
+        },
+        {
+          "path": ["changes", 0, "values", "email"],
+          "message": "Invalid input"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": {}
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "values", "employeeNo"],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": ["changes", 0, "values", "name"],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": ["changes", 0, "values", "orgId"],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": ["changes", 0, "values", "position"],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": ["changes", 0, "values", "hireDate"],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": ["changes", 0, "values", "status"],
+          "message": "Invalid option: expected one of \"ACTIVE\"|\"LEAVE\""
+        },
+        {
+          "path": ["changes", 0, "values", "email"],
+          "message": "Invalid input"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "update",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1,
+            "values": {}
+          },
+          {
+            "kind": "update",
+            "rowId": "22222222-2222-4222-8222-222222222222",
+            "rowVersion": 0,
+            "values": {
+              "employeeNo": "E1"
+            }
+          },
+          {
+            "kind": "update",
+            "rowId": "33333333-3333-4333-8333-333333333333",
+            "rowVersion": 1,
+            "values": null
+          },
+          {
+            "kind": "update",
+            "rowId": "44444444-4444-4444-8444-444444444444",
+            "rowVersion": 1,
+            "values": {
+              "x": 1
+            }
+          },
+          {
+            "kind": "update",
+            "rowId": "55555555-5555-4555-8555-555555555555",
+            "rowVersion": 1,
+            "values": {
+              "name": 1
+            }
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "values"],
+          "message": "수정할 필드가 없습니다"
+        },
+        {
+          "path": ["changes", 1, "rowVersion"],
+          "message": "Too small: expected number to be >0"
+        },
+        {
+          "path": ["changes", 1, "values"],
+          "message": "Unrecognized key: \"employeeNo\""
+        },
+        {
+          "path": ["changes", 1, "values"],
+          "message": "수정할 필드가 없습니다"
+        },
+        {
+          "path": ["changes", 2, "values"],
+          "message": "Invalid input: expected object, received null"
+        },
+        {
+          "path": ["changes", 3, "values"],
+          "message": "Unrecognized key: \"x\""
+        },
+        {
+          "path": ["changes", 3, "values"],
+          "message": "수정할 필드가 없습니다"
+        },
+        {
+          "path": ["changes", 4, "values", "name"],
+          "message": "Invalid input: expected string, received number"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "update",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1,
+            "values": {
+              "name": 1,
+              "x": 1
+            }
+          },
+          {
+            "kind": "update",
+            "rowId": "22222222-2222-4222-8222-222222222222",
+            "rowVersion": 1,
+            "values": {
+              "name": "  ",
+              "x": 1
+            }
+          },
+          {
+            "kind": "update",
+            "rowId": "33333333-3333-4333-8333-333333333333",
+            "rowVersion": 1,
+            "values": {
+              "monthlySalary": null
+            }
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "values", "name"],
+          "message": "Invalid input: expected string, received number"
+        },
+        {
+          "path": ["changes", 0, "values"],
+          "message": "Unrecognized key: \"x\""
+        },
+        {
+          "path": ["changes", 1, "values", "name"],
+          "message": "Too small: expected string to have >=1 characters"
+        },
+        {
+          "path": ["changes", 1, "values"],
+          "message": "Unrecognized key: \"x\""
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "update",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1,
+            "values": {
+              "email": "a.@b.co",
+              "position": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+              "hireDate": "2024-1-01",
+              "monthlySalary": "12345678901234567"
+            }
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "values", "position"],
+          "message": "Too big: expected string to have <=50 characters"
+        },
+        {
+          "path": ["changes", 0, "values", "hireDate"],
+          "message": "Invalid ISO date"
+        },
+        {
+          "path": ["changes", 0, "values", "email"],
+          "message": "Invalid email address"
+        },
+        {
+          "path": ["changes", 0, "values", "monthlySalary"],
+          "message": "Invalid string: must match pattern /^(0|[1-9]\\d{0,15})(\\.\\d{1,2})?$/"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "update",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1,
+            "values": {
+              "status": "RETIRED"
+            }
+          },
+          {
+            "kind": "update",
+            "rowId": "22222222-2222-4222-8222-222222222222",
+            "rowVersion": 1,
+            "values": {
+              "status": "LEAVE",
+              "name": " b ",
+              "position": "p",
+              "hireDate": "2024-03-01",
+              "email": "A+b@x.io",
+              "monthlySalary": "1.5"
+            }
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "values", "status"],
+          "message": "Invalid option: expected one of \"ACTIVE\"|\"LEAVE\""
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "update",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": "1",
+            "values": {
+              "email": 5
+            }
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "rowVersion"],
+          "message": "Invalid input: expected number, received string"
+        },
+        {
+          "path": ["changes", 0, "values", "email"],
+          "message": "Invalid input"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 2
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 1],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": "1"
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 2, "rowVersion"],
+          "message": "Invalid input: expected number, received string"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "x",
+        "x": 1,
+        "changes": [
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 2
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 3
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["requestId"],
+          "message": "Invalid UUID"
+        },
+        {
+          "path": [],
+          "message": "Unrecognized key: \"x\""
+        },
+        {
+          "path": ["changes", 1],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 2],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          },
+          {
+            "kind": "update",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1,
+            "values": {
+              "name": "x"
+            }
+          },
+          {
+            "kind": "delete",
+            "rowId": "y",
+            "rowVersion": 1
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "clientRowId"],
+          "message": "Too small: expected string to have >=1 characters"
+        },
+        {
+          "path": ["changes", 1, "clientRowId"],
+          "message": "Too small: expected string to have >=1 characters"
+        },
+        {
+          "path": ["changes", 3, "rowId"],
+          "message": "Invalid UUID"
+        },
+        {
+          "path": ["changes", 1],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1.5
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "clientRowId"],
+          "message": "Too small: expected string to have >=1 characters"
+        },
+        {
+          "path": ["changes", 1, "clientRowId"],
+          "message": "Too small: expected string to have >=1 characters"
+        },
+        {
+          "path": ["changes", 2, "rowVersion"],
+          "message": "Invalid input: expected int, received number"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": {
+              "employeeNo": "E1",
+              "name": 1,
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 1, "values", "name"],
+          "message": "Invalid input: expected string, received number"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "bad"
+            }
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 1, "values", "email"],
+          "message": "Invalid email address"
+        },
+        {
+          "path": ["changes", 1],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": 1
+            }
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 1, "values", "email"],
+          "message": "Invalid input"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "",
+              "monthlySalary": 1
+            }
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 1, "values", "monthlySalary"],
+          "message": "Invalid input"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ""
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "",
+              "monthlySalary": "x"
+            }
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 1, "values", "monthlySalary"],
+          "message": "Invalid string: must match pattern /^(0|[1-9]\\d{0,15})(\\.\\d{1,2})?$/"
+        },
+        {
+          "path": ["changes", 1],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "update",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1,
+            "values": {}
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "values"],
+          "message": "수정할 필드가 없습니다"
+        },
+        {
+          "path": ["changes", 1],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "update",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1,
+            "values": {
+              "x": 1
+            }
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "values"],
+          "message": "Unrecognized key: \"x\""
+        },
+        {
+          "path": ["changes", 0, "values"],
+          "message": "수정할 필드가 없습니다"
+        },
+        {
+          "path": ["changes", 1],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "update",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1,
+            "values": {
+              "name": 1
+            }
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "values", "name"],
+          "message": "Invalid input: expected string, received number"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1,
+            "x": 1
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 1],
+          "message": "Unrecognized key: \"x\""
+        },
+        {
+          "path": ["changes", 1],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 0
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 1, "rowVersion"],
+          "message": "Too small: expected number to be >0"
+        },
+        {
+          "path": ["changes", 1],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 100000000000000000000
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 1, "rowVersion"],
+          "message": "Too big: expected int to be <=9007199254740991"
+        },
+        {
+          "path": ["changes", 1],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 2
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 3
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 4
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 5
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 6
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 7
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 8
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 9
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 10
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 11
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 12
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 13
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 14
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 15
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 16
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 17
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 18
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 19
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 20
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 21
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 22
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 23
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 24
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 25
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 26
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 27
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 28
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 29
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 30
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 31
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 32
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 33
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 34
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 35
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 36
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 37
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 38
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 39
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 40
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 41
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 42
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 43
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 44
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 45
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 46
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 47
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 48
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 49
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 50
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 51
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 52
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 53
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 54
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 55
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 56
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 57
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 58
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 59
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 60
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 61
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 62
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 63
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 64
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 65
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 66
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 67
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 68
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 69
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 70
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 71
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 72
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 73
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 74
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 75
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 76
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 77
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 78
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 79
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 80
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 81
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 82
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 83
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 84
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 85
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 86
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 87
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 88
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 89
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 90
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 91
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 92
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 93
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 94
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 95
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 96
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 97
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 98
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 99
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 100
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 1],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 2],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 3],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 4],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 5],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 6],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 7],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 8],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 9],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 10],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 11],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 12],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 13],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 14],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 15],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 16],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 17],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 18],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 19],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 20],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 21],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 22],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 23],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 24],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 25],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 26],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 27],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 28],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 29],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 30],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 31],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 32],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 33],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 34],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 35],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 36],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 37],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 38],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 39],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 40],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 41],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 42],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 43],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 44],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 45],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 46],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 47],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 48],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 49],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 50],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 51],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 52],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 53],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 54],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 55],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 56],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 57],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 58],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 59],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 60],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 61],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 62],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 63],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 64],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 65],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 66],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 67],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 68],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 69],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 70],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 71],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 72],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 73],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 74],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 75],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 76],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 77],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 78],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 79],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 80],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 81],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 82],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 83],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 84],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 85],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 86],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 87],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 88],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 89],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 90],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 91],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 92],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 93],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 94],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 95],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 96],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 97],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 98],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        },
+        {
+          "path": ["changes", 99],
+          "message": "같은 행을 두 번 변경할 수 없습니다"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 1
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 2
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 3
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 4
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 5
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 6
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 7
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 8
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 9
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 10
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 11
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 12
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 13
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 14
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 15
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 16
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 17
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 18
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 19
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 20
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 21
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 22
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 23
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 24
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 25
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 26
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 27
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 28
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 29
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 30
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 31
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 32
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 33
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 34
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 35
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 36
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 37
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 38
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 39
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 40
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 41
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 42
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 43
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 44
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 45
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 46
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 47
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 48
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 49
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 50
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 51
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 52
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 53
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 54
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 55
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 56
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 57
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 58
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 59
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 60
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 61
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 62
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 63
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 64
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 65
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 66
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 67
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 68
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 69
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 70
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 71
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 72
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 73
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 74
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 75
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 76
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 77
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 78
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 79
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 80
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 81
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 82
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 83
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 84
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 85
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 86
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 87
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 88
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 89
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 90
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 91
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 92
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 93
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 94
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 95
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 96
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 97
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 98
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 99
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 100
+          },
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 101
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes"],
+          "message": "Too big: expected array to have <=100 items"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "x": 1
+      },
+      "issues": [
+        {
+          "path": ["changes"],
+          "message": "Too big: expected array to have <=100 items"
+        },
+        {
+          "path": [],
+          "message": "Unrecognized key: \"x\""
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": 5,
+        "changes": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "issues": [
+        {
+          "path": ["requestId"],
+          "message": "Invalid input: expected string, received number"
+        },
+        {
+          "path": ["changes"],
+          "message": "Too big: expected array to have <=100 items"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": 100000000000000000000
+          },
+          {
+            "kind": "delete",
+            "rowId": "22222222-2222-4222-8222-222222222222",
+            "rowVersion": -100000000000000000000
+          },
+          {
+            "kind": "delete",
+            "rowId": "33333333-3333-4333-8333-333333333333",
+            "rowVersion": 1.5
+          },
+          {
+            "kind": "delete",
+            "rowId": "44444444-4444-4444-8444-444444444444",
+            "rowVersion": 1,
+            "values": {}
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "rowVersion"],
+          "message": "Too big: expected int to be <=9007199254740991"
+        },
+        {
+          "path": ["changes", 1, "rowVersion"],
+          "message": "Too small: expected int to be >=-9007199254740991"
+        },
+        {
+          "path": ["changes", 1, "rowVersion"],
+          "message": "Too small: expected number to be >0"
+        },
+        {
+          "path": ["changes", 2, "rowVersion"],
+          "message": "Invalid input: expected int, received number"
+        },
+        {
+          "path": ["changes", 3],
+          "message": "Unrecognized key: \"values\""
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "delete",
+            "rowId": "11111111-1111-4111-8111-111111111111",
+            "rowVersion": -1
+          },
+          {
+            "kind": "delete",
+            "rowId": "22222222-2222-4222-8222-222222222222",
+            "rowVersion": 9007199254740991
+          },
+          {
+            "kind": "delete",
+            "rowId": "33333333-3333-4333-8333-333333333333",
+            "rowVersion": 9007199254740992
+          },
+          {
+            "kind": "delete",
+            "rowId": "44444444-4444-4444-8444-444444444444",
+            "rowVersion": null
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "rowVersion"],
+          "message": "Too small: expected number to be >0"
+        },
+        {
+          "path": ["changes", 2, "rowVersion"],
+          "message": "Too big: expected int to be <=9007199254740991"
+        },
+        {
+          "path": ["changes", 3, "rowVersion"],
+          "message": "Invalid input: expected number, received null"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "user.name+tag@sub.example.co"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "b",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "a@b.c"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "c",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "a..b@c.co"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "d",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": ".a@b.co"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "e",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "a@-b.co"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "f",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "a@b-.co"
+            }
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 1, "values", "email"],
+          "message": "Invalid email address"
+        },
+        {
+          "path": ["changes", 2, "values", "email"],
+          "message": "Invalid email address"
+        },
+        {
+          "path": ["changes", 3, "values", "email"],
+          "message": "Invalid email address"
+        },
+        {
+          "path": ["changes", 4, "values", "email"],
+          "message": "Invalid email address"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "a'b@c.co"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "b",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "a@b.c1"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "c",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "가@b.co"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "d",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "a@b..co"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "e",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "a_@b.co"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "f",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "a@b_c.co"
+            }
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 1, "values", "email"],
+          "message": "Invalid email address"
+        },
+        {
+          "path": ["changes", 2, "values", "email"],
+          "message": "Invalid email address"
+        },
+        {
+          "path": ["changes", 3, "values", "email"],
+          "message": "Invalid email address"
+        },
+        {
+          "path": ["changes", 5, "values", "email"],
+          "message": "Invalid email address"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "-@b.co"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "b",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "a.-@b.co"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "c",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "a@b"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "d",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "a@B.CO"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "e",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": " a@b.co"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "f",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "a@1.co"
+            }
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 2, "values", "email"],
+          "message": "Invalid email address"
+        },
+        {
+          "path": ["changes", 4, "values", "email"],
+          "message": "Invalid email address"
+        }
+      ]
+    },
+    {
+      "input": {
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "changes": [
+          {
+            "kind": "insert",
+            "clientRowId": "a",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "'@b.co"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "b",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "a'@b.co"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "c",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "a.'@b.co"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "d",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "a@b.co."
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "e",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "a@@b.co"
+            }
+          },
+          {
+            "kind": "insert",
+            "clientRowId": "f",
+            "values": {
+              "employeeNo": "E1",
+              "name": "a",
+              "orgId": "11111111-1111-4111-8111-111111111111",
+              "position": "",
+              "hireDate": "2024-01-01",
+              "status": "ACTIVE",
+              "email": "a@b.cO"
+            }
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["changes", 0, "values", "email"],
+          "message": "Invalid email address"
+        },
+        {
+          "path": ["changes", 1, "values", "email"],
+          "message": "Invalid email address"
+        },
+        {
+          "path": ["changes", 2, "values", "email"],
+          "message": "Invalid email address"
+        },
+        {
+          "path": ["changes", 3, "values", "email"],
+          "message": "Invalid email address"
+        },
+        {
+          "path": ["changes", 4, "values", "email"],
+          "message": "Invalid email address"
+        }
+      ]
+    }
+  ],
+  "query": [
+    {
+      "input": null,
+      "issues": [
+        {
+          "path": [],
+          "message": "Invalid input: expected object, received null"
+        }
+      ]
+    },
+    {
+      "input": [],
+      "issues": [
+        {
+          "path": [],
+          "message": "Invalid input: expected object, received array"
+        }
+      ]
+    },
+    {
+      "input": "x",
+      "issues": [
+        {
+          "path": [],
+          "message": "Invalid input: expected object, received string"
+        }
+      ]
+    },
+    {
+      "input": {},
+      "output": {
+        "filters": {},
+        "offset": 0,
+        "limit": 50,
+        "sort": []
+      }
+    },
+    {
+      "input": {
+        "filters": null
+      },
+      "issues": [
+        {
+          "path": ["filters"],
+          "message": "Invalid input: expected object, received null"
+        }
+      ]
+    },
+    {
+      "input": {
+        "filters": []
+      },
+      "issues": [
+        {
+          "path": ["filters"],
+          "message": "Invalid input: expected object, received array"
+        }
+      ]
+    },
+    {
+      "input": {
+        "filters": {}
+      },
+      "output": {
+        "filters": {},
+        "offset": 0,
+        "limit": 50,
+        "sort": []
+      }
+    },
+    {
+      "input": {
+        "filters": {
+          "employeeNo": "xxxxxxxxxxxxxxxxxxxxx",
+          "name": 1,
+          "orgId": "x",
+          "status": "Z",
+          "extra": 1
+        },
+        "offset": -1,
+        "limit": 101,
+        "sort": [
+          {
+            "field": "x",
+            "direction": "up",
+            "e": 1
+          },
+          {},
+          {}
+        ],
+        "z": 1
+      },
+      "issues": [
+        {
+          "path": ["filters", "employeeNo"],
+          "message": "Too big: expected string to have <=20 characters"
+        },
+        {
+          "path": ["filters", "name"],
+          "message": "Invalid input: expected string, received number"
+        },
+        {
+          "path": ["filters", "orgId"],
+          "message": "Invalid UUID"
+        },
+        {
+          "path": ["filters", "status"],
+          "message": "Invalid option: expected one of \"ACTIVE\"|\"LEAVE\"|\"RETIRED\""
+        },
+        {
+          "path": ["filters"],
+          "message": "Unrecognized key: \"extra\""
+        },
+        {
+          "path": ["offset"],
+          "message": "Too small: expected number to be >=0"
+        },
+        {
+          "path": ["limit"],
+          "message": "Too big: expected number to be <=100"
+        },
+        {
+          "path": ["sort"],
+          "message": "Too big: expected array to have <=2 items"
+        },
+        {
+          "path": [],
+          "message": "Unrecognized key: \"z\""
+        }
+      ]
+    },
+    {
+      "input": {
+        "offset": 10001,
+        "limit": 0,
+        "sort": null
+      },
+      "issues": [
+        {
+          "path": ["offset"],
+          "message": "Too big: expected number to be <=10000"
+        },
+        {
+          "path": ["limit"],
+          "message": "Too small: expected number to be >=1"
+        },
+        {
+          "path": ["sort"],
+          "message": "Invalid input: expected array, received null"
+        }
+      ]
+    },
+    {
+      "input": {
+        "offset": 1.5,
+        "limit": "1"
+      },
+      "issues": [
+        {
+          "path": ["offset"],
+          "message": "Invalid input: expected int, received number"
+        },
+        {
+          "path": ["limit"],
+          "message": "Invalid input: expected number, received string"
+        }
+      ]
+    },
+    {
+      "input": {
+        "sort": [
+          null,
+          {
+            "field": "name"
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["sort", 0],
+          "message": "Invalid input: expected object, received null"
+        },
+        {
+          "path": ["sort", 1, "direction"],
+          "message": "Invalid option: expected one of \"asc\"|\"desc\""
+        }
+      ]
+    },
+    {
+      "input": {
+        "sort": [
+          {
+            "field": "name",
+            "direction": "asc",
+            "x": 1
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["sort", 0],
+          "message": "Unrecognized key: \"x\""
+        }
+      ]
+    },
+    {
+      "input": {
+        "filters": {
+          "name": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가"
+        }
+      },
+      "issues": [
+        {
+          "path": ["filters", "name"],
+          "message": "Too big: expected string to have <=80 characters"
+        }
+      ]
+    },
+    {
+      "input": {
+        "offset": 100000000000000000000,
+        "limit": -100000000000000000000
+      },
+      "issues": [
+        {
+          "path": ["offset"],
+          "message": "Too big: expected int to be <=9007199254740991"
+        },
+        {
+          "path": ["offset"],
+          "message": "Too big: expected number to be <=10000"
+        },
+        {
+          "path": ["limit"],
+          "message": "Too small: expected int to be >=-9007199254740991"
+        },
+        {
+          "path": ["limit"],
+          "message": "Too small: expected number to be >=1"
+        }
+      ]
+    },
+    {
+      "input": {
+        "filters": {
+          "employeeNo": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+          "name": "",
+          "orgId": "11111111-1111-4111-8111-111111111111",
+          "status": "RETIRED"
+        },
+        "offset": 10000,
+        "limit": 100,
+        "sort": [
+          {
+            "field": "status",
+            "direction": "desc"
+          },
+          {
+            "field": "hireDate",
+            "direction": "asc"
+          }
+        ]
+      },
+      "output": {
+        "filters": {
+          "employeeNo": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+          "name": "",
+          "orgId": "11111111-1111-4111-8111-111111111111",
+          "status": "RETIRED"
+        },
+        "offset": 10000,
+        "limit": 100,
+        "sort": [
+          {
+            "field": "status",
+            "direction": "desc"
+          },
+          {
+            "field": "hireDate",
+            "direction": "asc"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "filters": {
+          "employeeNo": null
+        }
+      },
+      "issues": [
+        {
+          "path": ["filters", "employeeNo"],
+          "message": "Invalid input: expected string, received null"
+        }
+      ]
+    },
+    {
+      "input": {
+        "filters": {
+          "status": null
+        }
+      },
+      "issues": [
+        {
+          "path": ["filters", "status"],
+          "message": "Invalid option: expected one of \"ACTIVE\"|\"LEAVE\"|\"RETIRED\""
+        }
+      ]
+    },
+    {
+      "input": {
+        "offset": null,
+        "limit": null
+      },
+      "issues": [
+        {
+          "path": ["offset"],
+          "message": "Invalid input: expected number, received null"
+        },
+        {
+          "path": ["limit"],
+          "message": "Invalid input: expected number, received null"
+        }
+      ]
+    },
+    {
+      "input": {
+        "sort": {}
+      },
+      "issues": [
+        {
+          "path": ["sort"],
+          "message": "Invalid input: expected array, received object"
+        }
+      ]
+    },
+    {
+      "input": {
+        "sort": []
+      },
+      "output": {
+        "filters": {},
+        "offset": 0,
+        "limit": 50,
+        "sort": []
+      }
+    },
+    {
+      "input": {
+        "sort": [
+          {
+            "field": "orgId",
+            "direction": "desc"
+          },
+          {
+            "field": "employeeNo",
+            "direction": "asc"
+          },
+          {
+            "field": "name",
+            "direction": "asc"
+          }
+        ]
+      },
+      "issues": [
+        {
+          "path": ["sort"],
+          "message": "Too big: expected array to have <=2 items"
+        }
+      ]
+    },
+    {
+      "input": {
+        "sort": [1, 2, 3]
+      },
+      "issues": [
+        {
+          "path": ["sort"],
+          "message": "Too big: expected array to have <=2 items"
+        }
+      ]
+    },
+    {
+      "input": {
+        "filters": {
+          "0": 1,
+          "a": 2
+        }
+      },
+      "issues": [
+        {
+          "path": ["filters"],
+          "message": "Unrecognized keys: \"0\", \"a\""
+        }
+      ]
+    }
+  ]
+}

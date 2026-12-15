@@ -18,6 +18,17 @@ pub async fn xact_text(tx: &mut Tx, key: &str) -> Result<(), ApiProblem> {
     Ok(())
 }
 
+/// 트랜잭션이 끝날 때까지 bigint 키 잠금을 잡는다. TS가 BigInt 키를 파라미터로 넘기는
+/// `SELECT pg_advisory_xact_lock(${advisoryKey})`(employees/service.ts 일괄 편집)와 같은 잠금이다.
+/// 키는 [`sha256_key`]로 만든다.
+pub async fn xact_key(tx: &mut Tx, key: i64) -> Result<(), ApiProblem> {
+    sqlx::query!("SELECT pg_advisory_xact_lock($1::bigint)", key)
+        .execute(&mut **tx)
+        .await
+        .map_err(|error| db_error(&error))?;
+    Ok(())
+}
+
 /// SHA-256 앞 8바이트를 signed big-endian으로 읽은 잠금 키.
 /// TS `createHash("sha256").update(input).digest().readBigInt64BE(0)`과 같다
 /// (employees/service.ts 일괄 편집, exports/processor.ts 출력).

@@ -1,0 +1,100 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- employees/service.ts:84-120 queryEmployees 목록. $1, $2는 scope_filter의 조직, 사원(ALL은 둘 다 NULL).\n-- $3, $4는 like_contains 패턴(사번, 이름), $5 조직, $6 상태(빈 조건은 NULL).\n-- $7-$10은 정렬 두 칸의 (열, 방향)이고 없으면 NULL이다. 맞지 않는 CASE는 NULL이라 순서에 영향이 없다.\n-- 마지막 정렬은 id 오름차순이다. monthly_salary는 salary_sql.rs current_salary_sql()의 $tz를 $13으로 바꾼 것과 같다.\nSELECT \"employees\".\"id\", \"employees\".\"employee_no\", \"employees\".\"name\", \"employees\".\"org_id\",\n       \"organizations\".\"name\" AS \"org_name!\", \"employees\".\"position\",\n       \"employees\".\"hire_date\"::text AS \"hire_date!\", \"employees\".\"status\",\n       \"employees\".\"retired_on\"::text AS \"retired_on\", \"employees\".\"email\",\n       (\n    select \"payroll_profiles\".\"monthly_salary\" from \"payroll_profiles\"\n    where \"payroll_profiles\".\"employee_id\" = \"employees\".\"id\" and \"payroll_profiles\".\"status\" = 'ACTIVE'\n      and \"payroll_profiles\".\"effective_from\" <= least((current_timestamp at time zone $13)::date, \"employees\".\"retired_on\")\n    order by \"payroll_profiles\".\"effective_from\" desc limit 1\n  )::text AS \"monthly_salary\",\n       \"employees\".\"row_version\"\nFROM \"employees\"\nINNER JOIN \"organizations\" ON \"organizations\".\"id\" = \"employees\".\"org_id\"\nWHERE \"employees\".\"deleted_at\" IS NULL\n  AND ($1::uuid IS NULL OR \"employees\".\"org_id\" = $1)\n  AND ($2::uuid IS NULL OR \"employees\".\"id\" = $2)\n  AND ($3::text IS NULL OR \"employees\".\"employee_no\" ILIKE $3)\n  AND ($4::text IS NULL OR \"employees\".\"name\" ILIKE $4)\n  AND ($5::uuid IS NULL OR \"employees\".\"org_id\" = $5)\n  AND ($6::text IS NULL OR \"employees\".\"status\" = $6)\nORDER BY\n  CASE WHEN $7::text = 'employeeNo' AND $8::text = 'asc' THEN \"employees\".\"employee_no\" END ASC,\n  CASE WHEN $7::text = 'employeeNo' AND $8::text = 'desc' THEN \"employees\".\"employee_no\" END DESC,\n  CASE WHEN $7::text = 'name' AND $8::text = 'asc' THEN \"employees\".\"name\" END ASC,\n  CASE WHEN $7::text = 'name' AND $8::text = 'desc' THEN \"employees\".\"name\" END DESC,\n  CASE WHEN $7::text = 'orgId' AND $8::text = 'asc' THEN \"employees\".\"org_id\" END ASC,\n  CASE WHEN $7::text = 'orgId' AND $8::text = 'desc' THEN \"employees\".\"org_id\" END DESC,\n  CASE WHEN $7::text = 'hireDate' AND $8::text = 'asc' THEN \"employees\".\"hire_date\" END ASC,\n  CASE WHEN $7::text = 'hireDate' AND $8::text = 'desc' THEN \"employees\".\"hire_date\" END DESC,\n  CASE WHEN $7::text = 'status' AND $8::text = 'asc' THEN \"employees\".\"status\" END ASC,\n  CASE WHEN $7::text = 'status' AND $8::text = 'desc' THEN \"employees\".\"status\" END DESC,\n  CASE WHEN $9::text = 'employeeNo' AND $10::text = 'asc' THEN \"employees\".\"employee_no\" END ASC,\n  CASE WHEN $9::text = 'employeeNo' AND $10::text = 'desc' THEN \"employees\".\"employee_no\" END DESC,\n  CASE WHEN $9::text = 'name' AND $10::text = 'asc' THEN \"employees\".\"name\" END ASC,\n  CASE WHEN $9::text = 'name' AND $10::text = 'desc' THEN \"employees\".\"name\" END DESC,\n  CASE WHEN $9::text = 'orgId' AND $10::text = 'asc' THEN \"employees\".\"org_id\" END ASC,\n  CASE WHEN $9::text = 'orgId' AND $10::text = 'desc' THEN \"employees\".\"org_id\" END DESC,\n  CASE WHEN $9::text = 'hireDate' AND $10::text = 'asc' THEN \"employees\".\"hire_date\" END ASC,\n  CASE WHEN $9::text = 'hireDate' AND $10::text = 'desc' THEN \"employees\".\"hire_date\" END DESC,\n  CASE WHEN $9::text = 'status' AND $10::text = 'asc' THEN \"employees\".\"status\" END ASC,\n  CASE WHEN $9::text = 'status' AND $10::text = 'desc' THEN \"employees\".\"status\" END DESC,\n  \"employees\".\"id\" ASC\nLIMIT $11 OFFSET $12\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_no",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "org_name!",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "position",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "hire_date!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "status",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 8,
+        "name": "retired_on",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "email",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 10,
+        "name": "monthly_salary",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "row_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Int8",
+        "Int8",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      null,
+      false,
+      null,
+      false
+    ]
+  },
+  "hash": "3b421188f454623bbd37321c2e5a523b30a758482170d432085602a8e85e468f"
+}

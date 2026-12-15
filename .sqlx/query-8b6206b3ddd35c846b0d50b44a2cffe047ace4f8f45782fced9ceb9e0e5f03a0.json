@@ -1,0 +1,47 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- payroll-profiles/basis.ts:63-68 귀속기간 시작일에 효력이 있는 ACTIVE 기본급.\nSELECT \"id\", \"row_version\", \"monthly_salary\", \"effective_from\", \"org_id\"\nFROM \"payroll_profiles\"\nWHERE \"employee_id\" = $1 AND \"status\" = 'ACTIVE' AND \"effective_from\" <= $2\nORDER BY \"effective_from\" DESC\nLIMIT 1\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "monthly_salary",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 3,
+        "name": "effective_from",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 4,
+        "name": "org_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "8b6206b3ddd35c846b0d50b44a2cffe047ace4f8f45782fced9ceb9e0e5f03a0"
+}

@@ -6,6 +6,9 @@
 // 이 스크립트는 두 파일에서 그 식을 읽어 템플릿 문자열을 꺼내고, 같은 식(TS 코드와 같은 createHash 호출)으로 키를 계산한다.
 // 문자열 잠금 `pg_advisory_xact_lock(hashtextextended('<상수>', 0))`는 키를 DB가 계산하므로 입력 문자열만 기록한다
 // (form "hashtextextended", key 없음). Rust는 같은 문자열을 `lock::xact_text`에 넘기고, 각 모듈 시험이 이 값과 대조한다.
+// bigint 잠금 `pg_advisory_xact_lock(${<변수>})`(employees/service.ts)는 SHA-256 키를 BigInt 파라미터로 넘긴다.
+// 그 변수가 위 SHA-256 식의 결과인지 확인하고 form "bigint"로 기록한다(template은 TS 템플릿 원문). Rust는
+// `lock::xact_key(tx, lock::sha256_key(..))`로 같은 잠금을 잡는다(커널 write.rs, ax-org lock_keys.rs가 대조한다).
 // TS 식이 바뀌어 템플릿을 찾지 못하거나 모르는 변수가 나오면 실패한다.
 // DB, 네트워크, 비밀값을 쓰지 않는다. 모든 값은 가상 값이다.
 import { createHash } from "node:crypto";
@@ -39,6 +42,21 @@ function textKey(file) {
   if (found.length !== 1)
     throw new Error(`${file}: 문자열 잠금 식 ${found.length}개(1개여야 함)`);
   return found[0][1];
+}
+
+// `pg_advisory_xact_lock(${<변수>})`의 변수가 `const <변수> = createHash("sha256")...` SHA-256 키인지 확인하고
+// 그 템플릿을 돌려준다. 파일에 정확히 하나여야 한다.
+function bigintKey(file) {
+  const source = readFileSync(`${root}${file}`, "utf8");
+  const found = [...source.matchAll(/pg_advisory_xact_lock\(\$\{(\w+)\}\)/g)];
+  if (found.length !== 1)
+    throw new Error(`${file}: bigint 잠금 식 ${found.length}개(1개여야 함)`);
+  const variable = found[0][1];
+  const declared = new RegExp(
+    `const ${variable} = createHash\\("sha256"\\)\\s*\\.update\\(\`([^\`]*)\`\\)\\s*\\.digest\\(\\)\\s*\\.readBigInt64BE\\(0\\)`,
+  ).exec(source);
+  if (!declared) throw new Error(`${file}: ${variable}가 SHA-256 키가 아니다`);
+  return declared[1];
 }
 
 // 템플릿의 `${식}`을 값으로 바꾼다. 모르는 식은 실패한다.
@@ -88,6 +106,19 @@ const textCases = [
 ].map((source) => {
   const input = textKey(source);
   return { name: input, source, form: "hashtextextended", input };
+});
+
+const bigintSource = "packages/server/employees/service.ts";
+const bigintTemplate = bigintKey(bigintSource);
+cases.push({
+  name: "employee.batch bigint",
+  source: bigintSource,
+  form: "bigint",
+  template: bigintTemplate,
+  input: fill(bigintTemplate, {
+    actor: actorId,
+    "request.requestId": "0f0e0d0c-0b0a-4908-8706-050403020100",
+  }),
 });
 
 const vectors = cases.map((c) => ({ ...c, key: key(c.input).toString() }));

@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use ax_kernel::{
     Config,
-    http::{JsonBody, assert_json, assert_same_origin, read_json_or_null},
+    http::{JsonBody, assert_json, assert_same_origin, read_json, read_json_or_null},
 };
 use axum::{
     Router,
@@ -171,4 +171,42 @@ async fn read_json_or_null_rejects_oversized_body() {
     assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
     assert_eq!(value["code"], "PAYLOAD_TOO_LARGE");
     assert_eq!(value["message"], "요청 본문은 2 MiB 이하여야 합니다");
+}
+
+/// TS `await request.json()`(catch 없음): JSON이면 그 값(BOM은 뺀다), 깨진 JSON과 빈 본문은 500이다.
+#[tokio::test]
+async fn read_json_reads_json_and_rejects_others_with_500() {
+    let app = || {
+        Router::new().route(
+            "/read",
+            post(|request: axum::extract::Request| async move {
+                read_json(request)
+                    .await
+                    .map(|body| axum::Json(serde_json::json!({ "body": body })))
+            }),
+        )
+    };
+    for (body, status) in [
+        (b"\xEF\xBB\xBF{\"a\":1}".to_vec(), StatusCode::OK),
+        (b"{".to_vec(), StatusCode::INTERNAL_SERVER_ERROR),
+        (Vec::new(), StatusCode::INTERNAL_SERVER_ERROR),
+    ] {
+        let response = app()
+            .oneshot(
+                Request::post("/read")
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(body.clone()))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), status, "{body:?}");
+        let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        let value: Value = serde_json::from_slice(&bytes).unwrap();
+        if status == StatusCode::OK {
+            assert_eq!(value["body"], serde_json::json!({ "a": 1 }));
+        } else {
+            assert_eq!(value["code"], "INTERNAL");
+        }
+    }
 }

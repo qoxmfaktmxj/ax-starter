@@ -67,6 +67,24 @@ pub async fn read_json_or_null(request: Request) -> Result<Value, ApiProblem> {
     }
 }
 
+/// TS `await request.json()`(catch 없음): JSON이 아니면(빈 본문 포함) TS가 SyntaxError를 던져 500이 되는 자리라
+/// 500 `INTERNAL`이다. UTF-8 BOM을 빼고 읽고, 본문 한도와 TS와 다른 입력은 [`read_json_or_null`]과 같다.
+pub async fn read_json(request: Request) -> Result<Value, ApiProblem> {
+    match Bytes::from_request(request, &()).await {
+        Ok(bytes) => {
+            let text = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&bytes);
+            serde_json::from_slice(text).map_err(|error| {
+                tracing::error!(%error, "request body is not JSON");
+                ApiProblem::internal()
+            })
+        }
+        Err(rejection) if rejection.status() == StatusCode::PAYLOAD_TOO_LARGE => {
+            Err(payload_too_large())
+        }
+        Err(_) => Err(ApiProblem::internal()),
+    }
+}
+
 /// `application/json` 요청 본문(TS `assertJson`). 본문 한도는 `DefaultBodyLimit`를 따른다.
 /// 필수 필드 누락과 타입 불일치는 Zod와 같이 필드 경로를 담은 422 `details`/`issues`로 바꾼다.
 pub struct JsonBody<T>(pub T);

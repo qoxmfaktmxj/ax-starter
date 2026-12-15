@@ -7,8 +7,9 @@ use ax_kernel::{
     audit::{self, AuditEvent, AuditOutcome},
     db::db_error,
     layers::{self, UploadField},
+    validate::pg_uuid,
 };
-use ax_org::employees::{get_employee, read_scope};
+use ax_org::employees::{get_employee, path_id};
 use axum::http::StatusCode;
 use serde::Serialize;
 use sqlx::PgPool;
@@ -76,45 +77,6 @@ pub enum ScanVerdict {
     Infected,
 }
 
-/// Postgres `uuid` 입력(`string_to_uuid`)이 받는 문자열: 선택적 중괄호, 16진수 32자, 4자리마다
-/// 하이픈 하나 허용. TS는 경로 값을 그대로 SQL에 넘겨 DB가 거절하면 500이다.
-fn pg_uuid(text: &str) -> Option<Uuid> {
-    let inner = match text.strip_prefix('{') {
-        Some(rest) => rest.strip_suffix('}')?,
-        None => text,
-    };
-    let bytes = inner.as_bytes();
-    let mut hex = Vec::with_capacity(32);
-    let mut index = 0;
-    for byte_index in 0..16 {
-        let pair = bytes.get(index..index + 2)?;
-        if !pair.iter().all(u8::is_ascii_hexdigit) {
-            return None;
-        }
-        hex.extend_from_slice(pair);
-        index += 2;
-        if bytes.get(index) == Some(&b'-') && byte_index % 2 == 1 && byte_index < 15 {
-            index += 1;
-        }
-    }
-    if index != bytes.len() {
-        return None;
-    }
-    Uuid::try_parse_ascii(&hex).ok()
-}
-
-/// 경로의 사원 id. `getEmployee`는 권한과 범위를 먼저 보고 질의에서 형식 오류가 난다.
-fn employee_id(actor: &Actor, raw: &str) -> Result<Uuid, ApiProblem> {
-    match pg_uuid(raw) {
-        Some(id) => Ok(id),
-        None => {
-            read_scope(actor, false)?;
-            tracing::error!("invalid input syntax for type uuid");
-            Err(ApiProblem::internal())
-        }
-    }
-}
-
 /// 경로의 첨부 id. 파일 조회에서 형식 오류가 난다.
 fn file_id(raw: &str) -> Result<Uuid, ApiProblem> {
     pg_uuid(raw).ok_or_else(|| {
@@ -161,7 +123,7 @@ pub(super) async fn upload(
     if !can(actor, Permission::FileUpload) {
         return Err(ApiProblem::forbidden("첨부 권한이 없습니다"));
     }
-    let employee = employee_id(actor, raw_employee)?;
+    let employee = path_id(actor, raw_employee)?;
     get_employee(pool, actor, employee, false).await?;
     let bytes = file.bytes;
     if bytes.is_empty() || bytes.len() > MAX_SIZE {
@@ -290,7 +252,7 @@ pub(super) async fn list(
     if !can(actor, Permission::FileDownload) {
         return Err(ApiProblem::forbidden("첨부 조회 권한이 없습니다"));
     }
-    let employee = employee_id(actor, raw_employee)?;
+    let employee = path_id(actor, raw_employee)?;
     get_employee(pool, actor, employee, false).await?;
     let rows = sqlx::query_file_as!(FileRow, "src/files/sql/list.sql", employee)
         .fetch_all(pool)
@@ -405,39 +367,7 @@ pub async fn apply_scan_result(
 
 #[cfg(test)]
 mod tests {
-    use super::{pg_uuid, sanitize};
-
-    #[test]
-    fn pg_uuid_accepts_postgres_input_forms() {
-        let id = "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
-        for text in [
-            id,
-            "A0EEBC99-9C0B-4EF8-BB6D-6BB9BD380A11",
-            "{a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11}",
-            "a0eebc999c0b4ef8bb6d6bb9bd380a11",
-            "a0ee-bc99-9c0b-4ef8-bb6d-6bb9-bd38-0a11",
-            "{a0eebc99-9c0b4ef8-bb6d6bb9-bd380a11}",
-        ] {
-            assert_eq!(
-                pg_uuid(text).map(|uuid| uuid.to_string()).as_deref(),
-                Some(id),
-                "{text}"
-            );
-        }
-        for text in [
-            "",
-            "not-a-uuid",
-            "urn:uuid:a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
-            "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11-",
-            "-a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
-            "a0eebc99--9c0b-4ef8-bb6d-6bb9bd380a11",
-            "{a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
-            " a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
-            "a0eebc999c0b4ef8bb6d6bb9bd380a1",
-        ] {
-            assert_eq!(pg_uuid(text), None, "{text}");
-        }
-    }
+    use super::sanitize;
 
     #[test]
     fn sanitize_matches_service_regex_and_utf16_slice() {

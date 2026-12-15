@@ -339,6 +339,209 @@
         }
       }
     },
+    "/api/employees/batch": {
+      "post": {
+        "tags": ["employees"],
+        "operationId": "saveEmployeeBatch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/EmployeeBatchRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EmployeeBatchResult" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EmployeeBatchResult" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EmployeeBatchResult" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/employees/query": {
+      "post": {
+        "tags": ["employees"],
+        "operationId": "queryEmployees",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/EmployeeQuery" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EmployeePage" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/employees/{id}": {
+      "get": {
+        "tags": ["employees"],
+        "operationId": "getEmployee",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EmployeeRow" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/employees/{id}/files": {
       "get": {
         "tags": ["files"],
@@ -2446,6 +2649,128 @@
           "updatedAt": { "type": "string", "format": "date-time" }
         }
       },
+      "EmployeeBatchChange": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["clientRowId", "values", "kind"],
+            "properties": {
+              "clientRowId": { "type": "string" },
+              "kind": { "type": "string", "enum": ["insert"] },
+              "values": { "$ref": "#/components/schemas/EmployeeValues" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["rowId", "rowVersion", "values", "kind"],
+            "properties": {
+              "kind": { "type": "string", "enum": ["update"] },
+              "rowId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              },
+              "values": { "$ref": "#/components/schemas/EmployeeUpdate" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["rowId", "rowVersion", "kind"],
+            "properties": {
+              "kind": { "type": "string", "enum": ["delete"] },
+              "rowId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          }
+        ]
+      },
+      "EmployeeBatchConflict": {
+        "type": "object",
+        "required": ["rowId", "currentVersion"],
+        "properties": {
+          "currentVersion": { "type": "integer", "format": "int32" },
+          "rowId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "EmployeeBatchIdMap": {
+        "type": "object",
+        "required": ["clientRowId", "rowId"],
+        "properties": {
+          "clientRowId": { "type": "string" },
+          "rowId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "EmployeeBatchRequest": {
+        "type": "object",
+        "required": ["requestId", "changes"],
+        "properties": {
+          "changes": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/EmployeeBatchChange" }
+          },
+          "requestId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "EmployeeBatchResult": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["ok", "idMap", "versions"],
+            "properties": {
+              "idMap": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/EmployeeBatchIdMap" }
+              },
+              "ok": { "type": "boolean" },
+              "versions": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/EmployeeBatchVersion" }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["ok", "rowErrors", "conflicts"],
+            "properties": {
+              "conflicts": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EmployeeBatchConflict"
+                }
+              },
+              "ok": { "type": "boolean" },
+              "rowErrors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EmployeeBatchRowError"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "EmployeeBatchRowError": {
+        "type": "object",
+        "required": ["rowKey", "field", "message"],
+        "properties": {
+          "field": { "type": "string" },
+          "message": { "type": "string" },
+          "rowKey": { "type": "string" }
+        }
+      },
+      "EmployeeBatchVersion": {
+        "type": "object",
+        "required": ["rowId", "rowVersion"],
+        "properties": {
+          "rowId": { "type": "string", "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int32" }
+        }
+      },
       "EmployeeFile": {
         "type": "object",
         "required": [
@@ -2475,6 +2800,119 @@
             "type": "array",
             "items": { "$ref": "#/components/schemas/EmployeeFile" }
           }
+        }
+      },
+      "EmployeeFilters": {
+        "type": "object",
+        "properties": {
+          "employeeNo": { "type": ["string", "null"] },
+          "name": { "type": ["string", "null"] },
+          "orgId": { "type": ["string", "null"], "format": "uuid" },
+          "status": { "type": ["string", "null"] }
+        }
+      },
+      "EmployeePage": {
+        "type": "object",
+        "required": ["rows", "cappedCount", "countCapped"],
+        "properties": {
+          "cappedCount": { "type": "integer", "format": "int32" },
+          "countCapped": { "type": "boolean" },
+          "rows": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/EmployeeRow" }
+          }
+        }
+      },
+      "EmployeeQuery": {
+        "type": "object",
+        "required": ["filters", "offset", "limit", "sort"],
+        "properties": {
+          "filters": { "$ref": "#/components/schemas/EmployeeFilters" },
+          "limit": {
+            "type": "integer",
+            "format": "int64",
+            "maximum": 100,
+            "minimum": 1
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int64",
+            "maximum": 10000,
+            "minimum": 0
+          },
+          "sort": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/EmployeeSort" }
+          }
+        }
+      },
+      "EmployeeRow": {
+        "type": "object",
+        "required": [
+          "id",
+          "employeeNo",
+          "name",
+          "orgId",
+          "orgName",
+          "position",
+          "hireDate",
+          "status",
+          "rowVersion"
+        ],
+        "properties": {
+          "email": { "type": ["string", "null"] },
+          "employeeNo": { "type": "string" },
+          "hireDate": { "type": "string", "format": "date" },
+          "id": { "type": "string", "format": "uuid" },
+          "monthlySalary": { "type": ["string", "null"] },
+          "name": { "type": "string" },
+          "orgId": { "type": "string", "format": "uuid" },
+          "orgName": { "type": "string" },
+          "position": { "type": "string" },
+          "retiredOn": { "type": ["string", "null"], "format": "date" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "status": { "type": "string" }
+        }
+      },
+      "EmployeeSort": {
+        "type": "object",
+        "required": ["field", "direction"],
+        "properties": {
+          "direction": { "type": "string" },
+          "field": { "type": "string" }
+        }
+      },
+      "EmployeeUpdate": {
+        "type": "object",
+        "properties": {
+          "email": { "type": ["string", "null"] },
+          "hireDate": { "type": ["string", "null"], "format": "date" },
+          "monthlySalary": { "type": ["string", "null"] },
+          "name": { "type": ["string", "null"] },
+          "position": { "type": ["string", "null"] },
+          "status": { "type": ["string", "null"] }
+        }
+      },
+      "EmployeeValues": {
+        "type": "object",
+        "required": [
+          "employeeNo",
+          "name",
+          "orgId",
+          "position",
+          "hireDate",
+          "status",
+          "email"
+        ],
+        "properties": {
+          "email": { "type": "string" },
+          "employeeNo": { "type": "string" },
+          "hireDate": { "type": "string", "format": "date" },
+          "monthlySalary": { "type": ["string", "null"] },
+          "name": { "type": "string" },
+          "orgId": { "type": "string", "format": "uuid" },
+          "position": { "type": "string" },
+          "status": { "type": "string" }
         }
       },
       "FieldGrant": {

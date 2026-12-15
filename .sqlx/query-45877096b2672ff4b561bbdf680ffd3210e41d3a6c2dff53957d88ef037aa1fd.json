@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- retirement/service.ts:307-313 퇴직 처리. 행 버전은 호출 측이 잠그고 읽은 값의 다음이다.\nUPDATE \"employees\"\nSET \"status\" = 'RETIRED', \"retired_on\" = $2, \"row_version\" = $3, \"updated_at\" = $4\nWHERE \"id\" = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Int4",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "45877096b2672ff4b561bbdf680ffd3210e41d3a6c2dff53957d88ef037aa1fd"
+}

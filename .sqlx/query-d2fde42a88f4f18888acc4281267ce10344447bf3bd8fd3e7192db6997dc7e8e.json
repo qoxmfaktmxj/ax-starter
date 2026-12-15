@@ -1,0 +1,48 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- payroll-profiles/basis.ts:71-81 귀속기간 안(시작일 다음날부터 종료일까지)에 효력이 시작하는 ACTIVE 기본급.\nSELECT \"id\", \"row_version\", \"monthly_salary\", \"effective_from\", \"org_id\"\nFROM \"payroll_profiles\"\nWHERE \"employee_id\" = $1 AND \"status\" = 'ACTIVE' AND \"effective_from\" > $2 AND \"effective_from\" <= $3\nORDER BY \"effective_from\" ASC\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "monthly_salary",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 3,
+        "name": "effective_from",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 4,
+        "name": "org_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "d2fde42a88f4f18888acc4281267ce10344447bf3bd8fd3e7192db6997dc7e8e"
+}

@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- payroll-profiles/basis.ts:31-40 사원 등록 기본급(BASELINE).\nINSERT INTO \"payroll_profiles\"\n  (\"employee_id\", \"org_id\", \"created_by\", \"monthly_salary\", \"effective_from\", \"source\", \"evidence_ref\", \"reason\")\nVALUES ($1, $2, $3, $4, $5, 'BASELINE', 'employee.registration', '사원 등록 시 확인한 기본급')\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Numeric",
+        "Date"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fc8d608fc57ce16b0e53dda93600b249840292e59c4108a7701de8a5023b55da"
+}

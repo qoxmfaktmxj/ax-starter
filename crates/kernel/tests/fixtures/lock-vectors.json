@@ -36,6 +36,14 @@
     "key": "-5010229573455851542"
   },
   {
+    "name": "employee.batch bigint",
+    "source": "packages/server/employees/service.ts",
+    "form": "bigint",
+    "template": "${actor}:employee.batch:${request.requestId}",
+    "input": "3f2b8c1e-9a4d-4e6f-8b2a-1c3d5e7f9a0b:employee.batch:0f0e0d0c-0b0a-4908-8706-050403020100",
+    "key": "-2600987784819559629"
+  },
+  {
     "name": "org.master.hierarchy",
     "source": "packages/server/org-master/service.ts",
     "form": "hashtextextended",

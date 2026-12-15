@@ -1,23 +1,16 @@
 mod receipts;
+mod state;
 
 use std::{env, net::SocketAddr, path::Path, sync::Arc};
 
 use anyhow::{Context, bail};
 use ax_kernel::{ApiProblem, Config, layers};
 use ax_server::{migrate, seed};
-use axum::{Json, Router, extract::FromRef, http::header, response::IntoResponse, routing::get};
+use axum::{Json, Router, http::header, response::IntoResponse, routing::get};
 use receipts::{Receipt, Register};
-use sqlx::PgPool;
+use state::AppState;
 use utoipa::OpenApi;
 use utoipa_axum::router::OpenApiRouter;
-
-/// 라우터 상태. 업무 크레이트는 `FromRef`로 필요한 부분만 받는다.
-#[derive(Clone, FromRef)]
-struct AppState {
-    db: PgPool,
-    config: Arc<Config>,
-    chat: Arc<ax_groupware::chat::Hub>,
-}
 
 #[derive(OpenApi)]
 #[openapi(
@@ -136,11 +129,7 @@ async fn serve() -> anyhow::Result<()> {
         .init();
     let config = Arc::new(Config::from_env()?);
     let db = ax_kernel::db::connect(&config).await?;
-    let state = AppState {
-        chat: ax_groupware::chat::Hub::start(db.clone(), Arc::clone(&config)),
-        db,
-        config: Arc::clone(&config),
-    };
+    let state = AppState::new(db, Arc::clone(&config));
     let (modules, _) = modules().split_for_parts();
     let (uploads, _) = uploads().split_for_parts();
     let contract = contract();

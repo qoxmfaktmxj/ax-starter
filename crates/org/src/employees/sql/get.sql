@@ -1,7 +1,7 @@
 -- employees/service.ts:149-190 getEmployee. $2, $3은 scope_filter의 조직, 사원(ALL은 둘 다 NULL).
 -- monthly_salary는 salary_sql.rs current_salary_sql()의 $tz를 $4로 바꾼 것과 같다(read.rs 시험이 확인한다).
 SELECT "employees"."id", "employees"."employee_no", "employees"."name", "employees"."org_id",
-       "organizations"."name" AS "org_name", "employees"."position",
+       "organizations"."name" AS "org_name!", "employees"."position",
        "employees"."hire_date"::text AS "hire_date!", "employees"."status",
        "employees"."retired_on"::text AS "retired_on", "employees"."email",
        (

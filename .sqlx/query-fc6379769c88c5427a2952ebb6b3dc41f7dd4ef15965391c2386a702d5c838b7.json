@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- employees/service.ts:372-376 등록. 입사일과 급여는 TS처럼 문자열을 DB가 읽는다.\nINSERT INTO \"employees\"\n  (\"id\", \"employee_no\", \"name\", \"org_id\", \"position\", \"hire_date\", \"status\", \"email\", \"monthly_salary\")\nVALUES ($1, $2, $3, $4, $5, $6::text::date, $7, $8, $9::text::numeric)\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Varchar",
+        "Varchar",
+        "Uuid",
+        "Varchar",
+        "Text",
+        "Varchar",
+        "Varchar",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fc6379769c88c5427a2952ebb6b3dc41f7dd4ef15965391c2386a702d5c838b7"
+}

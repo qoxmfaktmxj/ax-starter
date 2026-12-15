@@ -39,3 +39,32 @@ fn text_lock_keys_match_ts_vectors() {
         assert_eq!(source.matches(&call).count(), 1, "{rust}: {call}");
     }
 }
+
+/// `employee.batch bigint` 벡터(TS `sha256Key(\`${actor}:employee.batch:${requestId}\`)`)의 템플릿을 Rust가
+/// 같은 순서의 `format!`으로 만들어 `lock::sha256_key`, `lock::xact_key`에 넘긴다. 키 값은 커널
+/// `sha256_key_matches_ts_vectors`가 대조한다.
+#[test]
+fn employee_batch_lock_key_matches_ts_template() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let vectors: Vec<Value> = serde_json::from_str(
+        &fs::read_to_string(root.join("../kernel/tests/fixtures/lock-vectors.json")).unwrap(),
+    )
+    .unwrap();
+    let vector = vectors
+        .iter()
+        .find(|v| v["name"] == "employee.batch bigint")
+        .unwrap();
+    assert_eq!(vector["source"], "packages/server/employees/service.ts");
+    assert_eq!(vector["form"], "bigint");
+    assert_eq!(
+        vector["template"],
+        "${actor}:employee.batch:${request.requestId}"
+    );
+    let source = fs::read_to_string(root.join("src/employees/batch.rs")).unwrap();
+    for call in [
+        "lock::sha256_key(&format!(\n        \"{}:employee.batch:{}\",\n        actor.actor_id, request.request_id\n    ));",
+        "lock::xact_key(tx, key).await?;",
+    ] {
+        assert_eq!(source.matches(call).count(), 1, "{call}");
+    }
+}

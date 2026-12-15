@@ -8,6 +8,7 @@ publish = false
 workspace = true
 
 [dependencies]
+async-trait = "0.1"
 ax-auth = { path = "../auth" }
 ax-kernel = { path = "../kernel" }
 ax-rules = { path = "../rules" }
@@ -25,5 +26,6 @@ uuid = { version = "1", features = ["serde", "v4"] }
 [dev-dependencies]
 serde_json = "1"
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "uuid", "macros", "migrate"] }
+time = { version = "0.3", features = ["macros"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 uuid = { version = "1", features = ["v4"] }

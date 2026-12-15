@@ -215,7 +215,7 @@ async fn valid_nested_order_reaches_the_handler() {
 
 use ax_kernel::{
     ApiProblem,
-    validate::{Fields, expect_object, is_iso_date, js_number, js_trim, received},
+    validate::{Fields, expect_object, is_iso_date, js_number, js_trim, pg_uuid, received},
 };
 use serde_json::Map;
 
@@ -557,4 +557,109 @@ fn strict_reports_unrecognized_keys_after_field_issues_in_js_key_order() {
     let mode = f.one_of("mode", &["portal", "work"]);
     f.strict(&["mode"]);
     assert_eq!(f.finish(|| mode).unwrap(), "work");
+}
+
+/// Zod는 `continue` 없는 실패(타입, enum, 정수 아님)가 있으면 refine을 건너뛴다. 형식, 길이, 범위,
+/// 정의 밖 키 실패는 건너뛰게 하지 않는다. 하위 객체의 실패도 상위 refine을 건너뛰게 한다.
+#[test]
+fn aborted_tracks_zod_non_continuable_issues() {
+    let body = object(&json!({
+        "id": "x", "name": "", "day": "2024-02-30", "count": 0, "extra": 1, "pos": "가나다"
+    }));
+    let mut f = Fields::new(&body);
+    f.uuid("id");
+    f.trimmed("name", 1, 10);
+    f.iso_date("day");
+    f.int("count", 1.0, None);
+    assert_eq!(f.sized("pos", 0, 2), None);
+    f.strict(&["id", "name", "day", "count", "pos"]);
+    assert!(f.failed() && !f.aborted());
+    for (body, read) in [
+        (json!({ "a": 1 }), "string"),
+        (json!({ "a": "z" }), "enum"),
+        (json!({ "a": 1.5 }), "int"),
+        (json!({ "a": "1" }), "number"),
+    ] {
+        let body = object(&body);
+        let mut f = Fields::new(&body);
+        match read {
+            "string" => drop(f.string("a")),
+            "enum" => drop(f.one_of("a", &["x", "y"])),
+            _ => drop(f.int("a", 0.0, None)),
+        }
+        assert!(f.aborted(), "{read}");
+    }
+    let inner_body = object(&json!({ "a": 1 }));
+    let mut inner = Fields::new(&inner_body);
+    inner.string("a");
+    inner.fail_path(Vec::new(), "하위");
+    let outer_body = Map::new();
+    let mut outer = Fields::new(&outer_body);
+    outer.nest(&[json!("list"), json!(0)], inner);
+    assert!(outer.aborted());
+    assert_eq!(
+        issues(&outer.finish(|| Some(())).unwrap_err()),
+        [
+            (
+                json!(["list", 0, "a"]),
+                "Invalid input: expected string, received number".to_owned()
+            ),
+            (json!(["list", 0]), "하위".to_owned()),
+        ]
+    );
+}
+
+/// `z.string().min().max()`는 trim 없이 코드 포인트로 센다.
+#[test]
+fn sized_counts_untrimmed_code_points() {
+    let body = object(&json!({ "a": " 😀 ", "b": "", "c": "😀".repeat(4) }));
+    let mut f = Fields::new(&body);
+    assert_eq!(f.sized("a", 1, 3), Some(" 😀 "));
+    assert_eq!(f.sized("b", 1, 3), None);
+    assert_eq!(f.sized("c", 1, 3), None);
+    assert_eq!(
+        issues(&f.finish(|| Some(())).unwrap_err()),
+        [
+            (
+                json!(["b"]),
+                "Too small: expected string to have >=1 characters".to_owned()
+            ),
+            (
+                json!(["c"]),
+                "Too big: expected string to have <=3 characters".to_owned()
+            ),
+        ]
+    );
+}
+
+#[test]
+fn pg_uuid_accepts_postgres_input_forms() {
+    let id = "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
+    for text in [
+        id,
+        "A0EEBC99-9C0B-4EF8-BB6D-6BB9BD380A11",
+        "{a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11}",
+        "a0eebc999c0b4ef8bb6d6bb9bd380a11",
+        "a0ee-bc99-9c0b-4ef8-bb6d-6bb9-bd38-0a11",
+        "{a0eebc99-9c0b4ef8-bb6d6bb9-bd380a11}",
+    ] {
+        assert_eq!(
+            pg_uuid(text).map(|uuid| uuid.to_string()).as_deref(),
+            Some(id),
+            "{text}"
+        );
+    }
+    for text in [
+        "",
+        "not-a-uuid",
+        "urn:uuid:a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+        "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11-",
+        "-a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+        "a0eebc99--9c0b-4ef8-bb6d-6bb9bd380a11",
+        "{a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+        " a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+        "a0eebc999c0b4ef8bb6d6bb9bd380a1",
+    ] {
+        assert_eq!(pg_uuid(text), None, "{text}");
+    }
 }

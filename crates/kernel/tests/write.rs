@@ -52,8 +52,14 @@ fn sha256_key_matches_ts_vectors() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/lock-vectors.json");
     let vectors: Vec<LockVector> =
         serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
-    assert_eq!(vectors.len(), 9);
-    for name in ["employee.batch", "export", "empty", "korean"] {
+    assert_eq!(vectors.len(), 10);
+    for name in [
+        "employee.batch",
+        "employee.batch bigint",
+        "export",
+        "empty",
+        "korean",
+    ] {
         assert!(vectors.iter().any(|v| v.name == name), "{name}");
     }
     let (text, hashed): (Vec<_>, Vec<_>) = vectors
@@ -61,7 +67,14 @@ fn sha256_key_matches_ts_vectors() {
         .partition(|v| v.form.as_deref() == Some("hashtextextended"));
     assert_eq!(text.len(), 3);
     assert!(text.iter().all(|v| v.key.is_none() && v.input == v.name));
-    assert_eq!(hashed.len(), 6);
+    assert_eq!(hashed.len(), 7);
+    assert_eq!(
+        hashed
+            .iter()
+            .filter(|v| v.form.as_deref() == Some("bigint"))
+            .count(),
+        1
+    );
     for v in hashed {
         let expected: i64 = v.key.as_deref().unwrap().parse().unwrap();
         assert_eq!(lock::sha256_key(&v.input), expected, "{}", v.name);
@@ -190,6 +203,35 @@ async fn ts_lock_free(pool: &PgPool, key: &str) -> bool {
         .fetch_one(pool)
         .await
         .unwrap()
+}
+
+/// TS employees/service.ts: `SELECT pg_advisory_xact_lock(${advisoryKey})`. node-postgres는 BigInt를 문자열
+/// 파라미터로 보내고 DB가 bigint로 읽는다. 다른 연결에서 그 형태 그대로 잡아 본다.
+async fn ts_bigint_lock_free(pool: &PgPool, key: i64) -> bool {
+    sqlx::query_scalar("SELECT pg_try_advisory_xact_lock($1::text::bigint)")
+        .bind(key.to_string())
+        .fetch_one(pool)
+        .await
+        .unwrap()
+}
+
+#[sqlx::test]
+async fn xact_key_holds_ts_bigint_key_until_commit(pool: PgPool) {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/lock-vectors.json");
+    let vectors: Vec<LockVector> =
+        serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
+    let vector = vectors
+        .iter()
+        .find(|v| v.form.as_deref() == Some("bigint"))
+        .unwrap();
+    let key = lock::sha256_key(&vector.input);
+    assert_eq!(key.to_string(), vector.key.as_deref().unwrap());
+    let mut tx = pool.begin().await.unwrap();
+    lock::xact_key(&mut tx, key).await.unwrap();
+    assert!(!ts_bigint_lock_free(&pool, key).await);
+    assert!(ts_bigint_lock_free(&pool, key.wrapping_add(1)).await);
+    tx.commit().await.unwrap();
+    assert!(ts_bigint_lock_free(&pool, key).await);
 }
 
 #[sqlx::test]

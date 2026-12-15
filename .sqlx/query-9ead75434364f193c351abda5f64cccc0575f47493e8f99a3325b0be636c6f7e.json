@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- employees/service.ts:401-408 삭제(행은 남기고 deleted_at을 채운다).\nUPDATE \"employees\" SET \"deleted_at\" = $2, \"row_version\" = $3, \"updated_at\" = $2 WHERE \"id\" = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9ead75434364f193c351abda5f64cccc0575f47493e8f99a3325b0be636c6f7e"
+}

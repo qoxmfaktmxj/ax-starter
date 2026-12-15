@@ -4,6 +4,7 @@ use axum::extract::{FromRequest, Request};
 use garde::{Report, Validate, error::Kind};
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value, json};
+use uuid::Uuid;
 
 use crate::{ApiProblem, http::JsonBody};
 
@@ -107,6 +108,33 @@ pub fn is_uuid(value: &str) -> bool {
             19 => matches!(b, b'8' | b'9' | b'a' | b'b' | b'A' | b'B'),
             _ => b.is_ascii_hexdigit(),
         })
+}
+
+/// Postgres `uuid` 입력(`string_to_uuid`)이 받는 문자열: 선택적 중괄호, 16진수 32자, 4자리마다
+/// 하이픈 하나 허용. TS가 경로 값을 그대로 SQL에 넘기는 자리에서 DB가 받는 값인지 판정한다(받지 않으면 TS는 500).
+pub fn pg_uuid(text: &str) -> Option<Uuid> {
+    let inner = match text.strip_prefix('{') {
+        Some(rest) => rest.strip_suffix('}')?,
+        None => text,
+    };
+    let bytes = inner.as_bytes();
+    let mut hex = Vec::with_capacity(32);
+    let mut index = 0;
+    for byte_index in 0..16 {
+        let pair = bytes.get(index..index + 2)?;
+        if !pair.iter().all(u8::is_ascii_hexdigit) {
+            return None;
+        }
+        hex.extend_from_slice(pair);
+        index += 2;
+        if bytes.get(index) == Some(&b'-') && byte_index % 2 == 1 && byte_index < 15 {
+            index += 1;
+        }
+    }
+    if index != bytes.len() {
+        return None;
+    }
+    Uuid::try_parse_ascii(&hex).ok()
 }
 
 /// garde `custom` 검증기. 실패 메시지는 Zod 기본 메시지 "Invalid UUID"다.
@@ -251,9 +279,14 @@ fn array_index(key: &str) -> Option<u32> {
 
 /// Zod 4 object 검사처럼 shape 순서대로 필드를 읽고 실패를 모두 모은다. 정의 밖 키는 무시한다(strip).
 /// 필드 함수는 실패하면 `None`을 돌려주고 실패를 쌓는다. 마지막에 [`Fields::finish`]로 결과를 만든다.
+///
+/// Zod는 타입 오류(`expected string`, `expected int`), enum 오류, union 오류처럼 `continue`가 없는 실패가
+/// 하나라도 있으면 `.refine()`, `.superRefine()`을 건너뛴다. 그런 실패를 [`Fields::aborted`]로 알 수 있다.
+/// 형식, 길이, 범위, 정의 밖 키 실패는 건너뛰게 하지 않는다.
 pub struct Fields<'a> {
     object: &'a Map<String, Value>,
     failures: Vec<(Vec<Value>, String)>,
+    aborted: bool,
 }
 
 impl<'a> Fields<'a> {
@@ -261,6 +294,7 @@ impl<'a> Fields<'a> {
         Self {
             object,
             failures: Vec::new(),
+            aborted: false,
         }
     }
 
@@ -272,6 +306,38 @@ impl<'a> Fields<'a> {
     /// 중첩 경로(예: 배열 원소 `[key, index]`)의 실패 하나를 쌓는다.
     pub fn fail_path(&mut self, path: Vec<Value>, message: impl Into<String>) {
         self.failures.push((path, message.into()));
+    }
+
+    /// refine을 건너뛰게 하는 실패(타입, enum, union 오류) 하나를 쌓는다.
+    pub fn abort(&mut self, key: &str, message: impl Into<String>) {
+        self.fail(key, message);
+        self.aborted = true;
+    }
+
+    /// 중첩 경로의 [`Fields::abort`].
+    pub fn abort_path(&mut self, path: Vec<Value>, message: impl Into<String>) {
+        self.fail_path(path, message);
+        self.aborted = true;
+    }
+
+    /// refine을 건너뛰게 하는 실패가 있었는지.
+    pub fn aborted(&self) -> bool {
+        self.aborted
+    }
+
+    /// 실패가 하나라도 있는지.
+    pub fn failed(&self) -> bool {
+        !self.failures.is_empty()
+    }
+
+    /// 중첩 객체(배열 원소, 하위 객체)를 따로 읽은 `inner`의 실패를 `prefix` 경로 아래로 옮긴다.
+    /// Zod처럼 하위 실패가 상위 refine도 건너뛰게 한다.
+    pub fn nest(&mut self, prefix: &[Value], inner: Fields<'_>) {
+        self.aborted |= inner.aborted;
+        for (path, message) in inner.failures {
+            self.failures
+                .push((prefix.iter().cloned().chain(path).collect(), message));
+        }
     }
 
     /// 실패가 없으면 `build`의 값을 돌려준다(그때는 모든 필드가 Some이다). 실패가 있으면 Zod와 같은 422다.
@@ -323,7 +389,7 @@ impl<'a> Fields<'a> {
                     "Invalid input: expected string, received {}",
                     received(other)
                 );
-                self.fail(key, message);
+                self.abort(key, message);
                 None
             }
         }
@@ -371,6 +437,27 @@ impl<'a> Fields<'a> {
         }
     }
 
+    /// `z.string().min(min).max(max)`(trim 없음). 길이는 코드 포인트 수다. 원문을 돌려준다.
+    pub fn sized(&mut self, key: &str, min: usize, max: usize) -> Option<&'a str> {
+        let value = self.string(key)?;
+        let length = value.chars().count();
+        if length < min {
+            self.fail(
+                key,
+                format!("Too small: expected string to have >={min} characters"),
+            );
+            None
+        } else if length > max {
+            self.fail(
+                key,
+                format!("Too big: expected string to have <={max} characters"),
+            );
+            None
+        } else {
+            Some(value)
+        }
+    }
+
     /// `z.string().regex(re)`. `matches`는 정규식과 같은 판정, `source`는 JS 정규식 원문(`/^...$/`)이다.
     pub fn pattern(
         &mut self,
@@ -409,7 +496,7 @@ impl<'a> Fields<'a> {
             .map(|option| format!("\"{option}\""))
             .collect::<Vec<_>>()
             .join("|");
-        self.fail(key, format!("Invalid option: expected one of {expected}"));
+        self.abort(key, format!("Invalid option: expected one of {expected}"));
         None
     }
 
@@ -425,7 +512,7 @@ impl<'a> Fields<'a> {
                     "Invalid input: expected number, received {}",
                     received(other)
                 );
-                self.fail(key, message);
+                self.abort(key, message);
                 None
             }
         }
@@ -441,17 +528,17 @@ impl<'a> Fields<'a> {
         max: Option<f64>,
     ) -> Option<i64> {
         if value.is_nan() {
-            self.fail(key, "Invalid input: expected number, received NaN");
+            self.abort(key, "Invalid input: expected number, received NaN");
             return None;
         }
         if value.is_infinite() {
             let sign = if value < 0.0 { "-" } else { "" };
             let message = format!("Invalid input: expected number, received {sign}Infinity");
-            self.fail(key, message);
+            self.abort(key, message);
             return None;
         }
         if value.fract() != 0.0 {
-            self.fail(key, "Invalid input: expected int, received number");
+            self.abort(key, "Invalid input: expected int, received number");
             return None;
         }
         let before = self.failures.len();

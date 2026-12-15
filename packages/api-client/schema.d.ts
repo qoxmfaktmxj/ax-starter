@@ -68,6 +68,54 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/employees/batch": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["saveEmployeeBatch"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/employees/query": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["queryEmployees"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/employees/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getEmployee"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/employees/{id}/files": {
     parameters: {
       query?: never;
@@ -686,6 +734,68 @@ export interface components {
       /** Format: date-time */
       updatedAt: string;
     };
+    EmployeeBatchChange:
+      | {
+          clientRowId: string;
+          /** @enum {string} */
+          kind: "insert";
+          values: components["schemas"]["EmployeeValues"];
+        }
+      | {
+          /** @enum {string} */
+          kind: "update";
+          /** Format: uuid */
+          rowId: string;
+          /** Format: int64 */
+          rowVersion: number;
+          values: components["schemas"]["EmployeeUpdate"];
+        }
+      | {
+          /** @enum {string} */
+          kind: "delete";
+          /** Format: uuid */
+          rowId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        };
+    EmployeeBatchConflict: {
+      /** Format: int32 */
+      currentVersion: number;
+      /** Format: uuid */
+      rowId: string;
+    };
+    EmployeeBatchIdMap: {
+      clientRowId: string;
+      /** Format: uuid */
+      rowId: string;
+    };
+    EmployeeBatchRequest: {
+      changes: components["schemas"]["EmployeeBatchChange"][];
+      /** Format: uuid */
+      requestId: string;
+    };
+    EmployeeBatchResult:
+      | {
+          idMap: components["schemas"]["EmployeeBatchIdMap"][];
+          ok: boolean;
+          versions: components["schemas"]["EmployeeBatchVersion"][];
+        }
+      | {
+          conflicts: components["schemas"]["EmployeeBatchConflict"][];
+          ok: boolean;
+          rowErrors: components["schemas"]["EmployeeBatchRowError"][];
+        };
+    EmployeeBatchRowError: {
+      field: string;
+      message: string;
+      rowKey: string;
+    };
+    EmployeeBatchVersion: {
+      /** Format: uuid */
+      rowId: string;
+      /** Format: int32 */
+      rowVersion: number;
+    };
     EmployeeFile: {
       contentType: string;
       /** Format: date-time */
@@ -700,6 +810,71 @@ export interface components {
     };
     EmployeeFiles: {
       rows: components["schemas"]["EmployeeFile"][];
+    };
+    EmployeeFilters: {
+      employeeNo?: string | null;
+      name?: string | null;
+      /** Format: uuid */
+      orgId?: string | null;
+      status?: string | null;
+    };
+    EmployeePage: {
+      /** Format: int32 */
+      cappedCount: number;
+      countCapped: boolean;
+      rows: components["schemas"]["EmployeeRow"][];
+    };
+    EmployeeQuery: {
+      filters: components["schemas"]["EmployeeFilters"];
+      /** Format: int64 */
+      limit: number;
+      /** Format: int64 */
+      offset: number;
+      sort: components["schemas"]["EmployeeSort"][];
+    };
+    EmployeeRow: {
+      email?: string | null;
+      employeeNo: string;
+      /** Format: date */
+      hireDate: string;
+      /** Format: uuid */
+      id: string;
+      monthlySalary?: string | null;
+      name: string;
+      /** Format: uuid */
+      orgId: string;
+      orgName: string;
+      position: string;
+      /** Format: date */
+      retiredOn?: string | null;
+      /** Format: int32 */
+      rowVersion: number;
+      status: string;
+    };
+    EmployeeSort: {
+      direction: string;
+      field: string;
+    };
+    EmployeeUpdate: {
+      email?: string | null;
+      /** Format: date */
+      hireDate?: string | null;
+      monthlySalary?: string | null;
+      name?: string | null;
+      position?: string | null;
+      status?: string | null;
+    };
+    EmployeeValues: {
+      email: string;
+      employeeNo: string;
+      /** Format: date */
+      hireDate: string;
+      monthlySalary?: string | null;
+      name: string;
+      /** Format: uuid */
+      orgId: string;
+      position: string;
+      status: string;
     };
     FieldGrant: {
       export: boolean;
@@ -1572,6 +1747,201 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Reviewer"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  saveEmployeeBatch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["EmployeeBatchRequest"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmployeeBatchResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmployeeBatchResult"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmployeeBatchResult"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  queryEmployees: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["EmployeeQuery"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmployeePage"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  getEmployee: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmployeeRow"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
         };
       };
       500: {

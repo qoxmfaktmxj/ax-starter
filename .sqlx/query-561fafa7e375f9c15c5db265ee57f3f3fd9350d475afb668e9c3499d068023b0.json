@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- employees/service.ts:389-396 수정. NULL인 값은 요청에 없는 키다(기존 사원의 월급은 바꾸지 않는다).\nUPDATE \"employees\"\nSET \"name\" = COALESCE($2, \"name\"),\n    \"position\" = COALESCE($3, \"position\"),\n    \"hire_date\" = COALESCE($4::text::date, \"hire_date\"),\n    \"status\" = COALESCE($5, \"status\"),\n    \"email\" = COALESCE($6, \"email\"),\n    \"row_version\" = $7,\n    \"updated_at\" = $8\nWHERE \"id\" = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Varchar",
+        "Varchar",
+        "Text",
+        "Varchar",
+        "Varchar",
+        "Int4",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "561fafa7e375f9c15c5db265ee57f3f3fd9350d475afb668e9c3499d068023b0"
+}

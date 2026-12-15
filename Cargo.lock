@@ -260,6 +260,7 @@ dependencies = [
 name = "ax-org"
 version = "0.1.0"
 dependencies = [
+ "async-trait",
  "ax-auth",
  "ax-kernel",
  "ax-rules",
@@ -273,6 +274,20 @@ dependencies = [
  "tracing",
  "utoipa",
  "utoipa-axum",
+ "uuid",
+]
+
+[[package]]
+name = "ax-pay"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "ax-kernel",
+ "ax-org",
+ "serde_json",
+ "sqlx",
+ "time",
+ "tokio",
  "uuid",
 ]
 
@@ -296,6 +311,7 @@ dependencies = [
  "ax-kernel",
  "ax-ops",
  "ax-org",
+ "ax-pay",
  "axum",
  "form_urlencoded",
  "serde",
