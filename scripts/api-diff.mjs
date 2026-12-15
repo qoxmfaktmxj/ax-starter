@@ -1,5 +1,6 @@
 // next 기준선과 rust 기록을 같은 순서로 비교한다. 사용법: node scripts/api-diff.mjs <모듈>
 // 기록은 tests/api/harness.ts가 output/api-record/<next|rust>/<모듈>.jsonl에 남긴다.
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 const module = process.argv[2];
@@ -37,6 +38,7 @@ const sessionTokenPath = {
 const sessionId = /^[A-Za-z0-9]{32}$/;
 // device/token expires_in은 세션 생성과 응답 사이 밀리초에 따라 604799 또는 604800이다.
 const deviceTokenExpiresIn = [604799, 604800];
+const previewPath = "/api/attendance/calendar/national-holidays";
 const uuid = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 const isoTime =
   /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})/g;
@@ -63,6 +65,7 @@ function load(side) {
 // 한 쪽 기록 전체가 하나의 흐름이다. issued는 응답에서 발급된 값의 번호를 모은다.
 function normalizeSide(records, side) {
   const issued = new Map();
+  const versions = new Map();
   return records.map((rec, index) => {
     const where = (path) => `${side} #${index} ${rec.path} ${path}`;
     const inAuth = rec.path.split("?")[0].startsWith("/api/auth/");
@@ -116,6 +119,34 @@ function normalizeSide(records, side) {
 
     const pathname = rec.path.split("?")[0];
     const body = structuredClone(rec.body);
+    const requestBody = structuredClone(rec.requestBody);
+    // 공휴일 미리보기 version은 실행마다 새로 만든 조직, 달력 id가 든 rows의 해시다(Task 5.1).
+    // 그 쪽 rows로 TS previewVersion(sha256(JSON.stringify))을 다시 계산해 같은지 확인한 뒤 발급 순번으로 바꾸고,
+    // 요청 본문이 발급된 값을 되돌려 보낸 경우만 같은 순번으로 바꾼다. 발급되지 않은 값은 그대로 비교한다.
+    if (pathname === previewPath) {
+      if (
+        rec.method === "GET" &&
+        body &&
+        typeof body.version === "string" &&
+        Array.isArray(body.rows)
+      ) {
+        const { datasetVersion, year, rows } = body;
+        const again = createHash("sha256")
+          .update(JSON.stringify({ datasetVersion, year, rows }))
+          .digest("hex");
+        if (again !== body.version)
+          failures.push(`${where("body.version")}: rows 해시와 다르다`);
+        if (!versions.has(body.version))
+          versions.set(body.version, versions.size + 1);
+        body.version = `<preview-version#${versions.get(body.version)}>`;
+      }
+      if (
+        requestBody &&
+        typeof requestBody.version === "string" &&
+        versions.has(requestBody.version)
+      )
+        requestBody.version = `<preview-version#${versions.get(requestBody.version)}>`;
+    }
     const tokenPath = sessionTokenPath[pathname];
     const holder = tokenPath
       ?.slice(0, -1)
@@ -170,7 +201,7 @@ function normalizeSide(records, side) {
       race: rec.requestHeaders?.["x-ax-test-race"],
       method: rec.method,
       path: text(rec.path, "path", "use"),
-      requestBody: walk(rec.requestBody, "requestBody", "use", true),
+      requestBody: walk(requestBody, "requestBody", "use", true),
       status: rec.status,
       headers,
       body: walk(body, "body", "issue", true),

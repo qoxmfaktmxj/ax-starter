@@ -1746,3 +1746,27 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 호스트: `cargo test --workspace --locked` 298건 통과, 실패 0. `pnpm check` 종료 코드 0. `pnpm test` 34개 파일 247건 통과.
 - `scripts/test-clients.ps1 -Stage Web`(ax-t45-dev를 내린 뒤 단독): 종료 코드 0. 검사 프로젝트 `ax-check-web-e075711972`, integration 63개 파일 161건, test:api 21개 파일 330건, Chromium 162건 통과. 로그인 429 재시작 없음.
 - 남은 차이: `performance.sensitive_read` 감사의 `changed_fields`는 TS NULL, Rust `[]`(커널 AuditEvent, Task 4.4와 같은 선례). 면접 시각의 UTC 연도가 1보다 작으면 TS는 DB가 ISO 문자열을 읽지 못해 500이고, Rust도 같은 자리에서 500을 낸다.
+
+## 2026-12-15 Task 5.1 타각, 팀 근태, 근무 달력, 공휴일 이관 (ax-time, ax-rules)
+
+- 경로(모두 W 경로, `workspaceRoute`): `GET/POST /api/attendance`, `GET /api/attendance/team`, `GET/POST /api/attendance/calendar`, `GET/POST /api/attendance/calendar/national-holidays`. TS `packages/server/attendance/{service,calendar,national-holidays,schedule,regime-plans}.ts`, `packages/server/leave/{calculation,settlement}.ts`, 계약 `packages/contracts/{attendance,day-work,national-holidays}.ts`를 옮겼다. `/api/attendance/work`, `/api/attendance/regimes`는 Task 5.2까지 Next다.
+  - 새 크레이트 `crates/time`(ax-time). operation id `attendanceRead`, `attendancePunch`, `attendanceTeam`, `attendanceCalendar`, `attendanceSaveCalendar`, `attendanceNationalHolidays`, `attendanceApplyNationalHolidays`.
+  - 타각: 재전송 비교, ACTIVE 확인, 마지막 타각과 다음 허용 타각, server_time 역행 확인, insert, 감사 `attendance.punch`를 TS 순서대로 재현. 본문 오류는 세부 없는 422 "타각 요청을 확인하세요.".
+  - 근무 달력 저장(`attendance.calendar.save`)과 공휴일 반영(`attendance.calendar.national`): `write::authorized_write`와 `command::run`. 잠금 `lock::xact_text(tx, &format!("work-calendar:{org_id}"))`(요청 orgId 원문). 미리보기 version은 TS `digest({datasetVersion, year, rows})`와 같다.
+  - ax-rules `attendance`, `day_work`, `national_holidays`(ax-rules가 ax-kernel에 의존). 벡터 `scripts/rule-vectors.mjs`(`crates/rules/tests/fixtures/{attendance,day-work,national-holidays}.json`), Zod 벡터 `scripts/time-zod-vectors.ts`(`crates/time/tests/fixtures/time-zod.json`).
+  - 커널: `validate::{js_number_value, parse_id, Fields::exact}`, `version::next`. `trimmed`/`sized`는 문자열 형식 오류 뒤에도 배열과 `length` 키 객체에 Zod 길이 이슈를 낸다. ax-org `parse_id`, `next_version`은 커널 것을 쓴다.
+  - 잠금 벡터 `work-calendar org` 추가(12건, 문자열 5건), 커널 개수 시험 갱신, `crates/time/tests/lock_keys.rs`.
+  - SQL `.sqlx` 26개 추가, OpenAPI 7개 operation.
+- 시험: `tests/api/attendance.test.ts` 9건, `work-calendar.test.ts` 7건, `national-holidays.test.ts` 7건, `command-handoff.test.ts` attendance 9사례. 단위 이관 `crates/rules/tests/{attendance,day_work,national_holidays,overnight_shift}.rs`(6, 9, 8, 4), `crates/time/tests/leave_calculation.rs` 4건, ax-time 단위 10건. TS 단위 시험은 TS 코드가 남아 있어 지우지 않았다(앞선 이관 선례).
+- 격리 Compose `ax-t51-dev` 결과(호스트 Rust 도구 `output/migration-261203/tool-env.ps1`):
+  - Next 기준선 23건, command-handoff Next 단독 3건 통과. 구현 전 `AX_RECORD_SIDE=rust` 23건 모두 404로 실패.
+  - Rust(Caddy 경유) 23건 통과, command-handoff `-t attendance` 9건 통과(Next 3, 인계 6).
+  - `api:diff`: `attendance: next와 rust 기록 102건 일치`, `work-calendar: next와 rust 기록 107건 일치`, `national-holidays: next와 rust 기록 99건 일치`.
+  - 첫 비교에서 national-holidays 차이 28건은 모두 미리보기 version(실행마다 새 조직, 달력 id가 든 rows의 해시)이었다. 기록된 rows로 TS digest를 다시 계산하면 양쪽 24건 모두 각자 version과 같았다. `scripts/api-diff.mjs`에 이 경로만의 정규화를 더했다: 각 쪽 rows로 해시를 다시 계산해 다르면 실패, 같으면 발급 순번으로 바꾸고, 요청 본문은 발급된 값일 때만 같은 순번으로 바꾼다. 변조한 version은 실패로 잡힌다.
+  - Caddy `@rust path`에 `/api/attendance /api/attendance/team /api/attendance/calendar /api/attendance/calendar/*`. `upstreams.json`에 work, regimes는 next, 나머지 rust. `node scripts/caddy-order.mjs` PASS. 4개 GET `x-ax-upstream: rust`, work와 regimes는 next.
+  - e2e `pnpm e2e tests/e2e/attendance.spec.ts tests/e2e/work-calendar.spec.ts tests/e2e/profile-nav.spec.ts` 4건 통과.
+  - 전체 `pnpm test:api`: 24개 파일 362건 통과(커널 길이 이슈 변경 회귀 없음).
+- `node scripts/lock-inventory.mjs`: `PASS: rust로 넘긴 모듈의 TS 잠금은 모두 Rust 대응이 있다`(`crates/time/src/schedule.rs:19`).
+- 호스트: `cargo test --workspace --locked` 345건 통과, 실패 0. `pnpm check` 종료 코드 0. `pnpm test` 136개 파일 988건 통과.
+- `scripts/test-clients.ps1 -Stage Web`은 돌리지 않았다(Caddy 변경은 4개 경로뿐). 로그인 429 재시작 없음.
+- 남은 메모: `list_regime_plans`는 BTreeMap을 돌려준다. Plan/WorkDay 키 순서는 Zod shape 순서라 5.2에서 jsonb 해시에 주의. 연도 `1e400`은 JSON으로 보낼 수 없어 벡터에서 뺐다. 타각 unique 위반은 TS처럼 500이다.
