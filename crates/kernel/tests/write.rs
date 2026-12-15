@@ -42,7 +42,9 @@ fn read_json(path: &Path) -> Value {
 struct LockVector {
     name: String,
     input: String,
-    key: String,
+    // 문자열 잠금(form "hashtextextended")은 키를 DB가 계산해 없다. 입력 문자열은 각 모듈 시험이 대조한다.
+    form: Option<String>,
+    key: Option<String>,
 }
 
 #[test]
@@ -50,12 +52,18 @@ fn sha256_key_matches_ts_vectors() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/lock-vectors.json");
     let vectors: Vec<LockVector> =
         serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
-    assert_eq!(vectors.len(), 6);
+    assert_eq!(vectors.len(), 8);
     for name in ["employee.batch", "export", "empty", "korean"] {
         assert!(vectors.iter().any(|v| v.name == name), "{name}");
     }
-    for v in vectors {
-        let expected: i64 = v.key.parse().unwrap();
+    let (text, hashed): (Vec<_>, Vec<_>) = vectors
+        .into_iter()
+        .partition(|v| v.form.as_deref() == Some("hashtextextended"));
+    assert_eq!(text.len(), 2);
+    assert!(text.iter().all(|v| v.key.is_none() && v.input == v.name));
+    assert_eq!(hashed.len(), 6);
+    for v in hashed {
+        let expected: i64 = v.key.as_deref().unwrap().parse().unwrap();
         assert_eq!(lock::sha256_key(&v.input), expected, "{}", v.name);
     }
 }

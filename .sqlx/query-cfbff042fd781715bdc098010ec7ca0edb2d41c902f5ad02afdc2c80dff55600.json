@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- organization/service.ts:202-206. 연결할 사원(삭제되지 않은 사원).\nSELECT org_id, status FROM employees WHERE id = $1 AND deleted_at IS NULL FOR UPDATE\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "status",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "cfbff042fd781715bdc098010ec7ca0edb2d41c902f5ad02afdc2c80dff55600"
+}

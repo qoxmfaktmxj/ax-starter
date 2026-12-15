@@ -34,5 +34,17 @@
     "source": "raw",
     "input": "abc",
     "key": "-5010229573455851542"
+  },
+  {
+    "name": "org.master.hierarchy",
+    "source": "packages/server/org-master/service.ts",
+    "form": "hashtextextended",
+    "input": "org.master.hierarchy"
+  },
+  {
+    "name": "org.corporation.catalog",
+    "source": "packages/server/org-master/corporations.ts",
+    "form": "hashtextextended",
+    "input": "org.corporation.catalog"
   }
 ]

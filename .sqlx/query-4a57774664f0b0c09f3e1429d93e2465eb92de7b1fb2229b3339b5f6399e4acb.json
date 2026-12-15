@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- organization/service.ts:235-242 계정 연결. 행 버전은 호출 측이 확인한 값 + 1, 권한 버전은 1 올린다.\nUPDATE app_users\nSET employee_id = $2, row_version = $3, authz_version = authz_version + 1\nWHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4a57774664f0b0c09f3e1429d93e2465eb92de7b1fb2229b3339b5f6399e4acb"
+}

@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/service.ts:168-175.\nUPDATE organizations\nSET code = $2, name = $3, parent_id = $4, row_version = $5\nWHERE id = $1\nRETURNING id, row_version\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "row_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Varchar",
+        "Varchar",
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "b2a8dbd3101881688b6b600d6da4823e6f1b12087bd7a32d9cbb038410cbb85f"
+}

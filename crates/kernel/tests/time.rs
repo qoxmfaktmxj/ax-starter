@@ -53,3 +53,20 @@ fn js_iso_string_matches_date_to_iso_string() {
     assert_eq!(js_iso_string(-8_640_000_000_000_001), None);
     assert_eq!(ax_kernel::time::BUSINESS_TIME_ZONE, "Asia/Seoul");
 }
+
+/// TS `serverTime`(attendance/service.ts:91-96)은 `clock_timestamp()::text`를 JS Date로 읽어 밀리초까지만 남는다.
+#[sqlx::test]
+async fn server_time_is_db_clock_in_milliseconds(pool: PgPool) {
+    let mut tx = ax_kernel::db::begin(&pool).await.unwrap();
+    let before: time::OffsetDateTime = sqlx::query_scalar("SELECT now()")
+        .fetch_one(&mut *tx)
+        .await
+        .unwrap();
+    let first = ax_kernel::time::server_time(&mut tx).await.unwrap();
+    let second = ax_kernel::time::server_time(&mut tx).await.unwrap();
+    assert_eq!(first.nanosecond() % 1_000_000, 0);
+    assert!(first >= before - time::Duration::milliseconds(1));
+    // clock_timestamp()라 같은 트랜잭션에서도 흐른다(now()는 트랜잭션 시작 시각에 고정된다).
+    assert!(second >= first);
+    tx.rollback().await.unwrap();
+}

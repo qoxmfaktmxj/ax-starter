@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/corporations.ts:64-77. 부서의 배정 이력(취소 포함).\nSELECT id, org_id, corporation_id, starts_on::text AS \"starts_on!\", reason,\n       cancelled_at IS NOT NULL AS \"cancelled!\"\nFROM hr_corporation_assignments\nWHERE org_id = $1\nORDER BY starts_on DESC, id ASC\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "corporation_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "starts_on!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "reason",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "cancelled!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      false,
+      null
+    ]
+  },
+  "hash": "28d55902233b9911e7f27ea4ad5f0f598ea7e2a10fcdbef9da805131da474298"
+}

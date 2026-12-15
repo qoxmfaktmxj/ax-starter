@@ -114,3 +114,40 @@ async fn refuses_reads_and_writes_with_a_stale_authz_version(pool: PgPool) {
         .unwrap();
     assert_refused(&pool, &member()).await;
 }
+
+// organization/service.ts:235-242: 사원 연결은 행 버전을 기대값 + 1로, 권한 버전을 1 올린다.
+#[sqlx::test]
+async fn link_employee_sets_the_employee_and_bumps_versions(pool: PgPool) {
+    setup(&pool).await;
+    sqlx::raw_sql(
+        "INSERT INTO organizations (id, code, name) VALUES ('a0000000-0000-4000-8000-00000000000a', 'ORG', '조직');
+         INSERT INTO employees (id, employee_no, name, org_id, hire_date)
+         VALUES ('e0000000-0000-4000-8000-000000000001', 'E-1', '사원', 'a0000000-0000-4000-8000-00000000000a', '2026-01-02');",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let account: Uuid = MEMBER.parse().unwrap();
+    let employee: Uuid = "e0000000-0000-4000-8000-000000000001".parse().unwrap();
+    let read = || async {
+        sqlx::query_as::<_, (Option<Uuid>, i32, i32)>(
+            "SELECT employee_id, row_version, authz_version FROM app_users WHERE id = $1",
+        )
+        .bind(account)
+        .fetch_one(&pool)
+        .await
+        .unwrap()
+    };
+    let mut tx = ax_kernel::db::begin(&pool).await.unwrap();
+    ax_auth::accounts::link_employee(&mut tx, account, Some(employee), 1)
+        .await
+        .unwrap();
+    tx.commit().await.unwrap();
+    assert_eq!(read().await, (Some(employee), 2, 2));
+    let mut tx = ax_kernel::db::begin(&pool).await.unwrap();
+    ax_auth::accounts::link_employee(&mut tx, account, None, 2)
+        .await
+        .unwrap();
+    tx.commit().await.unwrap();
+    assert_eq!(read().await, (None, 3, 3));
+}

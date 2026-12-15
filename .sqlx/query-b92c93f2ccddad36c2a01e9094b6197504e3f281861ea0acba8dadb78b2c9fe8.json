@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/corporations.ts:100-113. 다른 법인의 같은 코드 또는 같은 사업자등록번호.\nSELECT id FROM hr_corporations\nWHERE ($1::uuid IS NULL OR id <> $1)\n  AND (code = $2 OR ($3::text IS NOT NULL AND business_number = $3))\nLIMIT 1\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "b92c93f2ccddad36c2a01e9094b6197504e3f281861ea0acba8dadb78b2c9fe8"
+}

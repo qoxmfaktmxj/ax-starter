@@ -4,6 +4,8 @@
 //   employees/service.ts: createHash("sha256").update(`${actor}:employee.batch:${request.requestId}`).digest().readBigInt64BE(0)
 //   exports/processor.ts: createHash("sha256").update(`export:${jobId}`).digest().readBigInt64BE(0)
 // 이 스크립트는 두 파일에서 그 식을 읽어 템플릿 문자열을 꺼내고, 같은 식(TS 코드와 같은 createHash 호출)으로 키를 계산한다.
+// 문자열 잠금 `pg_advisory_xact_lock(hashtextextended('<상수>', 0))`는 키를 DB가 계산하므로 입력 문자열만 기록한다
+// (form "hashtextextended", key 없음). Rust는 같은 문자열을 `lock::xact_text`에 넘기고, 각 모듈 시험이 이 값과 대조한다.
 // TS 식이 바뀌어 템플릿을 찾지 못하거나 모르는 변수가 나오면 실패한다.
 // DB, 네트워크, 비밀값을 쓰지 않는다. 모든 값은 가상 값이다.
 import { createHash } from "node:crypto";
@@ -27,6 +29,15 @@ function template(file) {
   ];
   if (found.length !== 1)
     throw new Error(`${file}: 잠금 키 식 ${found.length}개(1개여야 함)`);
+  return found[0][1];
+}
+
+// `hashtextextended('<상수>', 0)` 식의 상수를 꺼낸다. 파일에 정확히 하나여야 한다.
+function textKey(file) {
+  const source = readFileSync(`${root}${file}`, "utf8");
+  const found = [...source.matchAll(/hashtextextended\('([^']*)',\s*0\)/g)];
+  if (found.length !== 1)
+    throw new Error(`${file}: 문자열 잠금 식 ${found.length}개(1개여야 함)`);
   return found[0][1];
 }
 
@@ -70,6 +81,14 @@ const cases = [
   { name: "ascii", source: "raw", input: "abc" },
 ];
 
+const textCases = [
+  "packages/server/org-master/service.ts",
+  "packages/server/org-master/corporations.ts",
+].map((source) => {
+  const input = textKey(source);
+  return { name: input, source, form: "hashtextextended", input };
+});
+
 const vectors = cases.map((c) => ({ ...c, key: key(c.input).toString() }));
 // 부호 양쪽이 모두 있어야 signed 해석을 검사한다.
 if (
@@ -78,7 +97,8 @@ if (
 )
   throw new Error("음수와 양수 키가 모두 있어야 합니다");
 
-writeFileSync(output, `${JSON.stringify(vectors, null, 2)}\n`);
-for (const v of vectors)
-  console.log(`${v.name}\t${JSON.stringify(v.input)}\t${v.key}`);
-console.log(`${vectors.length}개 벡터 -> ${output}`);
+const all = [...vectors, ...textCases];
+writeFileSync(output, `${JSON.stringify(all, null, 2)}\n`);
+for (const v of all)
+  console.log(`${v.name}\t${JSON.stringify(v.input)}\t${v.key ?? v.form}`);
+console.log(`${all.length}개 벡터 -> ${output}`);

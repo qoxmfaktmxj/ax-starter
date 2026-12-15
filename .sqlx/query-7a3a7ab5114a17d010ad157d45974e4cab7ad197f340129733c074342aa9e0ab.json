@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/corporations.ts:163-166.\nUPDATE hr_corporation_assignments SET cancelled_at = $2, cancelled_by = $3 WHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7a3a7ab5114a17d010ad157d45974e4cab7ad197f340129733c074342aa9e0ab"
+}

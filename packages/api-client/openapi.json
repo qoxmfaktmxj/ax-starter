@@ -1198,6 +1198,393 @@
         "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
     },
+    "/api/org-master": {
+      "get": {
+        "tags": ["org-master"],
+        "operationId": "orgMasterDepartments",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrgMasterDepartment"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["org-master"],
+        "operationId": "orgMasterSaveDepartment",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrgMasterDepartmentCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": { "application/json": { "schema": {} } }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/org-master/corporations": {
+      "get": {
+        "tags": ["org-master"],
+        "operationId": "orgMasterCorporations",
+        "parameters": [
+          {
+            "name": "asOf",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorporationDirectory"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["org-master"],
+        "operationId": "orgMasterChangeCorporation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CorporationCommand" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": { "application/json": { "schema": {} } }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/organization": {
+      "get": {
+        "tags": ["organization"],
+        "operationId": "organizationOverview",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationOverview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["organization"],
+        "operationId": "updateOrganization",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OrganizationUpdate" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationUpdateReply"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/projects": {
       "get": {
         "tags": ["projects"],
@@ -1680,6 +2067,134 @@
           { "$ref": "#/components/schemas/ChatRetentionView" }
         ]
       },
+      "Corporation": {
+        "type": "object",
+        "required": ["id", "code", "name", "rowVersion"],
+        "properties": {
+          "businessNumber": { "type": ["string", "null"] },
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" }
+        }
+      },
+      "CorporationCommand": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["requestId", "code", "name", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["save"] },
+              "businessNumber": {
+                "type": ["string", "null"],
+                "pattern": "^\\d{10}$"
+              },
+              "code": { "type": "string", "pattern": "^[A-Z0-9_-]{1,20}$" },
+              "id": { "type": ["string", "null"], "format": "uuid" },
+              "name": { "type": "string", "maxLength": 120, "minLength": 1 },
+              "requestId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": ["integer", "null"],
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "requestId",
+              "orgId",
+              "corporationId",
+              "startsOn",
+              "reason",
+              "action"
+            ],
+            "properties": {
+              "action": { "type": "string", "enum": ["assign"] },
+              "corporationId": { "type": "string", "format": "uuid" },
+              "orgId": { "type": "string", "format": "uuid" },
+              "previousId": { "type": ["string", "null"], "format": "uuid" },
+              "reason": { "type": "string", "maxLength": 200, "minLength": 1 },
+              "requestId": { "type": "string", "format": "uuid" },
+              "startsOn": { "type": "string", "format": "date" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["requestId", "orgId", "assignmentId", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["cancel"] },
+              "assignmentId": { "type": "string", "format": "uuid" },
+              "orgId": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" }
+            }
+          }
+        ]
+      },
+      "CorporationDepartment": {
+        "type": "object",
+        "required": ["id", "code", "name"],
+        "properties": {
+          "code": { "type": "string" },
+          "corporationId": { "type": ["string", "null"], "format": "uuid" },
+          "id": { "type": "string", "format": "uuid" },
+          "latestId": { "type": ["string", "null"], "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "CorporationDirectory": {
+        "type": "object",
+        "required": ["today", "asOf", "corporations", "departments", "history"],
+        "properties": {
+          "asOf": { "type": "string", "format": "date" },
+          "corporations": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Corporation" }
+          },
+          "departments": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CorporationDepartment" }
+          },
+          "history": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CorporationHistory" }
+          },
+          "today": { "type": "string", "format": "date" }
+        }
+      },
+      "CorporationHistory": {
+        "type": "object",
+        "required": [
+          "id",
+          "orgId",
+          "corporationId",
+          "startsOn",
+          "reason",
+          "cancelled"
+        ],
+        "properties": {
+          "cancelled": { "type": "boolean" },
+          "corporationId": { "type": "string", "format": "uuid" },
+          "id": { "type": "string", "format": "uuid" },
+          "orgId": { "type": "string", "format": "uuid" },
+          "reason": { "type": "string" },
+          "startsOn": { "type": "string", "format": "date" }
+        }
+      },
+      "DirectoryAccount": {
+        "type": "object",
+        "required": ["id", "subject", "provider", "active", "rowVersion"],
+        "properties": {
+          "active": { "type": "boolean" },
+          "employeeId": { "type": ["string", "null"], "format": "uuid" },
+          "id": { "type": "string", "format": "uuid" },
+          "orgId": { "type": ["string", "null"], "format": "uuid" },
+          "provider": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "subject": { "type": "string" }
+        }
+      },
       "DirectoryEmployee": {
         "type": "object",
         "required": ["id", "employeeNo", "name", "orgId", "status"],
@@ -1869,6 +2384,18 @@
           "unread": { "type": "boolean" }
         }
       },
+      "ManagedOrg": {
+        "type": "object",
+        "required": ["id", "code", "name", "rowVersion"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "managerEmployeeId": { "type": ["string", "null"], "format": "uuid" },
+          "name": { "type": "string" },
+          "parentId": { "type": ["string", "null"], "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int32" }
+        }
+      },
       "Me": {
         "type": "object",
         "required": ["actorId", "permissions", "fields", "dataScope"],
@@ -1942,12 +2469,71 @@
           "status": { "type": "string" }
         }
       },
+      "OrgMasterDepartment": {
+        "type": "object",
+        "required": ["id", "code", "name", "rowVersion", "directEmployeeCount"],
+        "properties": {
+          "code": { "type": "string" },
+          "directEmployeeCount": { "type": "integer", "format": "int64" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "parentId": { "type": ["string", "null"], "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int32" }
+        }
+      },
+      "OrgMasterDepartmentCommand": {
+        "type": "object",
+        "required": ["requestId", "code", "name"],
+        "properties": {
+          "code": { "type": "string", "pattern": "^[A-Z0-9_-]{1,20}$" },
+          "id": { "type": ["string", "null"], "format": "uuid" },
+          "name": { "type": "string", "maxLength": 120, "minLength": 1 },
+          "parentId": { "type": ["string", "null"], "format": "uuid" },
+          "requestId": { "type": "string", "format": "uuid" },
+          "rowVersion": {
+            "type": ["integer", "null"],
+            "format": "int64",
+            "minimum": 1
+          }
+        }
+      },
       "OrganizationCorporation": {
         "type": "object",
         "required": ["code", "name"],
         "properties": {
           "code": { "type": "string" },
           "name": { "type": "string" }
+        }
+      },
+      "OrganizationManagement": {
+        "type": "object",
+        "required": ["accounts", "organizations", "employees"],
+        "properties": {
+          "accounts": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/DirectoryAccount" }
+          },
+          "employees": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/DirectoryEmployee" }
+          },
+          "organizations": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ManagedOrg" }
+          }
+        }
+      },
+      "OrganizationOverview": {
+        "type": "object",
+        "required": ["self"],
+        "properties": {
+          "management": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/OrganizationManagement" }
+            ]
+          },
+          "self": { "$ref": "#/components/schemas/OrganizationSelf" }
         }
       },
       "OrganizationSelf": {
@@ -1975,6 +2561,26 @@
             ]
           }
         }
+      },
+      "OrganizationUpdate": {
+        "type": "object",
+        "required": ["requestId", "kind", "targetId", "rowVersion"],
+        "properties": {
+          "employeeId": { "type": ["string", "null"], "format": "uuid" },
+          "kind": { "$ref": "#/components/schemas/OrganizationUpdateKind" },
+          "requestId": { "type": "string", "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int64", "minimum": 1 },
+          "targetId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "OrganizationUpdateKind": {
+        "type": "string",
+        "enum": ["account", "manager"]
+      },
+      "OrganizationUpdateReply": {
+        "type": "object",
+        "required": ["rowVersion"],
+        "properties": { "rowVersion": { "type": "integer", "format": "int32" } }
       },
       "Permission": {
         "type": "string",

@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- organization/service.ts:210-220. 같은 로그인 제공자의 다른 계정에 연결된 사원.\nSELECT id FROM app_users WHERE issuer = $1 AND employee_id = $2 AND id <> $3 LIMIT 1\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "ad537a98105b1132a75a218e6a181e0461d1425c3d5c76a89d452e3ed09d7dce"
+}

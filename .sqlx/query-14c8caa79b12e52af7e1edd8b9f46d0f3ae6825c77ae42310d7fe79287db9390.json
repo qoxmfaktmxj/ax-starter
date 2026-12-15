@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/corporations.ts:137-140.\nINSERT INTO hr_corporations (code, name, business_number) VALUES ($1, $2, $3) RETURNING id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Varchar",
+        "Varchar"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "14c8caa79b12e52af7e1edd8b9f46d0f3ae6825c77ae42310d7fe79287db9390"
+}

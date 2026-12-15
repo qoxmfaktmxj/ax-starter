@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/corporations.ts:184-193.\nINSERT INTO hr_corporation_assignments (org_id, corporation_id, starts_on, reason, registered_by)\nVALUES ($1, $2, $3::text::date, $4, $5)\nRETURNING id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Varchar",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "2a4575bd3a367e4206be25b5b25669f28b56ddc8841927e1c7f5c04f94dd58b7"
+}

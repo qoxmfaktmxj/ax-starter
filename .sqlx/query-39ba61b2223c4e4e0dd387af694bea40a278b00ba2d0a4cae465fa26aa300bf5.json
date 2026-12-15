@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/corporations.ts:150-155. 취소하지 않은 마지막 배정.\nSELECT id, corporation_id, starts_on::text AS \"starts_on!\"\nFROM hr_corporation_assignments\nWHERE org_id = $1 AND cancelled_at IS NULL\nORDER BY starts_on DESC\nLIMIT 1\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "corporation_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "starts_on!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "39ba61b2223c4e4e0dd387af694bea40a278b00ba2d0a4cae465fa26aa300bf5"
+}

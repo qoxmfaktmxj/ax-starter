@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- organization/service.ts:262-273. 요청 계정과 대상 계정을 id 순서로 잠근다(교차 변경도 같은 순서).\nSELECT id, issuer, org_id, active, role_code, data_scope, authz_version, row_version\nFROM app_users\nWHERE id = ANY($1)\nORDER BY id ASC\nFOR UPDATE\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "issuer",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "active",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 4,
+        "name": "role_code",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "data_scope",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "authz_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "row_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "3c7e43d59a68e7b8537d3bd0b8e962645caad1fd5c873833229f18d35700f96a"
+}

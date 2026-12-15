@@ -1,10 +1,15 @@
 //! 업무 계정(`app_users`)의 본인 설정. TS `packages/server/home/service.ts`의 `getHomeMode`, `setHomeMode`.
-//! `app_users` 쓰기는 ax-auth가 소유한다(모듈 계획 0.7).
+//! `app_users` 쓰기는 ax-auth가 소유한다(모듈 계획 0.7). 조직 화면의 계정-사원 연결(`link_employee`)도 여기 있다.
 
-use ax_kernel::{ApiProblem, actor::Actor, db::db_error};
+use ax_kernel::{
+    ApiProblem,
+    actor::Actor,
+    db::{Tx, db_error},
+};
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 use utoipa::ToSchema;
+use uuid::Uuid;
 
 // 홈 화면 방식(TS `packages/contracts/home.ts` `HomeMode`). OpenAPI 계약에 설명이 들어가지 않도록
 // 문서 주석을 쓰지 않는다.
@@ -72,4 +77,28 @@ pub async fn set_home_mode(
     .await
     .map_err(|error| db_error(&error))?;
     mode_of(row)
+}
+
+/// 계정의 사원 연결을 바꾼다(TS organization/service.ts:235-242). 호출 측은 계정 행을 잠그고
+/// 행 버전(`expected_row_version`)을 확인한 뒤 부른다. 행 버전은 그 값 + 1, 권한 버전은 1 올린다.
+pub async fn link_employee(
+    tx: &mut Tx,
+    account_id: Uuid,
+    employee_id: Option<Uuid>,
+    expected_row_version: i32,
+) -> Result<(), ApiProblem> {
+    // integer 열 한계를 넘으면 TS도 DB 오류(500)다.
+    let next = expected_row_version
+        .checked_add(1)
+        .ok_or_else(ApiProblem::internal)?;
+    sqlx::query_file!(
+        "src/sql/accounts/link_employee.sql",
+        account_id,
+        employee_id,
+        next
+    )
+    .execute(&mut **tx)
+    .await
+    .map_err(|error| db_error(&error))?;
+    Ok(())
 }

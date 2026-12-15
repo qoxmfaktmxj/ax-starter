@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/service.ts:157-165. 코드가 겹치면 행이 없다(호출 측이 409로 바꾼다).\nINSERT INTO organizations (code, name, parent_id)\nVALUES ($1, $2, $3)\nON CONFLICT (code) DO NOTHING\nRETURNING id, row_version\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "row_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Varchar",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "b0cac1ef17ef4a720dcb6421b3c5a4b07395dc94add20c35d6aa9d5ea4278469"
+}

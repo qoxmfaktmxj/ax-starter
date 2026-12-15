@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- org-master/service.ts:43-69 listDepartments. 폐지하지 않은 부서와 재직, 휴직 직속 인원.\nSELECT o.id, o.code, o.name, o.parent_id, o.row_version, count(e.id) AS \"direct_employee_count!\"\nFROM organizations o\nLEFT JOIN employees e\n  ON e.org_id = o.id AND e.deleted_at IS NULL AND e.status IN ('ACTIVE', 'LEAVE')\nWHERE o.closed_on IS NULL\nGROUP BY o.id\nORDER BY o.code ASC\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "parent_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "direct_employee_count!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      null
+    ]
+  },
+  "hash": "eb1f56e6bc58f4dbee60ecd8a99cdba86451d72b35745b7e436334dc9ed5bbd4"
+}

@@ -56,6 +56,15 @@ fn civil(z: i64) -> (i64, i64, i64) {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct DbTime(pub OffsetDateTime);
 
+/// DB 서버 시각(TS `serverTime`, attendance/service.ts:91-96). TS는 `clock_timestamp()::text`를 JS Date로
+/// 읽어 밀리초 아래를 버리므로 같은 정밀도로 자른다. `now()`와 달리 트랜잭션 안에서도 흐른다.
+pub async fn server_time(tx: &mut crate::db::Tx) -> Result<OffsetDateTime, crate::ApiProblem> {
+    sqlx::query_scalar!(r#"SELECT date_trunc('milliseconds', clock_timestamp()) AS "now!""#)
+        .fetch_one(&mut **tx)
+        .await
+        .map_err(|error| crate::db::db_error(&error))
+}
+
 /// 업무 기준 시간대의 날짜.
 pub fn business_date(at: OffsetDateTime) -> Date {
     at.to_offset(BUSINESS_UTC_OFFSET).date()

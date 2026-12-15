@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- organization/service.ts:229-233. 조직장 지정 또는 공석.\nUPDATE organizations SET manager_employee_id = $2, row_version = $3 WHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a852a036e335edc5087919b5569cb7638953b55b0a4e4fb23fe3e28260246c1a"
+}
