@@ -1647,3 +1647,26 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 컨테이너 cargo: `cargo test --workspace --locked` 256건 통과, 실패 0. `cargo fmt --all --check && cargo clippy --workspace --all-targets --locked -- -D warnings && cargo deny check && cargo sqlx prepare --workspace --check -- --all-targets` 종료 코드 0(`advisories ok, bans ok, licenses ok, sources ok`). api:check: `cargo run --locked --quiet -p ax-server -- openapi` 출력으로 `scripts/api-contract.mjs`와 같은 비교 종료 코드 0.
 - 호스트: `pnpm format:check && pnpm lint && pnpm typecheck && pnpm architecture` 종료 코드 0(480개 파일). `pnpm test` 247건 통과.
 - `scripts/test-clients.ps1 -Stage Web`(다른 test 스택 없이 단독): 종료 코드 0. integration 161건, test:api 15개 파일 210건, e2e 162건 통과(1건 건너뜀).
+
+## 2026-12-15 Task 4.2 조직도, 조직개편 이관 (ax-org::reorganization, ax-rules)
+
+- 경로: `GET /api/org-master/chart`, `GET/POST /api/org-master/reorganizations`. TS `packages/server/org-master/{reorganization,reorganization-tables}.ts`, `packages/core/reorganization.ts`, 계약 `packages/contracts/reorganization.ts`의 순서를 옮겼다.
+  - 새 크레이트 `ax-rules`(`crates/rules/src/reorganization.rs`): 검증, 적용, 되돌리기, 겹침, 조직도, 비교 행. 부서와 사원 순서는 `IndexMap`(JS Map 삽입 순서), 날짜는 `YYYY-MM-DD` 문자열 비교, 조직도 정렬은 컨테이너 Node(en-US ICU)의 `localeCompare`를 ASCII 표와 대소문자 3차 비교로 재현했다(호스트 Node는 ko-KR이라 벡터는 `"en-US"`를 명시해 만들었다).
+  - `ax_org::reorganization::{chart, directory, change}`: 조회는 읽기 전용 REPEATABLE READ에서 계정 재조회 뒤 `org_master::require_org_master`. 조회 조건 422는 계정 확인 전이다(조직도는 법인 조회와 같은 `parse_query`, "기준일과 부서를 확인하세요.", 개편안은 "조직개편안을 다시 선택하세요."). 변경은 `write::authorized_write` + `command::run`, 본문 오류는 세부 없는 422 "조직개편안 입력값을 확인하세요."(권한 확인 전, 감사 없음), 행 버전 불일치는 409 `VERSION_CONFLICT`.
+  - 잠금은 Task 4.1과 같은 `lock::xact_text(tx, "org.master.hierarchy")`(reorganization/mod.rs 한 곳). operation `org.reorganization.{save|confirm|cancel}`, 해시 입력은 `command-vectors/org-master.json`의 8건과 바이트 단위로 같다.
+  - `pub async fn ax_org::reorganization::apply_due(pool: &PgPool) -> Result<u32, ApiProblem>`: `(clock_timestamp() at time zone $1)::date` 기준 효력일이 된 예약을 20건까지 개편안마다 별도 트랜잭션으로 적용한다(부서 신설/변경/폐지와 변경 전 값, `employees` 소속, `hr_appointments` 발령 이력, APPLIED 또는 FAILED, `org.reorganization.apply` worker 감사). 스케줄러는 붙이지 않았다(Phase 9). 그동안 효력일 적용은 기존 TS worker가 맡고 같은 잠금 키로 Rust 변경과 차례로 돈다.
+  - 재사용: `org_master`의 `parse_query`, `today`, `iso`(YYYY-MM-DD 형식기), `policy`, Zod 빌더 `code`, `nullable_uuid`, `nullable_version`을 `pub(crate)`로 열었다. 새 형식기는 만들지 않았다.
+  - SQL 28개, `.sqlx` 28개, OpenAPI 3개 operation(`orgMasterChart`, `orgMasterReorganizations`, `orgMasterChangeReorganization`, 태그 org-master).
+- 시험: `tests/api/reorganization.test.ts` 8건(원본 흐름, 오류 4건, 멱등 3건), `command-handoff.test.ts`에 reorganization 3개 operation 인계. Rust `crates/rules/tests/reorganization.rs` 7건, `ax-org` 단위 5건(해시 벡터, Zod 키 순서, 거부 27가지, 전날 계산, UTF-16 자르기), `crates/org/tests/reorganization_apply.rs` 2건(적용 성공과 과거 조직도, 이후 발령으로 FAILED), `lock_keys.rs`에 reorganization 쌍 추가. 변이 확인: 적용 때 저장하는 부서 이름을 바꾸면 `reorganization_apply`가 실패했다.
+- lock 벡터: `scripts/lock-vectors.mjs` textCases에 `reorganization.ts`를 더해 9건, 커널 `write.rs`의 개수 기대값을 9/3으로 올렸다.
+- 격리 Compose `ax-t42-dev` 결과(호스트 Rust 도구 `output/migration-261203/tool-env.ps1`):
+  - Next 기준선: reorganization 8건 통과, command-handoff 56건 통과 6건 건너뜀(rust 인계).
+  - 구현 전 `AX_RECORD_SIDE=rust` 8건 모두 404 실패.
+  - Rust 직접 8건 통과. Caddy 임시 next로 Next 8건, rust로 복원 뒤 Rust 8건을 연달아 돌려 `pnpm api:diff reorganization`: `reorganization: next와 rust 기록 174건 일치`.
+  - Caddy `@rust path`의 `/api/org-master /api/org-master/corporations`를 `/api/org-master /api/org-master/*`로 합치고 `upstreams.json`의 chart, reorganizations를 rust로 바꿨다. `node scripts/caddy-order.mjs` PASS, `caddy adapt` 종료 코드 0. Caddy 경유 `GET /api/org-master/chart`, `GET/POST /api/org-master/reorganizations`, corporations, `/api/org-master` 모두 `x-ax-upstream: rust`(`upstream-check.log`).
+  - Caddy 경유 reorganization, org-master, command-handoff 76건 통과(건너뜀 0). 전체 `pnpm test:api` 16개 파일 227건 통과.
+  - `pnpm e2e tests/e2e/reorganization.spec.ts tests/e2e/org-master.spec.ts tests/e2e/organization.spec.ts` 3건 통과.
+  - 되돌림: Caddyfile과 upstreams.json을 이전으로 돌리자 chart, reorganizations upstream next, reorganization과 command-handoff 64건 통과(rust 인계 6건 건너뜀), e2e reorganization, org-master 2건 통과. 그 뒤 rust로 복원하고 upstream rust를 다시 확인했다.
+- `node scripts/lock-inventory.mjs` 종료 코드 0.
+- 호스트: `cargo test --workspace --locked` 266건 통과, 실패 0(첫 실행에서 커널 lock 벡터 개수 기대값 1건이 실패해 고쳤다). `pnpm check` 종료 코드 0(Prettier, lint, typecheck, 480개 파일 경계, check:rust의 `advisories ok, bans ok, licenses ok, sources ok`와 sqlx prepare --check, api:check). `pnpm test` 34개 파일 247건 통과.
+- `scripts/test-clients.ps1 -Stage Web`은 돌리지 않았다(Caddy 변경은 org-master 경로 합치기뿐이고 harness, compose 변경 없음).

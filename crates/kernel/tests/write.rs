@@ -52,14 +52,14 @@ fn sha256_key_matches_ts_vectors() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/lock-vectors.json");
     let vectors: Vec<LockVector> =
         serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
-    assert_eq!(vectors.len(), 8);
+    assert_eq!(vectors.len(), 9);
     for name in ["employee.batch", "export", "empty", "korean"] {
         assert!(vectors.iter().any(|v| v.name == name), "{name}");
     }
     let (text, hashed): (Vec<_>, Vec<_>) = vectors
         .into_iter()
         .partition(|v| v.form.as_deref() == Some("hashtextextended"));
-    assert_eq!(text.len(), 2);
+    assert_eq!(text.len(), 3);
     assert!(text.iter().all(|v| v.key.is_none() && v.input == v.name));
     assert_eq!(hashed.len(), 6);
     for v in hashed {
