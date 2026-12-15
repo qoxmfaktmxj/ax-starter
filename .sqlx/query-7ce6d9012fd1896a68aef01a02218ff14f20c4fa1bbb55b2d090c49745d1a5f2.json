@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- recruiting/service.ts:190-198 지원자 등록. 같은 공고에 이메일이 겹치면 행이 없다.\nINSERT INTO \"recruitment_candidates\" (\"posting_id\", \"name\", \"email\")\nVALUES ($1, $2, $3)\nON CONFLICT DO NOTHING\nRETURNING \"id\"\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Varchar",
+        "Varchar"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "7ce6d9012fd1896a68aef01a02218ff14f20c4fa1bbb55b2d090c49745d1a5f2"
+}

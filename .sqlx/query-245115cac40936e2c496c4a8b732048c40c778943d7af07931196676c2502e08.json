@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- recruiting/service.ts:269-288 이메일이 같은 원장 사원이나 입사 처리한 지원자.\nSELECT EXISTS (\n         SELECT 1 FROM \"employees\" WHERE lower(trim(\"email\")) = $1 AND \"deleted_at\" IS NULL\n       )\n       OR EXISTS (\n         SELECT 1 FROM \"recruitment_candidates\" WHERE \"email\" = $1 AND \"stage\" = 'HIRED'\n       ) AS \"duplicate!\"\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "duplicate!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "245115cac40936e2c496c4a8b732048c40c778943d7af07931196676c2502e08"
+}

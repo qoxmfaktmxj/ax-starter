@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- performance/service.ts:255-258 평가 기간 수정.\nUPDATE \"performance_cycles\"\nSET \"org_id\" = $2, \"title\" = $3, \"begins_on\" = $4::text::date, \"ends_on\" = $5::text::date,\n    \"criteria\" = $6, \"row_version\" = $7\nWHERE \"id\" = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Jsonb",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "628689c01d926e114e687f27ece526ce3852b538e757e147635476d0e25354d3"
+}

@@ -1,0 +1,59 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- performance/service.ts:96-108 고른 기간의 평가(ORG 범위면 내 조직만).\nSELECT \"id\", \"cycle_id\", \"row_version\", \"snapshot\", \"result\",\n       \"submitted_at\" IS NOT NULL AS \"submitted!\", \"finalized_at\" IS NOT NULL AS \"finalized!\"\nFROM \"performance_reviews\"\nWHERE \"cycle_id\" = $1 AND ($2::uuid IS NULL OR \"org_id\" = $2)\nORDER BY \"id\" ASC\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "cycle_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 3,
+        "name": "snapshot",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 4,
+        "name": "result",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 5,
+        "name": "submitted!",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 6,
+        "name": "finalized!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      null,
+      null
+    ]
+  },
+  "hash": "49923fb5d7ae5cebfc621b567e3d44d0120bc25adf05166a171487c034af9a85"
+}

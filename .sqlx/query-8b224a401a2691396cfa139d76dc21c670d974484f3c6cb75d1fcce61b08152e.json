@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- recruiting/service.ts:170-174 마감, 지원자 등록 전 공고 잠금.\nSELECT \"id\", \"is_open\", \"row_version\" FROM \"recruitment_postings\" WHERE \"id\" = $1 FOR UPDATE\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "is_open",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 2,
+        "name": "row_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "8b224a401a2691396cfa139d76dc21c670d974484f3c6cb75d1fcce61b08152e"
+}

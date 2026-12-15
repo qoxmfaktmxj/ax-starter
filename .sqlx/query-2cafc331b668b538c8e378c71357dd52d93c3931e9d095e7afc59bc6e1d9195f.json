@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- performance/service.ts:245-249 평가자가 배정된 기간인지.\nSELECT EXISTS (SELECT 1 FROM \"performance_reviews\" WHERE \"cycle_id\" = $1) AS \"reviewed!\"\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "reviewed!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "2cafc331b668b538c8e378c71357dd52d93c3931e9d095e7afc59bc6e1d9195f"
+}

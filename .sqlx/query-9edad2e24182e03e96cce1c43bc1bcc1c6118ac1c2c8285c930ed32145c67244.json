@@ -1,0 +1,58 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- recruiting/service.ts:210-214 지원자 잠금.\nSELECT \"id\", \"posting_id\", \"name\", \"email\", \"stage\"::text AS \"stage!\", \"interview_at\", \"row_version\"\nFROM \"recruitment_candidates\" WHERE \"id\" = $1 FOR UPDATE\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "posting_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "email",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "stage!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "interview_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 6,
+        "name": "row_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      true,
+      false
+    ]
+  },
+  "hash": "9edad2e24182e03e96cce1c43bc1bcc1c6118ac1c2c8285c930ed32145c67244"
+}

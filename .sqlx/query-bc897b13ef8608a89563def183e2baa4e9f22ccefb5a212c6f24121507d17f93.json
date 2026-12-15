@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- performance/service.ts:352-361 평가 배정.\nINSERT INTO \"performance_reviews\" (\"cycle_id\", \"org_id\", \"employee_id\", \"evaluator_id\", \"snapshot\")\nVALUES ($1, $2, $3, $4, $5)\nRETURNING \"id\"\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "bc897b13ef8608a89563def183e2baa4e9f22ccefb5a212c6f24121507d17f93"
+}

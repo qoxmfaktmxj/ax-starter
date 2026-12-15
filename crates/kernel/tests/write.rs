@@ -45,6 +45,8 @@ struct LockVector {
     // 문자열 잠금(form "hashtextextended")은 키를 DB가 계산해 없다. 입력 문자열은 각 모듈 시험이 대조한다.
     form: Option<String>,
     key: Option<String>,
+    // 문자열을 파라미터로 넘기는 잠금(recruiting)의 TS 식 원문. 그때 input은 가상 값으로 채운 문자열이다.
+    template: Option<String>,
 }
 
 #[test]
@@ -52,7 +54,7 @@ fn sha256_key_matches_ts_vectors() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/lock-vectors.json");
     let vectors: Vec<LockVector> =
         serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
-    assert_eq!(vectors.len(), 10);
+    assert_eq!(vectors.len(), 11);
     for name in [
         "employee.batch",
         "employee.batch bigint",
@@ -65,8 +67,12 @@ fn sha256_key_matches_ts_vectors() {
     let (text, hashed): (Vec<_>, Vec<_>) = vectors
         .into_iter()
         .partition(|v| v.form.as_deref() == Some("hashtextextended"));
-    assert_eq!(text.len(), 3);
-    assert!(text.iter().all(|v| v.key.is_none() && v.input == v.name));
+    assert_eq!(text.len(), 4);
+    assert!(
+        text.iter()
+            .all(|v| v.key.is_none() && (v.template.is_some() || v.input == v.name))
+    );
+    assert_eq!(text.iter().filter(|v| v.template.is_some()).count(), 1);
     assert_eq!(hashed.len(), 7);
     assert_eq!(
         hashed

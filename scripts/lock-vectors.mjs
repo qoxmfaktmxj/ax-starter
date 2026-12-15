@@ -6,6 +6,8 @@
 // 이 스크립트는 두 파일에서 그 식을 읽어 템플릿 문자열을 꺼내고, 같은 식(TS 코드와 같은 createHash 호출)으로 키를 계산한다.
 // 문자열 잠금 `pg_advisory_xact_lock(hashtextextended('<상수>', 0))`는 키를 DB가 계산하므로 입력 문자열만 기록한다
 // (form "hashtextextended", key 없음). Rust는 같은 문자열을 `lock::xact_text`에 넘기고, 각 모듈 시험이 이 값과 대조한다.
+// 문자열을 파라미터로 넘기는 `hashtextextended(${"<접두사>" + <변수>}, 0)`(recruiting/service.ts)은 식 원문을
+// template에, 가상 값으로 채운 문자열을 input에 기록한다. Rust는 같은 접두사의 `format!`을 `lock::xact_text`에 넘긴다.
 // bigint 잠금 `pg_advisory_xact_lock(${<변수>})`(employees/service.ts)는 SHA-256 키를 BigInt 파라미터로 넘긴다.
 // 그 변수가 위 SHA-256 식의 결과인지 확인하고 form "bigint"로 기록한다(template은 TS 템플릿 원문). Rust는
 // `lock::xact_key(tx, lock::sha256_key(..))`로 같은 잠금을 잡는다(커널 write.rs, ax-org lock_keys.rs가 대조한다).
@@ -42,6 +44,22 @@ function textKey(file) {
   if (found.length !== 1)
     throw new Error(`${file}: 문자열 잠금 식 ${found.length}개(1개여야 함)`);
   return found[0][1];
+}
+
+// `hashtextextended(${"<접두사>" + <변수>}, 0)` 식의 원문과 접두사, 변수를 꺼낸다. 파일에 정확히 하나여야 한다.
+function dynamicTextKey(file) {
+  const source = readFileSync(`${root}${file}`, "utf8");
+  const found = [
+    ...source.matchAll(
+      /hashtextextended\(\$\{("([^"]*)" \+ ([\w.]+))\},\s*0\)/g,
+    ),
+  ];
+  if (found.length !== 1)
+    throw new Error(
+      `${file}: 파라미터 문자열 잠금 식 ${found.length}개(1개여야 함)`,
+    );
+  const [, template, prefix, variable] = found[0];
+  return { template, prefix, variable };
 }
 
 // `pg_advisory_xact_lock(${<변수>})`의 변수가 `const <변수> = createHash("sha256")...` SHA-256 키인지 확인하고
@@ -106,6 +124,19 @@ const textCases = [
 ].map((source) => {
   const input = textKey(source);
   return { name: input, source, form: "hashtextextended", input };
+});
+
+const recruitingSource = "packages/server/recruiting/service.ts";
+const recruiting = dynamicTextKey(recruitingSource);
+const recruitingValues = { "candidate.email": "applicant@example.test" };
+if (!(recruiting.variable in recruitingValues))
+  throw new Error(`모르는 템플릿 변수: ${recruiting.variable}`);
+textCases.push({
+  name: "recruiting hire",
+  source: recruitingSource,
+  form: "hashtextextended",
+  template: recruiting.template,
+  input: recruiting.prefix + recruitingValues[recruiting.variable],
 });
 
 const bigintSource = "packages/server/employees/service.ts";

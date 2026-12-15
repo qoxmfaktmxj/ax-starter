@@ -68,3 +68,25 @@ fn employee_batch_lock_key_matches_ts_template() {
         assert_eq!(source.matches(call).count(), 1, "{call}");
     }
 }
+
+/// `recruiting hire` 벡터(TS `hashtextextended(${"recruiting:" + candidate.email}, 0)`)의 접두사와 변수를 Rust가
+/// 같은 `format!`으로 `lock::xact_text`에 넘긴다. 키는 TS와 같은 SQL로 DB가 계산한다.
+#[test]
+fn recruiting_lock_key_matches_ts_template() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let vectors: Vec<Value> = serde_json::from_str(
+        &fs::read_to_string(root.join("../kernel/tests/fixtures/lock-vectors.json")).unwrap(),
+    )
+    .unwrap();
+    let vector = vectors
+        .iter()
+        .find(|v| v["name"] == "recruiting hire")
+        .unwrap();
+    assert_eq!(vector["source"], "packages/server/recruiting/service.ts");
+    assert_eq!(vector["form"], "hashtextextended");
+    assert_eq!(vector["template"], "\"recruiting:\" + candidate.email");
+    assert_eq!(vector["input"], "recruiting:applicant@example.test");
+    let source = fs::read_to_string(root.join("src/recruiting/service.rs")).unwrap();
+    let call = "lock::xact_text(tx, &format!(\"recruiting:{}\", candidate.email))";
+    assert_eq!(source.matches(call).count(), 1, "{call}");
+}

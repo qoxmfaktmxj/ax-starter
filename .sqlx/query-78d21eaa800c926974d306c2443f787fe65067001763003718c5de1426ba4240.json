@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- performance/service.ts:412-423 결과 확정.\nUPDATE \"performance_reviews\" SET \"finalized_at\" = $2, \"row_version\" = $3 WHERE \"id\" = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "78d21eaa800c926974d306c2443f787fe65067001763003718c5de1426ba4240"
+}

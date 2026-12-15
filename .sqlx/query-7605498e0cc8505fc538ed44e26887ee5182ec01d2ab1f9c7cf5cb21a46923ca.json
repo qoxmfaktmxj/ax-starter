@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- performance/service.ts:370-374 제출, 확정할 평가 잠금.\nSELECT \"id\", \"org_id\", \"evaluator_id\", \"snapshot\", \"result\",\n       \"submitted_at\" IS NOT NULL AS \"submitted!\", \"finalized_at\" IS NOT NULL AS \"finalized!\", \"row_version\"\nFROM \"performance_reviews\" WHERE \"id\" = $1 FOR UPDATE\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "evaluator_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "snapshot",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 4,
+        "name": "result",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 5,
+        "name": "submitted!",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 6,
+        "name": "finalized!",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 7,
+        "name": "row_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      null,
+      null,
+      false
+    ]
+  },
+  "hash": "7605498e0cc8505fc538ed44e26887ee5182ec01d2ab1f9c7cf5cb21a46923ca"
+}

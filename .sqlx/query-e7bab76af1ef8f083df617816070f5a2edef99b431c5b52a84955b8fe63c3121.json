@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- recruiting/service.ts:184-187 접수 마감.\nUPDATE \"recruitment_postings\" SET \"is_open\" = false, \"row_version\" = $2 WHERE \"id\" = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e7bab76af1ef8f083df617816070f5a2edef99b431c5b52a84955b8fe63c3121"
+}

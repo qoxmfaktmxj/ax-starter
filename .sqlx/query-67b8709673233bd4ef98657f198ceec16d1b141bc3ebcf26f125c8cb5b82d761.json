@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- performance/service.ts:313-322 대상 사원의 기존 배정 잠금.\nSELECT \"id\", \"row_version\", \"submitted_at\" IS NOT NULL AS \"submitted!\"\nFROM \"performance_reviews\" WHERE \"cycle_id\" = $1 AND \"employee_id\" = $2 FOR UPDATE\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "submitted!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "67b8709673233bd4ef98657f198ceec16d1b141bc3ebcf26f125c8cb5b82d761"
+}

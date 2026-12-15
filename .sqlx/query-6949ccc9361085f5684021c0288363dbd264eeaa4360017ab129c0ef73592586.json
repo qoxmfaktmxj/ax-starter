@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- performance/service.ts:134-139 평가자가 배정된 기간.\nSELECT DISTINCT \"cycle_id\" FROM \"performance_reviews\" WHERE ($1::uuid IS NULL OR \"org_id\" = $1)\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "cycle_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "6949ccc9361085f5684021c0288363dbd264eeaa4360017ab129c0ef73592586"
+}

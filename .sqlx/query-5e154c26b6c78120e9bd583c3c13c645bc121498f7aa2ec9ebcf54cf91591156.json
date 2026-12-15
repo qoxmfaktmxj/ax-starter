@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- performance/service.ts:295-304 평가자의 활성 계정 역할.\nSELECT \"role_code\" FROM \"app_users\" WHERE \"employee_id\" = $1 AND \"org_id\" = $2 AND \"active\" = 1\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "role_code",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "5e154c26b6c78120e9bd583c3c13c645bc121498f7aa2ec9ebcf54cf91591156"
+}

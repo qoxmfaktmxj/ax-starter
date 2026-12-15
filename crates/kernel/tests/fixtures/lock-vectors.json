@@ -60,5 +60,12 @@
     "source": "packages/server/org-master/reorganization.ts",
     "form": "hashtextextended",
     "input": "org.master.hierarchy"
+  },
+  {
+    "name": "recruiting hire",
+    "source": "packages/server/recruiting/service.ts",
+    "form": "hashtextextended",
+    "template": "\"recruiting:\" + candidate.email",
+    "input": "recruiting:applicant@example.test"
   }
 ]

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- performance/service.ts:341-350 평가자 다시 배정.\nUPDATE \"performance_reviews\" SET \"evaluator_id\" = $2, \"snapshot\" = $3, \"row_version\" = $4 WHERE \"id\" = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Jsonb",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b382da239a8a81cd84fe948fabbbf2ea3b895f6e6377622168c83f45ab103607"
+}

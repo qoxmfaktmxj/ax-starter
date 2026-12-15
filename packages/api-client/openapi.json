@@ -2150,6 +2150,140 @@
         "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
     },
+    "/api/performance": {
+      "get": {
+        "tags": ["performance"],
+        "operationId": "performanceRead",
+        "parameters": [
+          {
+            "name": "cycle",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerformanceWorkspace"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["performance"],
+        "operationId": "changePerformance",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PerformanceCommand" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": { "application/json": { "schema": {} } }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/personnel": {
       "get": {
         "tags": ["personnel"],
@@ -2511,6 +2645,157 @@
             }
           },
           "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/recruiting": {
+      "get": {
+        "tags": ["recruiting"],
+        "operationId": "recruitingRead",
+        "parameters": [
+          {
+            "name": "postingId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 10000,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RecruitmentOverview" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["recruiting"],
+        "operationId": "changeRecruiting",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RecruitmentCommand" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": { "application/json": { "schema": {} } }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
             "description": "",
             "content": {
               "application/json": {
@@ -3719,6 +4004,190 @@
         "required": ["rowVersion"],
         "properties": { "rowVersion": { "type": "integer", "format": "int32" } }
       },
+      "PerformanceCommand": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "requestId",
+              "orgId",
+              "title",
+              "beginsOn",
+              "endsOn",
+              "criteria",
+              "action"
+            ],
+            "properties": {
+              "action": { "type": "string", "enum": ["saveCycle"] },
+              "beginsOn": { "type": "string", "format": "date" },
+              "criteria": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/PerformanceCriterion" }
+              },
+              "endsOn": { "type": "string", "format": "date" },
+              "id": { "type": ["string", "null"], "format": "uuid" },
+              "orgId": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": ["integer", "null"],
+                "format": "int64",
+                "minimum": 1
+              },
+              "title": { "type": "string" }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "requestId",
+              "cycleId",
+              "employeeNo",
+              "evaluatorNo",
+              "action"
+            ],
+            "properties": {
+              "action": { "type": "string", "enum": ["assign"] },
+              "cycleId": { "type": "string", "format": "uuid" },
+              "employeeNo": { "type": "string" },
+              "evaluatorNo": { "type": "string" },
+              "requestId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": ["integer", "null"],
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "requestId",
+              "id",
+              "rowVersion",
+              "scores",
+              "feedback",
+              "action"
+            ],
+            "properties": {
+              "action": { "type": "string", "enum": ["submit"] },
+              "feedback": { "type": "string" },
+              "id": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              },
+              "scores": {
+                "type": "array",
+                "items": { "type": "integer", "format": "int64" }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["requestId", "id", "rowVersion", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["finalize"] },
+              "id": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          }
+        ]
+      },
+      "PerformanceCriterion": {
+        "type": "object",
+        "required": ["name", "description"],
+        "properties": {
+          "description": { "type": "string" },
+          "name": { "type": "string" }
+        }
+      },
+      "PerformanceCycle": {
+        "type": "object",
+        "required": [
+          "id",
+          "orgId",
+          "title",
+          "beginsOn",
+          "endsOn",
+          "criteria",
+          "rowVersion",
+          "hasAssignments"
+        ],
+        "properties": {
+          "beginsOn": { "type": "string", "format": "date" },
+          "criteria": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PerformanceCriterion" }
+          },
+          "endsOn": { "type": "string", "format": "date" },
+          "hasAssignments": { "type": "boolean" },
+          "id": { "type": "string", "format": "uuid" },
+          "orgId": { "type": "string", "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "title": { "type": "string" }
+        }
+      },
+      "PerformanceOrganization": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "PerformanceReview": {
+        "type": "object",
+        "required": ["id", "cycleId", "rowVersion", "status", "snapshot"],
+        "properties": {
+          "cycleId": { "type": "string", "format": "uuid" },
+          "id": { "type": "string", "format": "uuid" },
+          "result": { "type": ["object", "null"] },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "snapshot": { "type": "object" },
+          "status": { "type": "string" }
+        }
+      },
+      "PerformanceWorkspace": {
+        "type": "object",
+        "required": [
+          "today",
+          "organizations",
+          "cycles",
+          "reviews",
+          "assignments",
+          "ownResults"
+        ],
+        "properties": {
+          "assignments": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PerformanceReview" }
+          },
+          "cycles": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PerformanceCycle" }
+          },
+          "organizations": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PerformanceOrganization" }
+          },
+          "ownResults": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PerformanceReview" }
+          },
+          "reviews": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PerformanceReview" }
+          },
+          "today": { "type": "string", "format": "date" }
+        }
+      },
       "Permission": {
         "type": "string",
         "enum": [
@@ -4214,6 +4683,199 @@
           "quantity": { "type": "integer", "format": "int32" },
           "receivedAt": { "type": "string" },
           "unit": { "type": "string" }
+        }
+      },
+      "RecruitmentCandidate": {
+        "type": "object",
+        "required": ["id", "name", "email", "stage", "rowVersion"],
+        "properties": {
+          "email": { "type": "string" },
+          "employeeId": { "type": ["string", "null"], "format": "uuid" },
+          "employeeNo": { "type": ["string", "null"] },
+          "hireDate": { "type": ["string", "null"], "format": "date" },
+          "id": { "type": "string", "format": "uuid" },
+          "interviewAt": { "type": ["string", "null"] },
+          "name": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "stage": { "type": "string" }
+        }
+      },
+      "RecruitmentCommand": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "requestId",
+              "orgId",
+              "code",
+              "title",
+              "position",
+              "action"
+            ],
+            "properties": {
+              "action": { "type": "string", "enum": ["createPosting"] },
+              "code": { "type": "string" },
+              "orgId": { "type": "string", "format": "uuid" },
+              "position": { "type": "string" },
+              "requestId": { "type": "string", "format": "uuid" },
+              "title": { "type": "string" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["requestId", "postingId", "rowVersion", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["closePosting"] },
+              "postingId": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["requestId", "postingId", "name", "email", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["createCandidate"] },
+              "email": { "type": "string" },
+              "name": { "type": "string" },
+              "postingId": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "candidateId",
+              "rowVersion",
+              "requestId",
+              "interviewAt",
+              "action"
+            ],
+            "properties": {
+              "action": { "type": "string", "enum": ["scheduleInterview"] },
+              "candidateId": { "type": "string", "format": "uuid" },
+              "interviewAt": { "type": "string" },
+              "requestId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["candidateId", "rowVersion", "requestId", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["pass"] },
+              "candidateId": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["candidateId", "rowVersion", "requestId", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["reject"] },
+              "candidateId": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "candidateId",
+              "rowVersion",
+              "requestId",
+              "hireDate",
+              "employeeNo",
+              "action"
+            ],
+            "properties": {
+              "action": { "type": "string", "enum": ["hire"] },
+              "candidateId": { "type": "string", "format": "uuid" },
+              "employeeNo": { "type": "string" },
+              "hireDate": { "type": "string", "format": "date" },
+              "requestId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          }
+        ]
+      },
+      "RecruitmentOrganization": {
+        "type": "object",
+        "required": ["id", "code", "name"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "RecruitmentOverview": {
+        "type": "object",
+        "required": [
+          "postings",
+          "canHire",
+          "organizations",
+          "today",
+          "candidates",
+          "hasNextPage"
+        ],
+        "properties": {
+          "canHire": { "type": "boolean" },
+          "candidates": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/RecruitmentCandidate" }
+          },
+          "hasNextPage": { "type": "boolean" },
+          "organizations": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/RecruitmentOrganization" }
+          },
+          "postings": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/RecruitmentPosting" }
+          },
+          "today": { "type": "string", "format": "date" }
+        }
+      },
+      "RecruitmentPosting": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "title",
+          "position",
+          "orgName",
+          "isOpen",
+          "rowVersion"
+        ],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "isOpen": { "type": "boolean" },
+          "orgName": { "type": "string" },
+          "position": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "title": { "type": "string" }
         }
       },
       "Register": {

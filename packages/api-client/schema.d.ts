@@ -420,6 +420,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/performance": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["performanceRead"];
+    put?: never;
+    post: operations["changePerformance"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/personnel": {
     parameters: {
       query?: never;
@@ -462,6 +478,22 @@ export interface paths {
     get: operations["list"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/recruiting": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["recruitingRead"];
+    put?: never;
+    post: operations["changeRecruiting"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1172,6 +1204,103 @@ export interface components {
       /** Format: int32 */
       rowVersion: number;
     };
+    PerformanceCommand:
+      | {
+          /** @enum {string} */
+          action: "saveCycle";
+          /** Format: date */
+          beginsOn: string;
+          criteria: components["schemas"]["PerformanceCriterion"][];
+          /** Format: date */
+          endsOn: string;
+          /** Format: uuid */
+          id?: string | null;
+          /** Format: uuid */
+          orgId: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion?: number | null;
+          title: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "assign";
+          /** Format: uuid */
+          cycleId: string;
+          employeeNo: string;
+          evaluatorNo: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion?: number | null;
+        }
+      | {
+          /** @enum {string} */
+          action: "submit";
+          feedback: string;
+          /** Format: uuid */
+          id: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+          scores: number[];
+        }
+      | {
+          /** @enum {string} */
+          action: "finalize";
+          /** Format: uuid */
+          id: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        };
+    PerformanceCriterion: {
+      description: string;
+      name: string;
+    };
+    PerformanceCycle: {
+      /** Format: date */
+      beginsOn: string;
+      criteria: components["schemas"]["PerformanceCriterion"][];
+      /** Format: date */
+      endsOn: string;
+      hasAssignments: boolean;
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      orgId: string;
+      /** Format: int32 */
+      rowVersion: number;
+      title: string;
+    };
+    PerformanceOrganization: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    PerformanceReview: {
+      /** Format: uuid */
+      cycleId: string;
+      /** Format: uuid */
+      id: string;
+      result?: Record<string, never> | null;
+      /** Format: int32 */
+      rowVersion: number;
+      snapshot: Record<string, never>;
+      status: string;
+    };
+    PerformanceWorkspace: {
+      assignments: components["schemas"]["PerformanceReview"][];
+      cycles: components["schemas"]["PerformanceCycle"][];
+      organizations: components["schemas"]["PerformanceOrganization"][];
+      ownResults: components["schemas"]["PerformanceReview"][];
+      reviews: components["schemas"]["PerformanceReview"][];
+      /** Format: date */
+      today: string;
+    };
     /** @enum {string} */
     Permission:
       | "personnel.self"
@@ -1477,6 +1606,123 @@ export interface components {
       quantity: number;
       receivedAt: string;
       unit: string;
+    };
+    RecruitmentCandidate: {
+      email: string;
+      /** Format: uuid */
+      employeeId?: string | null;
+      employeeNo?: string | null;
+      /** Format: date */
+      hireDate?: string | null;
+      /** Format: uuid */
+      id: string;
+      interviewAt?: string | null;
+      name: string;
+      /** Format: int32 */
+      rowVersion: number;
+      stage: string;
+    };
+    RecruitmentCommand:
+      | {
+          /** @enum {string} */
+          action: "createPosting";
+          code: string;
+          /** Format: uuid */
+          orgId: string;
+          position: string;
+          /** Format: uuid */
+          requestId: string;
+          title: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "closePosting";
+          /** Format: uuid */
+          postingId: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        }
+      | {
+          /** @enum {string} */
+          action: "createCandidate";
+          email: string;
+          name: string;
+          /** Format: uuid */
+          postingId: string;
+          /** Format: uuid */
+          requestId: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "scheduleInterview";
+          /** Format: uuid */
+          candidateId: string;
+          interviewAt: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        }
+      | {
+          /** @enum {string} */
+          action: "pass";
+          /** Format: uuid */
+          candidateId: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        }
+      | {
+          /** @enum {string} */
+          action: "reject";
+          /** Format: uuid */
+          candidateId: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        }
+      | {
+          /** @enum {string} */
+          action: "hire";
+          /** Format: uuid */
+          candidateId: string;
+          employeeNo: string;
+          /** Format: date */
+          hireDate: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        };
+    RecruitmentOrganization: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    RecruitmentOverview: {
+      canHire: boolean;
+      candidates: components["schemas"]["RecruitmentCandidate"][];
+      hasNextPage: boolean;
+      organizations: components["schemas"]["RecruitmentOrganization"][];
+      postings: components["schemas"]["RecruitmentPosting"][];
+      /** Format: date */
+      today: string;
+    };
+    RecruitmentPosting: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      isOpen: boolean;
+      orgName: string;
+      position: string;
+      /** Format: int32 */
+      rowVersion: number;
+      title: string;
     };
     Register: {
       hasNext: boolean;
@@ -3747,6 +3993,138 @@ export interface operations {
       };
     };
   };
+  performanceRead: {
+    parameters: {
+      query?: {
+        cycle?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PerformanceWorkspace"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  changePerformance: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PerformanceCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
   personnelRead: {
     parameters: {
       query?: {
@@ -4061,6 +4439,147 @@ export interface operations {
         };
       };
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  recruitingRead: {
+    parameters: {
+      query?: {
+        postingId?: string;
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RecruitmentOverview"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  changeRecruiting: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RecruitmentCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
         headers: {
           [name: string]: unknown;
         };

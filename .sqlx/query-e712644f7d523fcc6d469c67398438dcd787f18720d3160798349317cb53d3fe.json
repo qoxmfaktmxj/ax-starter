@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- recruiting/service.ts:294-297 입사 처리할 지원자의 공고(잠금 없음).\nSELECT \"org_id\", \"position\" FROM \"recruitment_postings\" WHERE \"id\" = $1\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "position",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "e712644f7d523fcc6d469c67398438dcd787f18720d3160798349317cb53d3fe"
+}

@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- performance/service.ts:267-271 배정할 평가 기간 잠금.\nSELECT \"id\", \"org_id\", \"title\", \"begins_on\"::text AS \"begins_on!\", \"ends_on\"::text AS \"ends_on!\", \"criteria\"\nFROM \"performance_cycles\" WHERE \"id\" = $1 FOR UPDATE\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "begins_on!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "ends_on!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "criteria",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      null,
+      false
+    ]
+  },
+  "hash": "ea21779431582cd94a683d85923a440b202084dff524e778cc4fe7cf98957448"
+}

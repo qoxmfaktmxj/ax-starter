@@ -121,18 +121,20 @@ async function call(
   path: string,
   body?: unknown,
   headers?: Record<string, string>,
+  unrecorded = false,
 ): Promise<ApiResponse> {
   const res = await (rust ? api.via("rust", c) : c).request(
     method,
     path,
     body,
     headers,
+    () => unrecorded,
   );
   expectUpstream(res, path);
   return res;
 }
-const get = (c: Client, query = "") =>
-  call(c, "GET", query ? `${PATH}?${query}` : PATH);
+const get = (c: Client, query = "", unrecorded = false) =>
+  call(c, "GET", query ? `${PATH}?${query}` : PATH, undefined, {}, unrecorded);
 const post = (c: Client, body: unknown, headers?: Record<string, string>) =>
   call(c, "POST", PATH, body, headers);
 
@@ -155,8 +157,8 @@ function ok(res: ApiResponse) {
   return created.parse(res.body).id;
 }
 
-async function read(c: Client, cycle?: string) {
-  const res = await get(c, cycle ? `cycle=${cycle}` : "");
+async function read(c: Client, cycle?: string, unrecorded = false) {
+  const res = await get(c, cycle ? `cycle=${cycle}` : "", unrecorded);
   expect(res.status, JSON.stringify(res.body)).toBe(200);
   return workspace.parse(res.body);
 }
@@ -738,8 +740,10 @@ describe("원본 흐름", () => {
     });
 
     // 관리자 보기와 민감 열람 감사(관리 보기의 평가, 본인 배정, 본인 결과의 id).
+    // 평가 두 건은 무작위 UUID 순서(id 오름차순)라 Next와 Rust 기록 순서가 실행마다 다르다. 기록하지 않고
+    // 아래 단언은 id로 정렬해 본다.
     const sensitive = await audits(ids.manager);
-    const managed = await read(clients.manager, cycleId);
+    const managed = await read(clients.manager, cycleId, true);
     expect(managed.cycles).toEqual([
       {
         id: cycleId,

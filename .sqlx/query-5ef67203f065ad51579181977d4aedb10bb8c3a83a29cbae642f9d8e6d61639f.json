@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- performance/service.ts:234-238 수정할 평가 기간 잠금.\nSELECT \"id\", \"row_version\" FROM \"performance_cycles\" WHERE \"id\" = $1 AND \"org_id\" = $2 FOR UPDATE\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "row_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "5ef67203f065ad51579181977d4aedb10bb8c3a83a29cbae642f9d8e6d61639f"
+}

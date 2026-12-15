@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- recruiting/service.ts:148-157 채용공고 등록. 코드가 겹치면 행이 없다.\nINSERT INTO \"recruitment_postings\" (\"code\", \"title\", \"position\", \"org_id\")\nVALUES ($1, $2, $3, $4)\nON CONFLICT DO NOTHING\nRETURNING \"id\"\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "1267755588121b6f7c16dcb0309662400dbec0f1553d1dceb877f1344ed1096a"
+}

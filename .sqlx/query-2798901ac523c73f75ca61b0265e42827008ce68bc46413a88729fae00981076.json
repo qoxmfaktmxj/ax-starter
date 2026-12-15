@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- recruiting/service.ts:319-322 지원자 단계 변경. NULL 인자는 그 열을 그대로 둔다.\nUPDATE \"recruitment_candidates\"\nSET \"row_version\" = $2,\n    \"stage\" = $3::text::\"recruitment_stage\",\n    \"interview_at\" = coalesce($4, \"interview_at\"),\n    \"employee_id\" = coalesce($5, \"employee_id\"),\n    \"hire_date\" = coalesce($6::text::date, \"hire_date\")\nWHERE \"id\" = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Text",
+        "Timestamptz",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2798901ac523c73f75ca61b0265e42827008ce68bc46413a88729fae00981076"
+}
