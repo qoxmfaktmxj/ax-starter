@@ -17,14 +17,17 @@ use ax_rules::reorganization::{
     self as rules, Change, ChartNode, DiffRow, Linked, OrgSnapshot, OrgState, OrgUnit,
 };
 use serde::Serialize;
-use serde_json::{Map, Value, json};
+use serde_json::{Value, json};
 use sqlx::PgPool;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::lock_hierarchy;
-use crate::org_master::{
-    code, nullable_uuid, nullable_version, parse_query, policy, require_org_master, today,
+use crate::{
+    common::search_params,
+    org_master::{
+        code, nullable_uuid, nullable_version, parse_query, policy, require_org_master, today,
+    },
 };
 
 const INVALID: &str = "조직개편안 입력값을 확인하세요.";
@@ -498,9 +501,7 @@ pub async fn chart(
 /// `z.strictObject({ id: z.uuid().optional() }).safeParse(Object.fromEntries(searchParams))`.
 /// 같은 이름이 여러 번 오면 마지막 값을 쓴다.
 fn parse_plan_query(query: Option<&str>) -> Result<Option<String>, ApiProblem> {
-    let object: Map<String, Value> = form_urlencoded::parse(query.unwrap_or_default().as_bytes())
-        .map(|(key, value)| (key.into_owned(), Value::from(value.into_owned())))
-        .collect();
+    let object = search_params(query);
     let mut f = Fields::new(&object);
     let id = f.optional_uuid("id");
     f.strict(&["id"]);

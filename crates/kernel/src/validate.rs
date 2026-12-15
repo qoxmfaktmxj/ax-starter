@@ -530,13 +530,10 @@ impl<'a> Fields<'a> {
         None
     }
 
-    /// `z.number().int().min(min).max(max)`. JS처럼 모든 숫자를 배정밀도로 읽는다.
-    pub fn int(&mut self, key: &str, min: f64, max: Option<f64>) -> Option<i64> {
+    /// `z.number()`. JS처럼 모든 숫자를 배정밀도로 읽는다.
+    fn number(&mut self, key: &str) -> Option<f64> {
         match self.object.get(key) {
-            Some(Value::Number(number)) => {
-                let value = number.as_f64().unwrap_or(f64::NAN);
-                self.checked_int(key, value, min, max)
-            }
+            Some(Value::Number(number)) => Some(number.as_f64().unwrap_or(f64::NAN)),
             other => {
                 let message = format!(
                     "Invalid input: expected number, received {}",
@@ -546,6 +543,30 @@ impl<'a> Fields<'a> {
                 None
             }
         }
+    }
+
+    /// `z.number().int().min(min).max(max)`.
+    pub fn int(&mut self, key: &str, min: f64, max: Option<f64>) -> Option<i64> {
+        let value = self.number(key)?;
+        self.checked_int(key, value, min, max)
+    }
+
+    /// `z.number().int().positive()`(`max`가 있으면 `.max(max)`까지).
+    pub fn positive(&mut self, key: &str, max: Option<f64>) -> Option<i64> {
+        let value = self.number(key)?;
+        self.checked_positive(key, value, max)
+    }
+
+    /// [`Fields::positive`]의 숫자 판정: 정수 검사(안전 정수 범위 포함) 뒤 >0을 따로 본다. 0 이하이면 max는
+    /// 실패할 수 없어 Zod의 검사 순서(int, positive, max)와 메시지 순서가 같다. `z.coerce.number()` 필드는
+    /// [`js_number`]로 바꾼 값을 넘긴다.
+    pub fn checked_positive(&mut self, key: &str, value: f64, max: Option<f64>) -> Option<i64> {
+        let checked = self.checked_int(key, value, f64::NEG_INFINITY, max);
+        if value.is_finite() && value.fract() == 0.0 && value <= 0.0 {
+            self.fail(key, "Too small: expected number to be >0");
+            return None;
+        }
+        checked
     }
 
     /// Zod 4 숫자 검사: NaN, 무한대, 소수는 그 오류 하나만 내고, 정수는 안전 정수 범위, min, max를 모두 본다.

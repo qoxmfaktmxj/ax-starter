@@ -18,6 +18,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::read::{EmployeeRecord, read_scope};
+use crate::common::{not_object, optional};
 
 const SORT_FIELDS: &[&str] = &["employeeNo", "name", "orgId", "hireDate", "status"];
 /// 건수는 10001행에서 멈춘다(service.ts:100-105, :144-145).
@@ -92,23 +93,6 @@ pub struct EmployeePage {
     pub rows: Vec<Value>,
     pub capped_count: i32,
     pub count_capped: bool,
-}
-
-/// 키가 있을 때만 읽는다(`.optional()`). 키가 없으면 `Some(None)`.
-fn optional<T>(present: bool, read: impl FnOnce() -> Option<T>) -> Option<Option<T>> {
-    if present {
-        read().map(Some)
-    } else {
-        Some(None)
-    }
-}
-
-/// 객체가 아닌 값의 Zod 메시지.
-fn not_object(value: Option<&Value>) -> String {
-    format!(
-        "Invalid input: expected object, received {}",
-        received(value)
-    )
 }
 
 impl EmployeeQuery {

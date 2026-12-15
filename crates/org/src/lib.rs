@@ -4,6 +4,7 @@
 //! 사원 단건 조회는 첨부(Task 3.4)가 먼저 옮겼고, 사원 목록 조회와 일괄 저장(`/api/employees/*`)은 Task 4.3이다.
 //! 사원 등록 기본급은 [`ports::PayrollSalaryPort`]로 부른다(구현은 ax-pay, 주입은 ax-server).
 
+mod common;
 pub mod employees;
 pub mod org_master;
 pub mod organization;

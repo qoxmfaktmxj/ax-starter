@@ -38,7 +38,10 @@ use super::{
     ports::{InitialSalary, PayrollSalaryPort},
     read::scope_filter,
 };
-use crate::org_master::policy;
+use crate::{
+    common::{nested, not_object, optional},
+    org_master::policy,
+};
 
 /// command_results operation, 감사 action(service.ts:207, :239).
 pub const OPERATION: &str = "employee.batch";
@@ -196,22 +199,6 @@ pub enum BatchSaveResult {
     },
 }
 
-/// 키가 있을 때만 읽는다(`.optional()`). 키가 없으면 `Some(None)`.
-fn optional<T>(present: bool, read: impl FnOnce() -> Option<T>) -> Option<Option<T>> {
-    if present {
-        read().map(Some)
-    } else {
-        Some(None)
-    }
-}
-
-fn not_object(value: Option<&Value>) -> String {
-    format!(
-        "Invalid input: expected object, received {}",
-        received(value)
-    )
-}
-
 /// `/^[A-Z0-9-]{1,20}$/`.
 fn is_employee_no(text: &str) -> bool {
     (1..=20).contains(&text.len())
@@ -322,39 +309,6 @@ fn employee_changes(h: &mut Fields<'_>, object: &Map<String, Value>) -> Option<E
     })
 }
 
-/// 하위 객체 `key`를 `read`로 읽고 실패를 `key` 아래로 옮긴다.
-fn nested<'a, T>(
-    g: &mut Fields<'a>,
-    object: &'a Map<String, Value>,
-    key: &str,
-    read: impl FnOnce(&mut Fields<'a>, &'a Map<String, Value>) -> Option<T>,
-) -> Option<T> {
-    match object.get(key) {
-        Some(Value::Object(inner)) => {
-            let mut h = Fields::new(inner);
-            let value = read(&mut h, inner);
-            g.nest(&[Value::from(key)], h);
-            value
-        }
-        other => {
-            g.abort(key, not_object(other));
-            None
-        }
-    }
-}
-
-/// `z.number().int().positive()`: 정수 검사(안전 정수 범위 포함) 뒤 >0을 따로 본다.
-fn positive(g: &mut Fields<'_>, object: &Map<String, Value>, key: &str) -> Option<i64> {
-    let raw = object.get(key).and_then(Value::as_f64);
-    let checked = g.int(key, f64::NEG_INFINITY, None);
-    if raw.is_some_and(|value| value.is_finite() && value.fract() == 0.0 && value <= 0.0) {
-        g.fail(key, "Too small: expected number to be >0");
-        None
-    } else {
-        checked
-    }
-}
-
 /// `changes` 원소 하나(kind 판별 union, 각 객체 strict).
 fn change(f: &mut Fields<'_>, prefix: &[Value], item: &Value) -> Option<BatchChange> {
     let Value::Object(object) = item else {
@@ -376,7 +330,7 @@ fn change(f: &mut Fields<'_>, prefix: &[Value], item: &Value) -> Option<BatchCha
         }
         Some("update") => {
             let row_id = g.uuid("rowId");
-            let row_version = positive(&mut g, object, "rowVersion");
+            let row_version = g.positive("rowVersion", None);
             let values = nested(&mut g, object, "values", employee_changes);
             g.strict(&["kind", "rowId", "rowVersion", "values"]);
             (|| {
@@ -389,7 +343,7 @@ fn change(f: &mut Fields<'_>, prefix: &[Value], item: &Value) -> Option<BatchCha
         }
         Some("delete") => {
             let row_id = g.uuid("rowId");
-            let row_version = positive(&mut g, object, "rowVersion");
+            let row_version = g.positive("rowVersion", None);
             g.strict(&["kind", "rowId", "rowVersion"]);
             row_id
                 .zip(row_version)

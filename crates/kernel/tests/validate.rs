@@ -357,6 +357,78 @@ fn fail_path_keeps_nested_paths_in_call_order() {
     );
 }
 
+/// `z.number().int().positive()`와 `z.coerce.number().int().positive().max(n)`. Node 24, Zod 4.6에서 잰
+/// 메시지: 안전 정수 범위가 먼저, >0이 그다음, max가 마지막이다. NaN, 무한대, 소수는 그 오류 하나다.
+#[test]
+fn positive_matches_zod_int_positive() {
+    let body = object(&json!({
+        "zero": 0, "huge": -1e20, "big": 1e20, "half": 1.5, "text": "1", "ok": 3
+    }));
+    let mut f = Fields::new(&body);
+    assert!(f.positive("zero", None).is_none());
+    assert!(f.positive("huge", None).is_none());
+    assert!(f.positive("big", Some(100_000.0)).is_none());
+    assert!(f.positive("half", None).is_none());
+    assert!(f.positive("text", None).is_none());
+    assert!(f.positive("missing", None).is_none());
+    assert_eq!(f.positive("ok", Some(3.0)), Some(3));
+    assert!(
+        f.checked_positive("page", js_number(""), Some(100_000.0))
+            .is_none()
+    );
+    assert!(f.checked_positive("page", js_number("x"), None).is_none());
+    assert!(
+        f.checked_positive("page", js_number("100001"), Some(100_000.0))
+            .is_none()
+    );
+    assert_eq!(
+        f.checked_positive("page", js_number(" 0x10 "), None),
+        Some(16)
+    );
+    let problem = f.finish(|| Some(())).unwrap_err();
+    let positive = "Too small: expected number to be >0".to_owned();
+    assert_eq!(
+        issues(&problem),
+        [
+            (json!(["zero"]), positive.clone()),
+            (
+                json!(["huge"]),
+                "Too small: expected int to be >=-9007199254740991".to_owned()
+            ),
+            (json!(["huge"]), positive.clone()),
+            (
+                json!(["big"]),
+                "Too big: expected int to be <=9007199254740991".to_owned()
+            ),
+            (
+                json!(["big"]),
+                "Too big: expected number to be <=100000".to_owned()
+            ),
+            (
+                json!(["half"]),
+                "Invalid input: expected int, received number".to_owned()
+            ),
+            (
+                json!(["text"]),
+                "Invalid input: expected number, received string".to_owned()
+            ),
+            (
+                json!(["missing"]),
+                "Invalid input: expected number, received undefined".to_owned()
+            ),
+            (json!(["page"]), positive),
+            (
+                json!(["page"]),
+                "Invalid input: expected number, received NaN".to_owned()
+            ),
+            (
+                json!(["page"]),
+                "Too big: expected number to be <=100000".to_owned()
+            ),
+        ]
+    );
+}
+
 /// 실패는 shape(호출) 순서로 모두 모이고, 성공하면 trim한 값과 원문을 돌려준다.
 #[test]
 fn fields_collect_zod_issues_in_shape_order() {

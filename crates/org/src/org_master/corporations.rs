@@ -12,7 +12,7 @@ use ax_kernel::{
     write,
 };
 use serde::Serialize;
-use serde_json::{Map, Value, json};
+use serde_json::{Value, json};
 use sqlx::PgPool;
 use time::Date;
 use utoipa::ToSchema;
@@ -22,6 +22,7 @@ use super::{
     policy,
     service::{code, nullable_uuid, nullable_version, require_org_master},
 };
+use crate::common::search_params;
 
 const INVALID: &str = "법인 기준 입력값을 확인하세요.";
 
@@ -80,9 +81,7 @@ pub(super) struct CorporationHistory {
 pub(crate) fn parse_query(
     query: Option<&str>,
 ) -> Result<(Option<String>, Option<String>), ApiProblem> {
-    let object: Map<String, Value> = form_urlencoded::parse(query.unwrap_or_default().as_bytes())
-        .map(|(key, value)| (key.into_owned(), Value::from(value.into_owned())))
-        .collect();
+    let object = search_params(query);
     let mut f = Fields::new(&object);
     let as_of = if object.contains_key("asOf") {
         f.iso_date("asOf").map(Some)

@@ -95,15 +95,7 @@ impl OrganizationUpdate {
             Some(Value::Null) => Some(None),
             _ => f.uuid("employeeId").map(Some),
         };
-        // z.number().int().positive(): 정수 검사(안전 정수 범위 포함) 뒤 >0을 따로 본다.
-        let raw = object.get("rowVersion").and_then(Value::as_f64);
-        let checked = f.int("rowVersion", f64::NEG_INFINITY, None);
-        let row_version = if raw.is_some_and(|v| v.is_finite() && v.fract() == 0.0 && v <= 0.0) {
-            f.fail("rowVersion", "Too small: expected number to be >0");
-            None
-        } else {
-            checked
-        };
+        let row_version = f.positive("rowVersion", None);
         f.strict(&["requestId", "kind", "targetId", "employeeId", "rowVersion"]);
         f.finish(|| {
             Some(Self {
