@@ -27,15 +27,16 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::{
-    common::{can_write, parse_id, search_params, upper_code},
-    org_master::{iso, policy},
+    common::{
+        EMPLOYEE_NO, can_write, is_employee_no, next_version, parse_id, search_params, upper_code,
+    },
+    org_master::{iso, policy, today},
 };
 
 /// command_results operation(service.ts:25).
 pub const OPERATION: &str = "recruiting.change";
 const PAGE_SIZE: i64 = 25;
 const ACTION: &str = "Invalid discriminator value. Expected 'createPosting' | 'closePosting' | 'createCandidate' | 'scheduleInterview' | 'pass' | 'reject' | 'hire'";
-const EMPLOYEE_NO: &str = "/^[A-Z0-9-]{1,20}$/";
 const NO_POSTING: &str = "채용공고를 찾을 수 없습니다.";
 
 // `recruitmentCommand.parse(body)`. 필드 순서가 Zod 출력의 키 순서다(지원자 동작은 `applicant` 펼침이 action
@@ -236,11 +237,7 @@ fn interview_at(f: &mut Fields<'_>, key: &str) -> Option<String> {
 /// (`ß`는 `SS`).
 fn employee_no(f: &mut Fields<'_>, key: &str) -> Option<String> {
     let value = js_trim(f.string(key)?).to_uppercase();
-    if (1..=20).contains(&value.len())
-        && value
-            .bytes()
-            .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'-')
-    {
+    if is_employee_no(&value) {
         Some(value)
     } else {
         f.fail(
@@ -510,7 +507,7 @@ pub async fn read(
         .map_err(|error| db_error(&error))?,
         None => Vec::new(),
     };
-    let today = iso(business_date(server_time(&mut tx).await?));
+    let (_, today) = today(&mut tx).await?;
     tx.commit().await.map_err(|error| db_error(&error))?;
     let has_next_page = i64::try_from(candidates.len()).unwrap_or(i64::MAX) > PAGE_SIZE;
     let candidates = candidates
@@ -638,11 +635,6 @@ async fn locked(
         .collect();
     audit::write(tx, event).await?;
     Ok(result)
-}
-
-/// integer 열 한계를 넘으면 TS도 DB 오류(500)다.
-fn next_version(version: i32) -> Result<i32, ApiProblem> {
-    version.checked_add(1).ok_or_else(ApiProblem::internal)
 }
 
 /// 면접 일시 `new Date(interviewAt + "+09:00")`. UTC 연도가 1보다 작으면 TS가 넘기는 ISO 문자열을 DB가
@@ -813,7 +805,7 @@ async fn apply(tx: &mut Tx, input: &RecruitmentCommand) -> Result<Change, ApiPro
                 ("PASSED", Some(at)) => at,
                 _ => return Err(conflict("합격 지원자만 사원 원장에 등록할 수 있습니다.")),
             };
-            let today = iso(business_date(server_time(tx).await?));
+            let (_, today) = today(tx).await?;
             if *hire_date > today || *hire_date < iso(business_date(interviewed)) {
                 return Err(ApiProblem::invalid(
                     "면접일 이후부터 오늘까지의 입사일을 선택하세요.",

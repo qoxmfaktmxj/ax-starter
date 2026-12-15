@@ -13,7 +13,6 @@ use ax_kernel::{
     command,
     db::{Tx, db_error},
     rules::like_contains,
-    time::business_date,
     validate::{Fields, expect_object, js_number},
     write::{self, RowLock},
 };
@@ -26,7 +25,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::{
-    common::{optional, parse_id, search_params, upper_code},
+    common::{optional, parse_id, search_params, today, upper_code},
     org_master::{iso, nullable_uuid, policy},
 };
 
@@ -340,11 +339,6 @@ async fn history(
     .fetch_all(&mut **tx)
     .await
     .map_err(|error| db_error(&error))
-}
-
-/// 업무 기준 시간대의 오늘(TS `businessDate(new Date())`, 앱 시계).
-fn today() -> String {
-    iso(business_date(OffsetDateTime::now_utc()))
 }
 
 /// TS `getHrRegister`. 조회 조건 422는 route가 먼저 낸다. 읽기 전용 REPEATABLE READ 트랜잭션이다.

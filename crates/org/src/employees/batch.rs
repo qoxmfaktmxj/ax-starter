@@ -39,14 +39,13 @@ use super::{
     read::scope_filter,
 };
 use crate::{
-    common::{can_write, nested, not_object, optional},
+    common::{EMPLOYEE_NO, can_write, is_employee_no, nested, not_object, optional},
     org_master::policy,
 };
 
 /// command_results operation, 감사 action(service.ts:207, :239).
 pub const OPERATION: &str = "employee.batch";
 const CHANGED: &str = "권한이 변경되었습니다";
-const EMPLOYEE_NO: &str = "/^[A-Z0-9-]{1,20}$/";
 const SALARY: &str = r"/^(0|[1-9]\d{0,15})(\.\d{1,2})?$/";
 const DISCRIMINATOR: &str = "Invalid discriminator value. Expected 'insert' | 'update' | 'delete'";
 const NEW_KEYS: &[&str] = &[
@@ -197,14 +196,6 @@ pub enum BatchSaveResult {
         row_errors: Vec<RowError>,
         conflicts: Vec<Conflict>,
     },
-}
-
-/// `/^[A-Z0-9-]{1,20}$/`.
-fn is_employee_no(text: &str) -> bool {
-    (1..=20).contains(&text.len())
-        && text
-            .bytes()
-            .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'-')
 }
 
 /// `/^(0|[1-9]\d{0,15})(\.\d{1,2})?$/`.

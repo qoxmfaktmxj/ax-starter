@@ -14,7 +14,6 @@ use ax_kernel::{
     audit::{self, AuditEvent, AuditOutcome},
     command,
     db::{Tx, db_error},
-    time::business_date,
     validate::{Fields, expect_object, is_uuid},
     write,
 };
@@ -26,8 +25,8 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::{
-    common::{can_write, not_object, parse_id},
-    org_master::{iso, nullable_uuid, nullable_version, policy},
+    common::{can_write, next_version, not_object, parse_id, today},
+    org_master::{nullable_uuid, nullable_version, policy},
 };
 
 const ACTIONS: &[&str] = &["saveCycle", "assign", "submit", "finalize"];
@@ -415,11 +414,6 @@ fn manage_org(session: &Actor, current: &Actor, org_id: &str) -> Result<(), ApiP
     Ok(())
 }
 
-/// 업무 날짜(앱 시계 `businessDate(new Date())`).
-fn today() -> String {
-    iso(business_date(OffsetDateTime::now_utc()))
-}
-
 // ---------- 조회 ----------
 
 struct CycleRow {
@@ -727,11 +721,6 @@ async fn prepare(
             Ok(Target::Review(row))
         }
     }
-}
-
-/// integer 열 한계를 넘으면 TS도 DB 오류(500)다.
-fn next_version(version: i32) -> Result<i32, ApiProblem> {
-    version.checked_add(1).ok_or_else(ApiProblem::internal)
 }
 
 /// `command()` 본문(service.ts:210-260, :281-363, :387-425).
