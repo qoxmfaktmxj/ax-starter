@@ -14,7 +14,7 @@
     "/api/org-master/corporations": "rust",
     "/api/org-master": "rust",
     "^/api/files/": "rust",
-    "^/api/employees/[^/]+/files$": "rust",
+    "/api/employees": "rust",
     "/api/auth": "rust",
     "/api/me": "rust",
     "/api/runtime-config": "rust",

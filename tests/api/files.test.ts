@@ -98,7 +98,7 @@ const MULTIPART = {
 const png = (data: Buffer = FIXTURE, filename = "local-allowed.png") =>
   multipart({ name: "file", filename, type: "image/png", data });
 
-// 첨부 경로(사원 단건 GET /api/employees/[id]는 next에 남는다)만 rust로 직접 보낸다.
+// 첨부 경로만 rust로 직접 보낸다(사원 단건 GET /api/employees/[id]는 Caddy를 거친다. Task 4.3부터 rust다).
 const filePath = (path: string) =>
   /^\/api\/employees\/[^/]+\/files$/.test(path) ||
   path.startsWith("/api/files/");
@@ -938,10 +938,10 @@ describe("files", () => {
     });
   });
 
-  it("사원 단건 조회는 next에 남는다", async () => {
+  it("사원 단건 조회는 Task 4.3부터 Caddy에서 rust다", async () => {
     const res = await admin.request("GET", `/api/employees/${EMP}`);
     expect(res.status).toBe(200);
     expectUpstream(res, `/api/employees/${EMP}`);
-    if (!res.direct) expect(res.headers["x-ax-upstream"]).toBe("next");
+    if (!res.direct) expect(res.headers["x-ax-upstream"]).toBe("rust");
   });
 });

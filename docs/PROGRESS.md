@@ -1670,3 +1670,30 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - `node scripts/lock-inventory.mjs` 종료 코드 0.
 - 호스트: `cargo test --workspace --locked` 266건 통과, 실패 0(첫 실행에서 커널 lock 벡터 개수 기대값 1건이 실패해 고쳤다). `pnpm check` 종료 코드 0(Prettier, lint, typecheck, 480개 파일 경계, check:rust의 `advisories ok, bans ok, licenses ok, sources ok`와 sqlx prepare --check, api:check). `pnpm test` 34개 파일 247건 통과.
 - `scripts/test-clients.ps1 -Stage Web`은 돌리지 않았다(Caddy 변경은 org-master 경로 합치기뿐이고 harness, compose 변경 없음).
+
+## 2026-12-15 Task 4.3 사원 조회, 일괄 저장과 급여 기준 근거 이관 (ax-org::employees, ax-pay)
+
+- 경로: `GET /api/employees/{id}`(UUID 검사 없음, DB가 받지 않는 값은 500), `POST /api/employees/batch`, `POST /api/employees/query`. TS `packages/server/employees/service.ts`, `packages/server/payroll-profiles/basis.ts`, 계약 `packages/contracts/employees.ts`, `apps/web/app/api/employees/{[id],batch,query}/route.ts`를 옮겼다.
+  - `ax_org::employees`: `query.rs`(`EmployeeQuery::parse`, `query_employees`, 건수 상한 10001, 정렬 두 칸 CASE, 급여 SQL 조각 공유), `batch.rs`(`BatchSaveRequest::parse`, `save_batch`, `retire`), `ports.rs`(`PayrollSalaryPort`, `InitialSalary`), `routes.rs`(`getEmployee`, `saveEmployeeBatch`, `queryEmployees`, 태그 employees).
+  - 본문 검사는 Zod 4.6에서 잰 벡터(`crates/org/tests/fixtures/employee-zod.json`, batch 65건, query 23건)와 경로, 메시지가 같다. 커널 `validate::Fields`에 Zod 중단 오류 추적(`abort`, `aborted`), `nest`, `sized`(코드 포인트 길이)를 넣었다. refine, superRefine은 중단 오류가 없을 때만 본다.
+  - `employee.batch`: `lock::sha256_key("<actorId>:employee.batch:<requestId>")`를 새 `lock::xact_key`(`pg_advisory_xact_lock($1::bigint)`)로 잡고 `SET LOCAL lock_timeout = '5s'`, `write::reload`(app_users FOR UPDATE) 뒤 `command_results`를 직접 조회, 저장한다. 행 오류 422, 충돌 409 결과도 저장해 재전송에 같은 상태로 돌려준다.
+  - TS의 23505 -> 422, 55P03 -> 503 분기는 drizzle `DrizzleQueryError`가 code를 감춰 실제로는 500이다. Rust도 측정한 대로 500이다(계획 문구와 다름, 보고서 우려 사항).
+  - 새 크레이트 `ax-pay`: `payroll_profiles::basis::{initialize_payroll_salary, resolve_payroll_salary}`, `adapters::PayrollSalaryAdapter`. ax-org는 ax-pay에 의존하지 않는다. `crates/server/src/state.rs`의 `AppState.payroll_salary`로 주입한다.
+  - 커널: `http::read_json`(BOM 제거, 깨진 JSON 500), `validate::pg_uuid`(groupware에서 옮김). groupware 첨부는 `ax_org::employees::path_id`를 쓴다.
+  - `crates/server/Dockerfile` COPY에 `crates/pay`와 Task 4.2에서 빠진 `crates/rules`를 넣었다.
+  - SQL 12개, `.sqlx` 13개(get.sql 별칭 변경 1건 포함), OpenAPI 3개 operation.
+- 시험: `tests/api/employees.test.ts` 19건(목록 5, 상세 3, 일괄 저장 10, 멱등 1), `command-handoff.test.ts`에 employee.batch 인계(등록, 수정과 삭제). Rust `ax-org` 단위 5건 추가(해시 벡터 3건, Zod 벡터 88건, email/급여 정규식, rows.sql 급여 조각), `crates/org/tests/employees_retire.rs` 1건, `lock_keys.rs`에 employee.batch 템플릿 대조, `crates/pay/tests/basis.rs` 3건(TS `payroll-profiles.test.ts` basis 부분과 범위, 0원, 역순 기간, 급여 없음, 미래 입사일). 커널 validate 3건, http 1건, write 1건(`xact_key`) 추가.
+- lock 벡터: `scripts/lock-vectors.mjs`에 bigint 형식 `employee.batch bigint`를 더해 10건, 커널 `write.rs` 기대값 10/3/7/bigint 1(C 커밋).
+- `pnpm exec tsx scripts/command-vectors.mjs employees`로 다시 만든 벡터(값은 카운터만 다름)에도 해시 대조 통과, 커밋된 fixture는 그대로 두었다.
+- 격리 Compose `ax-t43-dev` 결과(호스트 Rust 도구 `output/migration-261203/tool-env.ps1`):
+  - Next 기준선: employees 19건 통과(두 번), command-handoff와 함께 83건 통과 4건 건너뜀(rust 인계).
+  - 구현 전 `AX_RECORD_SIDE=rust` 19건 모두 404 실패(`output/task-4.3/red-rust.log`).
+  - Rust 직접 19건 통과. Caddy 임시 next(Caddyfile과 upstreams.json을 HEAD로)로 Next 19건, rust로 복원 뒤 Rust 19건을 연달아 돌려 `pnpm api:diff employees`: `employees: next와 rust 기록 121건 일치`. Rust 직접 기록과 Next 기록도 121건 일치.
+  - Caddy `@rust path`에 `/api/employees/*`를 넣고 `@rust_re` matcher와 프록시를 지웠다. `upstreams.json`은 `"/api/employees": "rust"`. `node scripts/caddy-order.mjs` PASS. Caddy 경유 `POST /api/employees/query`, `POST /api/employees/batch`, `GET /api/employees/<id>`, `GET /api/employees/<id>/files` 모두 `x-ax-upstream: rust`(`upstream-check.log`).
+  - `tests/api/files.test.ts`의 "사원 단건 조회는 next에 남는다"가 rust에서 실패해 기대값을 rust로 바꿨다. files, command-handoff, employees 102건 통과(건너뜀 0). 전체 `pnpm test:api` 17개 파일 252건 통과.
+  - e2e `batch-save`, `employee-detail-edit`, `employee-draft-nav`, `grid-state-overlap`, `auth-and-workspace`, `workspace-system` 6개 파일 23건 통과.
+  - 되돌림: Caddyfile과 upstreams.json을 HEAD로 돌리자 `/api/employees/query` upstream next, 첨부는 rust. employees와 command-handoff 83건 통과 4건 건너뜀, e2e batch-save, employee-detail-edit 7건 통과. 그 뒤 rust로 복원하고 upstream rust를 다시 확인했다.
+- 변이 확인: 급여 정규식 정수부 16자리를 15로 줄이자 ax-org 단위 2건이, 첫 구간 시작일을 효력일로 바꾸자 `basis.rs` 1건이 실패했다. 원래대로 되돌렸다.
+- `node scripts/lock-inventory.mjs`: `PASS: rust로 넘긴 모듈의 TS 잠금은 모두 Rust 대응이 있다`.
+- 호스트: `cargo test --workspace --locked` 280건 통과, 실패 0. `pnpm check` 종료 코드 0(check:rust의 `advisories ok, bans ok, licenses ok, sources ok`, sqlx prepare --check, api:check 포함). `pnpm test` 34개 파일 247건 통과.
+- `scripts/test-clients.ps1 -Stage Web`은 돌리지 않았다(Caddy 변경은 사원 경로뿐이고 harness, compose 변경 없음).
