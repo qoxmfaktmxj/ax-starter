@@ -5,6 +5,7 @@ import { chatCommand } from "../../packages/contracts/chat";
 import { corporationCommand } from "../../packages/contracts/corporations";
 import { departmentCommand } from "../../packages/contracts/org-master";
 import { projectCommand } from "../../packages/contracts/projects";
+import { reorganizationCommand } from "../../packages/contracts/reorganization";
 import {
   api,
   type ApiResponse,
@@ -809,7 +810,9 @@ describe("chat: command_results 인라인 요청 ID", () => {
 // IDEMPOTENCY_KEY_REUSED "같은 요청 ID에 다른 내용이 있습니다"다. 같은 계정의 동시 요청은 app_users FOR UPDATE
 // 행 잠금으로 직렬화된다. 감사 action은 organization.account 또는 organization.manager다.
 // org.master.save와 org.corporation.*는 공통 command()다(actor 잠금, 같은 해시는 저장 결과).
-// 시험 전용 조직, 법인, 계정의 코드와 issuer는 HOFF 접두사로 만들고 끝나면 지운다.
+// org.reorganization.*(Task 4.2)도 공통 command()다. 예약 개편안은 부서 저장의 예약 검사에 걸리지 않도록
+// 상위 부서 없는 신설만 담는다.
+// 시험 전용 조직, 법인, 계정의 코드와 issuer, 개편안 제목은 HOFF 접두사로 만들고 끝나면 지운다.
 const ORG_USER = "api-handoff-org";
 const ORG_TAG = "HOFF";
 type OrgCase = {
@@ -848,11 +851,22 @@ async function orgEffects(c: OrgCase) {
           where o.code like $4)::int as assignments,
        (select count(*) from hr_corporation_assignments a join organizations o on o.id = a.org_id
           where o.code like $4 and a.cancelled_at is not null)::int as cancelled,
+       (select count(*) from hr_reorganizations where title like $6)::int as plans,
+       (select coalesce(sum(row_version), 0) from hr_reorganizations where title like $6)::int as planVersions,
+       (select count(*) from hr_reorganization_changes c join hr_reorganizations r on r.id = c.plan_id
+          where r.title like $6)::int as planChanges,
        (select count(*) from audit_events
           where actor_id = $1 and action = $2 and outcome = 'SUCCESS')::int as audits,
        (select count(*) from command_results
           where actor_id = $1 and operation = $5)::int as results`,
-    [orgActor, c.action, `${ORG_USER}%`, `${ORG_TAG}-%`, c.operation],
+    [
+      orgActor,
+      c.action,
+      `${ORG_USER}%`,
+      `${ORG_TAG}-%`,
+      c.operation,
+      `${ORG_TAG} %`,
+    ],
   );
   return rows[0] as Record<string, number>;
 }
@@ -870,7 +884,29 @@ async function corporationRow(code: string) {
   );
   return rows[0].id as string;
 }
+async function planRow(status: "DRAFT", change?: Record<string, unknown>) {
+  const { rows } = await db.query(
+    `insert into hr_reorganizations (title, effective_on, status, created_by)
+     values ($1, '2099-04-01', $2, $3) returning id`,
+    [`${ORG_TAG} 인계 예약`, status, orgActor],
+  );
+  const id = rows[0].id as string;
+  if (change)
+    await db.query(
+      `insert into hr_reorganization_changes (plan_id, seq, change) values ($1, 0, $2)`,
+      [id, change],
+    );
+  return id;
+}
 async function orgCleanup() {
+  const plans = `select id from hr_reorganizations where title like $1`;
+  await db.query(
+    `delete from hr_reorganization_changes where plan_id in (${plans})`,
+    [`${ORG_TAG} %`],
+  );
+  await db.query(`delete from hr_reorganizations where title like $1`, [
+    `${ORG_TAG} %`,
+  ]);
   const orgs = `select id from organizations where code like $1`;
   const like = [`${ORG_TAG}-%`];
   await db.query(
@@ -1038,6 +1074,76 @@ const orgCases: OrgCase[] = [
     },
     changed: (body) => ({ ...body, orgId: randomUUID() }),
     digest: (body) => sha256(corporationCommand.parse(body)),
+    reused: commandReused,
+  },
+  {
+    operation: "org.reorganization.save",
+    action: "org.reorganization.save",
+    path: "/api/org-master/reorganizations",
+    prepare: async () => {
+      const orgId = randomUUID();
+      const code = tag();
+      return (requestId) => ({
+        action: "save",
+        requestId,
+        id: null,
+        rowVersion: null,
+        title: ` ${ORG_TAG} 인계 개편 `,
+        effectiveOn: "2099-04-01",
+        reasonId: null,
+        changes: [
+          {
+            kind: "CREATE",
+            orgId,
+            code: ` ${code} `,
+            name: " 인계 신설 ",
+            parentId: null,
+          },
+        ],
+      });
+    },
+    changed: (body) => ({ ...body, title: `${ORG_TAG} 다른 개편` }),
+    digest: (body) => sha256(reorganizationCommand.parse(body)),
+    reused: commandReused,
+  },
+  {
+    operation: "org.reorganization.confirm",
+    action: "org.reorganization.confirm",
+    path: "/api/org-master/reorganizations",
+    prepare: async () => {
+      const id = await planRow("DRAFT", {
+        kind: "CREATE",
+        orgId: randomUUID(),
+        code: tag(),
+        name: "인계 예약 신설",
+        parentId: null,
+      });
+      return (requestId) => ({
+        action: "confirm",
+        requestId,
+        id,
+        rowVersion: 1,
+      });
+    },
+    changed: (body) => ({ ...body, rowVersion: 2 }),
+    digest: (body) => sha256(reorganizationCommand.parse(body)),
+    reused: commandReused,
+  },
+  {
+    operation: "org.reorganization.cancel",
+    action: "org.reorganization.cancel",
+    path: "/api/org-master/reorganizations",
+    prepare: async () => {
+      const id = await planRow("DRAFT");
+      return (requestId) => ({
+        action: "cancel",
+        requestId,
+        id,
+        rowVersion: 1,
+      });
+    },
+    changed: (body) => ({ ...body, rowVersion: 2 }),
+    digest: (body) => sha256(reorganizationCommand.parse(body)),
     reused: commandReused,
   },
 ];
