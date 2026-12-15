@@ -3,8 +3,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { chatCommand } from "../../packages/contracts/chat";
 import { corporationCommand } from "../../packages/contracts/corporations";
+import { workCalendarCommand } from "../../packages/contracts/day-work";
 import { batchSaveRequest } from "../../packages/contracts/employees";
 import { hrRegisterCommand } from "../../packages/contracts/hr-register";
+import { nationalHolidayCommand } from "../../packages/contracts/national-holidays";
 import { departmentCommand } from "../../packages/contracts/org-master";
 import { performanceCommand } from "../../packages/contracts/performance";
 import { personnelCommand } from "../../packages/contracts/personnel";
@@ -2182,6 +2184,267 @@ describe("recruiting.change, performance.*: 요청 ID 인계", () => {
             expect(recorded?.statuses).toContain(b.status);
             expect(orgOutcome(a)).toEqual(orgOutcome(b));
             expect(delta(before, await rpEffects(c))).toEqual(recorded?.effect);
+          }
+        }, 120_000);
+      },
+    );
+});
+
+// 근태(Task 5.1). attendance.calendar.save와 attendance.calendar.national은 공통 command()다(approvalWrite의 actor
+// 잠금 뒤 `work-calendar:<orgId>` 잠금). 해시 입력은 각각 workCalendarCommand.parse(body),
+// nationalHolidayCommand.parse(body) 전체다. 타각(attendance.punch)은 command_results가 아니라
+// attendance_punches(employee_id, request_id) unique와 previousId 체인으로 멱등을 지킨다. 같은 사원의 동시 타각은
+// employees FOR UPDATE로 직렬화되어 늦은 쪽이 저장한 타각을 돌려주고, 다른 종류는 409 CONFLICT다
+// (attendance/service.ts:187-246). 시험 조직 코드와 사번은 ATHOF 접두사로 만들고 끝나면 지운다.
+const AT_TAG = "ATHOF";
+const AT_USER = "api-handoff-att";
+type AtCase = {
+  operation: string;
+  path: string;
+  results: number;
+  prepare: () => Promise<(requestId: string) => Record<string, unknown>>;
+  changed: (body: Record<string, unknown>) => Record<string, unknown>;
+  digest?: (body: Record<string, unknown>) => string;
+  reused: { code: string; message: string };
+};
+let atClient: Client;
+let atActor: string;
+let atHome: string;
+let atEmployee: string;
+let atDay = 0;
+const atTag = () => `${AT_TAG}-${randomUUID().slice(0, 8).toUpperCase()}`;
+function atPost(side: Side, c: AtCase, body: unknown) {
+  return api.via(side, atClient).request("POST", c.path, body);
+}
+async function atEffects(c: AtCase) {
+  const orgs = `select id from organizations where code like $3`;
+  const { rows } = await db.query(
+    `select
+       (select count(*) from work_calendar_days where org_id in (${orgs}))::int as marks,
+       (select coalesce(sum(row_version), 0) from work_calendar_days
+          where org_id in (${orgs}))::int as markVersions,
+       (select count(*) from attendance_punches where employee_id in (
+          select id from employees where org_id in (${orgs})))::int as punches,
+       (select count(*) from audit_events
+          where actor_id = $1 and action = $2 and outcome = 'SUCCESS')::int as audits,
+       (select count(*) from command_results
+          where actor_id = $1 and operation = $2)::int as results`,
+    [atActor, c.operation, `${AT_TAG}-%`],
+  );
+  return rows[0] as Record<string, number>;
+}
+async function atCleanup() {
+  const orgs = `select id from organizations where code like $1`;
+  const like = [`${AT_TAG}-%`];
+  await db.query(
+    `delete from attendance_punches where employee_id in (
+       select id from employees where org_id in (${orgs}))`,
+    like,
+  );
+  await db.query(
+    `delete from work_calendar_days where org_id in (${orgs})`,
+    like,
+  );
+  await db.query(
+    `delete from command_results where actor_id in (
+       select id from app_users where issuer = 'local-password' and subject = $1)`,
+    [AT_USER],
+  );
+  await db.query(
+    `delete from app_users where issuer = 'local-password' and subject = $1`,
+    [AT_USER],
+  );
+  await db.query(`delete from "user" where username = $1`, [AT_USER]);
+  await db.query(`delete from employees where org_id in (${orgs})`, like);
+  await db.query(`delete from organizations where code like $1`, like);
+}
+const punchStale = {
+  code: "CONFLICT",
+  message: "타각 상태가 변경되었습니다. 기록을 확인하고 다시 시도하세요.",
+};
+const atCases: AtCase[] = [
+  {
+    operation: "attendance.calendar.save",
+    path: "/api/attendance/calendar",
+    results: 1,
+    prepare: async () => {
+      // 날짜마다 새 항목이 되도록 2030-01-01부터 하루씩 옮긴다.
+      atDay += 1;
+      const date = new Date(Date.UTC(2030, 0, atDay))
+        .toISOString()
+        .slice(0, 10);
+      return (requestId) => ({
+        requestId,
+        orgId: atHome,
+        date,
+        kind: "HOLIDAY",
+        name: " 인계 휴무 ",
+      });
+    },
+    changed: (body) => ({ ...body, name: "다른 휴무" }),
+    digest: (b) => sha256(workCalendarCommand.parse(b)),
+    reused: commandReused,
+  },
+  {
+    operation: "attendance.calendar.national",
+    path: "/api/attendance/calendar/national-holidays",
+    results: 1,
+    prepare: async () => {
+      // 반영할 공휴일이 남아 있도록 조직을 새로 만들고 미리 본 버전을 쓴다.
+      const orgId = (
+        await db.query(
+          `insert into organizations (code, name) values ($1, '인계 공휴일 조직') returning id`,
+          [atTag()],
+        )
+      ).rows[0].id as string;
+      const seen = await api
+        .via("next", atClient)
+        .request(
+          "GET",
+          `/api/attendance/calendar/national-holidays?year=2027&orgId=${orgId}`,
+        );
+      expect(seen.status, JSON.stringify(seen.body)).toBe(200);
+      const { version, datasetVersion } = seen.body as {
+        version: string;
+        datasetVersion: string;
+      };
+      return (requestId) => ({
+        requestId,
+        year: " 2027",
+        orgId,
+        datasetVersion,
+        version,
+      });
+    },
+    changed: (body) => ({ ...body, version: "f".repeat(64) }),
+    digest: (b) => sha256(nationalHolidayCommand.parse(b)),
+    reused: commandReused,
+  },
+  {
+    operation: "attendance.punch",
+    path: "/api/attendance",
+    results: 0,
+    prepare: async () => {
+      const { rows } = await db.query(
+        `select request_id, kind from attendance_punches where employee_id = $1
+          order by at desc, seq desc limit 1`,
+        [atEmployee],
+      );
+      const previousId = (rows[0]?.request_id as string | undefined) ?? null;
+      const kind = rows[0]?.kind === "IN" ? "OUT" : "IN";
+      return (requestId) => ({ requestId, kind, previousId });
+    },
+    changed: (body) => ({ ...body, kind: body.kind === "IN" ? "OUT" : "IN" }),
+    reused: punchStale,
+  },
+];
+const atBaseline = new Map<
+  AtCase,
+  { effect: Record<string, number>; statuses: number[] }
+>();
+
+describe("attendance.*: 요청 ID 인계", () => {
+  beforeAll(async () => {
+    await atCleanup();
+    atHome = (
+      await db.query(
+        `insert into organizations (code, name) values ($1, '인계 근태 조직') returning id`,
+        [`${AT_TAG}-HOME`],
+      )
+    ).rows[0].id;
+    atEmployee = (
+      await db.query(
+        `insert into employees (employee_no, name, org_id, hire_date)
+         values ($1, '인계 근태 사원', $2, '2020-01-01') returning id`,
+        [atTag(), atHome],
+      )
+    ).rows[0].id;
+    atClient = await api.createUser({
+      username: AT_USER,
+      role: "HR_ADMIN",
+      orgId: atHome,
+      dataScope: "ALL",
+      employeeId: atEmployee,
+    });
+    atActor = (
+      await db.query(
+        `select id from app_users where issuer = 'local-password' and subject = $1`,
+        [AT_USER],
+      )
+    ).rows[0].id;
+  });
+  afterAll(atCleanup);
+
+  for (const c of atCases)
+    it(`Next 단독 ${c.operation}: 재전송, 동시 요청, 다른 본문`, async () => {
+      const single = await c.prepare();
+      const requestId = randomUUID();
+      const before = await atEffects(c);
+      const first = await atPost("next", c, single(requestId));
+      expect(first.status, JSON.stringify(first.body)).toBe(200);
+      const effect = delta(before, await atEffects(c));
+      expect(effect.audits).toBe(1);
+      expect(effect.results).toBe(c.results);
+      if (c.digest) {
+        const { rows } = await db.query(
+          `select payload_hash from command_results
+            where actor_id = $1 and operation = $2 and idempotency_key = $3`,
+          [atActor, c.operation, requestId],
+        );
+        expect(rows[0]?.payload_hash).toBe(c.digest(single(requestId)));
+      }
+      const again = await atPost("next", c, single(requestId));
+      expect(orgOutcome(again)).toEqual(orgOutcome(first));
+      expect(delta(before, await atEffects(c))).toEqual(effect);
+      const reused = await atPost("next", c, c.changed(single(requestId)));
+      expect(orgOutcome(reused)).toEqual({ status: 409, body: c.reused });
+
+      const pair = await c.prepare();
+      const pairId = randomUUID();
+      const pairBefore = await atEffects(c);
+      const [a, b] = await Promise.all([
+        atPost("next", c, pair(pairId)),
+        atPost("next", c, pair(pairId)),
+      ]);
+      expect(orgOutcome(a)).toEqual(orgOutcome(b));
+      expect(delta(pairBefore, await atEffects(c))).toEqual(effect);
+      atBaseline.set(c, { effect, statuses: [a.status, b.status] });
+    });
+
+  for (const c of atCases)
+    describe.skipIf(!onRust(c.path))(
+      `Next와 Rust 인계 ${c.operation} (${c.path}가 rust일 때)`,
+      () => {
+        it("Next가 저장한 대문자 요청 ID를 Rust가 그대로 찾고 다른 본문은 409다", async () => {
+          const { effect } = atBaseline.get(c) ?? {};
+          expect(effect).toBeDefined();
+          const body = await c.prepare();
+          const requestId = randomUUID().toUpperCase();
+          const before = await atEffects(c);
+          const first = await atPost("next", c, body(requestId));
+          expect(first.status, JSON.stringify(first.body)).toBe(200);
+          const replay = await atPost("rust", c, body(requestId));
+          expect(orgOutcome(replay)).toEqual(orgOutcome(first));
+          expect(delta(before, await atEffects(c))).toEqual(effect);
+          const reused = await atPost("rust", c, c.changed(body(requestId)));
+          expect(orgOutcome(reused)).toEqual({ status: 409, body: c.reused });
+        });
+
+        it(`같은 요청을 Next와 Rust에 동시에 ${ROUNDS}회`, async () => {
+          const recorded = atBaseline.get(c);
+          expect(recorded).toBeDefined();
+          for (let round = 0; round < ROUNDS; round++) {
+            const body = await c.prepare();
+            const requestId = randomUUID();
+            const before = await atEffects(c);
+            const [a, b] = await Promise.all([
+              atPost("next", c, body(requestId)),
+              atPost("rust", c, body(requestId)),
+            ]);
+            expect(recorded?.statuses).toContain(a.status);
+            expect(recorded?.statuses).toContain(b.status);
+            expect(orgOutcome(a)).toEqual(orgOutcome(b));
+            expect(delta(before, await atEffects(c))).toEqual(recorded?.effect);
           }
         }, 120_000);
       },
