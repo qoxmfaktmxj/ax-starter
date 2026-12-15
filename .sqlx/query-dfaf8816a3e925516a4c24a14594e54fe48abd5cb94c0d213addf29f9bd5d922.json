@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- hr-register/service.ts:107-115. 폐지하지 않은 조직(코드 순).\nSELECT \"id\", \"code\", \"name\"\nFROM \"organizations\"\nWHERE \"closed_on\" IS NULL\nORDER BY \"code\"\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "dfaf8816a3e925516a4c24a14594e54fe48abd5cb94c0d213addf29f9bd5d922"
+}

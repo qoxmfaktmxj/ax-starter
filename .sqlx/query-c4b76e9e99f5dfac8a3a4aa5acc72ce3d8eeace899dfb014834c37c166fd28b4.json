@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- personnel/service.ts:290-313. NULL인 값은 그 동작이 바꾸지 않는 열이다(수정은 details, source, 승인은\n-- status, approved_by, approved_at, 폐기는 status).\nUPDATE \"personnel_records\"\nSET \"details\" = COALESCE($2, \"details\"),\n    \"source\" = COALESCE($3, \"source\"),\n    \"status\" = COALESCE($4::text::\"personnel_record_status\", \"status\"),\n    \"approved_by\" = COALESCE($5, \"approved_by\"),\n    \"approved_at\" = COALESCE($6, \"approved_at\"),\n    \"row_version\" = $7,\n    \"updated_at\" = $8\nWHERE \"id\" = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb",
+        "Varchar",
+        "Text",
+        "Uuid",
+        "Timestamptz",
+        "Int4",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c4b76e9e99f5dfac8a3a4aa5acc72ce3d8eeace899dfb014834c37c166fd28b4"
+}

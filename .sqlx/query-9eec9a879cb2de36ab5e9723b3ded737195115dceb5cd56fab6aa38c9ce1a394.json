@@ -1,0 +1,58 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- hr-register/service.ts:137-146. 고른 사원(삭제하지 않은 사원).\nSELECT \"employees\".\"id\", \"employees\".\"employee_no\", \"employees\".\"name\", \"employees\".\"row_version\",\n       \"employees\".\"org_id\", \"organizations\".\"name\" AS \"org_name!\", \"employees\".\"position\"\nFROM \"employees\"\nINNER JOIN \"organizations\" ON \"organizations\".\"id\" = \"employees\".\"org_id\"\nWHERE \"employees\".\"id\" = $1 AND \"employees\".\"deleted_at\" IS NULL\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_no",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 4,
+        "name": "org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "org_name!",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "position",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "9eec9a879cb2de36ab5e9723b3ded737195115dceb5cd56fab6aa38c9ce1a394"
+}

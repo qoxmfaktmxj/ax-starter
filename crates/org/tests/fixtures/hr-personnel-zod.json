@@ -1,0 +1,4146 @@
+{
+ "source": "output/task-4.4/zod-vectors.ts (Node, zod 4.6 safeParse)",
+ "hrRegister": [
+  {
+   "input": null,
+   "issues": [
+    {
+     "path": [],
+     "message": "Invalid input: expected object, received null"
+    }
+   ]
+  },
+  {
+   "input": [],
+   "issues": [
+    {
+     "path": [],
+     "message": "Invalid input: expected object, received array"
+    }
+   ]
+  },
+  {
+   "input": "x",
+   "issues": [
+    {
+     "path": [],
+     "message": "Invalid input: expected object, received string"
+    }
+   ]
+  },
+  {
+   "input": 1,
+   "issues": [
+    {
+     "path": [],
+     "message": "Invalid input: expected object, received number"
+    }
+   ]
+  },
+  {
+   "input": {},
+   "issues": [
+    {
+     "path": [
+      "action"
+     ],
+     "message": "Invalid discriminator value. Expected 'createBasis' | 'applyAppointment'"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "x"
+   },
+   "issues": [
+    {
+     "path": [
+      "action"
+     ],
+     "message": "Invalid discriminator value. Expected 'createBasis' | 'applyAppointment'"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": 1
+   },
+   "issues": [
+    {
+     "path": [
+      "action"
+     ],
+     "message": "Invalid discriminator value. Expected 'createBasis' | 'applyAppointment'"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": null
+   },
+   "issues": [
+    {
+     "path": [
+      "action"
+     ],
+     "message": "Invalid discriminator value. Expected 'createBasis' | 'applyAppointment'"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "CREATEBASIS"
+   },
+   "issues": [
+    {
+     "path": [
+      "action"
+     ],
+     "message": "Invalid discriminator value. Expected 'createBasis' | 'applyAppointment'"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "createBasis"
+   },
+   "issues": [
+    {
+     "path": [
+      "requestId"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [
+      "kind"
+     ],
+     "message": "Invalid option: expected one of \"GRADE\"|\"POSITION\"|\"REASON\""
+    },
+    {
+     "path": [
+      "code"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [
+      "name"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "applyAppointment"
+   },
+   "issues": [
+    {
+     "path": [
+      "requestId"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [
+      "employeeId"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [
+      "rowVersion"
+     ],
+     "message": "Invalid input: expected number, received undefined"
+    },
+    {
+     "path": [
+      "effectiveDate"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [
+      "orgId"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [
+      "gradeId"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [
+      "positionId"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [
+      "reasonId"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "g-1",
+    "name": "선임"
+   },
+   "output": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "G-1",
+    "name": "선임"
+   },
+   "serialized": "{\"action\":\"createBasis\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"kind\":\"GRADE\",\"code\":\"G-1\",\"name\":\"선임\"}"
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": " ab_-9 ",
+    "name": "선임"
+   },
+   "output": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "AB_-9",
+    "name": "선임"
+   },
+   "serialized": "{\"action\":\"createBasis\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"kind\":\"GRADE\",\"code\":\"AB_-9\",\"name\":\"선임\"}"
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "AAAAAAAAAAAAAAAAAAAA",
+    "name": "선임"
+   },
+   "output": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "AAAAAAAAAAAAAAAAAAAA",
+    "name": "선임"
+   },
+   "serialized": "{\"action\":\"createBasis\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"kind\":\"GRADE\",\"code\":\"AAAAAAAAAAAAAAAAAAAA\",\"name\":\"선임\"}"
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "AAAAAAAAAAAAAAAAAAAAA",
+    "name": "선임"
+   },
+   "issues": [
+    {
+     "path": [
+      "code"
+     ],
+     "message": "Too big: expected string to have <=20 characters"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "",
+    "name": "선임"
+   },
+   "issues": [
+    {
+     "path": [
+      "code"
+     ],
+     "message": "Too small: expected string to have >=1 characters"
+    },
+    {
+     "path": [
+      "code"
+     ],
+     "message": "Invalid string: must match pattern /^[A-Za-z0-9_-]+$/"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "   ",
+    "name": "선임"
+   },
+   "issues": [
+    {
+     "path": [
+      "code"
+     ],
+     "message": "Too small: expected string to have >=1 characters"
+    },
+    {
+     "path": [
+      "code"
+     ],
+     "message": "Invalid string: must match pattern /^[A-Za-z0-9_-]+$/"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "가",
+    "name": "선임"
+   },
+   "issues": [
+    {
+     "path": [
+      "code"
+     ],
+     "message": "Invalid string: must match pattern /^[A-Za-z0-9_-]+$/"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "a b",
+    "name": "선임"
+   },
+   "issues": [
+    {
+     "path": [
+      "code"
+     ],
+     "message": "Invalid string: must match pattern /^[A-Za-z0-9_-]+$/"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": 1,
+    "name": "선임"
+   },
+   "issues": [
+    {
+     "path": [
+      "code"
+     ],
+     "message": "Invalid input: expected string, received number"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+    "name": "선임"
+   },
+   "issues": [
+    {
+     "path": [
+      "code"
+     ],
+     "message": "Too big: expected string to have <=20 characters"
+    },
+    {
+     "path": [
+      "code"
+     ],
+     "message": "Invalid string: must match pattern /^[A-Za-z0-9_-]+$/"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "ß",
+    "name": "선임"
+   },
+   "issues": [
+    {
+     "path": [
+      "code"
+     ],
+     "message": "Invalid string: must match pattern /^[A-Za-z0-9_-]+$/"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": " x﻿",
+    "name": "선임"
+   },
+   "output": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "X",
+    "name": "선임"
+   },
+   "serialized": "{\"action\":\"createBasis\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"kind\":\"GRADE\",\"code\":\"X\",\"name\":\"선임\"}"
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "g-1",
+    "name": ""
+   },
+   "issues": [
+    {
+     "path": [
+      "name"
+     ],
+     "message": "Too small: expected string to have >=1 characters"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "g-1",
+    "name": "  "
+   },
+   "issues": [
+    {
+     "path": [
+      "name"
+     ],
+     "message": "Too small: expected string to have >=1 characters"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "g-1",
+    "name": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가"
+   },
+   "output": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "G-1",
+    "name": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가"
+   },
+   "serialized": "{\"action\":\"createBasis\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"kind\":\"GRADE\",\"code\":\"G-1\",\"name\":\"가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가\"}"
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "g-1",
+    "name": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가"
+   },
+   "issues": [
+    {
+     "path": [
+      "name"
+     ],
+     "message": "Too big: expected string to have <=50 characters"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "g-1",
+    "name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+   },
+   "output": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "G-1",
+    "name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+   },
+   "serialized": "{\"action\":\"createBasis\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"kind\":\"GRADE\",\"code\":\"G-1\",\"name\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\"}"
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "g-1",
+    "name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+   },
+   "issues": [
+    {
+     "path": [
+      "name"
+     ],
+     "message": "Too big: expected string to have <=50 characters"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "g-1",
+    "name": null
+   },
+   "issues": [
+    {
+     "path": [
+      "name"
+     ],
+     "message": "Invalid input: expected string, received null"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "g-1",
+    "name": " 이름 "
+   },
+   "output": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "G-1",
+    "name": "이름"
+   },
+   "serialized": "{\"action\":\"createBasis\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"kind\":\"GRADE\",\"code\":\"G-1\",\"name\":\"이름\"}"
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "grade",
+    "code": "g-1",
+    "name": "선임"
+   },
+   "issues": [
+    {
+     "path": [
+      "kind"
+     ],
+     "message": "Invalid option: expected one of \"GRADE\"|\"POSITION\"|\"REASON\""
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "REASON",
+    "code": "g-1",
+    "name": "선임"
+   },
+   "output": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "REASON",
+    "code": "G-1",
+    "name": "선임"
+   },
+   "serialized": "{\"action\":\"createBasis\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"kind\":\"REASON\",\"code\":\"G-1\",\"name\":\"선임\"}"
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "POSITION",
+    "code": "g-1",
+    "name": "선임"
+   },
+   "output": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "POSITION",
+    "code": "G-1",
+    "name": "선임"
+   },
+   "serialized": "{\"action\":\"createBasis\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"kind\":\"POSITION\",\"code\":\"G-1\",\"name\":\"선임\"}"
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": null,
+    "code": "g-1",
+    "name": "선임"
+   },
+   "issues": [
+    {
+     "path": [
+      "kind"
+     ],
+     "message": "Invalid option: expected one of \"GRADE\"|\"POSITION\"|\"REASON\""
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "x",
+    "kind": "GRADE",
+    "code": "g-1",
+    "name": "선임"
+   },
+   "issues": [
+    {
+     "path": [
+      "requestId"
+     ],
+     "message": "Invalid UUID"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "g-1",
+    "name": "선임"
+   },
+   "output": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "G-1",
+    "name": "선임"
+   },
+   "serialized": "{\"action\":\"createBasis\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"kind\":\"GRADE\",\"code\":\"G-1\",\"name\":\"선임\"}"
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "kind": "GRADE",
+    "code": "g-1",
+    "name": "선임"
+   },
+   "issues": [
+    {
+     "path": [
+      "requestId"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "g-1",
+    "name": "선임",
+    "extra": 1
+   },
+   "issues": [
+    {
+     "path": [],
+     "message": "Unrecognized key: \"extra\""
+    }
+   ]
+  },
+  {
+   "input": {
+    "0": 1,
+    "1": 3,
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "g-1",
+    "name": "선임",
+    "z": 2
+   },
+   "issues": [
+    {
+     "path": [],
+     "message": "Unrecognized keys: \"0\", \"1\", \"z\""
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "createBasis",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "kind": "GRADE",
+    "code": "g-1",
+    "name": "선임",
+    "employeeId": "11111111-1111-4111-8111-111111111111"
+   },
+   "issues": [
+    {
+     "path": [],
+     "message": "Unrecognized key: \"employeeId\""
+    }
+   ]
+  },
+  {
+   "input": {
+    "requestId": "x",
+    "action": "createBasis",
+    "kind": "x",
+    "code": "",
+    "name": "",
+    "z": 1
+   },
+   "issues": [
+    {
+     "path": [
+      "requestId"
+     ],
+     "message": "Invalid UUID"
+    },
+    {
+     "path": [
+      "kind"
+     ],
+     "message": "Invalid option: expected one of \"GRADE\"|\"POSITION\"|\"REASON\""
+    },
+    {
+     "path": [
+      "code"
+     ],
+     "message": "Too small: expected string to have >=1 characters"
+    },
+    {
+     "path": [
+      "code"
+     ],
+     "message": "Invalid string: must match pattern /^[A-Za-z0-9_-]+$/"
+    },
+    {
+     "path": [
+      "name"
+     ],
+     "message": "Too small: expected string to have >=1 characters"
+    },
+    {
+     "path": [],
+     "message": "Unrecognized key: \"z\""
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "applyAppointment",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "rowVersion": 1,
+    "effectiveDate": "2026-01-02",
+    "orgId": "11111111-1111-4111-8111-111111111111",
+    "gradeId": "22222222-2222-4222-8222-222222222222",
+    "positionId": null,
+    "reasonId": "22222222-2222-4222-8222-222222222222"
+   },
+   "output": {
+    "action": "applyAppointment",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "rowVersion": 1,
+    "effectiveDate": "2026-01-02",
+    "orgId": "11111111-1111-4111-8111-111111111111",
+    "gradeId": "22222222-2222-4222-8222-222222222222",
+    "positionId": null,
+    "reasonId": "22222222-2222-4222-8222-222222222222"
+   },
+   "serialized": "{\"action\":\"applyAppointment\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"employeeId\":\"11111111-1111-4111-8111-111111111111\",\"rowVersion\":1,\"effectiveDate\":\"2026-01-02\",\"orgId\":\"11111111-1111-4111-8111-111111111111\",\"gradeId\":\"22222222-2222-4222-8222-222222222222\",\"positionId\":null,\"reasonId\":\"22222222-2222-4222-8222-222222222222\"}"
+  },
+  {
+   "input": {
+    "action": "applyAppointment",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "rowVersion": 1,
+    "effectiveDate": "2026-01-02",
+    "orgId": "11111111-1111-4111-8111-111111111111",
+    "gradeId": null,
+    "positionId": "22222222-2222-4222-8222-222222222222",
+    "reasonId": "22222222-2222-4222-8222-222222222222"
+   },
+   "output": {
+    "action": "applyAppointment",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "rowVersion": 1,
+    "effectiveDate": "2026-01-02",
+    "orgId": "11111111-1111-4111-8111-111111111111",
+    "gradeId": null,
+    "positionId": "22222222-2222-4222-8222-222222222222",
+    "reasonId": "22222222-2222-4222-8222-222222222222"
+   },
+   "serialized": "{\"action\":\"applyAppointment\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"employeeId\":\"11111111-1111-4111-8111-111111111111\",\"rowVersion\":1,\"effectiveDate\":\"2026-01-02\",\"orgId\":\"11111111-1111-4111-8111-111111111111\",\"gradeId\":null,\"positionId\":\"22222222-2222-4222-8222-222222222222\",\"reasonId\":\"22222222-2222-4222-8222-222222222222\"}"
+  },
+  {
+   "input": {
+    "action": "applyAppointment",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "rowVersion": 1,
+    "effectiveDate": "2026-01-02",
+    "orgId": "11111111-1111-4111-8111-111111111111",
+    "positionId": null,
+    "reasonId": "22222222-2222-4222-8222-222222222222"
+   },
+   "issues": [
+    {
+     "path": [
+      "gradeId"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "applyAppointment",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "rowVersion": 1,
+    "effectiveDate": "2026-01-02",
+    "orgId": "11111111-1111-4111-8111-111111111111",
+    "gradeId": "22222222-2222-4222-8222-222222222222",
+    "positionId": "",
+    "reasonId": "22222222-2222-4222-8222-222222222222"
+   },
+   "issues": [
+    {
+     "path": [
+      "positionId"
+     ],
+     "message": "Invalid UUID"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "applyAppointment",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "rowVersion": 0,
+    "effectiveDate": "2026-01-02",
+    "orgId": "11111111-1111-4111-8111-111111111111",
+    "gradeId": "22222222-2222-4222-8222-222222222222",
+    "positionId": null,
+    "reasonId": "22222222-2222-4222-8222-222222222222"
+   },
+   "issues": [
+    {
+     "path": [
+      "rowVersion"
+     ],
+     "message": "Too small: expected number to be >0"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "applyAppointment",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "rowVersion": -1,
+    "effectiveDate": "2026-01-02",
+    "orgId": "11111111-1111-4111-8111-111111111111",
+    "gradeId": "22222222-2222-4222-8222-222222222222",
+    "positionId": null,
+    "reasonId": "22222222-2222-4222-8222-222222222222"
+   },
+   "issues": [
+    {
+     "path": [
+      "rowVersion"
+     ],
+     "message": "Too small: expected number to be >0"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "applyAppointment",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "rowVersion": 1.5,
+    "effectiveDate": "2026-01-02",
+    "orgId": "11111111-1111-4111-8111-111111111111",
+    "gradeId": "22222222-2222-4222-8222-222222222222",
+    "positionId": null,
+    "reasonId": "22222222-2222-4222-8222-222222222222"
+   },
+   "issues": [
+    {
+     "path": [
+      "rowVersion"
+     ],
+     "message": "Invalid input: expected int, received number"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "applyAppointment",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "rowVersion": "1",
+    "effectiveDate": "2026-01-02",
+    "orgId": "11111111-1111-4111-8111-111111111111",
+    "gradeId": "22222222-2222-4222-8222-222222222222",
+    "positionId": null,
+    "reasonId": "22222222-2222-4222-8222-222222222222"
+   },
+   "issues": [
+    {
+     "path": [
+      "rowVersion"
+     ],
+     "message": "Invalid input: expected number, received string"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "applyAppointment",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "rowVersion": 100000000000000000000,
+    "effectiveDate": "2026-01-02",
+    "orgId": "11111111-1111-4111-8111-111111111111",
+    "gradeId": "22222222-2222-4222-8222-222222222222",
+    "positionId": null,
+    "reasonId": "22222222-2222-4222-8222-222222222222"
+   },
+   "issues": [
+    {
+     "path": [
+      "rowVersion"
+     ],
+     "message": "Too big: expected int to be <=9007199254740991"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "applyAppointment",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "rowVersion": -100000000000000000000,
+    "effectiveDate": "2026-01-02",
+    "orgId": "11111111-1111-4111-8111-111111111111",
+    "gradeId": "22222222-2222-4222-8222-222222222222",
+    "positionId": null,
+    "reasonId": "22222222-2222-4222-8222-222222222222"
+   },
+   "issues": [
+    {
+     "path": [
+      "rowVersion"
+     ],
+     "message": "Too small: expected int to be >=-9007199254740991"
+    },
+    {
+     "path": [
+      "rowVersion"
+     ],
+     "message": "Too small: expected number to be >0"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "applyAppointment",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "rowVersion": null,
+    "effectiveDate": "2026-01-02",
+    "orgId": "11111111-1111-4111-8111-111111111111",
+    "gradeId": "22222222-2222-4222-8222-222222222222",
+    "positionId": null,
+    "reasonId": "22222222-2222-4222-8222-222222222222"
+   },
+   "issues": [
+    {
+     "path": [
+      "rowVersion"
+     ],
+     "message": "Invalid input: expected number, received null"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "applyAppointment",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "rowVersion": 9007199254740991,
+    "effectiveDate": "2026-01-02",
+    "orgId": "11111111-1111-4111-8111-111111111111",
+    "gradeId": "22222222-2222-4222-8222-222222222222",
+    "positionId": null,
+    "reasonId": "22222222-2222-4222-8222-222222222222"
+   },
+   "output": {
+    "action": "applyAppointment",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "rowVersion": 9007199254740991,
+    "effectiveDate": "2026-01-02",
+    "orgId": "11111111-1111-4111-8111-111111111111",
+    "gradeId": "22222222-2222-4222-8222-222222222222",
+    "positionId": null,
+    "reasonId": "22222222-2222-4222-8222-222222222222"
+   },
+   "serialized": "{\"action\":\"applyAppointment\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"employeeId\":\"11111111-1111-4111-8111-111111111111\",\"rowVersion\":9007199254740991,\"effectiveDate\":\"2026-01-02\",\"orgId\":\"11111111-1111-4111-8111-111111111111\",\"gradeId\":\"22222222-2222-4222-8222-222222222222\",\"positionId\":null,\"reasonId\":\"22222222-2222-4222-8222-222222222222\"}"
+  },
+  {
+   "input": {
+    "action": "applyAppointment",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "rowVersion": 1,
+    "effectiveDate": "2026-02-30",
+    "orgId": "11111111-1111-4111-8111-111111111111",
+    "gradeId": "22222222-2222-4222-8222-222222222222",
+    "positionId": null,
+    "reasonId": "22222222-2222-4222-8222-222222222222"
+   },
+   "issues": [
+    {
+     "path": [
+      "effectiveDate"
+     ],
+     "message": "Invalid ISO date"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "applyAppointment",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "rowVersion": 1,
+    "effectiveDate": "2024-02-29",
+    "orgId": "11111111-1111-4111-8111-111111111111",
+    "gradeId": "22222222-2222-4222-8222-222222222222",
+    "positionId": null,
+    "reasonId": "22222222-2222-4222-8222-222222222222"
+   },
+   "output": {
+    "action": "applyAppointment",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "rowVersion": 1,
+    "effectiveDate": "2024-02-29",
+    "orgId": "11111111-1111-4111-8111-111111111111",
+    "gradeId": "22222222-2222-4222-8222-222222222222",
+    "positionId": null,
+    "reasonId": "22222222-2222-4222-8222-222222222222"
+   },
+   "serialized": "{\"action\":\"applyAppointment\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"employeeId\":\"11111111-1111-4111-8111-111111111111\",\"rowVersion\":1,\"effectiveDate\":\"2024-02-29\",\"orgId\":\"11111111-1111-4111-8111-111111111111\",\"gradeId\":\"22222222-2222-4222-8222-222222222222\",\"positionId\":null,\"reasonId\":\"22222222-2222-4222-8222-222222222222\"}"
+  },
+  {
+   "input": {
+    "action": "applyAppointment",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "rowVersion": 1,
+    "effectiveDate": "2026-1-02",
+    "orgId": "11111111-1111-4111-8111-111111111111",
+    "gradeId": "22222222-2222-4222-8222-222222222222",
+    "positionId": null,
+    "reasonId": "22222222-2222-4222-8222-222222222222"
+   },
+   "issues": [
+    {
+     "path": [
+      "effectiveDate"
+     ],
+     "message": "Invalid ISO date"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "applyAppointment",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "rowVersion": 1,
+    "effectiveDate": 20260102,
+    "orgId": "11111111-1111-4111-8111-111111111111",
+    "gradeId": "22222222-2222-4222-8222-222222222222",
+    "positionId": null,
+    "reasonId": "22222222-2222-4222-8222-222222222222"
+   },
+   "issues": [
+    {
+     "path": [
+      "effectiveDate"
+     ],
+     "message": "Invalid input: expected string, received number"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "applyAppointment",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": 1,
+    "rowVersion": 1,
+    "effectiveDate": "2026-01-02",
+    "orgId": "11111111-1111-4111-8111-111111111111",
+    "gradeId": "22222222-2222-4222-8222-222222222222",
+    "positionId": null,
+    "reasonId": "x"
+   },
+   "issues": [
+    {
+     "path": [
+      "employeeId"
+     ],
+     "message": "Invalid input: expected string, received number"
+    },
+    {
+     "path": [
+      "reasonId"
+     ],
+     "message": "Invalid UUID"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "applyAppointment",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "rowVersion": 1,
+    "effectiveDate": "2026-01-02",
+    "orgId": "11111111-1111-4111-8111-111111111111",
+    "gradeId": "22222222-2222-4222-8222-222222222222",
+    "positionId": null,
+    "reasonId": "22222222-2222-4222-8222-222222222222",
+    "code": "x"
+   },
+   "issues": [
+    {
+     "path": [],
+     "message": "Unrecognized key: \"code\""
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "applyAppointment",
+    "requestId": 1,
+    "rowVersion": "x",
+    "z": 1
+   },
+   "issues": [
+    {
+     "path": [
+      "requestId"
+     ],
+     "message": "Invalid input: expected string, received number"
+    },
+    {
+     "path": [
+      "employeeId"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [
+      "rowVersion"
+     ],
+     "message": "Invalid input: expected number, received string"
+    },
+    {
+     "path": [
+      "effectiveDate"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [
+      "orgId"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [
+      "gradeId"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [
+      "positionId"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [
+      "reasonId"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [],
+     "message": "Unrecognized key: \"z\""
+    }
+   ]
+  }
+ ],
+ "hrRegisterQuery": [
+  {
+   "input": {},
+   "output": {
+    "employee": "",
+    "historyPage": 1
+   },
+   "serialized": "{\"employee\":\"\",\"historyPage\":1}"
+  },
+  {
+   "input": {
+    "employee": ""
+   },
+   "output": {
+    "employee": "",
+    "historyPage": 1
+   },
+   "serialized": "{\"employee\":\"\",\"historyPage\":1}"
+  },
+  {
+   "input": {
+    "employee": "  홍길동  "
+   },
+   "output": {
+    "employee": "홍길동",
+    "historyPage": 1
+   },
+   "serialized": "{\"employee\":\"홍길동\",\"historyPage\":1}"
+  },
+  {
+   "input": {
+    "employee": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가"
+   },
+   "output": {
+    "employee": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가",
+    "historyPage": 1
+   },
+   "serialized": "{\"employee\":\"가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가\",\"historyPage\":1}"
+  },
+  {
+   "input": {
+    "employee": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가"
+   },
+   "issues": [
+    {
+     "path": [
+      "employee"
+     ],
+     "message": "Too big: expected string to have <=80 characters"
+    }
+   ]
+  },
+  {
+   "input": {
+    "employee": " 😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀 "
+   },
+   "output": {
+    "employee": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+    "historyPage": 1
+   },
+   "serialized": "{\"employee\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"historyPage\":1}"
+  },
+  {
+   "input": {
+    "employee": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+   },
+   "issues": [
+    {
+     "path": [
+      "employee"
+     ],
+     "message": "Too big: expected string to have <=80 characters"
+    }
+   ]
+  },
+  {
+   "input": {
+    "employeeId": "11111111-1111-4111-8111-111111111111"
+   },
+   "output": {
+    "employee": "",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "historyPage": 1
+   },
+   "serialized": "{\"employee\":\"\",\"employeeId\":\"11111111-1111-4111-8111-111111111111\",\"historyPage\":1}"
+  },
+  {
+   "input": {
+    "employeeId": "11111111-1111-4111-8111-111111111111"
+   },
+   "output": {
+    "employee": "",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "historyPage": 1
+   },
+   "serialized": "{\"employee\":\"\",\"employeeId\":\"11111111-1111-4111-8111-111111111111\",\"historyPage\":1}"
+  },
+  {
+   "input": {
+    "employeeId": ""
+   },
+   "issues": [
+    {
+     "path": [
+      "employeeId"
+     ],
+     "message": "Invalid UUID"
+    }
+   ]
+  },
+  {
+   "input": {
+    "employeeId": "x"
+   },
+   "issues": [
+    {
+     "path": [
+      "employeeId"
+     ],
+     "message": "Invalid UUID"
+    }
+   ]
+  },
+  {
+   "input": {
+    "historyPage": ""
+   },
+   "issues": [
+    {
+     "path": [
+      "historyPage"
+     ],
+     "message": "Too small: expected number to be >0"
+    }
+   ]
+  },
+  {
+   "input": {
+    "historyPage": "2"
+   },
+   "output": {
+    "employee": "",
+    "historyPage": 2
+   },
+   "serialized": "{\"employee\":\"\",\"historyPage\":2}"
+  },
+  {
+   "input": {
+    "historyPage": " 3 "
+   },
+   "output": {
+    "employee": "",
+    "historyPage": 3
+   },
+   "serialized": "{\"employee\":\"\",\"historyPage\":3}"
+  },
+  {
+   "input": {
+    "historyPage": "0"
+   },
+   "issues": [
+    {
+     "path": [
+      "historyPage"
+     ],
+     "message": "Too small: expected number to be >0"
+    }
+   ]
+  },
+  {
+   "input": {
+    "historyPage": "-1"
+   },
+   "issues": [
+    {
+     "path": [
+      "historyPage"
+     ],
+     "message": "Too small: expected number to be >0"
+    }
+   ]
+  },
+  {
+   "input": {
+    "historyPage": "1.5"
+   },
+   "issues": [
+    {
+     "path": [
+      "historyPage"
+     ],
+     "message": "Invalid input: expected int, received number"
+    }
+   ]
+  },
+  {
+   "input": {
+    "historyPage": "x"
+   },
+   "issues": [
+    {
+     "path": [
+      "historyPage"
+     ],
+     "message": "Invalid input: expected number, received NaN"
+    }
+   ]
+  },
+  {
+   "input": {
+    "historyPage": "100000"
+   },
+   "output": {
+    "employee": "",
+    "historyPage": 100000
+   },
+   "serialized": "{\"employee\":\"\",\"historyPage\":100000}"
+  },
+  {
+   "input": {
+    "historyPage": "100001"
+   },
+   "issues": [
+    {
+     "path": [
+      "historyPage"
+     ],
+     "message": "Too big: expected number to be <=100000"
+    }
+   ]
+  },
+  {
+   "input": {
+    "historyPage": "1e20"
+   },
+   "issues": [
+    {
+     "path": [
+      "historyPage"
+     ],
+     "message": "Too big: expected int to be <=9007199254740991"
+    },
+    {
+     "path": [
+      "historyPage"
+     ],
+     "message": "Too big: expected number to be <=100000"
+    }
+   ]
+  },
+  {
+   "input": {
+    "historyPage": "-1e20"
+   },
+   "issues": [
+    {
+     "path": [
+      "historyPage"
+     ],
+     "message": "Too small: expected int to be >=-9007199254740991"
+    },
+    {
+     "path": [
+      "historyPage"
+     ],
+     "message": "Too small: expected number to be >0"
+    }
+   ]
+  },
+  {
+   "input": {
+    "historyPage": "0x10"
+   },
+   "output": {
+    "employee": "",
+    "historyPage": 16
+   },
+   "serialized": "{\"employee\":\"\",\"historyPage\":16}"
+  },
+  {
+   "input": {
+    "historyPage": "Infinity"
+   },
+   "issues": [
+    {
+     "path": [
+      "historyPage"
+     ],
+     "message": "Invalid input: expected number, received Infinity"
+    }
+   ]
+  },
+  {
+   "input": {
+    "historyPage": "-Infinity"
+   },
+   "issues": [
+    {
+     "path": [
+      "historyPage"
+     ],
+     "message": "Invalid input: expected number, received -Infinity"
+    }
+   ]
+  },
+  {
+   "input": {
+    "historyPage": "1e3"
+   },
+   "output": {
+    "employee": "",
+    "historyPage": 1000
+   },
+   "serialized": "{\"employee\":\"\",\"historyPage\":1000}"
+  },
+  {
+   "input": {
+    "extra": "1"
+   },
+   "output": {
+    "employee": "",
+    "historyPage": 1
+   },
+   "serialized": "{\"employee\":\"\",\"historyPage\":1}"
+  },
+  {
+   "input": {
+    "employee": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가",
+    "employeeId": "x",
+    "historyPage": "0"
+   },
+   "issues": [
+    {
+     "path": [
+      "employee"
+     ],
+     "message": "Too big: expected string to have <=80 characters"
+    },
+    {
+     "path": [
+      "employeeId"
+     ],
+     "message": "Invalid UUID"
+    },
+    {
+     "path": [
+      "historyPage"
+     ],
+     "message": "Too small: expected number to be >0"
+    }
+   ]
+  }
+ ],
+ "personnel": [
+  {
+   "input": null,
+   "issues": [
+    {
+     "path": [],
+     "message": "Invalid input: expected object, received null"
+    }
+   ]
+  },
+  {
+   "input": [],
+   "issues": [
+    {
+     "path": [],
+     "message": "Invalid input: expected object, received array"
+    }
+   ]
+  },
+  {
+   "input": "x",
+   "issues": [
+    {
+     "path": [],
+     "message": "Invalid input: expected object, received string"
+    }
+   ]
+  },
+  {
+   "input": {},
+   "issues": [
+    {
+     "path": [
+      "action"
+     ],
+     "message": "Invalid discriminator value. Expected 'create' | 'update' | 'approve' | 'discard'"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "x"
+   },
+   "issues": [
+    {
+     "path": [
+      "action"
+     ],
+     "message": "Invalid discriminator value. Expected 'create' | 'update' | 'approve' | 'discard'"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": null
+   },
+   "issues": [
+    {
+     "path": [
+      "action"
+     ],
+     "message": "Invalid discriminator value. Expected 'create' | 'update' | 'approve' | 'discard'"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "APPROVE"
+   },
+   "issues": [
+    {
+     "path": [
+      "action"
+     ],
+     "message": "Invalid discriminator value. Expected 'create' | 'update' | 'approve' | 'discard'"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create"
+   },
+   "issues": [
+    {
+     "path": [
+      "requestId"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [
+      "employeeId"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [
+      "details"
+     ],
+     "message": "Invalid input: expected object, received undefined"
+    },
+    {
+     "path": [
+      "source"
+     ],
+     "message": "Invalid option: expected one of \"EMPLOYEE_STATEMENT\"|\"HR_RECORD\"|\"ISSUER_CONFIRMATION\""
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "update"
+   },
+   "issues": [
+    {
+     "path": [
+      "requestId"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [
+      "recordId"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [
+      "rowVersion"
+     ],
+     "message": "Invalid input: expected number, received undefined"
+    },
+    {
+     "path": [
+      "details"
+     ],
+     "message": "Invalid input: expected object, received undefined"
+    },
+    {
+     "path": [
+      "source"
+     ],
+     "message": "Invalid option: expected one of \"EMPLOYEE_STATEMENT\"|\"HR_RECORD\"|\"ISSUER_CONFIRMATION\""
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "approve"
+   },
+   "issues": [
+    {
+     "path": [
+      "requestId"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [
+      "recordId"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [
+      "rowVersion"
+     ],
+     "message": "Invalid input: expected number, received undefined"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "discard"
+   },
+   "issues": [
+    {
+     "path": [
+      "requestId"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [
+      "recordId"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [
+      "rowVersion"
+     ],
+     "message": "Invalid input: expected number, received undefined"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "approve",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "recordId": "22222222-2222-4222-8222-222222222222",
+    "rowVersion": 1
+   },
+   "output": {
+    "action": "approve",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "recordId": "22222222-2222-4222-8222-222222222222",
+    "rowVersion": 1
+   },
+   "serialized": "{\"action\":\"approve\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"recordId\":\"22222222-2222-4222-8222-222222222222\",\"rowVersion\":1}"
+  },
+  {
+   "input": {
+    "action": "discard",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "recordId": "22222222-2222-4222-8222-222222222222",
+    "rowVersion": 1
+   },
+   "output": {
+    "action": "discard",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "recordId": "22222222-2222-4222-8222-222222222222",
+    "rowVersion": 1
+   },
+   "serialized": "{\"action\":\"discard\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"recordId\":\"22222222-2222-4222-8222-222222222222\",\"rowVersion\":1}"
+  },
+  {
+   "input": {
+    "action": "approve",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "recordId": "22222222-2222-4222-8222-222222222222",
+    "rowVersion": 0
+   },
+   "issues": [
+    {
+     "path": [
+      "rowVersion"
+     ],
+     "message": "Too small: expected number to be >0"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "discard",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "recordId": "x",
+    "rowVersion": 1,
+    "extra": 1
+   },
+   "issues": [
+    {
+     "path": [
+      "recordId"
+     ],
+     "message": "Invalid UUID"
+    },
+    {
+     "path": [],
+     "message": "Unrecognized key: \"extra\""
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "approve",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "recordId": "22222222-2222-4222-8222-222222222222",
+    "rowVersion": 1,
+    "details": {
+     "kind": "CAREER",
+     "employer": " 가상 근무처 ",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    }
+   },
+   "issues": [
+    {
+     "path": [],
+     "message": "Unrecognized key: \"details\""
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "approve",
+    "requestId": 5,
+    "recordId": "22222222-2222-4222-8222-222222222222",
+    "rowVersion": -100000000000000000000
+   },
+   "issues": [
+    {
+     "path": [
+      "requestId"
+     ],
+     "message": "Invalid input: expected string, received number"
+    },
+    {
+     "path": [
+      "rowVersion"
+     ],
+     "message": "Too small: expected int to be >=-9007199254740991"
+    },
+    {
+     "path": [
+      "rowVersion"
+     ],
+     "message": "Too small: expected number to be >0"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": " 가상 근무처 ",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "output": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": "가상 근무처",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "serialized": "{\"action\":\"create\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"employeeId\":\"22222222-2222-4222-8222-222222222222\",\"details\":{\"kind\":\"CAREER\",\"employer\":\"가상 근무처\",\"position\":\"담당\",\"from\":\"2016-01-01\",\"to\":\"2018-03-31\"},\"source\":\"EMPLOYEE_STATEMENT\"}"
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": " 가상 근무처 ",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": null
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "output": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": "가상 근무처",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": null
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "serialized": "{\"action\":\"create\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"employeeId\":\"22222222-2222-4222-8222-222222222222\",\"details\":{\"kind\":\"CAREER\",\"employer\":\"가상 근무처\",\"position\":\"담당\",\"from\":\"2016-01-01\",\"to\":null},\"source\":\"EMPLOYEE_STATEMENT\"}"
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": " 가상 근무처 ",
+     "position": "담당",
+     "from": "2016-01-01"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "to"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": " 가상 근무처 ",
+     "position": "담당",
+     "from": "2018-04-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details"
+     ],
+     "message": "종료일은 시작일 이후여야 합니다."
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": " 가상 근무처 ",
+     "position": "담당",
+     "from": "2018-03-31",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "output": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": "가상 근무처",
+     "position": "담당",
+     "from": "2018-03-31",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "serialized": "{\"action\":\"create\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"employeeId\":\"22222222-2222-4222-8222-222222222222\",\"details\":{\"kind\":\"CAREER\",\"employer\":\"가상 근무처\",\"position\":\"담당\",\"from\":\"2018-03-31\",\"to\":\"2018-03-31\"},\"source\":\"EMPLOYEE_STATEMENT\"}"
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": " 가상 근무처 ",
+     "position": "담당",
+     "from": "2026-13-01",
+     "to": "2026-01-01"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "from"
+     ],
+     "message": "Invalid ISO date"
+    },
+    {
+     "path": [
+      "details"
+     ],
+     "message": "종료일은 시작일 이후여야 합니다."
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": "",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2010-01-01"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "employer"
+     ],
+     "message": "Too small: expected string to have >=1 characters"
+    },
+    {
+     "path": [
+      "details"
+     ],
+     "message": "종료일은 시작일 이후여야 합니다."
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": 1,
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2010-01-01"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "employer"
+     ],
+     "message": "Invalid input: expected string, received number"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": " 가상 근무처 ",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2010-01-01",
+     "extra": 1
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details"
+     ],
+     "message": "Unrecognized key: \"extra\""
+    },
+    {
+     "path": [
+      "details"
+     ],
+     "message": "종료일은 시작일 이후여야 합니다."
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": " 가상 근무처 ",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31",
+     "extra": 1
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details"
+     ],
+     "message": "Unrecognized key: \"extra\""
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": "900101-1234567",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "employer"
+     ],
+     "message": "식별번호를 입력할 수 없습니다."
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": "번호 9001011234567 끝",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "employer"
+     ],
+     "message": "식별번호를 입력할 수 없습니다."
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": "9001011234567",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "employer"
+     ],
+     "message": "식별번호를 입력할 수 없습니다."
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": "900101 1234567",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "employer"
+     ],
+     "message": "식별번호를 입력할 수 없습니다."
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": "1900101-1234567",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "output": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": "1900101-1234567",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "serialized": "{\"action\":\"create\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"employeeId\":\"22222222-2222-4222-8222-222222222222\",\"details\":{\"kind\":\"CAREER\",\"employer\":\"1900101-1234567\",\"position\":\"담당\",\"from\":\"2016-01-01\",\"to\":\"2018-03-31\"},\"source\":\"EMPLOYEE_STATEMENT\"}"
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": "900101-12345678",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "output": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": "900101-12345678",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "serialized": "{\"action\":\"create\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"employeeId\":\"22222222-2222-4222-8222-222222222222\",\"details\":{\"kind\":\"CAREER\",\"employer\":\"900101-12345678\",\"position\":\"담당\",\"from\":\"2016-01-01\",\"to\":\"2018-03-31\"},\"source\":\"EMPLOYEE_STATEMENT\"}"
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": "900101--1234567",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "output": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": "900101--1234567",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "serialized": "{\"action\":\"create\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"employeeId\":\"22222222-2222-4222-8222-222222222222\",\"details\":{\"kind\":\"CAREER\",\"employer\":\"900101--1234567\",\"position\":\"담당\",\"from\":\"2016-01-01\",\"to\":\"2018-03-31\"},\"source\":\"EMPLOYEE_STATEMENT\"}"
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": "a900101-1234567b",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "employer"
+     ],
+     "message": "식별번호를 입력할 수 없습니다."
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": "12345678901234",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "output": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": "12345678901234",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "serialized": "{\"action\":\"create\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"employeeId\":\"22222222-2222-4222-8222-222222222222\",\"details\":{\"kind\":\"CAREER\",\"employer\":\"12345678901234\",\"position\":\"담당\",\"from\":\"2016-01-01\",\"to\":\"2018-03-31\"},\"source\":\"EMPLOYEE_STATEMENT\"}"
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "output": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "serialized": "{\"action\":\"create\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"employeeId\":\"22222222-2222-4222-8222-222222222222\",\"details\":{\"kind\":\"CAREER\",\"employer\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"position\":\"담당\",\"from\":\"2016-01-01\",\"to\":\"2018-03-31\"},\"source\":\"EMPLOYEE_STATEMENT\"}"
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "employer"
+     ],
+     "message": "Too big: expected string to have <=100 characters"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": "9999999999999xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "employer"
+     ],
+     "message": "Too big: expected string to have <=100 characters"
+    },
+    {
+     "path": [
+      "details",
+      "employer"
+     ],
+     "message": "식별번호를 입력할 수 없습니다."
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": "   ",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "employer"
+     ],
+     "message": "Too small: expected string to have >=1 characters"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": " 가상 근무처 ",
+     "position": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "position"
+     ],
+     "message": "Too big: expected string to have <=100 characters"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": "900101-1234567",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2000-01-01"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "employer"
+     ],
+     "message": "식별번호를 입력할 수 없습니다."
+    },
+    {
+     "path": [
+      "details"
+     ],
+     "message": "종료일은 시작일 이후여야 합니다."
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": " 가상 근무처 ",
+     "position": "담당",
+     "from": "x",
+     "to": null
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "from"
+     ],
+     "message": "Invalid ISO date"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": " 가상 근무처 ",
+     "position": "담당",
+     "from": 1,
+     "to": "2000-01-01"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "from"
+     ],
+     "message": "Invalid input: expected string, received number"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": " 가상 근무처 ",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": 5
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "to"
+     ],
+     "message": "Invalid input: expected string, received number"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": " 가상 근무처 ",
+     "position": "담당",
+     "from": "2018-03-31😀",
+     "to": "2018-03-31￿"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "from"
+     ],
+     "message": "Invalid ISO date"
+    },
+    {
+     "path": [
+      "details",
+      "to"
+     ],
+     "message": "Invalid ISO date"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": "가900101 1234567나",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "employer"
+     ],
+     "message": "식별번호를 입력할 수 없습니다."
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": "900101-1234567 800101-1234567",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "employer"
+     ],
+     "message": "식별번호를 입력할 수 없습니다."
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "EDUCATION",
+     "school": " 대학 ",
+     "level": "BACHELOR",
+     "major": null,
+     "year": 2010
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "output": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "EDUCATION",
+     "school": "대학",
+     "level": "BACHELOR",
+     "major": null,
+     "year": 2010
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "serialized": "{\"action\":\"create\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"employeeId\":\"22222222-2222-4222-8222-222222222222\",\"details\":{\"kind\":\"EDUCATION\",\"school\":\"대학\",\"level\":\"BACHELOR\",\"major\":null,\"year\":2010},\"source\":\"EMPLOYEE_STATEMENT\"}"
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "EDUCATION",
+     "school": "대학",
+     "level": "PHD",
+     "major": " 전공 ",
+     "year": 1899
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "level"
+     ],
+     "message": "Invalid option: expected one of \"SECONDARY\"|\"ASSOCIATE\"|\"BACHELOR\"|\"MASTER\"|\"DOCTORATE\"|\"OTHER\""
+    },
+    {
+     "path": [
+      "details",
+      "year"
+     ],
+     "message": "Too small: expected number to be >=1900"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "EDUCATION",
+     "school": "대학",
+     "level": "MASTER",
+     "major": "",
+     "year": 2101
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "major"
+     ],
+     "message": "Too small: expected string to have >=1 characters"
+    },
+    {
+     "path": [
+      "details",
+      "year"
+     ],
+     "message": "Too big: expected number to be <=2100"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "EDUCATION",
+     "school": "대학",
+     "level": "MASTER",
+     "year": 2000.5
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "major"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [
+      "details",
+      "year"
+     ],
+     "message": "Invalid input: expected int, received number"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "EDUCATION",
+     "school": "대학",
+     "level": "MASTER",
+     "major": "9001011234567",
+     "year": "2000"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "major"
+     ],
+     "message": "식별번호를 입력할 수 없습니다."
+    },
+    {
+     "path": [
+      "details",
+      "year"
+     ],
+     "message": "Invalid input: expected number, received string"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CERTIFICATE",
+     "title": " 자격 ",
+     "issuer": "기관",
+     "date": "2020-01-01"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "output": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CERTIFICATE",
+     "title": "자격",
+     "issuer": "기관",
+     "date": "2020-01-01"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "serialized": "{\"action\":\"create\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"employeeId\":\"22222222-2222-4222-8222-222222222222\",\"details\":{\"kind\":\"CERTIFICATE\",\"title\":\"자격\",\"issuer\":\"기관\",\"date\":\"2020-01-01\"},\"source\":\"EMPLOYEE_STATEMENT\"}"
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CERTIFICATE",
+     "title": "",
+     "issuer": null,
+     "date": "2020-02-30"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "title"
+     ],
+     "message": "Too small: expected string to have >=1 characters"
+    },
+    {
+     "path": [
+      "details",
+      "issuer"
+     ],
+     "message": "Invalid input: expected string, received null"
+    },
+    {
+     "path": [
+      "details",
+      "date"
+     ],
+     "message": "Invalid ISO date"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "REWARD",
+     "title": "표창",
+     "issuer": "기관",
+     "date": "2020-01-01"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "output": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "REWARD",
+     "title": "표창",
+     "issuer": "기관",
+     "date": "2020-01-01"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "serialized": "{\"action\":\"create\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"employeeId\":\"22222222-2222-4222-8222-222222222222\",\"details\":{\"kind\":\"REWARD\",\"title\":\"표창\",\"issuer\":\"기관\",\"date\":\"2020-01-01\"},\"source\":\"EMPLOYEE_STATEMENT\"}"
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "REWARD",
+     "title": "표창",
+     "issuer": "기관",
+     "date": "2020-01-01",
+     "z": 1
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details"
+     ],
+     "message": "Unrecognized key: \"z\""
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "DISCIPLINE",
+     "measure": "WARNING",
+     "date": "2022-03-01"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "output": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "DISCIPLINE",
+     "measure": "WARNING",
+     "date": "2022-03-01"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "serialized": "{\"action\":\"create\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"employeeId\":\"22222222-2222-4222-8222-222222222222\",\"details\":{\"kind\":\"DISCIPLINE\",\"measure\":\"WARNING\",\"date\":\"2022-03-01\"},\"source\":\"EMPLOYEE_STATEMENT\"}"
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "DISCIPLINE",
+     "measure": "FIRE",
+     "date": "2022"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "measure"
+     ],
+     "message": "Invalid option: expected one of \"WARNING\"|\"REPRIMAND\"|\"SUSPENSION\"|\"OTHER\""
+    },
+    {
+     "path": [
+      "details",
+      "date"
+     ],
+     "message": "Invalid ISO date"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "EMERGENCY_CONTACT",
+     "relationship": "FAMILY",
+     "phone": "010-0000-0000"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "output": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "EMERGENCY_CONTACT",
+     "relationship": "FAMILY",
+     "phone": "01000000000"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "serialized": "{\"action\":\"create\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"employeeId\":\"22222222-2222-4222-8222-222222222222\",\"details\":{\"kind\":\"EMERGENCY_CONTACT\",\"relationship\":\"FAMILY\",\"phone\":\"01000000000\"},\"source\":\"EMPLOYEE_STATEMENT\"}"
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "EMERGENCY_CONTACT",
+     "relationship": "FRIEND",
+     "phone": " +82 10 1234 5678 "
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "output": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "EMERGENCY_CONTACT",
+     "relationship": "FRIEND",
+     "phone": "+821012345678"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "serialized": "{\"action\":\"create\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"employeeId\":\"22222222-2222-4222-8222-222222222222\",\"details\":{\"kind\":\"EMERGENCY_CONTACT\",\"relationship\":\"FRIEND\",\"phone\":\"+821012345678\"},\"source\":\"EMPLOYEE_STATEMENT\"}"
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "EMERGENCY_CONTACT",
+     "relationship": "OTHER",
+     "phone": "9001011234567"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "phone"
+     ],
+     "message": "식별번호를 입력할 수 없습니다."
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "EMERGENCY_CONTACT",
+     "relationship": "OTHER",
+     "phone": "900101-1234567"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "phone"
+     ],
+     "message": "식별번호를 입력할 수 없습니다."
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "EMERGENCY_CONTACT",
+     "relationship": "OTHER",
+     "phone": "+9001011234567"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "output": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "EMERGENCY_CONTACT",
+     "relationship": "OTHER",
+     "phone": "+9001011234567"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "serialized": "{\"action\":\"create\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"employeeId\":\"22222222-2222-4222-8222-222222222222\",\"details\":{\"kind\":\"EMERGENCY_CONTACT\",\"relationship\":\"OTHER\",\"phone\":\"+9001011234567\"},\"source\":\"EMPLOYEE_STATEMENT\"}"
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "EMERGENCY_CONTACT",
+     "relationship": "OTHER",
+     "phone": "1234567"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "phone"
+     ],
+     "message": "Invalid string: must match pattern /^\\+?[0-9]{8,15}$/"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "EMERGENCY_CONTACT",
+     "relationship": "OTHER",
+     "phone": "1234567890123456"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "phone"
+     ],
+     "message": "Invalid string: must match pattern /^\\+?[0-9]{8,15}$/"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "EMERGENCY_CONTACT",
+     "relationship": "OTHER",
+     "phone": "010.1234.5678"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "phone"
+     ],
+     "message": "Invalid string: must match pattern /^\\+?[0-9]{8,15}$/"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "EMERGENCY_CONTACT",
+     "relationship": "OTHER",
+     "phone": ""
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "phone"
+     ],
+     "message": "Invalid string: must match pattern /^\\+?[0-9]{8,15}$/"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "EMERGENCY_CONTACT",
+     "relationship": "OTHER",
+     "phone": 1012345678
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "phone"
+     ],
+     "message": "Invalid input: expected string, received number"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "EMERGENCY_CONTACT",
+     "relationship": "OTHER",
+     "phone": "010\t1234\t5678"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "phone"
+     ],
+     "message": "Invalid string: must match pattern /^\\+?[0-9]{8,15}$/"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "EMERGENCY_CONTACT",
+     "relationship": "OTHER",
+     "phone": "٠١٠١٢٣٤٥٦٧٨"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "phone"
+     ],
+     "message": "Invalid string: must match pattern /^\\+?[0-9]{8,15}$/"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "EMERGENCY_CONTACT",
+     "relationship": "AUNT"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "relationship"
+     ],
+     "message": "Invalid option: expected one of \"FAMILY\"|\"FRIEND\"|\"OTHER\""
+    },
+    {
+     "path": [
+      "details",
+      "phone"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "MILITARY",
+     "status": "COMPLETED"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "output": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "MILITARY",
+     "status": "COMPLETED"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "serialized": "{\"action\":\"create\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"employeeId\":\"22222222-2222-4222-8222-222222222222\",\"details\":{\"kind\":\"MILITARY\",\"status\":\"COMPLETED\"},\"source\":\"EMPLOYEE_STATEMENT\"}"
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "MILITARY",
+     "status": "COMPLETED",
+     "idNumber": "000000-0000000"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details"
+     ],
+     "message": "Unrecognized key: \"idNumber\""
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "MILITARY",
+     "status": "DONE"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "status"
+     ],
+     "message": "Invalid option: expected one of \"COMPLETED\"|\"IN_SERVICE\"|\"NOT_APPLICABLE\""
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": null,
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details"
+     ],
+     "message": "Invalid input: expected object, received null"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": [],
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details"
+     ],
+     "message": "Invalid input: expected object, received array"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": "CAREER",
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details"
+     ],
+     "message": "Invalid input: expected object, received string"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {},
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "kind"
+     ],
+     "message": "Invalid discriminator value. Expected 'CAREER' | 'EDUCATION' | 'CERTIFICATE' | 'REWARD' | 'DISCIPLINE' | 'EMERGENCY_CONTACT' | 'MILITARY'"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "career"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "kind"
+     ],
+     "message": "Invalid discriminator value. Expected 'CAREER' | 'EDUCATION' | 'CERTIFICATE' | 'REWARD' | 'DISCIPLINE' | 'EMERGENCY_CONTACT' | 'MILITARY'"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": 1
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "issues": [
+    {
+     "path": [
+      "details",
+      "kind"
+     ],
+     "message": "Invalid discriminator value. Expected 'CAREER' | 'EDUCATION' | 'CERTIFICATE' | 'REWARD' | 'DISCIPLINE' | 'EMERGENCY_CONTACT' | 'MILITARY'"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": " 가상 근무처 ",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "X"
+   },
+   "issues": [
+    {
+     "path": [
+      "source"
+     ],
+     "message": "Invalid option: expected one of \"EMPLOYEE_STATEMENT\"|\"HR_RECORD\"|\"ISSUER_CONFIRMATION\""
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": " 가상 근무처 ",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    }
+   },
+   "issues": [
+    {
+     "path": [
+      "source"
+     ],
+     "message": "Invalid option: expected one of \"EMPLOYEE_STATEMENT\"|\"HR_RECORD\"|\"ISSUER_CONFIRMATION\""
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "details": {
+     "kind": "CAREER",
+     "employer": " 가상 근무처 ",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "output": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "details": {
+     "kind": "CAREER",
+     "employer": "가상 근무처",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT"
+   },
+   "serialized": "{\"action\":\"create\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"employeeId\":\"11111111-1111-4111-8111-111111111111\",\"details\":{\"kind\":\"CAREER\",\"employer\":\"가상 근무처\",\"position\":\"담당\",\"from\":\"2016-01-01\",\"to\":\"2018-03-31\"},\"source\":\"EMPLOYEE_STATEMENT\"}"
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": " 가상 근무처 ",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT",
+    "recordId": "11111111-1111-4111-8111-111111111111"
+   },
+   "issues": [
+    {
+     "path": [],
+     "message": "Unrecognized key: \"recordId\""
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "create",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "employeeId": "22222222-2222-4222-8222-222222222222",
+    "details": {
+     "kind": "CAREER",
+     "employer": " 가상 근무처 ",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "EMPLOYEE_STATEMENT",
+    "rowVersion": 1
+   },
+   "issues": [
+    {
+     "path": [],
+     "message": "Unrecognized key: \"rowVersion\""
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "update",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "recordId": "22222222-2222-4222-8222-222222222222",
+    "rowVersion": 1,
+    "details": {
+     "kind": "CAREER",
+     "employer": " 가상 근무처 ",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "HR_RECORD"
+   },
+   "output": {
+    "action": "update",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "recordId": "22222222-2222-4222-8222-222222222222",
+    "rowVersion": 1,
+    "details": {
+     "kind": "CAREER",
+     "employer": "가상 근무처",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "HR_RECORD"
+   },
+   "serialized": "{\"action\":\"update\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"recordId\":\"22222222-2222-4222-8222-222222222222\",\"rowVersion\":1,\"details\":{\"kind\":\"CAREER\",\"employer\":\"가상 근무처\",\"position\":\"담당\",\"from\":\"2016-01-01\",\"to\":\"2018-03-31\"},\"source\":\"HR_RECORD\"}"
+  },
+  {
+   "input": {
+    "action": "update",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "recordId": "22222222-2222-4222-8222-222222222222",
+    "rowVersion": 0,
+    "details": {
+     "kind": "CAREER",
+     "employer": " 가상 근무처 ",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "HR_RECORD"
+   },
+   "issues": [
+    {
+     "path": [
+      "rowVersion"
+     ],
+     "message": "Too small: expected number to be >0"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "update",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "rowVersion": 1,
+    "details": {
+     "kind": "CAREER",
+     "employer": " 가상 근무처 ",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2018-03-31"
+    },
+    "source": "HR_RECORD"
+   },
+   "issues": [
+    {
+     "path": [
+      "recordId"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "update",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "recordId": "22222222-2222-4222-8222-222222222222",
+    "rowVersion": 1,
+    "details": {
+     "kind": "MILITARY",
+     "status": "IN_SERVICE"
+    },
+    "source": "HR_RECORD"
+   },
+   "output": {
+    "action": "update",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "recordId": "22222222-2222-4222-8222-222222222222",
+    "rowVersion": 1,
+    "details": {
+     "kind": "MILITARY",
+     "status": "IN_SERVICE"
+    },
+    "source": "HR_RECORD"
+   },
+   "serialized": "{\"action\":\"update\",\"requestId\":\"11111111-1111-4111-8111-111111111111\",\"recordId\":\"22222222-2222-4222-8222-222222222222\",\"rowVersion\":1,\"details\":{\"kind\":\"MILITARY\",\"status\":\"IN_SERVICE\"},\"source\":\"HR_RECORD\"}"
+  },
+  {
+   "input": {
+    "action": "update",
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "recordId": "22222222-2222-4222-8222-222222222222",
+    "rowVersion": 1,
+    "details": {
+     "kind": "CAREER",
+     "employer": " 가상 근무처 ",
+     "position": "담당",
+     "from": "2016-01-01",
+     "to": "2000-01-01"
+    },
+    "source": "HR_RECORD",
+    "employeeId": "11111111-1111-4111-8111-111111111111"
+   },
+   "issues": [
+    {
+     "path": [
+      "details"
+     ],
+     "message": "종료일은 시작일 이후여야 합니다."
+    },
+    {
+     "path": [],
+     "message": "Unrecognized key: \"employeeId\""
+    }
+   ]
+  },
+  {
+   "input": {
+    "action": "update",
+    "z": 1,
+    "details": null,
+    "requestId": "x"
+   },
+   "issues": [
+    {
+     "path": [
+      "requestId"
+     ],
+     "message": "Invalid UUID"
+    },
+    {
+     "path": [
+      "recordId"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [
+      "rowVersion"
+     ],
+     "message": "Invalid input: expected number, received undefined"
+    },
+    {
+     "path": [
+      "details"
+     ],
+     "message": "Invalid input: expected object, received null"
+    },
+    {
+     "path": [
+      "source"
+     ],
+     "message": "Invalid option: expected one of \"EMPLOYEE_STATEMENT\"|\"HR_RECORD\"|\"ISSUER_CONFIRMATION\""
+    },
+    {
+     "path": [],
+     "message": "Unrecognized key: \"z\""
+    }
+   ]
+  }
+ ],
+ "personnelQuery": [
+  {
+   "input": {},
+   "output": {
+    "view": "self",
+    "employee": "",
+    "kind": "CAREER",
+    "page": 1
+   },
+   "serialized": "{\"view\":\"self\",\"employee\":\"\",\"kind\":\"CAREER\",\"page\":1}"
+  },
+  {
+   "input": {
+    "view": "manage"
+   },
+   "output": {
+    "view": "manage",
+    "employee": "",
+    "kind": "CAREER",
+    "page": 1
+   },
+   "serialized": "{\"view\":\"manage\",\"employee\":\"\",\"kind\":\"CAREER\",\"page\":1}"
+  },
+  {
+   "input": {
+    "view": "self"
+   },
+   "output": {
+    "view": "self",
+    "employee": "",
+    "kind": "CAREER",
+    "page": 1
+   },
+   "serialized": "{\"view\":\"self\",\"employee\":\"\",\"kind\":\"CAREER\",\"page\":1}"
+  },
+  {
+   "input": {
+    "view": "MANAGE"
+   },
+   "issues": [
+    {
+     "path": [
+      "view"
+     ],
+     "message": "Invalid option: expected one of \"self\"|\"manage\""
+    }
+   ]
+  },
+  {
+   "input": {
+    "view": ""
+   },
+   "issues": [
+    {
+     "path": [
+      "view"
+     ],
+     "message": "Invalid option: expected one of \"self\"|\"manage\""
+    }
+   ]
+  },
+  {
+   "input": {
+    "kind": "DISCIPLINE"
+   },
+   "output": {
+    "view": "self",
+    "employee": "",
+    "kind": "DISCIPLINE",
+    "page": 1
+   },
+   "serialized": "{\"view\":\"self\",\"employee\":\"\",\"kind\":\"DISCIPLINE\",\"page\":1}"
+  },
+  {
+   "input": {
+    "kind": "career"
+   },
+   "issues": [
+    {
+     "path": [
+      "kind"
+     ],
+     "message": "Invalid option: expected one of \"CAREER\"|\"EDUCATION\"|\"CERTIFICATE\"|\"REWARD\"|\"DISCIPLINE\"|\"EMERGENCY_CONTACT\"|\"MILITARY\""
+    }
+   ]
+  },
+  {
+   "input": {
+    "kind": ""
+   },
+   "issues": [
+    {
+     "path": [
+      "kind"
+     ],
+     "message": "Invalid option: expected one of \"CAREER\"|\"EDUCATION\"|\"CERTIFICATE\"|\"REWARD\"|\"DISCIPLINE\"|\"EMERGENCY_CONTACT\"|\"MILITARY\""
+    }
+   ]
+  },
+  {
+   "input": {
+    "employee": " 사원 "
+   },
+   "output": {
+    "view": "self",
+    "employee": "사원",
+    "kind": "CAREER",
+    "page": 1
+   },
+   "serialized": "{\"view\":\"self\",\"employee\":\"사원\",\"kind\":\"CAREER\",\"page\":1}"
+  },
+  {
+   "input": {
+    "employee": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가"
+   },
+   "issues": [
+    {
+     "path": [
+      "employee"
+     ],
+     "message": "Too big: expected string to have <=80 characters"
+    }
+   ]
+  },
+  {
+   "input": {
+    "employeeId": "11111111-1111-4111-8111-111111111111"
+   },
+   "output": {
+    "view": "self",
+    "employee": "",
+    "employeeId": "11111111-1111-4111-8111-111111111111",
+    "kind": "CAREER",
+    "page": 1
+   },
+   "serialized": "{\"view\":\"self\",\"employee\":\"\",\"employeeId\":\"11111111-1111-4111-8111-111111111111\",\"kind\":\"CAREER\",\"page\":1}"
+  },
+  {
+   "input": {
+    "employeeId": "x"
+   },
+   "issues": [
+    {
+     "path": [
+      "employeeId"
+     ],
+     "message": "Invalid UUID"
+    }
+   ]
+  },
+  {
+   "input": {
+    "page": ""
+   },
+   "issues": [
+    {
+     "path": [
+      "page"
+     ],
+     "message": "Too small: expected number to be >=1"
+    }
+   ]
+  },
+  {
+   "input": {
+    "page": "0"
+   },
+   "issues": [
+    {
+     "path": [
+      "page"
+     ],
+     "message": "Too small: expected number to be >=1"
+    }
+   ]
+  },
+  {
+   "input": {
+    "page": "2"
+   },
+   "output": {
+    "view": "self",
+    "employee": "",
+    "kind": "CAREER",
+    "page": 2
+   },
+   "serialized": "{\"view\":\"self\",\"employee\":\"\",\"kind\":\"CAREER\",\"page\":2}"
+  },
+  {
+   "input": {
+    "page": "10000"
+   },
+   "output": {
+    "view": "self",
+    "employee": "",
+    "kind": "CAREER",
+    "page": 10000
+   },
+   "serialized": "{\"view\":\"self\",\"employee\":\"\",\"kind\":\"CAREER\",\"page\":10000}"
+  },
+  {
+   "input": {
+    "page": "10001"
+   },
+   "issues": [
+    {
+     "path": [
+      "page"
+     ],
+     "message": "Too big: expected number to be <=10000"
+    }
+   ]
+  },
+  {
+   "input": {
+    "page": "1.5"
+   },
+   "issues": [
+    {
+     "path": [
+      "page"
+     ],
+     "message": "Invalid input: expected int, received number"
+    }
+   ]
+  },
+  {
+   "input": {
+    "page": "x"
+   },
+   "issues": [
+    {
+     "path": [
+      "page"
+     ],
+     "message": "Invalid input: expected number, received NaN"
+    }
+   ]
+  },
+  {
+   "input": {
+    "page": "-1e20"
+   },
+   "issues": [
+    {
+     "path": [
+      "page"
+     ],
+     "message": "Too small: expected int to be >=-9007199254740991"
+    },
+    {
+     "path": [
+      "page"
+     ],
+     "message": "Too small: expected number to be >=1"
+    }
+   ]
+  },
+  {
+   "input": {
+    "page": "1e20"
+   },
+   "issues": [
+    {
+     "path": [
+      "page"
+     ],
+     "message": "Too big: expected int to be <=9007199254740991"
+    },
+    {
+     "path": [
+      "page"
+     ],
+     "message": "Too big: expected number to be <=10000"
+    }
+   ]
+  },
+  {
+   "input": {
+    "page": " 0b11 "
+   },
+   "output": {
+    "view": "self",
+    "employee": "",
+    "kind": "CAREER",
+    "page": 3
+   },
+   "serialized": "{\"view\":\"self\",\"employee\":\"\",\"kind\":\"CAREER\",\"page\":3}"
+  },
+  {
+   "input": {
+    "extra": "x"
+   },
+   "output": {
+    "view": "self",
+    "employee": "",
+    "kind": "CAREER",
+    "page": 1
+   },
+   "serialized": "{\"view\":\"self\",\"employee\":\"\",\"kind\":\"CAREER\",\"page\":1}"
+  },
+  {
+   "input": {
+    "view": "x",
+    "employee": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가",
+    "employeeId": "x",
+    "kind": "x",
+    "page": "0"
+   },
+   "issues": [
+    {
+     "path": [
+      "view"
+     ],
+     "message": "Invalid option: expected one of \"self\"|\"manage\""
+    },
+    {
+     "path": [
+      "employee"
+     ],
+     "message": "Too big: expected string to have <=80 characters"
+    },
+    {
+     "path": [
+      "employeeId"
+     ],
+     "message": "Invalid UUID"
+    },
+    {
+     "path": [
+      "kind"
+     ],
+     "message": "Invalid option: expected one of \"CAREER\"|\"EDUCATION\"|\"CERTIFICATE\"|\"REWARD\"|\"DISCIPLINE\"|\"EMERGENCY_CONTACT\"|\"MILITARY\""
+    },
+    {
+     "path": [
+      "page"
+     ],
+     "message": "Too small: expected number to be >=1"
+    }
+   ]
+  }
+ ]
+}

@@ -244,6 +244,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/hr-register": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["hrRegisterRead"];
+    put?: never;
+    post: operations["saveHrRegister"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/mail": {
     parameters: {
       query?: never;
@@ -398,6 +414,22 @@ export interface paths {
     get: operations["organizationOverview"];
     put?: never;
     post: operations["updateOrganization"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/personnel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["personnelRead"];
+    put?: never;
+    post: operations["changePersonnel"];
     delete?: never;
     options?: never;
     head?: never;
@@ -903,6 +935,84 @@ export interface components {
       receipt: string;
       title: string;
     };
+    HrAppointment: {
+      after: components["schemas"]["HrAssignment"];
+      before: components["schemas"]["HrAssignment"];
+      /** Format: date */
+      effectiveDate: string;
+      /** Format: uuid */
+      id: string;
+      reason: string;
+    };
+    HrAssignment: {
+      grade: string;
+      /** Format: uuid */
+      orgId: string;
+      orgName: string;
+      position: string;
+    };
+    HrBasis: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      kind: string;
+      name: string;
+    };
+    HrEmployee: {
+      assignment: components["schemas"]["HrAssignment"];
+      employeeNo: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      /** Format: int32 */
+      rowVersion: number;
+    };
+    HrOrganization: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    HrRegister: {
+      basis: components["schemas"]["HrBasis"][];
+      /** Format: date */
+      effectiveDate: string;
+      employees: components["schemas"]["HrEmployee"][];
+      hasNextHistoryPage: boolean;
+      history: components["schemas"]["HrAppointment"][];
+      organizations: components["schemas"]["HrOrganization"][];
+      selected?: null | components["schemas"]["HrEmployee"];
+    };
+    HrRegisterCommand:
+      | {
+          /** @enum {string} */
+          action: "createBasis";
+          code: string;
+          kind: string;
+          name: string;
+          /** Format: uuid */
+          requestId: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "applyAppointment";
+          /** Format: date */
+          effectiveDate: string;
+          /** Format: uuid */
+          employeeId: string;
+          /** Format: uuid */
+          gradeId?: string | null;
+          /** Format: uuid */
+          orgId: string;
+          /** Format: uuid */
+          positionId?: string | null;
+          /** Format: uuid */
+          reasonId: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        };
     MailCompose: {
       body: string;
       inReplyTo?: string | null;
@@ -1111,6 +1221,133 @@ export interface components {
       | "purchase.request"
       | "purchase.order.create"
       | "approval.decide";
+    PersonnelCommand:
+      | {
+          /** @enum {string} */
+          action: "create";
+          details: components["schemas"]["PersonnelDetails"];
+          /** Format: uuid */
+          employeeId: string;
+          /** Format: uuid */
+          requestId: string;
+          source: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "update";
+          details: components["schemas"]["PersonnelDetails"];
+          /** Format: uuid */
+          recordId: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+          source: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "approve";
+          /** Format: uuid */
+          recordId: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        }
+      | {
+          /** @enum {string} */
+          action: "discard";
+          /** Format: uuid */
+          recordId: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        };
+    PersonnelDetails:
+      | {
+          employer: string;
+          /** Format: date */
+          from: string;
+          /** @enum {string} */
+          kind: "CAREER";
+          position: string;
+          /** Format: date */
+          to?: string | null;
+        }
+      | {
+          /** @enum {string} */
+          kind: "EDUCATION";
+          level: string;
+          major?: string | null;
+          school: string;
+          /** Format: int64 */
+          year: number;
+        }
+      | {
+          /** Format: date */
+          date: string;
+          issuer: string;
+          /** @enum {string} */
+          kind: "CERTIFICATE";
+          title: string;
+        }
+      | {
+          /** Format: date */
+          date: string;
+          issuer: string;
+          /** @enum {string} */
+          kind: "REWARD";
+          title: string;
+        }
+      | {
+          /** Format: date */
+          date: string;
+          /** @enum {string} */
+          kind: "DISCIPLINE";
+          measure: string;
+        }
+      | {
+          /** @enum {string} */
+          kind: "EMERGENCY_CONTACT";
+          phone: string;
+          relationship: string;
+        }
+      | {
+          /** @enum {string} */
+          kind: "MILITARY";
+          status: string;
+        };
+    PersonnelEmployee: {
+      employeeNo: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      orgName: string;
+    };
+    PersonnelOverview: {
+      allowedKinds: string[];
+      canChange: boolean;
+      canManage: boolean;
+      canSelf: boolean;
+      employees: components["schemas"]["PersonnelEmployee"][];
+      hasNextPage: boolean;
+      kind: string;
+      records: components["schemas"]["PersonnelRecord"][];
+      selected?: null | components["schemas"]["PersonnelEmployee"];
+      view: string;
+    };
+    PersonnelRecord: {
+      approvedAt?: string | null;
+      details: components["schemas"]["PersonnelDetails"];
+      /** Format: uuid */
+      id: string;
+      kind: string;
+      /** Format: int32 */
+      rowVersion: number;
+      source: string;
+      status: string;
+    };
     ProjectAction:
       | {
           /** @enum {string} */
@@ -2440,6 +2677,148 @@ export interface operations {
       };
     };
   };
+  hrRegisterRead: {
+    parameters: {
+      query?: {
+        employee?: string;
+        employeeId?: string;
+        historyPage?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HrRegister"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  saveHrRegister: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["HrRegisterCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
   listMail: {
     parameters: {
       query?: {
@@ -3308,6 +3687,150 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["OrganizationUpdateReply"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  personnelRead: {
+    parameters: {
+      query?: {
+        view?: string;
+        employee?: string;
+        employeeId?: string;
+        kind?: string;
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PersonnelOverview"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  changePersonnel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PersonnelCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
         };
       };
       401: {

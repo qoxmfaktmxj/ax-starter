@@ -3,11 +3,14 @@
 //! Task 4.1), 조직도와 조직개편(`/api/org-master/chart`, `/api/org-master/reorganizations`, Task 4.2)이 있다.
 //! 사원 단건 조회는 첨부(Task 3.4)가 먼저 옮겼고, 사원 목록 조회와 일괄 저장(`/api/employees/*`)은 Task 4.3이다.
 //! 사원 등록 기본급은 [`ports::PayrollSalaryPort`]로 부른다(구현은 ax-pay, 주입은 ax-server).
+//! 인사 기준과 발령(`/api/hr-register`), 인사기록카드(`/api/personnel`)는 Task 4.4다.
 
 mod common;
 pub mod employees;
+pub mod hr_register;
 pub mod org_master;
 pub mod organization;
+pub mod personnel;
 pub mod reorganization;
 
 pub use employees::ports;
@@ -31,4 +34,6 @@ where
         .merge(org_master::router())
         .merge(reorganization::router())
         .merge(employees::router())
+        .merge(hr_register::router())
+        .merge(personnel::router())
 }

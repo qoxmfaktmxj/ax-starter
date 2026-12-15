@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- hr-register/service.ts:356-364. 충돌(같은 구분의 코드)이면 행이 없다.\nINSERT INTO \"hr_basis\" (\"kind\", \"code\", \"name\")\nVALUES ($1::text::\"hr_basis_kind\", $2, $3)\nON CONFLICT DO NOTHING\nRETURNING \"id\"\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Varchar",
+        "Varchar"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "33d992f4e72b6078e84917506eda8bcf03913bb03c7025a6ced2c9c0f01ae4d1"
+}

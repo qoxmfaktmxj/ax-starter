@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- hr-register/service.ts:289-297. 발령 뒤 사원의 조직, 직책, 행 버전.\nUPDATE \"employees\"\nSET \"org_id\" = $2, \"position\" = $3, \"row_version\" = $4, \"updated_at\" = $5\nWHERE \"id\" = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Varchar",
+        "Int4",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9d40b278c6d3e503741dbdaf3424152ce53c532341199e1eb574fee0692dc108"
+}

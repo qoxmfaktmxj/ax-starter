@@ -1,0 +1,58 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- hr-register/service.ts:116-133. $1은 likeContains 패턴이다. 삭제한 사원은 빼고 사번 순 50명.\nSELECT \"employees\".\"id\", \"employees\".\"employee_no\", \"employees\".\"name\", \"employees\".\"row_version\",\n       \"employees\".\"org_id\", \"organizations\".\"name\" AS \"org_name!\", \"employees\".\"position\"\nFROM \"employees\"\nINNER JOIN \"organizations\" ON \"organizations\".\"id\" = \"employees\".\"org_id\"\nWHERE \"employees\".\"deleted_at\" IS NULL\n  AND (\"employees\".\"employee_no\" ILIKE $1 OR \"employees\".\"name\" ILIKE $1)\nORDER BY \"employees\".\"employee_no\"\nLIMIT 50\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_no",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 4,
+        "name": "org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "org_name!",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "position",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "83b009ce43f786eb25e15cc56cc5c19d0775a8085628c250707bcae89deb00d9"
+}

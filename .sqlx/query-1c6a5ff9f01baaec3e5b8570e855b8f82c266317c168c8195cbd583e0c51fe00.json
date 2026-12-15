@@ -1,0 +1,58 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- hr-register/service.ts:191-199. 발령 대상 사원(삭제하지 않은 사원)을 사원 행만 잠근다.\nSELECT \"employees\".\"id\", \"employees\".\"row_version\", \"employees\".\"hire_date\",\n       \"employees\".\"status\", \"employees\".\"org_id\", \"organizations\".\"name\" AS \"org_name!\",\n       \"employees\".\"position\"\nFROM \"employees\"\nINNER JOIN \"organizations\" ON \"organizations\".\"id\" = \"employees\".\"org_id\"\nWHERE \"employees\".\"id\" = $1 AND \"employees\".\"deleted_at\" IS NULL\nFOR UPDATE OF \"employees\"\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "hire_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 3,
+        "name": "status",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "org_name!",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "position",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "1c6a5ff9f01baaec3e5b8570e855b8f82c266317c168c8195cbd583e0c51fe00"
+}

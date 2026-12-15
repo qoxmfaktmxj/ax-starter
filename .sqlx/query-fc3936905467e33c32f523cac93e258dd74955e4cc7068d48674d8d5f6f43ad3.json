@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- hr-register/service.ts:250-259. 발령 사유, 직급, 직책 기준.\nSELECT \"id\", \"kind\"::text AS \"kind!\", \"name\"\nFROM \"hr_basis\"\nWHERE \"id\" = ANY($1)\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "kind!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      false
+    ]
+  },
+  "hash": "fc3936905467e33c32f523cac93e258dd74955e4cc7068d48674d8d5f6f43ad3"
+}

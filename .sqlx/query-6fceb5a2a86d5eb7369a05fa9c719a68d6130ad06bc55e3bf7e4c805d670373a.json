@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- personnel/service.ts:261-272. 상태는 기본값 DRAFT다.\nINSERT INTO \"personnel_records\" (\"employee_id\", \"kind\", \"details\", \"source\", \"created_by\")\nVALUES ($1, $2::text::\"personnel_record_kind\", $3, $4, $5)\nRETURNING \"id\"\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Jsonb",
+        "Varchar",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "6fceb5a2a86d5eb7369a05fa9c719a68d6130ad06bc55e3bf7e4c805d670373a"
+}

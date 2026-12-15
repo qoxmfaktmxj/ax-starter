@@ -1,0 +1,48 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- hr-register/service.ts:66-82 historyQuery. 발령 이력(시행일, 적용 시각, id 내림차순).\nSELECT \"id\", \"effective_date\", \"reason\", \"before_assignment\", \"after_assignment\"\nFROM \"hr_appointments\"\nWHERE \"employee_id\" = $1\nORDER BY \"effective_date\" DESC, \"applied_at\" DESC, \"id\" DESC\nLIMIT $2 OFFSET $3\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "effective_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 2,
+        "name": "reason",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "before_assignment",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 4,
+        "name": "after_assignment",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "4a9ce836b7fce8055098b0c0f323009298a0e093494e98dda59728645f1c8296"
+}

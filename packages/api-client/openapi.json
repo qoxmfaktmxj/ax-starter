@@ -1039,6 +1039,163 @@
         "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
     },
+    "/api/hr-register": {
+      "get": {
+        "tags": ["hr-register"],
+        "operationId": "hrRegisterRead",
+        "parameters": [
+          {
+            "name": "employee",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "maxLength": 80 }
+          },
+          {
+            "name": "employeeId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "historyPage",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100000,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HrRegister" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["hr-register"],
+        "operationId": "saveHrRegister",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/HrRegisterCommand" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": { "application/json": { "schema": {} } }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/mail": {
       "get": {
         "tags": ["mail"],
@@ -1932,6 +2089,175 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/personnel": {
+      "get": {
+        "tags": ["personnel"],
+        "operationId": "personnelRead",
+        "parameters": [
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "employee",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "maxLength": 80 }
+          },
+          {
+            "name": "employeeId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 10000,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PersonnelOverview" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["personnel"],
+        "operationId": "changePersonnel",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PersonnelCommand" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": { "application/json": { "schema": {} } }
           },
           "401": {
             "description": "",
@@ -2958,6 +3284,136 @@
           "title": { "type": "string" }
         }
       },
+      "HrAppointment": {
+        "type": "object",
+        "required": ["id", "effectiveDate", "reason", "before", "after"],
+        "properties": {
+          "after": { "$ref": "#/components/schemas/HrAssignment" },
+          "before": { "$ref": "#/components/schemas/HrAssignment" },
+          "effectiveDate": { "type": "string", "format": "date" },
+          "id": { "type": "string", "format": "uuid" },
+          "reason": { "type": "string" }
+        }
+      },
+      "HrAssignment": {
+        "type": "object",
+        "required": ["orgId", "orgName", "position", "grade"],
+        "properties": {
+          "grade": { "type": "string" },
+          "orgId": { "type": "string", "format": "uuid" },
+          "orgName": { "type": "string" },
+          "position": { "type": "string" }
+        }
+      },
+      "HrBasis": {
+        "type": "object",
+        "required": ["id", "kind", "code", "name"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "kind": { "type": "string" },
+          "name": { "type": "string" }
+        }
+      },
+      "HrEmployee": {
+        "type": "object",
+        "required": ["id", "employeeNo", "name", "rowVersion", "assignment"],
+        "properties": {
+          "assignment": { "$ref": "#/components/schemas/HrAssignment" },
+          "employeeNo": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" }
+        }
+      },
+      "HrOrganization": {
+        "type": "object",
+        "required": ["id", "code", "name"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "HrRegister": {
+        "type": "object",
+        "required": [
+          "effectiveDate",
+          "basis",
+          "organizations",
+          "employees",
+          "history",
+          "hasNextHistoryPage"
+        ],
+        "properties": {
+          "basis": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/HrBasis" }
+          },
+          "effectiveDate": { "type": "string", "format": "date" },
+          "employees": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/HrEmployee" }
+          },
+          "hasNextHistoryPage": { "type": "boolean" },
+          "history": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/HrAppointment" }
+          },
+          "organizations": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/HrOrganization" }
+          },
+          "selected": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/HrEmployee" }
+            ]
+          }
+        }
+      },
+      "HrRegisterCommand": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["requestId", "kind", "code", "name", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["createBasis"] },
+              "code": { "type": "string" },
+              "kind": { "type": "string" },
+              "name": { "type": "string" },
+              "requestId": { "type": "string", "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "requestId",
+              "employeeId",
+              "rowVersion",
+              "effectiveDate",
+              "orgId",
+              "reasonId",
+              "action"
+            ],
+            "properties": {
+              "action": { "type": "string", "enum": ["applyAppointment"] },
+              "effectiveDate": { "type": "string", "format": "date" },
+              "employeeId": { "type": "string", "format": "uuid" },
+              "gradeId": { "type": ["string", "null"], "format": "uuid" },
+              "orgId": { "type": "string", "format": "uuid" },
+              "positionId": { "type": ["string", "null"], "format": "uuid" },
+              "reasonId": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          }
+        ]
+      },
       "MailCompose": {
         "type": "object",
         "required": ["requestId", "recipient", "subject", "body"],
@@ -3314,6 +3770,210 @@
           "purchase.order.create",
           "approval.decide"
         ]
+      },
+      "PersonnelCommand": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "requestId",
+              "employeeId",
+              "details",
+              "source",
+              "action"
+            ],
+            "properties": {
+              "action": { "type": "string", "enum": ["create"] },
+              "details": { "$ref": "#/components/schemas/PersonnelDetails" },
+              "employeeId": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" },
+              "source": { "type": "string" }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "requestId",
+              "recordId",
+              "rowVersion",
+              "details",
+              "source",
+              "action"
+            ],
+            "properties": {
+              "action": { "type": "string", "enum": ["update"] },
+              "details": { "$ref": "#/components/schemas/PersonnelDetails" },
+              "recordId": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              },
+              "source": { "type": "string" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["requestId", "recordId", "rowVersion", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["approve"] },
+              "recordId": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["requestId", "recordId", "rowVersion", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["discard"] },
+              "recordId": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          }
+        ]
+      },
+      "PersonnelDetails": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["employer", "position", "from", "kind"],
+            "properties": {
+              "employer": { "type": "string" },
+              "from": { "type": "string", "format": "date" },
+              "kind": { "type": "string", "enum": ["CAREER"] },
+              "position": { "type": "string" },
+              "to": { "type": ["string", "null"], "format": "date" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["school", "level", "year", "kind"],
+            "properties": {
+              "kind": { "type": "string", "enum": ["EDUCATION"] },
+              "level": { "type": "string" },
+              "major": { "type": ["string", "null"] },
+              "school": { "type": "string" },
+              "year": { "type": "integer", "format": "int64" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["title", "issuer", "date", "kind"],
+            "properties": {
+              "date": { "type": "string", "format": "date" },
+              "issuer": { "type": "string" },
+              "kind": { "type": "string", "enum": ["CERTIFICATE"] },
+              "title": { "type": "string" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["title", "issuer", "date", "kind"],
+            "properties": {
+              "date": { "type": "string", "format": "date" },
+              "issuer": { "type": "string" },
+              "kind": { "type": "string", "enum": ["REWARD"] },
+              "title": { "type": "string" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["measure", "date", "kind"],
+            "properties": {
+              "date": { "type": "string", "format": "date" },
+              "kind": { "type": "string", "enum": ["DISCIPLINE"] },
+              "measure": { "type": "string" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["relationship", "phone", "kind"],
+            "properties": {
+              "kind": { "type": "string", "enum": ["EMERGENCY_CONTACT"] },
+              "phone": { "type": "string" },
+              "relationship": { "type": "string" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["status", "kind"],
+            "properties": {
+              "kind": { "type": "string", "enum": ["MILITARY"] },
+              "status": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "PersonnelEmployee": {
+        "type": "object",
+        "required": ["id", "employeeNo", "name", "orgName"],
+        "properties": {
+          "employeeNo": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "orgName": { "type": "string" }
+        }
+      },
+      "PersonnelOverview": {
+        "type": "object",
+        "required": [
+          "view",
+          "canManage",
+          "canSelf",
+          "allowedKinds",
+          "kind",
+          "employees",
+          "records",
+          "hasNextPage",
+          "canChange"
+        ],
+        "properties": {
+          "allowedKinds": { "type": "array", "items": { "type": "string" } },
+          "canChange": { "type": "boolean" },
+          "canManage": { "type": "boolean" },
+          "canSelf": { "type": "boolean" },
+          "employees": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PersonnelEmployee" }
+          },
+          "hasNextPage": { "type": "boolean" },
+          "kind": { "type": "string" },
+          "records": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PersonnelRecord" }
+          },
+          "selected": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/PersonnelEmployee" }
+            ]
+          },
+          "view": { "type": "string" }
+        }
+      },
+      "PersonnelRecord": {
+        "type": "object",
+        "required": ["id", "kind", "details", "source", "status", "rowVersion"],
+        "properties": {
+          "approvedAt": { "type": ["string", "null"] },
+          "details": { "$ref": "#/components/schemas/PersonnelDetails" },
+          "id": { "type": "string", "format": "uuid" },
+          "kind": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "source": { "type": "string" },
+          "status": { "type": "string" }
+        }
       },
       "ProjectAction": {
         "oneOf": [

@@ -1,0 +1,62 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- personnel/service.ts:149-176. $3이 참이면(본인 보기) 승인한 기록만. 승인 시각은 JS Date처럼 밀리초다.\nSELECT \"id\", \"kind\"::text AS \"kind!\", \"details\", \"source\", \"status\"::text AS \"status!\", \"row_version\",\n       floor(extract(epoch FROM \"approved_at\") * 1000)::int8 AS \"approved_ms\"\nFROM \"personnel_records\"\nWHERE \"employee_id\" = $1 AND \"kind\" = $2::text::\"personnel_record_kind\"\n  AND (NOT $3::bool OR \"status\" = 'APPROVED')\nORDER BY \"created_at\" DESC, \"id\" DESC\nLIMIT $4 OFFSET $5\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "kind!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "details",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 3,
+        "name": "source",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "status!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 6,
+        "name": "approved_ms",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      false,
+      false,
+      null,
+      false,
+      null
+    ]
+  },
+  "hash": "7951bd8eea2a57e055b68ba5761237b3acf2db4c55b19ab54076e959865e4b46"
+}

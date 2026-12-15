@@ -1,0 +1,47 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- personnel/service.ts:92-105. 본인 사원(계정의 조직에 속한 재직 사원).\nSELECT \"employees\".\"id\", \"employees\".\"employee_no\", \"employees\".\"name\",\n       \"organizations\".\"name\" AS \"org_name!\", \"employees\".\"status\"\nFROM \"employees\"\nINNER JOIN \"organizations\" ON \"organizations\".\"id\" = \"employees\".\"org_id\"\nWHERE \"employees\".\"id\" = $1 AND \"employees\".\"org_id\" = $2\n  AND \"employees\".\"status\" = 'ACTIVE' AND \"employees\".\"deleted_at\" IS NULL\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_no",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "org_name!",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "status",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "4def41c9c2c2631a6d9e3fbb0000bae6fb946fc3073a7a9f163ee2a08d3b298e"
+}

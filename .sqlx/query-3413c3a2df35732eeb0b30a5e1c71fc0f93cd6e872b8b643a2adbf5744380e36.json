@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- personnel/service.ts:247-251. 기록 대상 사원(삭제하지 않은 사원).\nSELECT \"id\", \"status\"\nFROM \"employees\"\nWHERE \"id\" = $1 AND \"deleted_at\" IS NULL\nFOR UPDATE\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "status",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "3413c3a2df35732eeb0b30a5e1c71fc0f93cd6e872b8b643a2adbf5744380e36"
+}
