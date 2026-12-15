@@ -1618,3 +1618,32 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - `db::begin`: `tokio::spawn` 대신 `layers::spawn_in_request`(요청 ID)와 `in_current_span`(추적 span)을 쓴다. 작업 패닉(JoinError)은 `sqlx::Error::WorkerCrashed`로 바꾼다. 호출 측 `db_error`가 500으로 바꾼다.
 - lint 확인: `db.rs`에 다섯 가지 호출을 임시로 넣고 `cargo clippy --workspace --all-targets --locked -- -D warnings`를 돌렸다. 종료 코드 101, 기존 `pool.begin()`까지 6개 항목 모두 `use of a disallowed method`로 걸렸고 이유 문구가 6번 나왔다. 설정 경고(경로 해석 실패)는 0이었다(`output/debug-my-profile/clippy-probe.log`). 임시 호출은 지웠다.
 - 결과(격리 `ax-dbg-myprof` test-db, 마이그레이션 38개, 끝에 `down --volumes --remove-orphans`): `pnpm check:rust` 종료 코드 0(fmt, clippy `-D warnings`, cargo deny `advisories ok, bans ok, licenses ok, sources ok`, sqlx prepare --check). `#[expect]` 4곳이 미충족 경고 없이 통과했으므로 그 자리에서도 lint가 걸린다. `cargo test --workspace --locked` 240건 통과, 실패 0. `cargo test -p ax-kernel --test db` 3회 통과.
+
+## 2026-12-15 Task 4.1 조직, 조직 기준, 법인 이관 (ax-org::{organization, org_master})
+
+- 경로: `GET/POST /api/organization`, `GET/POST /api/org-master`, `GET/POST /api/org-master/corporations`. TS `packages/server/organization/service.ts`, `packages/server/org-master/{service,corporations}.ts`, 계약 `packages/contracts/{organization,org-master,corporations}.ts`의 순서를 옮겼다.
+  - `GET /api/organization`은 Task 3.3 `overview(.., OverviewView::Directory)`를 그대로 쓴다. 관리 목록 모양은 `tests/api/organization.test.ts`의 strict 스키마로 Next와 Rust 양쪽에서 고정했다.
+  - `POST /api/organization`: 본문 오류면 `organization.update FAILED`(대상 없음) 감사 뒤 Zod 422. 인라인 멱등(advisory 잠금 없음): `app_users`(요청 계정, 계정 연결이면 대상 계정)를 id 순서로 FOR UPDATE, 이전 결과(권한 버전 403, 다른 해시 409 `IDEMPOTENCY_KEY_REUSED`, 같으면 저장 상태와 본문), 요청 시점 권한 버전 403, 업무 오류(404, 409, 422)는 `{code, message}`로 저장하고 같은 트랜잭션에 FAILED 감사. 본인 계정 연결 성공은 권한 버전 + 1로 저장한다. 트랜잭션 오류는 롤백 뒤 대상만 담은 DENIED/FAILED 감사.
+  - `ax_auth::accounts::link_employee(tx, account_id, employee_id, expected_row_version)`: 행 버전 기대값 + 1, 권한 버전 + 1.
+  - `ax_org::org_master::require_org_master(actor, current)`(Task 4.2가 쓴다): 둘 다 전사 범위가 아니면 403, 다음 `org.master.manage`.
+  - 부서 저장과 법인 변경은 `write::authorized_write` + `command::run`. 잠금 `lock::xact_text(tx, "org.master.hierarchy")`, `lock::xact_text(tx, "org.corporation.catalog")`. 본문 오류는 세부 없는 422(권한 확인 전), 조회 조건 오류도 계정 재확인 전 422다. TS처럼 본문 UUID는 원문 문자열로 비교한다(대문자 id는 TS와 같이 다르게 본다).
+  - 커널 `time::server_time(tx)`(`date_trunc('milliseconds', clock_timestamp())`, TS `serverTime`).
+  - 해시 입력은 `command-vectors/organization.json` 2건, `org-master.json`의 `org.master.save` 2건과 `org.corporation.*` 7건과 바이트 단위로 같다.
+  - lock 벡터: `scripts/lock-vectors.mjs`가 org-master `service.ts`, `corporations.ts`의 `hashtextextended('<상수>', 0)`에서 문자열 두 개를 꺼내 `form: "hashtextextended"`(key 없음)로 기록한다. 커널 `write.rs`는 sha256 6건만 키를 대조하고, `crates/org/tests/lock_keys.rs`가 Rust 호출 문자열과 대조한다.
+  - SQL 25개, `.sqlx` 25개, OpenAPI 6개 operation(태그 organization, org-master).
+- 시험: `tests/api/organization.test.ts` 13건, `org-master.test.ts` 6건, `corporations.test.ts` 6건, `command-handoff.test.ts`에 org 6개 operation 인계. Rust `crates/org/tests/organization_update.rs` 2건(HTTP로 만들 수 없는 요청 시점 권한 버전 불일치), `lock_keys.rs` 1건, DTO와 Zod 판정 단위 시험, `ax-auth` `link_employee` 1건, 커널 `server_time` 1건.
+- 환경: 이 호스트에는 Rust 도구가 없어(`cargo` 없음) cargo 단계는 `rust:1.100-bookworm`에 clippy, rustfmt, sqlx-cli 0.8.6, cargo-deny를 더한 임시 이미지에서 저장소를 마운트해 돌렸다. `pnpm check`의 `check:rust`와 `api:check`는 같은 명령을 컨테이너에서 나눠 실행했다(아래).
+- 격리 Compose `ax-t41-dev` 결과:
+  - Next 기준선: organization 13건, org-master 6건, corporations 6건 통과. command-handoff Next 41건 통과, 12건 건너뜀(정리 순서 FK 오류를 고친 뒤).
+  - 구현 전 `AX_RECORD_SIDE=rust` 25건 모두 실패(`red-rust.log`).
+  - Rust 직접 25건 통과. 같은 DB 상태에서 Next(Caddy 임시 next) 25건과 Rust 25건을 연달아 돌려 `node scripts/api-diff.mjs`: `organization: next와 rust 기록 94건 일치`, `org-master: 75건 일치`, `corporations: 106건 일치`.
+  - 처음 비교에서 org-master 동시 순환 경주(`org-master-cycle`)의 이긴 쪽이 뒤 시험 목록에 남아 1건 달랐다. 경주 시험 끝에 두 부서를 지우게 고쳤다. e2e가 만든 부서가 목록에 섞이는 차이는 같은 상태에서 연달아 돌려 없앴다.
+  - Caddy `@rust path`에 정확 경로 `/api/organization /api/org-master /api/org-master/corporations`만 넣었다. `upstreams.json`은 `/api/org-master/chart`, `/api/org-master/reorganizations`(next)를 `/api/org-master`(rust)보다 앞에 둔다. `node scripts/caddy-order.mjs` PASS, `caddy adapt` 종료 코드 0. Caddy 경유 세 경로 `x-ax-upstream: rust`, chart, reorganizations, `/api/org-master/corporations/x`는 next(`upstream-paths.log`).
+  - Caddy 경유 3개 파일 25건과 command-handoff 53건 통과(건너뜀 0).
+  - `pnpm e2e tests/e2e/organization.spec.ts tests/e2e/org-master.spec.ts tests/e2e/corporations.spec.ts tests/e2e/pay-schedules.spec.ts` 4건 통과.
+  - 되돌림: Caddyfile과 upstreams.json을 이전으로 돌리자 세 경로 upstream next, API 66건 통과(rust 인계 12건 건너뜀), 같은 e2e 4건 통과. 그 뒤 rust로 복원했다.
+  - Caddy 경유 전체 `pnpm test:api` 15개 파일 210건 통과.
+- `node scripts/lock-inventory.mjs` 종료 코드 0(org-master 잠금 3곳 모두 Rust 대응).
+- 컨테이너 cargo: `cargo test --workspace --locked` 256건 통과, 실패 0. `cargo fmt --all --check && cargo clippy --workspace --all-targets --locked -- -D warnings && cargo deny check && cargo sqlx prepare --workspace --check -- --all-targets` 종료 코드 0(`advisories ok, bans ok, licenses ok, sources ok`). api:check: `cargo run --locked --quiet -p ax-server -- openapi` 출력으로 `scripts/api-contract.mjs`와 같은 비교 종료 코드 0.
+- 호스트: `pnpm format:check && pnpm lint && pnpm typecheck && pnpm architecture` 종료 코드 0(480개 파일). `pnpm test` 247건 통과.
+- `scripts/test-clients.ps1 -Stage Web`(다른 test 스택 없이 단독): 종료 코드 0. integration 161건, test:api 15개 파일 210건, e2e 162건 통과(1건 건너뜀).

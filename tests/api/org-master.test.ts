@@ -49,7 +49,6 @@ let limited: Client;
 let alternate: Client;
 let hrId: string;
 let limitedId: string;
-let alternateId: string;
 
 async function call(
   c: Client,
@@ -178,7 +177,6 @@ beforeAll(async () => {
   limited = await api.as("org-manager");
   hrId = await actorOf("hr-admin");
   limitedId = await actorOf("org-manager");
-  alternateId = await actorOf(ALTERNATE);
 });
 
 afterAll(async () => {
@@ -355,6 +353,13 @@ describe("원본 흐름", () => {
       "VALIDATION",
       CYCLE,
     );
+    // 이긴 쪽이 실행마다 달라 뒤 시험의 부서 목록(api-diff 대상)에 남기지 않는다.
+    const codes = [leftInput.code, rightInput.code];
+    await db.query(
+      `update organizations set parent_id = null where code = any($1)`,
+      [codes],
+    );
+    await db.query(`delete from organizations where code = any($1)`, [codes]);
   });
 });
 
