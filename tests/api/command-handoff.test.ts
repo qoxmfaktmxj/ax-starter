@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { chatCommand } from "../../packages/contracts/chat";
 import { corporationCommand } from "../../packages/contracts/corporations";
+import { batchSaveRequest } from "../../packages/contracts/employees";
 import { departmentCommand } from "../../packages/contracts/org-master";
 import { projectCommand } from "../../packages/contracts/projects";
 import { reorganizationCommand } from "../../packages/contracts/reorganization";
@@ -1255,6 +1256,234 @@ describe("org: 조직, 조직 기준, 법인 요청 ID", () => {
             expect(delta(before, await orgEffects(c))).toEqual(
               recorded?.effect,
             );
+          }
+        }, 120_000);
+      },
+    );
+});
+
+// employee.batch(Task 4.3)는 command_results 인라인 멱등이다. 해시 입력은 batchSaveRequest.parse(body).changes,
+// 다른 해시는 409 IDEMPOTENCY_KEY_REUSED "같은 요청 ID에 다른 내용이 있습니다"다. 같은 계정의 동시 요청은
+// 요청 ID의 SHA-256 advisory 잠금과 app_users FOR UPDATE로 직렬화된다. 사원 경로는 접두사 /api/employees로
+// 전환한다. 시험 조직 코드와 사번은 HOFE 접두사로 만들고 끝나면 지운다.
+const EMP_USER = "api-handoff-emp";
+const EMP_TAG = "HOFE";
+const EMP_ROUTE = "/api/employees";
+const EMP_PATH = "/api/employees/batch";
+let empClient: Client;
+let empActor: string;
+let empOrg: string;
+type EmpCase = {
+  name: string;
+  prepare: () => Promise<(requestId: string) => Record<string, unknown>>;
+  changed: (body: Record<string, unknown>) => Record<string, unknown>;
+};
+const empNo = () => `${EMP_TAG}-${randomUUID().slice(0, 8).toUpperCase()}`;
+function empPost(side: Side, body: unknown) {
+  return api.via(side, empClient).request("POST", EMP_PATH, body);
+}
+async function empEffects() {
+  const { rows } = await db.query(
+    `select
+       (select count(*) from employees where org_id = $2)::int as employees,
+       (select coalesce(sum(row_version), 0) from employees where org_id = $2)::int as versions,
+       (select count(*) from employees where org_id = $2 and deleted_at is not null)::int as deleted,
+       (select count(*) from payroll_profiles where org_id = $2)::int as profiles,
+       (select count(*) from audit_events
+          where actor_id = $1 and action = 'employee.batch' and outcome = 'SUCCESS')::int as audits,
+       (select count(*) from command_results
+          where actor_id = $1 and operation = 'employee.batch')::int as results`,
+    [empActor, empOrg],
+  );
+  return rows[0] as Record<string, number>;
+}
+async function empRow() {
+  const { rows } = await db.query(
+    `insert into employees (employee_no, name, org_id, hire_date)
+     values ($1, '인계 사원', $2, '2026-01-01') returning id`,
+    [empNo(), empOrg],
+  );
+  return rows[0].id as string;
+}
+async function empCleanup() {
+  const orgs = `select id from organizations where code like $1`;
+  const like = [`${EMP_TAG}-%`];
+  await db.query(
+    `delete from payroll_profiles where org_id in (${orgs})`,
+    like,
+  );
+  await db.query(
+    `delete from command_results where actor_id in (
+       select id from app_users where issuer = 'local-password' and subject = $1)`,
+    [EMP_USER],
+  );
+  await db.query(
+    `delete from app_users where issuer = 'local-password' and subject = $1`,
+    [EMP_USER],
+  );
+  await db.query(`delete from "user" where username = $1`, [EMP_USER]);
+  await db.query(`delete from employees where org_id in (${orgs})`, like);
+  await db.query(`delete from organizations where code like $1`, like);
+}
+const empCases: EmpCase[] = [
+  {
+    name: "등록",
+    prepare: async () => {
+      const employeeNo = empNo();
+      return (requestId) => ({
+        requestId,
+        changes: [
+          {
+            kind: "insert",
+            clientRowId: "handoff-new",
+            values: {
+              employeeNo,
+              name: "인계 등록",
+              orgId: empOrg,
+              position: "",
+              hireDate: "2026-01-01",
+              status: "ACTIVE",
+              email: "",
+              monthlySalary: "3000000",
+            },
+          },
+        ],
+      });
+    },
+    changed: (body) => ({
+      ...body,
+      changes: (body.changes as Record<string, unknown>[]).map((c) => ({
+        ...c,
+        clientRowId: "handoff-other",
+      })),
+    }),
+  },
+  {
+    name: "수정과 삭제",
+    prepare: async () => {
+      const updated = await empRow();
+      const removed = await empRow();
+      return (requestId) => ({
+        requestId,
+        changes: [
+          {
+            kind: "update",
+            rowId: updated,
+            rowVersion: 1,
+            values: { position: "인계 수정" },
+          },
+          { kind: "delete", rowId: removed, rowVersion: 1 },
+        ],
+      });
+    },
+    changed: (body) => ({
+      ...body,
+      changes: [...(body.changes as unknown[])].reverse(),
+    }),
+  },
+];
+const empBaseline = new Map<
+  EmpCase,
+  { effect: Record<string, number>; statuses: number[] }
+>();
+
+describe("employee.batch: command_results 인라인 요청 ID", () => {
+  beforeAll(async () => {
+    await empCleanup();
+    empOrg = (
+      await db.query(
+        `insert into organizations (code, name) values ($1, '인계 사원 조직') returning id`,
+        [`${EMP_TAG}-HOME`],
+      )
+    ).rows[0].id;
+    empClient = await api.createUser({
+      username: EMP_USER,
+      role: "HR_ADMIN",
+      orgId: empOrg,
+      dataScope: "ALL",
+    });
+    empActor = (
+      await db.query(
+        `select id from app_users where issuer = 'local-password' and subject = $1`,
+        [EMP_USER],
+      )
+    ).rows[0].id;
+  });
+  afterAll(empCleanup);
+
+  for (const c of empCases)
+    it(`Next 단독 ${c.name}: 재전송, 동시 요청, 다른 본문`, async () => {
+      const single = await c.prepare();
+      const requestId = randomUUID();
+      const before = await empEffects();
+      const first = await empPost("next", single(requestId));
+      expect(first.status, JSON.stringify(first.body)).toBe(200);
+      const effect = delta(before, await empEffects());
+      expect(effect.audits).toBe(1);
+      expect(effect.results).toBe(1);
+      const { rows } = await db.query(
+        `select payload_hash from command_results
+          where actor_id = $1 and operation = 'employee.batch' and idempotency_key = $2`,
+        [empActor, requestId],
+      );
+      expect(rows[0]?.payload_hash).toBe(
+        sha256(batchSaveRequest.parse(single(requestId)).changes),
+      );
+      const again = await empPost("next", single(requestId));
+      expect(orgOutcome(again)).toEqual(orgOutcome(first));
+      expect(delta(before, await empEffects())).toEqual(effect);
+
+      const pair = await c.prepare();
+      const pairId = randomUUID();
+      const pairBefore = await empEffects();
+      const [a, b] = await Promise.all([
+        empPost("next", pair(pairId)),
+        empPost("next", pair(pairId)),
+      ]);
+      expect(orgOutcome(a)).toEqual(orgOutcome(b));
+      expect(delta(pairBefore, await empEffects())).toEqual(effect);
+      empBaseline.set(c, { effect, statuses: [a.status, b.status] });
+
+      const reused = await empPost("next", c.changed(single(requestId)));
+      expect(orgOutcome(reused)).toEqual({ status: 409, body: updateReused });
+    });
+
+  for (const c of empCases)
+    describe.skipIf(!onRust(EMP_ROUTE))(
+      `Next와 Rust 인계 employee.batch ${c.name} (${EMP_ROUTE}가 rust일 때)`,
+      () => {
+        it("Next가 저장한 대문자 요청 ID를 Rust가 그대로 찾고 다른 본문은 409다", async () => {
+          const { effect } = empBaseline.get(c) ?? {};
+          expect(effect).toBeDefined();
+          const body = await c.prepare();
+          const requestId = randomUUID().toUpperCase();
+          const before = await empEffects();
+          const first = await empPost("next", body(requestId));
+          const replay = await empPost("rust", body(requestId));
+          expect(orgOutcome(replay)).toEqual(orgOutcome(first));
+          expect(delta(before, await empEffects())).toEqual(effect);
+          const reused = await empPost("rust", c.changed(body(requestId)));
+          expect(orgOutcome(reused)).toEqual({
+            status: 409,
+            body: updateReused,
+          });
+        });
+
+        it(`같은 요청을 Next와 Rust에 동시에 ${ROUNDS}회`, async () => {
+          const recorded = empBaseline.get(c);
+          expect(recorded).toBeDefined();
+          for (let round = 0; round < ROUNDS; round++) {
+            const body = await c.prepare();
+            const requestId = randomUUID();
+            const before = await empEffects();
+            const [a, b] = await Promise.all([
+              empPost("next", body(requestId)),
+              empPost("rust", body(requestId)),
+            ]);
+            expect(recorded?.statuses).toContain(a.status);
+            expect(recorded?.statuses).toContain(b.status);
+            expect(orgOutcome(a)).toEqual(orgOutcome(b));
+            expect(delta(before, await empEffects())).toEqual(recorded?.effect);
           }
         }, 120_000);
       },
