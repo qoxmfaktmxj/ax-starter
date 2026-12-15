@@ -215,7 +215,9 @@ async fn valid_nested_order_reaches_the_handler() {
 
 use ax_kernel::{
     ApiProblem,
-    validate::{Fields, expect_object, is_iso_date, js_number, js_trim, pg_uuid, received},
+    validate::{
+        Fields, expect_object, is_email, is_iso_date, js_number, js_trim, pg_uuid, received,
+    },
 };
 use serde_json::Map;
 
@@ -661,5 +663,60 @@ fn pg_uuid_accepts_postgres_input_forms() {
         "a0eebc999c0b4ef8bb6d6bb9bd380a1",
     ] {
         assert_eq!(pg_uuid(text), None, "{text}");
+    }
+}
+
+/// 기대값은 Node 24, Zod 4.6.6 `z.email().safeParse`로 잰 값이다(mail, 사원 일괄 저장, 인증이 함께 쓴다).
+#[test]
+fn is_email_matches_zod_regexes_email() {
+    let cases = [
+        ("a.b@c.de", true),
+        ("a..b@c.de", false),
+        (".a@c.de", false),
+        ("a.@c.de", false),
+        ("a'b@c.de", true),
+        ("'a@c.de", true),
+        ("a'@c.de", false),
+        ("a+b@c-d.e.fg", true),
+        ("a@-c.de", false),
+        ("a@c.d", false),
+        ("a@c.d1", false),
+        ("A_B@X.COM", true),
+        ("가@c.de", false),
+        ("a@c..de", false),
+        ("a@c.de ", false),
+        ("a@b@c.de", false),
+        ("@c.de", false),
+        ("a@.de", false),
+        ("a@c-.de", true),
+        ("a@c.de.", false),
+        ("a@c", false),
+        ("a-@c.de", true),
+        ("_@c.de", true),
+        ("a@c_d.de", false),
+        ("a@1c.de", true),
+        ("a@c.d-e", false),
+        ("a@c.de1x", false),
+        ("a@C.DE", true),
+        ("a.b.c@d.e.f.gh", true),
+        ("a.'b@c.de", true),
+        ("a@xn--c.de", true),
+        ("a@c.-de", false),
+        ("a'.b@c.de", true),
+        ("a%b@c.de", false),
+        ("partner@partner.example.test", true),
+        ("a@b.co", true),
+        ("user.name+tag@sub.example.co", true),
+        ("a.-@b.co", true),
+        ("-@b.co", true),
+        ("a@1.co", true),
+        ("a@b", false),
+        ("a@b.c", false),
+        ("a@@b.co", false),
+        (" a@b.co", false),
+        ("", false),
+    ];
+    for (value, expected) in cases {
+        assert_eq!(is_email(value), expected, "{value}");
     }
 }

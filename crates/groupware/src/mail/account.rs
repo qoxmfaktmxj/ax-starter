@@ -15,7 +15,7 @@ use serde_json::Value;
 use sqlx::PgPool;
 use tokio_rustls::rustls::pki_types::{CertificateDer, pem::PemObject};
 
-use super::dto::is_email;
+use ax_kernel::validate::is_email;
 
 /// SMTP 또는 IMAP 서버.
 #[derive(Clone)]

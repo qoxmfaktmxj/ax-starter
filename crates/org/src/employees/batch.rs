@@ -23,7 +23,7 @@ use ax_kernel::{
     db::{Tx, db_error},
     lock,
     money::Money,
-    validate::{Fields, expect_object, received},
+    validate::{Fields, expect_object, is_email, received},
     write::{self, RowLock},
 };
 use axum::http::StatusCode;
@@ -229,40 +229,6 @@ fn is_salary(text: &str) -> bool {
     let digits = |part: &str| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit());
     let whole_ok = whole == "0" || (digits(whole) && whole.len() <= 16 && !whole.starts_with('0'));
     whole_ok && fraction.is_none_or(|fraction| digits(fraction) && fraction.len() <= 2)
-}
-
-/// Zod 4 `z.email()` 정규식
-/// `/^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/`과 같은 판정.
-fn is_email(text: &str) -> bool {
-    let Some((local, domain)) = text.split_once('@') else {
-        return false;
-    };
-    let local_char =
-        |b: &u8| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'\'' | b'+' | b'-' | b'.');
-    let local_ok = !local.starts_with('.')
-        && !text.contains("..")
-        && local.bytes().all(|b| local_char(&b))
-        && local
-            .bytes()
-            .last()
-            .is_some_and(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'+' | b'-'));
-    let mut labels: Vec<&str> = domain.split('.').collect();
-    let Some(top) = labels.pop() else {
-        return false;
-    };
-    let domain_ok = !labels.is_empty()
-        && top.len() >= 2
-        && top.bytes().all(|b| b.is_ascii_alphabetic())
-        && labels.iter().all(|label| {
-            label
-                .bytes()
-                .next()
-                .is_some_and(|b| b.is_ascii_alphanumeric())
-                && label
-                    .bytes()
-                    .all(|b| b.is_ascii_alphanumeric() || b == b'-')
-        });
-    local_ok && domain_ok
 }
 
 /// `z.union([z.literal(""), z.email().max(254)])`. 문자열이 아니면 union 오류 "Invalid input"이다.
@@ -1019,7 +985,7 @@ mod tests {
     use ax_kernel::command;
     use serde_json::{Value, json};
 
-    use super::{BatchSaveRequest, OPERATION, is_email, is_salary};
+    use super::{BatchSaveRequest, OPERATION, is_salary};
 
     fn fixture(path: &str) -> Value {
         let path = format!("{}/{path}", env!("CARGO_MANIFEST_DIR"));
@@ -1079,34 +1045,7 @@ mod tests {
     }
 
     #[test]
-    fn email_and_salary_match_zod_regexes() {
-        for text in [
-            "a@b.co",
-            "user.name+tag@sub.example.co",
-            "a.-@b.co",
-            "-@b.co",
-            "a@1.co",
-            "a@b-.co",
-            "a'b@c.co",
-        ] {
-            assert!(is_email(text), "{text}");
-        }
-        for text in [
-            "a@b",
-            "a@b.c",
-            "a..b@c.co",
-            ".a@b.co",
-            "a@-b.co",
-            "a'@b.co",
-            "a@b.co.",
-            "a@@b.co",
-            "a@b_c.co",
-            "가@b.co",
-            " a@b.co",
-            "@b.co",
-        ] {
-            assert!(!is_email(text), "{text}");
-        }
+    fn salary_matches_zod_regex() {
         for text in ["0", "0.1", "1234567890123456.99", "10"] {
             assert!(is_salary(text), "{text}");
         }

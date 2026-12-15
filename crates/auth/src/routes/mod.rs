@@ -27,7 +27,11 @@ use std::{
     sync::{Arc, LazyLock},
 };
 
-use ax_kernel::{Config, time::DbTime, validate::received};
+use ax_kernel::{
+    Config,
+    time::DbTime,
+    validate::{is_email, received},
+};
 use axum::{
     body::{Body, to_bytes},
     extract::{ConnectInfo, FromRef, Request, State},
@@ -775,15 +779,6 @@ fn expected(kind: &str, value: Option<&Value>) -> String {
         "Invalid input: expected {kind}, received {}",
         received(value)
     )
-}
-
-static EMAIL: LazyLock<Option<Regex>> = LazyLock::new(|| {
-    Regex::new(r"^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$").ok()
-});
-
-/// zod v4 `z.email()` 기본 형식.
-pub(crate) fn is_email(value: &str) -> bool {
-    EMAIL.as_ref().is_some_and(|re| re.is_match(value))
 }
 
 fn check_field(path: &str, ty: Ty, value: Option<&Value>, issues: &mut Vec<String>) {

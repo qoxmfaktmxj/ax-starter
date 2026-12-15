@@ -110,6 +110,36 @@ pub fn is_uuid(value: &str) -> bool {
         })
 }
 
+/// Zod 4.6.6 `z.email()` 기본 형식(`zod/v4/core/regexes.js`의 `email`):
+/// `^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$`.
+/// 지역부는 점으로 나눈 빈칸 없는 atom(`[A-Za-z0-9_'+-]`)이고 마지막 글자는 `'`가 아니다. 도메인 label은
+/// 영숫자로 시작하는 `[A-Za-z0-9-]`이고 최상위는 영문 2자 이상이다. ASCII만 받는다.
+pub fn is_email(value: &str) -> bool {
+    let Some((local, domain)) = value.split_once('@') else {
+        return false;
+    };
+    let local_char = |c: char| c.is_ascii_alphanumeric() || matches!(c, '_' | '\'' | '+' | '-');
+    let local_ok = local
+        .split('.')
+        .all(|atom| !atom.is_empty() && atom.chars().all(local_char))
+        && local.chars().last().is_some_and(|c| c != '\'');
+    let labels: Vec<&str> = domain.split('.').collect();
+    let Some((tld, hosts)) = labels.split_last() else {
+        return false;
+    };
+    let domain_ok = !hosts.is_empty()
+        && hosts.iter().all(|label| {
+            label
+                .chars()
+                .next()
+                .is_some_and(|c| c.is_ascii_alphanumeric())
+                && label.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+        })
+        && tld.len() >= 2
+        && tld.chars().all(|c| c.is_ascii_alphabetic());
+    local_ok && domain_ok
+}
+
 /// Postgres `uuid` 입력(`string_to_uuid`)이 받는 문자열: 선택적 중괄호, 16진수 32자, 4자리마다
 /// 하이픈 하나 허용. TS가 경로 값을 그대로 SQL에 넘기는 자리에서 DB가 받는 값인지 판정한다(받지 않으면 TS는 500).
 pub fn pg_uuid(text: &str) -> Option<Uuid> {

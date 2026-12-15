@@ -4,39 +4,11 @@
 
 use ax_kernel::{
     ApiProblem,
-    validate::{Fields, expect_object, js_number, js_trim, validation_problem},
+    validate::{Fields, expect_object, is_email, js_number, js_trim, validation_problem},
 };
 use serde::Serialize;
 use serde_json::{Map, Value};
 use utoipa::ToSchema;
-
-/// `z.email()`(Zod 4.6.6 `regexes.email`):
-/// `^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$`.
-pub(super) fn is_email(value: &str) -> bool {
-    let Some((local, domain)) = value.split_once('@') else {
-        return false;
-    };
-    let local_char = |c: char| c.is_ascii_alphanumeric() || matches!(c, '_' | '\'' | '+' | '-');
-    let local_ok = local
-        .split('.')
-        .all(|atom| !atom.is_empty() && atom.chars().all(local_char))
-        && local.chars().last().is_some_and(|c| c != '\'');
-    let labels: Vec<&str> = domain.split('.').collect();
-    let Some((tld, hosts)) = labels.split_last() else {
-        return false;
-    };
-    let domain_ok = !hosts.is_empty()
-        && hosts.iter().all(|label| {
-            label
-                .chars()
-                .next()
-                .is_some_and(|c| c.is_ascii_alphanumeric())
-                && label.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
-        })
-        && tld.len() >= 2
-        && tld.chars().all(|c| c.is_ascii_alphabetic());
-    local_ok && domain_ok
-}
 
 /// JS 정규식 `\s`(ECMAScript WhiteSpace와 LineTerminator).
 pub(super) fn is_js_space(c: char) -> bool {
@@ -369,51 +341,6 @@ mod tests {
                 )
             })
             .collect()
-    }
-
-    /// 기대값은 Node 24, Zod 4.6.6 `z.email().safeParse`로 잰 값이다.
-    #[test]
-    fn email_matches_zod() {
-        let cases = [
-            ("a.b@c.de", true),
-            ("a..b@c.de", false),
-            (".a@c.de", false),
-            ("a.@c.de", false),
-            ("a'b@c.de", true),
-            ("'a@c.de", true),
-            ("a'@c.de", false),
-            ("a+b@c-d.e.fg", true),
-            ("a@-c.de", false),
-            ("a@c.d", false),
-            ("a@c.d1", false),
-            ("A_B@X.COM", true),
-            ("가@c.de", false),
-            ("a@c..de", false),
-            ("a@c.de ", false),
-            ("a@b@c.de", false),
-            ("@c.de", false),
-            ("a@.de", false),
-            ("a@c-.de", true),
-            ("a@c.de.", false),
-            ("a@c", false),
-            ("a-@c.de", true),
-            ("_@c.de", true),
-            ("a@c_d.de", false),
-            ("a@1c.de", true),
-            ("a@c.d-e", false),
-            ("a@c.de1x", false),
-            ("a@C.DE", true),
-            ("a.b.c@d.e.f.gh", true),
-            ("a.'b@c.de", true),
-            ("a@xn--c.de", true),
-            ("a@c.-de", false),
-            ("a'.b@c.de", true),
-            ("a%b@c.de", false),
-            ("partner@partner.example.test", true),
-        ];
-        for (value, expected) in cases {
-            assert_eq!(is_email(value), expected, "{value}");
-        }
     }
 
     /// 기대값은 Node `/^<[^<>\s]+>$/.test`로 잰 값이다.

@@ -2,6 +2,7 @@
 
 use std::{error::Error as _, io, time::Duration};
 
+use ax_kernel::validate::is_email;
 use lettre::{
     Address, AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor,
     address::Envelope,
@@ -15,7 +16,7 @@ use uuid::Uuid;
 
 use super::{
     account::{self, MailAccount},
-    dto::{Compose, Delivery, is_email},
+    dto::{Compose, Delivery},
 };
 
 /// nodemailer `connectionTimeout: 8000`. lettre(async)는 이 한도를 TCP 연결에만 쓴다.
@@ -225,7 +226,7 @@ mod tests {
         let rejected: Vec<&String> = vectors
             .iter()
             .filter(|recipient| {
-                assert!(crate::mail::dto::is_email(recipient), "{recipient}");
+                assert!(is_email(recipient), "{recipient}");
                 message(&account, Uuid::nil(), &compose(recipient)).is_err()
             })
             .collect();
