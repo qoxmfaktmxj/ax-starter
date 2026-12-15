@@ -15,6 +15,8 @@
     "/api/org-master": "rust",
     "^/api/files/": "rust",
     "/api/employees": "rust",
+    "/api/hr-register": "rust",
+    "/api/personnel": "rust",
     "/api/auth": "rust",
     "/api/me": "rust",
     "/api/runtime-config": "rust",

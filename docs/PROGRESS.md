@@ -1697,3 +1697,26 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - `node scripts/lock-inventory.mjs`: `PASS: rust로 넘긴 모듈의 TS 잠금은 모두 Rust 대응이 있다`.
 - 호스트: `cargo test --workspace --locked` 280건 통과, 실패 0. `pnpm check` 종료 코드 0(check:rust의 `advisories ok, bans ok, licenses ok, sources ok`, sqlx prepare --check, api:check 포함). `pnpm test` 34개 파일 247건 통과.
 - `scripts/test-clients.ps1 -Stage Web`은 돌리지 않았다(Caddy 변경은 사원 경로뿐이고 harness, compose 변경 없음).
+
+## 2026-12-15 Task 4.4 인사 기준과 발령, 인사기록카드 이관 (ax-org::{hr_register, personnel})
+
+- 경로: `GET/POST /api/hr-register`, `GET/POST /api/personnel`. TS `packages/server/{hr-register,personnel}/service.ts`, 계약 `packages/contracts/{hr-register,personnel}.ts`, `apps/web/app/api/{hr-register,personnel}/route.ts`를 옮겼다.
+  - `ax_org::hr_register`(`hrRegisterRead`, `saveHrRegister`), `ax_org::personnel`(`personnelRead`, `changePersonnel`). 둘 다 인라인 멱등이다: 계정 `app_users` FOR NO KEY UPDATE, `command_results` 직접 조회와 저장(성공만), advisory 잠금 없음. 오류면 롤백 뒤 별도 연결로 DENIED(403)/FAILED 감사.
+  - 본문과 조회 조건 검사는 Zod 4.6에서 잰 벡터(`crates/org/tests/fixtures/hr-personnel-zod.json`, hrRegister 61, hrRegisterQuery 28, personnel 92, personnelQuery 24)와 경로, 메시지가 같다. 해시는 `command-vectors/{hr-register,personnel}.json` 4건, 6건과 바이트 단위로 같다.
+  - 공통 조각: 커널 `validate::Fields::{positive, checked_positive}`, `crates/org/src/common.rs`(`search_params`, `optional`, `not_object`, `nested`)로 옮기고 employees, organization, org_master, reorganization의 사본을 바꿨다(동작 같음, 별도 커밋).
+  - SQL 21개, `.sqlx` 21개 추가, OpenAPI 4개 operation.
+- 시험: `tests/api/hr-register.test.ts` 11건, `tests/api/personnel.test.ts` 14건, `command-handoff.test.ts`에 hr.register(basis.create, appointment.apply)와 personnel.change(create, approve) 인계 4사례. Rust ax-org 단위 8건(해시 2, Zod 벡터 4, 식별번호 정규식 1 포함), `crates/org/tests/personnel_access.rs` 3건(요청 시점 권한 축소, 오래된 권한 버전), 커널 validate 1건.
+- 격리 Compose `ax-t44-dev` 결과(호스트 Rust 도구 `output/migration-261203/tool-env.ps1`):
+  - Next 기준선: `sh output/task-4.4/dc.sh run --rm test pnpm test:api tests/api/hr-register.test.ts`(11건), `tests/api/personnel.test.ts`(14건), `tests/api/command-handoff.test.ts -t hr.register`(4건) 통과.
+  - 구현 전 `AX_RECORD_SIDE=rust` 25건 모두 404 실패(`output/task-4.4/red-rust.log`).
+  - Rust 직접 25건 통과. Caddy HEAD(next) 경유 기록과 Rust 직접 기록을 `AX_RECORD_ROOT=output/task-4.4/rec-caddy-next node scripts/api-diff.mjs <모듈>`로 비교: `hr-register: next와 rust 기록 125건 일치`, `personnel: next와 rust 기록 143건 일치`. 전환 뒤 Caddy 경유 기록과도 같은 건수로 일치(`output/task-4.4/caddy-pair`).
+  - Caddy `@rust path`에 `/api/hr-register /api/personnel`, `upstreams.json`에 두 경로 rust. `node scripts/caddy-order.mjs` PASS. Caddy 경유 GET/POST 네 요청 모두 `x-ax-upstream: rust`(`output/task-4.4/upstream-check.log`).
+  - command-handoff, hr-register, personnel 105건 통과(건너뜀 0). 전체 `pnpm test:api` 19개 파일 289건 통과.
+  - e2e `pnpm e2e tests/e2e/hr-register.spec.ts tests/e2e/personnel.spec.ts` 2건 통과.
+  - 되돌림: Caddyfile과 upstreams.json을 HEAD로 돌리자 네 요청 upstream next, 세 파일 97건 통과 8건 건너뜀(rust 인계), e2e 2건 통과. 그 뒤 rust로 복원하고 upstream rust를 다시 확인했다.
+- `pnpm exec tsx scripts/command-vectors.mjs hr-register personnel`로 다시 만든 벡터(카운터 값만 다름)에도 해시 대조 통과, 커밋된 fixture는 그대로 두었다.
+- 변이 확인: personnel title 최대 길이 100을 101로 바꾸자 Zod 벡터 시험이 실패했다. 되돌렸다.
+- `node scripts/lock-inventory.mjs`: `PASS: rust로 넘긴 모듈의 TS 잠금은 모두 Rust 대응이 있다`.
+- 호스트: `cargo test --workspace --locked` 291건 통과, 실패 0. `pnpm check` 종료 코드 0. `pnpm test` 34개 파일 247건 통과.
+- 남은 차이: 민감 열람 감사의 `changed_fields`는 TS NULL, Rust `[]`(커널 AuditEvent, groupware file 감사와 같은 선례).
+- `scripts/test-clients.ps1 -Stage Web`은 돌리지 않았다(Caddy 변경은 두 경로뿐이고 harness, compose 변경 없음).
