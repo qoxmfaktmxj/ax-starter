@@ -8,6 +8,7 @@ import {
   type BatchSaveResult,
   type EmployeeRow,
 } from "@/packages/contracts/employees";
+import { ConfirmDialog } from "@/packages/ui/ConfirmDialog";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
 import { WorkspaceIcon } from "@/packages/ui/workspace/WorkspaceIcon";
@@ -42,6 +43,8 @@ export function EmployeeEditor({
   const [error, setError] = useState("");
   const [conflict, setConflict] = useState(false);
   const [saving, setSaving] = useState(false);
+  // 수정한 내용을 버릴지 묻는 중. reload는 버린 뒤 최신 정보를 다시 불러온다.
+  const [discarding, setDiscarding] = useState<"close" | "reload" | null>(null);
   const lock = useRef(false);
   const request = useRef<{ key: string; id: string } | null>(null);
   const dirty = Object.keys(values).length > 0;
@@ -64,13 +67,20 @@ export function EmployeeEditor({
     setError("");
   }
   function close() {
-    if (
-      lock.current ||
-      (dirty && !window.confirm(t("수정한 내용을 버릴까요?")))
-    )
+    if (lock.current) return;
+    if (dirty) {
+      setDiscarding("close");
       return;
+    }
     setOriginal(null);
     setValues({});
+  }
+  function discard() {
+    const reload = discarding === "reload";
+    setDiscarding(null);
+    setOriginal(null);
+    setValues({});
+    if (reload) onReload();
   }
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -219,18 +229,9 @@ export function EmployeeEditor({
                   {t(
                     "다른 저장으로 내용이 변경됐습니다. 입력을 유지했습니다. 최신 값을 확인하고 수정하세요.",
                   )}{" "}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (window.confirm(t("수정한 내용을 버릴까요?"))) {
-                        setOriginal(null);
-                        setValues({});
-                        onReload();
-                      }
-                    }}
-                  >
+                  <ActionButton onClick={() => setDiscarding("reload")}>
                     {t("최신 정보 보기")}
-                  </button>
+                  </ActionButton>
                 </p>
               )}
               <footer className="workspaceModalActions">
@@ -249,6 +250,13 @@ export function EmployeeEditor({
               </footer>
             </form>
           )}
+          {/* form 밖에 둔다. 안에 두면 확인의 submit이 저장 form까지 올라간다. */}
+          <ConfirmDialog
+            open={discarding !== null}
+            title="수정한 내용을 버릴까요?"
+            onConfirm={discard}
+            onCancel={() => setDiscarding(null)}
+          />
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>

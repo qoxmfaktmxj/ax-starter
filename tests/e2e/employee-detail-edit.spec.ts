@@ -46,8 +46,11 @@ test("동시 수정 충돌은 입력을 유지하고 최신 상세를 다시 불
     await form.getByRole("button", { name: "저장", exact: true }).click();
     await expect(form.getByRole("alert")).toContainText("다른 저장");
     await expect(form.getByLabel("직책")).toHaveValue("입력 보존");
-    page.once("dialog", (d) => d.accept());
     await form.getByRole("button", { name: "최신 정보 보기" }).click();
+    await page
+      .getByRole("dialog", { name: "수정한 내용을 버릴까요?" })
+      .getByRole("button", { name: "확인", exact: true })
+      .click();
     await expect(form).toHaveCount(0);
     await expect(detail.locator(".detailCard")).toContainText("선행 변경");
   } finally {

@@ -16,6 +16,13 @@ function employeeCell(page: Page, employeeNo: string, value: string): Locator {
     .getByRole("gridcell", { name: value, exact: true });
 }
 
+async function fillNewEmployee(page: Page, employeeNo: string, name: string) {
+  const dialog = page.getByRole("dialog", { name: "사원 추가" });
+  await dialog.getByLabel("사번", { exact: true }).fill(employeeNo);
+  await dialog.getByLabel("이름", { exact: true }).fill(name);
+  await dialog.getByRole("button", { name: "확인", exact: true }).click();
+}
+
 test("기존 사원의 원장 월급은 읽기 전용이고 신규 행만 초기 월급을 입력할 수 있다", async ({
   page,
 }) => {
@@ -29,9 +36,8 @@ test("기존 사원의 원장 월급은 읽기 전용이고 신규 행만 초기
       .locator('[col-id="monthlySalary"]');
   await salary("E001").dblclick();
   await expect(salary("E001").locator("input")).toHaveCount(0);
-  const answers = ["QA-NEW-SAL", "가상 급여 기준"];
-  page.on("dialog", (dialog) => void dialog.accept(answers.shift()));
   await page.getByRole("button", { name: "추가", exact: true }).click();
+  await fillNewEmployee(page, "QA-NEW-SAL", "가상 급여 기준");
   await salary("QA-NEW-SAL").dblclick();
   await expect(salary("QA-NEW-SAL").locator("input")).toBeVisible();
 });
@@ -140,9 +146,8 @@ test("adding a row can be undone and redone as one action", async ({
   page,
 }) => {
   await openBatch(page);
-  const answers = ["E999", "추가 테스트"];
-  page.on("dialog", (dialog) => void dialog.accept(answers.shift()));
   await page.getByRole("button", { name: "추가" }).click();
+  await fillNewEmployee(page, "E999", "추가 테스트");
   await expect(employeeCell(page, "E999", "추가 테스트")).toBeVisible();
   await page.getByRole("button", { name: "실행 취소" }).click();
   await expect(employeeCell(page, "E999", "추가 테스트")).toHaveCount(0);

@@ -14,6 +14,8 @@ import {
   SearchPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
+import { CheckboxField } from "@/packages/ui/workspace/CheckboxField";
+import { SelectField } from "@/packages/ui/workspace/SelectField";
 import { useRemote } from "@/packages/ui/request";
 import {
   useDraftGuard,
@@ -164,22 +166,19 @@ function RegisterResults({
                   )}
                   <RegimeBasis periods={row.workRegimes} />
                   {row.status === "ready" && (
-                    <label className="payrollCheck">
-                      <input
-                        type="checkbox"
-                        checked={selected.includes(row.employeeNo)}
-                        disabled={mutation.busy || data.financeClosed}
-                        onChange={(event) => {
-                          const checked = event.target.checked;
-                          setSelected((current) =>
-                            checked
-                              ? [...current, row.employeeNo]
-                              : current.filter((no) => no !== row.employeeNo),
-                          );
-                        }}
-                      />
-                      {t("이 사원의 지급/공제 내역을 검토했습니다.")}
-                    </label>
+                    <CheckboxField
+                      label="이 사원의 지급/공제 내역을 검토했습니다."
+                      checked={selected.includes(row.employeeNo)}
+                      disabled={mutation.busy || data.financeClosed}
+                      onChange={(event) => {
+                        const checked = event.target.checked;
+                        setSelected((current) =>
+                          checked
+                            ? [...current, row.employeeNo]
+                            : current.filter((no) => no !== row.employeeNo),
+                        );
+                      }}
+                    />
                   )}
                   {row.status !== "finalized" && (
                     <div className="inboxActions">
@@ -278,29 +277,17 @@ export function Register({
           value={month}
           onChange={(event) => setMonth(event.target.value)}
         />
-        <label>
-          {t("조직")}
-          <select
-            required
-            value={selectedOrg}
-            onChange={(event) => setOrgId(event.target.value)}
-          >
-            <option value="">{t("조직 선택")}</option>
-            {orgs.map((org) => (
-              <option value={org.id} key={org.id}>
-                {org.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="payrollCheck">
-          <input
-            type="checkbox"
-            checked={closedOnly}
-            onChange={(event) => setClosedOnly(event.target.checked)}
-          />
-          {t("근태 마감 사원만")}
-        </label>
+        <SelectField
+          label="조직"
+          options={orgs.map((org) => ({ id: org.id, label: org.name }))}
+          value={selectedOrg}
+          onChange={setOrgId}
+        />
+        <CheckboxField
+          label="근태 마감 사원만"
+          checked={closedOnly}
+          onChange={(event) => setClosedOnly(event.target.checked)}
+        />
       </SearchPanel>
       {finalizedCount !== null && (
         <p role="status">

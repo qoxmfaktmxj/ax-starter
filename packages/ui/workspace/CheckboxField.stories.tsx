@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CheckboxField } from "./CheckboxField";
 import { SearchPanel, TextField } from "./Workspace";
 import "./page.css";
+import "./panels.css";
 
 const meta = {
   title: "컴포넌트/CheckboxField",
@@ -23,7 +24,17 @@ export const 담는곳별: Story = {
         <TextField label="이름" defaultValue="" />
         <CheckboxField {...args} />
       </SearchPanel>
-      <section className="purchaseWorkspace" aria-label="PageShell 본문">
+      <section
+        className="inboxWorkspace purchaseWorkspace"
+        aria-label="PageShell 본문"
+      >
+        <SearchPanel
+          aria-label="본문 안 조회 조건"
+          onSubmit={(e) => e.preventDefault()}
+        >
+          <TextField label="귀속월" type="month" defaultValue="2026-12" />
+          <CheckboxField {...args} />
+        </SearchPanel>
         <TextField label="지급일" type="date" defaultValue="2026-12-24" />
         <CheckboxField {...args} />
       </section>

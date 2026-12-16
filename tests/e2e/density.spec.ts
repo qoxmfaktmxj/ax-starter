@@ -110,13 +110,6 @@ for (const theme of ["isu-green", "isu"]) {
       await page.getByRole("button", { name: "일괄편집" }).click();
       const first = page.getByRole("row").filter({ hasText: "E001" });
       const nameCell = first.locator('[col-id="name"]');
-      page.on(
-        "dialog",
-        (dialog) =>
-          void dialog.accept(
-            dialog.message().includes("사번") ? "QA-DENSITY" : "가상 월급 입력",
-          ),
-      );
       for (const [density, height] of [
         ["보통", 55],
         ["촘촘하게", 34],
@@ -153,6 +146,10 @@ for (const theme of ["isu-green", "isu"]) {
           await page.keyboard.press("Escape");
         }
         await page.getByRole("button", { name: "추가", exact: true }).click();
+        const add = page.getByRole("dialog", { name: "사원 추가" });
+        await add.getByLabel("사번", { exact: true }).fill("QA-DENSITY");
+        await add.getByLabel("이름", { exact: true }).fill("가상 월급 입력");
+        await add.getByRole("button", { name: "확인", exact: true }).click();
         const initialSalary = page
           .getByRole("row")
           .filter({ hasText: "QA-DENSITY" })

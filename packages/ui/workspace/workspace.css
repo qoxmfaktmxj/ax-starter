@@ -588,7 +588,7 @@ body:has(.workspaceShell) {
     gap: 8px;
     padding: 12px;
   }
-  .workspaceFilters label {
+  .workspaceFilters label:where(:not([data-ui])) {
     flex-direction: column;
     align-items: stretch;
     gap: 3px;

@@ -229,6 +229,10 @@
 .employeeEditPopup header p {
   color: var(--color-text-muted);
 }
+/* 버릴지 묻는 대화상자가 위에 뜨면 수정 대화상자를 배경처럼 어둡게 한다. 겹친 대화상자에는 backdrop이 없다. */
+.employeeEditPopup[data-nested-dialog-open] {
+  filter: brightness(0.4);
+}
 .employeeEditFields {
   border: 0;
   margin: 0;

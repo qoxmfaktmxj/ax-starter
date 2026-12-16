@@ -9,6 +9,7 @@ import {
 } from "@/packages/contracts/payroll-withholding";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
+import { CheckboxField } from "@/packages/ui/workspace/CheckboxField";
 import { postJson } from "@/packages/ui/request";
 import { useSessionExpiry } from "../NavigationGuard";
 import { useMutation } from "../PageShell";
@@ -166,16 +167,11 @@ export function WithholdingLookup({
           </select>
         </label>
       </div>
-      <label className="payrollCheck">
-        <input
-          type="checkbox"
-          checked={regular}
-          onChange={(e) => setRegular(e.target.checked)}
-        />
-        {t(
-          "거주자의 주된 근무지 정기급여이며 별도 감면이 없음을 확인했습니다.",
-        )}
-      </label>
+      <CheckboxField
+        label="거주자의 주된 근무지 정기급여이며 별도 감면이 없음을 확인했습니다."
+        checked={regular}
+        onChange={(e) => setRegular(e.target.checked)}
+      />
       <div className="inboxActions">
         <ActionButton
           primary

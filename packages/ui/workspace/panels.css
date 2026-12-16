@@ -16,7 +16,7 @@
   flex: 1;
   max-width: 34rem;
 }
-.inboxWorkspace .workspaceFilters label {
+.inboxWorkspace .workspaceFilters label:where(:not([data-ui])) {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   white-space: nowrap;
@@ -157,7 +157,7 @@
   .inboxWorkspace .workspaceFilters {
     grid-template-columns: minmax(0, 1fr) auto;
   }
-  .inboxWorkspace .workspaceFilters label {
+  .inboxWorkspace .workspaceFilters label:where(:not([data-ui])) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
