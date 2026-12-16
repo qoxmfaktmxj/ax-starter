@@ -23,6 +23,28 @@
   --color-warning: var(--status-warning);
   --color-danger: var(--status-danger);
 
+  /* 비활성 컨트롤. 글자와 면을 현재 테마의 글자색에서 섞어 만든다. */
+  --color-text-disabled: color-mix(
+    in srgb,
+    var(--color-text) 55%,
+    var(--color-surface)
+  );
+  --color-surface-disabled: color-mix(
+    in srgb,
+    var(--color-text) 6%,
+    var(--color-surface)
+  );
+
+  --work-selection: color-mix(
+    in srgb,
+    var(--color-action) 12%,
+    var(--color-surface)
+  );
+  --work-positive: #127c61;
+  --work-positive-bg: #def6ec;
+  --work-pending: #946116;
+  --work-pending-bg: #fff1ce;
+
   --color-scrollbar-thumb: color-mix(
     in srgb,
     var(--color-action) 55%,
@@ -131,4 +153,6 @@
 :root[data-mode="dark"][data-theme="black"] {
   --color-primary-fill: #c4cbd1;
   --color-primary-hover: #d7dce0;
+  /* 검정을 섞은 회색은 어두운 면에서 링크 대비 4.5:1에 못 미친다. */
+  --color-action: #c4cbd1;
 }

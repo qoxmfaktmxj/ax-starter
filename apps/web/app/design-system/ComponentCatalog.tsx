@@ -1,6 +1,6 @@
-import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
+import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { useState } from "react";
-import { EmployeeStatusBadge } from "../../../../packages/ui/workspace/EmployeeStatusBadge";
+import { EmployeeStatusBadge } from "@/packages/ui/workspace/EmployeeStatusBadge";
 import { SaveButtonExample } from "./SaveButtonExample";
 import { TextFieldExample } from "./TextFieldExample";
 import "./catalog.css";

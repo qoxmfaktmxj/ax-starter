@@ -1,10 +1,10 @@
-import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
+import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { useId, useRef, useState } from "react";
 import {
   educationReasonMaxLength,
   type EducationCourse,
-} from "../../../../packages/contracts/education-requests";
-import { ActionButton } from "../../../../packages/ui/workspace/Workspace";
+} from "@/packages/contracts/education-requests";
+import { ActionButton } from "@/packages/ui/workspace/Workspace";
 import { SubmitReview } from "./SubmitReview";
 import { CoursePickerDialog } from "./CoursePickerDialog";
 

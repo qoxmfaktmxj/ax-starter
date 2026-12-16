@@ -1,5 +1,5 @@
 "use client";
-import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
+import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 
 import { useRef, useState, type ReactNode } from "react";
 import type { Permission } from "@/packages/core/authz";

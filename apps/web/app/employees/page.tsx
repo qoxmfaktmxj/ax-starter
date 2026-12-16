@@ -2,7 +2,7 @@
 import {
   useLanguage,
   formatMessage,
-} from "../../../../packages/ui/i18n/LanguageProvider";
+} from "@/packages/ui/i18n/LanguageProvider";
 
 import ko from "zod/v4/locales/ko.js";
 import {
@@ -13,16 +13,13 @@ import {
   useRef,
   useState,
 } from "react";
-import {
-  employeeUpdate,
-  employeeValues,
-} from "../../../../packages/contracts/employees";
+import { employeeUpdate, employeeValues } from "@/packages/contracts/employees";
 import type {
   BatchSaveRequest,
   BatchSaveResult,
   EmployeeQuery,
   EmployeeRow,
-} from "../../../../packages/contracts/employees";
+} from "@/packages/contracts/employees";
 import {
   DataGrid,
   canEditGridCell,
@@ -30,15 +27,15 @@ import {
   type GridEditingCell,
   type GridColumn,
   type GridSort,
-} from "../../../../packages/grid/DataGrid";
-import { formatDecimal } from "../../../../packages/ui/formatDecimal";
-import { EmployeeStatusBadge } from "../../../../packages/ui/workspace/EmployeeStatusBadge";
+} from "@/packages/grid/DataGrid";
+import { formatDecimal } from "@/packages/ui/formatDecimal";
+import { EmployeeStatusBadge } from "@/packages/ui/workspace/EmployeeStatusBadge";
 import { employeeStatusLabel } from "@/packages/contracts/employees";
 import { EmployeeEditor } from "./EmployeeEditor";
 import { jsonPost } from "./employee-http";
 import "./employee-workspace.css";
 import { clientUuid } from "../clientUuid";
-import { DirtyDialog } from "../../../../packages/ui/DirtyDialog";
+import { DirtyDialog } from "@/packages/ui/DirtyDialog";
 import { groupwareMenu, availableShortcuts } from "../home/navigation";
 import {
   isLeavingWorkspace,
@@ -48,8 +45,8 @@ import {
 import {
   ExportActions,
   ExportResult,
-} from "../../../../packages/ui/workspace/ExportActions";
-import { WorkspaceIcon } from "../../../../packages/ui/workspace/WorkspaceIcon";
+} from "@/packages/ui/workspace/ExportActions";
+import { WorkspaceIcon } from "@/packages/ui/workspace/WorkspaceIcon";
 import {
   WorkspaceShell,
   SearchPanel,
@@ -58,7 +55,7 @@ import {
   GridLayout,
   GridPanel,
   TextField,
-} from "../../../../packages/ui/workspace/Workspace";
+} from "@/packages/ui/workspace/Workspace";
 import { useWorkspaceUser, scopeLabel } from "../useWorkspaceUser";
 type FileInfo = {
   id: string;

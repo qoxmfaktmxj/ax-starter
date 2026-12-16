@@ -1,8 +1,8 @@
 "use client";
-import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
+import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 
 import { useCallback, useState } from "react";
-import { exampleEducationCourses as courses } from "../../../../packages/contracts/education-requests";
+import { exampleEducationCourses as courses } from "@/packages/contracts/education-requests";
 import { Tabs } from "@base-ui/react/tabs";
 import { ComponentCatalog } from "./ComponentCatalog";
 import {
@@ -16,7 +16,7 @@ import {
   DataGrid,
   type GridColumn,
   type GridSort,
-} from "../../../../packages/grid/DataGrid";
+} from "@/packages/grid/DataGrid";
 import {
   WorkspaceShell,
   ActionButton,
@@ -25,13 +25,13 @@ import {
   TextField,
   SearchPanel,
   type MenuLayout,
-} from "../../../../packages/ui/workspace/Workspace";
+} from "@/packages/ui/workspace/Workspace";
 import {
   scopeLabel,
   useWorkspaceUser,
   type WorkspaceUser,
 } from "../useWorkspaceUser";
-import type { Permission } from "../../../../packages/core/authz";
+import type { Permission } from "@/packages/core/authz";
 
 type ExampleRow = { id: string; code: string; name: string };
 type PanelData = {

@@ -1,11 +1,8 @@
-import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
+import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { useId, useState, type Ref } from "react";
 import { Dialog } from "@base-ui/react/dialog";
-import type { EducationCourse } from "../../../../packages/contracts/education-requests";
-import {
-  ActionButton,
-  TextField,
-} from "../../../../packages/ui/workspace/Workspace";
+import type { EducationCourse } from "@/packages/contracts/education-requests";
+import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
 import "./education-form.css";
 
 export function CoursePickerDialog({

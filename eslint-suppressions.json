@@ -1,0 +1,268 @@
+{
+  "apps/web-portal/chat/Chat.tsx": {
+    "no-alert": {
+      "count": 1
+    }
+  },
+  "apps/web/app/approvals/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/assets/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/benefits/Forms.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/benefits/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/design-system/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/employees/EmployeeEditor.tsx": {
+    "no-alert": {
+      "count": 2
+    }
+  },
+  "apps/web/app/employees/page.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "no-alert": {
+      "count": 3
+    }
+  },
+  "apps/web/app/finance/BankReconciliation.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/finance/PeriodClose.tsx": {
+    "no-alert": {
+      "count": 1
+    }
+  },
+  "apps/web/app/finance/Receivables.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/finance/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/home/WorkspaceHome.tsx": {
+    "no-restricted-imports": {
+      "count": 7
+    }
+  },
+  "apps/web/app/home/navigation.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/hr-register/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/inventory-valuation/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/leave-accrual/ReviewForm.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/leave-accrual/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/leave-promotion/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/leave/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/login/LoginScreen.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "apps/web/app/login/login-season.ts": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "apps/web/app/lot-trace/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/mail/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/maintenance/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/manufacturing/Planning.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/manufacturing/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/my-profile/DayWorkPanel.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/my-requests/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/nonconformance/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/org-master/Reorganizations.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/organization/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/pay-profiles/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/payroll/SocialInsurance.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/payroll/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/performance/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/personnel/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/projects/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/purchase-orders/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/purchase-rfqs/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/recruiting/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/retirement/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/sales-tax-invoices/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/sales/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/severance/EvidenceForm.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/severance/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/subcontract/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/training/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/work-regimes/AssignmentForm.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/work-regimes/page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "packages/grid/DataGrid.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "react-hooks/exhaustive-deps": {
+      "count": 3
+    }
+  },
+  "packages/ui/workspace/Workspace.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  }
+}

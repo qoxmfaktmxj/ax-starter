@@ -1,5 +1,5 @@
 "use client";
-import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
+import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
@@ -8,14 +8,14 @@ import type {
   EducationDraftSummary,
   EducationInbox,
   EducationRequestSave,
-} from "../../../../packages/contracts/education-requests";
-import { DirtyDialog } from "../../../../packages/ui/DirtyDialog";
+} from "@/packages/contracts/education-requests";
+import { DirtyDialog } from "@/packages/ui/DirtyDialog";
 import {
   ActionButton,
   SearchPanel,
   TextField,
   WorkspaceShell,
-} from "../../../../packages/ui/workspace/Workspace";
+} from "@/packages/ui/workspace/Workspace";
 import { availableShortcuts, groupwareMenu } from "../home/navigation";
 import {
   isLeavingWorkspace,

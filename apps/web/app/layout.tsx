@@ -1,16 +1,10 @@
-import { LanguageProvider } from "../../../packages/ui/i18n/LanguageProvider";
-import {
-  languageCookie,
-  readLanguage,
-} from "../../../packages/ui/i18n/language";
+import { LanguageProvider } from "@/packages/ui/i18n/LanguageProvider";
+import { languageCookie, readLanguage } from "@/packages/ui/i18n/language";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import {
-  appearanceCookie,
-  readAppearance,
-} from "../../../packages/ui/appearance";
-import { BRAND_NAME } from "../../../packages/core/brand";
-import "../../../packages/ui/base.css";
+import { appearanceCookie, readAppearance } from "@/packages/ui/appearance";
+import { BRAND_NAME } from "@/packages/core/brand";
+import "@/packages/ui/base.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = readLanguage((await cookies()).get(languageCookie)?.value);

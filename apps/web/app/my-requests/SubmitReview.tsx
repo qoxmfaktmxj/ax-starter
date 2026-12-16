@@ -1,4 +1,4 @@
-import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
+import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { useRef, useState } from "react";
 import type { ApprovalResult } from "@/packages/contracts/approvals";
 import type { EducationReview } from "@/packages/contracts/education-requests";

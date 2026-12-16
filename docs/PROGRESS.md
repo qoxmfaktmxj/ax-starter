@@ -2,6 +2,23 @@
 
 기준일: 2026-09-24. 상태: 계획의 로컬 가상 데이터 MVP P0 기능과 제한된 검증 완료. P1과 실제 운영 연결은 아래에 별도로 남긴다. 이 기록은 실행한 명령과 결과를 기준으로 한다.
 
+## 2026-12-16 코딩 컨벤션 검사, 토큰 정리, Storybook 도입
+
+브랜치 `feat/design-system`(main `fba8aa0` 기준, 워크트리 `.claude/worktrees/design-system`). Rust 이관 브랜치와 같은 체크아웃을 쓰지 않으려고 분리했다.
+
+성공 기준은 네 가지다. 새 위반은 `pnpm check`에서 실패하고 기존 위반은 기준선에 고정된다. 공통 컴포넌트가 업무 셸 없이 그려진다. Storybook이 서버 없이 열리고 외부 요청을 보내지 않는다. 셸이 있는 기존 화면의 토큰 값은 비활성 색과 블랙/다크의 링크색 말고는 바뀌지 않는다.
+
+- 컨벤션: [docs/CONVENTIONS.md](CONVENTIONS.md)를 추가했다. ESLint에 `no-alert`, `react-hooks` 2종, `max-lines` 400, 깊은 상대 경로 금지를 넣고 기존 위반 52개 파일을 `eslint-suppressions.json`에 고정했다. [컨벤션 검사](../scripts/check-conventions.ts)는 금지 문자, 화면 간 import, CSS 색 리터럴, z-index, media query 폭을 보고 기존 위반 223건(화면 간 import 202건, 폭 21건)을 `scripts/conventions-baseline.json`에 고정했다. `pnpm architecture`가 함께 실행한다.
+- 검사 시험: `apps/web/app/zz-probe`에 `window.confirm`, 다른 화면 CSS import, `#123456`, `z-index: 50`, `max-width: 777px`를 넣었을 때 ESLint와 컨벤션 검사가 모두 종료 코드 1로 실패했고 지운 뒤 통과했다. 검사 함수의 단위 테스트는 15건이다.
+- 경로: 화면 코드의 `../../packages/...` 50곳(20개 파일)을 `@/packages/...`로 바꿨다. 이관 브랜치가 고치는 `home`, `my-profile`, `desktop-link`, `login`과 앱 루트의 3개 파일은 충돌을 피하려고 남겼다(9건, 기준선).
+- 토큰: 컨트롤 높이, 페이지 여백, 업무 상태색, 선택색을 셸 범위에서 `:root`로 옮겼다. 값은 같다. 업무 화면 값은 `html[data-surface="workspace"]`로도 켤 수 있다. `--z-*` 7개와 `--shadow-menu`를 만들고 공통 CSS의 숫자를 바꿨다. 값은 같다.
+- 바뀐 값: 비활성 버튼과 입력이 `--color-text-disabled`, `--color-surface-disabled`를 쓴다. 전에는 밝은 업무 화면에서 일반 상태와 같은 검정 글자, 흰 면이었다. 블랙/다크의 `--color-action`을 `#c4cbd1`로 바꿨다. 전에는 링크 4.30:1, 선택한 메뉴 3.67:1로 기준 4.5:1에 못 미쳤다. 공통 CSS의 `max-width: 600px` 2곳은 660px로 맞췄다.
+- Storybook 11.0.5(`@storybook/react-vite`, `@storybook/addon-a11y`)를 넣었다. `pnpm storybook`, `pnpm storybook:build`. story 50개: 토큰 5종(색, 대비, 글자, 간격과 크기, 쌓임 순서), ActionButton, SaveButton, TextField, SearchPanel, EmployeeStatusBadge, ExportActions, DirtyDialog, AppearanceSettings, DataGrid, GridLayout, WorkspaceShell.
+- 확인: Storybook을 띄워 요청 143건이 모두 localhost이고 콘솔 오류가 없음을 봤다. 대비 표는 브랜드 4종과 라이트/다크 8개 조합에서 위 수정 뒤 10개 항목이 모두 4.5:1 이상이다. 셸 없는 페이지의 CSS는 옮긴 토큰을 쓰지 않는다(`login`, `desktop-link`, `web-portal` 확인).
+- 실행 결과: `pnpm check` 통과(아키텍처 490개 소스, 컨벤션 1,147개 파일), 단위 32개 파일 236건 통과, `pnpm build`와 `pnpm storybook:build` 성공. 시작 시점 기준선은 단위 31개 파일 221건이었다.
+- 하지 않은 것: 통합 테스트와 e2e는 돌리지 않았다. 로그인한 실제 포털에서 비활성 색을 확인하지 않았다. Storybook의 WorkspaceShell story로만 봤다.
+- DESIGN.md의 Windows 그룹웨어 절이 없어진 `apps/approval-desktop`을 가리키고 있어 링크를 `apps/desktop`으로 고치고 재확인이 필요하다고 적었다.
+
 ## 2026-11-10 main 동기화와 후속 작업 확인
 
 성공 기준은 원격 main과의 동기화 여부, 미병합 작업과 PR 유무를 확인하는 것이다.

@@ -1,5 +1,5 @@
 "use client";
-import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
+import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 
 import { useState, useEffect, useRef } from "react";
 import { ActionButton } from "@/packages/ui/workspace/Workspace";

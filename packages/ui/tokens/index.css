@@ -53,4 +53,20 @@
   --space-4: 16px;
   --space-6: 24px;
   --shadow-login-panel: 0 24px 60px rgb(0 0 0 / 35%);
+  --shadow-menu: 0 6px 20px rgb(0 0 0 / 12%);
+
+  /* Control heights and page gutter */
+  --control-compact: 32px;
+  --control-regular: 36px;
+  --control-large: 44px;
+  --work-gap: clamp(16px, 2.4vw, 40px);
+
+  /* Stacking order, lowest first */
+  --z-sticky: 1;
+  --z-menu: 20;
+  --z-drawer-backdrop: 998;
+  --z-drawer: 999;
+  --z-modal-backdrop: 1000;
+  --z-modal: 1001;
+  --z-skip: 1002;
 }

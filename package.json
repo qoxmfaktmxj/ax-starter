@@ -16,7 +16,8 @@
     "format:check": "prettier --check --end-of-line auto apps packages scripts tests",
     "lint": "eslint apps packages scripts tests",
     "typecheck": "tsc --noEmit",
-    "architecture": "tsx scripts/check-boundaries.ts",
+    "architecture": "tsx scripts/check-boundaries.ts && pnpm conventions",
+    "conventions": "tsx scripts/check-conventions.ts",
     "test": "vitest run tests/unit",
     "test:integration": "tsx scripts/assert-test-db.ts && pnpm migrate && pnpm seed && vitest run tests/integration --maxWorkers 1",
     "e2e": "playwright test",
@@ -27,7 +28,9 @@
     "api:build": "next build apps/web",
     "api:dev": "next dev apps/web",
     "desktop:build": "pnpm --dir apps/desktop run bundle",
-    "test:platforms": "powershell -NoProfile -ExecutionPolicy RemoteSigned -File scripts/test-clients.ps1"
+    "test:platforms": "powershell -NoProfile -ExecutionPolicy RemoteSigned -File scripts/test-clients.ps1",
+    "storybook": "storybook dev -p 6006 --ci --disable-telemetry --no-version-updates",
+    "storybook:build": "storybook build --disable-telemetry"
   },
   "dependencies": {
     "@base-ui/react": "1.8.0",
@@ -56,6 +59,8 @@
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
+    "@storybook/addon-a11y": "11.0.5",
+    "@storybook/react-vite": "11.0.5",
     "@types/mailparser": "3.9.0",
     "@types/node": "24.10.4",
     "@types/nodemailer": "8.0.2",
@@ -69,8 +74,10 @@
     "@typescript/native": "npm:typescript@7.0.2",
     "drizzle-kit": "0.31.11",
     "eslint": "9.39.1",
+    "eslint-plugin-react-hooks": "7.1.1",
     "openapi-typescript": "7.13.0",
     "prettier": "3.7.4",
+    "storybook": "11.0.5",
     "tsx": "4.23.15",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "vite": "8.3.3",

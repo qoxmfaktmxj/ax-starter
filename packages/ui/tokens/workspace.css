@@ -1,4 +1,6 @@
-html:has(.workspaceShell) {
+/* 업무 셸이 있는 페이지의 값. 셸 없이 같은 값을 쓰려면 html에 data-surface="workspace"를 둔다. */
+html:has(.workspaceShell),
+html[data-surface="workspace"] {
   --color-canvas: #fff;
   --color-surface: #fff;
   --color-surface-subtle: #f8f8f8;
@@ -12,21 +14,8 @@ html:has(.workspaceShell) {
     var(--neutral-control-border) 90%,
     var(--color-text)
   );
-  --work-selection: color-mix(
-    in srgb,
-    var(--color-action) 12%,
-    var(--color-surface)
-  );
-  --work-positive: #127c61;
-  --work-positive-bg: #def6ec;
-  --work-pending: #946116;
-  --work-pending-bg: #fff1ce;
   --radius-control: 5px;
   --radius-grid: 0;
-  --control-compact: 32px;
-  --control-regular: 36px;
-  --control-large: 44px;
   --grid-row-height: 55px;
   --grid-header-height: 44px;
-  --work-gap: clamp(16px, 2.4vw, 40px);
 }

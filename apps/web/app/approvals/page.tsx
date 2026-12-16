@@ -2,7 +2,7 @@
 import {
   formatMessage,
   useLanguage,
-} from "../../../../packages/ui/i18n/LanguageProvider";
+} from "@/packages/ui/i18n/LanguageProvider";
 
 import { useEffect, useRef, useState } from "react";
 import {
