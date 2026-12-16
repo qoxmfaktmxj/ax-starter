@@ -24,17 +24,13 @@ import {
   SearchPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
+import { FetchState, PageShell, useMutation } from "../PageShell";
 import {
-  FetchState,
-  PurchaseShell,
-  useMutation,
-} from "../purchasing/Workspace";
-import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import { useRemote } from "../approvals/client";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { useRemote } from "@/packages/ui/request";
 import { clientUuid } from "../clientUuid";
 import { amount, api, Pages, Table, today } from "./controls";
 import { PurchaseInvoices, Receivables } from "./Receivables";
@@ -95,7 +91,7 @@ function Accounts({
   const [dirty, setDirty] = useState(false);
   const [notice, setNotice] = useState("");
   const { busy, error, run, send, setError } = useMutation();
-  const request = usePurchaseNavigation();
+  const request = useGuardedNavigation();
   const update = (fields: Partial<AccountInput>) => {
     setForm((value) => ({ ...value, ...fields }));
     setDirty(true);
@@ -112,7 +108,7 @@ function Accounts({
     reload();
     return true;
   }
-  usePurchaseDraft({
+  useDraftGuard({
     dirty,
     busy,
     save,
@@ -261,7 +257,7 @@ function Journals({
   const [dirty, setDirty] = useState(false);
   const [notice, setNotice] = useState("");
   const { busy, error, run, send, setError } = useMutation();
-  const request = usePurchaseNavigation();
+  const request = useGuardedNavigation();
   const editable = form.status === "DRAFT";
   const active = data.accounts.filter(
     (account) =>
@@ -336,7 +332,7 @@ function Journals({
     setNotice("전표를 원장에 전기했습니다.");
     reload();
   }
-  usePurchaseDraft({
+  useDraftGuard({
     dirty,
     busy,
     save,
@@ -547,7 +543,7 @@ function Reports({
   });
   const [query, setQuery] = useState(filters);
   const [page, setPage] = useState(1);
-  const unauthorized = usePurchaseExpiry();
+  const unauthorized = useSessionExpiry();
   const search = new URLSearchParams({
     from: query.from,
     to: query.to,
@@ -704,8 +700,8 @@ function Finance() {
   const [page, setPage] = useState(1);
   const [period, setPeriod] = useState<string>();
   const [cached, setCached] = useState<FinanceWorkspace>();
-  const request = usePurchaseNavigation();
-  const unauthorized = usePurchaseExpiry();
+  const request = useGuardedNavigation();
+  const unauthorized = useSessionExpiry();
   const remote = useRemote<FinanceWorkspace>(
     api + "?page=" + page,
     unauthorized,
@@ -816,12 +812,12 @@ function Finance() {
 
 export default function Page() {
   return (
-    <PurchaseShell
+    <PageShell
       title="재무회계"
       currentHref="/finance"
       permission="finance.manage"
     >
       <Finance />
-    </PurchaseShell>
+    </PageShell>
   );
 }

@@ -6,7 +6,7 @@ import { calculateSeveranceTax } from "@/packages/core/severance-tax";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
 import { formatDecimal } from "@/packages/ui/formatDecimal";
-import { useMutation } from "../purchasing/Workspace";
+import { useMutation } from "../PageShell";
 import { severanceUrl, type Detail } from "./EvidenceForm";
 
 const taxRows = [

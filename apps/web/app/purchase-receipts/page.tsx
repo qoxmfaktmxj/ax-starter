@@ -4,8 +4,8 @@ import type { ReceiptRegister } from "@/packages/contracts/purchasing";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton } from "@/packages/ui/workspace/Workspace";
 import { platformApi } from "@/packages/api-client/client";
-import { RequestFailure, useRemote } from "../approvals/client";
-import { PurchaseShell, FetchState } from "../purchasing/Workspace";
+import { RequestFailure, useRemote } from "@/packages/ui/request";
+import { PageShell, FetchState } from "../PageShell";
 function Register() {
   const { t, dateFormat } = useLanguage();
   const [page, setPage] = useState(1);
@@ -71,12 +71,12 @@ function Register() {
 }
 export default function Page() {
   return (
-    <PurchaseShell
+    <PageShell
       currentHref="/purchase-receipts"
       title="입고 장부"
       permission="purchase.order.create"
     >
       <Register />
-    </PurchaseShell>
+    </PageShell>
   );
 }

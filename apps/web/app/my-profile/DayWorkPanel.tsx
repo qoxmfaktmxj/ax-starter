@@ -19,7 +19,7 @@ import type {
   ExtraPunch,
 } from "@/packages/contracts/day-work";
 import { punchKinds } from "@/packages/contracts/attendance";
-import { postJson, useRemote } from "../approvals/client";
+import { postJson, useRemote } from "@/packages/ui/request";
 import { clientUuid } from "../clientUuid";
 import { calendarLabels } from "./WorkCalendarPanel";
 import "./day-work.css";

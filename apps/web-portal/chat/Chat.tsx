@@ -13,7 +13,7 @@ import {
 } from "../../web/app/home/navigation";
 import { signOutWorkspace } from "../../web/app/leaveWorkspace";
 import { clientUuid } from "../../web/app/clientUuid";
-import { useRemote, RequestFailure } from "../../web/app/approvals/client";
+import { useRemote, RequestFailure } from "@/packages/ui/request";
 import {
   chatUrl,
   command,

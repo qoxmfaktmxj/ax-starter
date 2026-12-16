@@ -19,17 +19,13 @@ import {
   GridPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
+import { useRemote } from "@/packages/ui/request";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import {
-  FetchState,
-  PurchaseShell,
-  useMutation,
-} from "../purchasing/Workspace";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState, PageShell, useMutation } from "../PageShell";
 import "./projects.css";
 
 const url = "/api/projects";
@@ -69,13 +65,13 @@ function ProjectForm({
   saved: (id: string) => void;
 }) {
   const { t } = useLanguage();
-  const navigate = usePurchaseNavigation();
+  const navigate = useGuardedNavigation();
   const mutation = useMutation();
   const [dirty, setDirty] = useState(false);
   const [recovery, setRecovery] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
-  usePurchaseDraft({ dirty, busy: mutation.busy, recovery });
+  useDraftGuard({ dirty, busy: mutation.busy, recovery });
   const { action, task } = editor;
   const transition = action === "start" || action === "finish";
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -337,7 +333,7 @@ function ProjectDetail({
 
 function ProjectDesk() {
   const { t } = useLanguage();
-  const unauthorized = usePurchaseExpiry();
+  const unauthorized = useSessionExpiry();
   const [org, setOrg] = useState("");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState("");
@@ -446,12 +442,12 @@ function ProjectDesk() {
 
 export default function ProjectsPage() {
   return (
-    <PurchaseShell
+    <PageShell
       title="프로젝트/원가관리"
       currentHref="/projects"
       permission="projects.manage"
     >
       <ProjectDesk />
-    </PurchaseShell>
+    </PageShell>
   );
 }

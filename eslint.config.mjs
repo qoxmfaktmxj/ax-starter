@@ -32,6 +32,8 @@ export default [{ ignores: ['**/.next/**', '**/node_modules/**', 'apps/web-porta
   ignores: api,
   rules: {
     'no-restricted-imports': ['error', { patterns: [{ regex: '^(\\.\\./)+packages/', message: '@/packages/... 경로를 쓴다.' }] }],
+    // 401 처리와 오류 문구가 화면마다 달라지지 않게 한다.
+    'no-restricted-globals': ['error', { name: 'fetch', message: 'packages/ui/request의 requestJson, postJson, useRemote를 쓴다.' }],
   },
 }, {
   // story는 상태를 나란히 놓는 예시라 길이 제한을 두지 않는다.

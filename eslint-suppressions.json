@@ -14,6 +14,11 @@
       "count": 1
     }
   },
+  "apps/web/app/audit/page.tsx": {
+    "no-restricted-globals": {
+      "count": 1
+    }
+  },
   "apps/web/app/benefits/Forms.tsx": {
     "max-lines": {
       "count": 1
@@ -29,9 +34,19 @@
       "count": 1
     }
   },
+  "apps/web/app/desktop-link/DesktopConsent.tsx": {
+    "no-restricted-globals": {
+      "count": 2
+    }
+  },
   "apps/web/app/employees/EmployeeEditor.tsx": {
     "no-alert": {
       "count": 2
+    }
+  },
+  "apps/web/app/employees/employee-http.ts": {
+    "no-restricted-globals": {
+      "count": 1
     }
   },
   "apps/web/app/employees/page.tsx": {
@@ -40,6 +55,9 @@
     },
     "no-alert": {
       "count": 3
+    },
+    "no-restricted-globals": {
+      "count": 5
     }
   },
   "apps/web/app/finance/BankReconciliation.tsx": {
@@ -63,6 +81,9 @@
     }
   },
   "apps/web/app/home/WorkspaceHome.tsx": {
+    "no-restricted-globals": {
+      "count": 1
+    },
     "no-restricted-imports": {
       "count": 7
     }
@@ -75,6 +96,9 @@
   "apps/web/app/hr-register/page.tsx": {
     "max-lines": {
       "count": 1
+    },
+    "no-restricted-globals": {
+      "count": 2
     }
   },
   "apps/web/app/inventory-valuation/page.tsx": {
@@ -99,6 +123,19 @@
   },
   "apps/web/app/leave/page.tsx": {
     "max-lines": {
+      "count": 1
+    },
+    "no-restricted-globals": {
+      "count": 2
+    }
+  },
+  "apps/web/app/leaveWorkspace.ts": {
+    "no-restricted-globals": {
+      "count": 1
+    }
+  },
+  "apps/web/app/login/DeviceSignIn.tsx": {
+    "no-restricted-globals": {
       "count": 1
     }
   },
@@ -145,6 +182,9 @@
   "apps/web/app/my-requests/page.tsx": {
     "max-lines": {
       "count": 1
+    },
+    "no-restricted-globals": {
+      "count": 2
     }
   },
   "apps/web/app/nonconformance/page.tsx": {
@@ -160,10 +200,18 @@
   "apps/web/app/organization/page.tsx": {
     "max-lines": {
       "count": 1
+    },
+    "no-restricted-globals": {
+      "count": 2
     }
   },
   "apps/web/app/pay-profiles/page.tsx": {
     "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/payroll/Payout.tsx": {
+    "no-restricted-globals": {
       "count": 1
     }
   },
@@ -185,6 +233,9 @@
   "apps/web/app/personnel/page.tsx": {
     "max-lines": {
       "count": 1
+    },
+    "no-restricted-globals": {
+      "count": 2
     }
   },
   "apps/web/app/projects/page.tsx": {
@@ -205,11 +256,17 @@
   "apps/web/app/recruiting/page.tsx": {
     "max-lines": {
       "count": 1
+    },
+    "no-restricted-globals": {
+      "count": 2
     }
   },
   "apps/web/app/retirement/page.tsx": {
     "max-lines": {
       "count": 1
+    },
+    "no-restricted-globals": {
+      "count": 2
     }
   },
   "apps/web/app/sales-tax-invoices/page.tsx": {
@@ -239,6 +296,11 @@
   },
   "apps/web/app/training/page.tsx": {
     "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/web/app/useWorkspaceUser.ts": {
+    "no-restricted-globals": {
       "count": 1
     }
   },

@@ -4,7 +4,7 @@ import type { ApprovalResult } from "@/packages/contracts/approvals";
 import type { EducationReview } from "@/packages/contracts/education-requests";
 import { ActionButton } from "@/packages/ui/workspace/Workspace";
 import { clientUuid } from "../clientUuid";
-import { useRemote, postJson, RequestFailure } from "../approvals/client";
+import { useRemote, postJson, RequestFailure } from "@/packages/ui/request";
 
 export function SubmitReview({
   draft,

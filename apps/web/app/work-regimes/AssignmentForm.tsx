@@ -8,11 +8,8 @@ import {
 import { shiftDay } from "@/packages/core/day-work";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
-import {
-  usePurchaseDraft,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import { useMutation } from "../purchasing/Workspace";
+import { useDraftGuard, useGuardedNavigation } from "../NavigationGuard";
+import { useMutation } from "../PageShell";
 
 export const assignmentLabels: Record<WorkRegimeAssignment["kind"], string> = {
   SELECTIVE_STANDARD: "선택근로",
@@ -36,7 +33,7 @@ export function AssignmentForm({
   saved: (date: string) => void;
 }) {
   const { t } = useLanguage();
-  const navigate = usePurchaseNavigation();
+  const navigate = useGuardedNavigation();
   const mutation = useMutation();
   const form = useRef<HTMLFormElement>(null);
   const [kind, setKind] =
@@ -46,7 +43,7 @@ export function AssignmentForm({
   const [dirty, setDirty] = useState(false);
   const [recovery, setRecovery] = useState("");
   const [error, setError] = useState("");
-  usePurchaseDraft({ dirty, busy: mutation.busy, recovery });
+  useDraftGuard({ dirty, busy: mutation.busy, recovery });
   const selective = kind === "SELECTIVE_STANDARD" || kind === "SELECTIVE_RND";
   const longFlexible = kind === "FLEXIBLE_6_MONTH";
   const months = [...new Set(dates.map((day) => day.date.slice(0, 7)))];

@@ -15,7 +15,7 @@ import {
 } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton } from "@/packages/ui/workspace/Workspace";
 import { clientUuid } from "../clientUuid";
-import { postJson, useRemote } from "../approvals/client";
+import { postJson, useRemote } from "@/packages/ui/request";
 
 import { DayWorkPanel } from "./DayWorkPanel";
 import { WorkCalendarPanel } from "./WorkCalendarPanel";

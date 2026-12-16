@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import WorkspaceHome from "../web/app/home/WorkspaceHome";
-import { useRemote } from "../web/app/approvals/client";
+import { useRemote } from "@/packages/ui/request";
 
 export default function Home() {
   const { t } = useLanguage();

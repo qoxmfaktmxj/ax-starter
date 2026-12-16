@@ -14,17 +14,13 @@ import {
   SearchPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { RequestFailure, requestJson, useRemote } from "../approvals/client";
+import { RequestFailure, requestJson, useRemote } from "@/packages/ui/request";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import {
-  FetchState,
-  PurchaseShell,
-  useMutation,
-} from "../purchasing/Workspace";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState, PageShell, useMutation } from "../PageShell";
 import { useWorkspaceUser } from "../useWorkspaceUser";
 import { Statement, currentMonth, kinds, won } from "./Statement";
 import { Register } from "./Register";
@@ -70,7 +66,7 @@ function Management({
 }) {
   const { t, dateFormat } = useLanguage();
   const mutation = useMutation();
-  const unauthorized = usePurchaseExpiry();
+  const unauthorized = useSessionExpiry();
   const [item, setItem] = useState(initialItem);
   const [payDate, setPayDate] = useState(view.statement?.payDate ?? "");
   const basis = view.salaryBasis;
@@ -200,7 +196,7 @@ function Management({
     item.enabled !== savedItem.enabled ||
     (item.accountCode || null) !== (savedItem.accountCode || null) ||
     (item.nonTaxable ?? null) !== (savedItem.nonTaxable ?? null);
-  usePurchaseDraft({ dirty: dirty || itemDirty, busy: mutation.busy });
+  useDraftGuard({ dirty: dirty || itemDirty, busy: mutation.busy });
   const finalized = current?.status === "finalized";
   const displayedSalary = finalized
     ? (savedBasis?.baseAmount ??
@@ -1124,8 +1120,8 @@ function Payroll({
   initial?: { employeeNo: string; month: string };
 }) {
   const { t } = useLanguage();
-  const navigate = usePurchaseNavigation();
-  const unauthorized = usePurchaseExpiry();
+  const navigate = useGuardedNavigation();
+  const unauthorized = useSessionExpiry();
   const [month, setMonth] = useState(() => initial?.month ?? currentMonth());
   const [employeeNo, setEmployeeNo] = useState(initial?.employeeNo ?? "");
   const [query, setQuery] = useState<string | null>(() =>
@@ -1214,7 +1210,7 @@ function PayrollWorkspace({
   self: boolean;
 }) {
   const { t } = useLanguage();
-  const navigate = usePurchaseNavigation();
+  const navigate = useGuardedNavigation();
   const [selected, setSelected] = useState<
     "manage" | "self" | "register" | "withholding" | "insurance"
   >("manage");
@@ -1312,12 +1308,12 @@ export default function Page() {
   const manager = me?.permissions.includes("payroll.manage") ?? false;
   const self = me?.permissions.includes("payroll.self") ?? false;
   return (
-    <PurchaseShell
+    <PageShell
       title="급여"
       currentHref="/payroll"
       permission={manager ? "payroll.manage" : "payroll.self"}
     >
       <PayrollWorkspace manager={manager} self={self} />
-    </PurchaseShell>
+    </PageShell>
   );
 }

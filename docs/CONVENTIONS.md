@@ -17,7 +17,8 @@
 
 | 규칙 | 이유 | 검사 |
 | --- | --- | --- |
-| 화면 폴더는 다른 화면 폴더의 모듈이나 CSS를 가져오지 않는다. 두 화면이 같이 쓰면 `packages/ui`로 옮긴다. | 한 화면을 고치면 다른 화면이 깨진다. | 컨벤션 검사 `cross-screen-import` |
+| 화면 폴더는 다른 화면 폴더의 모듈이나 CSS를 가져오지 않는다. 두 화면이 같이 쓰면 아래 [공유 코드의 위치](#공유-코드의-위치)로 옮긴다. | 한 화면을 고치면 다른 화면이 깨진다. | 컨벤션 검사 `cross-screen-import` |
+| 서버 요청은 `packages/ui/request`의 `requestJson`, `postJson`, `useRemote`로 한다. `fetch`를 직접 부르지 않는다. | 401 처리와 오류 문구가 화면마다 달라지지 않게 한다. | ESLint `no-restricted-globals` |
 | `packages`는 `@/packages/...`로 가져온다. | 파일을 옮겨도 경로가 그대로다. | ESLint `no-restricted-imports` |
 | `window.alert`, `confirm`, `prompt`를 쓰지 않는다. 공통 대화상자를 쓴다. | 번역, 초점 복귀, 입력 검증을 적용할 수 없다. | ESLint `no-alert` |
 | hook은 최상위에서 부르고 의존성 배열을 빠짐없이 적는다. | 오래된 값으로 저장하거나 조회하는 버그를 막는다. | ESLint `react-hooks/rules-of-hooks`, `react-hooks/exhaustive-deps` |
@@ -25,6 +26,17 @@
 | UI는 repository와 서버 구현을 가져오지 않는다. | AGENTS.md 3항. | `scripts/check-boundaries.ts` |
 
 Next API 경로(`apps/web/app/api`)와 `packages/server`는 Rust 이관에서 지워지므로 위 규칙을 걸지 않는다.
+
+### 공유 코드의 위치
+
+| 성격 | 위치 | 지금 있는 것 |
+| --- | --- | --- |
+| 세션과 메뉴를 모르는 UI | `packages/ui` | `workspace/Workspace.tsx`(셸, 버튼, 입력, 패널), `workspace/SelectField.tsx`, `request.ts`, `DirtyDialog.tsx` |
+| 표 | `packages/grid` | `DataGrid.tsx`(서버 페이징, 편집), `Table.tsx`(받은 행을 보여주는 읽기 전용 표) |
+| 여러 화면이 쓰는 CSS | `packages/ui/workspace` | `panels.css`(패널, 목록 행, 행동 줄, 알림), `page.css`(PageShell 본문), `forms.css`(입력 묶음, 폼) |
+| 로그인한 사용자, 메뉴, 화면 이동을 아는 코드 | `apps/web/app` 루트 파일 | `PageShell.tsx`(권한 확인, 메뉴, 저장 요청), `NavigationGuard.tsx`(저장하지 않은 입력 보호), `useWorkspaceUser.ts`, `leaveWorkspace.ts` |
+
+`packages/ui`는 `apps`와 `packages/grid`를 가져올 수 없다(`scripts/check-boundaries.ts`). 한 업무 영역의 두세 화면만 쓰는 폼은 아직 정한 자리가 없다. 기준선에 남아 있는 28건이 그 경우다.
 
 ### 화면 파일을 나누는 기준
 
@@ -76,7 +88,6 @@ Next API 경로(`apps/web/app/api`)와 `packages/server`는 Rust 이관에서 �
 
 검사를 붙일 수 있을 때 위 표로 올린다.
 
-- 화면에서 `fetch`를 직접 부르지 않는다. 공통 요청 함수를 `packages/ui`에 만든 뒤 ESLint로 막는다.
 - 글자 크기와 간격은 토큰만 쓴다. 지금은 리터럴이 많아 기준선이 규칙보다 커진다. 화면을 옮기면서 줄인 뒤 검사를 켠다.
 - Rust 규칙(의존성 버전은 `[workspace.dependencies]`, 업무 crate의 SQL은 `.sql` 파일, JS 동작을 흉내 내는 함수는 `ax-kernel`, 역할 이름은 상수). Rust 이관 브랜치가 main에 합쳐진 뒤 넣는다.
 - `pnpm check`에 단위 테스트를 넣는다. 이관 브랜치가 같은 줄을 바꿨으므로 합친 뒤 넣는다.

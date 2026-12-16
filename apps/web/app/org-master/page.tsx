@@ -12,21 +12,17 @@ import {
   GridPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
+import { useRemote } from "@/packages/ui/request";
 import { leaveWorkspace } from "../leaveWorkspace";
 import { Corporations } from "./Corporations";
 import { OrgChartTree } from "./OrgChartTree";
 import { Reorganizations } from "./Reorganizations";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import {
-  FetchState,
-  PurchaseShell,
-  useMutation,
-} from "../purchasing/Workspace";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState, PageShell, useMutation } from "../PageShell";
 import "./org-master.css";
 
 function hierarchy(departments: Department[]) {
@@ -107,7 +103,7 @@ function EditDepartment({
   const { t } = useLanguage();
   const mutation = useMutation();
   const [dirty, setDirty] = useState(false);
-  usePurchaseDraft({ dirty, busy: mutation.busy });
+  useDraftGuard({ dirty, busy: mutation.busy });
   const parents = new Map(departments.map((row) => [row.id, row.parentId]));
   const choices = departments.filter((row) => {
     const seen = new Set(department ? [department.id] : []);
@@ -205,7 +201,7 @@ function EditDepartment({
 function DatedChart({ asOf }: { asOf: string }) {
   const remote = useRemote<OrgChart>(
     "/api/org-master/chart?asOf=" + asOf,
-    usePurchaseExpiry(),
+    useSessionExpiry(),
   );
   if (!remote.data) return <FetchState {...remote} />;
   return <OrgChartTree nodes={remote.data.departments} label="기준일 조직도" />;
@@ -214,8 +210,8 @@ function DatedChart({ asOf }: { asOf: string }) {
 function OrgMaster() {
   const { t } = useLanguage();
   const [asOf, setAsOf] = useState("");
-  const navigate = usePurchaseNavigation();
-  const unauthorized = usePurchaseExpiry();
+  const navigate = useGuardedNavigation();
+  const unauthorized = useSessionExpiry();
   const remote = useRemote<Department[]>("/api/org-master", unauthorized);
   const [id, setId] = useState<string | null>(null);
   const [notice, setNotice] = useState(false);
@@ -302,7 +298,7 @@ function OrgMaster() {
 function DirectoryViews() {
   const [view, setView] = useState("부서");
   const { t } = useLanguage();
-  const navigate = usePurchaseNavigation();
+  const navigate = useGuardedNavigation();
   return (
     <>
       <div className="orgMasterActions">
@@ -331,12 +327,12 @@ function DirectoryViews() {
 }
 export default function Page() {
   return (
-    <PurchaseShell
+    <PageShell
       currentHref="/org-master"
       title="조직 기준관리"
       permission="org.master.manage"
     >
       <DirectoryViews />
-    </PurchaseShell>
+    </PageShell>
   );
 }

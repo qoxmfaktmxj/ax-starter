@@ -1,3 +1,4 @@
+/* 입력 묶음, 폼, 도구 줄, Table의 높이와 빈 상태. 접두사는 처음 쓴 화면(제조)의 이름이 남은 것이다. */
 .manufacturingFields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));

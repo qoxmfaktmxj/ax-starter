@@ -9,8 +9,8 @@ import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
 import { formatDecimal } from "@/packages/ui/formatDecimal";
 import { clientUuid } from "../clientUuid";
-import { usePurchaseDraft } from "../purchasing/PurchaseNavigation";
-import { useMutation } from "../purchasing/Workspace";
+import { useDraftGuard } from "../NavigationGuard";
+import { useMutation } from "../PageShell";
 
 export const severanceUrl = "/api/severance";
 export type Detail = NonNullable<SeveranceWorkspace["detail"]>;
@@ -100,7 +100,7 @@ export function EvidenceForm({
       })) ?? [],
   );
   const [recovery, setRecovery] = useState("");
-  usePurchaseDraft({ dirty: Boolean(recovery), busy: mutation.busy, recovery });
+  useDraftGuard({ dirty: Boolean(recovery), busy: mutation.busy, recovery });
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);

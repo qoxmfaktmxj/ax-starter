@@ -8,17 +8,13 @@ import type {
 } from "@/packages/contracts/performance";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
+import { useRemote } from "@/packages/ui/request";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import {
-  FetchState,
-  PurchaseShell,
-  useMutation,
-} from "../purchasing/Workspace";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState, PageShell, useMutation } from "../PageShell";
 import { useWorkspaceUser } from "../useWorkspaceUser";
 import "./performance.css";
 
@@ -69,7 +65,7 @@ function ReviewEditor({
     review.status === "assigned" &&
     snapshot.beginsOn <= today &&
     today <= snapshot.endsOn;
-  usePurchaseDraft({
+  useDraftGuard({
     dirty: editable && (scores.some(Boolean) || Boolean(feedback)),
     busy,
   });
@@ -166,7 +162,7 @@ function CycleEditor({
   );
   const [key, setKey] = useState(criteria.length);
   const [dirty, setDirty] = useState(false);
-  usePurchaseDraft({ dirty, busy });
+  useDraftGuard({ dirty, busy });
   function update(index: number, field: "name" | "description", value: string) {
     setDirty(true);
     setCriteria((list) =>
@@ -310,7 +306,7 @@ function Assignment({
   const [evaluatorNo, setEvaluatorNo] = useState(
     review?.snapshot.evaluatorNo ?? "",
   );
-  usePurchaseDraft({
+  useDraftGuard({
     busy,
     dirty:
       employeeNo !== original ||
@@ -375,7 +371,7 @@ function Manage({
   busy: boolean;
 }) {
   const { t } = useLanguage();
-  const go = usePurchaseNavigation();
+  const go = useGuardedNavigation();
   const [reassign, setReassign] = useState<PerformanceReview>();
   const cycle = view.cycles.find((c) => c.id === selected);
   return (
@@ -483,8 +479,8 @@ function Manage({
 
 function Workspace({ manager, self }: { manager: boolean; self: boolean }) {
   const { t } = useLanguage();
-  const navigate = usePurchaseNavigation();
-  const unauthorized = usePurchaseExpiry();
+  const navigate = useGuardedNavigation();
+  const unauthorized = useSessionExpiry();
   const [selected, setSelected] = useState("");
   const [selectedAssignment, setSelectedAssignment] = useState("");
   const [tab, setTab] = useState<"manage" | "assigned" | "own">(
@@ -616,12 +612,12 @@ export default function Page() {
   const manager = me?.permissions.includes("performance.manage") ?? false;
   const self = me?.permissions.includes("performance.self") ?? false;
   return (
-    <PurchaseShell
+    <PageShell
       title="인사평가"
       currentHref="/performance"
       permission={manager ? "performance.manage" : "performance.self"}
     >
       <Workspace key={`${manager}/${self}`} manager={manager} self={self} />
-    </PurchaseShell>
+    </PageShell>
   );
 }

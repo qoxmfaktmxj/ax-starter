@@ -1,3 +1,4 @@
+/* 업무 패널, 목록 행, 상세, 행동 줄, 알림. 접두사 inbox는 처음 쓴 화면(내 신청함)의 이름이 남은 것이다. */
 .inboxWorkspace {
   max-width: 1320px;
   justify-self: start;

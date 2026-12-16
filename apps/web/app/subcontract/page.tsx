@@ -19,22 +19,18 @@ import {
   GridPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
+import { useRemote } from "@/packages/ui/request";
 import {
   LotFields,
   movementFields,
   type LotOptions,
 } from "../lot-trace/LotFields";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import {
-  FetchState,
-  PurchaseShell,
-  useMutation,
-} from "../purchasing/Workspace";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState, PageShell, useMutation } from "../PageShell";
 
 const url = "/api/subcontract";
 const labels = {
@@ -109,11 +105,11 @@ function Editor({
   saved: (number: string) => void;
 }) {
   const { t } = useLanguage();
-  const navigate = usePurchaseNavigation();
+  const navigate = useGuardedNavigation();
   const mutation = useMutation();
   const [recovery, setRecovery] = useState("");
   const [quantity, setQuantity] = useState("");
-  const unauthorized = usePurchaseExpiry();
+  const unauthorized = useSessionExpiry();
   const lotOptions = useRemote<LotOptions>(
     order && action !== "order" && data.orgId
       ? "/api/manufacturing/lots/options?" +
@@ -128,7 +124,7 @@ function Editor({
   );
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
-  usePurchaseDraft({ dirty: Boolean(recovery), busy: mutation.busy, recovery });
+  useDraftGuard({ dirty: Boolean(recovery), busy: mutation.busy, recovery });
   const warehouses = data.warehouses.map((row) => ({
     id: row.id,
     label: row.code + " / " + row.name,
@@ -380,7 +376,7 @@ function OrderList({
 
 function Desk() {
   const { t } = useLanguage();
-  const unauthorized = usePurchaseExpiry();
+  const unauthorized = useSessionExpiry();
   const [orgId, setOrgId] = useState("");
   const [page, setPage] = useState(1);
   const [selected, select] = useState("");
@@ -492,12 +488,12 @@ function Desk() {
 
 export default function SubcontractPage() {
   return (
-    <PurchaseShell
+    <PageShell
       title="외주가공"
       currentHref="/subcontract"
       permission="subcontract.manage"
     >
       <Desk />
-    </PurchaseShell>
+    </PageShell>
   );
 }

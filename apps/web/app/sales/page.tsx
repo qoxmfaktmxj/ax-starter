@@ -19,23 +19,19 @@ import {
   GridPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
+import { useRemote } from "@/packages/ui/request";
 import { clientUuid } from "../clientUuid";
 import {
   LotFields,
   movementFields,
   type LotOptions,
 } from "../lot-trace/LotFields";
+import { FetchState, PageShell, useMutation } from "../PageShell";
 import {
-  FetchState,
-  PurchaseShell,
-  useMutation,
-} from "../purchasing/Workspace";
-import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
 import { SalesReturns } from "./Returns";
 import "./sales.css";
 
@@ -107,7 +103,7 @@ function Editor({
   onSaved: (number: string) => void;
 }) {
   const { t } = useLanguage();
-  const navigate = usePurchaseNavigation();
+  const navigate = useGuardedNavigation();
   const mutation = useMutation();
   const [dirty, setDirty] = useState(false);
   const [lines, setLines] = useState(() => [newLine()]);
@@ -141,7 +137,7 @@ function Editor({
     (sum, line) => sum + BigInt(line.quantity) * BigInt(line.unitPrice),
     0n,
   );
-  const unauthorized = usePurchaseExpiry();
+  const unauthorized = useSessionExpiry();
   const lotOptions = useRemote<LotOptions>(
     action === "delivery" &&
       source &&
@@ -161,7 +157,7 @@ function Editor({
   );
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
-  usePurchaseDraft({ dirty, busy: mutation.busy, recovery });
+  useDraftGuard({ dirty, busy: mutation.busy, recovery });
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (
@@ -614,7 +610,7 @@ function Documents({
 
 function SalesDesk() {
   const { t } = useLanguage();
-  const unauthorized = usePurchaseExpiry();
+  const unauthorized = useSessionExpiry();
   const [orgId, setOrgId] = useState("");
   const [filter, setFilter] = useState("");
   const [page, setPage] = useState(1);
@@ -820,12 +816,8 @@ function SalesDesk() {
 
 export default function SalesPage() {
   return (
-    <PurchaseShell
-      title="판매 관리"
-      currentHref="/sales"
-      permission="sales.manage"
-    >
+    <PageShell title="판매 관리" currentHref="/sales" permission="sales.manage">
       <SalesDesk />
-    </PurchaseShell>
+    </PageShell>
   );
 }

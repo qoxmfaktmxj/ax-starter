@@ -13,12 +13,9 @@ import {
 } from "@/packages/contracts/social-insurance";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
-import { postJson } from "../approvals/client";
-import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-} from "../purchasing/PurchaseNavigation";
-import { useMutation } from "../purchasing/Workspace";
+import { postJson } from "@/packages/ui/request";
+import { useDraftGuard, useSessionExpiry } from "../NavigationGuard";
+import { useMutation } from "../PageShell";
 import { currentMonth, won } from "./Statement";
 
 export const insuranceNames: Record<PayrollInsuranceKind, string> = {
@@ -37,7 +34,7 @@ const estimateFields = [
 export function SocialInsuranceEstimatePanel() {
   const { t, dateFormat } = useLanguage();
   const locale = dateFormat.resolvedOptions().locale;
-  const unauthorized = usePurchaseExpiry();
+  const unauthorized = useSessionExpiry();
   const mutation = useMutation();
   const [month, setMonth] = useState(currentMonth);
   const [basis, setBasis] = useState({
@@ -289,7 +286,7 @@ export function InsuranceNoticeEditor({
   const stored = notices.find((notice) => notice.kind === kind);
   const draft = drafts[kind] ?? noticeDraft(stored);
   const outdated = draft.rowVersion !== (stored?.rowVersion ?? null);
-  usePurchaseDraft({
+  useDraftGuard({
     dirty: Object.keys(drafts).length > 0,
     busy: mutation.busy,
   });

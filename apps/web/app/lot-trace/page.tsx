@@ -13,21 +13,18 @@ import {
   GridPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
+import { useRemote } from "@/packages/ui/request";
 import { clientUuid } from "../clientUuid";
-import { column, SelectField, Table } from "../manufacturing/Fields";
+import { column, Table } from "@/packages/grid/Table";
+import { SelectField } from "@/packages/ui/workspace/SelectField";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import {
-  FetchState,
-  PurchaseShell,
-  useMutation,
-} from "../purchasing/Workspace";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState, PageShell, useMutation } from "../PageShell";
 import { lotQuantity } from "./LotFields";
-import "../manufacturing/manufacturing.css";
+import "@/packages/ui/workspace/forms.css";
 
 const api = "/api/manufacturing/lots";
 type Master = { id: string; code: string; name: string };
@@ -74,7 +71,7 @@ function OpeningForm({
   );
   const [recovery, setRecovery] = useState("");
   const item = data.items.find((row) => row.id === itemId);
-  usePurchaseDraft({ dirty: !!recovery, busy: mutation.busy, recovery });
+  useDraftGuard({ dirty: !!recovery, busy: mutation.busy, recovery });
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
@@ -292,7 +289,7 @@ function Trace({
   select: (id: string) => void;
 }) {
   const { t, dateFormat } = useLanguage();
-  const unauthorized = usePurchaseExpiry();
+  const unauthorized = useSessionExpiry();
   const remote = useRemote<Workspace>(
     selectedId ? query(orgId, selectedId) : null,
     unauthorized,
@@ -438,8 +435,8 @@ function Trace({
 
 function WorkspaceContent() {
   const { t } = useLanguage();
-  const navigate = usePurchaseNavigation();
-  const unauthorized = usePurchaseExpiry();
+  const navigate = useGuardedNavigation();
+  const unauthorized = useSessionExpiry();
   const [orgId, setOrgId] = useState("");
   const [filter, setFilter] = useState("");
   const [code, setCode] = useState("");
@@ -567,12 +564,12 @@ function WorkspaceContent() {
 
 export default function Page() {
   return (
-    <PurchaseShell
+    <PageShell
       title="로트 추적"
       currentHref="/lot-trace"
       permission="manufacturing.manage"
     >
       <WorkspaceContent />
-    </PurchaseShell>
+    </PageShell>
   );
 }

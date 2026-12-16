@@ -12,13 +12,13 @@ import {
   GridPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
+import { useRemote } from "@/packages/ui/request";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import { FetchState, useMutation } from "../purchasing/Workspace";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState, useMutation } from "../PageShell";
 
 export function SalesReturns({
   document,
@@ -30,8 +30,8 @@ export function SalesReturns({
   back: () => void;
 }) {
   const { t, dateFormat } = useLanguage();
-  const unauthorized = usePurchaseExpiry();
-  const navigate = usePurchaseNavigation();
+  const unauthorized = useSessionExpiry();
+  const navigate = useGuardedNavigation();
   const remote = useRemote<SalesReturnWorkspace>(
     "/api/sales/returns?orgId=" + data.orgId + "&deliveryId=" + document.id,
     unauthorized,
@@ -41,7 +41,7 @@ export function SalesReturns({
   const [lots, setLots] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState("");
   const [dirty, setDirty] = useState(false);
-  usePurchaseDraft({ dirty, busy: mutation.busy });
+  useDraftGuard({ dirty, busy: mutation.busy });
   if (!remote.data) return <FetchState {...remote} />;
   const { lines, returns } = remote.data;
   const uses = (item: (typeof lines)[number]) => [

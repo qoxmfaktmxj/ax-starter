@@ -7,30 +7,30 @@ import {
   GridPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
+import { useRemote } from "@/packages/ui/request";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import { FetchState, useMutation } from "../purchasing/Workspace";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState, useMutation } from "../PageShell";
 
 const api = "/api/org-master/corporations";
 export function Corporations({ assignment }: { assignment: boolean }) {
   const { t } = useLanguage();
-  const navigate = usePurchaseNavigation();
+  const navigate = useGuardedNavigation();
   const [selected, setSelected] = useState("");
   const [date, setDate] = useState("");
   const [dirty, setDirty] = useState(false);
   const [notice, setNotice] = useState("");
   const write = useMutation();
-  usePurchaseDraft({ dirty, busy: write.busy });
+  useDraftGuard({ dirty, busy: write.busy });
   const query = new URLSearchParams();
   if (assignment && selected) query.set("orgId", selected);
   if (date) query.set("asOf", date);
   const remote = useRemote<CorporationDirectory>(
     api + "?" + query,
-    usePurchaseExpiry(),
+    useSessionExpiry(),
   );
   const data = remote.data;
   if (!data) return <FetchState {...remote} />;

@@ -9,13 +9,13 @@ import {
   GridPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
+import { useRemote } from "@/packages/ui/request";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import { FetchState, useMutation } from "../purchasing/Workspace";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState, useMutation } from "../PageShell";
 
 export function RequiredTraining({ data }: { data: TrainingWorkspace }) {
   const { t } = useLanguage();
@@ -25,13 +25,13 @@ export function RequiredTraining({ data }: { data: TrainingWorkspace }) {
   const [notice, setNotice] = useState("");
   const [dirty, setDirty] = useState(false);
   const mutation = useMutation();
-  const navigate = usePurchaseNavigation();
-  usePurchaseDraft({ dirty, busy: mutation.busy });
+  const navigate = useGuardedNavigation();
+  useDraftGuard({ dirty, busy: mutation.busy });
   const remote = useRemote<RequiredTrainingView>(
     "/api/training/requirements?page=" +
       page +
       (ruleId ? "&rule=" + ruleId : ""),
-    usePurchaseExpiry(),
+    useSessionExpiry(),
   );
   const view = remote.data;
   if (!view) return <FetchState {...remote} />;

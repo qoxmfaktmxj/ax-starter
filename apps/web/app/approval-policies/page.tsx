@@ -2,10 +2,10 @@
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 
 import {
-  usePurchaseNavigation,
-  usePurchaseDraft,
-  usePurchaseExpiry,
-} from "../purchasing/PurchaseNavigation";
+  useGuardedNavigation,
+  useDraftGuard,
+  useSessionExpiry,
+} from "../NavigationGuard";
 import { useRef, useState } from "react";
 import { ActionButton } from "@/packages/ui/workspace/Workspace";
 import type {
@@ -14,12 +14,8 @@ import type {
   PolicyView,
   PolicyStep,
 } from "@/packages/contracts/approval-policies";
-import { useRemote, postJson } from "../approvals/client";
-import {
-  PurchaseShell,
-  FetchState,
-  useMutation,
-} from "../purchasing/Workspace";
+import { useRemote, postJson } from "@/packages/ui/request";
+import { PageShell, FetchState, useMutation } from "../PageShell";
 const names = { education: "교육 신청", purchase: "구매요청" };
 function EditPolicy({
   policy,
@@ -39,9 +35,9 @@ function EditPolicy({
       null,
     );
   const mutation = useMutation();
-  const unauthorized = usePurchaseExpiry();
+  const unauthorized = useSessionExpiry();
   const originalLabels = useRef(new WeakMap<PolicyStep, string>());
-  usePurchaseDraft({
+  useDraftGuard({
     dirty: false,
     busy: mutation.busy,
     recovery: steps
@@ -49,7 +45,7 @@ function EditPolicy({
       .map((step) => step.label)
       .join("\n"),
   });
-  const navigate = usePurchaseNavigation();
+  const navigate = useGuardedNavigation();
   function edit(next: PolicyStep[]) {
     setSteps(next);
     onDirty(JSON.stringify(next) !== JSON.stringify(policy.steps));
@@ -274,12 +270,12 @@ function Policies() {
   const { t } = useLanguage();
   const remote = useRemote<PolicyDirectory>(
     "/api/approval-policies",
-    usePurchaseExpiry(),
+    useSessionExpiry(),
   );
   const [kind, setKind] = useState<PolicyKind>("education");
   const [dirty, setDirty] = useState(false);
-  usePurchaseDraft({ dirty });
-  const navigate = usePurchaseNavigation();
+  useDraftGuard({ dirty });
+  const navigate = useGuardedNavigation();
   if (!remote.data) return <FetchState {...remote} />;
   const policy = remote.data.policies.find((p) => p.kind === kind)!;
   return (
@@ -315,12 +311,12 @@ function Policies() {
 }
 export default function Page() {
   return (
-    <PurchaseShell
+    <PageShell
       currentHref="/approval-policies"
       title="결재선 관리"
       permission="approval.policy.manage"
     >
       <Policies />
-    </PurchaseShell>
+    </PageShell>
   );
 }

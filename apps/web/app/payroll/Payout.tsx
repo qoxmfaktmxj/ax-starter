@@ -7,9 +7,9 @@ import type {
 } from "@/packages/contracts/payroll";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
-import { usePurchaseExpiry } from "../purchasing/PurchaseNavigation";
-import { FetchState, useMutation } from "../purchasing/Workspace";
+import { useRemote } from "@/packages/ui/request";
+import { useSessionExpiry } from "../NavigationGuard";
+import { FetchState, useMutation } from "../PageShell";
 
 const reconciliation: Record<PayrollPayoutRow["reconciliation"], string> = {
   matched: "일치",
@@ -27,7 +27,7 @@ export function Payout({
   back: () => void;
 }) {
   const { t, dateFormat } = useLanguage();
-  const unauthorized = usePurchaseExpiry();
+  const unauthorized = useSessionExpiry();
   const [page, setPage] = useState(1);
   const view = useRemote<PayrollPayout>(
     "/api/payroll/payout?" +

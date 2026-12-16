@@ -9,19 +9,16 @@ import {
   GridPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
-import { column, SelectField, Table } from "../manufacturing/Fields";
+import { useRemote } from "@/packages/ui/request";
+import { column, Table } from "@/packages/grid/Table";
+import { SelectField } from "@/packages/ui/workspace/SelectField";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import {
-  FetchState,
-  PurchaseShell,
-  useMutation,
-} from "../purchasing/Workspace";
-import "../manufacturing/manufacturing.css";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState, PageShell, useMutation } from "../PageShell";
+import "@/packages/ui/workspace/forms.css";
 import "./valuation.css";
 
 const endpoint = "/api/manufacturing/valuation";
@@ -94,7 +91,7 @@ function Opening({
   const [inventory, setInventory] = useState("");
   const [dirty, setDirty] = useState(false);
   const [recovery, setRecovery] = useState("");
-  usePurchaseDraft({ dirty, busy: mutation.busy, recovery });
+  useDraftGuard({ dirty, busy: mutation.busy, recovery });
   const labelFor = readable(data);
   const balances = data.balances;
   const total = balances
@@ -409,8 +406,8 @@ function Reports({ data }: { data: InventoryValuationSnapshot }) {
 
 function Valuation() {
   const { t } = useLanguage();
-  const unauthorized = usePurchaseExpiry();
-  const navigate = usePurchaseNavigation();
+  const unauthorized = useSessionExpiry();
+  const navigate = useGuardedNavigation();
   const [orgId, setOrgId] = useState("");
   const [page, setPage] = useState(1);
   const [notice, setNotice] = useState(false);
@@ -481,12 +478,12 @@ function Valuation() {
 
 export default function InventoryValuationPage() {
   return (
-    <PurchaseShell
+    <PageShell
       title="재고 평가"
       permission="finance.manage"
       currentHref="/inventory-valuation"
     >
       <Valuation />
-    </PurchaseShell>
+    </PageShell>
   );
 }

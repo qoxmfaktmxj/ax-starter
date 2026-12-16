@@ -9,9 +9,9 @@ import {
 } from "@/packages/contracts/payroll-withholding";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
-import { postJson } from "../approvals/client";
-import { usePurchaseExpiry } from "../purchasing/PurchaseNavigation";
-import { useMutation } from "../purchasing/Workspace";
+import { postJson } from "@/packages/ui/request";
+import { useSessionExpiry } from "../NavigationGuard";
+import { useMutation } from "../PageShell";
 import { businessTimeZone } from "@/packages/core/time-zone";
 
 export const withholdingSourceLabel = "국세청 근로소득 간이세액표";
@@ -52,7 +52,7 @@ export function WithholdingLookup({
   applyDisabled?: boolean;
 }) {
   const { t, dateFormat } = useLanguage();
-  const expiry = usePurchaseExpiry();
+  const expiry = useSessionExpiry();
   const mutation = useMutation();
   const [date, setDate] = useState(today);
   const [salary, setSalary] = useState("");

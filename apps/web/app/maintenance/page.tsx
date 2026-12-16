@@ -13,17 +13,13 @@ import {
   TextField,
 } from "@/packages/ui/workspace/Workspace";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
-import { useRemote } from "../approvals/client";
+import { useRemote } from "@/packages/ui/request";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import {
-  FetchState,
-  PurchaseShell,
-  useMutation,
-} from "../purchasing/Workspace";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState, PageShell, useMutation } from "../PageShell";
 import "./maintenance.css";
 
 const endpoint = "/api/maintenance";
@@ -116,7 +112,7 @@ function Register({
   const [planId, setPlanId] = useState("");
   const [ticketId, setTicketId] = useState("");
   const [draft, setDraft] = useState("");
-  usePurchaseDraft({
+  useDraftGuard({
     dirty: Boolean(draft),
     busy: mutation.busy,
     recovery: draft,
@@ -483,8 +479,8 @@ function Result({ data, tab }: { data: MaintenanceWorkspace; tab: Tab }) {
 
 function Workbench() {
   const { t } = useLanguage();
-  const unauthorized = usePurchaseExpiry();
-  const navigate = usePurchaseNavigation();
+  const unauthorized = useSessionExpiry();
+  const navigate = useGuardedNavigation();
   const [selection, setSelection] = useState("");
   const [tab, setTab] = useState<Tab>("작업 접수/처리");
   const [action, setAction] = useState<MaintenanceAction | null>(null);
@@ -577,12 +573,12 @@ function Workbench() {
 }
 export default function Page() {
   return (
-    <PurchaseShell
+    <PageShell
       currentHref="/maintenance"
       title="설비보전/서비스"
       permission="maintenance.manage"
     >
       <Workbench />
-    </PurchaseShell>
+    </PageShell>
   );
 }

@@ -10,7 +10,7 @@ import { monthEnd } from "@/packages/core/day-work";
 import { businessDate } from "@/packages/core/time-zone";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
-import { postJson, useRemote } from "../approvals/client";
+import { postJson, useRemote } from "@/packages/ui/request";
 import { clientUuid } from "../clientUuid";
 import { NationalHolidayPanel } from "./NationalHolidayPanel";
 import "./day-work.css";

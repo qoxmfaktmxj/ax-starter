@@ -14,13 +14,13 @@ import {
   GridPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
+import { useRemote } from "@/packages/ui/request";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import { FetchState, useMutation } from "../purchasing/Workspace";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState, useMutation } from "../PageShell";
 import { amount, Table, today } from "./controls";
 
 const url = "/api/finance/credits";
@@ -28,8 +28,8 @@ type Action = "issue" | "allocate" | "refund";
 
 export function SalesCredits() {
   const { t } = useLanguage();
-  const unauthorized = usePurchaseExpiry();
-  const navigate = usePurchaseNavigation();
+  const unauthorized = useSessionExpiry();
+  const navigate = useGuardedNavigation();
   const remote = useRemote<FinanceCreditWorkspace>(url, unauthorized);
   const mutation = useMutation();
   const [selected, select] = useState("");
@@ -39,7 +39,7 @@ export function SalesCredits() {
   const [quantity, setQuantity] = useState("");
   const [notice, setNotice] = useState("");
   const [dirty, setDirty] = useState(false);
-  usePurchaseDraft({ dirty, busy: mutation.busy });
+  useDraftGuard({ dirty, busy: mutation.busy });
   if (!remote.data) return <FetchState {...remote} />;
   const data = remote.data;
   const source = data.sources.find((row) => row.id === sourceId);

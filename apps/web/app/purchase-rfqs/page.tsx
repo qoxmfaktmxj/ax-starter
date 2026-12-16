@@ -18,19 +18,16 @@ import {
   GridPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
-import { column, SelectField, Table } from "../manufacturing/Fields";
+import { useRemote } from "@/packages/ui/request";
+import { column, Table } from "@/packages/grid/Table";
+import { SelectField } from "@/packages/ui/workspace/SelectField";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import {
-  FetchState,
-  PurchaseShell,
-  useMutation,
-} from "../purchasing/Workspace";
-import "../manufacturing/manufacturing.css";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState, PageShell, useMutation } from "../PageShell";
+import "@/packages/ui/workspace/forms.css";
 import "../lot-trace/lot-trace.css";
 import "./purchase-rfqs.css";
 
@@ -58,7 +55,7 @@ const quoteColumns = [
 function useDraft() {
   const mutation = useMutation();
   const [draft, setDraft] = useState("");
-  usePurchaseDraft({
+  useDraftGuard({
     dirty: Boolean(draft),
     busy: mutation.busy,
     recovery: draft,
@@ -336,7 +333,7 @@ function OrderAction({
 }) {
   const { t } = useLanguage();
   const mutation = useMutation();
-  usePurchaseDraft({ dirty: false, busy: mutation.busy });
+  useDraftGuard({ dirty: false, busy: mutation.busy });
   const selected = detail.quotes.find(
     (row) => row.id === detail.selectedQuoteId,
   );
@@ -378,7 +375,7 @@ function Detail({
   changed: (message: string) => void;
 }) {
   const { t, dateFormat } = useLanguage();
-  const remote = useRemote<RfqDetail>(endpoint + "/" + id, usePurchaseExpiry());
+  const remote = useRemote<RfqDetail>(endpoint + "/" + id, useSessionExpiry());
   const detail = remote.data;
   if (!detail) return <FetchState {...remote} />;
   const saved = (message: string) => {
@@ -485,13 +482,13 @@ function Detail({
 
 function Content() {
   const { t } = useLanguage();
-  const navigate = usePurchaseNavigation();
+  const navigate = useGuardedNavigation();
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState("");
   const [notice, setNotice] = useState("");
   const remote = useRemote<RfqWorkspace>(
     endpoint + "?page=" + page,
-    usePurchaseExpiry(),
+    useSessionExpiry(),
   );
   const data = remote.data;
   const loadRows = useCallback(
@@ -594,12 +591,12 @@ function Content() {
 
 export default function Page() {
   return (
-    <PurchaseShell
+    <PageShell
       title="공급사 견적 비교"
       currentHref="/purchase-rfqs"
       permission="purchase.order.create"
     >
       <Content />
-    </PurchaseShell>
+    </PageShell>
   );
 }

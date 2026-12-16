@@ -18,13 +18,13 @@ import {
   SearchPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
+import { useRemote } from "@/packages/ui/request";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import { FetchState, useMutation } from "../purchasing/Workspace";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState, useMutation } from "../PageShell";
 import { amount, api, Pages, Table, today } from "./controls";
 
 const bankApi = api + "/bank";
@@ -56,8 +56,8 @@ export function BankReconciliation({
   const [page, setPage] = useState(1);
   const [candidatePage, setCandidatePage] = useState(1);
   const [selectedId, setSelectedId] = useState("");
-  const unauthorized = usePurchaseExpiry();
-  const navigate = usePurchaseNavigation();
+  const unauthorized = useSessionExpiry();
+  const navigate = useGuardedNavigation();
   const { busy, error, run, send, setError } = useMutation();
   const remote = useRemote<FinanceBankWorkspace>(
     query.accountId
@@ -114,7 +114,7 @@ export function BankReconciliation({
     });
   }
 
-  usePurchaseDraft({
+  useDraftGuard({
     dirty,
     busy,
     save,

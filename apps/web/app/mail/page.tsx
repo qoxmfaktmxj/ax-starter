@@ -23,7 +23,7 @@ import type {
 } from "@/packages/contracts/mail";
 import { useWorkspaceUser } from "../useWorkspaceUser";
 import { clientUuid } from "../clientUuid";
-import { postJson, useRemote } from "../approvals/client";
+import { postJson, useRemote } from "@/packages/ui/request";
 import "./mail.css";
 
 const folders = { inbox: "받은편지함", sent: "보낸편지함" };

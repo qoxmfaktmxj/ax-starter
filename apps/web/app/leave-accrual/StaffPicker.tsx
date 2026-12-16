@@ -4,9 +4,9 @@ import { useState, type FormEvent } from "react";
 import type { LeaveOverview } from "@/packages/contracts/leave";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
-import { usePurchaseExpiry } from "../purchasing/PurchaseNavigation";
-import { FetchState } from "../purchasing/Workspace";
+import { useRemote } from "@/packages/ui/request";
+import { useSessionExpiry } from "../NavigationGuard";
+import { FetchState } from "../PageShell";
 
 type Staff = LeaveOverview["employees"][number];
 
@@ -18,7 +18,7 @@ export function StaffPicker({
   select: (staff: Staff) => void;
 }) {
   const { t } = useLanguage();
-  const onExpiry = usePurchaseExpiry();
+  const onExpiry = useSessionExpiry();
   const [query, setQuery] = useState("");
   const result = useRemote<LeaveOverview>(
     query

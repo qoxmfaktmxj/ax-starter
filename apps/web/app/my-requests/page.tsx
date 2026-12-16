@@ -25,7 +25,7 @@ import {
 import { clientUuid } from "../clientUuid";
 import { scopeLabel, useWorkspaceUser } from "../useWorkspaceUser";
 import { EducationDraftForm } from "./EducationDraftForm";
-import "./inbox.css";
+import "@/packages/ui/workspace/panels.css";
 
 type Edit = {
   saved: EducationDraft | null;

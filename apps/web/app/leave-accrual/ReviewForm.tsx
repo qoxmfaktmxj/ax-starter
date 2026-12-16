@@ -8,8 +8,8 @@ import type {
 } from "@/packages/contracts/leave-accrual-workspace";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
-import { usePurchaseDraft } from "../purchasing/PurchaseNavigation";
-import { useMutation } from "../purchasing/Workspace";
+import { useDraftGuard } from "../NavigationGuard";
+import { useMutation } from "../PageShell";
 
 export const accrualEndpoint = "/api/leave/accrual";
 export type Selection = Pick<
@@ -57,7 +57,7 @@ export function ReviewForm({
   const [manual, setManual] = useState("");
   const [deemed, setDeemed] = useState<Record<string, number[]>>({});
   const [draft, setDraft] = useState("");
-  usePurchaseDraft({
+  useDraftGuard({
     dirty: Boolean(draft),
     busy: mutation.busy,
     recovery: draft,

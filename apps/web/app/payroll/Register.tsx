@@ -14,13 +14,13 @@ import {
   SearchPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
+import { useRemote } from "@/packages/ui/request";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import { FetchState, useMutation } from "../purchasing/Workspace";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState, useMutation } from "../PageShell";
 import { Statement, currentMonth, won } from "./Statement";
 import { Payout } from "./Payout";
 import { RegimeBasis } from "./RegimeBasis";
@@ -47,7 +47,7 @@ function RegisterResults({
   refreshed: (count: number) => void;
 }) {
   const { t, dateFormat } = useLanguage();
-  const navigate = usePurchaseNavigation();
+  const navigate = useGuardedNavigation();
   const mutation = useMutation();
   const [selected, setSelected] = useState<string[]>([]);
   const [payoutOpen, setPayoutOpen] = useState(false);
@@ -58,7 +58,7 @@ function RegisterResults({
     error && data.rows.some((row) => row.employeeNo === error[1])
       ? error[1] + " / " + t(error[2])
       : t(mutation.error);
-  usePurchaseDraft({ dirty: selected.length > 0, busy: mutation.busy });
+  useDraftGuard({ dirty: selected.length > 0, busy: mutation.busy });
 
   if (payoutOpen && data.orgId)
     return (
@@ -236,8 +236,8 @@ export function Register({
   openEmployee: (input: EmployeeLookup) => void;
 }) {
   const { t } = useLanguage();
-  const navigate = usePurchaseNavigation();
-  const unauthorized = usePurchaseExpiry();
+  const navigate = useGuardedNavigation();
+  const unauthorized = useSessionExpiry();
   const [month, setMonth] = useState(currentMonth);
   const [orgId, setOrgId] = useState("");
   const [closedOnly, setClosedOnly] = useState(false);

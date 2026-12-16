@@ -7,15 +7,15 @@ import {
   WorkspaceShell,
   ActionButton,
 } from "@/packages/ui/workspace/Workspace";
-import { scopeLabel, useWorkspaceUser } from "../useWorkspaceUser";
-import { availableShortcuts, groupwareMenu } from "../home/navigation";
-import { leaveWorkspace, signOutWorkspace } from "../leaveWorkspace";
-import { PurchaseNavigation, usePurchaseExpiry } from "./PurchaseNavigation";
-import { clientUuid } from "../clientUuid";
-import { postJson } from "../approvals/client";
-import "../my-requests/inbox.css";
-import "./purchase.css";
-export function PurchaseShell({
+import { scopeLabel, useWorkspaceUser } from "./useWorkspaceUser";
+import { availableShortcuts, groupwareMenu } from "./home/navigation";
+import { leaveWorkspace, signOutWorkspace } from "./leaveWorkspace";
+import { NavigationGuard, useSessionExpiry } from "./NavigationGuard";
+import { clientUuid } from "./clientUuid";
+import { postJson } from "@/packages/ui/request";
+import "@/packages/ui/workspace/panels.css";
+import "@/packages/ui/workspace/page.css";
+export function PageShell({
   title,
   currentHref,
   permission,
@@ -41,7 +41,7 @@ export function PurchaseShell({
       </main>
     );
   return (
-    <PurchaseNavigation>
+    <NavigationGuard>
       {(request, lastField, notice, onUncertainExpired) => (
         <WorkspaceShell
           scopeLabel={scopeLabel(me.dataScope)}
@@ -67,7 +67,7 @@ export function PurchaseShell({
           </section>
         </WorkspaceShell>
       )}
-    </PurchaseNavigation>
+    </NavigationGuard>
   );
 }
 export function FetchState({
@@ -87,7 +87,7 @@ export function FetchState({
   );
 }
 export function useMutation() {
-  const unauthorized = usePurchaseExpiry();
+  const unauthorized = useSessionExpiry();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const running = useRef(false),

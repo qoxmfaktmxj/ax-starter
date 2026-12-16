@@ -8,13 +8,11 @@ import type {
 } from "@/packages/contracts/payroll-tax-profiles";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
-import { SelectField, column, Table } from "../manufacturing/Fields";
-import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-} from "../purchasing/PurchaseNavigation";
-import { FetchState, useMutation } from "../purchasing/Workspace";
+import { useRemote } from "@/packages/ui/request";
+import { SelectField } from "@/packages/ui/workspace/SelectField";
+import { column, Table } from "@/packages/grid/Table";
+import { useDraftGuard, useSessionExpiry } from "../NavigationGuard";
+import { FetchState, useMutation } from "../PageShell";
 
 const endpoint = "/api/payroll/tax-profiles";
 const rates = ["80", "100", "120"];
@@ -41,7 +39,7 @@ function ScheduleTaxProfile({
     children !== "0" ||
     rate !== "100" ||
     mealExempt;
-  usePurchaseDraft({ dirty, busy: mutation.busy, recovery: reason });
+  useDraftGuard({ dirty, busy: mutation.busy, recovery: reason });
   const childrenInvalid =
     !digits.test(children) ||
     !digits.test(family) ||
@@ -159,7 +157,7 @@ function CancelTaxProfile({
   const mutation = useMutation();
   const [profileId, setProfileId] = useState("");
   const [reason, setReason] = useState("");
-  usePurchaseDraft({
+  useDraftGuard({
     dirty: Boolean(reason) || Boolean(profileId),
     busy: mutation.busy,
     recovery: reason,
@@ -235,7 +233,7 @@ export function TaxProfilePanel({
   canWrite: boolean;
 }) {
   const { t, dateFormat } = useLanguage();
-  const unauthorized = usePurchaseExpiry();
+  const unauthorized = useSessionExpiry();
   const [notice, setNotice] = useState("");
   const query = new URLSearchParams({ employeeId });
   if (asOf) query.set("asOf", asOf);

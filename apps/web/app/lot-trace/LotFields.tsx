@@ -11,7 +11,7 @@ import {
 } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
 import { clientUuid } from "../clientUuid";
-import { SelectField } from "../manufacturing/Fields";
+import { SelectField } from "@/packages/ui/workspace/SelectField";
 import "./lot-trace.css";
 
 export type { LotOptions };

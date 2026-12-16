@@ -11,14 +11,15 @@ import type {
 } from "@/packages/contracts/manufacturing-planning";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
+import { useRemote } from "@/packages/ui/request";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import { FetchState, useMutation } from "../purchasing/Workspace";
-import { column, SelectField, Table } from "./Fields";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState, useMutation } from "../PageShell";
+import { column, Table } from "@/packages/grid/Table";
+import { SelectField } from "@/packages/ui/workspace/SelectField";
 
 const endpoint = "/api/manufacturing/plans";
 const statusNames = {
@@ -133,7 +134,7 @@ function PlanForm({
   const [subassemblyBoms, setSubassemblyBoms] = useState<
     Record<string, string>
   >({});
-  usePurchaseDraft({
+  useDraftGuard({
     dirty: Boolean(draft),
     busy: mutation.busy,
     recovery: draft,
@@ -354,8 +355,8 @@ function PlanForm({
 
 export function Planning({ data }: { data: ManufacturingSnapshot }) {
   const { t } = useLanguage();
-  const navigate = usePurchaseNavigation();
-  const unauthorized = usePurchaseExpiry();
+  const navigate = useGuardedNavigation();
+  const unauthorized = useSessionExpiry();
   const register = useRemote<PlanningRegister>(
     endpoint + "?orgId=" + data.orgId,
     unauthorized,
@@ -365,7 +366,7 @@ export function Planning({ data }: { data: ManufacturingSnapshot }) {
   const [selected, setSelected] = useState("");
   const [notice, setNotice] = useState("");
   const [confirmCancel, setConfirmCancel] = useState(false);
-  usePurchaseDraft({ dirty: false, busy: mutation.busy });
+  useDraftGuard({ dirty: false, busy: mutation.busy });
   if (!register.data) return <FetchState {...register} />;
   const plan = register.data.plans.find((row) => row.id === selected);
   const items = new Map(

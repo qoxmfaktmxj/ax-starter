@@ -15,20 +15,16 @@ import {
   GridPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
-import { column, Table } from "../manufacturing/Fields";
+import { useRemote } from "@/packages/ui/request";
+import { column, Table } from "@/packages/grid/Table";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import {
-  FetchState,
-  PurchaseShell,
-  useMutation,
-} from "../purchasing/Workspace";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState, PageShell, useMutation } from "../PageShell";
 import { AssignmentForm, assignmentLabels } from "./AssignmentForm";
-import "../manufacturing/manufacturing.css";
+import "@/packages/ui/workspace/forms.css";
 import "./work-regimes.css";
 
 const endpoint = "/api/attendance/regimes";
@@ -55,7 +51,7 @@ function EmployeePicker({
   select: (value: string) => void;
 }) {
   const { t } = useLanguage();
-  const unauthorized = usePurchaseExpiry();
+  const unauthorized = useSessionExpiry();
   const [page, setPage] = useState(1);
   const roster = useRemote<TeamAttendance>(
     "/api/attendance/team?page=" + page,
@@ -137,11 +133,11 @@ function Review({
 }) {
   const { t, language, dateFormat } = useLanguage();
   const mutation = useMutation();
-  const navigate = usePurchaseNavigation();
+  const navigate = useGuardedNavigation();
   const [confirm, setConfirm] = useState(false);
   const [month, setMonth] = useState("");
   const [evidenceDraft, setEvidenceDraft] = useState("");
-  usePurchaseDraft({
+  useDraftGuard({
     dirty: Boolean(evidenceDraft),
     busy: mutation.busy,
     recovery: evidenceDraft,
@@ -518,8 +514,8 @@ function Review({
 
 function Desk() {
   const { t } = useLanguage();
-  const unauthorized = usePurchaseExpiry();
-  const navigate = usePurchaseNavigation();
+  const unauthorized = useSessionExpiry();
+  const navigate = useGuardedNavigation();
   const [mode, setMode] = useState<"self" | "manage">("self");
   const [employeeNo, setEmployeeNo] = useState("");
   const [date, setDate] = useState("");
@@ -663,12 +659,12 @@ function Desk() {
 
 export default function WorkRegimesPage() {
   return (
-    <PurchaseShell
+    <PageShell
       title="근로시간제"
       currentHref="/work-regimes"
       permission="attendance.self"
     >
       <Desk />
-    </PurchaseShell>
+    </PageShell>
   );
 }

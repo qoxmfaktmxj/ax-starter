@@ -19,7 +19,16 @@
 - 하지 않은 것: 통합 테스트와 e2e는 돌리지 않았다. 로그인한 실제 포털에서 비활성 색을 확인하지 않았다. Storybook의 WorkspaceShell story로만 봤다.
 - DESIGN.md의 Windows 그룹웨어 절이 없어진 `apps/approval-desktop`을 가리키고 있어 링크를 `apps/desktop`으로 고치고 재확인이 필요하다고 적었다.
 
-## 2026-11-10 main 동기화와 후속 작업 확인
+## 2026-12-16 화면 간 공유 코드를 공용 위치로 이동
+
+성공 기준은 세 가지다. 화면 폴더가 다른 화면 폴더를 가져오는 곳이 줄고 기준선이 그만큼 낮아진다. 빌드된 CSS 규칙이 이동 전과 같다. 타입 검사, 린트, 단위 테스트, 포털 빌드가 통과한다.
+
+- 이동: `approvals/client.ts`는 `packages/ui/request.ts`, `purchasing/Workspace.tsx`는 `apps/web/app/PageShell.tsx`, `purchasing/PurchaseNavigation.tsx`는 `apps/web/app/NavigationGuard.tsx`, `manufacturing/Fields.tsx`는 `packages/grid/Table.tsx`(Table, column)와 `packages/ui/workspace/SelectField.tsx`로 옮겼다. CSS는 `my-requests/inbox.css`가 `panels.css`, `purchasing/purchase.css`가 `page.css`, `manufacturing/manufacturing.css`가 `forms.css`(모두 `packages/ui/workspace`)가 됐다. 구매 화면만 쓰는 `.purchaseLine`은 구매 폴더에 남겼다.
+- 이름: 구매 화면 밖의 25개 화면이 쓰던 `PurchaseShell`, `PurchaseNavigation`, `usePurchaseNavigation`, `usePurchaseExpiry`, `usePurchaseDraft`를 `PageShell`, `NavigationGuard`, `useGuardedNavigation`, `useSessionExpiry`, `useDraftGuard`로 바꿨다. CSS 클래스 이름은 바꾸지 않았다.
+- 결과: 72개 파일의 import 194곳을 고쳤다. 화면 간 import는 202건에서 28건이 됐다. 남은 것은 `home/navigation` 14건(Rust 이관 10.2가 `home`을 고치므로 그 뒤에 옮긴다)과 한 업무 영역의 두세 화면이 같이 쓰는 폼, CSS 14건이다.
+- CSS 확인: 이동 전후의 포털 빌드에서 규칙 1,060개가 모두 같고, CSS chunk 40개 중 39개가 바이트 단위로 같다. 달라진 1개는 PageShell chunk에서 `.purchaseLine` 198바이트가 구매 화면 chunk로 나간 것이다.
+- 요청: `packages/ui/request.ts`의 현재 동작(성공, 실패 문구와 상태, JSON이 아닌 실패, 401 처리기, 취소한 요청)을 단위 테스트 6건으로 고정했다. 화면의 직접 `fetch` 호출을 ESLint로 막고 기존 28곳(16개 파일)을 기준선에 고정했다.
+- 하지 않은 것: 화면을 브라우저로 열어 보지 않았다. 통합 테스트와 e2e도 돌리지 않았다. 동작 확인은 타입 검사와 CSS 비교까지다.
 
 성공 기준은 원격 main과의 동기화 여부, 미병합 작업과 PR 유무를 확인하는 것이다.
 

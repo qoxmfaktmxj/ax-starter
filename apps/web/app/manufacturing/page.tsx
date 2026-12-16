@@ -8,25 +8,22 @@ import type {
 } from "@/packages/contracts/manufacturing";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
+import { useRemote } from "@/packages/ui/request";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import {
-  FetchState,
-  PurchaseShell,
-  useMutation,
-} from "../purchasing/Workspace";
-import { column, SelectField, Table } from "./Fields";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState, PageShell, useMutation } from "../PageShell";
+import { column, Table } from "@/packages/grid/Table";
+import { SelectField } from "@/packages/ui/workspace/SelectField";
 import { Planning } from "./Planning";
 import {
   LotFields,
   movementFields,
   type LotOptions,
 } from "../lot-trace/LotFields";
-import "./manufacturing.css";
+import "@/packages/ui/workspace/forms.css";
 
 const endpoint = "/api/manufacturing";
 const tabs = ["재고", "생산계획", "생산", "품질", "기준정보"] as const;
@@ -102,7 +99,7 @@ function Register({
   const lotRelevant = ["movement", "purchaseReceipt", "production"].includes(
     action,
   );
-  const unauthorized = usePurchaseExpiry();
+  const unauthorized = useSessionExpiry();
   const lotOptions = useRemote<LotOptions>(
     lotRelevant && data.orgId
       ? "/api/manufacturing/lots/options?" +
@@ -114,7 +111,7 @@ function Register({
     data.valuationActive &&
     (action === "purchaseReceipt" ||
       (action === "movement" && kind === "RECEIPT"));
-  usePurchaseDraft({
+  useDraftGuard({
     dirty: Boolean(draft),
     busy: mutation.busy,
     recovery: draft,
@@ -1101,8 +1098,8 @@ function RegisterArea({
 
 function Workbench() {
   const { t } = useLanguage();
-  const unauthorized = usePurchaseExpiry();
-  const navigate = usePurchaseNavigation();
+  const unauthorized = useSessionExpiry();
+  const navigate = useGuardedNavigation();
   const [orgId, setOrgId] = useState("");
   const [page, setPage] = useState(1);
   const [tab, setTab] = useState<Tab>("재고");
@@ -1234,12 +1231,12 @@ function Workbench() {
 
 export default function Page() {
   return (
-    <PurchaseShell
+    <PageShell
       currentHref="/manufacturing"
       title="재고/생산 관리"
       permission="manufacturing.manage"
     >
       <Workbench />
-    </PurchaseShell>
+    </PageShell>
   );
 }
