@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id FROM punch_corrections\n             WHERE employee_id = $1 AND day = $2::text::date AND status = 'pending' LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "ab09f3a9f7754474d0a59cb11bbe3083be8915d17cce18608adc88b1ab0990a9"
+}

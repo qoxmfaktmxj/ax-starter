@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO leave_grants (policy_id, employee_id, actor_id, minutes)\n                 VALUES ($1, $2, $3, $4::bigint::int) RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "06dc45c71ad9c6d9be4b815da236bb74dd4dd8723612fb55d5b6002baed12b95"
+}

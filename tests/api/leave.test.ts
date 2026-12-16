@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, it } from "vitest";
+import { db } from "./harness";
 import {
   leaveCommand,
   leaveQuery,
@@ -85,6 +86,22 @@ it("예약/승인/취소 잔액과 실제 마감 스냅샷을 함께 검증한�
     changeLeave(applicant, { ...request, start: "12:00", end: "13:00" }),
   ).rejects.toMatchObject({ status: 422 });
   const partial = await changeLeave(applicant, request);
+  const manage =
+    "/api/leave?" +
+    new URLSearchParams({
+      year: String(year),
+      view: "manage",
+      employeeId: targetId,
+      employee: targetNo,
+    });
+  await expect(timeRequest(manager, manage)).resolves.toMatchObject({
+    entries: [{ id: partial.id, canDecide: true, canCancel: true }],
+    employees: [{ id: targetId, employeeNo: targetNo }],
+  });
+  await expect(timeRequest(outsider, manage)).rejects.toMatchObject({
+    status: 403,
+    code: "FORBIDDEN",
+  });
   // leave.change에는 배열과 default가 없다. 익일 여부 생략과 0은 서로 다른 해시다.
   await expect(
     changeLeave(applicant, { ...request, reason: " 가상 일정 " }),
@@ -151,14 +168,51 @@ it("예약/승인/취소 잔액과 실제 마감 스냅샷을 함께 검증한�
     version: pendingWork.version,
   };
   const approval = { ...decide, requestId: randomUUID(), leaveId: full.id };
-  const [approved, prematureClose] = await Promise.allSettled([
-    changeLeave(manager, approval, { "x-ax-test-race": "leave-close" }),
-    changeWork(manager, close, { "x-ax-test-race": "leave-close" }),
-  ]);
+  await expect(changeWork(manager, close)).rejects.toMatchObject({
+    status: 409,
+    code: "WORK_CONFLICT",
+    message: "종료된 월의 근무표와 미확정 기록을 확인하세요.",
+  });
+  // 승인과 마감이 동시에 오면 먼저 잠근 쪽에 따라 409 문구가 달라진다.
+  // 사원 행을 잡아 승인이 기다리는 것을 확인한 뒤 마감 요청을 보내 승인부터 처리한다.
+  const blocker = await db.connect();
+  const race = { "x-ax-test-race": "leave-close" };
+  async function raceClose() {
+    try {
+      await blocker.query("begin");
+      await blocker.query("select id from employees where id=$1 for update", [
+        targetId,
+      ]);
+      const approvalResult = changeLeave(manager, approval, race);
+      await expect
+        .poll(
+          async () =>
+            (
+              await blocker.query(
+                "select exists (select from pg_stat_activity where pg_backend_pid()=any(pg_blocking_pids(pid))) as waiting",
+              )
+            ).rows[0].waiting,
+          { timeout: 3000 },
+        )
+        .toBe(true);
+      return Promise.allSettled([
+        approvalResult,
+        changeWork(manager, close, race),
+      ]);
+    } finally {
+      await blocker.query("rollback");
+      blocker.release();
+    }
+  }
+  const [approved, prematureClose] = await raceClose();
   expect(approved.status).toBe("fulfilled");
   expect(prematureClose).toMatchObject({
     status: "rejected",
-    reason: { status: 409, code: "WORK_CONFLICT" },
+    reason: {
+      status: 409,
+      code: "WORK_CONFLICT",
+      message: "집계가 변경되었습니다. 다시 조회하세요.",
+    },
   });
   const ready = await readWork(manager, targetNo, date);
   expect(ready.month.find((day) => day.date === date)).toMatchObject({

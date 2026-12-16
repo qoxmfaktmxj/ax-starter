@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO day_work_plans (id, employee_id, org_id, start_date, end_date, plan, assigned_by)\n             VALUES ($1, $2, $3, $4::text::date, $5::text::date, $6, $7)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Jsonb",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d15bc8ef61be5aba14f7bc2a12cf650a3ac12cb0dbb69e2ed7321bd49d7dc2c9"
+}

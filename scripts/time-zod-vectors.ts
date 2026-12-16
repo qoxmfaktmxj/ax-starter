@@ -8,6 +8,7 @@ import { dayQuery, punchCommand } from "../packages/contracts/attendance";
 import {
   workCalendarCommand,
   workCalendarMonth,
+  workCommand,
 } from "../packages/contracts/day-work";
 import {
   nationalHolidayCommand,
@@ -238,6 +239,60 @@ const punches: unknown[] = [
   punch({ extra: 1 }),
 ];
 
+const plan = {
+  from: "2026-01-01",
+  to: "2026-01-31",
+  weekdays: [3, 1],
+  start: "09:00",
+  end: "18:00",
+  breakStart: null,
+  breakEnd: null,
+};
+const assign = (patch: Record<string, unknown>) => ({
+  type: "assign",
+  id,
+  employeeNo: "T1",
+  plan: { ...plan, ...patch },
+});
+const request = (entries: unknown) => ({
+  type: "request",
+  id,
+  day: plan.from,
+  reason: " 정정 ",
+  entries,
+});
+const work = [
+  null,
+  {},
+  { type: "assign", plan: null },
+  assign({}),
+  assign({
+    start: "21:00",
+    end: "06:00",
+    endDayOffset: 1,
+    breakStart: "00:00",
+    breakEnd: "00:30",
+    breakStartDayOffset: 1,
+    breakEndDayOffset: 1,
+  }),
+  assign({ weekdays: [0, 0, 9], daysOff: ["2026-02-30"] }),
+  assign({ weekdays: [0, 1.5, "3"], breakStartDayOffset: null, invalid: true }),
+  assign({ weekdays: [], start: "25:00" }),
+  assign({ weekdays: [0, 0, 0, 0, 0, 0, 0, 0] }),
+  assign({ weekdays: "not-an-array", daysOff: null }),
+  assign({ daysOff: ["2026-01-10", false] }),
+  assign({ breakStartDayOffset: 0 }),
+  assign({ breakStart: "09:00", breakEnd: "18:00" }),
+  assign({ end: "10:00", endDayOffset: 1 }),
+  assign({ start: "", end: "xx" }),
+  assign({ start: "09😀00" }),
+  request([]),
+  request([null, { time: "24:00", kind: "wrong", dayOffset: 2 }]),
+  request([{ time: "19:00", kind: "OUT", dayOffset: 0 }]),
+  { type: "decide", id, employeeNo: "T1", approve: false },
+  { type: "decide", id: "", employeeNo: [], approve: 1 },
+  { type: "close", employeeNo: "T1", month: "2026-00", version: [] },
+];
 const days: unknown[] = [
   "2026-12-15",
   "2026-02-30",
@@ -305,6 +360,7 @@ writeFileSync(
         run(nationalHolidayCommand, input),
       ),
       punch: punches.map((input) => run(punchCommand, input)),
+      work: work.map((input) => run(workCommand, input)),
       day: days.map((input) => run(dayQuery, input)),
       page: pages.map((input) => run(page, input)),
     },

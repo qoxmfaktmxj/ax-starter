@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, retired_on IS NOT NULL AS \"retired!\" FROM employees\n           WHERE id = $1 AND deleted_at IS NULL AND ($2::uuid IS NULL OR org_id = $2)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "retired!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "a9071699b0116641f590bb708d6bd5e3d1248d7547aa7893f56c738a3d103a63"
+}

@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id FROM work_regime_assignments WHERE employee_id = $1\n             AND starts_on <= $2::text::date AND ends_on >= $3::text::date LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "0590c9b05487085e66d3ba938a0b6491af86470ae35b2f06b63925acad2ee96a"
+}

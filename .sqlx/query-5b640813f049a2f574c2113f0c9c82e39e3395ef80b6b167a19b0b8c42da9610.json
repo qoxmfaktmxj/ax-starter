@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, name, employee_no FROM employees WHERE deleted_at IS NULL\n             AND ($1::uuid IS NULL OR org_id = $1)\n             AND (employee_no ILIKE $2 OR name ILIKE $2) ORDER BY employee_no LIMIT 50",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "employee_no",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "5b640813f049a2f574c2113f0c9c82e39e3395ef80b6b167a19b0b8c42da9610"
+}

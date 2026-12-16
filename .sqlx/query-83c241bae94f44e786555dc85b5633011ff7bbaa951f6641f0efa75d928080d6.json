@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT segments AS \"segments: Json<Vec<LeaveSegment>>\" FROM leave_requests\n           WHERE employee_id = $1 AND leave_date = $2 AND status IN ('PENDING', 'APPROVED')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "segments: Json<Vec<LeaveSegment>>",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "83c241bae94f44e786555dc85b5633011ff7bbaa951f6641f0efa75d928080d6"
+}

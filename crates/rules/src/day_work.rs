@@ -22,16 +22,22 @@ pub struct Plan {
     pub from: String,
     pub to: String,
     pub weekdays: Vec<u8>,
+    #[schema(required = false)]
     pub days_off: Vec<String>,
     pub start: String,
     pub end: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub end_day_offset: Option<u8>,
+    #[schema(required = true)]
     pub break_start: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub break_start_day_offset: Option<u8>,
+    #[schema(required = true)]
     pub break_end: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub break_end_day_offset: Option<u8>,
 }
 
@@ -49,6 +55,7 @@ pub struct WorkRegimeDay {
     pub assignment_id: String,
     pub kind: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub standard_day_minutes: Option<i64>,
 }
 
@@ -96,29 +103,40 @@ pub enum DayStatus {
 #[serde(rename_all = "camelCase")]
 pub struct WorkDay {
     pub date: String,
+    #[schema(required = true)]
     pub plan: Option<Plan>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub regime: Option<WorkRegimeDay>,
     pub scheduled: bool,
     pub planned: i64,
     pub worked_ms: i64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub night_worked_ms: Option<i64>,
+    #[schema(required = true)]
     pub first: Option<String>,
+    #[schema(required = true)]
     pub last: Option<String>,
     pub status: DayStatus,
     pub events: Vec<WorkEvent>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub calendar: Option<WorkCalendarMark>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub approved_absence_segments: Option<Vec<LeaveSegment>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub leave_minutes: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub calendar_worked_ms: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub calendar_night_worked_ms: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub source_work_dates: Option<Vec<String>>,
 }
 
@@ -127,15 +145,19 @@ pub struct WorkDay {
 #[serde(rename_all = "camelCase")]
 pub struct WorkTotals {
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub leave_minutes: Option<i64>,
     pub planned: i64,
     pub worked: i64,
     pub issues: i64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub night_worked_minutes: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub calendar_worked_minutes: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub calendar_night_worked_minutes: Option<i64>,
 }
 

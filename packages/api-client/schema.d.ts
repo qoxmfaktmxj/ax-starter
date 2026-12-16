@@ -68,6 +68,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/attendance/work": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["attendanceReadWork"];
+    put?: never;
+    post: operations["attendanceChangeWork"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/audit": {
     parameters: {
       query?: never;
@@ -318,6 +334,22 @@ export interface paths {
     get: operations["hrRegisterRead"];
     put?: never;
     post: operations["saveHrRegister"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/leave": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["leaveOverview"];
+    put?: never;
+    post: operations["leaveChange"];
     delete?: never;
     options?: never;
     head?: never;
@@ -823,6 +855,15 @@ export interface components {
       /** Format: date */
       startsOn: string;
     };
+    Correction: {
+      /** Format: date */
+      day: string;
+      entries: components["schemas"]["ExtraPunch"][];
+      /** Format: uuid */
+      id: string;
+      reason: string;
+      status: string;
+    };
     Counts: {
       /** Format: int64 */
       ADD: number;
@@ -835,6 +876,17 @@ export interface components {
       /** Format: int64 */
       STALE: number;
     };
+    /** @enum {string} */
+    DayStatus:
+      | "unassigned"
+      | "rest"
+      | "planned"
+      | "missing"
+      | "leave"
+      | "open"
+      | "unscheduled"
+      | "review"
+      | "complete";
     DirectoryAccount: {
       active: boolean;
       /** Format: uuid */
@@ -1027,6 +1079,12 @@ export interface components {
       name: string;
       source: string;
     };
+    ExtraPunch: {
+      /** Format: int32 */
+      dayOffset?: number;
+      kind: components["schemas"]["PunchKind"];
+      time: string;
+    };
     FieldGrant: {
       export: boolean;
       read: boolean;
@@ -1132,6 +1190,216 @@ export interface components {
           /** Format: int64 */
           rowVersion: number;
         };
+    LeaveBalance: {
+      /** Format: int64 */
+      available: number;
+      /** Format: int64 */
+      carriedIn: number;
+      /** Format: int64 */
+      carriedOut: number;
+      /** Format: int64 */
+      carryExpired: number;
+      /** Format: int64 */
+      carryPending: number;
+      /** Format: int64 */
+      carryUsed: number;
+      /** Format: date */
+      carryValidThrough: string | null;
+      /** Format: int64 */
+      granted: number;
+      /** Format: int64 */
+      pending: number;
+      /** Format: uuid */
+      policyId: string;
+      /** Format: int64 */
+      regularAvailable: number;
+      /** Format: int64 */
+      statutoryAvailable: number;
+      /** Format: int64 */
+      statutoryPending: number;
+      /** Format: int64 */
+      statutoryUsed: number;
+      /** Format: int64 */
+      used: number;
+    };
+    LeaveCarryOption: {
+      source: components["schemas"]["LeaveBalance"];
+      sourcePolicy: components["schemas"]["LeavePolicy"];
+      targetPolicy: components["schemas"]["LeavePolicy"];
+    };
+    LeaveCarryRecord: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      /** Format: int32 */
+      limitMinutes: number;
+      /** Format: int32 */
+      minutes: number;
+      /** Format: int32 */
+      sourceYear: number;
+      /** Format: int32 */
+      targetYear: number;
+      /** Format: date */
+      validThrough: string;
+    };
+    LeaveCommand:
+      | {
+          /** @enum {string} */
+          action: "createPolicy";
+          code: string;
+          name: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          unit: number;
+          /** Format: int64 */
+          year: number;
+        }
+      | {
+          /** @enum {string} */
+          action: "grant";
+          /** Format: uuid */
+          employeeId: string;
+          /** Format: int64 */
+          minutes: number;
+          /** Format: uuid */
+          policyId: string;
+          /** Format: uuid */
+          requestId: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "carry";
+          /** Format: uuid */
+          employeeId: string;
+          /** Format: int64 */
+          limitMinutes: number;
+          /** Format: int64 */
+          minutes: number;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: uuid */
+          sourcePolicyId: string;
+          /** Format: uuid */
+          targetPolicyId: string;
+          /** Format: date */
+          validThrough: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "request";
+          /** Format: date */
+          date: string;
+          end: string;
+          /** Format: int32 */
+          endDayOffset?: number;
+          /** Format: uuid */
+          policyId: string;
+          reason: string;
+          /** Format: uuid */
+          requestId: string;
+          start: string;
+          /** Format: int32 */
+          startDayOffset?: number;
+        }
+      | {
+          /** @enum {string} */
+          action: "approve";
+          /** Format: uuid */
+          leaveId: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        }
+      | {
+          /** @enum {string} */
+          action: "reject";
+          /** Format: uuid */
+          leaveId: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        }
+      | {
+          /** @enum {string} */
+          action: "cancel";
+          /** Format: uuid */
+          leaveId: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        };
+    LeaveEmployee: {
+      employeeNo: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    LeaveEntry: {
+      canCancel: boolean;
+      canDecide: boolean;
+      /** Format: int32 */
+      carryMinutes: number;
+      /** Format: date */
+      date: string;
+      /** Format: uuid */
+      employeeId: string;
+      employeeName: string;
+      end: string;
+      /** Format: int32 */
+      endDayOffset: number;
+      /** Format: uuid */
+      id: string;
+      /** Format: int32 */
+      minutes: number;
+      /** Format: uuid */
+      policyId: string;
+      reason: string;
+      /** Format: int32 */
+      rowVersion: number;
+      start: string;
+      /** Format: int32 */
+      startDayOffset: number;
+      status: string;
+    };
+    LeaveOverview: {
+      balances: components["schemas"]["LeaveBalance"][];
+      canCreatePolicy: boolean;
+      canManage: boolean;
+      canRequest: boolean;
+      carryHistory: components["schemas"]["LeaveCarryRecord"][];
+      carryOptions: components["schemas"]["LeaveCarryOption"][];
+      employees: components["schemas"]["LeaveEmployee"][];
+      entries: components["schemas"]["LeaveEntry"][];
+      policies: components["schemas"]["LeavePolicy"][];
+      /** Format: date */
+      today: string;
+      /** Format: int32 */
+      year: number;
+    };
+    LeavePolicy: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      /** Format: int32 */
+      unit: number;
+      /** Format: int32 */
+      year: number;
+    };
+    LeaveResult: {
+      /** Format: uuid */
+      id: string;
+    };
+    LeaveSegment: {
+      /** Format: int64 */
+      end: number;
+      /** Format: int64 */
+      start: number;
+    };
     MailCompose: {
       body: string;
       inReplyTo?: string | null;
@@ -1614,6 +1882,22 @@ export interface components {
       rowVersion: number;
       source: string;
       status: string;
+    };
+    Plan: {
+      breakEnd: string | null;
+      /** Format: int32 */
+      breakEndDayOffset?: number;
+      breakStart: string | null;
+      /** Format: int32 */
+      breakStartDayOffset?: number;
+      daysOff?: string[];
+      end: string;
+      /** Format: int32 */
+      endDayOffset?: number;
+      from: string;
+      start: string;
+      to: string;
+      weekdays: number[];
     };
     PreviewRow: components["schemas"]["NationalHolidayRow"] & {
       /** Format: uuid */
@@ -2099,6 +2383,118 @@ export interface components {
       /** Format: int32 */
       rowVersion: number;
     };
+    WorkCalendarMark: {
+      kind: string;
+      name: string;
+    };
+    WorkCommand:
+      | {
+          employeeNo: string;
+          /** Format: uuid */
+          id: string;
+          plan: components["schemas"]["Plan"];
+          /** @enum {string} */
+          type: "assign";
+        }
+      | {
+          /** Format: date */
+          day: string;
+          entries: components["schemas"]["ExtraPunch"][];
+          /** Format: uuid */
+          id: string;
+          reason: string;
+          /** @enum {string} */
+          type: "request";
+        }
+      | {
+          approve: boolean;
+          employeeNo: string;
+          /** Format: uuid */
+          id: string;
+          /** @enum {string} */
+          type: "decide";
+        }
+      | {
+          employeeNo: string;
+          month: string;
+          /** @enum {string} */
+          type: "close";
+          version: string;
+        };
+    WorkDay: {
+      approvedAbsenceSegments?: components["schemas"]["LeaveSegment"][];
+      calendar?: components["schemas"]["WorkCalendarMark"];
+      /** Format: int64 */
+      calendarNightWorkedMs?: number;
+      /** Format: int64 */
+      calendarWorkedMs?: number;
+      date: string;
+      events: components["schemas"]["WorkEvent"][];
+      first: string | null;
+      last: string | null;
+      /** Format: int64 */
+      leaveMinutes?: number;
+      /** Format: int64 */
+      nightWorkedMs?: number;
+      plan: null | components["schemas"]["Plan"];
+      /** Format: int64 */
+      planned: number;
+      regime?: components["schemas"]["WorkRegimeDay"];
+      scheduled: boolean;
+      sourceWorkDates?: string[];
+      status: components["schemas"]["DayStatus"];
+      /** Format: int64 */
+      workedMs: number;
+    };
+    WorkEvent: {
+      at: string;
+      corrected: boolean;
+      kind: components["schemas"]["PunchKind"];
+    };
+    WorkRegimeDay: {
+      assignmentId: string;
+      kind: string;
+      /** Format: int64 */
+      standardDayMinutes?: number;
+    };
+    WorkResult: {
+      ok: boolean;
+    };
+    WorkSheet: {
+      canClose: boolean;
+      /** Format: date-time */
+      closedAt: string | null;
+      corrections: components["schemas"]["Correction"][];
+      /** Format: date */
+      date: string;
+      employeeNo: string;
+      month: components["schemas"]["WorkDay"][];
+      monthly: components["schemas"]["WorkTotals"];
+      name: string;
+      plans: components["schemas"]["Plan"][];
+      self: boolean;
+      /** Format: date */
+      today: string;
+      version: string;
+      week: components["schemas"]["WorkDay"][];
+      weekly: components["schemas"]["WorkTotals"];
+    };
+    WorkTotals: {
+      /** Format: int64 */
+      calendarNightWorkedMinutes?: number;
+      /** Format: int64 */
+      calendarWorkedMinutes?: number;
+      /** Format: int64 */
+      issues: number;
+      /** Format: int64 */
+      leaveMinutes?: number;
+      /** Format: int64 */
+      nightWorkedMinutes?: number;
+      /** Format: int64 */
+      planned: number;
+      /** Format: int64 */
+      worked: number;
+    };
     WorkspaceHome: {
       /** @enum {string} */
       dataScope: "ALL" | "ORG" | "SELF" | "ORG_TREE" | "CUSTOM";
@@ -2554,6 +2950,147 @@ export interface operations {
         };
       };
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  attendanceReadWork: {
+    parameters: {
+      query?: {
+        employeeNo?: string;
+        date?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WorkSheet"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  attendanceChangeWork: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["WorkCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WorkResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
         headers: {
           [name: string]: unknown;
         };
@@ -3676,6 +4213,149 @@ export interface operations {
         };
         content: {
           "application/json": unknown;
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  leaveOverview: {
+    parameters: {
+      query?: {
+        year?: number;
+        employee?: string;
+        employeeId?: string;
+        view?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LeaveOverview"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  leaveChange: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["LeaveCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LeaveResult"];
         };
       };
       401: {

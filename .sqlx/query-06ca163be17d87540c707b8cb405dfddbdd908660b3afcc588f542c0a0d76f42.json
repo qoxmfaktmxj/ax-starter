@@ -1,0 +1,126 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id, r.row_version, r.employee_id, e.name AS employee_name, r.policy_id,\n                  r.leave_date, r.\"start\", r.\"end\", r.start_day_offset, r.end_day_offset,\n                  r.minutes, r.carry_minutes, r.status::text AS \"status!\", r.reason,\n                  r.actor_id, r.org_id AS request_org_id, e.org_id AS current_org_id,\n                  (EXISTS (\n                     SELECT 1 FROM day_work_closures c\n                     WHERE c.employee_id = r.employee_id AND c.month IN (\n                       left(r.leave_date::text, 7), left((r.leave_date + r.end_day_offset)::text, 7)\n                     )\n                   ) OR EXISTS (\n                     SELECT 1 FROM work_regime_settlements s\n                     WHERE s.employee_id = r.employee_id AND s.starts_on <= r.leave_date\n                       AND s.ends_on >= r.leave_date\n                   )) AS \"closed!\"\n           FROM leave_requests r JOIN employees e ON e.id = r.employee_id\n           WHERE e.deleted_at IS NULL AND ($1::uuid IS NULL OR r.employee_id = $1)\n             AND r.leave_date >= make_date($2, 1, 1) AND r.leave_date < make_date($2 + 1, 1, 1)\n             AND ($3::uuid IS NULL OR (r.org_id = $3 AND e.org_id = $3))\n           ORDER BY r.requested_at DESC, r.id DESC LIMIT 100",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "employee_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "employee_name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "policy_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "leave_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 6,
+        "name": "start",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 7,
+        "name": "end",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 8,
+        "name": "start_day_offset",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 9,
+        "name": "end_day_offset",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 10,
+        "name": "minutes",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 11,
+        "name": "carry_minutes",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 12,
+        "name": "status!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "reason",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 14,
+        "name": "actor_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 15,
+        "name": "request_org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 16,
+        "name": "current_org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 17,
+        "name": "closed!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "06ca163be17d87540c707b8cb405dfddbdd908660b3afcc588f542c0a0d76f42"
+}

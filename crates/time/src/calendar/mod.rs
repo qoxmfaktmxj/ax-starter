@@ -5,13 +5,14 @@ mod national_holidays;
 mod routes;
 mod service;
 
+use crate::validation::{work_date, work_month};
+
 use std::sync::Arc;
 
 use ax_kernel::{
     ApiProblem, Config,
     actor::{Actor, DataScope, Permission},
     db::{Tx, db_error},
-    validate::{Fields, is_iso_date},
     write::require_grant,
 };
 use axum::extract::FromRef;
@@ -96,54 +97,6 @@ async fn scope_orgs(tx: &mut Tx, scope: &Scope) -> Result<Vec<Org>, ApiProblem> 
     .fetch_all(&mut **tx)
     .await
     .map_err(|error| db_error(&error))
-}
-
-/// 근무일 범위(TS `day`, contracts/day-work.ts:5): ISO 날짜이고 1900-01-01..=9998-12-31.
-fn is_work_date(text: &str) -> bool {
-    is_iso_date(text) && ("1900-01-01"..="9998-12-31").contains(&text)
-}
-
-/// `z.iso.date().refine((d) => d >= "1900-01-01" && d <= "9998-12-31")`. 형식 오류와 범위 오류는 따로 쌓인다
-/// (빈 문자열은 둘 다).
-fn work_date(f: &mut Fields<'_>, key: &str) -> Option<String> {
-    let value = f.string(key)?;
-    let mut ok = true;
-    if !is_iso_date(value) {
-        f.fail(key, "Invalid ISO date");
-        ok = false;
-    }
-    if !("1900-01-01"..="9998-12-31").contains(&value) {
-        f.fail(key, "Invalid input");
-        ok = false;
-    }
-    ok.then(|| value.to_owned())
-}
-
-/// `workCalendarMonth`: `z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/)`과 `<month>-01`이 근무일인지 보는 refine.
-/// 두 실패는 따로 쌓인다.
-fn work_month(f: &mut Fields<'_>, key: &str) -> Option<String> {
-    let value = f.string(key)?;
-    let bytes = value.as_bytes();
-    let pattern = bytes.len() == 7
-        && bytes[..4].iter().all(u8::is_ascii_digit)
-        && bytes[4] == b'-'
-        && matches!(
-            (bytes[5], bytes[6]),
-            (b'0', b'1'..=b'9') | (b'1', b'0'..=b'2')
-        );
-    let mut ok = true;
-    if !pattern {
-        f.fail(
-            key,
-            r"Invalid string: must match pattern /^\d{4}-(0[1-9]|1[0-2])$/",
-        );
-        ok = false;
-    }
-    if !is_work_date(&format!("{value}-01")) {
-        f.fail(key, "Invalid input");
-        ok = false;
-    }
-    ok.then(|| value.to_owned())
 }
 
 /// 시험용 쿼리스트링 값 인코딩(영숫자 밖 바이트는 모두 `%XX`).

@@ -3285,6 +3285,735 @@
    ]
   }
  ],
+ "work": [
+  {
+   "input": null,
+   "issues": [
+    {
+     "path": [],
+     "message": "Invalid input: expected object, received null"
+    }
+   ]
+  },
+  {
+   "input": {},
+   "issues": [
+    {
+     "path": [
+      "type"
+     ],
+     "message": "Invalid discriminator value. Expected 'assign' | 'request' | 'decide' | 'close'"
+    }
+   ]
+  },
+  {
+   "input": {
+    "type": "assign",
+    "plan": null
+   },
+   "issues": [
+    {
+     "path": [
+      "id"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [
+      "employeeNo"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "path": [
+      "plan"
+     ],
+     "message": "Invalid input: expected object, received null"
+    }
+   ]
+  },
+  {
+   "input": {
+    "type": "assign",
+    "id": "11111111-1111-4111-8111-111111111111",
+    "employeeNo": "T1",
+    "plan": {
+     "from": "2026-01-01",
+     "to": "2026-01-31",
+     "weekdays": [
+      3,
+      1
+     ],
+     "start": "09:00",
+     "end": "18:00",
+     "breakStart": null,
+     "breakEnd": null
+    }
+   },
+   "output": {
+    "type": "assign",
+    "id": "11111111-1111-4111-8111-111111111111",
+    "employeeNo": "T1",
+    "plan": {
+     "from": "2026-01-01",
+     "to": "2026-01-31",
+     "weekdays": [
+      3,
+      1
+     ],
+     "daysOff": [],
+     "start": "09:00",
+     "end": "18:00",
+     "breakStart": null,
+     "breakEnd": null
+    }
+   },
+   "serialized": "{\"type\":\"assign\",\"id\":\"11111111-1111-4111-8111-111111111111\",\"employeeNo\":\"T1\",\"plan\":{\"from\":\"2026-01-01\",\"to\":\"2026-01-31\",\"weekdays\":[3,1],\"daysOff\":[],\"start\":\"09:00\",\"end\":\"18:00\",\"breakStart\":null,\"breakEnd\":null}}"
+  },
+  {
+   "input": {
+    "type": "assign",
+    "id": "11111111-1111-4111-8111-111111111111",
+    "employeeNo": "T1",
+    "plan": {
+     "from": "2026-01-01",
+     "to": "2026-01-31",
+     "weekdays": [
+      3,
+      1
+     ],
+     "start": "21:00",
+     "end": "06:00",
+     "breakStart": "00:00",
+     "breakEnd": "00:30",
+     "endDayOffset": 1,
+     "breakStartDayOffset": 1,
+     "breakEndDayOffset": 1
+    }
+   },
+   "output": {
+    "type": "assign",
+    "id": "11111111-1111-4111-8111-111111111111",
+    "employeeNo": "T1",
+    "plan": {
+     "from": "2026-01-01",
+     "to": "2026-01-31",
+     "weekdays": [
+      3,
+      1
+     ],
+     "daysOff": [],
+     "start": "21:00",
+     "end": "06:00",
+     "endDayOffset": 1,
+     "breakStart": "00:00",
+     "breakStartDayOffset": 1,
+     "breakEnd": "00:30",
+     "breakEndDayOffset": 1
+    }
+   },
+   "serialized": "{\"type\":\"assign\",\"id\":\"11111111-1111-4111-8111-111111111111\",\"employeeNo\":\"T1\",\"plan\":{\"from\":\"2026-01-01\",\"to\":\"2026-01-31\",\"weekdays\":[3,1],\"daysOff\":[],\"start\":\"21:00\",\"end\":\"06:00\",\"endDayOffset\":1,\"breakStart\":\"00:00\",\"breakStartDayOffset\":1,\"breakEnd\":\"00:30\",\"breakEndDayOffset\":1}}"
+  },
+  {
+   "input": {
+    "type": "assign",
+    "id": "11111111-1111-4111-8111-111111111111",
+    "employeeNo": "T1",
+    "plan": {
+     "from": "2026-01-01",
+     "to": "2026-01-31",
+     "weekdays": [
+      0,
+      0,
+      9
+     ],
+     "start": "09:00",
+     "end": "18:00",
+     "breakStart": null,
+     "breakEnd": null,
+     "daysOff": [
+      "2026-02-30"
+     ]
+    }
+   },
+   "issues": [
+    {
+     "path": [
+      "plan",
+      "weekdays",
+      0
+     ],
+     "message": "Too small: expected number to be >=1"
+    },
+    {
+     "path": [
+      "plan",
+      "weekdays",
+      1
+     ],
+     "message": "Too small: expected number to be >=1"
+    },
+    {
+     "path": [
+      "plan",
+      "weekdays",
+      2
+     ],
+     "message": "Too big: expected number to be <=7"
+    },
+    {
+     "path": [
+      "plan",
+      "daysOff",
+      0
+     ],
+     "message": "Invalid ISO date"
+    },
+    {
+     "path": [
+      "plan"
+     ],
+     "message": "Invalid input"
+    }
+   ]
+  },
+  {
+   "input": {
+    "type": "assign",
+    "id": "11111111-1111-4111-8111-111111111111",
+    "employeeNo": "T1",
+    "plan": {
+     "from": "2026-01-01",
+     "to": "2026-01-31",
+     "weekdays": [
+      0,
+      1.5,
+      "3"
+     ],
+     "start": "09:00",
+     "end": "18:00",
+     "breakStart": null,
+     "breakEnd": null,
+     "breakStartDayOffset": null,
+     "invalid": true
+    }
+   },
+   "issues": [
+    {
+     "path": [
+      "plan",
+      "weekdays",
+      0
+     ],
+     "message": "Too small: expected number to be >=1"
+    },
+    {
+     "path": [
+      "plan",
+      "weekdays",
+      1
+     ],
+     "message": "Invalid input: expected int, received number"
+    },
+    {
+     "path": [
+      "plan",
+      "weekdays",
+      2
+     ],
+     "message": "Invalid input: expected number, received string"
+    },
+    {
+     "path": [
+      "plan",
+      "breakStartDayOffset"
+     ],
+     "message": "Invalid input"
+    },
+    {
+     "path": [
+      "plan"
+     ],
+     "message": "Unrecognized key: \"invalid\""
+    }
+   ]
+  },
+  {
+   "input": {
+    "type": "assign",
+    "id": "11111111-1111-4111-8111-111111111111",
+    "employeeNo": "T1",
+    "plan": {
+     "from": "2026-01-01",
+     "to": "2026-01-31",
+     "weekdays": [],
+     "start": "25:00",
+     "end": "18:00",
+     "breakStart": null,
+     "breakEnd": null
+    }
+   },
+   "issues": [
+    {
+     "path": [
+      "plan",
+      "weekdays"
+     ],
+     "message": "Too small: expected array to have >=1 items"
+    },
+    {
+     "path": [
+      "plan",
+      "start"
+     ],
+     "message": "Invalid string: must match pattern /^(?:[01]\\d|2[0-3]):[0-5]\\d$/"
+    },
+    {
+     "path": [
+      "plan"
+     ],
+     "message": "Invalid input"
+    }
+   ]
+  },
+  {
+   "input": {
+    "type": "assign",
+    "id": "11111111-1111-4111-8111-111111111111",
+    "employeeNo": "T1",
+    "plan": {
+     "from": "2026-01-01",
+     "to": "2026-01-31",
+     "weekdays": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "start": "09:00",
+     "end": "18:00",
+     "breakStart": null,
+     "breakEnd": null
+    }
+   },
+   "issues": [
+    {
+     "path": [
+      "plan",
+      "weekdays"
+     ],
+     "message": "Too big: expected array to have <=7 items"
+    }
+   ]
+  },
+  {
+   "input": {
+    "type": "assign",
+    "id": "11111111-1111-4111-8111-111111111111",
+    "employeeNo": "T1",
+    "plan": {
+     "from": "2026-01-01",
+     "to": "2026-01-31",
+     "weekdays": "not-an-array",
+     "start": "09:00",
+     "end": "18:00",
+     "breakStart": null,
+     "breakEnd": null,
+     "daysOff": null
+    }
+   },
+   "issues": [
+    {
+     "path": [
+      "plan",
+      "weekdays"
+     ],
+     "message": "Invalid input: expected array, received string"
+    },
+    {
+     "path": [
+      "plan",
+      "weekdays"
+     ],
+     "message": "Too big: expected string to have <=7 characters"
+    },
+    {
+     "path": [
+      "plan",
+      "daysOff"
+     ],
+     "message": "Invalid input: expected array, received null"
+    }
+   ]
+  },
+  {
+   "input": {
+    "type": "assign",
+    "id": "11111111-1111-4111-8111-111111111111",
+    "employeeNo": "T1",
+    "plan": {
+     "from": "2026-01-01",
+     "to": "2026-01-31",
+     "weekdays": [
+      3,
+      1
+     ],
+     "start": "09:00",
+     "end": "18:00",
+     "breakStart": null,
+     "breakEnd": null,
+     "daysOff": [
+      "2026-01-10",
+      false
+     ]
+    }
+   },
+   "issues": [
+    {
+     "path": [
+      "plan",
+      "daysOff",
+      1
+     ],
+     "message": "Invalid input: expected string, received boolean"
+    }
+   ]
+  },
+  {
+   "input": {
+    "type": "assign",
+    "id": "11111111-1111-4111-8111-111111111111",
+    "employeeNo": "T1",
+    "plan": {
+     "from": "2026-01-01",
+     "to": "2026-01-31",
+     "weekdays": [
+      3,
+      1
+     ],
+     "start": "09:00",
+     "end": "18:00",
+     "breakStart": null,
+     "breakEnd": null,
+     "breakStartDayOffset": 0
+    }
+   },
+   "issues": [
+    {
+     "path": [
+      "plan"
+     ],
+     "message": "Invalid input"
+    }
+   ]
+  },
+  {
+   "input": {
+    "type": "assign",
+    "id": "11111111-1111-4111-8111-111111111111",
+    "employeeNo": "T1",
+    "plan": {
+     "from": "2026-01-01",
+     "to": "2026-01-31",
+     "weekdays": [
+      3,
+      1
+     ],
+     "start": "09:00",
+     "end": "18:00",
+     "breakStart": "09:00",
+     "breakEnd": "18:00"
+    }
+   },
+   "issues": [
+    {
+     "path": [
+      "plan"
+     ],
+     "message": "Invalid input"
+    }
+   ]
+  },
+  {
+   "input": {
+    "type": "assign",
+    "id": "11111111-1111-4111-8111-111111111111",
+    "employeeNo": "T1",
+    "plan": {
+     "from": "2026-01-01",
+     "to": "2026-01-31",
+     "weekdays": [
+      3,
+      1
+     ],
+     "start": "09:00",
+     "end": "10:00",
+     "breakStart": null,
+     "breakEnd": null,
+     "endDayOffset": 1
+    }
+   },
+   "issues": [
+    {
+     "path": [
+      "plan"
+     ],
+     "message": "Invalid input"
+    }
+   ]
+  },
+  {
+   "input": {
+    "type": "assign",
+    "id": "11111111-1111-4111-8111-111111111111",
+    "employeeNo": "T1",
+    "plan": {
+     "from": "2026-01-01",
+     "to": "2026-01-31",
+     "weekdays": [
+      3,
+      1
+     ],
+     "start": "",
+     "end": "xx",
+     "breakStart": null,
+     "breakEnd": null
+    }
+   },
+   "issues": [
+    {
+     "path": [
+      "plan",
+      "start"
+     ],
+     "message": "Invalid string: must match pattern /^(?:[01]\\d|2[0-3]):[0-5]\\d$/"
+    },
+    {
+     "path": [
+      "plan",
+      "end"
+     ],
+     "message": "Invalid string: must match pattern /^(?:[01]\\d|2[0-3]):[0-5]\\d$/"
+    },
+    {
+     "path": [
+      "plan"
+     ],
+     "message": "Invalid input"
+    }
+   ]
+  },
+  {
+   "input": {
+    "type": "assign",
+    "id": "11111111-1111-4111-8111-111111111111",
+    "employeeNo": "T1",
+    "plan": {
+     "from": "2026-01-01",
+     "to": "2026-01-31",
+     "weekdays": [
+      3,
+      1
+     ],
+     "start": "09😀00",
+     "end": "18:00",
+     "breakStart": null,
+     "breakEnd": null
+    }
+   },
+   "issues": [
+    {
+     "path": [
+      "plan",
+      "start"
+     ],
+     "message": "Invalid string: must match pattern /^(?:[01]\\d|2[0-3]):[0-5]\\d$/"
+    },
+    {
+     "path": [
+      "plan"
+     ],
+     "message": "Invalid input"
+    }
+   ]
+  },
+  {
+   "input": {
+    "type": "request",
+    "id": "11111111-1111-4111-8111-111111111111",
+    "day": "2026-01-01",
+    "reason": " 정정 ",
+    "entries": []
+   },
+   "issues": [
+    {
+     "path": [
+      "entries"
+     ],
+     "message": "Too small: expected array to have >=1 items"
+    }
+   ]
+  },
+  {
+   "input": {
+    "type": "request",
+    "id": "11111111-1111-4111-8111-111111111111",
+    "day": "2026-01-01",
+    "reason": " 정정 ",
+    "entries": [
+     null,
+     {
+      "time": "24:00",
+      "kind": "wrong",
+      "dayOffset": 2
+     }
+    ]
+   },
+   "issues": [
+    {
+     "path": [
+      "entries",
+      0
+     ],
+     "message": "Invalid input: expected object, received null"
+    },
+    {
+     "path": [
+      "entries",
+      1,
+      "time"
+     ],
+     "message": "Invalid string: must match pattern /^(?:[01]\\d|2[0-3]):[0-5]\\d$/"
+    },
+    {
+     "path": [
+      "entries",
+      1,
+      "kind"
+     ],
+     "message": "Invalid option: expected one of \"IN\"|\"BREAK\"|\"RESUME\"|\"OUT\""
+    },
+    {
+     "path": [
+      "entries",
+      1,
+      "dayOffset"
+     ],
+     "message": "Invalid input"
+    }
+   ]
+  },
+  {
+   "input": {
+    "type": "request",
+    "id": "11111111-1111-4111-8111-111111111111",
+    "day": "2026-01-01",
+    "reason": " 정정 ",
+    "entries": [
+     {
+      "time": "19:00",
+      "kind": "OUT",
+      "dayOffset": 0
+     }
+    ]
+   },
+   "output": {
+    "type": "request",
+    "id": "11111111-1111-4111-8111-111111111111",
+    "day": "2026-01-01",
+    "reason": "정정",
+    "entries": [
+     {
+      "time": "19:00",
+      "kind": "OUT",
+      "dayOffset": 0
+     }
+    ]
+   },
+   "serialized": "{\"type\":\"request\",\"id\":\"11111111-1111-4111-8111-111111111111\",\"day\":\"2026-01-01\",\"reason\":\"정정\",\"entries\":[{\"time\":\"19:00\",\"kind\":\"OUT\",\"dayOffset\":0}]}"
+  },
+  {
+   "input": {
+    "type": "decide",
+    "id": "11111111-1111-4111-8111-111111111111",
+    "employeeNo": "T1",
+    "approve": false
+   },
+   "output": {
+    "type": "decide",
+    "employeeNo": "T1",
+    "id": "11111111-1111-4111-8111-111111111111",
+    "approve": false
+   },
+   "serialized": "{\"type\":\"decide\",\"employeeNo\":\"T1\",\"id\":\"11111111-1111-4111-8111-111111111111\",\"approve\":false}"
+  },
+  {
+   "input": {
+    "type": "decide",
+    "id": "",
+    "employeeNo": [],
+    "approve": 1
+   },
+   "issues": [
+    {
+     "path": [
+      "employeeNo"
+     ],
+     "message": "Invalid input: expected string, received array"
+    },
+    {
+     "path": [
+      "employeeNo"
+     ],
+     "message": "Too small: expected array to have >=1 items"
+    },
+    {
+     "path": [
+      "id"
+     ],
+     "message": "Invalid UUID"
+    },
+    {
+     "path": [
+      "approve"
+     ],
+     "message": "Invalid input: expected boolean, received number"
+    }
+   ]
+  },
+  {
+   "input": {
+    "type": "close",
+    "employeeNo": "T1",
+    "month": "2026-00",
+    "version": []
+   },
+   "issues": [
+    {
+     "path": [
+      "month"
+     ],
+     "message": "Invalid string: must match pattern /^\\d{4}-(0[1-9]|1[0-2])$/"
+    },
+    {
+     "path": [
+      "version"
+     ],
+     "message": "Invalid input: expected string, received array"
+    },
+    {
+     "path": [
+      "version"
+     ],
+     "message": "Too small: expected array to have exactly 64 items"
+    }
+   ]
+  }
+ ],
  "day": [
   {
    "input": "2026-12-15",

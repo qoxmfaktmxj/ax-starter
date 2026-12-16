@@ -44,16 +44,16 @@ fn forbidden() -> ApiProblem {
 }
 
 /// 연결 사원(TS `identity`의 `person`).
-struct Person {
-    id: Uuid,
-    org_id: Uuid,
+pub(crate) struct Person {
+    pub(crate) id: Uuid,
+    pub(crate) org_id: Uuid,
     status: String,
 }
 
 /// TS `identity`: 요청 시점 권한, `app_users` 재조회(쓰기는 FOR SHARE, actor 잠금 없음), 활성, 권한 버전,
 /// 현재 역할 정책, 사원과 부서 연결, 팀 조회는 전사/부서 범위, 같은 부서의 삭제되지 않은 사원(쓰기는 FOR UPDATE)
 /// 순서로 본다. 어느 하나라도 아니면 403이다. 사원 행과 계정 id를 돌려준다.
-async fn identity(
+pub(crate) async fn identity(
     tx: &mut Tx,
     session: &Actor,
     team: bool,

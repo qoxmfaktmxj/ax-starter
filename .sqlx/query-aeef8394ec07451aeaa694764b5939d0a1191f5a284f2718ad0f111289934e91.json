@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id FROM day_work_plans WHERE employee_id = $1 AND org_id = $2\n             AND start_date <= $3::text::date AND end_date >= $4::text::date LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "aeef8394ec07451aeaa694764b5939d0a1191f5a284f2718ad0f111289934e91"
+}

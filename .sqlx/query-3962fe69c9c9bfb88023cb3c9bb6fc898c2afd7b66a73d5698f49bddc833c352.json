@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO leave_carryovers\n                 (employee_id, source_policy_id, target_policy_id, minutes, limit_minutes, valid_through, actor_id)\n                 VALUES ($1, $2, $3, $4::bigint::int, $5::bigint::int, $6::text::date, $7)\n                 ON CONFLICT DO NOTHING RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Int8",
+        "Int8",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "3962fe69c9c9bfb88023cb3c9bb6fc898c2afd7b66a73d5698f49bddc833c352"
+}

@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO punch_corrections (id, employee_id, org_id, requested_by, day, reason, entries)\n             VALUES ($1, $2, $3, $4, $5::text::date, $6, $7)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "440b49621f518b9e04ace1002bf39ba09bfa7cdd6c12060719b0f35534d8c8be"
+}

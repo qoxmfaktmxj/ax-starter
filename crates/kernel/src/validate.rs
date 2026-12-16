@@ -315,6 +315,61 @@ fn array_number(items: &[Value]) -> f64 {
     }
 }
 
+/// 키가 있을 때만 읽는다(`.optional()`). 키가 없으면 `Some(None)`.
+pub fn optional<T>(present: bool, read: impl FnOnce() -> Option<T>) -> Option<Option<T>> {
+    if present {
+        read().map(Some)
+    } else {
+        Some(None)
+    }
+}
+
+/// 객체가 아닌 값의 Zod 메시지.
+pub fn not_object(value: Option<&Value>) -> String {
+    format!(
+        "Invalid input: expected object, received {}",
+        received(value)
+    )
+}
+
+/// 하위 객체 `key`를 `read`로 읽고 실패를 `key` 아래로 옮긴다.
+pub fn nested<'a, T>(
+    g: &mut Fields<'a>,
+    object: &'a Map<String, Value>,
+    key: &str,
+    read: impl FnOnce(&mut Fields<'a>, &'a Map<String, Value>) -> Option<T>,
+) -> Option<T> {
+    match object.get(key) {
+        Some(Value::Object(inner)) => {
+            let mut h = Fields::new(inner);
+            let value = read(&mut h, inner);
+            g.nest(&[Value::from(key)], h);
+            value
+        }
+        other => {
+            g.abort(key, not_object(other));
+            None
+        }
+    }
+}
+
+/// `z.string().trim().min(1).max(20).regex(/^[A-Za-z0-9_-]+$/).transform(toUpperCase)`. 길이는
+/// `Fields::trimmed`가 내고, 문자열이면 길이와 별개로 trim한 값의 정규식 실패도 함께 낸다(빈 값은 min과
+/// regex 둘 다).
+pub fn upper_code(f: &mut Fields<'_>, object: &Map<String, Value>, key: &str) -> Option<String> {
+    let sized = f.trimmed(key, 1, 20);
+    let value = js_trim(object.get(key)?.as_str()?);
+    let pattern = !value.is_empty()
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-');
+    if !pattern {
+        f.fail(key, "Invalid string: must match pattern /^[A-Za-z0-9_-]+$/");
+        return None;
+    }
+    sized.map(|code| code.to_ascii_uppercase())
+}
+
 /// `StrUnsignedDecimalLiteral`: 숫자, 소수점, 지수만. 소수점 양쪽이 모두 비면 안 된다.
 fn is_decimal_literal(text: &str) -> bool {
     let (mantissa, exponent) = match text.find(['e', 'E']) {
@@ -447,6 +502,71 @@ impl<'a> Fields<'a> {
             _ => format!("Unrecognized keys: {}", keys.join(", ")),
         };
         self.failures.push((Vec::new(), message));
+    }
+
+    /// Zod는 배열 상한을 넘으면 원소 검사 없이 중단한다. 하한 위반은 refine을 막지 않는다.
+    pub fn array(&mut self, key: &str, min: usize, max: usize) -> Option<&'a [Value]> {
+        match self.object.get(key) {
+            Some(Value::Array(items)) if items.len() > max => {
+                self.abort(
+                    key,
+                    format!("Too big: expected array to have <={max} items"),
+                );
+                None
+            }
+            Some(Value::Array(items)) => {
+                if items.len() < min {
+                    self.fail(
+                        key,
+                        format!("Too small: expected array to have >={min} items"),
+                    );
+                }
+                Some(items)
+            }
+            other => {
+                self.abort(
+                    key,
+                    format!(
+                        "Invalid input: expected array, received {}",
+                        received(other)
+                    ),
+                );
+                if matches!(other, Some(Value::String(_))) {
+                    self.sized(key, min, max);
+                } else {
+                    self.length_after_type(key, Length::Range(min, max));
+                }
+                None
+            }
+        }
+    }
+
+    /// 배열 원소에 필드와 같은 정수 검사를 적용하고 오류 경로에 인덱스를 붙인다.
+    pub fn array_int(
+        &mut self,
+        key: &str,
+        index: usize,
+        item: &Value,
+        min: f64,
+        max: f64,
+    ) -> Option<i64> {
+        let before = self.failures.len();
+        let result = if let Some(n) = item.as_f64() {
+            self.checked_int(key, n, min, Some(max))
+        } else {
+            self.abort(
+                key,
+                format!(
+                    "Invalid input: expected number, received {}",
+                    received(Some(item))
+                ),
+            );
+            None
+        };
+        for (path, _) in &mut self.failures[before..] {
+            path.push(Value::from(index));
+        }
+        result
     }
 
     /// `z.string()`.

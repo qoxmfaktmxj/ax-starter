@@ -1798,3 +1798,19 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - `cargo test --workspace --locked` 348건, `pnpm check` 종료 코드 0, `node scripts/lock-inventory.mjs` 통과. `pnpm test` 136개 파일 992건은 중지한 worktree 3개의 사본을 포함한다. `pnpm exec vitest run tests/unit --exclude '**/.claude/worktrees/**'`에서 현재 작업 폴더만 34개 파일 251건 통과.
 - Node로 기준선 `output/ax-t51-review-e3af91/suite/task52/next`의 미마감 월 응답을 대조했다. plan 키를 Rust Plan 순서로 다시 구성하면 13건 중 12건이 원래 version과 달랐고 원래 키 순서는 13건 모두 일치했다. work 조회와 마감에서 jsonb로 읽은 근무표의 키 순서를 유지해야 한다.
 - 전용 DB 프로젝트 `ax-t51-sqlx-93dc56`의 컨테이너, 네트워크, 볼륨 이름을 확인하고 `down --volumes --remove-orphans` 후 해당 자원이 없음을 확인했다. Task 5.2의 HTTP 경로는 아직 Next다.
+
+## 2026-12-16 Task 5.2 일별 근무, 휴가 API 이관
+
+- 성공 기준은 일별 근무와 휴가 조회/변경 4개 operation의 권한, 오류, 잠금, 감사, 해시가 Next와 일치하고 마감 버전과 이월 만료가 유지되는 것이다. HTTP 응답 비교, 혼합 인계, 관련 e2e, 전체 회귀 및 경로 복귀를 검증한다.
+- `/api/attendance/work`와 `/api/leave`의 GET/POST를 ax-time에 구현했다. 사원 잠금, 조직 범위, 타각 정정과 마감, 휴가 재인가와 요청 ID, 잔액, 감사를 TS 순서와 대조했다. 근무표는 DB의 원래 plan 키를 유지하고 달력에 따라 weekdays와 daysOff만 교체한다. 마감된 날은 저장된 JSON과 버전을 유지한다.
+- `pnpm exec tsx scripts/time-zod-vectors.ts`로 근무 명령 22개를 추가했다. 독립 리뷰에서 지적한 UTF-16 경계 사례를 `cargo test -p ax-time --locked --lib`로 재현했다. 시각에 두 단위 문자가 있으면 TS가 추가하는 plan 오류까지 일치하도록 고쳤다. 최초 SQLx 검사에서 정정일의 date/text 차이와 단위 시험의 boxed slice 타입을 수정했다.
+- `pnpm exec tsx scripts/command-vectors.mjs leave`로 7개 operation의 26개 사례를 생성했다. 단독 생성 시 일련번호가 달라지므로 새 데이터로 `cargo test --locked -p ax-time --lib leave::dto::tests::hash_input_matches_ts_vectors`에서 leave.change 9개 직렬화와 해시를 대조한 뒤 기존 fixture를 복원했다. 기존 벡터도 통과했다.
+- `ax-t52-sqlx-6bd173`에서 `pnpm migrate`, `cargo sqlx prepare --workspace -- --all-targets`(신규 41개), `pnpm api:generate` 실행. OpenAPI는 기존 경로와 스키마 변경 없이 경로 2개, operation 4개를 추가했다.
+- `cargo test --locked -p ax-time -p ax-kernel`, `cargo test -p ax-server --test leave_carry --locked` 3건 통과. 고정 시계로 이월 동시성, 권한 축소 후 재전송, 승인, 만료, 취소, 이력과 감사까지 서비스에서 확인했다.
+- `ax-t52-http-2d8c10`에서 `pnpm test:integration` 161건, `pnpm test:api`의 day-work, leave, leave-carry, overnight-shift, work-calendar 5개 파일 16건이 Next, Rust, Next 복귀에서 각각 통과했다. `pnpm test:api tests/api/command-handoff.test.ts -t 'attendance|leave.change'` 24건 통과. 새 operation 5개는 Next/Rust 동시 재전송을 각 20회 검증했다.
+- 첫 응답 비교에서 휴가 승인과 마감의 처리 순서에 따라 서로 다른 409 문구가 나왔다. 승인 전 마감과 승인 잠금 대기 후 마감을 나눠 두 문구를 모두 단언했다. 관리자 조회 200, 다른 조직 조회 403도 추가했다. 비교 도구는 바꾸지 않았다.
+- `node scripts/caddy-order.mjs`, `node scripts/lock-inventory.mjs` 통과. 복귀 후 Rust로 다시 전환했다. 격리 스택에서 Node fetch로 work와 leave는 rust, regimes, leave/accrual, leave/promotion은 next, 비인증 GET 401과 private, no-store를 확인했다. 신규 POST 두 경로는 교차 출처 403, 잘못된 콘텐츠 형식 422, 미인증 401 순서를 검증했다.
+- `pnpm e2e tests/e2e/day-work.spec.ts tests/e2e/leave.spec.ts tests/e2e/overnight-shift.spec.ts tests/e2e/leave-accrual.spec.ts` Chromium 5건 통과. e2e 전 Next와 e2e 후 Rust 비교에서는 이월 시험이 생성한 정책으로 야간 교대의 정책과 잔액이 달랐다. 같은 DB 상태로 다시 실행해 `pnpm api:diff` 일치 확인. `output/ax-t52-http-2d8c10/suite/caddy-compare`(e2e 전 Caddy 양쪽), `suite/recheck`(e2e 후 Next와 Rust) 모두 day-work 39건, leave 37건, leave-carry 15건, overnight-shift 43건, work-calendar 107건으로 각각 241건 일치했다.
+- `cargo test --workspace --locked` 357건, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `pnpm check` 통과. `pnpm test`가 표시한 170개 파일 1,241건은 다른 worktree 4개의 시험을 포함한다. `pnpm exec vitest run tests/unit --exclude '**/.claude/worktrees/**'`로 현재 작업 폴더만 34개 파일 251건 통과했다.
+- `ax-t52-suite-9bf16a`에서 최종 이미지로 `pnpm test:api` 전체 28개 파일 386건 통과. 작업 전용 Compose 프로젝트 3개의 자원과 이름을 확인한 뒤 각각 `down --volumes --remove-orphans`를 실행했다. 참조 컨테이너가 없는 전용 이미지 12개를 제거했다. 다른 프로젝트는 보존했다.
+- 독립 리뷰에서 지적한 UTF-16 오류와 관리자 조회 시험을 보완하고 재검토했다. `git diff --cached --check` 통과. Phase 5 전체 Web, Devices, P1 검사는 이번 Task에서 실행하지 않았다.

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO leave_statutory_allocations (entitlement_id, request_id, minutes)\n             SELECT entitlement_id, $1, minutes::int\n             FROM UNNEST($2::uuid[], $3::bigint[]) AS parts(entitlement_id, minutes)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray",
+        "Int8Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6d5e3dbf907f5e5bf27030f9c7efbb022568a8eeb66fdc5e535ca6a82edef191"
+}
