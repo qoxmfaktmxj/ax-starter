@@ -31,7 +31,7 @@ Next API 경로(`apps/web/app/api`)와 `packages/server`는 Rust 이관에서 �
 
 | 성격 | 위치 | 지금 있는 것 |
 | --- | --- | --- |
-| 세션과 메뉴를 모르는 UI | `packages/ui` | `workspace/Workspace.tsx`(셸, 버튼, 입력, 패널), `workspace/SelectField.tsx`, `request.ts`, `DirtyDialog.tsx` |
+| 세션과 메뉴를 모르는 UI | `packages/ui` | `workspace/Workspace.tsx`(셸, 버튼, 입력, 패널), `workspace/SelectField.tsx`, `workspace/CheckboxField.tsx`, `workspace/Notice.tsx`, `ConfirmDialog.tsx`, `DirtyDialog.tsx`, `request.ts` |
 | 표 | `packages/grid` | `DataGrid.tsx`(서버 페이징, 편집), `Table.tsx`(받은 행을 보여주는 읽기 전용 표) |
 | 여러 화면이 쓰는 CSS | `packages/ui/workspace` | `panels.css`(패널, 목록 행, 행동 줄, 알림), `page.css`(PageShell 본문), `forms.css`(입력 묶음, 폼) |
 | 로그인한 사용자, 메뉴, 화면 이동을 아는 코드 | `apps/web/app` 루트 파일 | `PageShell.tsx`(권한 확인, 메뉴, 저장 요청), `NavigationGuard.tsx`(저장하지 않은 입력 보호), `useWorkspaceUser.ts`, `leaveWorkspace.ts` |
@@ -56,6 +56,8 @@ Next API 경로(`apps/web/app/api`)와 `packages/server`는 Rust 이관에서 �
 | `z-index`는 `--z-*` 토큰을 쓴다. 한 컴포넌트 안의 겹침은 `0`, `1`, `-1`까지 쓸 수 있다. | 대화상자, 메뉴, 건너뛰기 링크의 순서가 한 곳에서 정해진다. | 컨벤션 검사 `z-index` |
 | `@media` 폭은 `max-width` 660, 900, 1080px과 `min-width` 661, 901, 1081px만 쓴다. | 화면마다 다른 폭에서 배치가 바뀌지 않게 한다. | 컨벤션 검사 `breakpoint` |
 | 화면 CSS는 다른 화면 CSS를 가져오지 않는다. | 위와 같다. | 컨벤션 검사 `cross-screen-import` |
+
+화면 CSS에 `.화면 label`, `.화면 input`처럼 요소 이름으로 거는 기본값을 새로 쓰지 않는다. 공통 입력 컴포넌트를 쓰고 배치는 감싸는 요소의 class로 정한다. 이미 있는 기본값은 `:where(:not([data-ui]))`를 붙여 새 공통 컴포넌트(`data-ui` 속성)를 건드리지 않게 한다. `page.css`, `panels.css`, `workspace.css`에는 붙여 두었다.
 
 폭 기준의 뜻: 660px 이하는 한 손 화면(입력을 한 열로), 900px 이하는 표를 한 열로, 1080px 이하는 메뉴를 버튼으로 접는다. 컴포넌트 자신의 폭에 따라 바뀌는 배치는 `@container`를 쓰며 값에 제한이 없다.
 

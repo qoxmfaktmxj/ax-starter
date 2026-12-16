@@ -21,7 +21,7 @@
   grid-template-columns: auto minmax(0, 1fr);
   white-space: nowrap;
 }
-.inboxWorkspace .workspaceFilters input {
+.inboxWorkspace .workspaceFilters input:where(:not([data-ui])) {
   width: 100%;
 }
 .inboxColumns {
@@ -179,7 +179,7 @@
   font: inherit;
   color: var(--color-text);
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-control-border);
 }
 .inboxDetail ol {
   padding-inline-start: 1.5rem;

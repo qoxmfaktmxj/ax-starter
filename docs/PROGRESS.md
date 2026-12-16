@@ -19,7 +19,17 @@
 - 하지 않은 것: 통합 테스트와 e2e는 돌리지 않았다. 로그인한 실제 포털에서 비활성 색을 확인하지 않았다. Storybook의 WorkspaceShell story로만 봤다.
 - DESIGN.md의 Windows 그룹웨어 절이 없어진 `apps/approval-desktop`을 가리키고 있어 링크를 `apps/desktop`으로 고치고 재확인이 필요하다고 적었다.
 
-## 2026-12-16 화면 간 공유 코드를 공용 위치로 이동
+## 2026-12-16 기본 컴포넌트 추가: 확인 대화상자, 체크박스, 알림
+
+성공 기준은 세 가지다. 기준 화면(사원, 급여, 제조)이 직접 만든 컨트롤 중 공통 컴포넌트가 없던 것을 채운다. 새 컴포넌트는 조회 조건과 PageShell 본문 어디에 두어도 같은 모양이다. 기존 화면의 CSS 우선순위는 바뀌지 않는다.
+
+- 조사: 화면 82개 tsx에서 직접 쓴 `<select>` 123개, 체크박스 33개, `role="alert"` 120개, `window.confirm/prompt` 6곳을 셌다. 탭 role과 직접 만든 대화상자는 없어 Tabs와 Pagination은 만들지 않았다.
+- 추가: [ConfirmDialog](../packages/ui/ConfirmDialog.tsx)(확인과 값 입력), [CheckboxField](../packages/ui/workspace/CheckboxField.tsx), [Notice](../packages/ui/workspace/Notice.tsx). story는 SelectField와 Table을 더해 19개가 늘어 모두 69개다.
+- 화면 CSS의 `label`, `input` 기본값 6곳에 `:where(:not([data-ui]))`를 붙였다. `:where`라 기존 요소에 대한 우선순위는 같고 새 컴포넌트만 빠진다.
+- 바뀐 값: PageShell 본문의 입력과 선택 상자, 상세의 textarea 테두리를 `--color-border`(흰 바탕에서 약 1.3:1)에서 `--color-control-border`로 바꿨다. 조회 조건의 입력은 이미 이 토큰이었다.
+- 확인(Storybook): ConfirmDialog는 열면 취소에 포커스가 가고 Esc로 닫으면 연 버튼으로 돌아온다. 입력이 있으면 첫 입력에 포커스가 가고 빈 값으로 확인하면 required 검증이 막는다. CheckboxField는 SearchPanel과 PageShell 본문에서 모두 16px이다. 콘솔 오류는 없다.
+- 단위 테스트 7건(체크박스 마크업, Notice의 role, SelectField의 레이블 연결과 빈 선택)을 먼저 쓰고 실패를 본 뒤 구현했다.
+- 하지 않은 것: SelectField와 TextField의 테두리와 배치는 아직 담는 곳(SearchPanel, PageShell 본문)의 CSS가 정한다. 컴포넌트가 자기 모양을 갖게 하려면 화면 26개를 눈으로 확인해야 해서 남겼다.
 
 성공 기준은 세 가지다. 화면 폴더가 다른 화면 폴더를 가져오는 곳이 줄고 기준선이 그만큼 낮아진다. 빌드된 CSS 규칙이 이동 전과 같다. 타입 검사, 린트, 단위 테스트, 포털 빌드가 통과한다.
 
@@ -28,7 +38,8 @@
 - 결과: 72개 파일의 import 194곳을 고쳤다. 화면 간 import는 202건에서 28건이 됐다. 남은 것은 `home/navigation` 14건(Rust 이관 10.2가 `home`을 고치므로 그 뒤에 옮긴다)과 한 업무 영역의 두세 화면이 같이 쓰는 폼, CSS 14건이다.
 - CSS 확인: 이동 전후의 포털 빌드에서 규칙 1,060개가 모두 같고, CSS chunk 40개 중 39개가 바이트 단위로 같다. 달라진 1개는 PageShell chunk에서 `.purchaseLine` 198바이트가 구매 화면 chunk로 나간 것이다.
 - 요청: `packages/ui/request.ts`의 현재 동작(성공, 실패 문구와 상태, JSON이 아닌 실패, 401 처리기, 취소한 요청)을 단위 테스트 6건으로 고정했다. 화면의 직접 `fetch` 호출을 ESLint로 막고 기존 28곳(16개 파일)을 기준선에 고정했다.
-- 하지 않은 것: 화면을 브라우저로 열어 보지 않았다. 통합 테스트와 e2e도 돌리지 않았다. 동작 확인은 타입 검사와 CSS 비교까지다.
+- e2e: 이동 직후의 작업 폴더로 격리 프로젝트 `ax-ds-261216`(이미지 `ax-ds-261216-runtime:test`, 공유 태그는 건드리지 않음)를 빌드해 사원 3개, 급여 3개, 제조 2개, 구매 2개, 이동 보호, 내 신청함, 교육 결재, 재무 2개, 로그인의 17개 파일을 돌렸다. 50건 통과(3.3분). [기록](../output/ds-261216/baseline-e2e.log)
+- 하지 않은 것: 통합 테스트와 나머지 e2e 파일은 돌리지 않았다.
 
 성공 기준은 원격 main과의 동기화 여부, 미병합 작업과 PR 유무를 확인하는 것이다.
 

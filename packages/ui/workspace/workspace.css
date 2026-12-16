@@ -325,7 +325,7 @@ body:has(.workspaceShell) {
   font-size: 13px;
   font-weight: 550;
 }
-.workspaceFilters input,
+.workspaceFilters input:where(:not([data-ui])),
 .workspaceFilters select,
 .workspaceDetail input[type="file"] {
   min-width: 0;
@@ -337,7 +337,7 @@ body:has(.workspaceShell) {
   color: var(--color-text);
   font: inherit;
 }
-.workspaceFilters input {
+.workspaceFilters input:where(:not([data-ui])) {
   width: 140px;
 }
 .workspaceFilters select {
@@ -593,7 +593,7 @@ body:has(.workspaceShell) {
     align-items: stretch;
     gap: 3px;
   }
-  .workspaceFilters input,
+  .workspaceFilters input:where(:not([data-ui])),
   .workspaceFilters select {
     width: 100%;
   }
@@ -945,6 +945,7 @@ body:has(.workspaceShell) {
   font-size: 13px;
 }
 .workMenuChoice select,
+.workDialogFields select,
 .workField input {
   height: var(--control-regular, 36px);
   border: 1px solid var(--color-control-border);
@@ -975,6 +976,52 @@ body:has(.workspaceShell) {
 }
 .workField small[role="alert"] {
   color: var(--color-danger);
+}
+.workCheck {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-regular);
+  color: var(--color-text);
+}
+.workCheck input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-action);
+}
+.workCheck input:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: 2px;
+}
+.workCheck:has(input:disabled) {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+.workNotice {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-text-muted);
+}
+.workNotice[data-tone="error"] {
+  color: var(--color-danger);
+}
+.workNotice[data-tone="success"] {
+  color: var(--color-success);
+}
+.workDialogFields {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+.workDialogFields label:where(:not([data-ui])) {
+  display: grid;
+  gap: var(--space-1);
+}
+.workDialogFields :is(input, select):where(:not([data-ui])) {
+  box-sizing: border-box;
+  width: 100%;
 }
 .workReading {
   max-width: 780px;

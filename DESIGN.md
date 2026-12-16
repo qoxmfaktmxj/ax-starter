@@ -144,10 +144,15 @@ Windows 채팅은 대화방 목록, 대화, 직원 선택을 같은 작업 영�
 | `WorkspaceShell` | 업무 페이지 전체 | 메뉴 목록, A/B 배치, 조회 범위, 선택과 로그아웃 처리, 필요한 경우 상단 검색 |
 | `SearchPanel` | 검색 필터와 조회 버튼 | 폼 이름, 레이블이 있는 입력, 제출 핸들러, 실제 요청의 pending 상태 |
 | `TextField` | 사번, 과정명 등 문자열 입력 | label, value, onChange. hint는 입력 형식, error는 수정할 이유다. 오류를 입력과 연결한다. |
+| [SelectField](packages/ui/workspace/SelectField.tsx) | 정해진 목록에서 하나 고르기 | label, options(id와 label), value, onChange. 빈 값을 허용하면 optional에 그 문구(예: 전체)를 준다. |
+| [CheckboxField](packages/ui/workspace/CheckboxField.tsx) | 켜고 끄는 조건 하나 | label과 checked, onChange. 조회 조건과 폼 어디에 두어도 같은 모양이다. |
+| [Notice](packages/ui/workspace/Notice.tsx) | 요청의 진행, 성공, 실패 한 줄 | tone(info, success, error)과 번역한 문구. 오류는 이유와 다음 행동을 적는다. |
+| [ConfirmDialog](packages/ui/ConfirmDialog.tsx) | 입력을 잃거나 되돌리기 어려운 행동 앞의 확인, 값 한두 개를 받는 입력 | title, 확인 문구, onConfirm, onCancel, 요청 중이면 pending. 입력을 받을 때는 children에 필드를 넣는다. `window.confirm`과 `window.prompt`는 쓰지 않는다. |
 | `ActionButton` | 조회, 저장, Excel 요청 | primary, size, disabled, pending, pendingLabel. API 동작은 소유 화면에 둔다. |
 | `SaveButton` | 사원 일괄편집, 디자인 시스템의 컴포넌트 탭 | 변경 건수와 저장 가능 여부, 진행 상태, 저장 핸들러. 마지막 셀을 편집 중이면 건수 집계 전에도 저장을 시작할 수 있다. |
 | [ExportActions와 ExportResult](packages/ui/workspace/ExportActions.tsx) | Excel/PDF 요청과 결과 | 요청 핸들러, 선택 행 여부, 진행 중 형식과 활성 권한. 완료된 작업의 다운로드 주소는 서버에서 재인가한다. |
 | `GridLayout`, `GridPanel` | 1~4개 업무 표 | 하위 패널과 제목. 각 패널은 별도의 DataGrid나 해당 업무의 표를 담는다. |
+| [Table](packages/grid/Table.tsx) | 이미 받은 행을 읽기만 하는 표 | title, columns, rows. 10행씩 나눈다. 0건이면 빈 결과 문구를 보인다. |
 | `DataGrid` | 행 비교, 다중 선택, 일괄편집 | columns, label, browse의 loadRows 또는 batch-edit의 rows. AG Grid 타입은 어댑터 내부에서만 사용한다. |
 | `DirtyDialog` | 미저장 상태에서 조회, 이동, 모드 변경 | 변경 건수, 계속 편집, 버리고 이동, 저장 후 이동 핸들러 |
 

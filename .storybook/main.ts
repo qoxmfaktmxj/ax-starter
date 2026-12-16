@@ -16,6 +16,11 @@ const config: StorybookConfig = {
   typescript: { reactDocgen: false },
   viteFinal: (vite) => ({
     ...vite,
+    // 검사 결과 파일(output)이 쌓일 때 화면이 다시 열리지 않게 한다.
+    server: {
+      ...vite.server,
+      watch: { ...vite.server?.watch, ignored: ["**/output/**"] },
+    },
     resolve: {
       ...vite.resolve,
       alias: {
