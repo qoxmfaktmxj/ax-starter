@@ -1781,3 +1781,11 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 격리 Compose `ax-t51-review-e3af91` 이미지 빌드 후 `pnpm test:api tests/api/attendance.test.ts tests/api/work-calendar.test.ts tests/api/national-holidays.test.ts` 23건, `pnpm test:api tests/api/command-handoff.test.ts -t attendance` 9건, `pnpm e2e tests/e2e/attendance.spec.ts tests/e2e/work-calendar.spec.ts tests/e2e/profile-nav.spec.ts` 4건 통과.
 - `list_regime_plans`는 날짜가 키인 BTreeMap이다. 5.2와 5.3은 날짜로 조회한다. 숫자 1e400은 원시 JSON에 쓸 수 있으나 커널에서 허용한 파서 범위 차이에 속한다.
 - 같은 프로젝트의 `pnpm test:api` 전체 회귀 24개 파일 362건 통과. Phase 5 전체 Web 검사는 아직 실행하지 않았다.
+
+## 2026-12-16 Task 5.2 일별 근무와 휴가 신청, HTTP 기준선
+
+- 성공 기준은 일별 근무, 휴가, 야간 교대, 이월 4개 HTTP 파일의 Next 통과와 요청 재전송 시 업무 행, 감사, 저장 해시 확인이다. 시계를 고정해야 하는 이월 잔액, 만료 검사는 별도로 구분한다.
+- `ax-t51-review-e3af91`의 test에 현재 tests/api를 읽기 전용으로 연결했다. `pnpm test:api tests/api/day-work.test.ts tests/api/leave.test.ts tests/api/leave-carry.test.ts tests/api/overnight-shift.test.ts` 4개 파일 9건 통과. `pnpm test:integration` 63개 파일 161건 통과(고정 시계 이월 원본 포함).
+- `pnpm test:api tests/api/command-handoff.test.ts -t 'attendance|leave.change'` 14건 통과(5.1의 9건과 신규 Next 단독 5건). 아직 Next인 work와 leave의 혼합 인계 10건은 미실행이다.
+- Next 반복 실행의 JSONL 두 벌을 Node에서 `scripts/api-diff.mjs`로 비교했다. 첫 비교에서 급여 프로필 ID가 해시에 포함돼 야간 교대의 급여 버전 2개가 달랐다. 시험 전용 프로필 ID를 고정한 뒤 다시 실행한 두 벌은 day-work 39건, leave 34건, leave-carry 15건, overnight-shift 43건이 일치했다. Next와 Rust 간 비교는 아직 실행하지 않았다.
+- `pnpm check` 첫 실행의 command-handoff 서식 오류를 Prettier로 수정했다. 최종 `pnpm check` 종료 코드 0, `pnpm test` 992건 통과. `ax-t51-review-e3af91` 전용 자원을 확인해 `down --volumes --remove-orphans`로 내리고 참조가 없는 전용 이미지 6개를 제거했다.

@@ -6,6 +6,7 @@ import { corporationCommand } from "../../packages/contracts/corporations";
 import { workCalendarCommand } from "../../packages/contracts/day-work";
 import { batchSaveRequest } from "../../packages/contracts/employees";
 import { hrRegisterCommand } from "../../packages/contracts/hr-register";
+import { leaveCommand } from "../../packages/contracts/leave";
 import { nationalHolidayCommand } from "../../packages/contracts/national-holidays";
 import { departmentCommand } from "../../packages/contracts/org-master";
 import { performanceCommand } from "../../packages/contracts/performance";
@@ -2200,6 +2201,8 @@ const AT_TAG = "ATHOF";
 const AT_USER = "api-handoff-att";
 type AtCase = {
   operation: string;
+  auditAction?: string;
+  effect?: string;
   path: string;
   results: number;
   prepare: () => Promise<(requestId: string) => Record<string, unknown>>;
@@ -2211,6 +2214,7 @@ let atClient: Client;
 let atActor: string;
 let atHome: string;
 let atEmployee: string;
+const atNo = AT_TAG + "-WORK";
 let atDay = 0;
 const atTag = () => `${AT_TAG}-${randomUUID().slice(0, 8).toUpperCase()}`;
 function atPost(side: Side, c: AtCase, body: unknown) {
@@ -2225,11 +2229,16 @@ async function atEffects(c: AtCase) {
           where org_id in (${orgs}))::int as markVersions,
        (select count(*) from attendance_punches where employee_id in (
           select id from employees where org_id in (${orgs})))::int as punches,
+       (select count(*) from day_work_plans where org_id in (${orgs}))::int as plans,
+       (select count(*) from punch_corrections where org_id in (${orgs}))::int as corrections,
+       (select count(*) from punch_corrections where org_id in (${orgs}) and status='rejected')::int as rejected,
+       (select count(*) from day_work_closures where org_id in (${orgs}))::int as closures,
+       (select count(*) from leave_policies where code like $3)::int as policies,
        (select count(*) from audit_events
-          where actor_id = $1 and action = $2 and outcome = 'SUCCESS')::int as audits,
+          where actor_id = $1 and action = $4 and outcome = 'SUCCESS')::int as audits,
        (select count(*) from command_results
           where actor_id = $1 and operation = $2)::int as results`,
-    [atActor, c.operation, `${AT_TAG}-%`],
+    [atActor, c.operation, `${AT_TAG}-%`, c.auditAction ?? c.operation],
   );
   return rows[0] as Record<string, number>;
 }
@@ -2243,6 +2252,26 @@ async function atCleanup() {
   );
   await db.query(
     `delete from work_calendar_days where org_id in (${orgs})`,
+    like,
+  );
+  await db.query(
+    `delete from punch_corrections where org_id in (${orgs})`,
+    like,
+  );
+  await db.query(
+    `delete from day_work_closures where org_id in (${orgs})`,
+    like,
+  );
+  await db.query(`delete from day_work_plans where org_id in (${orgs})`, like);
+  await db.query(
+    `delete from leave_policies where code like $1 and id in (
+       select (c.result->>'id')::uuid from command_results c
+       join app_users a on c.actor_id=a.id where c.operation='leave.change'
+       and a.issuer='local-password' and a.subject=$2)`,
+    [like[0], AT_USER],
+  );
+  await db.query(
+    `delete from app_users where issuer='handoff-work' and org_id in (${orgs})`,
     like,
   );
   await db.query(
@@ -2262,6 +2291,33 @@ const punchStale = {
   code: "CONFLICT",
   message: "타각 상태가 변경되었습니다. 기록을 확인하고 다시 시도하세요.",
 };
+const workPath = "/api/attendance/work";
+const workReused = {
+  code: "WORK_CONFLICT",
+  message: "요청 ID가 이미 사용되었습니다.",
+};
+let workDay = 0,
+  workMonth = 0;
+const nextWorkDay = () =>
+  new Date(Date.UTC(2023, 0, ++workDay)).toISOString().slice(0, 10);
+const oneDay = (date: string) => ({
+  from: date,
+  to: date,
+  weekdays: [7, 6, 5, 4, 3, 2, 1],
+  start: "09:00",
+  end: "18:00",
+  breakStart: null,
+  breakEnd: null,
+});
+async function prepareWork(date: string) {
+  const result = await api.via("next", atClient).request("POST", workPath, {
+    type: "assign",
+    id: randomUUID(),
+    employeeNo: atNo,
+    plan: oneDay(date),
+  });
+  expect(result.status, JSON.stringify(result.body)).toBe(200);
+}
 const atCases: AtCase[] = [
   {
     operation: "attendance.calendar.save",
@@ -2337,6 +2393,137 @@ const atCases: AtCase[] = [
     changed: (body) => ({ ...body, kind: body.kind === "IN" ? "OUT" : "IN" }),
     reused: punchStale,
   },
+  // 근무는 command_results 없이 배정 ID, 정정 ID, 결정 상태, 마감 월로 재시도를 구분한다.
+  {
+    operation: "attendance.assign",
+    path: workPath,
+    results: 0,
+    effect: "plans",
+    prepare: async () => {
+      const plan = oneDay(nextWorkDay());
+      return (id) => ({ type: "assign", id, employeeNo: atNo, plan });
+    },
+    changed: (b) => ({ ...b, plan: { ...(b.plan as object), start: "08:00" } }),
+    reused: workReused,
+  },
+  {
+    operation: "attendance.request",
+    path: workPath,
+    results: 0,
+    effect: "corrections",
+    prepare: async () => {
+      const day = nextWorkDay();
+      await prepareWork(day);
+      return (id) => ({
+        type: "request",
+        id,
+        day,
+        reason: " 누락 ",
+        entries: [
+          { kind: "IN", time: "09:00" },
+          { kind: "OUT", time: "18:00" },
+        ],
+      });
+    },
+    changed: (b) => ({ ...b, reason: "다른 사유" }),
+    reused: workReused,
+  },
+  {
+    operation: "attendance.decide",
+    path: workPath,
+    results: 0,
+    effect: "rejected",
+    prepare: async () => {
+      const id = randomUUID();
+      await db.query(
+        `insert into punch_corrections (id, employee_id, org_id, day, reason, entries, requested_by)
+        select $1, employee_id, org_id, $2, '타각 누락', $3, id from app_users where issuer='handoff-work' and org_id=$4`,
+        [
+          id,
+          nextWorkDay(),
+          JSON.stringify([
+            { kind: "IN", time: "09:00" },
+            { kind: "OUT", time: "18:00" },
+          ]),
+          atHome,
+        ],
+      );
+      return () => ({
+        type: "decide",
+        id,
+        employeeNo: AT_TAG + "-STAFF",
+        approve: false,
+      });
+    },
+    changed: (b) => ({ ...b, approve: true }),
+    reused: { code: "WORK_CONFLICT", message: "이미 처리된 정정 신청입니다." },
+  },
+  {
+    operation: "attendance.close",
+    path: workPath,
+    results: 0,
+    effect: "closures",
+    prepare: async () => {
+      const date = new Date(Date.UTC(2020, workMonth++, 10))
+        .toISOString()
+        .slice(0, 10);
+      await prepareWork(date);
+      await db.query(
+        `insert into attendance_punches(request_id,employee_id,org_id,actor_id,kind,at)
+        values ($1,$2,$3,$4,'IN',$5),($6,$2,$3,$4,'OUT',$7)`,
+        [
+          randomUUID(),
+          atEmployee,
+          atHome,
+          atActor,
+          date + "T09:00:00+09:00",
+          randomUUID(),
+          date + "T18:00:00+09:00",
+        ],
+      );
+      const seen = await api
+        .via("next", atClient)
+        .request("GET", workPath + "?date=" + date);
+      const { version } = z
+        .object({ version: z.string().length(64), canClose: z.literal(true) })
+        .parse(seen.body);
+      return () => ({
+        type: "close",
+        employeeNo: atNo,
+        month: date.slice(0, 7),
+        version,
+      });
+    },
+    changed: (b) => ({ ...b, version: "0".repeat(64) }),
+    reused: {
+      code: "WORK_CONFLICT",
+      message: "집계가 변경되었습니다. 다시 조회하세요.",
+    },
+  },
+  {
+    operation: "leave.change",
+    auditAction: "leave.createPolicy",
+    path: "/api/leave",
+    results: 1,
+    effect: "policies",
+    prepare: async () => {
+      const code = atTag().toLowerCase();
+      return (requestId) => ({
+        action: "createPolicy",
+        requestId,
+        year: 2026,
+        code,
+        name: " 인계 휴가 ",
+        unit: 30,
+      });
+    },
+    digest: (b) => sha256(leaveCommand.parse(b)),
+    changed: (b) => ({ ...b, unit: 15 }),
+    reused: {
+      code: "LEAVE_CONFLICT",
+      message: "요청 ID가 다른 내용에 사용되었습니다.",
+    },
+  },
 ];
 const atBaseline = new Map<
   AtCase,
@@ -2356,7 +2543,7 @@ describe("attendance.*: 요청 ID 인계", () => {
       await db.query(
         `insert into employees (employee_no, name, org_id, hire_date)
          values ($1, '인계 근태 사원', $2, '2020-01-01') returning id`,
-        [atTag(), atHome],
+        [atNo, atHome],
       )
     ).rows[0].id;
     atClient = await api.createUser({
@@ -2366,6 +2553,14 @@ describe("attendance.*: 요청 ID 인계", () => {
       dataScope: "ALL",
       employeeId: atEmployee,
     });
+    // 직접 로그인하지 않는 정정 신청자. 결정자는 위의 HR_ADMIN이다.
+    await db.query(
+      `with person as (
+      insert into employees (employee_no,name,org_id,hire_date) values ($1,'정정 신청자',$2,'2020-01-01') returning id
+    ) insert into app_users (issuer,subject,role_code,data_scope,org_id,employee_id)
+      select 'handoff-work',$1,'PURCHASE_REQUESTER','SELF',$2,id from person`,
+      [AT_TAG + "-STAFF", atHome],
+    );
     atActor = (
       await db.query(
         `select id from app_users where issuer = 'local-password' and subject = $1`,
@@ -2384,6 +2579,7 @@ describe("attendance.*: 요청 ID 인계", () => {
       expect(first.status, JSON.stringify(first.body)).toBe(200);
       const effect = delta(before, await atEffects(c));
       expect(effect.audits).toBe(1);
+      if (c.effect) expect(effect[c.effect]).toBe(1);
       expect(effect.results).toBe(c.results);
       if (c.digest) {
         const { rows } = await db.query(
@@ -2406,6 +2602,7 @@ describe("attendance.*: 요청 ID 인계", () => {
         atPost("next", c, pair(pairId)),
         atPost("next", c, pair(pairId)),
       ]);
+      expect(a.status).toBe(first.status);
       expect(orgOutcome(a)).toEqual(orgOutcome(b));
       expect(delta(pairBefore, await atEffects(c))).toEqual(effect);
       atBaseline.set(c, { effect, statuses: [a.status, b.status] });
@@ -2415,7 +2612,7 @@ describe("attendance.*: 요청 ID 인계", () => {
     describe.skipIf(!onRust(c.path))(
       `Next와 Rust 인계 ${c.operation} (${c.path}가 rust일 때)`,
       () => {
-        it("Next가 저장한 대문자 요청 ID를 Rust가 그대로 찾고 다른 본문은 409다", async () => {
+        it("Next에서 저장한 요청을 Rust에서 재전송하고 다른 본문은 409다", async () => {
           const { effect } = atBaseline.get(c) ?? {};
           expect(effect).toBeDefined();
           const body = await c.prepare();
