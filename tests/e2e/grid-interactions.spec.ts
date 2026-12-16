@@ -147,10 +147,49 @@ test("adding a row can be undone and redone as one action", async ({
 }) => {
   await openBatch(page);
   await page.getByRole("button", { name: "추가" }).click();
+  const dialog = page.getByRole("dialog", { name: "사원 추가" });
+  await dialog.getByRole("button", { name: "확인", exact: true }).click();
+  await expect(dialog.getByLabel("사번", { exact: true })).toBeFocused();
   await fillNewEmployee(page, "E999", "추가 테스트");
   await expect(employeeCell(page, "E999", "추가 테스트")).toBeVisible();
   await page.getByRole("button", { name: "실행 취소" }).click();
   await expect(employeeCell(page, "E999", "추가 테스트")).toHaveCount(0);
   await page.getByRole("button", { name: "다시 실행" }).click();
   await expect(employeeCell(page, "E999", "추가 테스트")).toBeVisible();
+});
+
+test("첨부 갱신 후에도 사원 일괄편집 초안을 유지한다", async ({ page }) => {
+  await openBatch(page);
+  const row = page.getByRole("row").filter({ hasText: "E001" });
+  await row.getByRole("checkbox").click();
+  const name = row.locator('[col-id="name"]');
+  await name.dblclick();
+  await name.locator("input").fill("첨부 전 초안");
+  await page.keyboard.press("Enter");
+  await expect(name).toContainText("첨부 전 초안");
+  await page.route("**/api/employees/*/files", (route) =>
+    route.fulfill({
+      json:
+        route.request().method() === "POST"
+          ? { state: "QUARANTINED" }
+          : {
+              rows: [
+                {
+                  id: "fixture",
+                  originalName: "draft.png",
+                  state: "QUARANTINED",
+                },
+              ],
+            },
+    }),
+  );
+  await page.getByLabel("첨부할 PNG 또는 PDF 파일").setInputFiles({
+    name: "draft.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("fixture"),
+  });
+  await page.getByRole("button", { name: "첨부 업로드" }).click();
+  await expect(page.getByText("draft.png")).toBeVisible();
+  await expect(name).toContainText("첨부 전 초안");
+  await expect(page.getByRole("button", { name: "실행 취소" })).toBeEnabled();
 });

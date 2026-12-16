@@ -163,6 +163,7 @@ const pairs: [string, string, string][] = [
   ["링크", "--color-link", "--color-surface"],
   ["주요 버튼", "--color-primary-ink", "--color-primary-fill"],
   ["주요 버튼 hover", "--color-primary-ink", "--color-primary-hover"],
+  ["비활성 버튼과 입력", "--color-text-disabled", "--color-surface-disabled"],
   ["선택한 메뉴", "--color-link", "--work-selection"],
   ["오류 글자", "--color-danger", "--color-surface"],
   ["재직 배지", "--work-positive", "--work-positive-bg"],

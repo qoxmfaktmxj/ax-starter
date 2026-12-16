@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
+import { ConfirmDialogExample } from "./ConfirmDialogExample";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { ActionButton, TextField } from "./workspace/Workspace";
 
@@ -87,3 +88,5 @@ export const 입력받기: Story = {
     );
   },
 };
+
+export const 중첩확인: Story = { render: () => <ConfirmDialogExample /> };

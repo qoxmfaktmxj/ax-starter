@@ -2,6 +2,21 @@
 
 기준일: 2026-09-24. 상태: 계획의 로컬 가상 데이터 MVP P0 기능과 제한된 검증 완료. P1과 실제 운영 연결은 아래에 별도로 남긴다. 이 기록은 실행한 명령과 결과를 기준으로 한다.
 
+## 2026-12-16 사원, 급여, 제조 기준 화면 분리 검증
+
+성공 기준은 WIP `4bba848`의 권한, 저장 본문, requestId와 rowVersion을 유지하며 기준선을 늘리지 않고 세 화면의 공통 입력과 편집 흐름을 확인하는 것이다. [인수인계와 다음 디자인 결정](HANDOFF-design-system.md)
+
+- 사원 상세/첨부, 출력을 각각 hook으로 분리하고 직접 fetch 5곳에 requestJson을 적용했다. 상태 코드와 일괄 저장 오류 본문을 함께 사용하는 기존 jsonPost는 유지했다. 진행 중이던 조회는 대상이 바뀌면 중지한다. 사원 추가는 필수 입력 2개를 한 창에서 받고, 삭제 예정과 입력 폐기는 ConfirmDialog를 쓴다. 중첩된 아래 창만 어둡게 하고 확인 문구 영어 번역과 Storybook, 컴포넌트 탭 예시를 추가했다.
+- [수정 전 검사](../output/ds-261216/draft-before-e2e.log)에서 첨부 응답을 모의한 후 이름 초안과 실행 취소 기록이 사라졌다. 첨부 변경은 일괄편집 목록을 초기화하지 않고 상세를 갱신한다. 빈 사원 추가, 수정 충돌에서 Esc 취소 시 입력과 초점 유지, 재조회도 확인했다.
+- 급여대장 조직의 빈 항목은 ‘선택’이다. [320px 수정 전](../output/ds-261216/payroll-before-320.png) 귀속월 외부 폭 39px, 내부 폭 37px로 [검사 실패](../output/ds-261216/pay-before.log). 월과 조직을 각각 한 줄로 배치해 [320px](../output/ds-261216/payroll-320.png)에서 262px, [390px](../output/ds-261216/payroll-390.png)에서 332px로 넓혔다. [제조 창고 등록](../output/ds-261216/manufacturing-390.png)의 체크박스는 16px와 레이블 한 줄이다. `docker compose run`으로 실행한 [screens.cjs](../output/ds-261216/screens.cjs)에서 1440, 390, 320px 모두 페이지 가로 넘침이 없었다. [사원 추가](../output/ds-261216/add-320.png), [확인 창](../output/ds-261216/catalog-320.png)
+- `node node_modules/eslint/bin/eslint.js apps packages scripts tests --prune-suppressions`로 억제 93건에서 78건으로 감소. `pnpm exec tsx scripts/check-conventions.ts --update` 후 제조 import 1건의 위치만 변경, 총 49건 유지. [pnpm check](../output/ds-261216/check-final.log) 통과(경계 529개 소스, 컨벤션 1,190개 파일). `node node_modules/vitest/vitest.mjs run tests/unit` 34개 파일 249건 통과. `pnpm build`, `pnpm storybook:build` 성공.
+- `bash output/ds-261216/run-e2e.sh final`에 [24개 spec](../output/ds-261216/final-specs.txt)을 전달했다. [첫 결과](../output/ds-261216/final-e2e.log)는 69건 중 67건 통과. 교육 신청의 저장 직후 상세 GET과 테스트의 요청 가로채기 해제가 겹쳐 시간 초과가 발생했다. [모바일 수정 후 재검사](../output/ds-261216/narrow-e2e.log)는 20건 중 19건 통과로 교육 신청 실패는 재현되지 않았다. 테스트의 해제 시점을 상세가 열린 뒤로 옮겼고 동일 요청 ID, 중복 저장 방지와 충돌 검사는 유지했다.
+- 두 검사에서 비활성 저장 버튼의 글자 대비가 4.16:1이었다. 글자 혼합 비율을 55%에서 64%로 바꾸고 Storybook 대비 표에 추가했다. `node output/ds-261216/stories.cjs`로 [브랜드 4종과 명암 2종](../output/ds-261216/stories.log)에서 11개 항목이 모두 4.5:1 이상이고 비활성은 라이트 5.87:1, 다크 5.39:1이다. 중첩 확인의 취소 초점, Esc 복귀, 한글/영어 문구와 세 위치의 체크박스 크기를 확인했다.
+- 최종 빌드에서 `bash output/ds-261216/run-e2e.sh verified workspace-system.spec.ts my-requests.spec.ts employee-detail-edit.spec.ts grid-interactions.spec.ts payroll.spec.ts employee-layout.spec.ts`로 [6개 파일 22건](../output/ds-261216/verified-e2e.log)이 모두 통과했다.
+- 전용 test 컨테이너에서 `node /app/output/ds-261216/employee-files.cjs`를 실행했다. 첫 시도에서 검사 코드가 행 ID를 잘못된 요소에서 읽어 수정했다. [재검사](../output/ds-261216/employee-files.log)에서 고정 fixture 업로드와 다운로드 200, 삭제 후 다운로드 403, 선택 Excel과 목록 PDF의 요청 202, 다운로드 200과 파일 서명을 확인했다.
+- 같은 최종 빌드에서 `docker compose -p ax-ds-261216 -f compose.yaml -f output/ds-261216/compose.test.yaml --profile test run --no-deps --rm test pnpm exec playwright test`에 [나머지 18개 spec](../output/ds-261216/remaining-specs.txt)을 전달해 [49건](../output/ds-261216/remaining-e2e.log)이 통과했다. 두 묶음 총 24개 파일 71건 통과. 전체 제품 E2E, Windows 실창, 설치형 PWA, P1은 실행하지 않았다.
+- `ax-ds-261216`, `ax-ds-narrow-261216` 전용 자원을 확인하고 각 프로젝트에서 `down --volumes --remove-orphans` 후 참조 컨테이너가 없는 전용 이미지 3개씩을 제거했다. 두 프로젝트의 잔여 자원은 없으며 `ax-platform-pilot` 7개와 `cliproxy` 1개가 실행 중이다.
+
 ## 2026-12-16 코딩 컨벤션 검사, 토큰 정리, Storybook 도입
 
 브랜치 `feat/design-system`(main `fba8aa0` 기준, 워크트리 `.claude/worktrees/design-system`). Rust 이관 브랜치와 같은 체크아웃을 쓰지 않으려고 분리했다.

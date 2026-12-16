@@ -254,6 +254,7 @@ export function Register({
   return (
     <>
       <SearchPanel
+        id="payroll-register-query"
         aria-label={t("월 급여대장 조회 조건")}
         pending={loading}
         onSubmit={(event) => {

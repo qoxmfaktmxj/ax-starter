@@ -479,6 +479,10 @@ body:has(.workspaceShell) {
   padding: 24px;
   border-radius: 8px;
 }
+/* 중첩 대화상자는 별도 배경이 없어 그 아래 열린 창만 어둡게 한다. */
+.workspaceModalPopup[data-nested-dialog-open] {
+  filter: brightness(0.4);
+}
 .workspaceModalPopup h2 {
   font-size: 20px;
   margin-bottom: 8px;

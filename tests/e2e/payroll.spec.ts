@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { signInWithPassword } from "./login";
 import type {
   PayrollStatement,
   PayrollView,
@@ -128,4 +129,33 @@ test("좁은 화면에서 급여를 계산하고 검토한 후 본인 명세서�
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,
   );
+});
+
+test("좁은 월 급여대장에서 귀속월과 조직을 읽고 마감 조건을 선택한다", async ({
+  page,
+}) => {
+  await signInWithPassword(page, "hr-admin");
+  await expect(page).toHaveURL("/");
+  await page.goto("/payroll");
+  await page.getByRole("button", { name: "월 급여대장", exact: true }).click();
+  const form = page.getByRole("form", { name: "월 급여대장 조회 조건" });
+  const month = form.getByLabel("귀속월");
+  const org = form.getByRole("combobox", { name: "조직" });
+  const closed = form.getByRole("checkbox", { name: "근태 마감 사원만" });
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(org).toBeVisible();
+    expect(await month.evaluate((el) => el.clientWidth)).toBeGreaterThanOrEqual(
+      180,
+    );
+    expect(
+      await closed.evaluate((el) => el.closest("label")!.offsetHeight),
+    ).toBeLessThanOrEqual(44);
+    await closed.check();
+    await expect(closed).toBeChecked();
+    await closed.uncheck();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
 });

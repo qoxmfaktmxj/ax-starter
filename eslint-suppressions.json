@@ -39,25 +39,9 @@
       "count": 2
     }
   },
-  "apps/web/app/employees/EmployeeEditor.tsx": {
-    "no-alert": {
-      "count": 2
-    }
-  },
   "apps/web/app/employees/employee-http.ts": {
     "no-restricted-globals": {
       "count": 1
-    }
-  },
-  "apps/web/app/employees/page.tsx": {
-    "max-lines": {
-      "count": 1
-    },
-    "no-alert": {
-      "count": 3
-    },
-    "no-restricted-globals": {
-      "count": 5
     }
   },
   "apps/web/app/finance/BankReconciliation.tsx": {
@@ -164,16 +148,6 @@
       "count": 1
     }
   },
-  "apps/web/app/manufacturing/Planning.tsx": {
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "apps/web/app/manufacturing/page.tsx": {
-    "max-lines": {
-      "count": 1
-    }
-  },
   "apps/web/app/my-profile/DayWorkPanel.tsx": {
     "max-lines": {
       "count": 1
@@ -212,16 +186,6 @@
   },
   "apps/web/app/payroll/Payout.tsx": {
     "no-restricted-globals": {
-      "count": 1
-    }
-  },
-  "apps/web/app/payroll/SocialInsurance.tsx": {
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "apps/web/app/payroll/page.tsx": {
-    "max-lines": {
       "count": 1
     }
   },

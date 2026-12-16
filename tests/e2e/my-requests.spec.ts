@@ -204,13 +204,14 @@ test("저장 응답이 유실되면 같은 초안을 복구하고 두 탭의 충
   expect(requestIds).toHaveLength(2);
   expect(requestIds[0]).toBeTruthy();
   expect(requestIds[1]).toBe(requestIds[0]);
-  await page.unroute("**/api/requests");
   const afterRetry = await (await page.request.get("/api/requests")).json();
   expect(afterRetry.drafts).toHaveLength(baseline + 1);
   expect(
     afterRetry.drafts.filter((draft: { id: string }) => draft.id === saved.id),
   ).toHaveLength(1);
   await page.getByRole("button", { name: "이어서 작성", exact: true }).click();
+  // 저장 직후의 상세 조회가 끝난 뒤에만 요청 가로채기를 해제한다.
+  await page.unroute("**/api/requests");
   await reason.fill("아직 저장하지 않은 내 입력");
 
   const other = await context.newPage();

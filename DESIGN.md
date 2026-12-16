@@ -68,7 +68,7 @@ ui:
 | 제목과 본문 | 로컬 Pretendard 계열. 화면 제목 30px/700, 작은 화면 24px. 본문과 데이터 14px, 버튼 13px/600, 안내 12~13px. |
 | 행동과 선택 | 브랜드 선택지는 SSMS와 같은 이수 블루(#008FD4), 이수 그린(#99CA3C), 이수 골드(#B4985A), 블랙(#000000)이다. 선택한 색은 주요 버튼의 채움, 메뉴 머리 영역, 현재 메뉴, 선택 탭, 포커스와 표 머리글에 적용한다. 승인/오류 상태와 CI 원본은 자체 의미색을 유지한다. 이수 블루의 조회/저장 등 주요 버튼은 흰 글자를 쓰고, 버튼 배경과 호버 배경은 글자 대비가 4.5:1 이상인 파랑을 쓴다. 원색을 견본에 표시하고, 주요 행동은 명암에 맞춘 `--color-action`, 선택 행은 `--work-selection`을 쓴다. 일반 조회와 내보내기는 중립 테두리를 쓴다. ‘화면 설정’에서 편집 중에도 브랜드와 명암을 독립적으로 바꿀 수 있다. [역할 토큰](packages/ui/semantic.css) |
 | 상태 | 재직은 `--work-positive`와 밝은 초록 배경, 휴직은 `--work-pending`과 밝은 노랑 배경. 실패에는 구체적인 이유와 다음 행동을 적는다. |
-| 비활성 | 버튼과 입력은 `--color-text-disabled` 글자와 `--color-surface-disabled` 면을 쓴다. 두 값은 현재 테마의 글자색을 면에 섞어 만들므로 브랜드와 명암을 바꿔도 일반 상태와 구별된다. |
+| 비활성 | 버튼과 입력은 `--color-text-disabled` 글자와 `--color-surface-disabled` 면을 쓴다. 현재 테마의 글자색을 바탕에 각각 64%, 6% 섞어 일반 상태와 구별한다. 브랜드 4종과 라이트/다크에서 글자와 면의 대비를 4.5:1 이상으로 유지한다. |
 | 크기와 간격 | 기본 간격 4, 8, 12, 16, 24px. 본문 좌우 여백은 16~40px. 일반 입력은 높이 36px, 모서리 5px. ‘화면 설정 > 표 밀도’는 촘촘하게(본문 34px/머리글 36px)가 초기값이다. 보통은 55px/44px다. |
 | 버튼 | `ActionButton`의 `size`를 사용한다. compact 32px는 밀집된 도구, regular 36px는 기본, large 44px는 큰 행동이나 터치 영역에 사용한다. |
 
@@ -147,7 +147,7 @@ Windows 채팅은 대화방 목록, 대화, 직원 선택을 같은 작업 영�
 | [SelectField](packages/ui/workspace/SelectField.tsx) | 정해진 목록에서 하나 고르기 | label, options(id와 label), value, onChange. 빈 값을 허용하면 optional에 그 문구(예: 전체)를 준다. |
 | [CheckboxField](packages/ui/workspace/CheckboxField.tsx) | 켜고 끄는 조건 하나 | label과 checked, onChange. 조회 조건과 폼 어디에 두어도 같은 모양이다. |
 | [Notice](packages/ui/workspace/Notice.tsx) | 요청의 진행, 성공, 실패 한 줄 | tone(info, success, error)과 번역한 문구. 오류는 이유와 다음 행동을 적는다. |
-| [ConfirmDialog](packages/ui/ConfirmDialog.tsx) | 입력을 잃거나 되돌리기 어려운 행동 앞의 확인, 값 한두 개를 받는 입력 | title, 확인 문구, onConfirm, onCancel, 요청 중이면 pending. 입력을 받을 때는 children에 필드를 넣는다. `window.confirm`과 `window.prompt`는 쓰지 않는다. |
+| [ConfirmDialog](packages/ui/ConfirmDialog.tsx) | 입력을 잃거나 되돌리기 어려운 행동 앞의 확인, 값 한두 개를 받는 입력 | title, 확인 문구, onConfirm, onCancel, 요청 중이면 pending. 입력을 받을 때는 children에 필드를 넣는다. `window.confirm`과 `window.prompt`는 쓰지 않는다. 수정 창 위에 확인 창을 열면 아래 창을 어둡게 한다. Esc로 확인 창만 닫으면 입력을 유지하고 초점을 돌려준다. [중첩 예시](packages/ui/ConfirmDialogExample.tsx) |
 | `ActionButton` | 조회, 저장, Excel 요청 | primary, size, disabled, pending, pendingLabel. API 동작은 소유 화면에 둔다. |
 | `SaveButton` | 사원 일괄편집, 디자인 시스템의 컴포넌트 탭 | 변경 건수와 저장 가능 여부, 진행 상태, 저장 핸들러. 마지막 셀을 편집 중이면 건수 집계 전에도 저장을 시작할 수 있다. |
 | [ExportActions와 ExportResult](packages/ui/workspace/ExportActions.tsx) | Excel/PDF 요청과 결과 | 요청 핸들러, 선택 행 여부, 진행 중 형식과 활성 권한. 완료된 작업의 다운로드 주소는 서버에서 재인가한다. |

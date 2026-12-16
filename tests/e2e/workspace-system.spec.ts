@@ -189,3 +189,28 @@ test("detail actions follow the current employee while a new detail loads", asyn
   ).toBeVisible();
   await expect(upload).toHaveCount(0);
 });
+
+test("320px 컴포넌트 목록에서 중첩 확인을 취소하면 입력과 초점이 유지된다", async ({
+  page,
+}) => {
+  await signInWithPassword(page, "org-manager");
+  await openWorkspacePage(page, "디자인 시스템");
+  await page.getByRole("tab", { name: "컴포넌트" }).click();
+  const panel = page.getByRole("tabpanel", { name: "컴포넌트" });
+  const index = panel.getByRole("navigation", { name: "컴포넌트 목록" });
+  await page.setViewportSize({ width: 320, height: 844 });
+  await index.getByRole("button", { name: "확인 대화상자" }).click();
+  await panel.getByRole("button", { name: "수정", exact: true }).click();
+  const draft = page.getByRole("dialog").getByLabel("이름");
+  await draft.fill("가상 입력");
+  const close = page.getByRole("button", { name: "닫기", exact: true });
+  await close.click();
+  const discard = page.getByRole("dialog", { name: "수정한 내용을 버릴까요?" });
+  await expect(discard.getByRole("button", { name: "취소" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(draft).toHaveValue("가상 입력");
+  await expect(close).toBeFocused();
+  await close.click();
+  await discard.getByRole("button", { name: "확인", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});

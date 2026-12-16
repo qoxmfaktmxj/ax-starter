@@ -6,10 +6,7 @@ import {
   type RefObject,
   type SetStateAction,
 } from "react";
-import type {
-  EmployeeQuery,
-  EmployeeRow,
-} from "@/packages/contracts/employees";
+import type { EmployeeQuery } from "@/packages/contracts/employees";
 import { formatDecimal } from "@/packages/ui/formatDecimal";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { EmployeeStatusBadge } from "@/packages/ui/workspace/EmployeeStatusBadge";
@@ -23,27 +20,9 @@ import { WorkspaceIcon } from "@/packages/ui/workspace/WorkspaceIcon";
 import type { WorkspaceUser } from "../useWorkspaceUser";
 import type { EmployeeMode } from "./columns";
 import { EmployeeEditor } from "./EmployeeEditor";
+import type { EmployeeDetailData } from "./useEmployeeDetail";
+import type { ExportInfo } from "./useEmployeeExport";
 import type { LeaveAction } from "./useEmployeeSave";
-
-type FileInfo = {
-  id: string;
-  originalName: string;
-  size: number;
-  state: string;
-  scanStatus: string;
-};
-export type EmployeeDetailData = {
-  id: string;
-  employee: EmployeeRow | null;
-  files: FileInfo[];
-};
-export type ExportInfo = {
-  jobId: string;
-  status: string;
-  format: OutputFormat;
-  snapshotAt?: string | null;
-  errorCode?: string | null;
-};
 
 /** 선택한 사원의 상세, 첨부, 출력 작업. 선택과 출력 작업이 모두 없으면 그리지 않는다. */
 export function EmployeeDetail({

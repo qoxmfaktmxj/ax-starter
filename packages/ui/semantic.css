@@ -26,7 +26,7 @@
   /* 비활성 컨트롤. 글자와 면을 현재 테마의 글자색에서 섞어 만든다. */
   --color-text-disabled: color-mix(
     in srgb,
-    var(--color-text) 55%,
+    var(--color-text) 64%,
     var(--color-surface)
   );
   --color-surface-disabled: color-mix(
