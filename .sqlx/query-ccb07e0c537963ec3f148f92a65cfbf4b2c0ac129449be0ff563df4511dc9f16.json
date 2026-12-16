@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT source_policy_id, target_policy_id, minutes, valid_through FROM leave_carryovers\n         WHERE employee_id=$1 AND (source_policy_id=$2 OR target_policy_id=$2)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "source_policy_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "target_policy_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "minutes",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 3,
+        "name": "valid_through",
+        "type_info": "Date"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "ccb07e0c537963ec3f148f92a65cfbf4b2c0ac129449be0ff563df4511dc9f16"
+}

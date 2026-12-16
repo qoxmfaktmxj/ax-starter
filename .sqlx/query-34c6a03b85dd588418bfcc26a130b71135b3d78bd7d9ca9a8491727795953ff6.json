@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(sum(m.transferred_minutes),0) AS \"transferred!\"\n        FROM leave_statutory_manual_matches m JOIN leave_grants g ON m.grant_id=g.id\n        WHERE g.employee_id=$1 AND g.policy_id=$2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "transferred!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "34c6a03b85dd588418bfcc26a130b71135b3d78bd7d9ca9a8491727795953ff6"
+}

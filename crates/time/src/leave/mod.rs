@@ -1,5 +1,8 @@
-//! 휴가. 이 Task에는 근무 판정이 쓰는 휴가 구간 계산(`calculation`)과 승인 휴가 반영(`settlement`)만 있다.
-//! 휴가 신청과 결재 API는 Task 5.2다.
+//! 휴가 구간, 근무 판정, 휴가 잔액과 법정 발생 원장.
 
+pub mod accrual_ledger;
+mod balance;
 pub mod calculation;
 pub mod settlement;
+
+pub use balance::{LeaveBalance, LeavePolicy, read_balance};

@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(sum(minutes),0) AS \"granted!\" FROM leave_grants\n           WHERE employee_id=$1 AND policy_id=$2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "granted!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "41fb2a85108d5079e4947c9ee7334f7153b22ac9ecfa6fdffc82ff6184f2d3e5"
+}

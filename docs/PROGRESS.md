@@ -1789,3 +1789,12 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - `pnpm test:api tests/api/command-handoff.test.ts -t 'attendance|leave.change'` 14건 통과(5.1의 9건과 신규 Next 단독 5건). 아직 Next인 work와 leave의 혼합 인계 10건은 미실행이다.
 - Next 반복 실행의 JSONL 두 벌을 Node에서 `scripts/api-diff.mjs`로 비교했다. 첫 비교에서 급여 프로필 ID가 해시에 포함돼 야간 교대의 급여 버전 2개가 달랐다. 시험 전용 프로필 ID를 고정한 뒤 다시 실행한 두 벌은 day-work 39건, leave 34건, leave-carry 15건, overnight-shift 43건이 일치했다. Next와 Rust 간 비교는 아직 실행하지 않았다.
 - `pnpm check` 첫 실행의 command-handoff 서식 오류를 Prettier로 수정했다. 최종 `pnpm check` 종료 코드 0, `pnpm test` 992건 통과. `ax-t51-review-e3af91` 전용 자원을 확인해 `down --volumes --remove-orphans`로 내리고 참조가 없는 전용 이미지 6개를 제거했다.
+
+## 2026-12-16 Task 5.2 C 휴가 잔액과 법정 발생분
+
+- 성공 기준은 원본 휴가 잔액의 일반 부여분, 이월 예약/사용/만료, 법정 발생분과 수동 연차의 중복 차감 방지를 고정 시계로 검증하고, 기존 경로를 유지하는 것이다.
+- 커널에 `Clock::Db`, `Clock::Fixed`를 추가했다. `cargo test --locked -p ax-kernel --test time`은 구현 전 Clock 부재로 컴파일 실패, 구현 후 7건 통과. `cargo check -p ax-time --locked`에서 SQLx 결과의 Debug 누락을 확인해 수정했다. `cargo sqlx prepare --workspace -- --all-targets`로 신규 쿼리 8개를 생성했다.
+- `cargo test -p ax-server --test leave_carry --locked` 2건 통과. 이월 기한인 서울 자정 직전과 직후의 잔액, 예약 취소 후 만료분, 법정 발생분과 수동 부여분의 중복 차감 방지, 취소 이력과 만료 원장을 검증했다. 기존 SQLx 시험 기능과 마이그레이션 실행기를 재사용해 `crates/server/tests/leave_carry.rs`에 두었다. 테스트 데이터는 SQL로 준비했으며, 휴가 변경 서비스의 시계 주입 시험은 남아 있다.
+- `cargo test --workspace --locked` 348건, `pnpm check` 종료 코드 0, `node scripts/lock-inventory.mjs` 통과. `pnpm test` 136개 파일 992건은 중지한 worktree 3개의 사본을 포함한다. `pnpm exec vitest run tests/unit --exclude '**/.claude/worktrees/**'`에서 현재 작업 폴더만 34개 파일 251건 통과.
+- Node로 기준선 `output/ax-t51-review-e3af91/suite/task52/next`의 미마감 월 응답을 대조했다. plan 키를 Rust Plan 순서로 다시 구성하면 13건 중 12건이 원래 version과 달랐고 원래 키 순서는 13건 모두 일치했다. work 조회와 마감에서 jsonb로 읽은 근무표의 키 순서를 유지해야 한다.
+- 전용 DB 프로젝트 `ax-t51-sqlx-93dc56`의 컨테이너, 네트워크, 볼륨 이름을 확인하고 `down --volumes --remove-orphans` 후 해당 자원이 없음을 확인했다. Task 5.2의 HTTP 경로는 아직 Next다.

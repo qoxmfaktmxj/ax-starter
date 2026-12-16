@@ -92,10 +92,22 @@ async fn server_time_is_db_clock_in_milliseconds(pool: PgPool) {
         .await
         .unwrap();
     let first = ax_kernel::time::server_time(&mut tx).await.unwrap();
-    let second = ax_kernel::time::server_time(&mut tx).await.unwrap();
+    let second = ax_kernel::time::Clock::Db.now(&mut tx).await.unwrap();
     assert_eq!(first.nanosecond() % 1_000_000, 0);
     assert!(first >= before - time::Duration::milliseconds(1));
     // clock_timestamp()라 같은 트랜잭션에서도 흐른다(now()는 트랜잭션 시작 시각에 고정된다).
     assert!(second >= first);
     tx.rollback().await.unwrap();
+}
+
+#[sqlx::test]
+async fn fixed_clock_keeps_the_instant_across_seoul_midnight(pool: PgPool) {
+    let mut tx = ax_kernel::db::begin(&pool).await.unwrap();
+    let instant = datetime!(2026-01-31 15:00 UTC);
+    let clock = ax_kernel::time::Clock::Fixed(instant);
+    assert_eq!(clock.now(&mut tx).await.unwrap(), instant);
+    assert_eq!(
+        business_date(clock.now(&mut tx).await.unwrap()),
+        date!(2026 - 02 - 01)
+    );
 }

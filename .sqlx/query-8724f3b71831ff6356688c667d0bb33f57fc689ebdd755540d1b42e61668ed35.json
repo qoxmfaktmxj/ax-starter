@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(sum(minutes) FILTER (WHERE status='PENDING'),0) AS \"pending!\",\n                  coalesce(sum(minutes) FILTER (WHERE status='APPROVED'),0) AS \"used!\",\n                  coalesce(sum(carry_minutes) FILTER (WHERE status='PENDING'),0) AS \"carry_pending!\",\n                  coalesce(sum(carry_minutes) FILTER (WHERE status='APPROVED'),0) AS \"carry_used!\"\n           FROM leave_requests WHERE employee_id=$1 AND policy_id=$2 AND status IN ('PENDING','APPROVED')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "pending!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "used!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "carry_pending!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 3,
+        "name": "carry_used!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "8724f3b71831ff6356688c667d0bb33f57fc689ebdd755540d1b42e61668ed35"
+}

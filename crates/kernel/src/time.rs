@@ -65,6 +65,22 @@ pub async fn server_time(tx: &mut crate::db::Tx) -> Result<OffsetDateTime, crate
         .map_err(|error| crate::db::db_error(&error))
 }
 
+/// 요청에서는 DB 시각을 사용한다. 기한을 넘기는 시험은 같은 트랜잭션에서도 시각을 지정할 수 있다.
+#[derive(Debug, Clone, Copy)]
+pub enum Clock {
+    Db,
+    Fixed(OffsetDateTime),
+}
+
+impl Clock {
+    pub async fn now(self, tx: &mut crate::db::Tx) -> Result<OffsetDateTime, crate::ApiProblem> {
+        match self {
+            Self::Db => server_time(tx).await,
+            Self::Fixed(at) => Ok(at),
+        }
+    }
+}
+
 /// 업무 기준 시간대의 날짜.
 pub fn business_date(at: OffsetDateTime) -> Date {
     at.to_offset(BUSINESS_UTC_OFFSET).date()
