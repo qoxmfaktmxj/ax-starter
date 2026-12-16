@@ -1197,7 +1197,7 @@ export interface components {
       events: components["schemas"]["Punch"][];
       isToday: boolean;
       /** Format: uuid */
-      previousId?: string | null;
+      previousId: string | null;
       state: components["schemas"]["AttendanceState"];
       /** Format: int64 */
       workedMinutes: number;
@@ -1223,7 +1223,7 @@ export interface components {
     NationalHolidayCommand: {
       datasetVersion: string;
       /** Format: uuid */
-      orgId?: string | null;
+      orgId: string | null;
       /** Format: uuid */
       requestId: string;
       version: string;
@@ -1235,7 +1235,7 @@ export interface components {
       datasetVersion: string;
       gaps: string[];
       /** Format: uuid */
-      orgId?: string | null;
+      orgId: string | null;
       organizations: components["schemas"]["Org"][];
       rows: components["schemas"]["PreviewRow"][];
       version: string;
@@ -1244,10 +1244,10 @@ export interface components {
       years: number[];
     };
     NationalHolidayRow: {
-      blocks?: components["schemas"]["Block"][] | null;
-      category?: null | components["schemas"]["Category"];
+      blocks?: components["schemas"]["Block"][];
+      category: null | components["schemas"]["Category"];
       date: string;
-      existing?: null | components["schemas"]["Existing"];
+      existing?: components["schemas"]["Existing"];
       name: string;
       status: components["schemas"]["Status"];
     };
@@ -1733,7 +1733,7 @@ export interface components {
     Punch: {
       /** Format: date-time */
       at: string;
-      corrected?: boolean | null;
+      corrected?: boolean;
       /** Format: uuid */
       id: string;
       kind: components["schemas"]["PunchKind"];
@@ -1741,7 +1741,7 @@ export interface components {
     PunchCommand: {
       kind: components["schemas"]["PunchKind"];
       /** Format: uuid */
-      previousId?: string | null;
+      previousId: string | null;
       /** Format: uuid */
       requestId: string;
     };
@@ -2059,7 +2059,7 @@ export interface components {
       events: components["schemas"]["Punch"][];
       name: string;
       /** Format: date */
-      pendingDate?: string | null;
+      pendingDate: string | null;
       state: components["schemas"]["AttendanceState"];
       /** Format: int64 */
       workedMinutes: number;
@@ -2074,7 +2074,7 @@ export interface components {
       closed: boolean;
       days: components["schemas"]["WorkCalendarDay"][];
       /** Format: uuid */
-      orgId?: string | null;
+      orgId: string | null;
       organizations: components["schemas"]["Org"][];
     };
     WorkCalendarCommand: {
@@ -2087,7 +2087,7 @@ export interface components {
       /** Format: uuid */
       requestId: string;
       /** Format: int64 */
-      rowVersion?: number | null;
+      rowVersion?: number;
     };
     WorkCalendarDay: {
       /** Format: date */

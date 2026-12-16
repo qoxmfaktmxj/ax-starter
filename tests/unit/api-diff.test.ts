@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -96,6 +97,43 @@ describe("api-diff", () => {
       expect(r.status).toBe(1);
       expect(r.stderr).toMatch(text);
     });
+
+  const holidays = (row: Rec, tamper = false) => {
+    const path = "/api/attendance/calendar/national-holidays";
+    const input = { datasetVersion: "v1", year: 2027, rows: [row] };
+    const version = tamper
+      ? "0".repeat(64)
+      : createHash("sha256").update(JSON.stringify(input)).digest("hex");
+    return [
+      rec({ path, body: { ...input, version } }),
+      rec({ method: "POST", path, requestBody: { version } }),
+    ];
+  };
+  const orgId = "11111111-1111-4111-8111-111111111111";
+  const otherId = "22222222-2222-4222-8222-222222222222";
+  const next = holidays({ orgId, name: "신정" });
+  const rust = holidays({ orgId: otherId, name: "신정" });
+  it("공휴일 조직 ID와 그에 따른 발급 버전은 달라도 된다", () => {
+    expect(run(next, rust).status).toBe(0);
+  });
+  fails(
+    "공휴일 행 키 순서만 바꾸고 버전을 다시 계산한 경우",
+    next,
+    holidays({ name: "신정", orgId: otherId }),
+    /rows/,
+  );
+  fails(
+    "공휴일 미리보기 버전 변조",
+    next,
+    holidays({ orgId, name: "신정" }, true),
+    /body\.version/,
+  );
+  fails(
+    "공휴일 반영 요청이 미발급 버전을 사용한 경우",
+    next,
+    [rust[0], { ...rust[1], requestBody: { version: "x".repeat(64) } }],
+    /requestBody\.version/,
+  );
 
   fails(
     "message가 다름",

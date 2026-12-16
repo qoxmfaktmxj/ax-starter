@@ -28,7 +28,7 @@ pub(super) struct TeamAttendance {
 pub(super) struct TeamRow {
     employee_no: String,
     name: String,
-    #[schema(format = Date)]
+    #[schema(format = Date, required = true)]
     pending_date: Option<String>,
     state: AttendanceState,
     worked_minutes: i64,

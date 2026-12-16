@@ -25,7 +25,7 @@ pub(super) struct MyAttendance {
     state: AttendanceState,
     events: Vec<Punch>,
     carried_in: bool,
-    #[schema(format = Uuid)]
+    #[schema(format = Uuid, required = true)]
     previous_id: Option<String>,
     #[schema(format = Date)]
     date: String,
@@ -75,7 +75,7 @@ pub(super) struct PunchCommand {
     #[schema(format = Uuid)]
     request_id: String,
     kind: PunchKind,
-    #[schema(format = Uuid)]
+    #[schema(format = Uuid, required = true)]
     previous_id: Option<String>,
 }
 

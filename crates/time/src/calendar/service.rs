@@ -33,7 +33,7 @@ fn work_conflict(message: &str) -> ApiProblem {
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct WorkCalendar {
-    #[schema(format = Uuid)]
+    #[schema(format = Uuid, required = true)]
     org_id: Option<String>,
     organizations: Vec<Org>,
     days: Vec<WorkCalendarDay>,
@@ -147,7 +147,7 @@ pub(super) struct WorkCalendarCommand {
     #[schema(min_length = 1, max_length = 120)]
     name: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    #[schema(minimum = 1)]
+    #[schema(minimum = 1, nullable = false)]
     row_version: Option<i64>,
 }
 

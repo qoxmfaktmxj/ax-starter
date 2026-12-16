@@ -4339,6 +4339,7 @@
           "state",
           "events",
           "carriedIn",
+          "previousId",
           "date",
           "asOf",
           "isToday",
@@ -4401,7 +4402,7 @@
       },
       "NationalHolidayCommand": {
         "type": "object",
-        "required": ["requestId", "year", "datasetVersion", "version"],
+        "required": ["requestId", "year", "orgId", "datasetVersion", "version"],
         "properties": {
           "datasetVersion": {
             "type": "string",
@@ -4426,6 +4427,7 @@
           "year",
           "years",
           "gaps",
+          "orgId",
           "organizations",
           "rows",
           "counts",
@@ -4454,10 +4456,10 @@
       },
       "NationalHolidayRow": {
         "type": "object",
-        "required": ["date", "name", "status"],
+        "required": ["date", "name", "category", "status"],
         "properties": {
           "blocks": {
-            "type": ["array", "null"],
+            "type": "array",
             "items": { "$ref": "#/components/schemas/Block" }
           },
           "category": {
@@ -4467,12 +4469,7 @@
             ]
           },
           "date": { "type": "string" },
-          "existing": {
-            "oneOf": [
-              { "type": "null" },
-              { "$ref": "#/components/schemas/Existing" }
-            ]
-          },
+          "existing": { "$ref": "#/components/schemas/Existing" },
           "name": { "type": "string" },
           "status": { "$ref": "#/components/schemas/Status" }
         }
@@ -5296,14 +5293,14 @@
         "required": ["id", "kind", "at"],
         "properties": {
           "at": { "type": "string", "format": "date-time" },
-          "corrected": { "type": ["boolean", "null"] },
+          "corrected": { "type": "boolean" },
           "id": { "type": "string", "format": "uuid" },
           "kind": { "$ref": "#/components/schemas/PunchKind" }
         }
       },
       "PunchCommand": {
         "type": "object",
-        "required": ["requestId", "kind"],
+        "required": ["requestId", "kind", "previousId"],
         "properties": {
           "kind": { "$ref": "#/components/schemas/PunchKind" },
           "previousId": { "type": ["string", "null"], "format": "uuid" },
@@ -5836,6 +5833,7 @@
         "required": [
           "employeeNo",
           "name",
+          "pendingDate",
           "state",
           "workedMinutes",
           "events",
@@ -5865,7 +5863,7 @@
       },
       "WorkCalendar": {
         "type": "object",
-        "required": ["organizations", "days", "closed"],
+        "required": ["orgId", "organizations", "days", "closed"],
         "properties": {
           "closed": { "type": "boolean" },
           "days": {
@@ -5888,11 +5886,7 @@
           "name": { "type": "string", "maxLength": 120, "minLength": 1 },
           "orgId": { "type": "string", "format": "uuid" },
           "requestId": { "type": "string", "format": "uuid" },
-          "rowVersion": {
-            "type": ["integer", "null"],
-            "format": "int64",
-            "minimum": 1
-          }
+          "rowVersion": { "type": "integer", "format": "int64", "minimum": 1 }
         }
       },
       "WorkCalendarDay": {

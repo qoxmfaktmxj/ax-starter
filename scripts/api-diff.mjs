@@ -251,12 +251,18 @@ function orderRaces(records) {
 }
 const next = orderRaces(normalizeSide(nextRecords, "next"));
 const rust = orderRaces(normalizeSide(rustRecords, "rust"));
-for (let i = 0; i < Math.min(next.length, rust.length); i++)
-  diff(
-    next[i],
-    rust[i],
-    `#${i} ${nextRecords[i].method} ${nextRecords[i].path}`,
-  );
+for (let i = 0; i < Math.min(next.length, rust.length); i++) {
+  const { method, path } = nextRecords[i];
+  const label = `#${i} ${method} ${path}`;
+  diff(next[i], rust[i], label);
+  // 다른 서버에서 발급한 version도 받아야 하므로 해시 입력인 행은 키 순서까지 비교한다.
+  if (
+    method === "GET" &&
+    path.split("?")[0] === previewPath &&
+    JSON.stringify(next[i].body?.rows) !== JSON.stringify(rust[i].body?.rows)
+  )
+    failures.push(`${label} body.rows: 정규화한 행의 직렬화 결과가 다르다`);
+}
 
 if (failures.length) {
   console.error(`${module}: 차이 ${failures.length}건`);

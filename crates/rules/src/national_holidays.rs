@@ -272,11 +272,14 @@ pub struct Existing {
 pub struct NationalHolidayRow {
     pub date: String,
     pub name: String,
+    #[schema(required = true)]
     pub category: Option<Category>,
     pub status: Status,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub existing: Option<Existing>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub blocks: Option<Vec<Block>>,
 }
 

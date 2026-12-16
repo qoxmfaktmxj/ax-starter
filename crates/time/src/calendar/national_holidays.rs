@@ -73,7 +73,7 @@ pub(super) struct NationalHolidayPreview {
     year: i64,
     years: Vec<i64>,
     gaps: Vec<String>,
-    #[schema(format = Uuid)]
+    #[schema(format = Uuid, required = true)]
     org_id: Option<String>,
     organizations: Vec<Org>,
     rows: Vec<PreviewRow>,
@@ -284,7 +284,7 @@ pub(super) struct NationalHolidayCommand {
     request_id: String,
     #[schema(minimum = 1900, maximum = 9998)]
     year: i64,
-    #[schema(format = Uuid)]
+    #[schema(format = Uuid, required = true)]
     org_id: Option<String>,
     #[schema(min_length = 1, max_length = 40)]
     dataset_version: String,

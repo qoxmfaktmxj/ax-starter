@@ -1770,3 +1770,14 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 호스트: `cargo test --workspace --locked` 345건 통과, 실패 0. `pnpm check` 종료 코드 0. `pnpm test` 136개 파일 988건 통과.
 - `scripts/test-clients.ps1 -Stage Web`은 돌리지 않았다(Caddy 변경은 4개 경로뿐). 로그인 429 재시작 없음.
 - 남은 메모: `list_regime_plans`는 BTreeMap을 돌려준다. Plan/WorkDay 키 순서는 Zod shape 순서라 5.2에서 jsonb 해시에 주의. 연도 `1e400`은 JSON으로 보낼 수 없어 벡터에서 뺐다. 타각 unique 위반은 TS처럼 500이다.
+
+## 2026-12-16 Task 5.1 인수 리뷰와 회귀 검사
+
+- 성공 기준은 공휴일 버전의 실제 해시, 행 직렬화 순서, 요청 재사용 여부를 비교하고, 생성된 근태 API 타입의 필수 키와 null 허용 여부가 TS 계약과 일치하는 것이다. 기존 근태 비교 기록과 공통 커널, HTTP 회귀를 확인한다.
+- `2442de5..464bca4` 검토 결과, `scripts/api-diff.mjs`가 양쪽의 해시를 각각 검증한 뒤 행 키 순서를 무시했다. `pnpm exec vitest run tests/unit/api-diff.test.ts`에서 키 순서를 바꾸고 다시 계산한 버전을 통과시키는 실패를 재현했다. 공휴일 GET에 한해 정규화한 행의 직렬화 결과도 비교한다.
+- 근태 OpenAPI의 필수 nullable 7개와 선택 non-null 4개를 고쳤다. `pnpm api:generate` 후 Node로 11개 필드를 대조했다. 타각 previousId와 공휴일 반영 orgId는 null을 허용하되 키를 생략할 수 없다.
+- `AX_RECORD_ROOT=output/ax-t51-dev/suite/rust`에서 `node scripts/api-diff.mjs`로 attendance 102건, work-calendar 107건, national-holidays 99건 일치. `node scripts/lock-inventory.mjs`, `node scripts/caddy-order.mjs` 통과.
+- `cargo test --workspace --locked` 첫 실행은 DB 연결 설정 없이 ax-approval read 5건 실패. 전용 Compose `ax-t51-sqlx-93dc56`의 test-db에서 `pnpm migrate` 후 345건 통과. `pnpm check` 종료 코드 0, `pnpm test` 136개 파일 992건 통과.
+- 격리 Compose `ax-t51-review-e3af91` 이미지 빌드 후 `pnpm test:api tests/api/attendance.test.ts tests/api/work-calendar.test.ts tests/api/national-holidays.test.ts` 23건, `pnpm test:api tests/api/command-handoff.test.ts -t attendance` 9건, `pnpm e2e tests/e2e/attendance.spec.ts tests/e2e/work-calendar.spec.ts tests/e2e/profile-nav.spec.ts` 4건 통과.
+- `list_regime_plans`는 날짜가 키인 BTreeMap이다. 5.2와 5.3은 날짜로 조회한다. 숫자 1e400은 원시 JSON에 쓸 수 있으나 커널에서 허용한 파서 범위 차이에 속한다.
+- 같은 프로젝트의 `pnpm test:api` 전체 회귀 24개 파일 362건 통과. Phase 5 전체 Web 검사는 아직 실행하지 않았다.
