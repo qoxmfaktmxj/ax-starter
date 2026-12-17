@@ -22,4 +22,5 @@ where
     benefits::router()
         .merge(payroll_profiles::router())
         .merge(tax_profiles::router())
+        .merge(payroll::router())
 }

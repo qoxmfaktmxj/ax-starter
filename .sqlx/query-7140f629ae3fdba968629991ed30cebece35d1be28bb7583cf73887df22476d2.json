@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE finance_customer_credits SET refunded=refunded+$2::text::numeric,row_version=$3 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7140f629ae3fdba968629991ed30cebece35d1be28bb7583cf73887df22476d2"
+}

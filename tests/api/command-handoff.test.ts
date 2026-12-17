@@ -1,4 +1,33 @@
 import { createHash, randomUUID } from "node:crypto";
+import { inventoryValuationCommand } from "../../packages/contracts/inventory-valuation";
+import {
+  valuationPath,
+  valuationAccounts,
+  clearValuation,
+  valuationFields,
+} from "./fixtures/valuation";
+import { assetCommand } from "../../packages/contracts/assets";
+import { checkAssetCommand, cleanupAssetRows } from "./fixtures/assets";
+import { accountId as assetAccountId } from "./fixtures/finance";
+
+// 근태 인계 계정은 자산 권한이 없어 별도 전사 재무 계정에서 네 명령을 검증한다.
+import {
+  financeBankSave,
+  financeBankMatch,
+  financeIssueCredit,
+  financeAllocateCredit,
+  financeRefundCredit,
+  financePurchaseInvoice,
+  financeSettle,
+} from "../../packages/contracts/finance";
+import { accountId as flowAccount } from "./fixtures/finance";
+import {
+  assertKeys as assertFlowKeys,
+  FinanceFlow,
+  issued as flowIssued,
+  journalResult as flowJournal,
+} from "./fixtures/finance-flow";
+import { payScheduleCommand } from "../../packages/contracts/pay-schedule";
 import {
   maintenanceCommand,
   type MaintenanceAction,
@@ -2316,6 +2345,8 @@ async function atEffects(c: AtCase) {
        (select count(*) from work_regime_assignments where org_id in (${orgs}))::int as assignments,
        (select count(*) from work_regime_settlements where org_id in (${orgs}))::int as settlements,
        (select count(*) from leave_policies where code like $3)::int as policies,
+       (select count(*) from pay_schedules where created_by=$1)::int as payrules,
+       (select count(*) from pay_schedules where cancelled_by=$1 and cancelled_at is not null)::int as paycancelled,
        (select count(*) from payroll_profiles where employee_id = $5)::int as salaryschedule,
        (select count(*) from payroll_profiles where employee_id = $5 and status='CANCELLED')::int as salarycancel,
        (select count(*) from payroll_tax_profiles where employee_id = $5)::int as taxschedule,
@@ -2341,6 +2372,11 @@ async function atEffects(c: AtCase) {
   return rows[0] as Record<string, number>;
 }
 async function atCleanup() {
+  if (scheduleOrgs.length)
+    await db.query(
+      "delete from pay_schedules where org_id=any($1) and created_by=$2",
+      [scheduleOrgs, atActor],
+    );
   if (atEmployee) {
     await db.query("delete from payroll_tax_profiles where employee_id=$1", [
       atEmployee,
@@ -2775,7 +2811,59 @@ const payrollHandoff = [false, true].flatMap((tax) =>
     };
   }),
 );
+const scheduleOrgs: string[] = [];
+async function scheduleHandoffOrg() {
+  const { rows } = await db.query(
+    "insert into organizations(code,name) values ($1,'지급 기준 인계 조직') returning id",
+    [atTag()],
+  );
+  scheduleOrgs.push(rows[0].id);
+  return rows[0].id as string;
+}
+
 const atCases: AtCase[] = [
+  {
+    operation: "payroll.schedule.create",
+    path: "/api/payroll/schedules",
+    results: 1,
+    effect: "payrules",
+    prepare: async () => {
+      const orgId = await scheduleHandoffOrg();
+      return (requestId) => ({
+        requestId,
+        orgId,
+        action: "create",
+        previousId: null,
+        effectiveMonth: "2096-01",
+        label: "  인계 월말 지급  ",
+        monthOffset: 1,
+        day: null,
+        adjustment: "PREVIOUS",
+      });
+    },
+    changed: (body) => ({ ...body, day: 31 }),
+    digest: (body) => sha256(payScheduleCommand.parse(body)),
+    reused: commandReused,
+  },
+  {
+    operation: "payroll.schedule.cancel",
+    path: "/api/payroll/schedules",
+    results: 1,
+    effect: "paycancelled",
+    prepare: async () => {
+      const orgId = await scheduleHandoffOrg();
+      const { rows } = await db.query(
+        `insert into pay_schedules(org_id,effective_month,label,month_offset,day,adjustment,created_by)
+         values ($1,'2096-02','인계 지급 예약',0,15,'NONE',$2) returning id`,
+        [orgId, atActor],
+      );
+      const id = rows[0].id as string;
+      return (requestId) => ({ requestId, orgId, action: "cancel", id });
+    },
+    changed: (body) => ({ ...body, id: randomUUID() }),
+    digest: (body) => sha256(payScheduleCommand.parse(body)),
+    reused: commandReused,
+  },
   ...payrollHandoff,
   {
     operation: "training.course.save",
@@ -3416,6 +3504,41 @@ describe("attendance.*: 요청 ID 인계", () => {
             expect(recorded?.statuses).toContain(b.status);
             expect(orgOutcome(a)).toEqual(orgOutcome(b));
             expect(delta(before, await atEffects(c))).toEqual(recorded?.effect);
+            if (c.operation.startsWith("payroll.schedule.")) {
+              const parsed = payScheduleCommand.parse(body(requestId));
+              const { id } = z.strictObject({ id: z.uuid() }).parse(a.body);
+              const { rows } = await db.query(
+                `select c.payload_hash, c.result, s.label, s.cancelled_by, a.changed_fields
+                   from command_results c
+                   join pay_schedules s on s.id=$4 and s.org_id=$5 and s.created_by=c.actor_id
+                   join audit_events a on a.actor_id=c.actor_id and a.action=c.operation
+                    and a.outcome='SUCCESS' and a.subject_ids=jsonb_build_array(s.id::text)
+                  where c.actor_id=$1 and c.operation=$2 and c.idempotency_key=$3`,
+                [atActor, c.operation, requestId, id, parsed.orgId],
+              );
+              expect(rows).toEqual([
+                {
+                  payload_hash: sha256(parsed),
+                  result: { id },
+                  label:
+                    parsed.action === "create"
+                      ? parsed.label
+                      : "인계 지급 예약",
+                  cancelled_by: parsed.action === "cancel" ? atActor : null,
+                  changed_fields:
+                    parsed.action === "create"
+                      ? [
+                          "effectiveMonth",
+                          "day",
+                          "monthOffset",
+                          "adjustment",
+                          "label",
+                        ]
+                      : ["cancelledAt"],
+                },
+              ]);
+              if (parsed.action === "cancel") expect(id).toBe(parsed.id);
+            }
           }
         }, 120_000);
       },
@@ -4106,4 +4229,726 @@ describe("설비 보전 요청 ID 인계", () => {
       },
     );
   }
+});
+
+describe("회계 정산 요청 ID 인계", () => {
+  const ops = {
+    "finance.bank.register": [
+      "bank",
+      financeBankSave,
+      ["accountId", "transactionDate", "reference", "direction", "amount"],
+    ],
+    "finance.bank.match": [
+      "bank/match",
+      financeBankMatch,
+      ["ledgerId", "matchedBy", "matchedAt"],
+    ],
+    "finance.purchase.invoice": [
+      "purchase-invoices",
+      financePurchaseInvoice,
+      ["invoice", "ledger"],
+    ],
+    "finance.settle": [
+      "settlements",
+      financeSettle,
+      ["settlement", "paid", "ledger"],
+    ],
+    "finance.credit.issue": [
+      "credits",
+      financeIssueCredit,
+      ["returnLineId", "invoiceId", "quantity", "ledger"],
+    ],
+    "finance.credit.allocate": [
+      "credits/allocate",
+      financeAllocateCredit,
+      ["creditId", "invoiceId", "credited"],
+    ],
+    "finance.credit.refund": [
+      "credits/refund",
+      financeRefundCredit,
+      ["creditId", "refunded", "ledger"],
+    ],
+  } as const;
+  type Operation = keyof typeof ops;
+  const org = randomUUID(),
+    person = randomUUID(),
+    bank = randomUUID();
+  const journals: string[] = [];
+  const day = "2068-10-09";
+  let client: Client, actor: string, flow: FinanceFlow;
+  let source: string,
+    billed: string,
+    credit: string,
+    expense: string,
+    income: string;
+  let owned = false;
+  const issue = (quantity: string) => ({
+    returnLineId: billed,
+    quantity,
+    postingDate: day,
+    description: " 반품 환입 ",
+  });
+  beforeAll(async () => {
+    const code = "AH72-" + randomUUID().slice(0, 10);
+    const username = "api-" + code.toLowerCase();
+    const order = 72000002;
+    await assertFlowKeys(day.slice(0, 7), ["99720301"], order, 72000002);
+    client = await api.createUser({
+      username,
+      role: "PLATFORM_ADMIN",
+      orgId: ORG_A,
+      dataScope: "ALL",
+    });
+    actor = (
+      await db.query(
+        "select id from app_users where issuer='local-password' and subject=$1",
+        [username],
+      )
+    ).rows[0].id;
+    flow = new FinanceFlow(org, actor, journals);
+    await db.query(
+      "insert into organizations(id,code,name) values($1,$2,'회계 인계 조직')",
+      [org, code],
+    );
+    owned = true;
+    await db.query(
+      "insert into employees(id,org_id,employee_no,name,hire_date) values($1,$2,$3,'회계 인계 사원','2000-01-01')",
+      [person, org, code],
+    );
+    await db.query(
+      "insert into finance_accounts(id,code,name,type,is_bank) values($1,'99720301','인계 은행','ASSET',true)",
+      [bank],
+    );
+    expense = await flowAccount("5100");
+    income = await flowAccount("4100");
+    await flow.stock();
+    await flow.purchase(person, order, 2 * (ROUNDS + 1));
+    const next = api.via("next", client);
+    const invoice = await flow.invoice(
+      next,
+      await flow.customer("H"),
+      "20000",
+      "HANDOFF-INV",
+    );
+    source = invoice.id;
+    billed = (await flow.returned(invoice, 200, 100, 72000002)).billed;
+    const initial = await next.request("POST", "/api/finance/credits", {
+      ...issue("50"),
+      requestId: randomUUID(),
+    });
+    expect(initial.status, JSON.stringify(initial.body)).toBe(200);
+    credit = flowIssued.parse(initial.body).id;
+    journals.push(credit);
+  });
+  afterAll(async () => {
+    if (!owned) return;
+    await db.query(
+      "delete from finance_bank_transactions where account_id=$1",
+      [bank],
+    );
+    await flow.clear();
+    await db.query(
+      "delete from finance_ledger_entries where journal_id=any($1)",
+      [journals],
+    );
+    await db.query("delete from finance_journals where id=any($1)", [journals]);
+    await db.query(
+      "delete from finance_accounts where id=$1 and code='99720301'",
+      [bank],
+    );
+    await db.query("delete from command_results where actor_id=$1", [actor]);
+    await db.query("delete from employees where id=$1 and org_id=$2", [
+      person,
+      org,
+    ]);
+    await db.query("delete from organizations where id=$1", [org]);
+  });
+
+  async function prepare(op: Operation, requestId: string) {
+    const {
+      rows: [balances],
+    } = await db.query<{
+      invoice_version: number;
+      credit_version: number;
+      paid: string;
+      credited: string;
+      allocated: string;
+      refunded: string;
+    }>(
+      `select i.row_version as invoice_version,c.row_version as credit_version,i.paid::text,i.credited::text,c.allocated::text,c.refunded::text
+     from finance_open_items i join finance_customer_credits c on c.invoice_id=i.id where i.id=$1 and c.id=$2`,
+      [source, credit],
+    );
+    const header = { requestId, postingDate: day };
+    const adjustment = {
+      ...header,
+      id: credit,
+      rowVersion: balances.credit_version,
+      amount: "1",
+    };
+    const reference = "HO-" + requestId;
+    switch (op) {
+      case "finance.bank.register":
+        return {
+          body: {
+            requestId,
+            accountId: bank,
+            reference: " " + reference + " ",
+            transactionDate: day,
+            direction: "DEPOSIT",
+            amount: "15",
+          },
+          change: { amount: "16" },
+          balances,
+        };
+      case "finance.bank.match": {
+        const ledgerId = await flow.posted(day, bank, income, "15");
+        const {
+          rows: [{ id }],
+        } = await db.query(
+          "insert into finance_bank_transactions(account_id,transaction_date,reference,direction,amount) values($1,$2,$3,'DEPOSIT',15) returning id",
+          [bank, day, reference],
+        );
+        return {
+          body: { requestId, id, ledgerId, rowVersion: 1 },
+          change: { rowVersion: 2 },
+          balances,
+        };
+      }
+      case "finance.purchase.invoice":
+        return {
+          body: {
+            ...header,
+            receiptId: await flow.receipt(day + "T00:00:00Z", 1),
+            accountId: expense,
+            reference: " " + reference + " ",
+            unitPrice: "10",
+          },
+          change: { unitPrice: "20" },
+          balances,
+        };
+      case "finance.settle":
+        return {
+          body: {
+            ...header,
+            id: source,
+            rowVersion: balances.invoice_version,
+            description: " 수납 확인 ",
+            amount: "1",
+          },
+          change: { amount: "2" },
+          balances,
+        };
+      case "finance.credit.issue":
+        return {
+          body: { ...issue("1"), requestId },
+          change: { quantity: "2" },
+          balances,
+        };
+      case "finance.credit.allocate":
+        return {
+          body: {
+            ...adjustment,
+            invoiceId: source,
+            invoiceRowVersion: balances.invoice_version,
+          },
+          change: { amount: "2" },
+          balances,
+        };
+      case "finance.credit.refund":
+        return {
+          body: {
+            ...adjustment,
+            bankAccountId: bank,
+            description: " 환불 확인 ",
+          },
+          change: { amount: "2" },
+          balances,
+        };
+    }
+  }
+
+  async function issuedTotals() {
+    const { rows } = await db.query<{ count: number; quantity: number }>(
+      `select count(*)::int as count,coalesce(sum(quantity),0)::int as quantity
+       from finance_customer_credits where invoice_id=$1 and return_line_id=$2`,
+      [source, billed],
+    );
+    return rows[0];
+  }
+
+  async function run(op: Operation, side: Side, concurrent: boolean) {
+    const [suffix, schema, fields] = ops[op];
+    const key = concurrent
+      ? randomUUID()
+      : "A" + randomUUID().slice(1).toUpperCase();
+    const { body, change, balances } = await prepare(op, key);
+    const payload = schema.parse(body);
+    const before =
+      op === "finance.credit.issue" ? await issuedTotals() : undefined;
+    const send = (server: Side, data: unknown) =>
+      api.via(server, client).request("POST", "/api/finance/" + suffix, data);
+    const first = send("next", body);
+    if (!concurrent) await first;
+    const [a, b] = await Promise.all([
+      first,
+      send(side, concurrent ? body : payload),
+    ]);
+    expect(a.status, JSON.stringify(a.body)).toBe(200);
+    expect(orgOutcome(b)).toEqual(orgOutcome(a));
+    if (!concurrent)
+      expect(orgOutcome(await send(side, { ...body, ...change }))).toEqual({
+        status: 409,
+        body: commandReused,
+      });
+    const result = z.looseObject({ id: z.uuid() }).parse(a.body);
+    const audit = await expectCommand(actor, op, key, payload, result);
+    expect(audit.changed_fields).toEqual(fields);
+    if (op === "finance.bank.register" || op === "finance.bank.match") {
+      const { rows } = await db.query(
+        "select id,row_version,ledger_id,matched_by from finance_bank_transactions where account_id=$1 and reference=$2",
+        [bank, "HO-" + key],
+      );
+      expect(rows).toEqual([
+        {
+          id: result.id,
+          row_version: op === "finance.bank.match" ? 2 : 1,
+          ledger_id: "ledgerId" in payload ? payload.ledgerId : null,
+          matched_by: op === "finance.bank.match" ? actor : null,
+        },
+      ]);
+      return;
+    }
+    if (op !== "finance.credit.allocate") {
+      flowJournal.parse({ id: result.id, number: result.number });
+      const { rows } = await db.query(
+        "select count(*)::int as lines,sum(debit)::text as debit,sum(credit)::text as credit from finance_ledger_entries where journal_id=$1",
+        [result.id],
+      );
+      const total =
+        op === "finance.credit.issue"
+          ? "100"
+          : op === "finance.purchase.invoice"
+            ? "10"
+            : "1";
+      expect(rows).toEqual([{ lines: 2, debit: total, credit: total }]);
+    }
+    if (op === "finance.purchase.invoice" && "receiptId" in payload) {
+      const { rows } = await db.query(
+        "select id,amount::text from finance_open_items where receipt_id=$1 and side='AP'",
+        [payload.receiptId],
+      );
+      expect(rows).toEqual([{ id: result.id, amount: "10" }]);
+    } else if (op === "finance.credit.issue") {
+      expect(delta(before!, await issuedTotals())).toEqual({
+        count: 1,
+        quantity: 1,
+      });
+      const { rows } = await db.query(
+        "select quantity::text,amount::text from finance_customer_credits where id=$1 and invoice_id=$2 and return_line_id=$3",
+        [result.id, source, billed],
+      );
+      expect(rows).toEqual([{ quantity: "1", amount: "100" }]);
+    } else if (op === "finance.settle") {
+      const { rows } = await db.query(
+        "select i.paid::text,i.row_version from finance_open_items i join finance_settlements s on s.item_id=i.id where i.id=$1 and s.id=$2",
+        [source, result.id],
+      );
+      expect(rows).toEqual([
+        {
+          paid: String(BigInt(balances.paid) + 1n),
+          row_version: balances.invoice_version + 1,
+        },
+      ]);
+    } else {
+      const allocated = op === "finance.credit.allocate";
+      const { rows } = await db.query(
+        `select c.row_version,c.allocated::text,c.refunded::text,i.row_version as invoice_version,i.credited::text
+        from finance_customer_credits c join finance_credit_applications a on a.credit_id=c.id
+        join finance_open_items i on i.id=c.invoice_id
+        where c.id=$1 and (case when $2::boolean then a.id else a.refund_journal_id end)=$3`,
+        [credit, allocated, result.id],
+      );
+      expect(rows).toEqual([
+        {
+          row_version: balances.credit_version + 1,
+          allocated: String(BigInt(balances.allocated) + (allocated ? 1n : 0n)),
+          refunded: String(BigInt(balances.refunded) + (allocated ? 0n : 1n)),
+          invoice_version: balances.invoice_version + (allocated ? 1 : 0),
+          credited: String(BigInt(balances.credited) + (allocated ? 1n : 0n)),
+        },
+      ]);
+    }
+  }
+  for (const op of Object.keys(ops) as Operation[]) {
+    it(`Next 단독 ${op} 대문자 재전송과 다른 본문, 동시 요청 ${ROUNDS}회`, async () => {
+      await run(op, "next", false);
+      for (let i = 0; i < ROUNDS; i++) await run(op, "next", true);
+    }, 120_000);
+    describe.skipIf(!onRust("/api/finance/" + ops[op][0]))(
+      `Next와 Rust 인계 ${op}`,
+      () => {
+        it("대문자 키로 재생하고 같은 키의 다른 본문은 거부한다", () =>
+          run(op, "rust", false));
+        it(`동일 요청을 동시에 ${ROUNDS}회 보낸다`, async () => {
+          for (let i = 0; i < ROUNDS; i++) await run(op, "rust", true);
+        }, 120_000);
+      },
+    );
+  }
+});
+
+describe("고정자산 요청 ID 인계", () => {
+  const path = "/api/assets";
+  const tag = "HO73-" + randomUUID().slice(0, 8);
+  let serial = 0;
+  const code = () => tag + "-" + ++serial;
+  type Action = "class" | "acquire" | "depreciate" | "dispose";
+  let client: Client, actor: string, classId: string;
+  let assetAccount: string,
+    accumulatedAccount: string,
+    expenseAccount: string,
+    cashAccount: string,
+    gainLossAccount: string;
+
+  async function post(side: Side, body: unknown) {
+    return api.via(side, client).request("POST", path, body);
+  }
+  const category = () => ({
+    type: "class",
+    requestId: randomUUID(),
+    code: code(),
+    name: "  인계 분류  ",
+    months: 3,
+    assetAccount,
+    accumulatedAccount,
+    expenseAccount,
+  });
+  const acquire = () => ({
+    type: "acquire",
+    requestId: randomUUID(),
+    code: code(),
+    name: "  인계 장비  ",
+    classId,
+    cost: "10001",
+    residual: "1",
+    cashAccount,
+    acquired: "2005-01-01",
+    available: "2005-01-15",
+  });
+  async function seed(body: unknown) {
+    const result = await post("next", body);
+    expect(result.status, JSON.stringify(result.body)).toBe(200);
+    return z.strictObject({ id: z.uuid() }).parse(result.body).id;
+  }
+
+  beforeAll(async () => {
+    const username = "api-asset-" + randomUUID().slice(0, 12);
+    const occupied = await db.query(
+      `select code from asset_classes where code like $1
+       union all select code from fixed_assets where code like $1
+       union all select month from finance_periods where month in ('2005-01','2005-02')
+       union all select subject from app_users where issuer='local-password' and subject=$2
+       union all select username from "user" where username=$2 or email=$3`,
+      [tag + "-%", username, username + "@password.example.invalid"],
+    );
+    expect(occupied.rows).toEqual([]);
+    client = await api.createUser({
+      username,
+      role: "FINANCE_MANAGER",
+      dataScope: "ALL",
+      orgId: ORG_A,
+    });
+    actor = (
+      await db.query(
+        "select id from app_users where issuer='local-password' and subject=$1",
+        [username],
+      )
+    ).rows[0].id;
+    [
+      assetAccount,
+      accumulatedAccount,
+      expenseAccount,
+      cashAccount,
+      gainLossAccount,
+    ] = await Promise.all(
+      ["1500", "1510", "5200", "1010", "4100"].map(assetAccountId),
+    );
+    classId = await seed(category());
+  });
+  // 사용자 정리는 command-handoff.test.ts의 공통 afterAll에서 수행한다.
+  afterAll(async () => {
+    if (actor) await cleanupAssetRows([actor]);
+  });
+
+  async function prepare(type: Action) {
+    if (type === "class") return category();
+    if (type === "acquire") return acquire();
+    const assetId = await seed(acquire());
+    const charge = {
+      type: "depreciate",
+      assetId,
+      expectedPeriod: 1,
+      requestId: randomUUID(),
+    };
+    if (type === "depreciate") return charge;
+    await seed(charge);
+    return {
+      type,
+      assetId,
+      requestId: randomUUID(),
+      expectedPosted: 1,
+      kind: "SALE",
+      proceeds: "8000",
+      reference: "  인계 매각  ",
+      date: "2005-02-10",
+      bankAccount: cashAccount,
+      gainLossAccount,
+      vatAccount: null,
+    };
+  }
+
+  async function effects(type: Action) {
+    const { rows } = await db.query(
+      `with assets as (select * from fixed_assets where code like $1),
+        charges as (select * from asset_charges where asset_id in (select id from assets)),
+        disposals as (select * from asset_disposals where asset_id in (select id from assets)),
+        journals as (
+          select acquisition_journal_id as id from assets
+          union all select journal_id from charges
+          union all select journal_id from disposals)
+       select
+        (select count(*) from asset_classes where code like $1)::int as classes,
+        (select count(*) from assets)::int as assets,
+        (select count(*) from charges)::int as charges,
+        (select coalesce(sum(posted),0) from assets)::int as posted,
+        (select count(*) from disposals)::int as disposals,
+        (select count(*) from finance_journals where posted_at is not null and id in (select id from journals))::int as journals,
+        (select count(*) from finance_ledger_entries where journal_id in (select id from journals))::int as entries,
+        (select count(*) from command_results where actor_id=$2 and operation=$3)::int as commands,
+        (select count(*) from audit_events where actor_id=$2 and action=$3 and outcome='SUCCESS')::int as audits,
+        (select count(*) from audit_events where actor_id=$2 and action='finance.source.post' and outcome='SUCCESS')::int as sources`,
+      [tag + "-%", actor, "assets." + type],
+    );
+    return rows[0] as Record<string, number>;
+  }
+  async function pair(type: Action, side: Side, sequential = false) {
+    const value = await prepare(type);
+    const body = { ...value, requestId: randomUUID().toUpperCase() };
+    const before = await effects(type);
+    const [a, b] = sequential
+      ? [await post("next", body), await post(side, body)]
+      : await Promise.all([post("next", body), post(side, body)]);
+    expect(a.status, JSON.stringify(a.body)).toBe(200);
+    expect(orgOutcome(a)).toEqual(orgOutcome(b));
+    const schema = z.strictObject({ id: z.uuid() });
+    const result = (
+      type === "dispose" ? schema.extend({ journalId: z.uuid() }) : schema
+    ).parse(a.body);
+    const parsed = assetCommand.parse(body);
+    if (parsed.type === "dispose") expect(result.id).toBe(parsed.assetId);
+    const replay = await post(side, body);
+    expect(orgOutcome(replay)).toEqual(orgOutcome(a));
+    const changes = {
+      class: { months: 4 },
+      acquire: { residual: "2" },
+      depreciate: { expectedPeriod: 2 },
+      dispose: { vatAmount: "0" },
+    };
+    const changed = await post(side, { ...body, ...changes[type] });
+    expect(orgOutcome(changed)).toEqual({ status: 409, body: commandReused });
+    await checkAssetCommand(actor, body, result);
+    return delta(before, await effects(type));
+  }
+
+  for (const type of ["class", "acquire", "depreciate", "dispose"] as const) {
+    let baseline: Record<string, number>;
+    it(`Next 단독 assets.${type} 해시, 감사와 전기 효과`, async () => {
+      baseline = await pair(type, "next");
+      expect(baseline).toEqual({
+        classes: Number(type === "class"),
+        assets: Number(type === "acquire"),
+        charges: Number(type === "depreciate"),
+        posted: Number(type === "depreciate"),
+        disposals: Number(type === "dispose"),
+        journals: Number(type !== "class"),
+        entries: type === "class" ? 0 : type === "dispose" ? 4 : 2,
+        commands: 1,
+        audits: 1,
+        sources: Number(type === "acquire" || type === "depreciate"),
+      });
+    });
+    it.skipIf(!onRust(path))(
+      `Next에서 확정한 assets.${type} 요청을 Rust로 재전송한다`,
+      async () => {
+        expect(await pair(type, "rust", true)).toEqual(baseline);
+      },
+    );
+    it.skipIf(!onRust(path))(
+      `Next와 Rust 인계 assets.${type} 동시 요청 ${ROUNDS}회`,
+      async () => {
+        expect(baseline).toBeDefined();
+        for (let round = 0; round < ROUNDS; round++) {
+          expect(await pair(type, "rust")).toEqual(baseline);
+        }
+      },
+      120_000,
+    );
+  }
+});
+
+describe("manufacturing.valuation.open 요청 ID 인계", () => {
+  const op = "manufacturing.valuation.open";
+  let client: Client, actor: string;
+  let sequence = 0;
+  beforeAll(async () => {
+    const username = "api-ivh-" + randomUUID().slice(0, 10);
+    client = await api.createUser({
+      username,
+      role: "FINANCE_MANAGER",
+      orgId: ORG_A,
+      dataScope: "ALL",
+    });
+    actor = (
+      await db.query(
+        "select id from app_users where issuer='local-password' and subject=$1",
+        [username],
+      )
+    ).rows[0].id;
+  });
+  afterAll(async () => {
+    if (actor)
+      await db.query(
+        "delete from command_results where actor_id=$1 and operation=$2",
+        [actor, op],
+      );
+  });
+
+  async function run(side: Side, concurrent: boolean) {
+    const requestId = concurrent
+      ? randomUUID()
+      : "A" + randomUUID().slice(1).toUpperCase();
+    const orgId = randomUUID(),
+      itemId = randomUUID(),
+      first = randomUUID(),
+      second = randomUUID();
+    const prefix = "99749" + String(++sequence).padStart(3, "0");
+    await db.query(
+      "insert into organizations(id,code,name) values($1,$2,'재고 인계 조직')",
+      [orgId, "IVH" + prefix],
+    );
+    const accounts: string[] = [];
+    try {
+      const mapping = await valuationAccounts(prefix);
+      accounts.push(...Object.values(mapping));
+      await db.query(
+        "insert into manufacturing_items(id,org_id,code,name,unit) values($1,$2,'I','검사 소재','개')",
+        [itemId, orgId],
+      );
+      await db.query(
+        "insert into manufacturing_warehouses(id,org_id,code,name) values($1,$3,'A','시작'),($2,$3,'B','종료')",
+        [first, second, orgId],
+      );
+      await db.query(
+        `with e as (insert into stock_entries(org_id,kind) values($1,'RECEIPT') returning id)
+       insert into stock_movements(entry_id,item_id,warehouse_id,quantity)
+       select e.id,$2,warehouse_id,quantity from e cross join (values ($3::uuid,2),($4::uuid,3)) t(warehouse_id,quantity)`,
+        [orgId, itemId, first, second],
+      );
+      const body = {
+        action: "open",
+        orgId,
+        requestId,
+        ...mapping,
+        reference: "  인계 무상 재고  ",
+        balances: [
+          { itemId, warehouseId: first, quantity: " 2.000000 ", amount: " 0 " },
+          { itemId, warehouseId: second, quantity: "3", amount: "0" },
+        ],
+      };
+      const parsed = inventoryValuationCommand.parse(body);
+      const send = (server: Side, payload: unknown) =>
+        api.via(server, client).request("POST", valuationPath, payload);
+      const initial = send("next", body);
+      if (!concurrent) await initial;
+      const [a, b] = await Promise.all([
+        initial,
+        send(side, concurrent ? body : parsed),
+      ]);
+      expect(outcome(a)).toEqual({ status: 200, body: { id: orgId } });
+      expect(outcome(b)).toEqual(outcome(a));
+      if (!concurrent) {
+        expect(
+          outcome(
+            await send(side, {
+              ...body,
+              balances: [...body.balances].reverse(),
+            }),
+          ),
+        ).toEqual({ status: 409, body: commandReused });
+      }
+      const audit = await expectCommand(actor, op, requestId, parsed, {
+        id: orgId,
+      });
+      expect(audit.changed_fields).toEqual(valuationFields);
+      const { rows } = await db.query(
+        `select s.opened_by,s.reference,s.opening_journal_id,s.inventory_account_id,
+       (select count(*)::int from inventory_valuation_openings where org_id=$1) as openings,
+       (select count(*)::int from inventory_valuation_balances where org_id=$1) as balances
+       from inventory_valuation_settings s where org_id=$1`,
+        [orgId],
+      );
+      expect(rows).toEqual([
+        {
+          opened_by: actor,
+          reference: parsed.reference,
+          opening_journal_id: null,
+          inventory_account_id: mapping.inventoryAccountId,
+          openings: 2,
+          balances: 2,
+        },
+      ]);
+      expect(
+        (
+          await db.query(
+            `select o.warehouse_id,o.quantity::text,o.amount::text from inventory_valuation_openings o
+         join inventory_valuation_balances b using(org_id,item_id,warehouse_id,quantity,amount)
+         where o.org_id=$1 and o.item_id=$2 order by o.quantity`,
+            [orgId, itemId],
+          )
+        ).rows,
+      ).toEqual([
+        { warehouse_id: first, quantity: "2.000000", amount: "0" },
+        { warehouse_id: second, quantity: "3.000000", amount: "0" },
+      ]);
+    } finally {
+      await clearValuation(orgId);
+      await db.query(
+        "delete from stock_movements where entry_id in(select id from stock_entries where org_id=$1)",
+        [orgId],
+      );
+      await db.query("delete from stock_entries where org_id=$1", [orgId]);
+      await db.query("delete from manufacturing_items where org_id=$1", [
+        orgId,
+      ]);
+      await db.query("delete from manufacturing_warehouses where org_id=$1", [
+        orgId,
+      ]);
+      await db.query("delete from finance_accounts where id=any($1)", [
+        accounts,
+      ]);
+      await db.query("delete from organizations where id=$1", [orgId]);
+    }
+  }
+  it("Next 단독 대문자 재전송, 잔액 순서 변경과 동시 요청", async () => {
+    await run("next", false);
+    for (let i = 0; i < ROUNDS; i++) await run("next", true);
+  }, 120_000);
+  describe.skipIf(!onRust(valuationPath))("Next와 Rust 인계", () => {
+    it("대문자 요청 키를 재생하고 잔액 순서가 바뀌면 409를 반환한다", () =>
+      run("rust", false));
+    it(`동일 요청을 동시에 ${ROUNDS}회 전송한다`, async () => {
+      for (let i = 0; i < ROUNDS; i++) await run("rust", true);
+    }, 120_000);
+  });
 });

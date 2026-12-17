@@ -1,0 +1,46 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT account_id,transaction_date,ledger_id,direction,amount::text AS \"amount!\"\n           FROM finance_bank_transactions WHERE id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "account_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "transaction_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 2,
+        "name": "ledger_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "direction",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "amount!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      null
+    ]
+  },
+  "hash": "a0b1fdc21a1543fed7789f8a0b5366a01b4a668e6e684f0ef8e7b77c7bf2efde"
+}

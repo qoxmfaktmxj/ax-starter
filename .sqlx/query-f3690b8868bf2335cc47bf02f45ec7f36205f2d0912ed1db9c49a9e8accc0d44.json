@@ -1,0 +1,58 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT c.id,c.row_version,s.org_id,i.party_id,i.account_id,j.posting_date,\n                  (c.amount-c.allocated-c.refunded)::text AS \"balance!\"\n           FROM finance_customer_credits c JOIN finance_open_items i ON i.id=c.invoice_id\n           JOIN finance_journals j ON j.id=c.id JOIN sales_documents s ON s.id=c.invoice_id\n           WHERE c.id=$1 FOR UPDATE OF c",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "party_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "account_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "posting_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 6,
+        "name": "balance!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "f3690b8868bf2335cc47bf02f45ec7f36205f2d0912ed1db9c49a9e8accc0d44"
+}

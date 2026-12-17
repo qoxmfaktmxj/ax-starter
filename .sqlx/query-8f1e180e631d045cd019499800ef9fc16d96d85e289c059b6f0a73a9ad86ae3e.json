@@ -1,0 +1,43 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.id,i.row_version,j.posting_date,(i.amount-i.paid-i.credited)::text AS \"balance!\"\n           FROM finance_open_items i JOIN sales_documents s ON s.id=i.id AND s.org_id=$2 AND s.kind='invoice'\n           JOIN finance_journals j ON j.id=i.id\n           WHERE i.id=$1 AND i.side='AR' AND i.party_id=$3 AND i.account_id=$4 FOR UPDATE OF i",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "posting_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 3,
+        "name": "balance!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "8f1e180e631d045cd019499800ef9fc16d96d85e289c059b6f0a73a9ad86ae3e"
+}

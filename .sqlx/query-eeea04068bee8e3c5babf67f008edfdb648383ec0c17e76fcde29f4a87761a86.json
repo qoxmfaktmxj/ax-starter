@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id FROM purchase_receipts r JOIN purchase_orders o ON o.id=r.order_id\n         JOIN approval_requests a ON a.id=o.approval_id\n         LEFT JOIN stock_entries e ON e.purchase_receipt_id=r.id\n         LEFT JOIN finance_open_items i ON i.receipt_id=r.id\n         WHERE a.org_id=$1 AND (e.id IS NULL)<>(i.id IS NULL) LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "eeea04068bee8e3c5babf67f008edfdb648383ec0c17e76fcde29f4a87761a86"
+}

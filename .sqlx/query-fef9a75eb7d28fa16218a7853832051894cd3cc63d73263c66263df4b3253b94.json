@@ -1,0 +1,56 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH before_change AS (\n              SELECT coalesce(sum(quantity),0) AS qty,coalesce(sum(amount),0) AS amount,\n                     $4::text::numeric AS delta\n              FROM inventory_valuation_balances WHERE org_id=$1 AND item_id=$2 AND warehouse_id=$3\n           )\n           SELECT amount::text AS \"amount!\",(qty+delta)::text AS \"after!\",\n                  qty+delta<0 AS \"negative!\",qty+delta=0 AS \"empty!\",\n                  CASE WHEN delta<0 AND qty+delta>=0 THEN div(2*amount*abs(delta)+qty,2*qty)\n                       ELSE 0 END::text AS \"outgoing!\",\n                  round(delta*coalesce($5::text::numeric,0))::text AS \"receipt!\"\n           FROM before_change",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "amount!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "after!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "negative!",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 3,
+        "name": "empty!",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 4,
+        "name": "outgoing!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "receipt!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "fef9a75eb7d28fa16218a7853832051894cd3cc63d73263c66263df4b3253b94"
+}

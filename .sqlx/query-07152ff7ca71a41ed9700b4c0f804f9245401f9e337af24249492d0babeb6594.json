@@ -1,0 +1,86 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT b.id,b.account_id,b.transaction_date::text AS \"transaction_date!\",b.reference,b.direction,\n                  b.amount::text AS \"amount!\",b.ledger_id,b.row_version,j.sequence AS \"sequence?\",\n                  j.posting_date::text AS \"posting_date?\",floor(extract(epoch FROM b.matched_at)*1000)::bigint AS \"matched_ms?\"\n           FROM finance_bank_transactions b LEFT JOIN finance_ledger_entries l ON b.ledger_id=l.id\n           LEFT JOIN finance_journals j ON l.journal_id=j.id\n           WHERE b.account_id=$1 AND b.transaction_date BETWEEN $2::text::date AND $3::text::date\n           ORDER BY b.transaction_date DESC,b.id DESC LIMIT $4 OFFSET $5",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "account_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "transaction_date!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "reference",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "direction",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "amount!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "ledger_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 7,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 8,
+        "name": "sequence?",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 9,
+        "name": "posting_date?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "matched_ms?",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      false,
+      false,
+      null,
+      true,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "07152ff7ca71a41ed9700b4c0f804f9245401f9e337af24249492d0babeb6594"
+}

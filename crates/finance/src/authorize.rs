@@ -16,7 +16,9 @@ use crate::{
         FinanceAccountSave, FinanceClosePeriod, FinanceJournalPost, FinanceJournalSave,
         FinanceReviewPeriod, hash_input,
     },
-    journal, periods,
+    journal,
+    ledger_command::{LedgerCommand, LedgerOp},
+    periods,
 };
 
 pub fn authorize(actor: &Actor, current: &Actor) -> Result<(), ApiProblem> {
@@ -51,6 +53,7 @@ pub(crate) enum Operation {
     Post,
     Review,
     Close,
+    Ledger(LedgerOp),
 }
 
 #[derive(Serialize)]
@@ -61,6 +64,7 @@ enum Command {
     Post(FinanceJournalPost),
     Review(FinanceReviewPeriod),
     Close(FinanceClosePeriod),
+    Ledger(LedgerCommand),
 }
 
 impl Operation {
@@ -71,6 +75,7 @@ impl Operation {
             Self::Post => "finance.journal.post",
             Self::Review => "finance.period.review",
             Self::Close => "finance.period.close",
+            Self::Ledger(op) => op.name(),
         }
     }
 
@@ -81,6 +86,7 @@ impl Operation {
             Self::Post => FinanceJournalPost::parse(body).map(Command::Post),
             Self::Review => FinanceReviewPeriod::parse(body).map(Command::Review),
             Self::Close => FinanceClosePeriod::parse(body).map(Command::Close),
+            Self::Ledger(op) => op.parse(body).map(Command::Ledger),
         }
     }
 }
@@ -96,6 +102,7 @@ impl Command {
                 &["month", "evidence", "reviewedBy", "reviewedAt"],
             ),
             Self::Close(c) => (&c.review.request_id, &["closedBy", "closedAt"]),
+            Self::Ledger(c) => c.audit(),
         }
     }
 }
@@ -137,6 +144,7 @@ pub(crate) async fn change(
                         Command::Post(c) => journal::post(&mut tx, c).await,
                         Command::Review(c) => periods::review(&mut tx, actor_id, c).await,
                         Command::Close(c) => periods::close(&mut tx, actor_id, c).await,
+                        Command::Ledger(c) => c.execute(&mut tx, actor_id).await,
                     };
                     (tx, result)
                 },

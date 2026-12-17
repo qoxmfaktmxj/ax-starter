@@ -1,0 +1,84 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT v.movement_id,e.id AS entry_id,m.item_id,m.warehouse_id,e.kind,m.quantity::text AS \"quantity!\",\n                  v.amount::text AS \"amount!\",v.reference,v.input_unit_cost::text AS \"input_unit_cost?\",e.created_at,v.journal_id\n           FROM inventory_valuation_movements v JOIN stock_movements m ON m.id=v.movement_id\n           JOIN stock_entries e ON e.id=m.entry_id WHERE v.org_id=$1\n           ORDER BY e.created_at DESC,e.id DESC,v.movement_id DESC LIMIT $2 OFFSET $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "movement_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "entry_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "item_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "warehouse_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "quantity!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "amount!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "reference",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "input_unit_cost?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 10,
+        "name": "journal_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      true,
+      null,
+      false,
+      true
+    ]
+  },
+  "hash": "c028bd9d472effc57da58cc11115b40295f39d3b5f4a0a67b31cbed0dd547955"
+}

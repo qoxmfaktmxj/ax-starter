@@ -1,0 +1,46 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.id,s.amount::text AS \"amount!\",j.sequence,j.posting_date::text AS \"posting_date!\",j.description\n           FROM finance_settlements s JOIN finance_journals j ON j.id=s.id\n           WHERE s.item_id=$1 ORDER BY j.posting_date DESC,j.sequence DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "amount!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "sequence",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 3,
+        "name": "posting_date!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "description",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      false,
+      null,
+      false
+    ]
+  },
+  "hash": "180ff0f69bff88f32497b0399a7d1d11705df63d21224b623f9428d923471170"
+}

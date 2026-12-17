@@ -328,7 +328,9 @@ export function manufacturingSnapshot(
   );
 }
 
-export async function lockInventory(tx: ApprovalTx, orgId: string) {
+export async function lockInventory(tx: ApprovalTx, rawOrgId: string) {
+  // 같은 조직의 재고 쓰기는 요청의 UUID 대소문자와 무관하게 직렬화한다.
+  const orgId = rawOrgId.toLowerCase();
   await tx.execute(
     sql`select pg_advisory_xact_lock(hashtextextended(${"inventory:" + orgId}, 0))`,
   );

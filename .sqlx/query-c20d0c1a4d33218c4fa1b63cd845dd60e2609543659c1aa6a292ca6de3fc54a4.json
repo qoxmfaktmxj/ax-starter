@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.id FROM finance_ledger_entries l JOIN finance_journals j ON j.id=l.journal_id\n         WHERE (l.account_id=$1 OR l.account_id=$2) AND j.posting_date>$3 AND j.posted_at IS NOT NULL LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "c20d0c1a4d33218c4fa1b63cd845dd60e2609543659c1aa6a292ca6de3fc54a4"
+}

@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(sum(l.debit-l.credit),0)::text AS \"amount!\"\n           FROM finance_ledger_entries l JOIN finance_journals j ON j.id=l.journal_id\n           WHERE l.account_id=$1 AND j.posting_date<=$2 AND j.posted_at IS NOT NULL\n             AND ($3::uuid IS NULL OR j.id=$3)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "amount!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "2113ec211bfa94dd093b4a84caf1e149846267003e44b08dedb8a293fb28432c"
+}

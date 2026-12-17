@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id,asset_account,accumulated_account,months FROM asset_classes WHERE id=$1 FOR SHARE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "asset_account",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "accumulated_account",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "months",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "9aa06f4354e227009ff9c2aee49ddd5dd25986b5cd297dfb1a66832a160a1597"
+}

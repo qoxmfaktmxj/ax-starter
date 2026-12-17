@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.asset_id,d.kind,d.date,d.proceeds::text AS \"proceeds!\",d.vat_amount::text AS \"vat_amount!\",\n                d.carrying_value::text AS \"carrying_value!\",d.gain_loss::text AS \"gain_loss!\",\n                d.reference,d.journal_id,j.sequence AS \"sequence?\"\n               FROM asset_disposals d LEFT JOIN finance_journals j ON j.id=d.journal_id\n               WHERE d.asset_id=ANY($1)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "asset_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "kind",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 3,
+        "name": "proceeds!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "vat_amount!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "carrying_value!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "gain_loss!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "reference",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 8,
+        "name": "journal_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 9,
+        "name": "sequence?",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "f09cc2913afa9e46f7594c3a050c430f4dea40d7024595b721d5cce71d63e986"
+}

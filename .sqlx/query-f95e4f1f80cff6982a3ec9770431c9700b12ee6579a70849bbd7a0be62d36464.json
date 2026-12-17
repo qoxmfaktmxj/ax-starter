@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO finance_settlements(id,item_id,amount) VALUES ($1,$2,$3::text::numeric)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f95e4f1f80cff6982a3ec9770431c9700b12ee6579a70849bbd7a0be62d36464"
+}

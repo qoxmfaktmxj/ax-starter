@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(sum(l.debit) FILTER (WHERE b.id IS NULL OR b.transaction_date>$2::text::date),0)::text AS \"deposit!\",\n                  coalesce(sum(l.credit) FILTER (WHERE b.id IS NULL OR b.transaction_date>$2::text::date),0)::text AS \"withdrawal!\",\n                  count(*) FILTER (WHERE b.id IS NULL OR b.transaction_date>$2::text::date)::int AS \"count!\",\n                  coalesce(sum(l.debit-l.credit),0)::text AS \"balance!\"\n           FROM finance_ledger_entries l JOIN finance_journals j ON l.journal_id=j.id\n           LEFT JOIN finance_bank_transactions b ON b.ledger_id=l.id\n           WHERE l.account_id=$1 AND j.posting_date<=$2::text::date AND j.posted_at IS NOT NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "deposit!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "withdrawal!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "count!",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 3,
+        "name": "balance!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "66f7c6b2b4be39adb0dc90f0afcd4c19bfc99c27727cd37fa792e20bce69e909"
+}

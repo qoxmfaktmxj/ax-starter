@@ -1,0 +1,46 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH stock AS (\n              SELECT m.item_id,m.warehouse_id,sum(m.quantity) AS qty\n              FROM stock_movements m JOIN stock_entries e ON e.id=m.entry_id\n              WHERE e.org_id=$1 GROUP BY m.item_id,m.warehouse_id HAVING sum(m.quantity)<>0\n           )\n           SELECT s.item_id AS \"item_id!\",s.warehouse_id AS \"warehouse_id!\",s.qty::text AS \"quantity!\",\n                  b.amount::text AS \"amount?\",\n                  trim_scale(sign(s.qty)*div(2000000*b.amount+abs(s.qty),2*abs(s.qty))*0.000001)::text AS \"unit_cost?\"\n           FROM stock s LEFT JOIN inventory_valuation_balances b ON b.org_id=$1\n             AND b.item_id=s.item_id AND b.warehouse_id=s.warehouse_id\n           ORDER BY s.warehouse_id,s.item_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "warehouse_id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "quantity!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "amount?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "unit_cost?",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "132a3da74b086d942c94d6f5729415d6aaf395e3e2ca63323e1312cd4df051fd"
+}

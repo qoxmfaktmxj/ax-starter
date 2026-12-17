@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.org_id FROM purchase_receipts r JOIN purchase_orders o ON o.id=r.order_id\n         JOIN approval_requests a ON a.id=o.approval_id WHERE r.id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "org_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "6fec5d0124a2b8fa7976adfc2012b6c15b968f6a857182f0f2668bf9b2e5a4a8"
+}

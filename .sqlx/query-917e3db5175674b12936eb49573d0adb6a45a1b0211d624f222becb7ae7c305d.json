@@ -1,0 +1,98 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT c.id,c.return_line_id,c.invoice_id,c.quantity::text AS \"quantity!\",c.amount::text AS \"amount!\",\n                  c.allocated::text AS \"allocated!\",c.refunded::text AS \"refunded!\",c.row_version,\n                  j.sequence,j.posting_date,i.party_name,i.party_id,i.reference,r.number AS return_sequence\n           FROM finance_customer_credits c JOIN finance_open_items i ON i.id=c.invoice_id\n           JOIN finance_journals j ON j.id=c.id JOIN sales_return_lines l ON l.id=c.return_line_id\n           JOIN sales_returns r ON r.id=l.return_id ORDER BY j.sequence DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "return_line_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "invoice_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "quantity!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "amount!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "allocated!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "refunded!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 8,
+        "name": "sequence",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 9,
+        "name": "posting_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 10,
+        "name": "party_name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 11,
+        "name": "party_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 12,
+        "name": "reference",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 13,
+        "name": "return_sequence",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "917e3db5175674b12936eb49573d0adb6a45a1b0211d624f222becb7ae7c305d"
+}

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE pay_schedules SET cancelled_at=$2,cancelled_by=$3 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3f5b1108ab39fab41fb8405d842dabb9abc1a2c93d96a9c4e9b45582904295d5"
+}

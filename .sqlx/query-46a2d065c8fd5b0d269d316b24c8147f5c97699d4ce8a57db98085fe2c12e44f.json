@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE finance_open_items SET paid=$2::text::numeric,row_version=$3 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "46a2d065c8fd5b0d269d316b24c8147f5c97699d4ce8a57db98085fe2c12e44f"
+}

@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE finance_bank_transactions SET ledger_id=$2,matched_by=$3,matched_at=date_trunc('milliseconds',$4::timestamptz),\n         row_version=$5 WHERE id=$1 RETURNING row_version",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "row_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Timestamptz",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f9b5cd1e8da52e9689be88b4a88da6058f5bc768a0c5ec87f6bd0e2d04f3cbcd"
+}

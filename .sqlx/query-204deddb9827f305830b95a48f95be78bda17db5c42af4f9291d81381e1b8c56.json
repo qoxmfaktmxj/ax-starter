@@ -1,0 +1,85 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.id,i.side,i.reference,i.party_name,i.party_id,i.amount::text AS \"amount!\",\n                  i.paid::text AS \"paid!\",i.credited::text AS \"credited!\",i.row_version,\n                  j.posting_date::text AS \"posting_date!\",j.sequence\n           FROM finance_open_items i JOIN finance_journals j ON j.id=i.id\n           WHERE ($1::text IS NULL OR i.side=$1) AND (NOT $2 OR i.paid+i.credited<i.amount)\n           ORDER BY j.posting_date DESC,j.sequence DESC LIMIT $3 OFFSET $4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "side",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "reference",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "party_name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "party_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "amount!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "paid!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "credited!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 9,
+        "name": "posting_date!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "sequence",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Bool",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      false,
+      null,
+      false
+    ]
+  },
+  "hash": "204deddb9827f305830b95a48f95be78bda17db5c42af4f9291d81381e1b8c56"
+}

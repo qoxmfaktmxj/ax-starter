@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT c.return_line_id,c.invoice_id,l.item_id,c.quantity::text AS \"quantity!\"\n           FROM finance_customer_credits c JOIN sales_return_lines l ON l.id=c.return_line_id\n           WHERE $1::uuid IS NULL OR c.invoice_id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "return_line_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "invoice_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "item_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "quantity!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "e039410872217dd0b29bad7046ec736e893437399ff7140e9948dd0e41ca5e86"
+}

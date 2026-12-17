@@ -1,0 +1,88 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.id,l.item_id,l.quantity::text AS \"quantity!\",r.delivery_id,r.number AS return_sequence,\n                  r.created_at AS returned,s.id AS invoice_id,s.lines AS \"lines: Json<Vec<Sold>>\",\n                  s.customer_name AS customer,i.account_id AS control,i.reference,j.posting_date AS invoice_date\n           FROM sales_return_lines l JOIN sales_returns r ON r.id=l.return_id\n           JOIN sales_documents s ON s.id=l.invoice_id AND s.org_id=r.org_id AND s.source_id=r.delivery_id AND s.kind='invoice'\n           JOIN finance_open_items i ON i.id=s.id AND i.side='AR' AND i.party_id=s.customer_id\n           JOIN finance_journals j ON j.id=s.id\n           WHERE $1::uuid IS NULL OR l.id=$1 ORDER BY r.number DESC,l.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "item_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "quantity!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "delivery_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "return_sequence",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 5,
+        "name": "returned",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 6,
+        "name": "invoice_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 7,
+        "name": "lines: Json<Vec<Sold>>",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 8,
+        "name": "customer",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 9,
+        "name": "control",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 10,
+        "name": "reference",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 11,
+        "name": "invoice_date",
+        "type_info": "Date"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "251f855dbc61ccc1f8fdca2c36a68a07d2d3290572716b9ab572a0e2ae479546"
+}

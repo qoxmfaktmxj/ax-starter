@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO asset_charges(id,asset_id,period,date,amount,journal_id)\n        VALUES($1,$2,$3,$4,$5::text::numeric,$6)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Date",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "159edbdf850b0ea3ffc92c2292057a4496ba3946334da84be2ea1c450f768ed1"
+}

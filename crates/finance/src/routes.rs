@@ -37,9 +37,12 @@ where
         .routes(routes!(reports_view))
         .routes(routes!(period, review))
         .routes(routes!(close))
+        .merge(crate::ledger_routes::router())
+        .merge(crate::assets::router())
+        .merge(crate::valuation::router())
 }
 
-async fn change(
+pub(crate) async fn change(
     pool: &PgPool,
     config: &Config,
     request: Request,

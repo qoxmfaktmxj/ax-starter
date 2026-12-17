@@ -1,0 +1,58 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.row_version,i.account_id,i.side,i.amount::text AS \"amount!\",i.paid::text AS \"paid!\",\n                  i.credited::text AS \"credited!\",j.posting_date\n           FROM finance_open_items i JOIN finance_journals j ON j.id=i.id WHERE i.id=$1 FOR UPDATE OF i",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "account_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "side",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "amount!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "paid!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "credited!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "posting_date",
+        "type_info": "Date"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      false
+    ]
+  },
+  "hash": "df9419742f77d12a5f00096b74317729b3d4877d1e1f2d855a87fa09c577b19b"
+}

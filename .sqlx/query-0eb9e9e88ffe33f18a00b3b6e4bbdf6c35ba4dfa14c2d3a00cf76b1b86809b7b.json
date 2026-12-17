@@ -1,0 +1,58 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id,label,effective_month,day,month_offset,adjustment,cancelled_at IS NOT NULL AS \"cancelled!\"\n               FROM pay_schedules WHERE org_id=$1 ORDER BY effective_month DESC,id DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "label",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "effective_month",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "day",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 4,
+        "name": "month_offset",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "adjustment",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "cancelled!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "0eb9e9e88ffe33f18a00b3b6e4bbdf6c35ba4dfa14c2d3a00cf76b1b86809b7b"
+}

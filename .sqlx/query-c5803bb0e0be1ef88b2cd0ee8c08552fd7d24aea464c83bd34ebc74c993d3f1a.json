@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.account_id,l.debit::text AS \"debit!\",l.credit::text AS \"credit!\"\n           FROM finance_ledger_entries l JOIN finance_journals j ON l.journal_id=j.id\n           WHERE l.id=$1 AND j.posted_at IS NOT NULL FOR UPDATE OF l",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "account_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "debit!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "credit!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "c5803bb0e0be1ef88b2cd0ee8c08552fd7d24aea464c83bd34ebc74c993d3f1a"
+}

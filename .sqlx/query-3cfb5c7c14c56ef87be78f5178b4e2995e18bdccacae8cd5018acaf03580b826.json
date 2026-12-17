@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO inventory_valuation_movements\n           (movement_id,org_id,journal_id,amount,quantity_after,amount_after,reference,input_unit_cost)\n         SELECT movement_id,$1,$2,amount,quantity_after,amount_after,$3,$4::text::numeric\n         FROM jsonb_to_recordset($5::jsonb) AS r(movement_id uuid,amount numeric,quantity_after numeric,amount_after numeric)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3cfb5c7c14c56ef87be78f5178b4e2995e18bdccacae8cd5018acaf03580b826"
+}

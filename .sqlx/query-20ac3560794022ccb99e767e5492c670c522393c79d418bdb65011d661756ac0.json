@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH touched AS (\n            SELECT DISTINCT item_id,warehouse_id FROM jsonb_to_recordset($1::jsonb)\n              AS t(item_id uuid,warehouse_id uuid)\n           )\n           SELECT EXISTS(\n              SELECT 1 FROM touched t LEFT JOIN inventory_valuation_balances b\n                ON b.org_id=$2 AND b.item_id=t.item_id AND b.warehouse_id=t.warehouse_id\n              WHERE coalesce(b.quantity,0)<>(SELECT coalesce(sum(m.quantity),0) FROM stock_movements m\n                                           WHERE m.item_id=t.item_id AND m.warehouse_id=t.warehouse_id)\n           ) AS \"mismatch!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "mismatch!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Jsonb",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "20ac3560794022ccb99e767e5492c670c522393c79d418bdb65011d661756ac0"
+}

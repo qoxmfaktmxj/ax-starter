@@ -1,0 +1,63 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.id,j.sequence,j.posting_date::text AS \"posting_date!\",j.description,l.ordinal,\n                  l.debit::text AS \"debit!\",l.credit::text AS \"credit!\"\n           FROM finance_ledger_entries l JOIN finance_journals j ON l.journal_id=j.id\n           LEFT JOIN finance_bank_transactions b ON b.ledger_id=l.id\n           WHERE l.account_id=$1 AND (CASE WHEN $2 THEN l.debit ELSE l.credit END)=$3::text::numeric\n             AND b.id IS NULL AND j.posted_at IS NOT NULL\n           ORDER BY abs(j.posting_date-$4::date),j.sequence DESC,l.ordinal LIMIT $5 OFFSET $6",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "sequence",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "posting_date!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "description",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "ordinal",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "debit!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "credit!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool",
+        "Text",
+        "Date",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "fd55af0825645efe654fcc0b7c9cebaf8aeea6b6cf946beb08de48a8612a717b"
+}

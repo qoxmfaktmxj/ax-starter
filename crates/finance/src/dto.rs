@@ -95,7 +95,7 @@ pub(crate) struct ReportFilter {
     pub page: i64,
 }
 
-fn date(f: &mut Fields<'_>, key: &str) -> Option<String> {
+pub(crate) fn date(f: &mut Fields<'_>, key: &str) -> Option<String> {
     let s = f.string(key)?;
     if !is_iso_date(s) {
         f.fail(key, "Invalid ISO date");
@@ -106,7 +106,7 @@ fn date(f: &mut Fields<'_>, key: &str) -> Option<String> {
     Some(s.to_owned())
 }
 
-fn page(f: &mut Fields<'_>, value: Option<&str>) -> Option<i64> {
+pub(crate) fn page(f: &mut Fields<'_>, value: Option<&str>) -> Option<i64> {
     match value {
         None => Some(1),
         Some(s) => f.checked_int("page", js_number(s), 1., Some(10000.)),
@@ -134,6 +134,16 @@ pub(crate) fn page_number(query: Option<&str>) -> Result<i64, ApiProblem> {
     })
 }
 
+pub(crate) fn check_range(f: &mut Fields<'_>, from: &Option<String>, to: &Option<String>) {
+    // Zod는 ISO 날짜 형식이 틀려도 두 문자열을 JS UTF-16 순서로 비교한다.
+    if !f.aborted()
+        && let (Some(start), Some(end)) = (from, to)
+        && start.encode_utf16().cmp(end.encode_utf16()).is_gt()
+    {
+        f.fail_path(vec![], "조회 시작일은 종료일보다 늦을 수 없습니다.");
+    }
+}
+
 impl ReportFilter {
     pub fn parse(query: Option<&str>) -> Result<Self, ApiProblem> {
         let obj = search_params(query);
@@ -142,13 +152,7 @@ impl ReportFilter {
         let to = date(&mut f, "to");
         let account_id = f.optional_uuid("accountId");
         let page = page(&mut f, obj.get("page").and_then(Value::as_str));
-        // Zod는 ISO 날짜 형식이 틀려도 두 문자열을 JS UTF-16 순서로 비교한다.
-        if !f.aborted()
-            && let (Some(start), Some(end)) = (&from, &to)
-            && start.encode_utf16().cmp(end.encode_utf16()).is_gt()
-        {
-            f.fail_path(vec![], "조회 시작일은 종료일보다 늦을 수 없습니다.");
-        }
+        check_range(&mut f, &from, &to);
         f.finish(|| {
             Some(Self {
                 from: from?,
@@ -256,7 +260,7 @@ impl FinanceAccountSave {
     }
 }
 
-fn amount(f: &mut Fields<'_>, key: &str) -> Option<String> {
+pub(crate) fn amount(f: &mut Fields<'_>, key: &str) -> Option<String> {
     let s = f.string(key)?;
     if !(1..=16).contains(&s.len())
         || (s.len() > 1 && s.starts_with('0'))
@@ -313,15 +317,18 @@ impl FinanceJournalSave {
 impl FinanceJournalPost {
     pub fn parse(body: &Value) -> Result<Self, ApiProblem> {
         let mut f = Fields::new(expect_object(body)?);
+        let base = Self::fields(&mut f);
+        f.finish(|| base)
+    }
+
+    pub(crate) fn fields(f: &mut Fields<'_>) -> Option<Self> {
         let id = f.uuid("id");
         let row_version = f.positive("rowVersion", None);
         let request_id = f.uuid("requestId");
-        f.finish(|| {
-            Some(Self {
-                id: id?,
-                row_version: row_version?,
-                request_id: request_id?,
-            })
+        Some(Self {
+            id: id?,
+            row_version: row_version?,
+            request_id: request_id?,
         })
     }
 }

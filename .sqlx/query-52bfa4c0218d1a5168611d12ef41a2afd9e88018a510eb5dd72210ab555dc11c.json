@@ -1,0 +1,46 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.id,a.code,a.name,a.type AS account_type,\n                  coalesce(sum(l.debit-l.credit) FILTER (WHERE j.posted_at IS NOT NULL AND j.posting_date<=$1::text::date),0)::text AS \"balance!\"\n           FROM finance_accounts a LEFT JOIN finance_ledger_entries l ON l.account_id=a.id\n           LEFT JOIN finance_journals j ON j.id=l.journal_id\n           WHERE a.active AND NOT a.is_bank AND a.type IN ('ASSET','LIABILITY','EXPENSE')\n             AND NOT EXISTS (SELECT 1 FROM inventory_valuation_settings s WHERE a.id IN (\n                s.inventory_account_id,s.received_not_billed_account_id,s.cogs_account_id,\n                s.adjustment_account_id,s.price_variance_account_id))\n           GROUP BY a.id ORDER BY a.code",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "account_type",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "balance!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "52bfa4c0218d1a5168611d12ef41a2afd9e88018a510eb5dd72210ab555dc11c"
+}

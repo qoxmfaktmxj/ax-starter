@@ -1,0 +1,102 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id,o.number AS sequence,o.supplier_id,o.supplier,l.name AS item_name,r.quantity,r.received_at,\n                  v.org_id AS \"valued_org?\",m.amount::text AS \"valued_amount?\",e.created_at AS \"valued_at?\",\n                  v.received_not_billed_account_id AS \"accrual?\",v.price_variance_account_id AS \"variance?\",\n                  ret.quantity AS \"returned_quantity!\",ret.cost AS \"returned_cost!\"\n           FROM purchase_receipts r JOIN purchase_orders o ON o.id=r.order_id\n           JOIN approval_requests a ON a.id=o.approval_id\n           JOIN purchase_lines l ON l.approval_id=o.approval_id AND l.source_line_id=r.source_line_id\n           LEFT JOIN inventory_valuation_settings v ON v.org_id=a.org_id\n           LEFT JOIN stock_entries e ON e.purchase_receipt_id=r.id\n           LEFT JOIN stock_movements s ON s.entry_id=e.id\n           LEFT JOIN inventory_valuation_movements m ON m.movement_id=s.id\n           LEFT JOIN finance_open_items i ON i.receipt_id=r.id\n           CROSS JOIN LATERAL (\n               SELECT coalesce(sum(quantity),0)::int AS quantity,coalesce(sum(cost),0)::text AS cost\n               FROM purchase_returns WHERE receipt_id=r.id AND invoice_id IS NULL\n           ) AS ret\n           WHERE r.id=$1 OR ($1::uuid IS NULL AND i.id IS NULL AND r.quantity>ret.quantity)\n           ORDER BY r.received_at DESC,r.id LIMIT $2 OFFSET $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "sequence",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "supplier_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "supplier",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "item_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "quantity",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 6,
+        "name": "received_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 7,
+        "name": "valued_org?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 8,
+        "name": "valued_amount?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "valued_at?",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 10,
+        "name": "accrual?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 11,
+        "name": "variance?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 12,
+        "name": "returned_quantity!",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 13,
+        "name": "returned_cost!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "a185aa40880147a9a64fedf2974cc0933844b8a8ac5c7931d2191130b30e4aee"
+}

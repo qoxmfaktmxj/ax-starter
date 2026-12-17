@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id,class_id,code,name,acquired,available,cost::bigint AS \"cost!\",residual::bigint AS \"residual!\",months,posted\n           FROM fixed_assets WHERE id=$1 FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "class_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "code",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "acquired",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 5,
+        "name": "available",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 6,
+        "name": "cost!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 7,
+        "name": "residual!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 8,
+        "name": "months",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 9,
+        "name": "posted",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      false,
+      false
+    ]
+  },
+  "hash": "d7038204fada3928ac9b6618992e9bedfe955a4f54da555502ed909db475d7c1"
+}

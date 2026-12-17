@@ -1916,3 +1916,24 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - `cargo test --workspace --locked` 426건, `pnpm check` 종료 0. `pnpm test` 1,241건(다른 worktree 포함), `pnpm exec vitest run tests/unit --exclude '**/.claude/worktrees/**'` 현재 251건 통과.
 - Next 복귀 HTTP 21건과 Caddy 양쪽 312건 비교 통과. Rust로 다시 전환한 후 응답 주체와 캐시 정책을 재확인했다.
 - `pnpm e2e` finance, finance-periods, asset-disposal, pay-profiles, maintenance의 Chromium 6건 통과. ax-t71-http-e82ad5, ax-t71-sqlx-e82ad5 자원 이름과 라벨을 확인한 뒤 각 프로젝트에서 `down --volumes --remove-orphans`를 실행했다. 참조가 끝난 테스트 전용 이미지와 ax-t6w-http-8de233의 남은 별칭도 정리했다.
+
+## 2026-12-17 Task 8.2 생산 준비
+
+- 생산 기준, 품질 검사와 재고 전기는 TS의 수량 정밀도, LOT와 원가 연결, 권한, 조직별 잠금, 명령별 멱등 처리와 일치해야 한다. 회계 전기와 재고평가의 실제 함수 경계를 사용해 독립 파일로 준비한다.
+
+## 2026-12-17 Task 8.3 구매 견적과 반품 준비
+
+- 견적 선정과 잔량별 전환, 반품의 수량과 전기, LOT 이력을 TS와 일치시킨다. 구매와 재고 전기 쪽의 공개 함수를 공유하고, 서로 다른 담당자의 중복 처리와 요청 ID 재생을 확인한다.
+
+## 2026-12-17 Phase 6 Web 재검증
+
+- `4bed6f2`에서 `./scripts/test-clients.ps1 -Stage Web`을 다시 실행해 종료 0을 확인했다. 전용 프로젝트 ax-check-web-a6f9f15c84의 통합 63개 파일, API 43개 파일 통과, Chromium 162건 통과와 1건 건너뜀. 첫 실행에서 실패한 부적합 품목 표시도 통과했다. 실행이 끝난 뒤 해당 프로젝트 컨테이너가 없음을 확인했다.
+
+## 2026-12-17 Task 7.2, 7.3, 7.4, 7.6 이관 결과
+
+- 정산, 은행, 크레딧, 재고 회계, 자산, 재고평가, 지급 일정과 원천징수 및 사회보험 예상을 Rust에 연결했다. 기존 세액표 파일을 포함하고 요청 계약의 상용 근로자 조건을 true로 제한했다. 원천징수와 보험은 TS 산식과 이 저장소의 기준표로 대조했다.
+- `node scripts/lock-vectors.mjs` 16건 생성. `pnpm exec tsx scripts/rule-vectors.mjs social-insurance payroll-tax` 실행, `cargo test --offline --locked -p ax-rules` 51건 통과. 초기 오프라인 검사에서 새 쿼리 캐시 80개가 없어 종료 101. `pnpm migrate`, `cargo sqlx prepare --workspace -- --all-targets`, `pnpm api:generate`, `cargo clippy --workspace --all-targets --locked -- -D warnings` 통과.
+- 기존 Next에서 재고평가 대문자 조직 UUID가 같은 소문자 잠금을 기다리지 않음을 확인했다. 잠금 키만 표준 UUID로 통일하고 응답과 해시의 입력 원문은 보존했다. 잔량이 부족한 대량 출고는 임시 원가 변환 전에 거부하는 시험도 추가했다.
+- `pnpm test:api` 11개 파일의 Next, Rust 직접, Caddy 전환과 Next 복귀 각 41건 통과. `pnpm api:diff` 직접 및 Caddy 양쪽 모두 회계 85, 기간 43, 은행 73, 재고 회계 38, 크레딧 46, 자산 41, 처분 60, 재고평가 43, 지급 일정 81, 기본급 47, 세무 55건으로 총 612건 일치. 재고평가의 연계 생산, 판매, 외주 및 세무의 연계 지급 대사는 별도 JSONL로 검증하여 612건에서 제외했다.
+- `command-handoff.test.ts` 관련 시험은 기존 7.1 포함 전환 전 29건, 전환 후 57건 통과. 19개 명령마다 혼합 동시 요청 20회를 검증했다. `node scripts/caddy-order.mjs`, `node scripts/lock-inventory.mjs`, upstream, private, no-store 확인. `pnpm e2e` 자산, 처분, 은행, 판매 반품, 재고평가, 지급 일정, 보험 7건 통과.
+- `cargo test --workspace --locked` 449건, `pnpm check` 종료 0, `pnpm test` 1,241건(다른 worktree 포함), 현 작업 폴더 단위 시험 251건 통과. ax-t72-http-26af19와 ax-t72-sqlx-26af19 라벨과 이름 확인 후 각각 `down --volumes --remove-orphans`와 전용 이미지 6개 정리. 전용 빌드 경로와 미사용 상태를 확인하고 `cargo clean --profile dev`로 ax-server, ax-approval, ax-pay, ax-finance, ax-ops의 개발 산출물 56.9GiB를 정리했다.

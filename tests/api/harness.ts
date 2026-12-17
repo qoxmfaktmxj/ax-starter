@@ -103,31 +103,56 @@ async function recordApproval(value: unknown): Promise<unknown> {
 const journals = new Map<string, number>();
 
 // 전표 순번은 롤백해도 증가한다. 전표와 원장의 번호를 각각 실제 전표와 대조한다.
-async function recordFinance(value: unknown): Promise<unknown> {
+async function recordFinance(value: unknown, ledger = false): Promise<unknown> {
   if (!value || typeof value !== "object") return value;
   if (Array.isArray(value)) {
     const entries = [];
-    for (const row of value) entries.push(await recordFinance(row));
+    for (const row of value) entries.push(await recordFinance(row, ledger));
     return entries;
   }
   const record = { ...value } as Record<string, unknown>;
-  for (const key of ["journals", "ledger", "rows"]) {
-    if (Array.isArray(record[key]))
-      record[key] = await recordFinance(record[key]);
+  for (const key of [
+    "journals",
+    "ledger",
+    "rows",
+    "credits",
+    "invoices",
+    "assets",
+    "disposal",
+    "openingJournals",
+  ]) {
+    if (record[key])
+      record[key] = await recordFinance(
+        record[key],
+        key === "ledger" || ledger,
+      );
   }
-  if (!("number" in record) || !("id" in record)) return record;
+  const field =
+    "journalNo" in record
+      ? "journalNo"
+      : "journalNumber" in record
+        ? "journalNumber"
+        : "number";
+  if (!(field in record) || record[field] === null) return record;
+  const ref =
+    field === "journalNo"
+      ? record.journalId
+      : field === "journalNumber"
+        ? record.ledgerId
+        : record.id;
   const { rows } = await db.query(
-    "accountId" in record
+    ledger || field === "journalNumber"
       ? "select j.id,j.sequence from finance_journals j join finance_ledger_entries l on l.journal_id=j.id where l.id=$1"
       : "select id,sequence from finance_journals where id=$1",
-    [record.id],
+    [ref],
   );
   expect(rows).toHaveLength(1);
   const { id, sequence } = rows[0];
-  expect(record.number).toBe(documentNumber("journal", sequence));
+  expect(record[field]).toBe(documentNumber("journal", sequence));
   if (!journals.has(id)) journals.set(id, journals.size + 1);
-  return { ...record, number: "<journal#" + journals.get(id) + ">" };
+  return { ...record, [field]: "<journal#" + journals.get(id) + ">" };
 }
+const salesInvoices = new Map<string, number>();
 function recordFile() {
   const testPath = expect.getState().testPath ?? "unknown.test.ts";
   mkdirSync(`${recordRoot}/${side}`, { recursive: true });
@@ -307,8 +332,34 @@ export class Client {
     ) {
       body = await recordApproval(body);
     }
-    if (res.status === 200 && /^\/api\/finance(?:\/|$)/.test(pathname))
-      body = await recordFinance(body);
+    if (
+      res.status === 200 &&
+      /^\/api\/(finance(?:\/|$)|assets$|manufacturing\/valuation$)/.test(
+        pathname,
+      )
+    )
+      body = await recordFinance(body, pathname === "/api/finance/bank/match");
+    if (
+      res.status === 200 &&
+      pathname === "/api/sales" &&
+      requestBody?.action === "invoice"
+    ) {
+      const invoice = body as { id: string; number: string };
+      const { rows } = await db.query(
+        "select number from sales_documents where id=$1 and kind='invoice'",
+        [invoice.id],
+      );
+      expect(rows).toHaveLength(1);
+      expect(invoice.number).toBe(
+        documentNumber("salesInvoice", rows[0].number),
+      );
+      if (!salesInvoices.has(invoice.id))
+        salesInvoices.set(invoice.id, salesInvoices.size + 1);
+      body = {
+        ...invoice,
+        number: "<invoice#" + salesInvoices.get(invoice.id) + ">",
+      };
+    }
     appendFileSync(
       recordFile(),
       JSON.stringify({

@@ -153,6 +153,18 @@ textCases.push({
   input: calendar.prefix + calendarValues[calendar.variable],
 });
 
+const inventorySource = "packages/server/manufacturing/service.ts";
+const inventory = dynamicTextKey(inventorySource);
+if (inventory.variable !== "orgId")
+  throw new Error("재고 잠금 식을 확인하세요");
+textCases.push({
+  name: "inventory org",
+  source: inventorySource,
+  form: "hashtextextended",
+  template: inventory.template,
+  input: inventory.prefix + calendarValues.orgId,
+});
+
 const maintenanceSource = "packages/server/maintenance/service.ts";
 const maintenance = dynamicTextKey(maintenanceSource);
 if (maintenance.variable !== "orgId")

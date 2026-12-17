@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO fixed_assets(id,code,name,class_id,acquired,available,cost,residual,months,posted,acquisition_journal_id)\n         VALUES($1,$2,$3,$4,$5::text::date,$6::text::date,$7::text::numeric,$8::text::numeric,$9,0,$10)\n         ON CONFLICT DO NOTHING RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Varchar",
+        "Varchar",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Int4",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "43c1957d8ef421d5d283b05fdcb96b29bfcf534a9269787677e62dcddbcff75d"
+}

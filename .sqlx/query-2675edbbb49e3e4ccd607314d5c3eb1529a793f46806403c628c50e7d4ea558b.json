@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(sum(b.amount) FILTER (WHERE b.direction='DEPOSIT'),0)::text AS \"deposit!\",\n                  coalesce(sum(b.amount) FILTER (WHERE b.direction='WITHDRAWAL'),0)::text AS \"withdrawal!\",\n                  count(*)::int AS \"count!\"\n           FROM finance_bank_transactions b LEFT JOIN finance_ledger_entries l ON b.ledger_id=l.id\n           LEFT JOIN finance_journals j ON l.journal_id=j.id\n           WHERE b.account_id=$1 AND b.transaction_date<=$2::text::date\n             AND (b.ledger_id IS NULL OR j.posting_date>$2::text::date)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "deposit!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "withdrawal!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "count!",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "2675edbbb49e3e4ccd607314d5c3eb1529a793f46806403c628c50e7d4ea558b"
+}

@@ -1,0 +1,498 @@
+{
+ "source": "scripts/rule-vectors.mjs payroll-tax",
+ "local": [
+  {
+   "input": "0",
+   "output": "0"
+  },
+  {
+   "input": "99",
+   "output": "0"
+  },
+  {
+   "input": "100",
+   "output": "10"
+  },
+  {
+   "input": "1000",
+   "output": "100"
+  },
+  {
+   "input": "1040",
+   "output": "100"
+  },
+  {
+   "input": "3510",
+   "output": "350"
+  },
+  {
+   "input": "20180",
+   "output": "2010"
+  },
+  {
+   "input": "1507400",
+   "output": "150740"
+  },
+  {
+   "input": "32992000",
+   "output": "3299200"
+  },
+  {
+   "input": "999999999999999",
+   "output": "99999999999990"
+  },
+  {
+   "input": "1000000000000000",
+   "error": "소득세는 0원 이상의 원 단위 금액이어야 합니다."
+  },
+  {
+   "input": "-10",
+   "error": "소득세는 0원 이상의 원 단위 금액이어야 합니다."
+  },
+  {
+   "input": "-0",
+   "error": "소득세는 0원 이상의 원 단위 금액이어야 합니다."
+  },
+  {
+   "input": "10.5",
+   "error": "소득세는 0원 이상의 원 단위 금액이어야 합니다."
+  },
+  {
+   "input": "01",
+   "error": "소득세는 0원 이상의 원 단위 금액이어야 합니다."
+  },
+  {
+   "input": "",
+   "error": "소득세는 0원 이상의 원 단위 금액이어야 합니다."
+  }
+ ],
+ "meals": [
+  {
+   "lines": [
+    {
+     "kind": "earning",
+     "amount": "3000000"
+    },
+    {
+     "kind": "earning",
+     "amount": "150000",
+     "nonTaxable": "MEAL"
+    },
+    {
+     "kind": "earning",
+     "amount": "100000",
+     "nonTaxable": "MEAL"
+    },
+    {
+     "kind": "statutoryDeduction",
+     "amount": "50000"
+    }
+   ],
+   "exempt": true,
+   "output": "200000"
+  },
+  {
+   "lines": [
+    {
+     "kind": "earning",
+     "amount": "3000000"
+    },
+    {
+     "kind": "earning",
+     "amount": "150000",
+     "nonTaxable": "MEAL"
+    }
+   ],
+   "exempt": true,
+   "output": "150000"
+  },
+  {
+   "lines": [
+    {
+     "kind": "earning",
+     "amount": "3000000"
+    },
+    {
+     "kind": "earning",
+     "amount": "150000",
+     "nonTaxable": "MEAL"
+    },
+    {
+     "kind": "earning",
+     "amount": "100000",
+     "nonTaxable": "MEAL"
+    },
+    {
+     "kind": "statutoryDeduction",
+     "amount": "50000"
+    }
+   ],
+   "exempt": false,
+   "output": "0"
+  },
+  {
+   "lines": [
+    {
+     "kind": "earning",
+     "amount": "200000",
+     "nonTaxable": "MEAL"
+    }
+   ],
+   "exempt": true,
+   "output": "200000"
+  },
+  {
+   "lines": [
+    {
+     "kind": "earning",
+     "amount": "-100",
+     "nonTaxable": "MEAL"
+    }
+   ],
+   "exempt": true,
+   "output": "0"
+  },
+  {
+   "lines": [
+    {
+     "kind": "earning",
+     "amount": "150000",
+     "nonTaxable": "MEAL"
+    },
+    {
+     "kind": "earning",
+     "amount": "-1000",
+     "nonTaxable": "MEAL"
+    }
+   ],
+   "exempt": true,
+   "output": "149000"
+  },
+  {
+   "lines": [
+    {
+     "kind": "statutoryDeduction",
+     "amount": "100",
+     "nonTaxable": "MEAL"
+    }
+   ],
+   "exempt": true,
+   "output": "0"
+  },
+  {
+   "lines": [],
+   "exempt": true,
+   "output": "0"
+  }
+ ],
+ "journals": [
+  {
+   "lines": [
+    {
+     "kind": "earning",
+     "amount": "3375000"
+    },
+    {
+     "kind": "statutoryDeduction",
+     "amount": "50000"
+    }
+   ],
+   "net": "3325000",
+   "output": [
+    {
+     "code": "5100",
+     "debit": "3375000",
+     "credit": "0",
+     "role": "earning"
+    },
+    {
+     "code": "2200",
+     "debit": "0",
+     "credit": "3325000",
+     "role": "payable"
+    },
+    {
+     "code": "2300",
+     "debit": "0",
+     "credit": "50000",
+     "role": "deduction"
+    }
+   ]
+  },
+  {
+   "lines": [
+    {
+     "kind": "earning",
+     "amount": "3000000",
+     "accountCode": "5100"
+    },
+    {
+     "kind": "earning",
+     "amount": "200000",
+     "accountCode": "5120"
+    },
+    {
+     "kind": "earning",
+     "amount": "100000",
+     "accountCode": "5100"
+    },
+    {
+     "kind": "statutoryDeduction",
+     "amount": "3510",
+     "accountCode": "2300"
+    },
+    {
+     "kind": "statutoryDeduction",
+     "amount": "350",
+     "accountCode": "2310"
+    },
+    {
+     "kind": "statutoryDeduction",
+     "amount": "-1000",
+     "accountCode": "2300"
+    },
+    {
+     "kind": "companyDeduction",
+     "amount": "10000",
+     "accountCode": "1130"
+    }
+   ],
+   "net": "3287140",
+   "output": [
+    {
+     "code": "5100",
+     "debit": "3100000",
+     "credit": "0",
+     "role": "earning"
+    },
+    {
+     "code": "5120",
+     "debit": "200000",
+     "credit": "0",
+     "role": "earning"
+    },
+    {
+     "code": "2200",
+     "debit": "0",
+     "credit": "3287140",
+     "role": "payable"
+    },
+    {
+     "code": "1130",
+     "debit": "0",
+     "credit": "10000",
+     "role": "deduction"
+    },
+    {
+     "code": "2300",
+     "debit": "0",
+     "credit": "2510",
+     "role": "deduction"
+    },
+    {
+     "code": "2310",
+     "debit": "0",
+     "credit": "350",
+     "role": "deduction"
+    }
+   ]
+  },
+  {
+   "lines": [
+    {
+     "kind": "earning",
+     "amount": "1000"
+    },
+    {
+     "kind": "statutoryDeduction",
+     "amount": "-300"
+    }
+   ],
+   "net": "1300",
+   "output": [
+    {
+     "code": "5100",
+     "debit": "1000",
+     "credit": "0",
+     "role": "earning"
+    },
+    {
+     "code": "2200",
+     "debit": "0",
+     "credit": "1300",
+     "role": "payable"
+    },
+    {
+     "code": "2300",
+     "debit": "300",
+     "credit": "0",
+     "role": "deduction"
+    }
+   ]
+  },
+  {
+   "lines": [
+    {
+     "kind": "earning",
+     "amount": "1000"
+    },
+    {
+     "kind": "statutoryDeduction",
+     "amount": "300"
+    },
+    {
+     "kind": "statutoryDeduction",
+     "amount": "-300"
+    }
+   ],
+   "net": "1000",
+   "output": [
+    {
+     "code": "5100",
+     "debit": "1000",
+     "credit": "0",
+     "role": "earning"
+    },
+    {
+     "code": "2200",
+     "debit": "0",
+     "credit": "1000",
+     "role": "payable"
+    }
+   ]
+  },
+  {
+   "lines": [
+    {
+     "kind": "earning",
+     "amount": "0"
+    }
+   ],
+   "net": "0",
+   "output": []
+  },
+  {
+   "lines": [
+    {
+     "kind": "earning",
+     "amount": "-900"
+    },
+    {
+     "kind": "statutoryDeduction",
+     "amount": "100"
+    }
+   ],
+   "net": "-1000",
+   "output": [
+    {
+     "code": "5100",
+     "debit": "0",
+     "credit": "900",
+     "role": "earning"
+    },
+    {
+     "code": "2200",
+     "debit": "1000",
+     "credit": "0",
+     "role": "payable"
+    },
+    {
+     "code": "2300",
+     "debit": "0",
+     "credit": "100",
+     "role": "deduction"
+    }
+   ]
+  },
+  {
+   "lines": [
+    {
+     "kind": "earning",
+     "amount": "1000"
+    }
+   ],
+   "net": "999",
+   "error": "지급 합계는 공제 합계와 실지급액의 합과 같아야 합니다."
+  },
+  {
+   "lines": [
+    {
+     "kind": "earning",
+     "amount": "1000",
+     "accountCode": "5100"
+    },
+    {
+     "kind": "statutoryDeduction",
+     "amount": "100",
+     "accountCode": "5100"
+    }
+   ],
+   "net": "900",
+   "error": "한 계정을 지급과 공제에 함께 쓸 수 없습니다."
+  },
+  {
+   "lines": [
+    {
+     "kind": "earning",
+     "amount": "1000",
+     "accountCode": "2200"
+    }
+   ],
+   "net": "1000",
+   "error": "한 계정을 지급과 공제에 함께 쓸 수 없습니다."
+  },
+  {
+   "lines": [
+    {
+     "kind": "earning",
+     "amount": "1000.01"
+    }
+   ],
+   "net": "1000",
+   "error": "급여 금액은 원 단위여야 합니다."
+  },
+  {
+   "lines": [
+    {
+     "kind": "earning",
+     "amount": "1000"
+    }
+   ],
+   "net": "1000.00",
+   "error": "실지급액은 원 단위여야 합니다."
+  },
+  {
+   "lines": [
+    {
+     "kind": "earning",
+     "amount": "999999999999999"
+    }
+   ],
+   "net": "999999999999999",
+   "output": [
+    {
+     "code": "5100",
+     "debit": "999999999999999",
+     "credit": "0",
+     "role": "earning"
+    },
+    {
+     "code": "2200",
+     "debit": "0",
+     "credit": "999999999999999",
+     "role": "payable"
+    }
+   ]
+  },
+  {
+   "lines": [
+    {
+     "kind": "earning",
+     "amount": "1000000000000000"
+    }
+   ],
+   "net": "1000000000000000",
+   "error": "급여 금액은 원 단위여야 합니다."
+  }
+ ]
+}

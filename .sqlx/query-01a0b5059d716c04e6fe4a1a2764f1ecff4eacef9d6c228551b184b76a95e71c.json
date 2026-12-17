@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(sum(amount-paid-credited),0)::text AS \"total!\" FROM finance_open_items WHERE side='AR'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "total!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "01a0b5059d716c04e6fe4a1a2764f1ecff4eacef9d6c228551b184b76a95e71c"
+}

@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO finance_credit_applications(credit_id,invoice_id,posting_date,amount)\n         VALUES ($1,$2,$3,$4::text::numeric) RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "3e95cc58ab53c3dbc4f19ca453afbe6ca53b45605379c20d9acead673ddf295f"
+}

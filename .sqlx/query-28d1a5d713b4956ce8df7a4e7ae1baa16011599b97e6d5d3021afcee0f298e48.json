@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT expense_account,accumulated_account FROM asset_classes WHERE id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "expense_account",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "accumulated_account",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "28d1a5d713b4956ce8df7a4e7ae1baa16011599b97e6d5d3021afcee0f298e48"
+}

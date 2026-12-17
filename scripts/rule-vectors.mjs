@@ -3,6 +3,7 @@
 //   pnpm exec tsx scripts/rule-vectors.mjs attendance day-work national-holidays work-regimes
 // 규칙마다 crates/rules/tests/fixtures/<rule>.json을 쓴다. packages/core의 함수 결과를 JSON.stringify로 적는다.
 // DB, 네트워크, 비밀값을 쓰지 않는다. 입력은 tests/unit의 사례와 경계 값이다.
+import { payrollTax, socialInsurance } from "./payroll-vectors.mjs";
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
@@ -937,6 +938,8 @@ function workRegimes() {
 }
 
 const rules = {
+  "payroll-tax": payrollTax,
+  "social-insurance": socialInsurance,
   attendance,
   "day-work": dayWork,
   "national-holidays": holidays,

@@ -1,0 +1,88 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.id,a.code,a.name,a.class_id,a.acquired,a.available,a.cost::text AS \"cost!\",\n             a.residual::text AS \"residual!\",a.months,a.posted,a.acquisition_journal_id,c.name AS class_name\n           FROM fixed_assets a JOIN asset_classes c ON c.id=a.class_id\n           ORDER BY a.acquired DESC,a.code LIMIT 26 OFFSET $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "class_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "acquired",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 5,
+        "name": "available",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 6,
+        "name": "cost!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "residual!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "months",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 9,
+        "name": "posted",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 10,
+        "name": "acquisition_journal_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 11,
+        "name": "class_name",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "dfc9fb6315ed16226dfdfc0bdc00419afb3a24ac4c73bdca5d760e5eef59aa98"
+}

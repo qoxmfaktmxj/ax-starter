@@ -505,6 +505,147 @@
         "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
     },
+    "/api/assets": {
+      "get": {
+        "tags": ["assets"],
+        "operationId": "assetsView",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "maximum": 100000,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AssetView" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["assets"],
+        "operationId": "assetsChange",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AssetCommand" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AssetResult" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/attendance": {
       "get": {
         "tags": ["attendance"],
@@ -2718,6 +2859,604 @@
         "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
     },
+    "/api/finance/bank": {
+      "get": {
+        "tags": ["finance"],
+        "operationId": "financeBankWorkspace",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "maximum": 10000,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceBankWorkspace"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["finance"],
+        "operationId": "financeRegisterBankTransaction",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/FinanceBankSave" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FinanceItemResult" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/finance/bank/match": {
+      "get": {
+        "tags": ["finance"],
+        "operationId": "financeBankCandidates",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "maximum": 10000,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceBankCandidates"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["finance"],
+        "operationId": "financeMatchBankTransaction",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/FinanceBankMatch" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FinanceMatchResult" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/finance/credits": {
+      "get": {
+        "tags": ["finance"],
+        "operationId": "financeCredits",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceCreditWorkspace"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["finance"],
+        "operationId": "financeIssueCredit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/FinanceIssueCredit" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceInvoiceResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/finance/credits/allocate": {
+      "post": {
+        "tags": ["finance"],
+        "operationId": "financeAllocateCredit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/FinanceAllocateCredit" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FinanceItemResult" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/finance/credits/refund": {
+      "post": {
+        "tags": ["finance"],
+        "operationId": "financeRefundCredit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/FinanceRefundCredit" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceJournalResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/finance/journals": {
       "post": {
         "tags": ["finance"],
@@ -2772,6 +3511,80 @@
             }
           },
           "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/finance/open-items": {
+      "get": {
+        "tags": ["finance"],
+        "operationId": "financeOpenItems",
+        "parameters": [
+          {
+            "name": "side",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "pattern": "^(AR|AP)$" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "maximum": 10000,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "openOnly",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "boolean" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FinanceOpenItems" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
             "description": "",
             "content": {
               "application/json": {
@@ -3084,6 +3897,153 @@
         "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
     },
+    "/api/finance/purchase-invoices": {
+      "post": {
+        "tags": ["finance"],
+        "operationId": "financePurchaseInvoice",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinancePurchaseInvoice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceInvoiceResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/finance/receipts": {
+      "get": {
+        "tags": ["finance"],
+        "operationId": "financeBillableReceipts",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "maximum": 10000,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FinanceReceipts" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/finance/reports": {
       "get": {
         "tags": ["finance"],
@@ -3137,6 +4097,147 @@
             }
           },
           "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/finance/settlements": {
+      "get": {
+        "tags": ["finance"],
+        "operationId": "financeSettlementHistory",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/FinanceSettlement" }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["finance"],
+        "operationId": "financeSettleItem",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/FinanceSettle" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceJournalResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
             "description": "",
             "content": {
               "application/json": {
@@ -4575,6 +5676,167 @@
         "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
     },
+    "/api/manufacturing/valuation": {
+      "get": {
+        "tags": ["manufacturing"],
+        "operationId": "manufacturingReadValuation",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "maximum": 10000,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryValuationSnapshot"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["manufacturing"],
+        "operationId": "manufacturingOpenValuation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InventoryValuationCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryValuationResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/me": {
       "get": {
         "tags": ["me"],
@@ -5461,6 +6723,225 @@
         "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
     },
+    "/api/payroll/insurance-estimate": {
+      "post": {
+        "tags": ["payroll"],
+        "operationId": "payrollEstimateInsurance",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SocialInsuranceEstimateInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SocialInsuranceEstimate"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/payroll/schedules": {
+      "get": {
+        "tags": ["payroll"],
+        "operationId": "payrollSchedules",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PayScheduleView" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["payroll"],
+        "operationId": "payrollChangeSchedule",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PayScheduleCommand" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PayScheduleResult" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/payroll/tax-profiles": {
       "get": {
         "tags": ["payroll"],
@@ -5582,6 +7063,71 @@
             }
           },
           "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/payroll/withholding": {
+      "post": {
+        "tags": ["payroll"],
+        "operationId": "payrollWithholdingQuote",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WithholdingQuery" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/WithholdingQuote" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
             "description": "",
             "content": {
               "application/json": {
@@ -7303,6 +8849,298 @@
           "rowVersion": { "type": "integer", "format": "int64", "minimum": 1 }
         }
       },
+      "AssetAcquisitionInput": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "code",
+          "name",
+          "classId",
+          "acquired",
+          "available",
+          "cost",
+          "residual",
+          "cashAccount"
+        ],
+        "properties": {
+          "acquired": { "type": "string", "format": "date" },
+          "available": { "type": "string", "format": "date" },
+          "cashAccount": { "type": "string", "format": "uuid" },
+          "classId": { "type": "string", "format": "uuid" },
+          "code": { "type": "string", "maxLength": 32, "minLength": 1 },
+          "cost": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,15})$" },
+          "name": { "type": "string", "maxLength": 120, "minLength": 1 },
+          "requestId": { "type": "string", "format": "uuid" },
+          "residual": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,15})$" }
+        }
+      },
+      "AssetCharge": {
+        "type": "object",
+        "required": ["id", "assetId", "period", "date", "amount", "journalId"],
+        "properties": {
+          "amount": { "type": "string" },
+          "assetId": { "type": "string", "format": "uuid" },
+          "date": { "type": "string", "format": "date" },
+          "id": { "type": "string", "format": "uuid" },
+          "journalId": { "type": ["string", "null"], "format": "uuid" },
+          "period": { "type": "integer", "format": "int32" }
+        }
+      },
+      "AssetClass": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "months",
+          "assetAccount",
+          "expenseAccount",
+          "accumulatedAccount"
+        ],
+        "properties": {
+          "accumulatedAccount": { "type": "string", "format": "uuid" },
+          "assetAccount": { "type": "string", "format": "uuid" },
+          "code": { "type": "string" },
+          "expenseAccount": { "type": "string", "format": "uuid" },
+          "id": { "type": "string", "format": "uuid" },
+          "months": { "type": "integer", "format": "int32" },
+          "name": { "type": "string" }
+        }
+      },
+      "AssetClassInput": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "code",
+          "name",
+          "months",
+          "assetAccount",
+          "expenseAccount",
+          "accumulatedAccount"
+        ],
+        "properties": {
+          "accumulatedAccount": { "type": "string", "format": "uuid" },
+          "assetAccount": { "type": "string", "format": "uuid" },
+          "code": { "type": "string", "maxLength": 24, "minLength": 1 },
+          "expenseAccount": { "type": "string", "format": "uuid" },
+          "months": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 600,
+            "minimum": 1
+          },
+          "name": { "type": "string", "maxLength": 100, "minLength": 1 },
+          "requestId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "AssetCommand": {
+        "oneOf": [
+          {
+            "allOf": [
+              { "$ref": "#/components/schemas/AssetClassInput" },
+              {
+                "type": "object",
+                "required": ["type"],
+                "properties": {
+                  "type": { "type": "string", "enum": ["class"] }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              { "$ref": "#/components/schemas/AssetAcquisitionInput" },
+              {
+                "type": "object",
+                "required": ["type"],
+                "properties": {
+                  "type": { "type": "string", "enum": ["acquire"] }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              { "$ref": "#/components/schemas/AssetDepreciationInput" },
+              {
+                "type": "object",
+                "required": ["type"],
+                "properties": {
+                  "type": { "type": "string", "enum": ["depreciate"] }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              { "$ref": "#/components/schemas/AssetDisposalInput" },
+              {
+                "type": "object",
+                "required": ["type"],
+                "properties": {
+                  "type": { "type": "string", "enum": ["dispose"] }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "AssetDepreciationInput": {
+        "type": "object",
+        "required": ["requestId", "assetId", "expectedPeriod"],
+        "properties": {
+          "assetId": { "type": "string", "format": "uuid" },
+          "expectedPeriod": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 600,
+            "minimum": 1
+          },
+          "requestId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "AssetDisposal": {
+        "type": "object",
+        "required": [
+          "assetId",
+          "kind",
+          "date",
+          "proceeds",
+          "vatAmount",
+          "carryingValue",
+          "gainLoss",
+          "reference",
+          "journalId",
+          "journalNo"
+        ],
+        "properties": {
+          "assetId": { "type": "string", "format": "uuid" },
+          "carryingValue": { "type": "string" },
+          "date": { "type": "string", "format": "date" },
+          "gainLoss": { "type": "string" },
+          "journalId": { "type": "string", "format": "uuid" },
+          "journalNo": { "type": ["string", "null"] },
+          "kind": { "type": "string" },
+          "proceeds": { "type": "string" },
+          "reference": { "type": "string" },
+          "vatAmount": { "type": "string" }
+        }
+      },
+      "AssetDisposalInput": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "assetId",
+          "expectedPosted",
+          "kind",
+          "date",
+          "proceeds",
+          "bankAccount",
+          "gainLossAccount",
+          "reference"
+        ],
+        "properties": {
+          "assetId": { "type": "string", "format": "uuid" },
+          "bankAccount": { "type": ["string", "null"], "format": "uuid" },
+          "date": { "type": "string", "format": "date" },
+          "expectedPosted": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 600,
+            "minimum": 0
+          },
+          "gainLossAccount": { "type": ["string", "null"], "format": "uuid" },
+          "kind": { "type": "string", "pattern": "^(SALE|SCRAP)$" },
+          "proceeds": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,15})$" },
+          "reference": { "type": "string", "maxLength": 160, "minLength": 1 },
+          "requestId": { "type": "string", "format": "uuid" },
+          "vatAccount": { "type": ["string", "null"], "format": "uuid" },
+          "vatAmount": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,15})$" }
+        }
+      },
+      "AssetResult": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "journalId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "AssetRow": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "classId",
+          "acquired",
+          "available",
+          "cost",
+          "residual",
+          "months",
+          "posted",
+          "acquisitionJournalId",
+          "className",
+          "disposal",
+          "bookValue",
+          "nextDate"
+        ],
+        "properties": {
+          "acquired": { "type": "string", "format": "date" },
+          "acquisitionJournalId": { "type": "string", "format": "uuid" },
+          "available": { "type": "string", "format": "date" },
+          "bookValue": { "type": "string" },
+          "classId": { "type": "string", "format": "uuid" },
+          "className": { "type": "string" },
+          "code": { "type": "string" },
+          "cost": { "type": "string" },
+          "disposal": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/AssetDisposal" }
+            ]
+          },
+          "id": { "type": "string", "format": "uuid" },
+          "months": { "type": "integer", "format": "int32" },
+          "name": { "type": "string" },
+          "nextDate": { "type": ["string", "null"], "format": "date" },
+          "posted": { "type": "integer", "format": "int32" },
+          "residual": { "type": "string" }
+        }
+      },
+      "AssetView": {
+        "type": "object",
+        "required": [
+          "classes",
+          "accounts",
+          "assets",
+          "charges",
+          "page",
+          "hasNext",
+          "today"
+        ],
+        "properties": {
+          "accounts": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FinanceAccount" }
+          },
+          "assets": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AssetRow" }
+          },
+          "charges": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AssetCharge" }
+          },
+          "classes": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AssetClass" }
+          },
+          "hasNext": { "type": "boolean" },
+          "page": { "type": "integer", "format": "int64" },
+          "today": { "type": "string", "format": "date" }
+        }
+      },
       "AssignWorkRegimeCommand": {
         "type": "object",
         "required": ["requestId", "employeeNo", "assignment"],
@@ -7627,6 +9465,21 @@
         }
       },
       "Block": { "type": "string", "enum": ["CLOSED", "PAYROLL", "LEAVE"] },
+      "CareRate": {
+        "type": "object",
+        "required": [
+          "incomePercent",
+          "effectiveFrom",
+          "ratioNumerator",
+          "ratioDenominator"
+        ],
+        "properties": {
+          "effectiveFrom": { "type": "string" },
+          "incomePercent": { "type": "string" },
+          "ratioDenominator": { "type": "string" },
+          "ratioNumerator": { "type": "string" }
+        }
+      },
       "Category": {
         "type": "string",
         "enum": ["PUBLIC", "SUBSTITUTE", "ELECTION", "TEMPORARY"]
@@ -8467,6 +10320,14 @@
           "status": { "type": "string" }
         }
       },
+      "EmploymentRate": {
+        "type": "object",
+        "required": ["employeePercent", "effectiveFrom"],
+        "properties": {
+          "effectiveFrom": { "type": "string" },
+          "employeePercent": { "type": "string" }
+        }
+      },
       "Existing": {
         "type": "object",
         "required": ["kind", "name", "source"],
@@ -8545,6 +10406,162 @@
           }
         }
       },
+      "FinanceAllocateCredit": {
+        "allOf": [
+          { "$ref": "#/components/schemas/FinanceJournalPost" },
+          {
+            "type": "object",
+            "required": [
+              "invoiceId",
+              "invoiceRowVersion",
+              "amount",
+              "postingDate"
+            ],
+            "properties": {
+              "amount": { "type": "string", "pattern": "^[1-9][0-9]{0,15}$" },
+              "invoiceId": { "type": "string", "format": "uuid" },
+              "invoiceRowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              },
+              "postingDate": { "type": "string", "format": "date" }
+            }
+          }
+        ]
+      },
+      "FinanceBankCandidate": {
+        "type": "object",
+        "required": [
+          "id",
+          "postingDate",
+          "description",
+          "ordinal",
+          "debit",
+          "credit",
+          "number"
+        ],
+        "properties": {
+          "credit": { "type": "string" },
+          "debit": { "type": "string" },
+          "description": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "number": { "type": "string" },
+          "ordinal": { "type": "integer", "format": "int32" },
+          "postingDate": { "type": "string", "format": "date" }
+        }
+      },
+      "FinanceBankCandidates": {
+        "type": "object",
+        "required": ["rows", "hasNext"],
+        "properties": {
+          "hasNext": { "type": "boolean" },
+          "rows": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FinanceBankCandidate" }
+          }
+        }
+      },
+      "FinanceBankMatch": {
+        "allOf": [
+          { "$ref": "#/components/schemas/FinanceJournalPost" },
+          {
+            "type": "object",
+            "required": ["ledgerId"],
+            "properties": { "ledgerId": { "type": "string", "format": "uuid" } }
+          }
+        ]
+      },
+      "FinanceBankSave": {
+        "type": "object",
+        "required": [
+          "accountId",
+          "requestId",
+          "transactionDate",
+          "reference",
+          "direction",
+          "amount"
+        ],
+        "properties": {
+          "accountId": { "type": "string", "format": "uuid" },
+          "amount": { "type": "string", "pattern": "^[1-9][0-9]{0,15}$" },
+          "direction": {
+            "type": "string",
+            "pattern": "^(DEPOSIT|WITHDRAWAL)$"
+          },
+          "reference": { "type": "string", "maxLength": 100, "minLength": 1 },
+          "requestId": { "type": "string", "format": "uuid" },
+          "transactionDate": { "type": "string", "format": "date" }
+        }
+      },
+      "FinanceBankSummary": {
+        "type": "object",
+        "required": ["deposit", "withdrawal", "count", "net"],
+        "properties": {
+          "count": { "type": "integer", "format": "int32" },
+          "deposit": { "type": "string" },
+          "net": { "type": "string" },
+          "withdrawal": { "type": "string" }
+        }
+      },
+      "FinanceBankTransaction": {
+        "type": "object",
+        "required": [
+          "id",
+          "accountId",
+          "transactionDate",
+          "reference",
+          "direction",
+          "amount",
+          "ledgerId",
+          "journalNumber",
+          "postingDate",
+          "matchedAt",
+          "rowVersion"
+        ],
+        "properties": {
+          "accountId": { "type": "string", "format": "uuid" },
+          "amount": { "type": "string" },
+          "direction": {
+            "type": "string",
+            "pattern": "^(DEPOSIT|WITHDRAWAL)$"
+          },
+          "id": { "type": "string", "format": "uuid" },
+          "journalNumber": { "type": ["string", "null"] },
+          "ledgerId": { "type": ["string", "null"], "format": "uuid" },
+          "matchedAt": { "type": ["string", "null"], "format": "date-time" },
+          "postingDate": { "type": ["string", "null"], "format": "date" },
+          "reference": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "transactionDate": { "type": "string", "format": "date" }
+        }
+      },
+      "FinanceBankWorkspace": {
+        "type": "object",
+        "required": [
+          "rows",
+          "hasNext",
+          "bankUnmatched",
+          "ledgerUnmatched",
+          "ledgerBalance",
+          "difference"
+        ],
+        "properties": {
+          "bankUnmatched": {
+            "$ref": "#/components/schemas/FinanceBankSummary"
+          },
+          "difference": { "type": "string" },
+          "hasNext": { "type": "boolean" },
+          "ledgerBalance": { "type": "string" },
+          "ledgerUnmatched": {
+            "$ref": "#/components/schemas/FinanceBankSummary"
+          },
+          "rows": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FinanceBankTransaction" }
+          }
+        }
+      },
       "FinanceClosePeriod": {
         "allOf": [
           { "$ref": "#/components/schemas/FinanceReviewPeriod" },
@@ -8560,6 +10577,159 @@
             }
           }
         ]
+      },
+      "FinanceCreditBank": {
+        "type": "object",
+        "required": ["id", "code", "name"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "FinanceCreditInvoice": {
+        "allOf": [
+          { "$ref": "#/components/schemas/FinanceOpenItem" },
+          {
+            "type": "object",
+            "required": ["customerId"],
+            "properties": {
+              "customerId": { "type": "string", "format": "uuid" }
+            }
+          }
+        ]
+      },
+      "FinanceCreditRow": {
+        "type": "object",
+        "required": [
+          "id",
+          "returnLineId",
+          "invoiceId",
+          "quantity",
+          "amount",
+          "allocated",
+          "refunded",
+          "rowVersion",
+          "postingDate",
+          "customer",
+          "customerId",
+          "invoiceNumber",
+          "returnNumber",
+          "number",
+          "balance"
+        ],
+        "properties": {
+          "allocated": { "type": "string" },
+          "amount": { "type": "string" },
+          "balance": { "type": "string" },
+          "customer": { "type": "string" },
+          "customerId": { "type": "string", "format": "uuid" },
+          "id": { "type": "string", "format": "uuid" },
+          "invoiceId": { "type": "string", "format": "uuid" },
+          "invoiceNumber": { "type": "string" },
+          "number": { "type": "string" },
+          "postingDate": { "type": "string", "format": "date" },
+          "quantity": { "type": "string" },
+          "refunded": { "type": "string" },
+          "returnLineId": { "type": "string", "format": "uuid" },
+          "returnNumber": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" }
+        }
+      },
+      "FinanceCreditSource": {
+        "type": "object",
+        "required": [
+          "id",
+          "returnNumber",
+          "invoiceId",
+          "invoiceNumber",
+          "customer",
+          "itemCode",
+          "itemName",
+          "remainingQuantity",
+          "unitPrice",
+          "earliestDate"
+        ],
+        "properties": {
+          "customer": { "type": "string" },
+          "earliestDate": { "type": "string", "format": "date" },
+          "id": { "type": "string", "format": "uuid" },
+          "invoiceId": { "type": "string", "format": "uuid" },
+          "invoiceNumber": { "type": "string" },
+          "itemCode": { "type": "string" },
+          "itemName": { "type": "string" },
+          "remainingQuantity": { "type": "string" },
+          "returnNumber": { "type": "string" },
+          "unitPrice": { "type": "string" }
+        }
+      },
+      "FinanceCreditWorkspace": {
+        "type": "object",
+        "required": [
+          "sources",
+          "credits",
+          "invoices",
+          "banks",
+          "receivableTotal",
+          "creditTotal",
+          "netReceivable",
+          "ledgerReceivable",
+          "reconciliationDifference"
+        ],
+        "properties": {
+          "banks": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FinanceCreditBank" }
+          },
+          "creditTotal": { "type": "string" },
+          "credits": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FinanceCreditRow" }
+          },
+          "invoices": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FinanceCreditInvoice" }
+          },
+          "ledgerReceivable": { "type": "string" },
+          "netReceivable": { "type": "string" },
+          "receivableTotal": { "type": "string" },
+          "reconciliationDifference": { "type": "string" },
+          "sources": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FinanceCreditSource" }
+          }
+        }
+      },
+      "FinanceInvoiceResult": {
+        "type": "object",
+        "required": ["id", "number", "amount"],
+        "properties": {
+          "amount": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "number": { "type": "string" }
+        }
+      },
+      "FinanceIssueCredit": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "returnLineId",
+          "quantity",
+          "postingDate",
+          "description"
+        ],
+        "properties": {
+          "description": { "type": "string", "maxLength": 200, "minLength": 1 },
+          "postingDate": { "type": "string", "format": "date" },
+          "quantity": { "type": "string", "pattern": "^[1-9][0-9]{0,5}$" },
+          "requestId": { "type": "string", "format": "uuid" },
+          "returnLineId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "FinanceItemResult": {
+        "type": "object",
+        "required": ["id"],
+        "properties": { "id": { "type": "string", "format": "uuid" } }
       },
       "FinanceJournal": {
         "type": "object",
@@ -8592,6 +10762,14 @@
           "id": { "type": "string", "format": "uuid" },
           "requestId": { "type": "string", "format": "uuid" },
           "rowVersion": { "type": "integer", "format": "int64", "minimum": 1 }
+        }
+      },
+      "FinanceJournalResult": {
+        "type": "object",
+        "required": ["id", "number"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "number": { "type": "string" }
         }
       },
       "FinanceJournalSave": {
@@ -8643,6 +10821,54 @@
           "accountId": { "type": "string", "format": "uuid" },
           "credit": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,15})$" },
           "debit": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,15})$" }
+        }
+      },
+      "FinanceMatchResult": {
+        "type": "object",
+        "required": ["id", "rowVersion"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int32" }
+        }
+      },
+      "FinanceOpenItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "side",
+          "reference",
+          "partyName",
+          "amount",
+          "paid",
+          "credited",
+          "rowVersion",
+          "postingDate",
+          "number",
+          "balance"
+        ],
+        "properties": {
+          "amount": { "type": "string" },
+          "balance": { "type": "string" },
+          "credited": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "number": { "type": "string" },
+          "paid": { "type": "string" },
+          "partyName": { "type": "string" },
+          "postingDate": { "type": "string", "format": "date" },
+          "reference": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "side": { "type": "string", "pattern": "^(AR|AP)$" }
+        }
+      },
+      "FinanceOpenItems": {
+        "type": "object",
+        "required": ["rows", "hasNext"],
+        "properties": {
+          "hasNext": { "type": "boolean" },
+          "rows": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FinanceOpenItem" }
+          }
         }
       },
       "FinancePeriod": {
@@ -8716,6 +10942,87 @@
           "rowVersion": { "type": "integer", "format": "int32" }
         }
       },
+      "FinancePurchaseInvoice": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "receiptId",
+          "reference",
+          "postingDate",
+          "unitPrice"
+        ],
+        "properties": {
+          "accountId": { "type": "string", "format": "uuid" },
+          "postingDate": { "type": "string", "format": "date" },
+          "receiptId": { "type": "string", "format": "uuid" },
+          "reference": { "type": "string", "maxLength": 100, "minLength": 1 },
+          "requestId": { "type": "string", "format": "uuid" },
+          "unitPrice": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,15})$" }
+        }
+      },
+      "FinanceReceipt": {
+        "type": "object",
+        "required": [
+          "id",
+          "orderNumber",
+          "supplier",
+          "itemName",
+          "quantity",
+          "receivedDate",
+          "valuationStatus",
+          "valuationAmount",
+          "valuationDate"
+        ],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "itemName": { "type": "string" },
+          "orderNumber": { "type": "string" },
+          "quantity": { "type": "integer", "format": "int32" },
+          "receivedDate": { "type": "string", "format": "date" },
+          "supplier": { "type": "string" },
+          "valuationAmount": { "type": ["string", "null"] },
+          "valuationDate": { "type": ["string", "null"], "format": "date" },
+          "valuationStatus": {
+            "type": "string",
+            "pattern": "^(VALUED|WAITING|LEGACY)$"
+          }
+        }
+      },
+      "FinanceReceipts": {
+        "type": "object",
+        "required": ["rows", "hasNext"],
+        "properties": {
+          "hasNext": { "type": "boolean" },
+          "rows": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FinanceReceipt" }
+          }
+        }
+      },
+      "FinanceRefundCredit": {
+        "allOf": [
+          { "$ref": "#/components/schemas/FinanceJournalPost" },
+          {
+            "type": "object",
+            "required": [
+              "bankAccountId",
+              "amount",
+              "postingDate",
+              "description"
+            ],
+            "properties": {
+              "amount": { "type": "string", "pattern": "^[1-9][0-9]{0,15}$" },
+              "bankAccountId": { "type": "string", "format": "uuid" },
+              "description": {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              "postingDate": { "type": "string", "format": "date" }
+            }
+          }
+        ]
+      },
       "FinanceReports": {
         "type": "object",
         "required": ["ledger", "hasNext", "trial", "totals", "statements"],
@@ -8742,6 +11049,38 @@
             "pattern": "^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$"
           },
           "requestId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "FinanceSettle": {
+        "allOf": [
+          { "$ref": "#/components/schemas/FinanceJournalPost" },
+          {
+            "type": "object",
+            "required": ["postingDate", "amount", "description"],
+            "properties": {
+              "amount": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,15})$"
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              "postingDate": { "type": "string", "format": "date" }
+            }
+          }
+        ]
+      },
+      "FinanceSettlement": {
+        "type": "object",
+        "required": ["id", "amount", "postingDate", "description", "number"],
+        "properties": {
+          "amount": { "type": "string" },
+          "description": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "number": { "type": "string" },
+          "postingDate": { "type": "string", "format": "date" }
         }
       },
       "FinanceStatementAccount": {
@@ -8873,6 +11212,21 @@
         "type": "object",
         "required": ["status"],
         "properties": { "status": { "type": "string" } }
+      },
+      "HealthRate": {
+        "type": "object",
+        "required": [
+          "employeePercent",
+          "effectiveFrom",
+          "minimumTotalPremium",
+          "maximumTotalPremium"
+        ],
+        "properties": {
+          "effectiveFrom": { "type": "string" },
+          "employeePercent": { "type": "string" },
+          "maximumTotalPremium": { "type": "string" },
+          "minimumTotalPremium": { "type": "string" }
+        }
       },
       "HomeFailedSections": {
         "type": "object",
@@ -9027,6 +11381,143 @@
             }
           }
         ]
+      },
+      "InsuranceBasis": {
+        "type": "object",
+        "required": [
+          "pensionStandardMonthlyIncome",
+          "healthMonthlyRemuneration",
+          "employmentMonthlyRemuneration"
+        ],
+        "properties": {
+          "employmentMonthlyRemuneration": { "type": ["string", "null"] },
+          "healthMonthlyRemuneration": { "type": ["string", "null"] },
+          "pensionStandardMonthlyIncome": { "type": ["string", "null"] }
+        }
+      },
+      "InsuranceRates": {
+        "type": "object",
+        "required": [
+          "nationalPension",
+          "healthInsurance",
+          "longTermCare",
+          "employmentInsurance"
+        ],
+        "properties": {
+          "employmentInsurance": {
+            "$ref": "#/components/schemas/EmploymentRate"
+          },
+          "healthInsurance": { "$ref": "#/components/schemas/HealthRate" },
+          "longTermCare": { "$ref": "#/components/schemas/CareRate" },
+          "nationalPension": { "$ref": "#/components/schemas/PensionRate" }
+        }
+      },
+      "InventoryOpeningBalance": {
+        "type": "object",
+        "required": ["itemId", "warehouseId", "quantity", "amount"],
+        "properties": {
+          "amount": { "type": "string", "pattern": "^(0|[1-9]\\d{0,15})$" },
+          "itemId": { "type": "string", "format": "uuid" },
+          "quantity": {
+            "type": "string",
+            "pattern": "^\\d{1,18}(\\.\\d{1,6})?$"
+          },
+          "warehouseId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "InventoryValuationCommand": {
+        "type": "object",
+        "required": [
+          "action",
+          "orgId",
+          "requestId",
+          "reference",
+          "inventoryAccountId",
+          "receivedNotBilledAccountId",
+          "cogsAccountId",
+          "adjustmentAccountId",
+          "priceVarianceAccountId",
+          "balances"
+        ],
+        "properties": {
+          "action": { "type": "string", "pattern": "^open$" },
+          "adjustmentAccountId": { "type": "string", "format": "uuid" },
+          "balances": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/InventoryOpeningBalance" }
+          },
+          "cogsAccountId": { "type": "string", "format": "uuid" },
+          "inventoryAccountId": { "type": "string", "format": "uuid" },
+          "openingJournalId": { "type": "string", "format": "uuid" },
+          "orgId": { "type": "string", "format": "uuid" },
+          "priceVarianceAccountId": { "type": "string", "format": "uuid" },
+          "receivedNotBilledAccountId": { "type": "string", "format": "uuid" },
+          "reference": { "type": "string", "maxLength": 200, "minLength": 1 },
+          "requestId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "InventoryValuationResult": {
+        "type": "object",
+        "required": ["id"],
+        "properties": { "id": { "type": "string", "format": "uuid" } }
+      },
+      "InventoryValuationSnapshot": {
+        "type": "object",
+        "required": [
+          "organizations",
+          "orgId",
+          "items",
+          "warehouses",
+          "active",
+          "canOpen",
+          "openedAt",
+          "openingJournalId",
+          "reference",
+          "totalAmount",
+          "balances",
+          "accounts",
+          "openingJournals",
+          "entries",
+          "hasNext"
+        ],
+        "properties": {
+          "accounts": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ValuationAccount" }
+          },
+          "active": { "type": "boolean" },
+          "balances": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ValuationBalance" }
+          },
+          "canOpen": { "type": "boolean" },
+          "entries": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ValuationEntry" }
+          },
+          "hasNext": { "type": "boolean" },
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ValuationItem" }
+          },
+          "openedAt": { "type": ["string", "null"], "format": "date-time" },
+          "openingJournalId": { "type": ["string", "null"], "format": "uuid" },
+          "openingJournals": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ValuationOpeningJournal" }
+          },
+          "orgId": { "type": ["string", "null"], "format": "uuid" },
+          "organizations": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ValuationOrganization" }
+          },
+          "reference": { "type": ["string", "null"] },
+          "totalAmount": { "type": "string" },
+          "warehouses": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ValuationWarehouse" }
+          }
+        }
       },
       "LeaveAccrualApplyResult": {
         "type": "object",
@@ -10961,6 +13452,135 @@
         "required": ["rowVersion"],
         "properties": { "rowVersion": { "type": "integer", "format": "int32" } }
       },
+      "PayDateSuggestion": {
+        "type": "object",
+        "required": ["ruleId", "label", "baseDate", "payDate"],
+        "properties": {
+          "baseDate": { "type": "string", "format": "date" },
+          "label": { "type": "string" },
+          "payDate": { "type": "string", "format": "date" },
+          "ruleId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "PaySchedule": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "effectiveMonth",
+          "day",
+          "monthOffset",
+          "adjustment",
+          "cancelled"
+        ],
+        "properties": {
+          "adjustment": { "type": "string" },
+          "cancelled": { "type": "boolean" },
+          "day": { "type": ["integer", "null"], "format": "int32" },
+          "effectiveMonth": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "label": { "type": "string" },
+          "monthOffset": { "type": "integer", "format": "int32" }
+        }
+      },
+      "PayScheduleCommand": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "requestId",
+              "orgId",
+              "previousId",
+              "effectiveMonth",
+              "label",
+              "monthOffset",
+              "day",
+              "adjustment",
+              "action"
+            ],
+            "properties": {
+              "action": { "type": "string", "enum": ["create"] },
+              "adjustment": {
+                "type": "string",
+                "pattern": "^(NONE|PREVIOUS|NEXT)$"
+              },
+              "day": {
+                "type": ["integer", "null"],
+                "format": "int32",
+                "maximum": 31,
+                "minimum": 1
+              },
+              "effectiveMonth": {
+                "type": "string",
+                "pattern": "^(19|20)[0-9]{2}-(0[1-9]|1[0-2])$"
+              },
+              "label": { "type": "string", "maxLength": 100, "minLength": 1 },
+              "monthOffset": {
+                "type": "integer",
+                "format": "int32",
+                "maximum": 1,
+                "minimum": 0
+              },
+              "orgId": { "type": "string", "format": "uuid" },
+              "previousId": { "type": ["string", "null"], "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["requestId", "orgId", "id", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["cancel"] },
+              "id": { "type": "string", "format": "uuid" },
+              "orgId": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" }
+            }
+          }
+        ]
+      },
+      "PayScheduleOrg": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "PayScheduleResult": {
+        "type": "object",
+        "required": ["id"],
+        "properties": { "id": { "type": "string", "format": "uuid" } }
+      },
+      "PayScheduleView": {
+        "type": "object",
+        "required": [
+          "today",
+          "orgId",
+          "organizations",
+          "canWrite",
+          "rules",
+          "suggestion"
+        ],
+        "properties": {
+          "canWrite": { "type": "boolean" },
+          "orgId": { "type": ["string", "null"], "format": "uuid" },
+          "organizations": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PayScheduleOrg" }
+          },
+          "rules": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PaySchedule" }
+          },
+          "suggestion": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/PayDateSuggestion" }
+            ]
+          },
+          "today": { "type": "string", "format": "date" }
+        }
+      },
       "PayrollProfile": {
         "type": "object",
         "required": [
@@ -11247,6 +13867,23 @@
             "maximum": 120,
             "minimum": 80
           }
+        }
+      },
+      "PensionRate": {
+        "type": "object",
+        "required": [
+          "employeePercent",
+          "rateFrom",
+          "limitsFrom",
+          "minimumMonthlyIncome",
+          "maximumMonthlyIncome"
+        ],
+        "properties": {
+          "employeePercent": { "type": "string" },
+          "limitsFrom": { "type": "string" },
+          "maximumMonthlyIncome": { "type": "string" },
+          "minimumMonthlyIncome": { "type": "string" },
+          "rateFrom": { "type": "string" }
         }
       },
       "PerformanceCommand": {
@@ -12715,6 +15352,56 @@
           "rowVersion": { "type": "integer", "format": "int32" }
         }
       },
+      "SocialInsuranceEstimate": {
+        "type": "object",
+        "required": [
+          "month",
+          "nationalPension",
+          "healthInsurance",
+          "longTermCare",
+          "employmentInsurance",
+          "total",
+          "basis",
+          "rates"
+        ],
+        "properties": {
+          "basis": { "$ref": "#/components/schemas/InsuranceBasis" },
+          "employmentInsurance": { "type": "string" },
+          "healthInsurance": { "type": "string" },
+          "longTermCare": { "type": "string" },
+          "month": { "type": "string" },
+          "nationalPension": { "type": "string" },
+          "rates": { "$ref": "#/components/schemas/InsuranceRates" },
+          "total": { "type": "string" }
+        }
+      },
+      "SocialInsuranceEstimateInput": {
+        "type": "object",
+        "required": [
+          "month",
+          "pensionMonthlyIncome",
+          "healthMonthlyRemuneration",
+          "employmentMonthlyRemuneration"
+        ],
+        "properties": {
+          "employmentMonthlyRemuneration": {
+            "type": ["string", "null"],
+            "pattern": "^(0|[1-9][0-9]{0,15})$"
+          },
+          "healthMonthlyRemuneration": {
+            "type": ["string", "null"],
+            "pattern": "^(0|[1-9][0-9]{0,15})$"
+          },
+          "month": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+          },
+          "pensionMonthlyIncome": {
+            "type": ["string", "null"],
+            "pattern": "^(0|[1-9][0-9]{0,15})$"
+          }
+        }
+      },
       "Status": {
         "type": "string",
         "enum": ["ADD", "EXISTS", "CONFLICT", "BLOCKED", "STALE"]
@@ -12950,6 +15637,166 @@
           "fileId": { "type": "string", "format": "uuid" },
           "scanStatus": { "type": "string" },
           "state": { "type": "string" }
+        }
+      },
+      "ValuationAccount": {
+        "type": "object",
+        "required": ["id", "code", "name", "type", "balance"],
+        "properties": {
+          "balance": { "type": "string" },
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "type": { "type": "string" }
+        }
+      },
+      "ValuationBalance": {
+        "type": "object",
+        "required": ["itemId", "warehouseId", "quantity", "amount", "unitCost"],
+        "properties": {
+          "amount": { "type": ["string", "null"] },
+          "itemId": { "type": "string", "format": "uuid" },
+          "quantity": { "type": "string" },
+          "unitCost": { "type": ["string", "null"] },
+          "warehouseId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "ValuationEntry": {
+        "type": "object",
+        "required": [
+          "movementId",
+          "entryId",
+          "itemId",
+          "warehouseId",
+          "kind",
+          "quantity",
+          "amount",
+          "reference",
+          "inputUnitCost",
+          "createdAt",
+          "journalId"
+        ],
+        "properties": {
+          "amount": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "entryId": { "type": "string", "format": "uuid" },
+          "inputUnitCost": { "type": ["string", "null"] },
+          "itemId": { "type": "string", "format": "uuid" },
+          "journalId": { "type": ["string", "null"], "format": "uuid" },
+          "kind": { "type": "string" },
+          "movementId": { "type": "string", "format": "uuid" },
+          "quantity": { "type": "string" },
+          "reference": { "type": ["string", "null"] },
+          "warehouseId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "ValuationItem": {
+        "type": "object",
+        "required": ["id", "code", "name", "unit"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "unit": { "type": "string" }
+        }
+      },
+      "ValuationOpeningJournal": {
+        "type": "object",
+        "required": ["id", "accountId", "postingDate", "amount", "number"],
+        "properties": {
+          "accountId": { "type": "string", "format": "uuid" },
+          "amount": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "number": { "type": "string" },
+          "postingDate": { "type": "string", "format": "date" }
+        }
+      },
+      "ValuationOrganization": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "ValuationWarehouse": {
+        "type": "object",
+        "required": ["id", "code", "name"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "WithholdingInputs": {
+        "type": "object",
+        "required": [
+          "taxableMonthly",
+          "familyCount",
+          "eligibleChildren",
+          "rate",
+          "regularResidentMain"
+        ],
+        "properties": {
+          "eligibleChildren": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 999,
+            "minimum": 0
+          },
+          "familyCount": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 1000,
+            "minimum": 1
+          },
+          "rate": {
+            "type": "integer",
+            "format": "int32",
+            "multipleOf": 20,
+            "maximum": 120,
+            "minimum": 80
+          },
+          "regularResidentMain": { "type": "boolean", "enum": [true] },
+          "taxableMonthly": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,13})$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WithholdingQuery": {
+        "type": "object",
+        "required": ["payDate", "inputs"],
+        "properties": {
+          "inputs": { "$ref": "#/components/schemas/WithholdingInputs" },
+          "payDate": { "type": "string", "format": "date" }
+        },
+        "additionalProperties": false
+      },
+      "WithholdingQuote": {
+        "type": "object",
+        "required": [
+          "payDate",
+          "rate",
+          "basisTax",
+          "childCredit",
+          "adjustedTax",
+          "incomeTax",
+          "effectiveFrom",
+          "sourceSha256",
+          "sourceUrl"
+        ],
+        "properties": {
+          "adjustedTax": { "type": "string" },
+          "basisTax": { "type": "string" },
+          "childCredit": { "type": "string" },
+          "effectiveFrom": { "type": "string", "format": "date" },
+          "incomeTax": { "type": "string" },
+          "payDate": { "type": "string", "format": "date" },
+          "rate": { "type": "integer", "format": "int32" },
+          "sourceSha256": { "type": "string" },
+          "sourceUrl": { "type": "string" }
         }
       },
       "WorkCalendar": {

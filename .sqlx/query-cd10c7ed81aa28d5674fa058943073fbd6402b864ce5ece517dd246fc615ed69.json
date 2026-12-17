@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id,asset_id,period,date::text AS \"date!\",amount::text AS \"amount!\",journal_id\n               FROM asset_charges WHERE asset_id=ANY($1) ORDER BY asset_id,period",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "asset_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "period",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 3,
+        "name": "date!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "amount!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "journal_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      null,
+      true
+    ]
+  },
+  "hash": "cd10c7ed81aa28d5674fa058943073fbd6402b864ce5ece517dd246fc615ed69"
+}

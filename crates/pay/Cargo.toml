@@ -12,6 +12,8 @@ async-trait = "0.1"
 ax-auth = { path = "../auth" }
 ax-kernel = { path = "../kernel" }
 ax-org = { path = "../org" }
+ax-rules = { path = "../rules" }
+ax-time = { path = "../time" }
 axum = "0.8"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

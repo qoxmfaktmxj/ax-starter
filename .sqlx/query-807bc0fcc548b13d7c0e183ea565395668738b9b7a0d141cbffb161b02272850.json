@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH opened AS (\n                INSERT INTO inventory_valuation_openings (org_id,item_id,warehouse_id,quantity,amount)\n                SELECT $1,\"itemId\",\"warehouseId\",quantity,amount FROM jsonb_to_recordset($2::jsonb)\n                  AS input(\"itemId\" uuid,\"warehouseId\" uuid,quantity numeric,amount numeric)\n                RETURNING org_id,item_id,warehouse_id,quantity,amount\n            )\n            INSERT INTO inventory_valuation_balances (org_id,item_id,warehouse_id,quantity,amount)\n            SELECT org_id,item_id,warehouse_id,quantity,amount FROM opened",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "807bc0fcc548b13d7c0e183ea565395668738b9b7a0d141cbffb161b02272850"
+}
