@@ -1,17 +1,23 @@
-use crate::AppState;
-use ax_auth::{context, policy};
+//! 입고 장부와 발주 목록은 같은 페이지 계약을 사용한다.
+use crate::order_scope;
+use ax_auth::{context, policy::permissions_for_role};
 use ax_kernel::{
-    ApiProblem,
-    actor::{Actor, Permission},
-    validate::{js_number, validation_problem},
+    ApiProblem, Config,
+    actor::Permission,
+    db::{self, db_error},
+    http::search_param,
+    validate::{Fields, js_number, validation_problem},
+    write,
 };
 use axum::{
     Json,
     extract::{RawQuery, State},
     http::HeaderMap,
-    response::{IntoResponse, Response},
 };
 use serde::Serialize;
+use serde_json::Map;
+use sqlx::PgPool;
+use std::sync::Arc;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -36,138 +42,72 @@ pub struct Register {
     has_next: bool,
 }
 
-#[utoipa::path(get, path = "/api/purchase-receipts",
+#[utoipa::path(get, path = "/api/purchase-receipts", tag = "receipts", operation_id = "list",
     security(("webSession" = []), ("desktopSession" = [])),
     params(("page" = Option<i32>, Query, minimum = 1, maximum = 100000)),
     responses((status = 200, body = Register), (status = 401, body = ApiProblem),
         (status = 403, body = ApiProblem), (status = 422, body = ApiProblem),
         (status = 500, body = ApiProblem)))]
-pub async fn list(
-    State(state): State<AppState>,
+pub(crate) async fn list(
+    State(pool): State<PgPool>,
+    State(config): State<Arc<Config>>,
     headers: HeaderMap,
     RawQuery(query): RawQuery,
-) -> Response {
-    // TS 순서: 요청 컨텍스트, page 검증, 입고 장부(apps/web/app/api/purchase-receipts/route.ts).
-    let result = async {
-        let actor = context::resolve(&state.db, &headers, &state.config).await?;
-        let page = page(query.as_deref())?;
-        read(&state.db, &actor, page).await
-    };
-    match result.await {
-        Ok(register) => Json(register).into_response(),
-        Err(problem) => problem.into_response(),
-    }
-}
-
-/// TS `receiptRegister`: 업무 계정 재확인, `purchase.order.create`, 발주 조직 범위.
-async fn read(db: &sqlx::PgPool, actor: &Actor, page: i64) -> Result<Register, ApiProblem> {
-    let mut tx = ax_kernel::db::begin(db)
-        .await
-        .map_err(|error| failed(&error))?;
+) -> Result<Json<Register>, ApiProblem> {
+    let actor = context::resolve(&pool, &headers, &config).await?;
+    let page = receipt_page(query.as_deref())?;
+    let mut tx = db::begin(&pool).await.map_err(|e| db_error(&e))?;
     sqlx::query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
         .execute(&mut *tx)
         .await
-        .map_err(|error| failed(&error))?;
-    // approvals/service.ts `approvalActor`.
-    let current = sqlx::query!(
-        "SELECT active, authz_version, role_code, data_scope, org_id FROM app_users WHERE id = $1",
-        actor.actor_id
+        .map_err(|e| db_error(&e))?;
+    let current = write::approval_actor(&mut tx, &actor, permissions_for_role).await?;
+    write::require_grant(&actor, &current, Permission::PurchaseOrderCreate)?;
+    let scope = order_scope(&current)?;
+    let mut rows = sqlx::query_file_as!(
+        Receipt,
+        "src/sql/receipts.sql",
+        scope,
+        i64::from(page - 1) * 20
     )
-    .fetch_optional(&mut *tx)
+    .fetch_all(&mut *tx)
     .await
-    .map_err(|error| failed(&error))?
-    .filter(|row| row.active != 0 && row.authz_version == actor.authz_version)
-    .ok_or_else(|| ApiProblem::forbidden("현재 업무 권한을 확인하세요."))?;
-    // approvals/service.ts `requireGrant`: 요청 시점 권한과 현재 역할 정책이 모두 허용해야 한다.
-    let grant = Permission::PurchaseOrderCreate;
-    if !(policy::can(actor, grant)
-        && policy::for_role(&current.role_code)
-            .permissions
-            .contains(&grant))
-    {
-        return Err(ApiProblem::forbidden("이 작업을 수행할 권한이 없습니다."));
-    }
-    // purchasing/service.ts `orderScope`.
-    let scope = match (current.data_scope.as_str(), current.org_id) {
-        ("ALL", _) => None,
-        ("ORG", Some(id)) => Some(id),
-        _ => return Err(ApiProblem::forbidden("발주 담당 조직이 필요합니다.")),
-    };
-    let mut rows = sqlx::query_file_as!(Receipt, "src/receipts.sql", scope, (page - 1) * 20)
-        .fetch_all(&mut *tx)
-        .await
-        .map_err(|error| failed(&error))?;
-    tx.commit().await.map_err(|error| failed(&error))?;
+    .map_err(|e| db_error(&e))?;
+    tx.commit().await.map_err(|e| db_error(&e))?;
     let has_next = rows.len() > 20;
     rows.truncate(20);
-    Ok(Register { rows, has_next })
+    Ok(Json(Register { rows, has_next }))
 }
 
-fn failed(error: &sqlx::Error) -> ApiProblem {
-    tracing::error!(%error, "receipt query failed");
-    ApiProblem::internal()
-}
-
-const MAX_PAGE: f64 = 100_000.0;
-const MAX_SAFE_INTEGER: f64 = 9_007_199_254_740_991.0;
-
-/// TS `receiptPage`: `searchParams.get("page") ?? 1`을
-/// `z.coerce.number().int().positive().max(100000)`로 검사한다(Zod 4 메시지).
-fn page(query: Option<&str>) -> Result<i64, ApiProblem> {
-    let Some(raw) = form_urlencoded::parse(query.unwrap_or_default().as_bytes())
-        .find(|(name, _)| name == "page")
-        .map(|(_, value)| value)
-    else {
+pub fn receipt_page(query: Option<&str>) -> Result<u32, ApiProblem> {
+    let Some(raw) = search_param(query, "page") else {
         return Ok(1);
     };
-    let value = js_number(&raw);
-    let mut failures = Vec::new();
-    if value.is_nan() {
-        failures.push("Invalid input: expected number, received NaN");
-    } else if value.is_infinite() {
-        failures.push(if value > 0.0 {
-            "Invalid input: expected number, received Infinity"
-        } else {
-            "Invalid input: expected number, received -Infinity"
-        });
-    } else if value.fract() != 0.0 {
-        failures.push("Invalid input: expected int, received number");
-    } else {
-        if value > MAX_SAFE_INTEGER {
-            failures.push("Too big: expected int to be <=9007199254740991");
-        }
-        if value < -MAX_SAFE_INTEGER {
-            failures.push("Too small: expected int to be >=-9007199254740991");
-        }
-        if value <= 0.0 {
-            failures.push("Too small: expected number to be >0");
-        }
-        if value > MAX_PAGE {
-            failures.push("Too big: expected number to be <=100000");
-        }
-    }
-    if failures.is_empty() {
-        // 1..=100000 안의 정수다.
-        #[allow(clippy::cast_possible_truncation)]
-        return Ok(value as i64);
-    }
-    Err(validation_problem(
-        failures
-            .into_iter()
-            .map(|message| (Vec::new(), message.to_owned())),
-    ))
+    let obj = Map::new();
+    let mut f = Fields::new(&obj);
+    let value = f.checked_positive("page", js_number(&raw), Some(100_000.));
+    f.finish(|| u32::try_from(value?).ok()).map_err(|e| {
+        let Some(issues) = e.issues.as_deref() else {
+            return e;
+        };
+        validation_problem(
+            issues
+                .iter()
+                .filter_map(|i| Some((vec![], i["message"].as_str()?.to_owned()))),
+        )
+    })
 }
 
 #[cfg(test)]
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-    use super::page;
+    use super::receipt_page as page;
 
     /// Node 24, Zod 4.6.6에서 `receiptPage`로 잰 결과.
     #[test]
     fn page_matches_zod() {
-        let ok: &[(&str, i64)] = &[
+        let ok: &[(&str, u32)] = &[
             ("", 1),
             ("other=3", 1),
             ("page=2", 2),

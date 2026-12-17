@@ -99,6 +99,12 @@ async function assertOpen(tx: ApprovalTx, id: string) {
       used.approvalId,
     );
 }
+// UUID 비교에만 DB와 같은 값을 사용한다. 서명과 검토 토큰은 입력 원문을 보존한다.
+function checkLineIds(lines: { id: string }[]) {
+  if (new Set(lines.map((line) => line.id.toLowerCase())).size !== lines.length)
+    throw invalid("중복된 품목 행입니다.");
+}
+
 export async function savePurchaseDraft(ctx: ExecutionContext, body: unknown) {
   const input = purchaseSave.parse(body);
   return approvalWrite(ctx, "purchase.save", async (tx, actor) => {
@@ -113,8 +119,7 @@ export async function savePurchaseDraft(ctx: ExecutionContext, body: unknown) {
       input.requestId,
       input,
       async () => {
-        if (new Set(input.lines.map((l) => l.id)).size !== input.lines.length)
-          throw invalid("중복된 품목 행입니다.");
+        checkLineIds(input.lines);
         if (d && "rowVersion" in input && d.rowVersion !== input.rowVersion)
           throw conflict();
         const fields = { id: drafts.id, rowVersion: drafts.rowVersion };
@@ -144,6 +149,7 @@ async function validated(
   d: typeof drafts.$inferSelect,
 ) {
   await assertOpen(tx, d.id);
+  checkLineIds(d.lines);
   const ids = d.lines.flatMap((l) => (l.itemId ? [l.itemId] : []));
   if (
     !ids.length ||

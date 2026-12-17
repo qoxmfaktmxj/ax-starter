@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.id,d.lines AS \"lines: Json<Vec<DraftLine>>\",d.row_version\n           FROM purchase_drafts d WHERE d.owner_id=$1\n             AND NOT EXISTS (SELECT 1 FROM purchase_submissions s WHERE s.draft_id=d.id)\n           ORDER BY d.updated_at DESC,d.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "lines: Json<Vec<DraftLine>>",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 2,
+        "name": "row_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "f7ae5b6dfa9f9eb7eee324ad99390e018d3f426b9ea937b0c8bd34be4c6b163c"
+}

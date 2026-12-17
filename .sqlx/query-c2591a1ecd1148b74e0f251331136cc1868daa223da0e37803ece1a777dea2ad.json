@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE purchase_orders SET confirmed_at=date_trunc('milliseconds',$2::timestamptz) WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c2591a1ecd1148b74e0f251331136cc1868daa223da0e37803ece1a777dea2ad"
+}

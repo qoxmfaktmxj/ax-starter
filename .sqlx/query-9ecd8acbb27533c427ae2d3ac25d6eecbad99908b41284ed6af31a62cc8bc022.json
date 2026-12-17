@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id,title,organization,receipt FROM approval_requests WHERE id=$1 AND kind='purchase'\n             AND status='APPROVED' AND ($2::uuid IS NULL OR org_id=$2) FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "organization",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "receipt",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "9ecd8acbb27533c427ae2d3ac25d6eecbad99908b41284ed6af31a62cc8bc022"
+}

@@ -1,4 +1,15 @@
 import { createHash, randomUUID } from "node:crypto";
+import {
+  purchaseFixture,
+  purchasePath,
+  reviewPurchase,
+  checkPurchaseCommand,
+  makeOrder,
+  fulfillOrder,
+  orderResult as issuedOrder,
+  idResult as purchaseId,
+  type PurchaseOperation,
+} from "./fixtures/purchasing";
 import { retirementCommand } from "../../packages/contracts/retirement";
 import { severanceCommand } from "../../packages/contracts/severance-workspace";
 import {
@@ -5619,5 +5630,227 @@ describe("퇴직과 퇴직금 요청 ID 인계", () => {
         for (let i = 0; i < ROUNDS; i++) await run(action, "rust", true);
       }, 120_000);
     });
+  }
+});
+
+describe("구매요청과 발주, 입고 요청 ID 인계", () => {
+  const f = purchaseFixture("HO81");
+  function prepareOrder(approvalId: string, sourceLineId: string) {
+    return makeOrder(api.via("next", f.users.buyer.client), approvalId, {
+      requestId: randomUUID(),
+      supplierId: f.suppliers[0],
+      lines: [{ sourceLineId, quantity: 3 }],
+    });
+  }
+  async function prepare(
+    operation: PurchaseOperation,
+    requestId: string,
+    mixed: boolean,
+  ) {
+    const owner = f.users.owner,
+      buyer = f.users.buyer;
+    const next = api.via("next", owner.client);
+    if (operation === "purchase.save") {
+      const draft = f.draftInput();
+      const body = { ...draft, requestId };
+      return {
+        who: owner,
+        path: purchasePath,
+        id: "",
+        body,
+        replay: body,
+        changed: { ...body, lines: [...body.lines].reverse() },
+      };
+    }
+    if (operation === "purchase.submit") {
+      const d = await f.prepare(next);
+      const id = d.draft.id.toUpperCase();
+      const upper = await reviewPurchase(next, id);
+      expect(upper.reviewToken === d.review.reviewToken).toBe(true);
+      // 같은 미상신 초안으로 두 서버의 실제 검토 토큰을 비교한다. 차이가 나도 토큰 원문을 출력하지 않는다.
+      if (mixed) {
+        const rustReview = await reviewPurchase(
+          api.via("rust", owner.client),
+          id,
+        );
+        expect(rustReview.reviewToken === d.review.reviewToken).toBe(true);
+        expect(rustReview.lines).toEqual(d.review.lines);
+        expect(rustReview.steps).toEqual(d.review.steps);
+      }
+      const body = { ...d.input, requestId };
+      return {
+        who: owner,
+        path: purchasePath + "/" + id + "/submit",
+        id,
+        body,
+        replay: body,
+        changed: { ...body, rowVersion: 2 },
+      };
+    }
+    const d = await f.approved(next);
+    const id = d.r.id.toUpperCase();
+    if (operation === "purchase.order.create") {
+      const body = {
+        requestId,
+        supplierId: f.suppliers[0].toUpperCase(),
+        lines: d.lines
+          .map((line, i) => ({ sourceLineId: line.id, quantity: i + 1 }))
+          .reverse(),
+      };
+      return {
+        who: buyer,
+        path: purchasePath + "/" + id + "/orders",
+        id,
+        body,
+        replay: { ...body, lines: [...body.lines].reverse() },
+        changed: { ...body, supplierId: f.suppliers[1] },
+      };
+    }
+    const order = await prepareOrder(id, d.lines[0].id);
+    const path = purchasePath + "/" + id + "/fulfillment";
+    if (operation === "purchase.order.confirm") {
+      // 다른 본문도 같은 결재의 유효한 발주여야 명령 조회까지 도달한다.
+      const other = await prepareOrder(id, d.lines[1].id);
+      const body = { requestId, action: "confirm", orderId: order.id };
+      return {
+        who: buyer,
+        path,
+        id,
+        body,
+        replay: body,
+        changed: { ...body, orderId: other.id },
+      };
+    }
+    await fulfillOrder(api.via("next", buyer.client), id, {
+      requestId: randomUUID(),
+      action: "confirm",
+      orderId: order.id,
+    });
+    const body = {
+      requestId,
+      action: "receive",
+      orderId: order.id,
+      sourceLineId: d.lines[0].id,
+      quantity: 2,
+      location: "  WH-A  ",
+    };
+    return {
+      who: buyer,
+      path,
+      id,
+      body,
+      replay: { ...body, location: "WH-A" },
+      changed: { ...body, quantity: 1 },
+    };
+  }
+
+  async function dbEffects(op: PurchaseOperation, actor: string) {
+    const { rows } = await db.query(
+      `with docs as (select id from approval_requests where owner_id=$1 and kind='purchase'),
+       orders as (select id,confirmed_at from purchase_orders where approval_id in (select id from docs)),
+       lines as (select quantity from purchase_order_lines where order_id in (select id from orders)),
+       receipts as (select quantity from purchase_receipts where order_id in (select id from orders))
+       select
+       (select count(*) from purchase_drafts where owner_id=$1)::int as drafts,
+       (select count(*) from docs)::int as approvals,
+       (select count(*) from approval_steps where request_id in (select id from docs))::int as steps,
+       (select count(*) from purchase_submissions where approval_id in (select id from docs))::int as submissions,
+       (select count(*) from purchase_lines where approval_id in (select id from docs))::int as items,
+       (select count(*) from orders)::int as orders,
+       (select count(*) from orders where confirmed_at is not null)::int as confirmed,
+       (select count(*) from lines)::int as lines,
+       (select coalesce(sum(quantity),0) from lines)::int as ordered,
+       (select count(*) from receipts)::int as receipts,
+       (select coalesce(sum(quantity),0) from receipts)::int as received,
+       (select count(*) from command_results where actor_id=$2 and operation=$3)::int as commands,
+       (select count(*) from audit_events where actor_id=$2 and action=$3 and outcome='SUCCESS')::int as audits`,
+      [f.users.owner.actor, actor, op],
+    );
+    return rows[0] as Record<string, number>;
+  }
+
+  async function run(op: PurchaseOperation, side: Side, sequential = false) {
+    const requestId = sequential ? randomUUID().toUpperCase() : randomUUID();
+    const { who, path, id, body, replay, changed } = await prepare(
+      op,
+      requestId,
+      side === "rust",
+    );
+    const before = await dbEffects(op, who.actor);
+    const send = (server: Side, input: unknown) =>
+      api.via(server, who.client).request("POST", path, input);
+    const [a, b] = sequential
+      ? [await send("next", body), await send(side, replay)]
+      : await Promise.all([send("next", body), send(side, body)]);
+    expect(a.status, JSON.stringify(a.body)).toBe(200);
+    expect(orgOutcome(a)).toEqual(orgOutcome(b));
+    const result =
+      op === "purchase.submit"
+        ? await checkedApproval(a.body)
+        : op === "purchase.save"
+          ? savedDraft.parse(a.body)
+          : op === "purchase.order.create"
+            ? issuedOrder.parse(a.body)
+            : purchaseId.parse(a.body);
+    expect(orgOutcome(await send(side, replay))).toEqual(orgOutcome(a));
+    expect(orgOutcome(await send(side, changed))).toEqual({
+      status: 409,
+      body: commandReused,
+    });
+    await checkPurchaseCommand(who.actor, op, id, body, result);
+    if (op === "purchase.receipt.create") {
+      const receipt = await db.query(
+        "select quantity,location,received_by from purchase_receipts where id=$1",
+        [result.id],
+      );
+      expect(receipt.rows).toEqual([
+        { quantity: 2, location: "WH-A", received_by: who.actor },
+      ]);
+    }
+    return delta(before, await dbEffects(op, who.actor));
+  }
+  for (const operation of [
+    "purchase.save",
+    "purchase.submit",
+    "purchase.order.create",
+    "purchase.order.confirm",
+    "purchase.receipt.create",
+  ] as const) {
+    let baseline: Record<string, number>;
+    it(`Next 단독 ${operation} 동일 요청, 해시와 단일 업무 효과`, async () => {
+      baseline = await run(operation, "next");
+      const submit = Number(operation === "purchase.submit");
+      const order = Number(operation === "purchase.order.create");
+      const receipt = Number(operation === "purchase.receipt.create");
+      expect(baseline).toEqual({
+        drafts: Number(operation === "purchase.save"),
+        approvals: submit,
+        steps: 2 * submit,
+        submissions: submit,
+        items: 2 * submit,
+        orders: order,
+        confirmed: Number(operation === "purchase.order.confirm"),
+        lines: 2 * order,
+        ordered: 3 * order,
+        receipts: receipt,
+        received: 2 * receipt,
+        commands: 1,
+        audits: 1,
+      });
+    });
+    it.skipIf(!onRust(purchasePath))(
+      `Next 대문자 요청을 Rust에서 재전송하는 ${operation} 인계`,
+      async () => {
+        expect(await run(operation, "rust", true)).toEqual(baseline);
+      },
+    );
+    it.skipIf(!onRust(purchasePath))(
+      `Next와 Rust 인계 ${operation} 동시 요청 ${ROUNDS}회`,
+      async () => {
+        for (let i = 0; i < ROUNDS; i++)
+          expect(await run(operation, "rust")).toEqual(baseline);
+      },
+      120000,
+    );
   }
 });

@@ -1,4 +1,3 @@
-mod receipts;
 mod state;
 
 use std::{env, net::SocketAddr, path::Path, sync::Arc};
@@ -7,16 +6,14 @@ use anyhow::{Context, bail};
 use ax_kernel::{ApiProblem, Config, layers};
 use ax_server::{migrate, seed};
 use axum::{Json, Router, http::header, response::IntoResponse, routing::get};
-use receipts::{Receipt, Register};
 use state::AppState;
 use utoipa::OpenApi;
 use utoipa_axum::router::OpenApiRouter;
 
 #[derive(OpenApi)]
 #[openapi(
-    paths(receipts::list),
     modifiers(&SessionSchemes),
-    components(schemas(Receipt, Register, ApiProblem))
+    components(schemas(ApiProblem))
 )]
 struct Contract;
 
@@ -30,6 +27,7 @@ fn modules() -> OpenApiRouter<AppState> {
         .merge(ax_org::router())
         .merge(ax_time::router())
         .merge(ax_approval::router())
+        .merge(ax_purchasing::router())
         .merge(ax_finance::router())
         .merge(ax_pay::router())
 }
@@ -139,7 +137,6 @@ async fn serve() -> anyhow::Result<()> {
     let contract = contract();
     let app = layers::standard(
         Router::new()
-            .route("/api/purchase-receipts", get(receipts::list))
             .route(
                 "/openapi.json",
                 get(move || {

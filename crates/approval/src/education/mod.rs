@@ -7,6 +7,7 @@ mod service;
 mod snapshot;
 mod submit;
 
+pub use dto::EducationSubmitCommand as SubmitCommand;
 pub use latest::{EducationCourse, EducationDraftSummary, latest_draft};
 pub(crate) use routes::router;
 pub use snapshot::{EducationSnapshot, assert_open_draft, education_snapshot};

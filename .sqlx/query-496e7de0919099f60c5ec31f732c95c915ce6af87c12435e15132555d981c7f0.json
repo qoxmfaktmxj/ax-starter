@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO purchase_order_lines(order_id,approval_id,source_line_id,quantity)\n         SELECT $1,$2,(line->>'sourceLineId')::uuid,(line->>'quantity')::int FROM jsonb_array_elements($3::jsonb) AS entries(line)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "496e7de0919099f60c5ec31f732c95c915ce6af87c12435e15132555d981c7f0"
+}

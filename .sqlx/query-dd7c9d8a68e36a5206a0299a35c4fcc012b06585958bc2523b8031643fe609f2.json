@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO purchase_lines(approval_id,source_line_id,ordinal,item_id,code,name,unit,quantity)\n         SELECT $1,(line->>'sourceLineId')::uuid,ordinal::int,(line->>'id')::uuid,line->>'code',line->>'name',\n                line->>'unit',(line->>'quantity')::int\n         FROM jsonb_array_elements($2::jsonb) WITH ORDINALITY AS entries(line,ordinal)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "dd7c9d8a68e36a5206a0299a35c4fcc012b06585958bc2523b8031643fe609f2"
+}

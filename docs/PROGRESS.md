@@ -1946,3 +1946,14 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - `command-handoff.test.ts` 기존 급여 경로 포함 전환 전 31건, 전환 후 57건 통과. 명령 19종에 혼합 동시 요청 각 20회를 포함했다. `node scripts/caddy-order.mjs`, `node scripts/lock-inventory.mjs` 통과. 재전환 후 급여, 대장, 대사, 내려받기, 퇴직, 퇴직금은 401, rust, private, no-store와 구매 신청 next를 확인했다.
 - `pnpm exec tsx scripts/rule-vectors.mjs severance severance-tax`, `pnpm migrate`, `cargo sqlx prepare --workspace -- --all-targets`, `pnpm api:generate`, `cargo deny check` 통과. Clippy 첫 실행에서 지적한 근속연수 구간 중복을 명시적인 경계로 바꿨다. `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked --no-fail-fast` 474건 통과, `pnpm check` 종료 0. `pnpm test` 1,241건(다른 worktree 포함), 현 작업 폴더 단위 시험 251건 통과.
 - `pnpm e2e` payroll-live, payroll-insurance, retirement, severance, pay-profiles, pay-schedules의 Chromium 9건 통과. ax-t77-http-583dbe, ax-t77-sqlx-583dbe의 라벨과 이름 확인 후 각각 `down --volumes --remove-orphans` 실행 및 전용 이미지 6개 제거. Phase 7 전체 Web 검증은 별도로 기록한다.
+
+## 2026-12-17 Phase 7 Web 검증
+
+- 급여와 퇴직을 포함한 `e73d6e8`에서 `./scripts/test-clients.ps1 -Stage Web` 종료 0. 전용 프로젝트 ax-check-web-263031ea05의 통합 63개 파일, API 58개 파일, Chromium 162건 통과, 1건 건너뜀.
+
+## 2026-12-17 Task 8.1 구매 이관 결과
+
+- 구매 요청, 상신, 발주, 확정, 입고와 입고 장부를 ax-purchasing에 연결했다. 기존 입고 SQL을 그대로 옮기고 Node로 이전 커밋의 `/api/purchase-receipts`, Receipt, Register OpenAPI 동일성을 확인했다. 기존 Next에 중복 UUID 시험을 실행해 검증 누락 2건을 재현했다. 행 ID는 UUID 기준으로 중복 판정하고 해시에는 원문을 유지한다.
+- 신규 SQLx 쿼리 18건은 초기 오프라인 검사에서 캐시가 없어 실패했다. 격리 DB `pnpm migrate`, `cargo sqlx prepare --workspace -- --all-targets`, `pnpm api:generate`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked --no-fail-fast` 478건 통과. `pnpm test` 1,241건(다른 worktree 포함), 현 작업 폴더 단위 251건, `pnpm check` 종료 0.
+- `pnpm test:api` 구매, 결재선, 결재함 3개 파일에서 Next, Rust 직접, Caddy 전환과 복귀 각 21건 통과. `pnpm api:diff` 각각 143, 61, 96건씩 직접과 Caddy에서 일치. `command-handoff.test.ts` 매입 청구 포함 전환 전 8건, 전환 후 18건 통과. 발주와 입고의 잔량 경합은 결재 행 잠금 대기를 확인한 뒤 해제했다.
+- `node scripts/caddy-order.mjs`, `node scripts/lock-inventory.mjs`, 재전환 후 upstream, private, no-store 검사 통과. `pnpm e2e tests/e2e/purchasing.spec.ts tests/e2e/purchase-draft-nav.spec.ts` Chromium 9건과 `node tests/integration/receipt-parity.mjs` 미인증, HR, 구매 담당자 입고 4행 및 페이지 경계 등 15개 비교 통과. ax-t81-http-53cf02와 ax-t81-sqlx-53cf02 전용 자원 확인 후 `down --volumes --remove-orphans`와 전용 이미지 6개 정리.

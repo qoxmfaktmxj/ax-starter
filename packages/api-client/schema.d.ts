@@ -1284,6 +1284,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/purchase-orders": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["purchaseOrders"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/purchase-receipts": {
     parameters: {
       query?: never;
@@ -1294,6 +1310,86 @@ export interface paths {
     get: operations["list"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/purchase-requests": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["purchaseWorkspace"];
+    put?: never;
+    post: operations["purchaseSave"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/purchase-requests/{id}/fulfillment": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["purchaseOrderFulfill"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/purchase-requests/{id}/orders": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["purchaseOrderSource"];
+    put?: never;
+    post: operations["purchaseOrderCreate"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/purchase-requests/{id}/review": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["purchaseReview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/purchase-requests/{id}/submit": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["purchaseSubmit"];
     delete?: never;
     options?: never;
     head?: never;
@@ -2247,6 +2343,14 @@ export interface components {
       /** Format: uuid */
       parentId?: string | null;
     };
+    DraftLine: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      itemId: string | null;
+      /** Format: int32 */
+      quantity: number | null;
+    };
     EducationApplicant: {
       account: string;
       employee: null | components["schemas"]["EducationEmployee"];
@@ -2928,6 +3032,32 @@ export interface components {
     };
     FinanceWorkspaceAccount: components["schemas"]["FinanceAccount"] & {
       inventoryControlled: boolean;
+    };
+    FulfillmentCommand:
+      | {
+          /** @enum {string} */
+          action: "confirm";
+          /** Format: uuid */
+          orderId: string;
+          /** Format: uuid */
+          requestId: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "receive";
+          location: string;
+          /** Format: uuid */
+          orderId: string;
+          /** Format: int32 */
+          quantity: number;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: uuid */
+          sourceLineId: string;
+        };
+    FulfillmentResult: {
+      /** Format: uuid */
+      id: string;
     };
     Health: {
       status: string;
@@ -4075,6 +4205,13 @@ export interface components {
       name: string;
       status: components["schemas"]["Status"];
     };
+    OrderCommand: {
+      lines: components["schemas"]["OrderLineInput"][];
+      /** Format: uuid */
+      requestId: string;
+      /** Format: uuid */
+      supplierId: string;
+    };
     OrderLine: {
       /** Format: int32 */
       quantity: number;
@@ -4082,6 +4219,25 @@ export interface components {
       received: number;
       /** Format: uuid */
       sourceLineId: string;
+    };
+    OrderLineInput: {
+      /** Format: int32 */
+      quantity: number;
+      /** Format: uuid */
+      sourceLineId: string;
+    };
+    OrderSource: {
+      /** Format: uuid */
+      id: string;
+      lines: components["schemas"]["OrderSourceLine"][];
+      orders: components["schemas"]["OrderView"][];
+      organization: string;
+      receipt: string;
+      title: string;
+    };
+    OrderSourceLine: components["schemas"]["PurchaseLine"] & {
+      /** Format: int64 */
+      remaining: number;
     };
     OrderView: {
       /** Format: date-time */
@@ -4093,6 +4249,11 @@ export interface components {
       lines: components["schemas"]["OrderLine"][];
       number: string;
       supplier: string;
+    };
+    OrderWorkspace: {
+      hasNext: boolean;
+      rows: components["schemas"]["PurchaseOrderSummary"][];
+      suppliers: components["schemas"]["PurchaseSupplier"][];
     };
     Org: {
       /** Format: uuid */
@@ -5124,6 +5285,40 @@ export interface components {
     };
     /** @enum {string} */
     PunchKind: "IN" | "BREAK" | "RESUME" | "OUT";
+    PurchaseDraft: {
+      /** Format: uuid */
+      id: string;
+      lines: components["schemas"]["DraftLine"][];
+      /** Format: int32 */
+      rowVersion: number;
+    };
+    PurchaseDraftCreate: {
+      lines: components["schemas"]["DraftLine"][];
+      /** Format: uuid */
+      requestId: string;
+    };
+    PurchaseDraftResult: {
+      /** Format: uuid */
+      id: string;
+      /** Format: int32 */
+      rowVersion: number;
+    };
+    PurchaseDraftUpdate: {
+      /** Format: uuid */
+      id: string;
+      lines: components["schemas"]["DraftLine"][];
+      /** Format: uuid */
+      requestId: string;
+      /** Format: int64 */
+      rowVersion: number;
+    };
+    PurchaseItem: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      unit: string;
+    };
     PurchaseLine: {
       code: string;
       /** Format: uuid */
@@ -5135,9 +5330,58 @@ export interface components {
       sourceLineId: string;
       unit: string;
     };
+    PurchaseOrder: {
+      /** Format: uuid */
+      approvalId: string;
+      /** Format: uuid */
+      id: string;
+      number: string;
+    };
+    PurchaseOrderSummary: {
+      /** Format: uuid */
+      id: string;
+      organization: string;
+      receipt: string;
+      title: string;
+    };
+    PurchaseReview: {
+      lines: components["schemas"]["PurchaseReviewLine"][];
+      reviewToken: string;
+      /** Format: int32 */
+      rowVersion: number;
+      steps: components["schemas"]["PurchaseReviewStep"][];
+    };
+    PurchaseReviewLine: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      /** Format: int32 */
+      quantity: number;
+      /** Format: uuid */
+      sourceLineId: string;
+      unit: string;
+    };
+    PurchaseReviewStep: {
+      label: string;
+      name: string;
+    };
+    PurchaseSave:
+      | components["schemas"]["PurchaseDraftCreate"]
+      | components["schemas"]["PurchaseDraftUpdate"];
     PurchaseSnapshot: {
       lines: components["schemas"]["PurchaseLine"][];
       orders: components["schemas"]["OrderView"][];
+    };
+    PurchaseSupplier: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    PurchaseWorkspace: {
+      drafts: components["schemas"]["PurchaseDraft"][];
+      items: components["schemas"]["PurchaseItem"][];
     };
     /** @description `readReceipt.parse(body)` 결과. */
     ReadReceipt: {
@@ -13807,6 +14051,59 @@ export interface operations {
       };
     };
   };
+  purchaseOrders: {
+    parameters: {
+      query?: {
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrderWorkspace"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
   list: {
     parameters: {
       query?: {
@@ -13835,6 +14132,493 @@ export interface operations {
         };
       };
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  purchaseWorkspace: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseWorkspace"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  purchaseSave: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PurchaseSave"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseDraftResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  purchaseOrderFulfill: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FulfillmentCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FulfillmentResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  purchaseOrderSource: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrderSource"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  purchaseOrderCreate: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OrderCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseOrder"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  purchaseReview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseReview"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  purchaseSubmit: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["EducationSubmitCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApprovalResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
         headers: {
           [name: string]: unknown;
         };

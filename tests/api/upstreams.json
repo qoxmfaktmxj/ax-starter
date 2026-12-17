@@ -71,6 +71,8 @@
     "/api/payroll": "rust",
     "/api/retirement": "rust",
     "/api/severance": "rust",
+    "/api/purchase-requests": "rust",
+    "/api/purchase-orders": "rust",
     "/api/auth": "rust",
     "/api/me": "rust",
     "/api/runtime-config": "rust",

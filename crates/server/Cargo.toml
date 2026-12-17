@@ -20,7 +20,6 @@ ax-pay = { path = "../pay" }
 ax-purchasing = { path = "../purchasing" }
 ax-time = { path = "../time" }
 axum = { version = "0.8", features = ["macros"] }
-form_urlencoded = "1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal"] }
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "uuid", "macros"] }
 serde = { version = "1", features = ["derive"] }

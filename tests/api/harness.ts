@@ -101,6 +101,39 @@ async function recordApproval(value: unknown): Promise<unknown> {
     approvalNumbers.set(value.id, approvalNumbers.size + 1);
   return { ...value, receipt: `<approval#${approvalNumbers.get(value.id)}>` };
 }
+const orderNumbers = new Map<string, number>();
+
+// 입고 행의 id는 입고 ID다. 주문과 연결해 발주번호를 검증한다.
+async function recordOrderNumbers(
+  value: unknown,
+  receiptRows = false,
+): Promise<unknown> {
+  if (!value || typeof value !== "object") return value;
+  if (Array.isArray(value)) {
+    const result = [];
+    for (const row of value)
+      result.push(await recordOrderNumbers(row, receiptRows));
+    return result;
+  }
+  const record = { ...value } as Record<string, unknown>;
+  for (const name of ["rows", "orders", "purchase"]) {
+    if (record[name])
+      record[name] = await recordOrderNumbers(record[name], receiptRows);
+  }
+  if (!("number" in record)) return record;
+  const { rows } = await db.query(
+    receiptRows
+      ? "select o.id,o.number from purchase_orders o join purchase_receipts r on r.order_id=o.id where r.id=$1"
+      : "select id,number from purchase_orders where id=$1",
+    [record.id],
+  );
+  expect(rows).toHaveLength(1);
+  const { id, number } = rows[0];
+  expect(record.number).toBe(documentNumber("purchaseOrder", number));
+  if (!orderNumbers.has(id)) orderNumbers.set(id, orderNumbers.size + 1);
+  return { ...record, number: "<purchaseOrder#" + orderNumbers.get(id) + ">" };
+}
+
 const journals = new Map<string, number>();
 
 // 전표 순번은 롤백해도 증가한다. 전표와 원장의 번호를 각각 실제 전표와 대조한다.
@@ -334,11 +367,18 @@ export class Client {
         body = recordReview(pathname, body, true);
       }
     }
-    if (
-      res.status === 200 &&
-      (form || /^\/api\/approvals(?:\/|$)/.test(pathname))
-    ) {
-      body = await recordApproval(body);
+    const approval = /^\/api\/approvals(?:\/|$)/.test(pathname);
+    const orders = /^\/api\/purchase-requests\/[^/]+\/orders$/.test(pathname);
+    const receipts = pathname === "/api/purchase-receipts";
+    if (res.status === 200) {
+      if (form || approval || orders || pathname === "/api/purchase-orders")
+        body = await recordApproval(body);
+      if (
+        orders ||
+        receipts ||
+        (approval && method === "GET" && pathname !== "/api/approvals")
+      )
+        body = await recordOrderNumbers(body, receipts);
     }
     if (
       res.status === 200 &&

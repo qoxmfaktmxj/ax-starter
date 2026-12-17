@@ -8057,6 +8057,68 @@
         "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
     },
+    "/api/purchase-orders": {
+      "get": {
+        "tags": ["purchasing"],
+        "operationId": "purchaseOrders",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100000,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OrderWorkspace" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/purchase-receipts": {
       "get": {
         "tags": ["receipts"],
@@ -8092,6 +8154,523 @@
             }
           },
           "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/purchase-requests": {
+      "get": {
+        "tags": ["purchasing"],
+        "operationId": "purchaseWorkspace",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PurchaseWorkspace" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["purchasing"],
+        "operationId": "purchaseSave",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PurchaseSave" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PurchaseDraftResult" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/purchase-requests/{id}/fulfillment": {
+      "post": {
+        "tags": ["purchasing"],
+        "operationId": "purchaseOrderFulfill",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/FulfillmentCommand" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FulfillmentResult" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/purchase-requests/{id}/orders": {
+      "get": {
+        "tags": ["purchasing"],
+        "operationId": "purchaseOrderSource",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OrderSource" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["purchasing"],
+        "operationId": "purchaseOrderCreate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OrderCommand" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PurchaseOrder" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/purchase-requests/{id}/review": {
+      "get": {
+        "tags": ["purchasing"],
+        "operationId": "purchaseReview",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PurchaseReview" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/purchase-requests/{id}/submit": {
+      "post": {
+        "tags": ["purchasing"],
+        "operationId": "purchaseSubmit",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EducationSubmitCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApprovalResult" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
             "description": "",
             "content": {
               "application/json": {
@@ -10679,6 +11258,21 @@
           "parentId": { "type": ["string", "null"], "format": "uuid" }
         }
       },
+      "DraftLine": {
+        "type": "object",
+        "required": ["id", "itemId", "quantity"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "itemId": { "type": ["string", "null"], "format": "uuid" },
+          "quantity": {
+            "type": ["integer", "null"],
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": 1
+          }
+        },
+        "additionalProperties": false
+      },
       "EducationApplicant": {
         "type": "object",
         "required": ["account", "employee"],
@@ -12029,6 +12623,48 @@
             "properties": { "inventoryControlled": { "type": "boolean" } }
           }
         ]
+      },
+      "FulfillmentCommand": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["orderId", "requestId", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["confirm"] },
+              "orderId": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "orderId",
+              "requestId",
+              "sourceLineId",
+              "quantity",
+              "location",
+              "action"
+            ],
+            "properties": {
+              "action": { "type": "string", "enum": ["receive"] },
+              "location": { "type": "string", "maxLength": 80, "minLength": 1 },
+              "orderId": { "type": "string", "format": "uuid" },
+              "quantity": {
+                "type": "integer",
+                "format": "int32",
+                "maximum": 2147483647,
+                "minimum": 1
+              },
+              "requestId": { "type": "string", "format": "uuid" },
+              "sourceLineId": { "type": "string", "format": "uuid" }
+            }
+          }
+        ]
+      },
+      "FulfillmentResult": {
+        "type": "object",
+        "required": ["id"],
+        "properties": { "id": { "type": "string", "format": "uuid" } }
       },
       "Health": {
         "type": "object",
@@ -14194,6 +14830,21 @@
           "status": { "$ref": "#/components/schemas/Status" }
         }
       },
+      "OrderCommand": {
+        "type": "object",
+        "required": ["requestId", "supplierId", "lines"],
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OrderLineInput" },
+            "maxItems": 100,
+            "minItems": 1
+          },
+          "requestId": { "type": "string", "format": "uuid" },
+          "supplierId": { "type": "string", "format": "uuid" }
+        },
+        "additionalProperties": false
+      },
       "OrderLine": {
         "type": "object",
         "required": ["sourceLineId", "quantity", "received"],
@@ -14202,6 +14853,57 @@
           "received": { "type": "integer", "format": "int32" },
           "sourceLineId": { "type": "string", "format": "uuid" }
         }
+      },
+      "OrderLineInput": {
+        "type": "object",
+        "required": ["sourceLineId", "quantity"],
+        "properties": {
+          "quantity": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": 1
+          },
+          "sourceLineId": { "type": "string", "format": "uuid" }
+        },
+        "additionalProperties": false
+      },
+      "OrderSource": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "organization",
+          "receipt",
+          "orders",
+          "lines"
+        ],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "lines": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OrderSourceLine" }
+          },
+          "orders": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OrderView" }
+          },
+          "organization": { "type": "string" },
+          "receipt": { "type": "string" },
+          "title": { "type": "string" }
+        }
+      },
+      "OrderSourceLine": {
+        "allOf": [
+          { "$ref": "#/components/schemas/PurchaseLine" },
+          {
+            "type": "object",
+            "required": ["remaining"],
+            "properties": {
+              "remaining": { "type": "integer", "format": "int64" }
+            }
+          }
+        ]
       },
       "OrderView": {
         "type": "object",
@@ -14223,6 +14925,21 @@
           },
           "number": { "type": "string" },
           "supplier": { "type": "string" }
+        }
+      },
+      "OrderWorkspace": {
+        "type": "object",
+        "required": ["rows", "hasNext", "suppliers"],
+        "properties": {
+          "hasNext": { "type": "boolean" },
+          "rows": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PurchaseOrderSummary" }
+          },
+          "suppliers": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PurchaseSupplier" }
+          }
         }
       },
       "Org": {
@@ -16225,6 +16942,64 @@
         "type": "string",
         "enum": ["IN", "BREAK", "RESUME", "OUT"]
       },
+      "PurchaseDraft": {
+        "type": "object",
+        "required": ["id", "lines", "rowVersion"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "lines": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/DraftLine" }
+          },
+          "rowVersion": { "type": "integer", "format": "int32" }
+        }
+      },
+      "PurchaseDraftCreate": {
+        "type": "object",
+        "required": ["requestId", "lines"],
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/DraftLine" },
+            "maxItems": 100
+          },
+          "requestId": { "type": "string", "format": "uuid" }
+        },
+        "additionalProperties": false
+      },
+      "PurchaseDraftResult": {
+        "type": "object",
+        "required": ["id", "rowVersion"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int32" }
+        }
+      },
+      "PurchaseDraftUpdate": {
+        "type": "object",
+        "required": ["requestId", "lines", "id", "rowVersion"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "lines": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/DraftLine" },
+            "maxItems": 100
+          },
+          "requestId": { "type": "string", "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int64", "minimum": 1 }
+        },
+        "additionalProperties": false
+      },
+      "PurchaseItem": {
+        "type": "object",
+        "required": ["id", "code", "name", "unit"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "unit": { "type": "string" }
+        }
+      },
       "PurchaseLine": {
         "type": "object",
         "required": ["sourceLineId", "id", "code", "name", "unit", "quantity"],
@@ -16237,6 +17012,67 @@
           "unit": { "type": "string" }
         }
       },
+      "PurchaseOrder": {
+        "type": "object",
+        "required": ["id", "number", "approvalId"],
+        "properties": {
+          "approvalId": { "type": "string", "format": "uuid" },
+          "id": { "type": "string", "format": "uuid" },
+          "number": { "type": "string" }
+        }
+      },
+      "PurchaseOrderSummary": {
+        "type": "object",
+        "required": ["id", "title", "receipt", "organization"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "organization": { "type": "string" },
+          "receipt": { "type": "string" },
+          "title": { "type": "string" }
+        }
+      },
+      "PurchaseReview": {
+        "type": "object",
+        "required": ["steps", "lines", "rowVersion", "reviewToken"],
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PurchaseReviewLine" }
+          },
+          "reviewToken": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "steps": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PurchaseReviewStep" }
+          }
+        }
+      },
+      "PurchaseReviewLine": {
+        "type": "object",
+        "required": ["sourceLineId", "id", "name", "code", "unit", "quantity"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "quantity": { "type": "integer", "format": "int32" },
+          "sourceLineId": { "type": "string", "format": "uuid" },
+          "unit": { "type": "string" }
+        }
+      },
+      "PurchaseReviewStep": {
+        "type": "object",
+        "required": ["label", "name"],
+        "properties": {
+          "label": { "type": "string" },
+          "name": { "type": "string" }
+        }
+      },
+      "PurchaseSave": {
+        "oneOf": [
+          { "$ref": "#/components/schemas/PurchaseDraftCreate" },
+          { "$ref": "#/components/schemas/PurchaseDraftUpdate" }
+        ]
+      },
       "PurchaseSnapshot": {
         "type": "object",
         "required": ["lines", "orders"],
@@ -16248,6 +17084,29 @@
           "orders": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/OrderView" }
+          }
+        }
+      },
+      "PurchaseSupplier": {
+        "type": "object",
+        "required": ["id", "name", "code"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "PurchaseWorkspace": {
+        "type": "object",
+        "required": ["items", "drafts"],
+        "properties": {
+          "drafts": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PurchaseDraft" }
+          },
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PurchaseItem" }
           }
         }
       },

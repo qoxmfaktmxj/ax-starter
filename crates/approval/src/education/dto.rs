@@ -106,7 +106,7 @@ impl EducationRequestSave {
 
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct EducationSubmitCommand {
+pub struct EducationSubmitCommand {
     #[schema(format = Uuid)]
     pub request_id: String,
     #[schema(minimum = 1)]
