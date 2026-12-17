@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO sales_return_lines(return_id,item_id,original_movement_id,invoice_id,quantity,cost)\n             VALUES ($1,$2,$3,$4,$5::text::numeric,$6::text::numeric)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "63341e360c675026ecc29dfe598eea8c04d553ce97a6e12702a89968c1bc6615"
+}

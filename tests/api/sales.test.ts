@@ -215,11 +215,13 @@ it("영업 기회 상태와 담당자를 한 번만 변경하고 이전 버전�
   }
 });
 
-it("종료된 기회를 견적할 수 없고 유효 견적은 한 번만 주문으로 전환한다", async () => {
+it("종료된 기회를 견적할 수 없고 견적-주문-납품-청구까지 전표와 미결 채권을 확인한다", async () => {
   const client = target(await api.as("sales-manager"));
   const customerId = randomUUID(),
     sourceId = randomUUID(),
-    itemId = randomUUID();
+    itemId = randomUUID(),
+    warehouseId = randomUUID(),
+    entryId = randomUUID();
   const keys: string[] = [];
   function key() {
     const id = randomUUID();
@@ -301,15 +303,119 @@ it("종료된 기회를 견적할 수 없고 유효 견적은 한 번만 주문�
       salesCommand.parse(order),
       first,
     );
-    const { rows } = await db.query(
+    const { rows: orderRows } = await db.query(
       "select id,total::text from sales_documents where source_id=$1",
       [result.id],
     );
-    expect(rows).toEqual([{ id: first.id, total: "3600" }]);
+    expect(orderRows).toEqual([{ id: first.id, total: "3600" }]);
+    await db.query(
+      "insert into manufacturing_warehouses(id,org_id,code,name) values ($1,$2,'API84_W','출고 시험 창고')",
+      [warehouseId, org],
+    );
+    const delivery = {
+      requestId: key(),
+      action: "delivery",
+      orgId: org,
+      sourceId: first.id,
+      warehouseId,
+    };
+    await expect(command(delivery)).rejects.toMatchObject({
+      status: 409,
+      code: "MANUFACTURING_CONFLICT",
+    });
+    expect(
+      (
+        await db.query("select id from sales_documents where source_id=$1", [
+          first.id,
+        ])
+      ).rows,
+    ).toEqual([]);
+    await db.query(
+      "insert into stock_entries(id,org_id,kind) values ($1,$2,'RECEIPT')",
+      [entryId, org],
+    );
+    await db.query(
+      "insert into stock_movements(entry_id,item_id,warehouse_id,quantity) values ($1,$2,$3,5)",
+      [entryId, itemId, warehouseId],
+    );
+    const delivered = z
+      .strictObject({
+        id: z.uuid(),
+        number: z.string().regex(/^DN-[0-9]{8,}$/),
+      })
+      .parse(await command(delivery));
+    expect(await command(delivery)).toEqual(delivered);
+    await expectCommand(
+      seller,
+      "sales.delivery",
+      delivery.requestId,
+      salesCommand.parse(delivery),
+      delivered,
+    );
+    const moves = await db.query(
+      "select m.quantity::text from stock_movements m join stock_entries e on e.id=m.entry_id where e.sales_delivery_id=$1",
+      [delivered.id],
+    );
+    expect(moves.rows).toEqual([{ quantity: "-3.000000" }]);
+    const invoice = {
+      requestId: key(),
+      action: "invoice",
+      orgId: org,
+      sourceId: delivered.id,
+    };
+    const billed = z
+      .strictObject({
+        id: z.uuid(),
+        number: z.string().regex(/^SI-[0-9]{8,}$/),
+      })
+      .parse(await command(invoice));
+    expect(await command(invoice)).toEqual(billed);
+    await expectCommand(
+      seller,
+      "sales.invoice",
+      invoice.requestId,
+      salesCommand.parse(invoice),
+      billed,
+    );
+    const ledger = await db.query(
+      "select a.code,l.debit::text,l.credit::text from finance_ledger_entries l join finance_accounts a on a.id=l.account_id where l.journal_id=$1 order by l.ordinal",
+      [billed.id],
+    );
+    expect(ledger.rows).toEqual([
+      { code: "1100", debit: "3600", credit: "0" },
+      { code: "4100", debit: "0", credit: "3600" },
+    ]);
+    const open = await db.query(
+      "select amount::text,reference from finance_open_items where id=$1",
+      [billed.id],
+    );
+    expect(open.rows).toEqual([{ amount: "3600", reference: billed.number }]);
   } finally {
     const { rows } = await db.query(
-      "delete from command_results where actor_id=$1 and idempotency_key=any($2) returning result->>'id' as id",
+      "delete from command_results where actor_id=$1 and idempotency_key=any($2) returning operation,result->>'id' as id",
       [seller, keys],
+    );
+    const invoices = rows
+      .filter((r) => r.operation === "sales.invoice")
+      .map((r) => r.id);
+    await db.query("delete from finance_open_items where id=any($1)", [
+      invoices,
+    ]);
+    await db.query(
+      "delete from finance_ledger_entries where journal_id=any($1)",
+      [invoices],
+    );
+    await db.query("delete from finance_journals where id=any($1)", [invoices]);
+    const deliveryIds = rows
+      .filter((r) => r.operation === "sales.delivery")
+      .map((r) => r.id);
+    await db.query(
+      "delete from stock_movements where entry_id in (select id from stock_entries where id=$1 or sales_delivery_id=any($2))",
+      [entryId, deliveryIds],
+    );
+    await db.query(
+      "delete from stock_entries where id=$1 or sales_delivery_id=any($2)",
+      [entryId, deliveryIds],
     );
     await db.query("delete from sales_opportunities where document_id=$1", [
       sourceId,
@@ -319,6 +425,69 @@ it("종료된 기회를 견적할 수 없고 유효 견적은 한 번만 주문�
       [seller, [sourceId, ...rows.map((r) => r.id)]],
     );
     await db.query("delete from manufacturing_items where id=$1", [itemId]);
+    await db.query("delete from manufacturing_warehouses where id=$1", [
+      warehouseId,
+    ]);
     await db.query("delete from sales_customers where id=$1", [customerId]);
   }
+});
+
+it("판매 목록을 기회 단계와 페이지 필터로 조회하고 ORG 범위 계정의 타 조직과 미소속 계정을 차단한다", async () => {
+  const client = target(await api.as("sales-manager"));
+  const otherOrg = "22222222-2222-4222-8222-222222222222";
+  const get = (params: Record<string, string>) =>
+    request(
+      client,
+      root + "?" + new URLSearchParams({ orgId: org, ...params }),
+    );
+  const result = z
+    .strictObject({
+      orgId: z.uuid(),
+      organizations: z.array(z.object({ id: z.uuid(), name: z.string() })),
+      customers: z.array(
+        z.object({ id: z.uuid(), code: z.string(), name: z.string() }),
+      ),
+      employees: z.array(
+        z.object({ id: z.uuid(), name: z.string(), employeeNo: z.string() }),
+      ),
+      items: z.array(
+        z.object({
+          id: z.uuid(),
+          code: z.string(),
+          name: z.string(),
+          unit: z.string(),
+        }),
+      ),
+      warehouses: z.array(
+        z.object({ id: z.uuid(), code: z.string(), name: z.string() }),
+      ),
+      documents: z.array(z.object({ id: z.uuid(), kind: z.string() })),
+      hasNext: z.boolean(),
+    })
+    .parse(await get({}));
+  expect(result.orgId).toBe(org);
+  for (const stage of ["ALL", "OPEN", "LOST", "QUOTED"] as const) {
+    const filtered = z
+      .strictObject({
+        documents: z.array(z.object({ id: z.uuid(), kind: z.string() })),
+        hasNext: z.boolean(),
+      })
+      .passthrough()
+      .parse(await get({ opportunity: stage }));
+    expect(filtered.documents.every((d) => d.kind === "opportunity")).toBe(
+      true,
+    );
+  }
+  await expect(get({ page: "0" })).rejects.toMatchObject({
+    ...invalid,
+    issues: [{ path: ["page"] }],
+  });
+  await expect(
+    request(client, root + "?" + new URLSearchParams({ orgId: otherOrg })),
+  ).rejects.toMatchObject(missing);
+  const orgClient = target(await api.as("org-manager"));
+  await expect(request(orgClient, root)).rejects.toMatchObject({
+    status: 403,
+    code: "FORBIDDEN",
+  });
 });

@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.id,m.item_id,m.quantity::text AS \"quantity!\",v.amount::text AS \"amount?\"\n           FROM stock_movements m JOIN stock_entries e ON e.id=m.entry_id\n           LEFT JOIN inventory_valuation_movements v ON v.movement_id=m.id\n           WHERE e.org_id=$1 AND e.sales_delivery_id=$2 AND e.kind='SALES_ISSUE'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "item_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "quantity!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "amount?",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "e3acb0607ed709c8d963ebb7d75abe71ab99639b4216e96a0916c142057a7643"
+}

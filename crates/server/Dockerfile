@@ -12,6 +12,7 @@ COPY crates/org crates/org
 COPY crates/pay crates/pay
 COPY crates/purchasing crates/purchasing
 COPY crates/rules crates/rules
+COPY crates/sales crates/sales
 COPY crates/server crates/server
 COPY crates/time crates/time
 ENV SQLX_OFFLINE=true

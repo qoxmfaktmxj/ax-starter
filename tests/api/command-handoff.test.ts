@@ -169,6 +169,8 @@ import {
   db,
   expectUpstream,
 } from "./harness";
+import { salesCommand } from "../../packages/contracts/sales";
+import { salesTaxInvoiceCommand } from "../../packages/contracts/sales-tax-invoice";
 import upstreams from "./upstreams.json";
 
 // 멱등 명령 인계(모듈 계획 0.6절 (6)). 전환 중에는 같은 요청 ID가 Next와 Rust를 오갈 수 있다.
@@ -6576,6 +6578,670 @@ describe("견적과 구매 반품 요청 ID 인계", () => {
       async () => {
         for (let i = 0; i < ROUNDS; i++)
           expect(await run(action, "rust")).toEqual(baseline);
+      },
+      120000,
+    );
+  }
+});
+
+describe("판매와 세금계산서 요청 ID 인계", () => {
+  const SALES_PATH = "/api/sales";
+  const TAX_PATH = "/api/sales/tax-invoices";
+  const SALES_SELLER = "b39fe2e5-d523-4a11-95e0-d748e089de03";
+  const SALES_ORG = "11111111-1111-4111-8111-111111111111";
+
+  type SalesAction =
+    | "customer"
+    | "opportunity"
+    | "opportunity.update"
+    | "quotation"
+    | "order"
+    | "delivery"
+    | "invoice"
+    | "return"
+    | "taxInvoice.create"
+    | "taxInvoice.amend"
+    | "taxInvoice.issue"
+    | "taxInvoice.transmit"
+    | "taxInvoice.cancel";
+
+  function salesOperation(action: SalesAction): string {
+    if (action === "opportunity.update") return "sales.opportunity.update";
+    if (action.startsWith("taxInvoice.")) return "sales." + action;
+    return "sales." + action;
+  }
+  function salesActionPath(action: SalesAction): string {
+    if (action.startsWith("taxInvoice.")) return TAX_PATH;
+    return SALES_PATH;
+  }
+
+  let salesClientBase: Client;
+  let sharedCustomerId: string;
+  let sharedItemId: string;
+  let sharedWarehouseId: string;
+
+  beforeAll(async () => {
+    salesClientBase = await api.as("sales-manager");
+    sharedCustomerId = randomUUID();
+    sharedItemId = randomUUID();
+    sharedWarehouseId = randomUUID();
+    await db.query(
+      "insert into sales_customers(id,org_id,code,name,created_by) values ($1,$2,'HO_SHC','인계 거래처',$3)",
+      [sharedCustomerId, SALES_ORG, SALES_SELLER],
+    );
+    await db.query(
+      "insert into manufacturing_items(id,org_id,code,name,unit) values ($1,$2,'HO_SHI','인계 품목','EA')",
+      [sharedItemId, SALES_ORG],
+    );
+    await db.query(
+      "insert into manufacturing_warehouses(id,org_id,code,name) values ($1,$2,'HO_SHW','인계 창고')",
+      [sharedWarehouseId, SALES_ORG],
+    );
+  });
+
+  afterAll(async () => {
+    await db.query(
+      "delete from sales_tax_invoices where invoice_id in (select id from sales_documents where org_id=$1 and created_by=$2)",
+      [SALES_ORG, SALES_SELLER],
+    );
+    const { rows: invIds } = await db.query(
+      "select id from sales_documents where org_id=$1 and kind='invoice' and created_by=$2",
+      [SALES_ORG, SALES_SELLER],
+    );
+    const invoiceIds = invIds.map((r: { id: string }) => r.id);
+    if (invoiceIds.length) {
+      await db.query("delete from finance_open_items where id=any($1)", [
+        invoiceIds,
+      ]);
+      await db.query(
+        "delete from finance_ledger_entries where journal_id=any($1)",
+        [invoiceIds],
+      );
+      await db.query("delete from finance_journals where id=any($1)", [
+        invoiceIds,
+      ]);
+    }
+    const { rows: retRows } = await db.query(
+      "select r.id,r.stock_entry_id from sales_returns r where r.org_id=$1 and r.created_by=$2",
+      [SALES_ORG, SALES_SELLER],
+    );
+    if (retRows.length) {
+      const retIds = retRows.map((r: { id: string }) => r.id);
+      const entryIds = retRows.flatMap(
+        (r: { stock_entry_id: string | null }) =>
+          r.stock_entry_id ? [r.stock_entry_id] : [],
+      );
+      await db.query("delete from sales_return_lines where return_id=any($1)", [
+        retIds,
+      ]);
+      await db.query("delete from sales_returns where id=any($1)", [retIds]);
+      if (entryIds.length) {
+        await db.query("delete from stock_movements where entry_id=any($1)", [
+          entryIds,
+        ]);
+        await db.query("delete from stock_entries where id=any($1)", [
+          entryIds,
+        ]);
+      }
+    }
+    const { rows: delRows } = await db.query(
+      "select id from sales_documents where org_id=$1 and kind='delivery' and created_by=$2",
+      [SALES_ORG, SALES_SELLER],
+    );
+    if (delRows.length) {
+      const delIds = delRows.map((r: { id: string }) => r.id);
+      await db.query(
+        "delete from stock_movements where entry_id in (select id from stock_entries where sales_delivery_id=any($1))",
+        [delIds],
+      );
+      await db.query(
+        "delete from stock_entries where sales_delivery_id=any($1)",
+        [delIds],
+      );
+    }
+    await db.query(
+      "delete from stock_movements where entry_id in (select id from stock_entries where org_id=$1 and kind='RECEIPT' and id in (select entry_id from stock_movements where item_id=$2 and warehouse_id=$3))",
+      [SALES_ORG, sharedItemId, sharedWarehouseId],
+    );
+    await db.query(
+      "delete from stock_entries where org_id=$1 and kind='RECEIPT' and id in (select entry_id from stock_movements where item_id=$2 and warehouse_id=$3)",
+      [SALES_ORG, sharedItemId, sharedWarehouseId],
+    );
+    await db.query(
+      "delete from command_results where actor_id=$1 and operation like 'sales.%'",
+      [SALES_SELLER],
+    );
+    await db.query(
+      "delete from sales_opportunities where document_id in (select id from sales_documents where org_id=$1 and created_by=$2)",
+      [SALES_ORG, SALES_SELLER],
+    );
+    await db.query(
+      "delete from sales_documents where org_id=$1 and created_by=$2",
+      [SALES_ORG, SALES_SELLER],
+    );
+    await db.query("delete from manufacturing_warehouses where id=$1", [
+      sharedWarehouseId,
+    ]);
+    await db.query("delete from manufacturing_items where id=$1", [
+      sharedItemId,
+    ]);
+    await db.query("delete from sales_customers where id=$1", [
+      sharedCustomerId,
+    ]);
+  });
+
+  async function buildChain(upTo: SalesAction): Promise<{
+    customerId: string;
+    opportunityId?: string;
+    quotationId?: string;
+    orderId?: string;
+    deliveryId?: string;
+    invoiceId?: string;
+    stockEntryId?: string;
+  }> {
+    const next = api.via("next", salesClientBase);
+    const send = (body: unknown) => next.request("POST", SALES_PATH, body);
+
+    if (upTo === "customer") return { customerId: sharedCustomerId };
+
+    const opportunityRes = await send({
+      requestId: randomUUID(),
+      action: "opportunity",
+      orgId: SALES_ORG,
+      customerId: sharedCustomerId,
+      ownerId: "00000000-0000-4000-8000-000000000001",
+      title: "인계 기회 " + randomUUID().slice(0, 8),
+    });
+    if (opportunityRes.status !== 200) throw new Error("opportunity failed");
+    const opportunityId = (opportunityRes.body as { id: string }).id;
+
+    if (upTo === "opportunity" || upTo === "opportunity.update")
+      return { customerId: sharedCustomerId, opportunityId };
+
+    const quotationRes = await send({
+      requestId: randomUUID(),
+      action: "quotation",
+      orgId: SALES_ORG,
+      sourceId: opportunityId,
+      lines: [{ itemId: sharedItemId, quantity: "3", unitPrice: "1000" }],
+    });
+    if (quotationRes.status !== 200) throw new Error("quotation failed");
+    const quotationId = (quotationRes.body as { id: string }).id;
+    if (upTo === "quotation")
+      return { customerId: sharedCustomerId, opportunityId, quotationId };
+
+    const orderRes = await send({
+      requestId: randomUUID(),
+      action: "order",
+      orgId: SALES_ORG,
+      sourceId: quotationId,
+    });
+    if (orderRes.status !== 200) throw new Error("order failed");
+    const orderId = (orderRes.body as { id: string }).id;
+    if (upTo === "order")
+      return {
+        customerId: sharedCustomerId,
+        opportunityId,
+        quotationId,
+        orderId,
+      };
+
+    const entryId = randomUUID();
+    await db.query(
+      "insert into stock_entries(id,org_id,kind) values ($1,$2,'RECEIPT')",
+      [entryId, SALES_ORG],
+    );
+    await db.query(
+      "insert into stock_movements(entry_id,item_id,warehouse_id,quantity) values ($1,$2,$3,10)",
+      [entryId, sharedItemId, sharedWarehouseId],
+    );
+
+    const deliveryRes = await send({
+      requestId: randomUUID(),
+      action: "delivery",
+      orgId: SALES_ORG,
+      sourceId: orderId,
+      warehouseId: sharedWarehouseId,
+    });
+    if (deliveryRes.status !== 200) throw new Error("delivery failed");
+    const deliveryId = (deliveryRes.body as { id: string }).id;
+    if (upTo === "delivery" || upTo === "return")
+      return {
+        customerId: sharedCustomerId,
+        opportunityId,
+        quotationId,
+        orderId,
+        deliveryId,
+        stockEntryId: entryId,
+      };
+
+    const invoiceRes = await send({
+      requestId: randomUUID(),
+      action: "invoice",
+      orgId: SALES_ORG,
+      sourceId: deliveryId,
+    });
+    if (invoiceRes.status !== 200) throw new Error("invoice failed");
+    const invoiceId = (invoiceRes.body as { id: string }).id;
+    return {
+      customerId: sharedCustomerId,
+      opportunityId,
+      quotationId,
+      orderId,
+      deliveryId,
+      invoiceId,
+      stockEntryId: entryId,
+    };
+  }
+
+  async function prepareSales(
+    action: SalesAction,
+    requestId: string,
+  ): Promise<{
+    path: string;
+    body: unknown;
+    replay: unknown;
+    changed: unknown;
+  }> {
+    if (action === "customer") {
+      const body = salesCommand.parse({
+        requestId,
+        action: "customer",
+        orgId: SALES_ORG,
+        code: "HO_CUS_" + randomUUID().slice(0, 6),
+        name: "인계 신규 거래처",
+      });
+      return {
+        path: SALES_PATH,
+        body,
+        replay: body,
+        changed: { ...body, name: "변경된 거래처" },
+      };
+    }
+
+    if (action === "opportunity") {
+      const body = salesCommand.parse({
+        requestId,
+        action: "opportunity",
+        orgId: SALES_ORG,
+        customerId: sharedCustomerId,
+        ownerId: "00000000-0000-4000-8000-000000000001",
+        title: "인계 기회 " + randomUUID().slice(0, 8),
+      });
+      return {
+        path: SALES_PATH,
+        body,
+        replay: body,
+        changed: { ...body, title: "변경 제목" },
+      };
+    }
+
+    if (action === "opportunity.update") {
+      const { opportunityId } = await buildChain("opportunity");
+      const body = salesCommand.parse({
+        requestId,
+        action: "opportunity.update",
+        orgId: SALES_ORG,
+        sourceId: opportunityId!,
+        ownerId: "00000000-0000-4000-8000-000000000001",
+        stage: "OPEN",
+        lossReason: "",
+        rowVersion: 1,
+      });
+      return {
+        path: SALES_PATH,
+        body,
+        replay: body,
+        changed: { ...body, stage: "LOST", lossReason: "미선정" },
+      };
+    }
+
+    if (action === "quotation") {
+      const { opportunityId } = await buildChain("opportunity");
+      const body = salesCommand.parse({
+        requestId,
+        action: "quotation",
+        orgId: SALES_ORG,
+        sourceId: opportunityId!,
+        lines: [{ itemId: sharedItemId, quantity: "3", unitPrice: "1000" }],
+      });
+      return {
+        path: SALES_PATH,
+        body,
+        replay: body,
+        changed: {
+          ...body,
+          lines: [{ itemId: sharedItemId, quantity: "1", unitPrice: "1000" }],
+        },
+      };
+    }
+
+    if (action === "order") {
+      const { quotationId } = await buildChain("quotation");
+      const body = salesCommand.parse({
+        requestId,
+        action: "order",
+        orgId: SALES_ORG,
+        sourceId: quotationId!,
+      });
+      return {
+        path: SALES_PATH,
+        body,
+        replay: body,
+        changed: { ...body, sourceId: randomUUID() },
+      };
+    }
+
+    if (action === "delivery") {
+      const { orderId } = await buildChain("order");
+      const entryId = randomUUID();
+      await db.query(
+        "insert into stock_entries(id,org_id,kind) values ($1,$2,'RECEIPT')",
+        [entryId, SALES_ORG],
+      );
+      await db.query(
+        "insert into stock_movements(entry_id,item_id,warehouse_id,quantity) values ($1,$2,$3,10)",
+        [entryId, sharedItemId, sharedWarehouseId],
+      );
+      const body = salesCommand.parse({
+        requestId,
+        action: "delivery",
+        orgId: SALES_ORG,
+        sourceId: orderId!,
+        warehouseId: sharedWarehouseId,
+      });
+      return {
+        path: SALES_PATH,
+        body,
+        replay: body,
+        changed: { ...body, sourceId: randomUUID() },
+      };
+    }
+
+    if (action === "invoice") {
+      const { deliveryId } = await buildChain("delivery");
+      const body = salesCommand.parse({
+        requestId,
+        action: "invoice",
+        orgId: SALES_ORG,
+        sourceId: deliveryId!,
+      });
+      return {
+        path: SALES_PATH,
+        body,
+        replay: body,
+        changed: { ...body, sourceId: randomUUID() },
+      };
+    }
+
+    if (action === "return") {
+      const { deliveryId } = await buildChain("return");
+      const body = salesCommand.parse({
+        requestId,
+        action: "return",
+        orgId: SALES_ORG,
+        sourceId: deliveryId!,
+        warehouseId: sharedWarehouseId,
+        reason: "인계 반품",
+        lines: [{ itemId: sharedItemId, quantity: "1", invoiceId: null }],
+      });
+      return {
+        path: SALES_PATH,
+        body,
+        replay: body,
+        changed: { ...body, reason: "다른 반품 사유" },
+      };
+    }
+
+    const { invoiceId } = await buildChain("invoice");
+
+    if (action === "taxInvoice.create") {
+      const body = salesTaxInvoiceCommand.parse({
+        requestId,
+        action: "create",
+        orgId: SALES_ORG,
+        invoiceId: invoiceId!,
+        issueDate: "2026-06-01",
+        buyer: {
+          registrationNo: "1234567890",
+          name: "인계 매입처",
+          representative: "인계 대표",
+          address: "인계시 인계로 1",
+        },
+      });
+      return {
+        path: TAX_PATH,
+        body,
+        replay: body,
+        changed: { ...body, issueDate: "2026-06-02" },
+      };
+    }
+
+    const { rows: taxRows } = await db.query(
+      "select id,row_version from sales_tax_invoices where invoice_id=$1 and status='DRAFT' order by created_at limit 1",
+      [invoiceId],
+    );
+    let taxId: string;
+    let taxVersion: number;
+    if (taxRows.length) {
+      taxId = (taxRows[0] as { id: string }).id;
+      taxVersion = (taxRows[0] as { row_version: number }).row_version;
+    } else {
+      const createRes = await api
+        .via("next", salesClientBase)
+        .request("POST", TAX_PATH, {
+          requestId: randomUUID(),
+          action: "create",
+          orgId: SALES_ORG,
+          invoiceId: invoiceId!,
+          issueDate: "2026-06-01",
+          buyer: {
+            registrationNo: "1234567890",
+            name: "인계 매입처",
+            representative: "인계 대표",
+            address: "인계시 인계로 1",
+          },
+        });
+      taxId = (createRes.body as { id: string }).id;
+      taxVersion = 1;
+    }
+
+    if (action === "taxInvoice.amend") {
+      await db.query(
+        "update sales_tax_invoices set status='ISSUED',row_version=row_version+1 where id=$1 and status='DRAFT'",
+        [taxId],
+      );
+      const body = salesTaxInvoiceCommand.parse({
+        requestId,
+        action: "amend",
+        orgId: SALES_ORG,
+        originalId: taxId,
+        reason: "CONTRACT_CANCEL",
+        issueDate: "2026-07-01",
+      });
+      return {
+        path: TAX_PATH,
+        body,
+        replay: body,
+        changed: { ...body, issueDate: "2026-07-02" },
+      };
+    }
+
+    if (action === "taxInvoice.issue") {
+      const body = salesTaxInvoiceCommand.parse({
+        requestId,
+        action: "issue",
+        orgId: SALES_ORG,
+        id: taxId,
+        rowVersion: taxVersion,
+      });
+      return {
+        path: TAX_PATH,
+        body,
+        replay: body,
+        changed: { ...body, rowVersion: taxVersion + 100 },
+      };
+    }
+
+    await db.query(
+      "update sales_tax_invoices set status='ISSUED',row_version=row_version+1 where id=$1 and status!='ISSUED'",
+      [taxId],
+    );
+    const { rows: issuedRows } = await db.query(
+      "select row_version from sales_tax_invoices where id=$1",
+      [taxId],
+    );
+    const issuedVersion = (issuedRows[0] as { row_version: number })
+      .row_version;
+
+    if (action === "taxInvoice.transmit") {
+      const body = salesTaxInvoiceCommand.parse({
+        requestId,
+        action: "transmit",
+        orgId: SALES_ORG,
+        id: taxId,
+        rowVersion: issuedVersion,
+        approvalNo: "20260601-10000000-00000001",
+      });
+      return {
+        path: TAX_PATH,
+        body,
+        replay: body,
+        changed: { ...body, approvalNo: "20260601-10000000-00000002" },
+      };
+    }
+
+    if (action === "taxInvoice.cancel") {
+      const { rows: draftRows } = await db.query(
+        "select id,row_version from sales_tax_invoices where invoice_id=$1 and status='DRAFT' order by created_at limit 1",
+        [invoiceId],
+      );
+      let draftId: string;
+      let draftVersion: number;
+      if (draftRows.length) {
+        draftId = (draftRows[0] as { id: string }).id;
+        draftVersion = (draftRows[0] as { row_version: number }).row_version;
+      } else {
+        const amendRes = await api
+          .via("next", salesClientBase)
+          .request("POST", TAX_PATH, {
+            requestId: randomUUID(),
+            action: "amend",
+            orgId: SALES_ORG,
+            originalId: taxId,
+            reason: "CONTRACT_CANCEL",
+            issueDate: "2026-08-01",
+          });
+        draftId = (amendRes.body as { id: string }).id;
+        draftVersion = 1;
+      }
+      const body = salesTaxInvoiceCommand.parse({
+        requestId,
+        action: "cancel",
+        orgId: SALES_ORG,
+        id: draftId,
+        rowVersion: draftVersion,
+      });
+      return {
+        path: TAX_PATH,
+        body,
+        replay: body,
+        changed: { ...body, rowVersion: draftVersion + 100 },
+      };
+    }
+
+    throw new Error("unknown action: " + action);
+  }
+
+  async function salesEffects(action: SalesAction) {
+    const operation = salesOperation(action);
+    const { rows } = await db.query(
+      `select
+         (select count(*) from sales_customers where org_id=$1 and created_by=$2)::int as customers,
+         (select count(*) from sales_documents where org_id=$1 and created_by=$2)::int as documents,
+         (select count(*) from sales_opportunities opp join sales_documents d on d.id=opp.document_id where d.org_id=$1 and d.created_by=$2)::int as opportunities,
+         (select count(*) from sales_returns where org_id=$1 and created_by=$2)::int as returns,
+         (select count(*) from sales_tax_invoices ti join sales_documents d on d.id=ti.invoice_id where d.org_id=$1 and d.created_by=$2)::int as "taxInvoices",
+         (select count(*) from finance_open_items oi join sales_documents d on d.id=oi.id where d.org_id=$1 and d.created_by=$2)::int as "openItems",
+         (select count(*) from command_results where actor_id=$2 and operation=$3)::int as commands,
+         (select count(*) from audit_events where actor_id=$2 and action=$3 and outcome='SUCCESS')::int as audits`,
+      [SALES_ORG, SALES_SELLER, operation],
+    );
+    return rows[0] as Record<string, number>;
+  }
+
+  async function runSales(action: SalesAction, side: Side, sequential = false) {
+    const requestId = sequential ? randomUUID().toUpperCase() : randomUUID();
+    const { path, body, replay, changed } = await prepareSales(
+      action,
+      requestId,
+    );
+    const before = await salesEffects(action);
+    const send = (target: Side, input: unknown) =>
+      api.via(target, salesClientBase).request("POST", path, input);
+    const [a, b] = sequential
+      ? [await send("next", body), await send(side, replay)]
+      : await Promise.all([send("next", body), send(side, body)]);
+    expect(a.status, JSON.stringify(a.body)).toBe(200);
+    expect(orgOutcome(b)).toEqual(orgOutcome(a));
+    expect(orgOutcome(await send(side, replay))).toEqual(orgOutcome(a));
+    expect(orgOutcome(await send(side, changed))).toEqual({
+      status: 409,
+      body: commandReused,
+    });
+    return delta(before, await salesEffects(action));
+  }
+
+  const salesActions: SalesAction[] = [
+    "customer",
+    "opportunity",
+    "opportunity.update",
+    "quotation",
+    "order",
+    "delivery",
+    "invoice",
+    "return",
+    "taxInvoice.create",
+    "taxInvoice.amend",
+    "taxInvoice.issue",
+    "taxInvoice.transmit",
+    "taxInvoice.cancel",
+  ];
+
+  for (const action of salesActions) {
+    let baseline: Record<string, number>;
+    const operation = salesOperation(action);
+    it(`Next 단독 ${operation} 명령 해시와 단일 업무 효과`, async () => {
+      baseline = await runSales(action, "next");
+      expect(baseline.commands).toBe(1);
+      expect(baseline.audits).toBe(1);
+      if (action === "customer") expect(baseline.customers).toBe(1);
+      if (action === "opportunity") {
+        expect(baseline.documents).toBe(1);
+        expect(baseline.opportunities).toBe(1);
+      }
+      if (
+        action === "quotation" ||
+        action === "order" ||
+        action === "delivery" ||
+        action === "invoice"
+      )
+        expect(baseline.documents).toBe(1);
+      if (action === "return") expect(baseline.returns).toBe(1);
+      if (action === "taxInvoice.create") expect(baseline.taxInvoices).toBe(1);
+      if (action === "invoice") expect(baseline.openItems).toBe(1);
+    });
+    it.skipIf(!onRust(salesActionPath(action)))(
+      `Next 대문자 요청 ID를 Rust로 인계하는 ${operation}`,
+      async () => {
+        expect(await runSales(action, "rust", true)).toEqual(baseline);
+      },
+    );
+    it.skipIf(!onRust(salesActionPath(action)))(
+      `Next와 Rust 인계 ${operation} 동시 요청 ${ROUNDS}회`,
+      async () => {
+        for (let i = 0; i < ROUNDS; i++)
+          expect(await runSales(action, "rust")).toEqual(baseline);
       },
       120000,
     );

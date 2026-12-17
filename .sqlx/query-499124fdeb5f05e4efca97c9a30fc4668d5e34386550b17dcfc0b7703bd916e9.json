@@ -1,0 +1,126 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.id,d.number,d.kind,d.customer_id,d.customer_name,d.title,\n             d.lines AS \"lines: Json<Vec<SalesLine>>\",d.total::text AS \"total!\",d.warehouse_id,d.created_at,\n             p.kind AS \"source_kind?\",p.number AS \"source_number?\",n.kind AS \"next_kind?\",\n             o.owner_id AS \"owner_id?\",o.stage AS \"stage?\",o.loss_reason AS \"loss_reason?\",\n             o.row_version AS \"row_version?\",e.name AS \"owner?\"\n           FROM sales_documents d\n           LEFT JOIN sales_documents p ON p.id=d.source_id\n           LEFT JOIN sales_documents n ON n.source_id=d.id AND n.kind='quotation'\n           LEFT JOIN sales_opportunities o ON o.document_id=d.id\n           LEFT JOIN employees e ON e.id=o.owner_id\n           WHERE d.org_id=$1\n             AND ($2::text IS NULL OR d.kind='opportunity')\n             AND ($2::text IS DISTINCT FROM 'QUOTED' OR n.kind='quotation')\n             AND (coalesce($2::text,'') NOT IN ('OPEN','LOST') OR (o.stage=$2::text AND n.id IS NULL))\n           ORDER BY d.number DESC LIMIT 31 OFFSET $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "kind",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "customer_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "customer_name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "title",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "lines: Json<Vec<SalesLine>>",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 7,
+        "name": "total!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "warehouse_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 9,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 10,
+        "name": "source_kind?",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 11,
+        "name": "source_number?",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 12,
+        "name": "next_kind?",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 13,
+        "name": "owner_id?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 14,
+        "name": "stage?",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 15,
+        "name": "loss_reason?",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 16,
+        "name": "row_version?",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 17,
+        "name": "owner?",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "499124fdeb5f05e4efca97c9a30fc4668d5e34386550b17dcfc0b7703bd916e9"
+}

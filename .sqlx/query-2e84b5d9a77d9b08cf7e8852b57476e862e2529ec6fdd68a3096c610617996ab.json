@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT c.amount::text AS \"amount!\",t.id AS \"linked?\"\n                           FROM finance_customer_credits c\n                           LEFT JOIN sales_tax_invoices t ON t.credit_id=c.id AND t.status<>'CANCELLED'\n                           WHERE c.id=$1 AND c.invoice_id=$2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "amount!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "linked?",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      false
+    ]
+  },
+  "hash": "2e84b5d9a77d9b08cf7e8852b57476e862e2529ec6fdd68a3096c610617996ab"
+}

@@ -18,6 +18,7 @@ ax-ops = { path = "../ops" }
 ax-org = { path = "../org" }
 ax-pay = { path = "../pay" }
 ax-purchasing = { path = "../purchasing" }
+ax-sales = { path = "../sales" }
 ax-time = { path = "../time" }
 axum = { version = "0.8", features = ["macros"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal"] }

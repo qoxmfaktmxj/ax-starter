@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id FROM sales_tax_invoices\n                 WHERE invoice_id=$1 AND original_id IS NULL AND status<>'CANCELLED' LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "6b582ef726afa255798040e09da7a336af45cb289b947dd0ac27d536546c39c2"
+}

@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.delivery_id,l.item_id,l.quantity::text AS \"quantity!\"\n           FROM sales_return_lines l JOIN sales_returns r ON r.id=l.return_id\n           WHERE r.org_id=$1 AND r.delivery_id=ANY($2) AND l.invoice_id IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "delivery_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "item_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "quantity!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "5d7120b875c103dc2fa5f77463d73b0a3a3bca8df06c2f4024a44dbcde90bc59"
+}

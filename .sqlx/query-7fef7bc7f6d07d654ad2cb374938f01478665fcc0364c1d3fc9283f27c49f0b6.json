@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO sales_returns(org_id,delivery_id,warehouse_id,reason,stock_entry_id,created_by,created_at)\n         VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id,number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "7fef7bc7f6d07d654ad2cb374938f01478665fcc0364c1d3fc9283f27c49f0b6"
+}

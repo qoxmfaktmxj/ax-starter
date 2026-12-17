@@ -202,7 +202,7 @@ fn metadata(f: &mut Fields<'_>, obj: &Map<String, Value>) -> Option<LotMetadata>
     })
 }
 
-fn allocation<'a>(f: &mut Fields<'a>, obj: &'a Map<String, Value>) -> Option<LotAllocation> {
+pub fn allocation<'a>(f: &mut Fields<'a>, obj: &'a Map<String, Value>) -> Option<LotAllocation> {
     let item_id = f.uuid("itemId");
     let warehouse_id = f.uuid("warehouseId");
     let direction = f.one_of("direction", &["IN", "OUT"]);
@@ -313,7 +313,7 @@ fn operation(f: &mut Fields<'_>, _: &Map<String, Value>) -> Option<Operation> {
     })
 }
 
-fn list<'a, T>(
+pub fn list<'a, T>(
     f: &mut Fields<'a>,
     key: &str,
     min: usize,

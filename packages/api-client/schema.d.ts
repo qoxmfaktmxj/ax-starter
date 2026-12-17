@@ -1572,6 +1572,54 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/sales": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["salesWorkspace"];
+    put?: never;
+    post: operations["salesCommand"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/sales/returns": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["salesReturnWorkspace"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/sales/tax-invoices": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["salesTaxInvoiceWorkspace"];
+    put?: never;
+    post: operations["salesTaxInvoiceCommand"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/severance": {
     parameters: {
       query?: never;
@@ -6243,6 +6291,39 @@ export interface components {
       rowVersion: number;
       status: string;
     };
+    ReturnBalance: {
+      code: string;
+      delivered: string;
+      invoices: components["schemas"]["ReturnInvoice"][];
+      /** Format: uuid */
+      itemId: string;
+      lots: components["schemas"]["ReturnLotOption"][];
+      name: string;
+      returnable: string;
+      returned: string;
+      unbilled: string;
+      unit: string;
+    };
+    ReturnHistory: {
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: uuid */
+      id: string;
+      lines: components["schemas"]["ReturnHistoryLine"][];
+      number: string;
+      reason: string;
+      /** Format: uuid */
+      warehouseId: string;
+    };
+    ReturnHistoryLine: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      invoiceId: string | null;
+      /** Format: uuid */
+      itemId: string;
+      quantity: string;
+    };
     ReturnInvoice: {
       /** Format: uuid */
       id: string;
@@ -6250,6 +6331,12 @@ export interface components {
       unitPrice: string;
     };
     ReturnLot: {
+      /** Format: uuid */
+      lotId: string;
+      quantity: string;
+    };
+    ReturnLotOption: {
+      code: string;
       /** Format: uuid */
       lotId: string;
       quantity: string;
@@ -6472,6 +6559,148 @@ export interface components {
       amount: string;
       reference: string;
       version: string;
+    };
+    SalesCustomer: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    SalesDocument: {
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: uuid */
+      customerId: string;
+      customerName: string;
+      /** Format: uuid */
+      id: string;
+      kind: string;
+      lines: components["schemas"]["SalesLine"][];
+      nextNumber: string | null;
+      nextNumbers: string[];
+      number: string;
+      pipeline: null | components["schemas"]["SalesPipeline"];
+      remainingLines: components["schemas"]["SalesLine"][];
+      sourceNumber: string | null;
+      title: string;
+      total: string;
+      /** Format: uuid */
+      warehouseId: string | null;
+    };
+    SalesEmployee: {
+      employeeNo: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    SalesItem: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      unit: string;
+    };
+    SalesLine: {
+      code: string;
+      /** Format: uuid */
+      itemId: string;
+      name: string;
+      quantity: string;
+      unit: string;
+      unitPrice: string;
+    };
+    SalesOrganization: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    SalesPipeline: {
+      lossReason: string;
+      owner: string;
+      /** Format: uuid */
+      ownerId: string;
+      /** Format: int32 */
+      rowVersion: number;
+      stage: string;
+    };
+    SalesResult: {
+      /** Format: uuid */
+      id: string;
+      number: string;
+    };
+    SalesReturnWorkspace: {
+      lines: components["schemas"]["ReturnBalance"][];
+      returns: components["schemas"]["ReturnHistory"][];
+    };
+    SalesTaxInvoice: {
+      approvalNo: string;
+      buyer: components["schemas"]["TaxInvoiceBuyer"];
+      /** Format: uuid */
+      creditId: string | null;
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      invoiceId: string;
+      /** Format: date */
+      issueDate: string;
+      number: string;
+      /** Format: uuid */
+      originalId: string | null;
+      /** Format: date */
+      originalIssueDate: string | null;
+      originalNumber: string | null;
+      reason: string | null;
+      /** Format: int32 */
+      rowVersion: number;
+      status: string;
+      supplyAmount: string;
+      totalAmount: string;
+      vatAmount: string;
+    };
+    SalesTaxInvoiceRow: {
+      creditedSupply: string;
+      customerName: string;
+      /** Format: int32 */
+      draftCount: number;
+      expectedSupply: string;
+      expectedVat: string;
+      /** Format: date */
+      invoiceDate: string;
+      /** Format: uuid */
+      invoiceId: string;
+      invoiceNumber: string;
+      invoiceSupply: string;
+      issuedSupply: string;
+      issuedVat: string;
+      status: string;
+      supplyDifference: string;
+      vatDifference: string;
+    };
+    SalesTaxInvoiceWorkspace: {
+      credits: components["schemas"]["TaxInvoiceCredit"][];
+      hasNext: boolean;
+      invoices: components["schemas"]["SalesTaxInvoiceRow"][];
+      /** Format: uuid */
+      orgId: string | null;
+      organizations: components["schemas"]["SalesOrganization"][];
+      taxInvoices: components["schemas"]["SalesTaxInvoice"][];
+    };
+    SalesWarehouse: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    SalesWorkspace: {
+      customers: components["schemas"]["SalesCustomer"][];
+      documents: components["schemas"]["SalesDocument"][];
+      employees: components["schemas"]["SalesEmployee"][];
+      hasNext: boolean;
+      items: components["schemas"]["SalesItem"][];
+      /** Format: uuid */
+      orgId: string | null;
+      organizations: components["schemas"]["SalesOrganization"][];
+      warehouses: components["schemas"]["SalesWarehouse"][];
     };
     SaveInsuranceNotice: {
       adjustments: components["schemas"]["PayrollInsuranceAdjustment"][];
@@ -6743,6 +6972,23 @@ export interface components {
     };
     /** @enum {string} */
     Status: "ADD" | "EXISTS" | "CONFLICT" | "BLOCKED" | "STALE";
+    TaxInvoiceBuyer: {
+      address: string;
+      name: string;
+      registrationNo: string;
+      representative: string;
+    };
+    TaxInvoiceCredit: {
+      amount: string;
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      invoiceId: string;
+      /** Format: uuid */
+      linkedTaxInvoiceId: string | null;
+      /** Format: date */
+      postingDate: string;
+    };
     TeamAttendance: {
       /** Format: date */
       date: string;
@@ -16458,6 +16704,360 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["RuntimeConfig"];
+        };
+      };
+    };
+  };
+  salesWorkspace: {
+    parameters: {
+      query?: {
+        orgId?: string;
+        page?: number;
+        opportunity?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SalesWorkspace"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  salesCommand: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": unknown;
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SalesResult"];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  salesReturnWorkspace: {
+    parameters: {
+      query: {
+        orgId: string;
+        deliveryId: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SalesReturnWorkspace"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  salesTaxInvoiceWorkspace: {
+    parameters: {
+      query?: {
+        orgId?: string;
+        page?: number;
+        mismatch?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SalesTaxInvoiceWorkspace"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  salesTaxInvoiceCommand: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": unknown;
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SalesResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
         };
       };
     };

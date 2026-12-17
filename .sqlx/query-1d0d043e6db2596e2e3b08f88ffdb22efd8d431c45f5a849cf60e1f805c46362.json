@@ -1,0 +1,43 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO sales_documents(org_id,created_by,kind,source_id,customer_id,customer_name,title,lines,total,warehouse_id)\n         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::text::numeric,$10)\n         ON CONFLICT DO NOTHING RETURNING id,number,created_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Varchar",
+        "Uuid",
+        "Uuid",
+        "Varchar",
+        "Varchar",
+        "Jsonb",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "1d0d043e6db2596e2e3b08f88ffdb22efd8d431c45f5a849cf60e1f805c46362"
+}

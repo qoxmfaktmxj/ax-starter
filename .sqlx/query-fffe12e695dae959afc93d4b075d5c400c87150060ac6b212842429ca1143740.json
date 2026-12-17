@@ -1,0 +1,67 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH credit_sums AS (\n             SELECT invoice_id,sum(amount) AS supply,sum(floor(amount/10)) AS vat\n             FROM finance_customer_credits GROUP BY invoice_id),\n           tax_sums AS (\n             SELECT invoice_id,\n               coalesce(sum(supply_amount) FILTER (WHERE status IN ('ISSUED','TRANSMITTED')),0) AS supply,\n               coalesce(sum(vat_amount) FILTER (WHERE status IN ('ISSUED','TRANSMITTED')),0) AS vat,\n               (count(*) FILTER (WHERE status='DRAFT'))::int AS drafts\n             FROM sales_tax_invoices GROUP BY invoice_id)\n           SELECT d.id,d.number,d.customer_name,d.total::text AS \"total!\",j.posting_date,\n             (coalesce(t.supply,0))::text AS \"issued_supply!\",(coalesce(t.vat,0))::text AS \"issued_vat!\",\n             coalesce(t.drafts,0) AS \"drafts!\"\n           FROM sales_documents d JOIN finance_journals j ON j.id=d.id\n           LEFT JOIN credit_sums c ON c.invoice_id=d.id\n           LEFT JOIN tax_sums t ON t.invoice_id=d.id\n           WHERE d.org_id=$1 AND d.kind='invoice'\n             AND (NOT $2::bool OR (coalesce(t.supply,0) <> d.total - coalesce(c.supply,0)\n               OR coalesce(t.vat,0) <> floor(d.total/10) - coalesce(c.vat,0)))\n           ORDER BY d.number DESC LIMIT $3 OFFSET $4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "customer_name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "total!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "posting_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 5,
+        "name": "issued_supply!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "issued_vat!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "drafts!",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "fffe12e695dae959afc93d4b075d5c400c87150060ac6b212842429ca1143740"
+}

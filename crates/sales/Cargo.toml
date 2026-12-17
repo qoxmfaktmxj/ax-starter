@@ -1,0 +1,23 @@
+[package]
+name = "ax-sales"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+ax-auth = { path = "../auth" }
+ax-finance = { path = "../finance" }
+ax-kernel = { path = "../kernel" }
+ax-ops = { path = "../ops" }
+ax-rules = { path = "../rules" }
+axum = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "uuid", "time", "json", "macros"] }
+time = "0.3"
+utoipa = { version = "5", features = ["uuid"] }
+utoipa-axum = "0.2"
+uuid = { version = "1", features = ["serde"] }

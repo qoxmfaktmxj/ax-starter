@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id AS header_id,r.number,r.warehouse_id,r.reason,r.created_at,\n             l.id AS line_id,l.item_id,l.invoice_id,l.quantity::text AS \"quantity!\"\n           FROM sales_returns r JOIN sales_return_lines l ON l.return_id=r.id\n           WHERE r.org_id=$1 AND r.delivery_id=$2 ORDER BY r.number DESC,l.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "header_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "warehouse_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "reason",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 5,
+        "name": "line_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "item_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 7,
+        "name": "invoice_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 8,
+        "name": "quantity!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "83ca10efa0645b75ded3f3192e627683153817e18b3233349d7a3218c4f8dcb0"
+}

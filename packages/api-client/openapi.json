@@ -9954,6 +9954,406 @@
         }
       }
     },
+    "/api/sales": {
+      "get": {
+        "tags": ["sales"],
+        "operationId": "salesWorkspace",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 10000,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "opportunity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(ALL|OPEN|LOST|QUOTED)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SalesWorkspace" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["sales"],
+        "operationId": "salesCommand",
+        "requestBody": {
+          "content": { "application/json": { "schema": {} } },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SalesResult" }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/sales/returns": {
+      "get": {
+        "tags": ["sales"],
+        "operationId": "salesReturnWorkspace",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "deliveryId",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesReturnWorkspace"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/sales/tax-invoices": {
+      "get": {
+        "tags": ["sales"],
+        "operationId": "salesTaxInvoiceWorkspace",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 10000,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "mismatch",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "pattern": "^1$" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesTaxInvoiceWorkspace"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["sales"],
+        "operationId": "salesTaxInvoiceCommand",
+        "requestBody": {
+          "content": { "application/json": { "schema": {} } },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SalesResult" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/severance": {
       "get": {
         "tags": ["severance"],
@@ -19104,6 +19504,71 @@
           }
         }
       },
+      "ReturnBalance": {
+        "type": "object",
+        "required": [
+          "itemId",
+          "code",
+          "name",
+          "unit",
+          "delivered",
+          "returned",
+          "returnable",
+          "unbilled",
+          "invoices",
+          "lots"
+        ],
+        "properties": {
+          "code": { "type": "string" },
+          "delivered": { "type": "string" },
+          "invoices": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReturnInvoice" }
+          },
+          "itemId": { "type": "string", "format": "uuid" },
+          "lots": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReturnLotOption" }
+          },
+          "name": { "type": "string" },
+          "returnable": { "type": "string" },
+          "returned": { "type": "string" },
+          "unbilled": { "type": "string" },
+          "unit": { "type": "string" }
+        }
+      },
+      "ReturnHistory": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "warehouseId",
+          "reason",
+          "createdAt",
+          "lines"
+        ],
+        "properties": {
+          "createdAt": { "type": "string", "format": "date-time" },
+          "id": { "type": "string", "format": "uuid" },
+          "lines": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReturnHistoryLine" }
+          },
+          "number": { "type": "string" },
+          "reason": { "type": "string" },
+          "warehouseId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "ReturnHistoryLine": {
+        "type": "object",
+        "required": ["id", "itemId", "invoiceId", "quantity"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "invoiceId": { "type": ["string", "null"], "format": "uuid" },
+          "itemId": { "type": "string", "format": "uuid" },
+          "quantity": { "type": "string" }
+        }
+      },
       "ReturnInvoice": {
         "type": "object",
         "required": ["id", "reference", "unitPrice"],
@@ -19124,6 +19589,15 @@
           }
         },
         "additionalProperties": false
+      },
+      "ReturnLotOption": {
+        "type": "object",
+        "required": ["lotId", "code", "quantity"],
+        "properties": {
+          "code": { "type": "string" },
+          "lotId": { "type": "string", "format": "uuid" },
+          "quantity": { "type": "string" }
+        }
       },
       "ReturnReceipt": {
         "type": "object",
@@ -19564,6 +20038,302 @@
           "amount": { "type": "string" },
           "reference": { "type": "string" },
           "version": { "type": "string" }
+        }
+      },
+      "SalesCustomer": {
+        "type": "object",
+        "required": ["id", "code", "name"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "SalesDocument": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "kind",
+          "customerId",
+          "customerName",
+          "title",
+          "lines",
+          "total",
+          "warehouseId",
+          "createdAt",
+          "sourceNumber",
+          "nextNumber",
+          "nextNumbers",
+          "remainingLines",
+          "pipeline"
+        ],
+        "properties": {
+          "createdAt": { "type": "string", "format": "date-time" },
+          "customerId": { "type": "string", "format": "uuid" },
+          "customerName": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "kind": {
+            "type": "string",
+            "pattern": "^(opportunity|quotation|order|delivery|invoice)$"
+          },
+          "lines": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SalesLine" }
+          },
+          "nextNumber": { "type": ["string", "null"] },
+          "nextNumbers": { "type": "array", "items": { "type": "string" } },
+          "number": { "type": "string" },
+          "pipeline": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/SalesPipeline" }
+            ]
+          },
+          "remainingLines": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SalesLine" }
+          },
+          "sourceNumber": { "type": ["string", "null"] },
+          "title": { "type": "string" },
+          "total": { "type": "string" },
+          "warehouseId": { "type": ["string", "null"], "format": "uuid" }
+        }
+      },
+      "SalesEmployee": {
+        "type": "object",
+        "required": ["id", "name", "employeeNo"],
+        "properties": {
+          "employeeNo": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "SalesItem": {
+        "type": "object",
+        "required": ["id", "code", "name", "unit"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "unit": { "type": "string" }
+        }
+      },
+      "SalesLine": {
+        "type": "object",
+        "required": ["itemId", "code", "name", "unit", "quantity", "unitPrice"],
+        "properties": {
+          "code": { "type": "string" },
+          "itemId": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "quantity": { "type": "string" },
+          "unit": { "type": "string" },
+          "unitPrice": { "type": "string" }
+        }
+      },
+      "SalesOrganization": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "SalesPipeline": {
+        "type": "object",
+        "required": ["ownerId", "owner", "stage", "lossReason", "rowVersion"],
+        "properties": {
+          "lossReason": { "type": "string" },
+          "owner": { "type": "string" },
+          "ownerId": { "type": "string", "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "stage": { "type": "string", "pattern": "^(OPEN|LOST|QUOTED)$" }
+        }
+      },
+      "SalesResult": {
+        "type": "object",
+        "required": ["id", "number"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "number": { "type": "string" }
+        }
+      },
+      "SalesReturnWorkspace": {
+        "type": "object",
+        "required": ["lines", "returns"],
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReturnBalance" }
+          },
+          "returns": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReturnHistory" }
+          }
+        }
+      },
+      "SalesTaxInvoice": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "invoiceId",
+          "originalId",
+          "originalNumber",
+          "originalIssueDate",
+          "reason",
+          "creditId",
+          "status",
+          "issueDate",
+          "supplyAmount",
+          "vatAmount",
+          "totalAmount",
+          "buyer",
+          "approvalNo",
+          "rowVersion"
+        ],
+        "properties": {
+          "approvalNo": { "type": "string" },
+          "buyer": { "$ref": "#/components/schemas/TaxInvoiceBuyer" },
+          "creditId": { "type": ["string", "null"], "format": "uuid" },
+          "id": { "type": "string", "format": "uuid" },
+          "invoiceId": { "type": "string", "format": "uuid" },
+          "issueDate": { "type": "string", "format": "date" },
+          "number": { "type": "string" },
+          "originalId": { "type": ["string", "null"], "format": "uuid" },
+          "originalIssueDate": { "type": ["string", "null"], "format": "date" },
+          "originalNumber": { "type": ["string", "null"] },
+          "reason": {
+            "type": ["string", "null"],
+            "pattern": "^(RETURN|CONTRACT_CANCEL|PRICE_CHANGE|ERROR_CORRECTION)$"
+          },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "status": {
+            "type": "string",
+            "pattern": "^(DRAFT|ISSUED|TRANSMITTED|CANCELLED)$"
+          },
+          "supplyAmount": { "type": "string" },
+          "totalAmount": { "type": "string" },
+          "vatAmount": { "type": "string" }
+        }
+      },
+      "SalesTaxInvoiceRow": {
+        "type": "object",
+        "required": [
+          "invoiceId",
+          "invoiceNumber",
+          "customerName",
+          "invoiceDate",
+          "invoiceSupply",
+          "creditedSupply",
+          "expectedSupply",
+          "expectedVat",
+          "issuedSupply",
+          "issuedVat",
+          "draftCount",
+          "supplyDifference",
+          "vatDifference",
+          "status"
+        ],
+        "properties": {
+          "creditedSupply": { "type": "string" },
+          "customerName": { "type": "string" },
+          "draftCount": { "type": "integer", "format": "int32" },
+          "expectedSupply": { "type": "string" },
+          "expectedVat": { "type": "string" },
+          "invoiceDate": { "type": "string", "format": "date" },
+          "invoiceId": { "type": "string", "format": "uuid" },
+          "invoiceNumber": { "type": "string" },
+          "invoiceSupply": { "type": "string" },
+          "issuedSupply": { "type": "string" },
+          "issuedVat": { "type": "string" },
+          "status": {
+            "type": "string",
+            "pattern": "^(MATCHED|MISSING|MISMATCH)$"
+          },
+          "supplyDifference": { "type": "string" },
+          "vatDifference": { "type": "string" }
+        }
+      },
+      "SalesTaxInvoiceWorkspace": {
+        "type": "object",
+        "required": [
+          "orgId",
+          "organizations",
+          "invoices",
+          "taxInvoices",
+          "credits",
+          "hasNext"
+        ],
+        "properties": {
+          "credits": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TaxInvoiceCredit" }
+          },
+          "hasNext": { "type": "boolean" },
+          "invoices": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SalesTaxInvoiceRow" }
+          },
+          "orgId": { "type": ["string", "null"], "format": "uuid" },
+          "organizations": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SalesOrganization" }
+          },
+          "taxInvoices": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SalesTaxInvoice" }
+          }
+        }
+      },
+      "SalesWarehouse": {
+        "type": "object",
+        "required": ["id", "code", "name"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "SalesWorkspace": {
+        "type": "object",
+        "required": [
+          "orgId",
+          "organizations",
+          "customers",
+          "employees",
+          "items",
+          "warehouses",
+          "documents",
+          "hasNext"
+        ],
+        "properties": {
+          "customers": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SalesCustomer" }
+          },
+          "documents": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SalesDocument" }
+          },
+          "employees": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SalesEmployee" }
+          },
+          "hasNext": { "type": "boolean" },
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SalesItem" }
+          },
+          "orgId": { "type": ["string", "null"], "format": "uuid" },
+          "organizations": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SalesOrganization" }
+          },
+          "warehouses": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SalesWarehouse" }
+          }
         }
       },
       "SaveInsuranceNotice": {
@@ -20155,6 +20925,36 @@
       "Status": {
         "type": "string",
         "enum": ["ADD", "EXISTS", "CONFLICT", "BLOCKED", "STALE"]
+      },
+      "TaxInvoiceBuyer": {
+        "type": "object",
+        "required": ["registrationNo", "name", "representative", "address"],
+        "properties": {
+          "address": { "type": "string" },
+          "name": { "type": "string" },
+          "registrationNo": { "type": "string" },
+          "representative": { "type": "string" }
+        }
+      },
+      "TaxInvoiceCredit": {
+        "type": "object",
+        "required": [
+          "id",
+          "invoiceId",
+          "amount",
+          "postingDate",
+          "linkedTaxInvoiceId"
+        ],
+        "properties": {
+          "amount": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "invoiceId": { "type": "string", "format": "uuid" },
+          "linkedTaxInvoiceId": {
+            "type": ["string", "null"],
+            "format": "uuid"
+          },
+          "postingDate": { "type": "string", "format": "date" }
+        }
       },
       "TeamAttendance": {
         "type": "object",

@@ -1,0 +1,1483 @@
+{
+  "sales": [
+    {
+      "body": null,
+      "details": {
+        "formErrors": [
+          "Invalid input: expected object, received null"
+        ],
+        "fieldErrors": {}
+      },
+      "issues": [
+        {
+          "path": [],
+          "message": "Invalid input: expected object, received null"
+        }
+      ]
+    },
+    {
+      "body": [],
+      "details": {
+        "formErrors": [
+          "Invalid input: expected object, received array"
+        ],
+        "fieldErrors": {}
+      },
+      "issues": [
+        {
+          "path": [],
+          "message": "Invalid input: expected object, received array"
+        }
+      ]
+    },
+    {
+      "body": "x",
+      "details": {
+        "formErrors": [
+          "Invalid input: expected object, received string"
+        ],
+        "fieldErrors": {}
+      },
+      "issues": [
+        {
+          "path": [],
+          "message": "Invalid input: expected object, received string"
+        }
+      ]
+    },
+    {
+      "body": {},
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "action": [
+            "Invalid discriminator value. Expected 'customer' | 'opportunity' | 'opportunity.update' | 'quotation' | 'order' | 'delivery' | 'invoice' | 'return'"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "action"
+          ],
+          "message": "Invalid discriminator value. Expected 'customer' | 'opportunity' | 'opportunity.update' | 'quotation' | 'order' | 'delivery' | 'invoice' | 'return'"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "nope"
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "action": [
+            "Invalid discriminator value. Expected 'customer' | 'opportunity' | 'opportunity.update' | 'quotation' | 'order' | 'delivery' | 'invoice' | 'return'"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "action"
+          ],
+          "message": "Invalid discriminator value. Expected 'customer' | 'opportunity' | 'opportunity.update' | 'quotation' | 'order' | 'delivery' | 'invoice' | 'return'"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "customer"
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "requestId": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "orgId": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "code": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "name": [
+            "Invalid input: expected string, received undefined"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "requestId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "orgId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "code"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "name"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "customer",
+        "requestId": "bad",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "code": " ab c ",
+        "name": ""
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "requestId": [
+            "Invalid UUID"
+          ],
+          "code": [
+            "Invalid string: must match pattern /^[A-Z0-9][A-Z0-9_-]*$/"
+          ],
+          "name": [
+            "Too small: expected string to have >=1 characters"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "requestId"
+          ],
+          "message": "Invalid UUID"
+        },
+        {
+          "path": [
+            "code"
+          ],
+          "message": "Invalid string: must match pattern /^[A-Z0-9][A-Z0-9_-]*$/"
+        },
+        {
+          "path": [
+            "name"
+          ],
+          "message": "Too small: expected string to have >=1 characters"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "customer",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "code": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "code": [
+            "Too big: expected string to have <=24 characters"
+          ],
+          "name": [
+            "Too big: expected string to have <=120 characters"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "code"
+          ],
+          "message": "Too big: expected string to have <=24 characters"
+        },
+        {
+          "path": [
+            "name"
+          ],
+          "message": "Too big: expected string to have <=120 characters"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "customer",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "code": "  ",
+        "name": "n",
+        "extra": 1
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "code": [
+            "Too small: expected string to have >=1 characters"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "code"
+          ],
+          "message": "Too small: expected string to have >=1 characters"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "opportunity",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "customerId": 1,
+        "ownerId": null,
+        "title": " "
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "customerId": [
+            "Invalid input: expected string, received number"
+          ],
+          "ownerId": [
+            "Invalid input: expected string, received null"
+          ],
+          "title": [
+            "Too small: expected string to have >=1 characters"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "customerId"
+          ],
+          "message": "Invalid input: expected string, received number"
+        },
+        {
+          "path": [
+            "ownerId"
+          ],
+          "message": "Invalid input: expected string, received null"
+        },
+        {
+          "path": [
+            "title"
+          ],
+          "message": "Too small: expected string to have >=1 characters"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "opportunity.update",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "sourceId": "a0000000-0000-4000-8000-000000000001",
+        "ownerId": "a0000000-0000-4000-8000-000000000001",
+        "rowVersion": 0,
+        "stage": "OPEN"
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "rowVersion": [
+            "Too small: expected number to be >=1"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "rowVersion"
+          ],
+          "message": "Too small: expected number to be >=1"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "opportunity.update",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "sourceId": "a0000000-0000-4000-8000-000000000001",
+        "ownerId": "a0000000-0000-4000-8000-000000000001",
+        "rowVersion": 1,
+        "stage": "LOST"
+      },
+      "details": {
+        "formErrors": [
+          "Invalid input"
+        ],
+        "fieldErrors": {}
+      },
+      "issues": [
+        {
+          "path": [],
+          "message": "Invalid input"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "opportunity.update",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "sourceId": "a0000000-0000-4000-8000-000000000001",
+        "ownerId": "a0000000-0000-4000-8000-000000000001",
+        "rowVersion": 1,
+        "stage": "OPEN",
+        "lossReason": "x"
+      },
+      "details": {
+        "formErrors": [
+          "Invalid input"
+        ],
+        "fieldErrors": {}
+      },
+      "issues": [
+        {
+          "path": [],
+          "message": "Invalid input"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "opportunity.update",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "sourceId": "a0000000-0000-4000-8000-000000000001",
+        "ownerId": "a0000000-0000-4000-8000-000000000001",
+        "rowVersion": 1.5,
+        "stage": "X"
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "rowVersion": [
+            "Invalid input: expected int, received number"
+          ],
+          "stage": [
+            "Invalid option: expected one of \"OPEN\"|\"LOST\""
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "rowVersion"
+          ],
+          "message": "Invalid input: expected int, received number"
+        },
+        {
+          "path": [
+            "stage"
+          ],
+          "message": "Invalid option: expected one of \"OPEN\"|\"LOST\""
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "quotation",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "sourceId": "a0000000-0000-4000-8000-000000000001",
+        "lines": []
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "lines": [
+            "Too small: expected array to have >=1 items"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "lines"
+          ],
+          "message": "Too small: expected array to have >=1 items"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "quotation",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "sourceId": "a0000000-0000-4000-8000-000000000001",
+        "lines": [
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "quantity": "0",
+            "unitPrice": "01"
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "quantity": "1",
+            "unitPrice": "1"
+          }
+        ]
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "lines": [
+            "Invalid string: must match pattern /^[1-9]\\d{0,5}$/",
+            "Invalid string: must match pattern /^[1-9]\\d{0,8}$/",
+            "Invalid input"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "lines",
+            0,
+            "quantity"
+          ],
+          "message": "Invalid string: must match pattern /^[1-9]\\d{0,5}$/"
+        },
+        {
+          "path": [
+            "lines",
+            0,
+            "unitPrice"
+          ],
+          "message": "Invalid string: must match pattern /^[1-9]\\d{0,8}$/"
+        },
+        {
+          "path": [
+            "lines"
+          ],
+          "message": "Invalid input"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "quotation",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "sourceId": "a0000000-0000-4000-8000-000000000001",
+        "lines": [
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "quantity": "1",
+            "unitPrice": "1"
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "quantity": "2",
+            "unitPrice": "1"
+          }
+        ]
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "lines": [
+            "Invalid input"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "lines"
+          ],
+          "message": "Invalid input"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "quotation",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "sourceId": "a0000000-0000-4000-8000-000000000001",
+        "lines": "x"
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "lines": [
+            "Invalid input: expected array, received string"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "lines"
+          ],
+          "message": "Invalid input: expected array, received string"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "order",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001"
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "sourceId": [
+            "Invalid input: expected string, received undefined"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "sourceId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "delivery",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "sourceId": "a0000000-0000-4000-8000-000000000001"
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "warehouseId": [
+            "Invalid input: expected string, received undefined"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "warehouseId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "delivery",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "sourceId": "a0000000-0000-4000-8000-000000000001",
+        "warehouseId": "a0000000-0000-4000-8000-000000000001",
+        "lines": [
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "quantity": "1",
+            "x": 1
+          }
+        ]
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "lines": [
+            "Unrecognized key: \"x\""
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "lines",
+            0
+          ],
+          "message": "Unrecognized key: \"x\""
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "delivery",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "sourceId": "a0000000-0000-4000-8000-000000000001",
+        "warehouseId": "a0000000-0000-4000-8000-000000000001",
+        "lines": [
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "quantity": "1"
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "quantity": "2"
+          }
+        ]
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "lines": [
+            "Invalid input"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "lines"
+          ],
+          "message": "Invalid input"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "delivery",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "sourceId": "a0000000-0000-4000-8000-000000000001",
+        "warehouseId": "a0000000-0000-4000-8000-000000000001",
+        "lotAllocations": [
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000001",
+            "direction": "OUT",
+            "quantity": "-1"
+          }
+        ]
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "lotAllocations": [
+            "Invalid string: must match pattern /^\\d{1,18}(\\.\\d{1,6})?$/",
+            "Invalid input",
+            "유효한 기존 로트를 선택하거나 입고에 신규 로트를 등록하세요."
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "lotAllocations",
+            0,
+            "quantity"
+          ],
+          "message": "Invalid string: must match pattern /^\\d{1,18}(\\.\\d{1,6})?$/"
+        },
+        {
+          "path": [
+            "lotAllocations",
+            0,
+            "quantity"
+          ],
+          "message": "Invalid input"
+        },
+        {
+          "path": [
+            "lotAllocations",
+            0
+          ],
+          "message": "유효한 기존 로트를 선택하거나 입고에 신규 로트를 등록하세요."
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "invoice",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "sourceId": "a0000000-0000-4000-8000-000000000001",
+        "lines": []
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "lines": [
+            "Too small: expected array to have >=1 items"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "lines"
+          ],
+          "message": "Too small: expected array to have >=1 items"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "return",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "sourceId": "a0000000-0000-4000-8000-000000000001",
+        "warehouseId": "a0000000-0000-4000-8000-000000000001",
+        "reason": " ",
+        "lines": []
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "reason": [
+            "Too small: expected string to have >=1 characters"
+          ],
+          "lines": [
+            "Too small: expected array to have >=1 items"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "reason"
+          ],
+          "message": "Too small: expected string to have >=1 characters"
+        },
+        {
+          "path": [
+            "lines"
+          ],
+          "message": "Too small: expected array to have >=1 items"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "return",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "sourceId": "a0000000-0000-4000-8000-000000000001",
+        "warehouseId": "a0000000-0000-4000-8000-000000000001",
+        "reason": "r",
+        "lines": [
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "quantity": "1",
+            "invoiceId": null
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "quantity": "1",
+            "invoiceId": null
+          }
+        ]
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "lines": [
+            "Invalid input"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "lines"
+          ],
+          "message": "Invalid input"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "return",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "sourceId": "a0000000-0000-4000-8000-000000000001",
+        "warehouseId": "a0000000-0000-4000-8000-000000000001",
+        "reason": "r",
+        "lines": [
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "quantity": "1"
+          }
+        ]
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "lines": [
+            "Invalid input: expected string, received undefined"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "lines",
+            0,
+            "invoiceId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "return",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "sourceId": "a0000000-0000-4000-8000-000000000001",
+        "warehouseId": "a0000000-0000-4000-8000-000000000001",
+        "reason": "r",
+        "lines": [
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "quantity": "1",
+            "invoiceId": null
+          }
+        ],
+        "lotAllocations": [
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000001",
+            "direction": "OUT",
+            "quantity": "0",
+            "lotId": "a0000000-0000-4000-8000-000000000002"
+          }
+        ]
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "lotAllocations": [
+            "Invalid input: expected \"IN\"",
+            "Invalid input"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "lotAllocations",
+            0,
+            "direction"
+          ],
+          "message": "Invalid input: expected \"IN\""
+        },
+        {
+          "path": [
+            "lotAllocations",
+            0,
+            "quantity"
+          ],
+          "message": "Invalid input"
+        }
+      ]
+    }
+  ],
+  "tax": [
+    {
+      "body": null,
+      "details": {
+        "formErrors": [
+          "Invalid input"
+        ],
+        "fieldErrors": {}
+      },
+      "issues": [
+        {
+          "path": [],
+          "message": "Invalid input"
+        }
+      ]
+    },
+    {
+      "body": {},
+      "details": {
+        "formErrors": [
+          "Invalid input"
+        ],
+        "fieldErrors": {}
+      },
+      "issues": [
+        {
+          "path": [],
+          "message": "Invalid input"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "nope"
+      },
+      "details": {
+        "formErrors": [
+          "Invalid input"
+        ],
+        "fieldErrors": {}
+      },
+      "issues": [
+        {
+          "path": [],
+          "message": "Invalid input"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "create"
+      },
+      "details": {
+        "formErrors": [
+          "Invalid input"
+        ],
+        "fieldErrors": {}
+      },
+      "issues": [
+        {
+          "path": [],
+          "message": "Invalid input"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "create",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "invoiceId": "a0000000-0000-4000-8000-000000000001",
+        "issueDate": "0000-01-01",
+        "buyer": {
+          "registrationNo": "12",
+          "name": "n",
+          "representative": "r"
+        }
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "issueDate": [
+            "유효한 작성일자를 입력하세요."
+          ],
+          "buyer": [
+            "사업자등록번호는 숫자 10자리로 입력하세요."
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "issueDate"
+          ],
+          "message": "유효한 작성일자를 입력하세요."
+        },
+        {
+          "path": [
+            "buyer",
+            "registrationNo"
+          ],
+          "message": "사업자등록번호는 숫자 10자리로 입력하세요."
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "create",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "invoiceId": "a0000000-0000-4000-8000-000000000001",
+        "issueDate": "2026-02-30",
+        "buyer": {
+          "registrationNo": "1234567890",
+          "name": "n",
+          "representative": "r",
+          "x": 1
+        }
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "issueDate": [
+            "Invalid ISO date"
+          ],
+          "buyer": [
+            "Unrecognized key: \"x\""
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "issueDate"
+          ],
+          "message": "Invalid ISO date"
+        },
+        {
+          "path": [
+            "buyer"
+          ],
+          "message": "Unrecognized key: \"x\""
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "amend",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "originalId": "a0000000-0000-4000-8000-000000000001",
+        "reason": "RETURN"
+      },
+      "details": {
+        "formErrors": [
+          "착오 정정은 정정할 공급받는자만, 그 밖의 사유는 작성일자를 입력하세요.",
+          "환입은 연결할 반품 크레딧을 선택하세요."
+        ],
+        "fieldErrors": {}
+      },
+      "issues": [
+        {
+          "path": [],
+          "message": "착오 정정은 정정할 공급받는자만, 그 밖의 사유는 작성일자를 입력하세요."
+        },
+        {
+          "path": [],
+          "message": "환입은 연결할 반품 크레딧을 선택하세요."
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "amend",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "originalId": "a0000000-0000-4000-8000-000000000001",
+        "reason": "ERROR_CORRECTION",
+        "issueDate": "2026-01-01"
+      },
+      "details": {
+        "formErrors": [
+          "착오 정정은 정정할 공급받는자만, 그 밖의 사유는 작성일자를 입력하세요."
+        ],
+        "fieldErrors": {}
+      },
+      "issues": [
+        {
+          "path": [],
+          "message": "착오 정정은 정정할 공급받는자만, 그 밖의 사유는 작성일자를 입력하세요."
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "amend",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "originalId": "a0000000-0000-4000-8000-000000000001",
+        "reason": "PRICE_CHANGE",
+        "issueDate": "2026-01-01",
+        "supplyAmount": "0"
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "supplyAmount": [
+            "변동 공급가액은 0이 아닌 원 단위 정수로 입력하세요."
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "supplyAmount"
+          ],
+          "message": "변동 공급가액은 0이 아닌 원 단위 정수로 입력하세요."
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "amend",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "originalId": "a0000000-0000-4000-8000-000000000001",
+        "reason": "BAD"
+      },
+      "details": {
+        "formErrors": [
+          "Invalid input"
+        ],
+        "fieldErrors": {}
+      },
+      "issues": [
+        {
+          "path": [],
+          "message": "Invalid input"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "issue",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "id": "a0000000-0000-4000-8000-000000000001",
+        "rowVersion": 0
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "rowVersion": [
+            "Too small: expected number to be >0"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "rowVersion"
+          ],
+          "message": "Too small: expected number to be >0"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "transmit",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "id": "a0000000-0000-4000-8000-000000000001",
+        "rowVersion": 1,
+        "approvalNo": "a--b"
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "approvalNo": [
+            "승인번호 형식을 확인하세요."
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "approvalNo"
+          ],
+          "message": "승인번호 형식을 확인하세요."
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "transmit",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "id": "a0000000-0000-4000-8000-000000000001",
+        "rowVersion": 1,
+        "approvalNo": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "approvalNo": [
+            "Too big: expected string to have <=30 characters"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "approvalNo"
+          ],
+          "message": "Too big: expected string to have <=30 characters"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "cancel",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "id": "x",
+        "rowVersion": "1"
+      },
+      "details": {
+        "formErrors": [
+          "Invalid input"
+        ],
+        "fieldErrors": {}
+      },
+      "issues": [
+        {
+          "path": [],
+          "message": "Invalid input"
+        }
+      ]
+    }
+  ],
+  "salesQuery": [
+    {
+      "query": "",
+      "ok": {
+        "page": 1
+      }
+    },
+    {
+      "query": "page=0",
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "page": [
+            "Too small: expected number to be >=1"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "page"
+          ],
+          "message": "Too small: expected number to be >=1"
+        }
+      ]
+    },
+    {
+      "query": "page=10001",
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "page": [
+            "Too big: expected number to be <=10000"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "page"
+          ],
+          "message": "Too big: expected number to be <=10000"
+        }
+      ]
+    },
+    {
+      "query": "page=abc",
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "page": [
+            "Invalid input: expected number, received NaN"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "page"
+          ],
+          "message": "Invalid input: expected number, received NaN"
+        }
+      ]
+    },
+    {
+      "query": "page=1.5",
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "page": [
+            "Invalid input: expected int, received number"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "page"
+          ],
+          "message": "Invalid input: expected int, received number"
+        }
+      ]
+    },
+    {
+      "query": "orgId=x",
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "orgId": [
+            "Invalid UUID"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "orgId"
+          ],
+          "message": "Invalid UUID"
+        }
+      ]
+    },
+    {
+      "query": "opportunity=BAD",
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "opportunity": [
+            "Invalid option: expected one of \"ALL\"|\"OPEN\"|\"LOST\"|\"QUOTED\""
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "opportunity"
+          ],
+          "message": "Invalid option: expected one of \"ALL\"|\"OPEN\"|\"LOST\"|\"QUOTED\""
+        }
+      ]
+    },
+    {
+      "query": "page=",
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "page": [
+            "Too small: expected number to be >=1"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "page"
+          ],
+          "message": "Too small: expected number to be >=1"
+        }
+      ]
+    }
+  ],
+  "taxQuery": [
+    {
+      "query": "mismatch=0",
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "mismatch": [
+            "Invalid input: expected \"1\""
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "mismatch"
+          ],
+          "message": "Invalid input: expected \"1\""
+        }
+      ]
+    },
+    {
+      "query": "page=-1&mismatch=1",
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "page": [
+            "Too small: expected number to be >=1"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "page"
+          ],
+          "message": "Too small: expected number to be >=1"
+        }
+      ]
+    },
+    {
+      "query": "orgId=A0000000-0000-4000-8000-000000000001&page=+2+",
+      "ok": {
+        "orgId": "A0000000-0000-4000-8000-000000000001",
+        "page": 2
+      }
+    }
+  ],
+  "returnQuery": [
+    {
+      "query": "",
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "orgId": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "deliveryId": [
+            "Invalid input: expected string, received undefined"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "orgId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "deliveryId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        }
+      ]
+    },
+    {
+      "query": "orgId=a0000000-0000-4000-8000-000000000001",
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "deliveryId": [
+            "Invalid input: expected string, received undefined"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "deliveryId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        }
+      ]
+    },
+    {
+      "query": "orgId=x&deliveryId=a0000000-0000-4000-8000-000000000002",
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "orgId": [
+            "Invalid UUID"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "orgId"
+          ],
+          "message": "Invalid UUID"
+        }
+      ]
+    }
+  ]
+}

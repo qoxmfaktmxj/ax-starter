@@ -1,0 +1,46 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT c.id,c.invoice_id AS \"invoice_id!\",c.amount::text AS \"amount!\",j.posting_date,\n             linked.id AS \"linked?\"\n           FROM finance_customer_credits c JOIN finance_journals j ON j.id=c.id\n           LEFT JOIN sales_tax_invoices linked ON linked.credit_id=c.id AND linked.status<>'CANCELLED'\n           WHERE c.invoice_id=ANY($1) ORDER BY j.sequence",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "invoice_id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "amount!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "posting_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 4,
+        "name": "linked?",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      false,
+      false
+    ]
+  },
+  "hash": "93ae4c26470eeaacf6ee4a1087e8a96caaca9dbc2642fd6357f02b9566fe4b97"
+}

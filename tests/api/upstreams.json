@@ -76,6 +76,7 @@
     "^/api/manufacturing$": "rust",
     "/api/purchase-returns": "rust",
     "/api/purchase-rfqs": "rust",
+    "/api/sales": "rust",
     "/api/auth": "rust",
     "/api/me": "rust",
     "/api/runtime-config": "rust",

@@ -1,0 +1,83 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id,invoice_id,original_id,status,issue_date,buyer_registration_no,buyer_name,\n             buyer_representative,buyer_address,approval_no,row_version\n           FROM sales_tax_invoices WHERE org_id=$1 AND id=$2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "invoice_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "original_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "status",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "issue_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 5,
+        "name": "buyer_registration_no",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "buyer_name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 7,
+        "name": "buyer_representative",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 8,
+        "name": "buyer_address",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 9,
+        "name": "approval_no",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 10,
+        "name": "row_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "38217044a343f4c6cbd07607fdc918a7fd99549c8b22fb480f6880a900b94bdc"
+}

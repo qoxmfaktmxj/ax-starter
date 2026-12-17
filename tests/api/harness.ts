@@ -260,9 +260,68 @@ const salesKinds = {
   opportunity: "salesOpportunity",
   quotation: "salesQuotation",
   order: "salesOrder",
+  delivery: "salesDelivery",
   invoice: "salesInvoice",
 } as const;
 const salesDocuments = new Map<string, number>();
+const salesReturnDocs = new Map<string, number>();
+const taxInvoiceDocs = new Map<string, number>();
+
+// 세금계산서와 원청구 번호를 원장과 대조한 뒤 실행 순서 기준 자리표시로 바꾼다.
+async function taxInvoiceToken(id: string, number: unknown) {
+  const { rows } = await db.query(
+    "select number from sales_tax_invoices where id=$1",
+    [id],
+  );
+  expect(rows).toHaveLength(1);
+  expect(number).toBe(documentNumber("taxInvoice", rows[0].number));
+  if (!taxInvoiceDocs.has(id)) taxInvoiceDocs.set(id, taxInvoiceDocs.size + 1);
+  return "<taxInvoice#" + taxInvoiceDocs.get(id) + ">";
+}
+
+async function salesInvoiceToken(id: string, number: unknown) {
+  const { rows } = await db.query(
+    "select number from sales_documents where id=$1 and kind='invoice'",
+    [id],
+  );
+  expect(rows).toHaveLength(1);
+  expect(number).toBe(documentNumber("salesInvoice", rows[0].number));
+  if (!salesDocuments.has(id)) salesDocuments.set(id, salesDocuments.size + 1);
+  return "<invoice#" + salesDocuments.get(id) + ">";
+}
+
+async function recordTaxInvoiceNumbers(body: unknown, command: boolean) {
+  if (command) {
+    const doc = body as { id: string; number: string };
+    return { ...doc, number: await taxInvoiceToken(doc.id, doc.number) };
+  }
+  const ws = body as {
+    invoices: { invoiceId: string; invoiceNumber: string }[];
+    taxInvoices: {
+      id: string;
+      number: string;
+      originalId: string | null;
+      originalNumber: string | null;
+    }[];
+  };
+  const invoices = [];
+  for (const row of ws.invoices)
+    invoices.push({
+      ...row,
+      invoiceNumber: await salesInvoiceToken(row.invoiceId, row.invoiceNumber),
+    });
+  const taxInvoices = [];
+  for (const row of ws.taxInvoices)
+    taxInvoices.push({
+      ...row,
+      number: await taxInvoiceToken(row.id, row.number),
+      originalNumber:
+        row.originalId === null
+          ? row.originalNumber
+          : await taxInvoiceToken(row.originalId, row.originalNumber),
+    });
+  return { ...ws, invoices, taxInvoices };
+}
 function recordFile() {
   const testPath = expect.getState().testPath ?? "unknown.test.ts";
   mkdirSync(`${recordRoot}/${side}`, { recursive: true });
@@ -492,7 +551,26 @@ export class Client {
         ...doc,
         number: "<" + kind + "#" + salesDocuments.get(doc.id) + ">",
       };
-    }
+    } else if (
+      res.status === 200 &&
+      pathname === "/api/sales" &&
+      requestBody?.action === "return"
+    ) {
+      const doc = body as { id: string; number: string };
+      const { rows } = await db.query(
+        "select number from sales_returns where id=$1",
+        [doc.id],
+      );
+      expect(rows).toHaveLength(1);
+      expect(doc.number).toBe(documentNumber("salesReturn", rows[0].number));
+      if (!salesReturnDocs.has(doc.id))
+        salesReturnDocs.set(doc.id, salesReturnDocs.size + 1);
+      body = {
+        ...doc,
+        number: "<return#" + salesReturnDocs.get(doc.id) + ">",
+      };
+    } else if (res.status === 200 && pathname === "/api/sales/tax-invoices")
+      body = await recordTaxInvoiceNumbers(body, method === "POST");
     appendFileSync(
       recordFile(),
       JSON.stringify({

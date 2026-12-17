@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE sales_opportunities SET owner_id=$2,stage=$3,loss_reason=$4,row_version=$5\n                 WHERE document_id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Varchar",
+        "Varchar",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "246b8e8e73e7a818dcd7033b39664b1228bd8fb96e9d86a3a973a049cb432d54"
+}

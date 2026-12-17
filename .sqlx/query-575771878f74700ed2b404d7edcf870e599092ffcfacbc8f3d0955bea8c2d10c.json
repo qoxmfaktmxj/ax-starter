@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO sales_documents(org_id,created_by,kind,customer_id,customer_name,title,lines,total)\n                 VALUES ($1,$2,'opportunity',$3,$4,$5,'[]'::jsonb,0) RETURNING id,number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Varchar",
+        "Varchar"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "575771878f74700ed2b404d7edcf870e599092ffcfacbc8f3d0955bea8c2d10c"
+}
