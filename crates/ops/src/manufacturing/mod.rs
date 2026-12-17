@@ -1,7 +1,15 @@
 //! 생산 기준, 수불, LOT 추적과 품질 검사.
 mod dto;
+mod lot;
+mod lot_dto;
 pub mod lot_post;
 mod orders;
+mod plan_dto;
+mod plan_math;
+mod plan_routes;
+#[cfg(test)]
+mod plan_vectors;
+mod planning;
 mod quality;
 pub mod quantity;
 mod routes;

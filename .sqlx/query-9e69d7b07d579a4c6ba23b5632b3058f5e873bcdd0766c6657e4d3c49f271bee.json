@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.item_id,m.warehouse_id,sum(m.quantity)::text AS \"quantity!\"\n           FROM stock_movements m JOIN stock_entries e ON m.entry_id=e.id\n           WHERE e.org_id=$1 AND ($2::uuid IS NULL OR m.item_id=$2)\n           GROUP BY m.item_id,m.warehouse_id HAVING sum(m.quantity)<>0",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "warehouse_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "quantity!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "9e69d7b07d579a4c6ba23b5632b3058f5e873bcdd0766c6657e4d3c49f271bee"
+}

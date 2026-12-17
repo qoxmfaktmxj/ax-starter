@@ -1,0 +1,82 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.id,p.org_id,p.code,p.sales_order_id,p.source_id,p.target_id,p.demand,p.calculation,\n                  p.status,p.row_version,s.number AS \"sales_number?\"\n           FROM manufacturing_plans p LEFT JOIN sales_documents s ON s.id=p.sales_order_id\n           WHERE p.org_id=$1 ORDER BY p.code DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "sales_order_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "source_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "target_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "demand",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 7,
+        "name": "calculation",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 8,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 10,
+        "name": "sales_number?",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "734388b5425ce0deb387fd0a1da682f645ef07d77fe17c15041c7bb53e99a829"
+}

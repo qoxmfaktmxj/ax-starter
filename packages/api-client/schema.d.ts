@@ -964,6 +964,54 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/manufacturing/lots": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["manufacturingLots"];
+    put?: never;
+    post: operations["manufacturingLotOpen"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/manufacturing/lots/options": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["manufacturingLotOptions"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/manufacturing/plans": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["manufacturingPlans"];
+    put?: never;
+    post: operations["manufacturingPlanExecute"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/manufacturing/valuation": {
     parameters: {
       query?: never;
@@ -3301,6 +3349,29 @@ export interface components {
       /** Format: uuid */
       noticeId: string;
     };
+    InventoryLotRecord: {
+      code: string;
+      expiresOn?: string | null;
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      itemId: string;
+      manufacturedOn: string;
+      productionIntakeClosed: boolean;
+    };
+    InventoryLotWorkspace: {
+      balances: components["schemas"]["LotStock"][];
+      items: components["schemas"]["LotItem"][];
+      lots: components["schemas"]["InventoryLotRecord"][];
+      openingBalances: components["schemas"]["OpeningStock"][];
+      /** Format: uuid */
+      orgId?: string | null;
+      organizations: components["schemas"]["LotOrganization"][];
+      trace?: null | components["schemas"]["LotTrace"];
+      trackedItemIds: string[];
+      tracking: components["schemas"]["LotTracking"][];
+      warehouses: components["schemas"]["LotWarehouse"][];
+    };
     InventoryOpeningBalance: {
       amount: string;
       /** Format: uuid */
@@ -4031,12 +4102,73 @@ export interface components {
       /** Format: uuid */
       warehouseId: string;
     };
+    LotCommand: {
+      action: string;
+      balances: components["schemas"]["OpeningBalance"][];
+      /** Format: uuid */
+      itemId: string;
+      /** Format: uuid */
+      orgId: string;
+      reference: string;
+      /** Format: uuid */
+      requestId: string;
+    };
+    LotItem: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      unit: string;
+    };
     LotMetadata: {
       code: string;
       /** Format: date */
       expiresOn?: string;
       /** Format: date */
       manufacturedOn: string;
+    };
+    LotOptions: {
+      balances: components["schemas"]["LotStock"][];
+      lots: components["schemas"]["InventoryLotRecord"][];
+      trackedItemIds: string[];
+    };
+    LotOrganization: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    LotResult: {
+      /** Format: uuid */
+      id: string;
+    };
+    LotStock: {
+      /** Format: uuid */
+      lotId: string;
+      quantity: string;
+      /** Format: uuid */
+      warehouseId: string;
+    };
+    LotTrace: {
+      downstreamLotIds: string[];
+      links: components["schemas"]["TraceLink"][];
+      movements: components["schemas"]["TraceMovement"][];
+      openings: components["schemas"]["TraceOpening"][];
+      quality: components["schemas"]["TraceQuality"][];
+      /** @description 요청 원문(대소문자 유지)이다. */
+      rootLotId: string;
+      upstreamLotIds: string[];
+    };
+    LotTracking: {
+      /** Format: uuid */
+      itemId: string;
+      openedAt: string;
+      reference: string;
+    };
+    LotWarehouse: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
     };
     MailCompose: {
       body: string;
@@ -4632,6 +4764,19 @@ export interface components {
       existing?: components["schemas"]["Existing"];
       name: string;
       status: components["schemas"]["Status"];
+    };
+    OpeningBalance: {
+      lot: components["schemas"]["LotMetadata"];
+      quantity: string;
+      /** Format: uuid */
+      warehouseId: string;
+    };
+    OpeningStock: {
+      /** Format: uuid */
+      itemId: string;
+      quantity: string;
+      /** Format: uuid */
+      warehouseId: string;
     };
     OrderCommand: {
       lines: components["schemas"]["OrderLineInput"][];
@@ -5514,6 +5659,73 @@ export interface components {
       to: string;
       weekdays: number[];
     };
+    PlanDemand: {
+      kind: string;
+      lines: components["schemas"]["PlanDemandLine"][];
+      /** Format: uuid */
+      orderId?: string;
+      subassemblies?: components["schemas"]["PlanSubassemblyChoice"][];
+    };
+    /** @description 계획 수요 행. 수동 계획은 `quantity`, 수주 계획은 `item_id`를 가진다. */
+    PlanDemandLine: {
+      /** Format: uuid */
+      bomId: string;
+      /** Format: uuid */
+      itemId?: string;
+      quantity?: string;
+      /** Format: uuid */
+      routingId?: string;
+    };
+    PlanResult: {
+      /** Format: uuid */
+      id: string;
+      workOrderIds?: string[];
+    };
+    PlanSalesLine: {
+      itemId: string;
+      quantity: string;
+    };
+    PlanSalesOrder: {
+      /** Format: uuid */
+      id: string;
+      lines: components["schemas"]["PlanSalesLine"][];
+      number: string;
+    };
+    PlanSubassemblyChoice: {
+      /** Format: uuid */
+      bomId: string;
+      /** Format: uuid */
+      itemId: string;
+    };
+    PlanWorkOrder: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      targetId: string;
+    };
+    /** @description 요청 본문 스키마(OpenAPI 표시용). */
+    PlanningCommandBody: {
+      action: string;
+      code?: string | null;
+      demand?: null | components["schemas"]["PlanDemand"];
+      /** Format: uuid */
+      orgId: string;
+      /** Format: uuid */
+      planId?: string | null;
+      /** Format: uuid */
+      requestId: string;
+      /** Format: int64 */
+      rowVersion?: number | null;
+      /** Format: uuid */
+      sourceId?: string | null;
+      /** Format: uuid */
+      targetId?: string | null;
+    };
+    PlanningRegister: {
+      plans: components["schemas"]["ProductionPlan"][];
+      salesOrders: components["schemas"]["PlanSalesOrder"][];
+    };
     PolicyApplicant: {
       /** Format: uuid */
       id: string;
@@ -5565,6 +5777,26 @@ export interface components {
       /** Format: uuid */
       orgId: string;
       orgName: string;
+    };
+    ProductionPlan: {
+      calculation: unknown;
+      code: string;
+      demand: unknown;
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      orgId: string;
+      /** Format: int32 */
+      rowVersion: number;
+      /** Format: uuid */
+      salesOrderId?: string | null;
+      salesOrderNumber?: string | null;
+      /** Format: uuid */
+      sourceId: string;
+      status: string;
+      /** Format: uuid */
+      targetId: string;
+      workOrders: components["schemas"]["PlanWorkOrder"][];
     };
     ProductionRecord: {
       /** Format: date-time */
@@ -7008,6 +7240,55 @@ export interface components {
       state: components["schemas"]["AttendanceState"];
       /** Format: int64 */
       workedMinutes: number;
+    };
+    TraceLink: {
+      /** Format: uuid */
+      entryId: string;
+      /** Format: uuid */
+      sourceLotId: string;
+      /** Format: uuid */
+      targetLotId: string;
+    };
+    TraceMovement: {
+      createdAt: string;
+      /** Format: uuid */
+      entryId: string;
+      /** Format: uuid */
+      itemId: string;
+      kind: string;
+      /** Format: uuid */
+      lotId: string;
+      /** Format: uuid */
+      orderId?: string | null;
+      /** Format: uuid */
+      purchaseReceiptId?: string | null;
+      quantity: string;
+      /** Format: uuid */
+      salesDeliveryId?: string | null;
+      sourceReference?: string | null;
+      /** Format: uuid */
+      subcontractOrderId?: string | null;
+      /** Format: uuid */
+      warehouseId: string;
+    };
+    TraceOpening: {
+      /** Format: uuid */
+      lotId: string;
+      openedAt: string;
+      quantity: string;
+      reference: string;
+      /** Format: uuid */
+      warehouseId: string;
+    };
+    TraceQuality: {
+      code: string;
+      createdAt: string;
+      event: string;
+      /** Format: uuid */
+      lotId: string;
+      /** Format: uuid */
+      nonconformanceId: string;
+      quantity: string;
     };
     TrainingAssignmentResult: {
       /** Format: int64 */
@@ -12856,6 +13137,353 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ManufacturingResult"];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  manufacturingLots: {
+    parameters: {
+      query?: {
+        orgId?: string;
+        lotId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InventoryLotWorkspace"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  manufacturingLotOpen: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["LotCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LotResult"];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  manufacturingLotOptions: {
+    parameters: {
+      query: {
+        purpose?: string;
+        orgId: string;
+        sourceId?: string;
+        warehouseId?: string;
+        itemIds?: string;
+        orderId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LotOptions"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  manufacturingPlans: {
+    parameters: {
+      query: {
+        orgId: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PlanningRegister"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  manufacturingPlanExecute: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PlanningCommandBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PlanResult"];
         };
       };
       400: {

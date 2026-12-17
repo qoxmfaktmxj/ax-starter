@@ -24,7 +24,9 @@ where
     PgPool: FromRef<S>,
     Arc<Config>: FromRef<S>,
 {
-    OpenApiRouter::new().routes(routes!(read, execute))
+    OpenApiRouter::new()
+        .routes(routes!(read, execute))
+        .merge(super::plan_routes::router())
 }
 
 #[utoipa::path(get, path = "/api/manufacturing", tag = "manufacturing", operation_id = "manufacturingSnapshot",

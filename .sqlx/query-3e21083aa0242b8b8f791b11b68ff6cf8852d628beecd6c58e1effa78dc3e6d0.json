@@ -1,0 +1,77 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.nonconformance_id,d.kind,d.code AS \"disposition_code?\",d.quantity::text AS \"quantity!\",\n                  d.created_at,d.output_lot_id,n.code,n.lot_id,i.passed AS \"passed?\",i.created_at AS \"inspected_at?\"\n           FROM manufacturing_dispositions d\n           JOIN manufacturing_nonconformances n ON d.nonconformance_id=n.id\n           LEFT JOIN manufacturing_inspections i ON i.id=d.inspection_id\n           WHERE d.org_id=$1 AND (n.lot_id=ANY($2) OR d.output_lot_id=ANY($2))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "nonconformance_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "disposition_code?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "quantity!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 5,
+        "name": "output_lot_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "lot_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 8,
+        "name": "passed?",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 9,
+        "name": "inspected_at?",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      null,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "3e21083aa0242b8b8f791b11b68ff6cf8852d628beecd6c58e1effa78dc3e6d0"
+}

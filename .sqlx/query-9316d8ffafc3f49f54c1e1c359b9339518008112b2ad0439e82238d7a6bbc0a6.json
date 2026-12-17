@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT o.source_id,o.target_id,o.quantity::text AS \"quantity!\",o.completed::text AS \"completed!\",\n                  b.product_id,b.materials AS \"materials: Json<Vec<BomMaterial>>\"\n           FROM manufacturing_orders o JOIN manufacturing_boms b ON o.bom_id=b.id\n           WHERE o.org_id=$1 AND o.completed<o.quantity",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "source_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "target_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "quantity!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "completed!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "product_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "materials: Json<Vec<BomMaterial>>",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null,
+      false,
+      false
+    ]
+  },
+  "hash": "9316d8ffafc3f49f54c1e1c359b9339518008112b2ad0439e82238d7a6bbc0a6"
+}

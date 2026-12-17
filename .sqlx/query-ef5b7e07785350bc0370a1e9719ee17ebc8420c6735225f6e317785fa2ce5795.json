@@ -1,0 +1,47 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id,item_id,code,manufactured_on::text AS \"manufactured_on!\",expires_on::text AS expires_on\n           FROM inventory_lots WHERE org_id=$1 AND item_id=ANY($2) ORDER BY code,id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "item_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "manufactured_on!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "expires_on",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "ef5b7e07785350bc0370a1e9719ee17ebc8420c6735225f6e317785fa2ce5795"
+}

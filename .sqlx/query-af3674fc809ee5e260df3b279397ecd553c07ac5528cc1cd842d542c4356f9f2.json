@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT source_id,lines AS \"lines: Json<Vec<SalesLineQty>>\" FROM sales_documents\n           WHERE org_id=$1 AND kind='delivery' AND source_id=ANY($2::uuid[])",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "source_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "lines: Json<Vec<SalesLineQty>>",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      true,
+      false
+    ]
+  },
+  "hash": "af3674fc809ee5e260df3b279397ecd553c07ac5528cc1cd842d542c4356f9f2"
+}

@@ -74,6 +74,8 @@
     "/api/purchase-requests": "rust",
     "/api/purchase-orders": "rust",
     "^/api/manufacturing$": "rust",
+    "/api/manufacturing/plans": "rust",
+    "/api/manufacturing/lots": "rust",
     "/api/purchase-returns": "rust",
     "/api/purchase-rfqs": "rust",
     "/api/sales": "rust",

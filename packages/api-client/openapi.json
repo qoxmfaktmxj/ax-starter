@@ -5825,6 +5825,400 @@
         "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
     },
+    "/api/manufacturing/lots": {
+      "get": {
+        "tags": ["manufacturing"],
+        "operationId": "manufacturingLots",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "lotId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryLotWorkspace"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["manufacturing"],
+        "operationId": "manufacturingLotOpen",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LotCommand" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LotResult" }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/manufacturing/lots/options": {
+      "get": {
+        "tags": ["manufacturing"],
+        "operationId": "manufacturingLotOptions",
+        "parameters": [
+          {
+            "name": "purpose",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(manufacturing|sales|subcontractSend|subcontractReceive)$"
+            }
+          },
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "sourceId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "warehouseId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "itemIds",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "orderId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LotOptions" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/manufacturing/plans": {
+      "get": {
+        "tags": ["manufacturing"],
+        "operationId": "manufacturingPlans",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PlanningRegister" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["manufacturing"],
+        "operationId": "manufacturingPlanExecute",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PlanningCommandBody" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PlanResult" }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/manufacturing/valuation": {
       "get": {
         "tags": ["manufacturing"],
@@ -13876,6 +14270,78 @@
           "noticeId": { "type": "string", "format": "uuid" }
         }
       },
+      "InventoryLotRecord": {
+        "type": "object",
+        "required": [
+          "id",
+          "itemId",
+          "code",
+          "manufacturedOn",
+          "productionIntakeClosed"
+        ],
+        "properties": {
+          "code": { "type": "string" },
+          "expiresOn": { "type": ["string", "null"] },
+          "id": { "type": "string", "format": "uuid" },
+          "itemId": { "type": "string", "format": "uuid" },
+          "manufacturedOn": { "type": "string" },
+          "productionIntakeClosed": { "type": "boolean" }
+        }
+      },
+      "InventoryLotWorkspace": {
+        "type": "object",
+        "required": [
+          "organizations",
+          "trackedItemIds",
+          "lots",
+          "balances",
+          "items",
+          "warehouses",
+          "openingBalances",
+          "tracking"
+        ],
+        "properties": {
+          "balances": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LotStock" }
+          },
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LotItem" }
+          },
+          "lots": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/InventoryLotRecord" }
+          },
+          "openingBalances": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OpeningStock" }
+          },
+          "orgId": { "type": ["string", "null"], "format": "uuid" },
+          "organizations": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LotOrganization" }
+          },
+          "trace": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/LotTrace" }
+            ]
+          },
+          "trackedItemIds": {
+            "type": "array",
+            "items": { "type": "string", "format": "uuid" }
+          },
+          "tracking": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LotTracking" }
+          },
+          "warehouses": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LotWarehouse" }
+          }
+        }
+      },
       "InventoryOpeningBalance": {
         "type": "object",
         "required": ["itemId", "warehouseId", "quantity", "amount"],
@@ -15193,6 +15659,39 @@
           "warehouseId": { "type": "string", "format": "uuid" }
         }
       },
+      "LotCommand": {
+        "type": "object",
+        "required": [
+          "action",
+          "orgId",
+          "requestId",
+          "itemId",
+          "reference",
+          "balances"
+        ],
+        "properties": {
+          "action": { "type": "string", "pattern": "^open$" },
+          "balances": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OpeningBalance" },
+            "maxItems": 1000
+          },
+          "itemId": { "type": "string", "format": "uuid" },
+          "orgId": { "type": "string", "format": "uuid" },
+          "reference": { "type": "string", "maxLength": 200, "minLength": 1 },
+          "requestId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "LotItem": {
+        "type": "object",
+        "required": ["id", "code", "name", "unit"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "unit": { "type": "string" }
+        }
+      },
       "LotMetadata": {
         "type": "object",
         "required": ["code", "manufacturedOn"],
@@ -15200,6 +15699,106 @@
           "code": { "type": "string", "maxLength": 60, "minLength": 1 },
           "expiresOn": { "type": "string", "format": "date" },
           "manufacturedOn": { "type": "string", "format": "date" }
+        }
+      },
+      "LotOptions": {
+        "type": "object",
+        "required": ["trackedItemIds", "lots", "balances"],
+        "properties": {
+          "balances": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LotStock" }
+          },
+          "lots": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/InventoryLotRecord" }
+          },
+          "trackedItemIds": {
+            "type": "array",
+            "items": { "type": "string", "format": "uuid" }
+          }
+        }
+      },
+      "LotOrganization": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "LotResult": {
+        "type": "object",
+        "required": ["id"],
+        "properties": { "id": { "type": "string", "format": "uuid" } }
+      },
+      "LotStock": {
+        "type": "object",
+        "required": ["lotId", "warehouseId", "quantity"],
+        "properties": {
+          "lotId": { "type": "string", "format": "uuid" },
+          "quantity": { "type": "string" },
+          "warehouseId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "LotTrace": {
+        "type": "object",
+        "required": [
+          "rootLotId",
+          "upstreamLotIds",
+          "downstreamLotIds",
+          "links",
+          "openings",
+          "movements",
+          "quality"
+        ],
+        "properties": {
+          "downstreamLotIds": {
+            "type": "array",
+            "items": { "type": "string", "format": "uuid" }
+          },
+          "links": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TraceLink" }
+          },
+          "movements": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TraceMovement" }
+          },
+          "openings": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TraceOpening" }
+          },
+          "quality": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TraceQuality" }
+          },
+          "rootLotId": {
+            "type": "string",
+            "description": "요청 원문(대소문자 유지)이다."
+          },
+          "upstreamLotIds": {
+            "type": "array",
+            "items": { "type": "string", "format": "uuid" }
+          }
+        }
+      },
+      "LotTracking": {
+        "type": "object",
+        "required": ["itemId", "openedAt", "reference"],
+        "properties": {
+          "itemId": { "type": "string", "format": "uuid" },
+          "openedAt": { "type": "string" },
+          "reference": { "type": "string" }
+        }
+      },
+      "LotWarehouse": {
+        "type": "object",
+        "required": ["id", "code", "name"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
         }
       },
       "MailCompose": {
@@ -16364,6 +16963,27 @@
           "existing": { "$ref": "#/components/schemas/Existing" },
           "name": { "type": "string" },
           "status": { "$ref": "#/components/schemas/Status" }
+        }
+      },
+      "OpeningBalance": {
+        "type": "object",
+        "required": ["warehouseId", "quantity", "lot"],
+        "properties": {
+          "lot": { "$ref": "#/components/schemas/LotMetadata" },
+          "quantity": {
+            "type": "string",
+            "pattern": "^\\d{1,18}(\\.\\d{1,6})?$"
+          },
+          "warehouseId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "OpeningStock": {
+        "type": "object",
+        "required": ["itemId", "warehouseId", "quantity"],
+        "properties": {
+          "itemId": { "type": "string", "format": "uuid" },
+          "quantity": { "type": "string" },
+          "warehouseId": { "type": "string", "format": "uuid" }
         }
       },
       "OrderCommand": {
@@ -18114,6 +18734,130 @@
           }
         }
       },
+      "PlanDemand": {
+        "type": "object",
+        "required": ["kind", "lines"],
+        "properties": {
+          "kind": { "type": "string", "pattern": "^(MANUAL|SALES)$" },
+          "lines": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PlanDemandLine" }
+          },
+          "orderId": { "type": "string", "format": "uuid" },
+          "subassemblies": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PlanSubassemblyChoice" }
+          }
+        }
+      },
+      "PlanDemandLine": {
+        "type": "object",
+        "description": "계획 수요 행. 수동 계획은 `quantity`, 수주 계획은 `item_id`를 가진다.",
+        "required": ["bomId"],
+        "properties": {
+          "bomId": { "type": "string", "format": "uuid" },
+          "itemId": { "type": "string", "format": "uuid" },
+          "quantity": {
+            "type": "string",
+            "pattern": "^\\d{1,12}(\\.\\d{1,6})?$"
+          },
+          "routingId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "PlanResult": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "workOrderIds": {
+            "type": "array",
+            "items": { "type": "string", "format": "uuid" }
+          }
+        }
+      },
+      "PlanSalesLine": {
+        "type": "object",
+        "required": ["itemId", "quantity"],
+        "properties": {
+          "itemId": { "type": "string" },
+          "quantity": { "type": "string" }
+        }
+      },
+      "PlanSalesOrder": {
+        "type": "object",
+        "required": ["id", "number", "lines"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "lines": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PlanSalesLine" }
+          },
+          "number": { "type": "string" }
+        }
+      },
+      "PlanSubassemblyChoice": {
+        "type": "object",
+        "required": ["itemId", "bomId"],
+        "properties": {
+          "bomId": { "type": "string", "format": "uuid" },
+          "itemId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "PlanWorkOrder": {
+        "type": "object",
+        "required": ["id", "code", "targetId"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "targetId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "PlanningCommandBody": {
+        "type": "object",
+        "description": "요청 본문 스키마(OpenAPI 표시용).",
+        "required": ["requestId", "orgId", "action"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "pattern": "^(create|refresh|convert|cancel)$"
+          },
+          "code": {
+            "type": ["string", "null"],
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "demand": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/PlanDemand" }
+            ]
+          },
+          "orgId": { "type": "string", "format": "uuid" },
+          "planId": { "type": ["string", "null"], "format": "uuid" },
+          "requestId": { "type": "string", "format": "uuid" },
+          "rowVersion": {
+            "type": ["integer", "null"],
+            "format": "int64",
+            "minimum": 1
+          },
+          "sourceId": { "type": ["string", "null"], "format": "uuid" },
+          "targetId": { "type": ["string", "null"], "format": "uuid" }
+        }
+      },
+      "PlanningRegister": {
+        "type": "object",
+        "required": ["plans", "salesOrders"],
+        "properties": {
+          "plans": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ProductionPlan" }
+          },
+          "salesOrders": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PlanSalesOrder" }
+          }
+        }
+      },
       "PolicyApplicant": {
         "type": "object",
         "required": ["id", "subject", "issuer"],
@@ -18222,6 +18966,38 @@
             }
           }
         ]
+      },
+      "ProductionPlan": {
+        "type": "object",
+        "required": [
+          "id",
+          "orgId",
+          "code",
+          "sourceId",
+          "targetId",
+          "demand",
+          "calculation",
+          "status",
+          "rowVersion",
+          "workOrders"
+        ],
+        "properties": {
+          "calculation": {},
+          "code": { "type": "string" },
+          "demand": {},
+          "id": { "type": "string", "format": "uuid" },
+          "orgId": { "type": "string", "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "salesOrderId": { "type": ["string", "null"], "format": "uuid" },
+          "salesOrderNumber": { "type": ["string", "null"] },
+          "sourceId": { "type": "string", "format": "uuid" },
+          "status": { "type": "string" },
+          "targetId": { "type": "string", "format": "uuid" },
+          "workOrders": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PlanWorkOrder" }
+          }
+        }
       },
       "ProductionRecord": {
         "type": "object",
@@ -20992,6 +21768,80 @@
           "pendingDate": { "type": ["string", "null"], "format": "date" },
           "state": { "$ref": "#/components/schemas/AttendanceState" },
           "workedMinutes": { "type": "integer", "format": "int64" }
+        }
+      },
+      "TraceLink": {
+        "type": "object",
+        "required": ["entryId", "sourceLotId", "targetLotId"],
+        "properties": {
+          "entryId": { "type": "string", "format": "uuid" },
+          "sourceLotId": { "type": "string", "format": "uuid" },
+          "targetLotId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "TraceMovement": {
+        "type": "object",
+        "required": [
+          "lotId",
+          "entryId",
+          "kind",
+          "itemId",
+          "warehouseId",
+          "quantity",
+          "createdAt"
+        ],
+        "properties": {
+          "createdAt": { "type": "string" },
+          "entryId": { "type": "string", "format": "uuid" },
+          "itemId": { "type": "string", "format": "uuid" },
+          "kind": { "type": "string" },
+          "lotId": { "type": "string", "format": "uuid" },
+          "orderId": { "type": ["string", "null"], "format": "uuid" },
+          "purchaseReceiptId": { "type": ["string", "null"], "format": "uuid" },
+          "quantity": { "type": "string" },
+          "salesDeliveryId": { "type": ["string", "null"], "format": "uuid" },
+          "sourceReference": { "type": ["string", "null"] },
+          "subcontractOrderId": {
+            "type": ["string", "null"],
+            "format": "uuid"
+          },
+          "warehouseId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "TraceOpening": {
+        "type": "object",
+        "required": [
+          "lotId",
+          "warehouseId",
+          "quantity",
+          "openedAt",
+          "reference"
+        ],
+        "properties": {
+          "lotId": { "type": "string", "format": "uuid" },
+          "openedAt": { "type": "string" },
+          "quantity": { "type": "string" },
+          "reference": { "type": "string" },
+          "warehouseId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "TraceQuality": {
+        "type": "object",
+        "required": [
+          "lotId",
+          "nonconformanceId",
+          "code",
+          "event",
+          "quantity",
+          "createdAt"
+        ],
+        "properties": {
+          "code": { "type": "string" },
+          "createdAt": { "type": "string" },
+          "event": { "type": "string" },
+          "lotId": { "type": "string", "format": "uuid" },
+          "nonconformanceId": { "type": "string", "format": "uuid" },
+          "quantity": { "type": "string" }
         }
       },
       "TrainingAssignmentResult": {

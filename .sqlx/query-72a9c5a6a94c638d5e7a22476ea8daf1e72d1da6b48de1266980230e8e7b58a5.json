@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE manufacturing_plans SET status='CONVERTED',row_version=$2 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "72a9c5a6a94c638d5e7a22476ea8daf1e72d1da6b48de1266980230e8e7b58a5"
+}

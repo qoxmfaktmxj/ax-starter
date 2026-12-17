@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id,number,lines AS \"lines: Json<Vec<SalesLine>>\" FROM sales_documents\n           WHERE org_id=$1 AND kind='order' ORDER BY number DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "lines: Json<Vec<SalesLine>>",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "a9d11faba50825afa5e27762024df0b2b2570f3cc19c1854bca5057f4624fa5c"
+}

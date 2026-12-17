@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.entry_id,l.source_lot_id,l.target_lot_id FROM inventory_lot_links l\n         JOIN stock_entries e ON l.entry_id=e.id\n         WHERE e.org_id=$1 AND l.source_lot_id=ANY($2) AND l.target_lot_id=ANY($2)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "entry_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "source_lot_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "target_lot_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "a6ae652421d56a055f34c82b4c94b2813bffea2e7e57b4010107a6c4cadb8408"
+}

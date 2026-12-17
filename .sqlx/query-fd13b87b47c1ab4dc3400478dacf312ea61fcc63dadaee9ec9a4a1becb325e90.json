@@ -1,0 +1,47 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT o.lot_id,o.warehouse_id,o.quantity::text AS \"quantity!\",t.opened_at,t.reference\n           FROM inventory_lot_openings o JOIN inventory_lots l ON o.lot_id=l.id\n           JOIN inventory_lot_tracking t ON t.org_id=l.org_id AND t.item_id=l.item_id\n           WHERE l.org_id=$1 AND o.lot_id=ANY($2) ORDER BY o.lot_id,o.warehouse_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "lot_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "warehouse_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "quantity!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "opened_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 4,
+        "name": "reference",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      false,
+      false
+    ]
+  },
+  "hash": "fd13b87b47c1ab4dc3400478dacf312ea61fcc63dadaee9ec9a4a1becb325e90"
+}

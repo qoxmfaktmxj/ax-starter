@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT item_id FROM inventory_lot_tracking WHERE org_id=$1 AND ($2::uuid[] IS NULL OR item_id=ANY($2))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "44581c645410a6574bdc8e411169cdca613d85d4600e0678decd06d870c0b9e2"
+}

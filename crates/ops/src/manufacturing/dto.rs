@@ -155,7 +155,7 @@ fn decimal(
     Some(text.to_owned())
 }
 
-fn quantity(f: &mut Fields<'_>, lot: bool) -> Option<String> {
+pub(super) fn quantity(f: &mut Fields<'_>, lot: bool) -> Option<String> {
     let (max, pattern) = if lot {
         (18, r"/^\d{1,18}(\.\d{1,6})?$/")
     } else {
@@ -180,7 +180,7 @@ fn lot_date(f: &mut Fields<'_>, key: &str) -> Option<String> {
     Some(date.to_owned())
 }
 
-fn metadata(f: &mut Fields<'_>, obj: &Map<String, Value>) -> Option<LotMetadata> {
+pub(super) fn metadata(f: &mut Fields<'_>, obj: &Map<String, Value>) -> Option<LotMetadata> {
     let code = f.trimmed("code", 1, 60);
     let manufactured_on = lot_date(f, "manufacturedOn");
     let expires_on = if obj.contains_key("expiresOn") {

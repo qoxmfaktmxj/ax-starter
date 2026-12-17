@@ -171,6 +171,8 @@ import {
 } from "./harness";
 import { salesCommand } from "../../packages/contracts/sales";
 import { salesTaxInvoiceCommand } from "../../packages/contracts/sales-tax-invoice";
+import { planningCommand } from "../../packages/contracts/manufacturing-planning";
+import { inventoryLotCommand } from "../../packages/contracts/inventory-lot";
 import upstreams from "./upstreams.json";
 
 // 멱등 명령 인계(모듈 계획 0.6절 (6)). 전환 중에는 같은 요청 ID가 Next와 Rust를 오갈 수 있다.
@@ -7246,4 +7248,350 @@ describe("판매와 세금계산서 요청 ID 인계", () => {
       120000,
     );
   }
+});
+
+describe("생산계획과 로트 요청 ID 인계", () => {
+  const PLAN_PATH = "/api/manufacturing/plans";
+  const LOT_PATH = "/api/manufacturing/lots";
+
+  const orgId = randomUUID();
+  const employeeId = randomUUID();
+  let planActor: FactoryUser;
+
+  // 마스터 데이터 (beforeAll에서 채워진다)
+  let srcId: string, tgtId: string, bomId: string, materialId: string;
+
+  async function mfgNext(body: object) {
+    return executeManufacturing(api.via("next", planActor.client), {
+      ...body,
+      orgId,
+      requestId: randomUUID(),
+    });
+  }
+
+  beforeAll(async () => {
+    const occupied = await db.query(
+      `select 'org' from organizations where id=$1
+       union all select 'emp' from employees where id=$2`,
+      [orgId, employeeId],
+    );
+    expect(occupied.rows, "생산계획 인계 시험 키 충돌").toEqual([]);
+    await db.query(
+      "insert into organizations(id,code,name) values($1,$2,'계획 인계 조직')",
+      [orgId, "PCH" + orgId.slice(0, 6).toUpperCase()],
+    );
+    await db.query(
+      "insert into employees(id,org_id,employee_no,name,hire_date) values($1,$2,$3,'계획 인계 담당','2025-01-01')",
+      [employeeId, orgId, "PCH" + orgId.slice(0, 6).toUpperCase()],
+    );
+    planActor = await handoffPayrollUser(
+      "api-pch82-manager",
+      "PRODUCTION_MANAGER",
+      "ORG",
+      orgId,
+      employeeId,
+    );
+    const mat = await mfgNext({
+      action: "item",
+      code: "PCH-M",
+      name: "계획 소재",
+      unit: "EA",
+    });
+    materialId = mat.id;
+    const fg = await mfgNext({
+      action: "item",
+      code: "PCH-FG",
+      name: "계획 완제",
+      unit: "EA",
+    });
+    srcId = (
+      await mfgNext({
+        action: "warehouse",
+        code: "PCH-S",
+        name: "계획 자재 창고",
+      })
+    ).id;
+    tgtId = (
+      await mfgNext({
+        action: "warehouse",
+        code: "PCH-T",
+        name: "계획 완제 창고",
+      })
+    ).id;
+    bomId = (
+      await mfgNext({
+        action: "bom",
+        code: "PCH-B",
+        productId: fg.id,
+        materials: [{ itemId: mat.id, quantity: "1" }],
+      })
+    ).id;
+  });
+
+  afterAll(async () => {
+    await db.query("delete from manufacturing_orders where org_id=$1", [orgId]);
+    await db.query("delete from manufacturing_plans where org_id=$1", [orgId]);
+    const lots = "select id from inventory_lots where org_id=$1";
+    await db.query(
+      `delete from inventory_lot_links where source_lot_id in (${lots})`,
+      [orgId],
+    );
+    await db.query(
+      `delete from inventory_lot_movements where lot_id in (${lots})`,
+      [orgId],
+    );
+    await db.query(
+      `delete from inventory_lot_openings where lot_id in (${lots})`,
+      [orgId],
+    );
+    await db.query("delete from inventory_lots where org_id=$1", [orgId]);
+    await db.query("delete from inventory_lot_tracking where org_id=$1", [
+      orgId,
+    ]);
+    await db.query("delete from manufacturing_boms where org_id=$1", [orgId]);
+    await db.query("delete from manufacturing_items where org_id=$1", [orgId]);
+    await db.query("delete from manufacturing_warehouses where org_id=$1", [
+      orgId,
+    ]);
+    await db.query("delete from command_results where actor_id=$1", [
+      planActor.actorId,
+    ]);
+    await db.query("delete from app_users where id=$1", [planActor.actorId]);
+    await db.query("delete from employees where id=$1", [employeeId]);
+    await db.query("delete from organizations where id=$1", [orgId]);
+    // 로그인 계정은 이 파일의 공통 afterAll에서 api.cleanup()으로 정리한다.
+  });
+
+  type PlanAction =
+    | "manufacturing.plan.create"
+    | "manufacturing.plan.refresh"
+    | "manufacturing.plan.convert"
+    | "manufacturing.plan.cancel";
+
+  // 각 액션에 필요한 본문과 변경 본문을 준비한다.
+  // 체인 액션(refresh/convert/cancel)은 호출마다 새 계획을 만든다.
+  async function preparePlan(
+    action: PlanAction,
+    requestId: string,
+  ): Promise<{ body: object; changed: object }> {
+    const base = { orgId, requestId };
+    if (action === "manufacturing.plan.create") {
+      const body = planningCommand.parse({
+        ...base,
+        action: "create",
+        code: "PCH-" + requestId.slice(0, 8),
+        sourceId: srcId,
+        targetId: tgtId,
+        demand: { kind: "MANUAL", lines: [{ bomId, quantity: "1" }] },
+      });
+      return {
+        body,
+        changed: {
+          ...body,
+          demand: { kind: "MANUAL", lines: [{ bomId, quantity: "2" }] },
+        },
+      };
+    }
+    // 체인 액션: 새 DRAFT 계획 생성. 전환된 작업지시는 같은 완제품의 입고 예정이 되어
+    // 다음 계획의 순소요를 줄이므로 convert는 실행마다 새 완제품 BOM을 쓴다.
+    let planBom = bomId;
+    if (action === "manufacturing.plan.convert") {
+      const product = await mfgNext({
+        action: "item",
+        code: "PCH-C-" + requestId.slice(0, 8),
+        name: "전환 완제",
+        unit: "EA",
+      });
+      planBom = (
+        await mfgNext({
+          action: "bom",
+          code: "PCH-CB-" + requestId.slice(0, 8),
+          productId: product.id,
+          materials: [{ itemId: materialId, quantity: "1" }],
+        })
+      ).id;
+    }
+    const { id: planId } = z.object({ id: z.uuid() }).parse(
+      (
+        await api.via("next", planActor.client).request("POST", PLAN_PATH, {
+          action: "create",
+          orgId,
+          requestId: randomUUID(),
+          code: "PCH-BASE-" + requestId.slice(0, 8),
+          sourceId: srcId,
+          targetId: tgtId,
+          demand: {
+            kind: "MANUAL",
+            lines: [{ bomId: planBom, quantity: "1" }],
+          },
+        })
+      ).body,
+    );
+    if (action === "manufacturing.plan.refresh") {
+      const body = planningCommand.parse({
+        ...base,
+        action: "refresh",
+        planId,
+        rowVersion: 1,
+      });
+      return { body, changed: { ...body, planId: randomUUID() } };
+    }
+    if (action === "manufacturing.plan.cancel") {
+      const body = planningCommand.parse({
+        ...base,
+        action: "cancel",
+        planId,
+        rowVersion: 1,
+      });
+      return { body, changed: { ...body, planId: randomUUID() } };
+    }
+    // convert: rowVersion이 1인 DRAFT.
+    const body = planningCommand.parse({
+      ...base,
+      action: "convert",
+      planId,
+      rowVersion: 1,
+    });
+    return { body, changed: { ...body, planId: randomUUID() } };
+  }
+
+  async function planEffects(action: PlanAction) {
+    const { rows } = await db.query(
+      `select
+         (select count(*) from manufacturing_plans where org_id=$1)::int as plans,
+         (select count(*) from manufacturing_orders where org_id=$1)::int as orders,
+         (select count(*) from command_results where actor_id=$2 and operation=$3)::int as commands,
+         (select count(*) from audit_events where actor_id=$2 and action=$3 and outcome='SUCCESS')::int as audits`,
+      [orgId, planActor.actorId, action],
+    );
+    return rows[0] as Record<string, number>;
+  }
+
+  async function runPlan(action: PlanAction, side: Side, sequential: boolean) {
+    const requestId = sequential
+      ? "A" + randomUUID().slice(1).toUpperCase()
+      : randomUUID();
+    const { body, changed } = await preparePlan(action, requestId);
+    const before = await planEffects(action);
+    const send = (target: Side, input: unknown) =>
+      api.via(target, planActor.client).request("POST", PLAN_PATH, input);
+    const first = send("next", body);
+    if (sequential) await first;
+    const [a, b] = await Promise.all([first, send(side, body)]);
+    expect(a.status, JSON.stringify(a.body)).toBe(200);
+    expect(orgOutcome(b)).toEqual(orgOutcome(a));
+    if (sequential) {
+      expect(orgOutcome(await send(side, changed))).toEqual({
+        status: 409,
+        body: commandReused,
+      });
+    }
+    return delta(before, await planEffects(action));
+  }
+
+  async function runLot(side: Side, sequential: boolean) {
+    const requestId = sequential
+      ? "A" + randomUUID().slice(1).toUpperCase()
+      : randomUUID();
+    const { id: lotItem } = await mfgNext({
+      action: "item",
+      code: "PCH-L-" + requestId.slice(0, 8),
+      name: "로트 인계 품목",
+      unit: "EA",
+    });
+    const lotEffects = async () =>
+      (
+        await db.query(
+          `select
+         (select count(*) from command_results where actor_id=$1 and operation='manufacturing.lot.open')::int as commands,
+         (select count(*) from audit_events where actor_id=$1 and action='manufacturing.lot.open' and outcome='SUCCESS')::int as audits,
+         (select count(*) from inventory_lot_tracking where org_id=$2)::int as tracking`,
+          [planActor.actorId, orgId],
+        )
+      ).rows[0] as Record<string, number>;
+    const before = await lotEffects();
+    const body = inventoryLotCommand.parse({
+      action: "open",
+      orgId,
+      requestId,
+      itemId: lotItem,
+      reference: "PCH-LOT-" + requestId.slice(0, 8),
+      balances: [],
+    });
+    const changed = {
+      ...body,
+      reference: "PCH-CHANGED-" + requestId.slice(0, 8),
+    };
+    const send = (target: Side, input: unknown) =>
+      api.via(target, planActor.client).request("POST", LOT_PATH, input);
+    const first = send("next", body);
+    if (sequential) await first;
+    const [a, b] = await Promise.all([first, send(side, body)]);
+    expect(a.status, JSON.stringify(a.body)).toBe(200);
+    expect(orgOutcome(b)).toEqual(orgOutcome(a));
+    if (sequential) {
+      expect(orgOutcome(await send(side, changed))).toEqual({
+        status: 409,
+        body: commandReused,
+      });
+    }
+    return delta(before, await lotEffects());
+  }
+
+  const planActions: PlanAction[] = [
+    "manufacturing.plan.create",
+    "manufacturing.plan.refresh",
+    "manufacturing.plan.convert",
+    "manufacturing.plan.cancel",
+  ];
+
+  for (const action of planActions) {
+    let baseline: Record<string, number>;
+    it(`Next 단독 ${action} 명령 해시와 단일 업무 효과`, async () => {
+      baseline = await runPlan(action, "next", false);
+      expect(baseline.commands).toBe(1);
+      expect(baseline.audits).toBe(1);
+      if (action === "manufacturing.plan.create")
+        expect(baseline.plans).toBe(1);
+      if (action === "manufacturing.plan.convert")
+        expect(baseline.orders).toBeGreaterThan(0);
+    });
+    it.skipIf(!onRust(PLAN_PATH))(
+      `Next 대문자 요청 ID를 Rust로 인계하는 ${action}`,
+      async () => {
+        expect(await runPlan(action, "rust", true)).toEqual(baseline);
+      },
+    );
+    it.skipIf(!onRust(PLAN_PATH))(
+      `Next와 Rust 인계 ${action} 동시 요청 ${ROUNDS}회`,
+      async () => {
+        for (let i = 0; i < ROUNDS; i++)
+          expect(await runPlan(action, "rust", false)).toEqual(baseline);
+      },
+      120000,
+    );
+  }
+
+  // lot.open 인계.
+  let lotBaseline: Record<string, number>;
+  it("Next 단독 manufacturing.lot.open 명령 해시와 단일 업무 효과", async () => {
+    lotBaseline = await runLot("next", false);
+    expect(lotBaseline.commands).toBe(1);
+    expect(lotBaseline.audits).toBe(1);
+    expect(lotBaseline.tracking).toBe(1);
+  });
+  it.skipIf(!onRust(LOT_PATH))(
+    "Next 대문자 요청 ID를 Rust로 인계하는 manufacturing.lot.open",
+    async () => {
+      expect(await runLot("rust", true)).toEqual(lotBaseline);
+    },
+  );
+  it.skipIf(!onRust(LOT_PATH))(
+    `Next와 Rust 인계 manufacturing.lot.open 동시 요청 ${ROUNDS}회`,
+    async () => {
+      for (let i = 0; i < ROUNDS; i++)
+        expect(await runLot("rust", false)).toEqual(lotBaseline);
+    },
+    120000,
+  );
 });

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO inventory_lot_openings(lot_id,warehouse_id,quantity) VALUES ($1,$2,$3::text::numeric)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a325c11b7f0fd21febec1e78c4d8759468fa066f0c346445721c39f831ba5a0a"
+}

@@ -1,0 +1,131 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.lot_id,e.id AS entry_id,e.kind,s.item_id,s.warehouse_id,m.quantity::text AS \"quantity!\",\n                  e.created_at,e.purchase_receipt_id,coalesce(e.sales_delivery_id,r.delivery_id) AS sales_delivery_id,\n                  e.order_id,so.order_id AS \"subcontract_order_id?\",mo.code AS \"work_order_code?\",\n                  d.number::bigint AS \"delivery_number?\",r.number::bigint AS \"return_sequence?\",\n                  sc.number::bigint AS \"subcontract_number?\",po.number::bigint AS \"purchase_number?\",\n                  pr.number::bigint AS \"purchase_return_number?\",q.code AS \"quarantine_code?\",\n                  coalesce(dp.code,ds.code) AS disposition_code\n           FROM inventory_lot_movements m\n           JOIN stock_movements s ON m.movement_id=s.id\n           JOIN stock_entries e ON s.entry_id=e.id\n           LEFT JOIN sales_returns r ON r.stock_entry_id=e.id\n           LEFT JOIN subcontract_operations so ON so.entry_id=e.id\n           LEFT JOIN subcontract_orders sc ON sc.id=so.order_id\n           LEFT JOIN manufacturing_orders mo ON mo.id=e.order_id\n           LEFT JOIN sales_documents d ON d.id=e.sales_delivery_id\n           LEFT JOIN purchase_receipts rc ON rc.id=e.purchase_receipt_id\n           LEFT JOIN purchase_orders po ON po.id=rc.order_id\n           LEFT JOIN purchase_returns pr ON pr.stock_entry_id=e.id\n           LEFT JOIN manufacturing_nonconformances q ON q.entry_id=e.id\n           LEFT JOIN manufacturing_dispositions dp ON dp.entry_id=e.id OR dp.release_entry_id=e.id\n           LEFT JOIN manufacturing_nonconformances ds ON ds.id=dp.nonconformance_id\n           WHERE e.org_id=$1 AND m.lot_id=ANY($2)\n           ORDER BY e.created_at DESC,e.id DESC,m.lot_id,m.movement_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "lot_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "entry_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "item_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "warehouse_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "quantity!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 7,
+        "name": "purchase_receipt_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 8,
+        "name": "sales_delivery_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 9,
+        "name": "order_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 10,
+        "name": "subcontract_order_id?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 11,
+        "name": "work_order_code?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "delivery_number?",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 13,
+        "name": "return_sequence?",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 14,
+        "name": "subcontract_number?",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 15,
+        "name": "purchase_number?",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 16,
+        "name": "purchase_return_number?",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 17,
+        "name": "quarantine_code?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 18,
+        "name": "disposition_code",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      true,
+      null,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "c06c362cad65c08d607b47e5f3a8e5398d0f38b3ad23fc5f46dde5c46f57f965"
+}
