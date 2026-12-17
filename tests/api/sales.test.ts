@@ -116,17 +116,15 @@ it("영업 기회 상태와 담당자를 한 번만 변경하고 이전 버전�
   };
   const send = (body: unknown) => request(client, root, body);
   try {
-    const customer = z
-      .object({ id: z.uuid() })
-      .parse(
-        await send({
-          action: "customer",
-          requestId: key(),
-          orgId: org,
-          code: "API84_OPP",
-          name: "기회 시험 거래처",
-        }),
-      );
+    const customer = z.object({ id: z.uuid() }).parse(
+      await send({
+        action: "customer",
+        requestId: key(),
+        orgId: org,
+        code: "API84_OPP",
+        name: "기회 시험 거래처",
+      }),
+    );
     const create = {
       action: "opportunity",
       requestId: key(),
@@ -214,5 +212,113 @@ it("영업 기회 상태와 담당자를 한 번만 변경하고 이전 버전�
       "delete from sales_customers where created_by=$1 and id=any($2)",
       [seller, ids("sales.customer")],
     );
+  }
+});
+
+it("종료된 기회를 견적할 수 없고 유효 견적은 한 번만 주문으로 전환한다", async () => {
+  const client = target(await api.as("sales-manager"));
+  const customerId = randomUUID(),
+    sourceId = randomUUID(),
+    itemId = randomUUID();
+  const keys: string[] = [];
+  function key() {
+    const id = randomUUID();
+    keys.push(id);
+    return id;
+  }
+  const command = (input: unknown) => request(client, root, input);
+  await db.query(
+    "insert into sales_customers (id,org_id,code,name,created_by) values ($1,$2,'API84_QUOTE','가상 견적처',$3)",
+    [customerId, org, seller],
+  );
+  try {
+    await db.query(
+      "insert into manufacturing_items(id,org_id,code,name,unit) values ($1,$2,'API84_ITEM','견적 품목','EA')",
+      [itemId, org],
+    );
+    await db.query(
+      "insert into sales_documents(id,org_id,kind,customer_id,customer_name,title,lines,total,created_by) values ($1,$2,'opportunity',$3,'가상 견적처','검사 기회','[]',0,$4)",
+      [sourceId, org, customerId, seller],
+    );
+    await db.query(
+      "insert into sales_opportunities(document_id,owner_id,stage,loss_reason) values ($1,$2,'LOST','미선정')",
+      [sourceId, "00000000-0000-4000-8000-000000000001"],
+    );
+    const quote = {
+      requestId: key(),
+      action: "quotation",
+      orgId: org,
+      sourceId,
+      lines: [{ itemId, quantity: "3", unitPrice: "1200" }],
+    };
+    await expect(command(quote)).rejects.toMatchObject({ status: 409 });
+    await db.query(
+      "update sales_opportunities set stage='OPEN',loss_reason='' where document_id=$1",
+      [sourceId],
+    );
+    const input = { ...quote, requestId: key() };
+    const result = z
+      .strictObject({
+        id: z.uuid(),
+        number: z.string().regex(/^QT-[0-9]{8,}$/),
+      })
+      .parse(await command(input));
+    await expectCommand(
+      seller,
+      "sales.quotation",
+      input.requestId,
+      salesCommand.parse(input),
+      result,
+    );
+    await expect(
+      command({
+        action: "invoice",
+        orgId: org,
+        requestId: key(),
+        sourceId: result.id,
+      }),
+    ).rejects.toMatchObject(missing);
+    const order = {
+      action: "order",
+      orgId: org,
+      requestId: key(),
+      sourceId: result.id,
+    };
+    const first = z
+      .strictObject({
+        id: z.uuid(),
+        number: z.string().regex(/^SO-[0-9]{8,}$/),
+      })
+      .parse(await command(order));
+    expect(await command(order)).toEqual(first);
+    await expect(command({ ...order, requestId: key() })).rejects.toMatchObject(
+      { status: 409 },
+    );
+    await expectCommand(
+      seller,
+      "sales.order",
+      order.requestId,
+      salesCommand.parse(order),
+      first,
+    );
+    const { rows } = await db.query(
+      "select id,total::text from sales_documents where source_id=$1",
+      [result.id],
+    );
+    expect(rows).toEqual([{ id: first.id, total: "3600" }]);
+  } finally {
+    const { rows } = await db.query(
+      "delete from command_results where actor_id=$1 and idempotency_key=any($2) returning result->>'id' as id",
+      [seller, keys],
+    );
+    await db.query("delete from sales_opportunities where document_id=$1", [
+      sourceId,
+    ]);
+    await db.query(
+      "delete from sales_documents where created_by=$1 and id=any($2)",
+      [seller, [sourceId, ...rows.map((r) => r.id)]],
+    );
+    await db.query("delete from manufacturing_items where id=$1", [itemId]);
+    await db.query("delete from sales_customers where id=$1", [customerId]);
   }
 });

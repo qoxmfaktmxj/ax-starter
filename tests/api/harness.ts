@@ -256,6 +256,12 @@ async function recordFinance(value: unknown, ledger = false): Promise<unknown> {
   if (!journals.has(id)) journals.set(id, journals.size + 1);
   return { ...record, [field]: "<journal#" + journals.get(id) + ">" };
 }
+const salesKinds = {
+  opportunity: "salesOpportunity",
+  quotation: "salesQuotation",
+  order: "salesOrder",
+  invoice: "salesInvoice",
+} as const;
 const salesDocuments = new Map<string, number>();
 function recordFile() {
   const testPath = expect.getState().testPath ?? "unknown.test.ts";
@@ -466,23 +472,20 @@ export class Client {
     if (
       res.status === 200 &&
       pathname === "/api/sales" &&
-      ["opportunity", "opportunity.update", "invoice"].includes(
-        requestBody?.action,
-      )
+      (requestBody?.action === "opportunity.update" ||
+        Object.hasOwn(salesKinds, requestBody?.action))
     ) {
       const doc = body as { id: string; number: string };
-      const kind = requestBody.action === "invoice" ? "invoice" : "opportunity";
+      const kind: keyof typeof salesKinds =
+        requestBody.action === "opportunity.update"
+          ? "opportunity"
+          : requestBody.action;
       const { rows } = await db.query(
         "select number from sales_documents where id=$1 and kind=$2",
         [doc.id, kind],
       );
       expect(rows).toHaveLength(1);
-      expect(doc.number).toBe(
-        documentNumber(
-          kind === "invoice" ? "salesInvoice" : "salesOpportunity",
-          rows[0].number,
-        ),
-      );
+      expect(doc.number).toBe(documentNumber(salesKinds[kind], rows[0].number));
       if (!salesDocuments.has(doc.id))
         salesDocuments.set(doc.id, salesDocuments.size + 1);
       body = {
