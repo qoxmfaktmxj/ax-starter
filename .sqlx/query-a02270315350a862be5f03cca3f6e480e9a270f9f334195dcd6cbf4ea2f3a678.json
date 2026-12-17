@@ -1,0 +1,27 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO maintenance_tickets (org_id,code,equipment_id,plan_id,due_date,title,description,requester,source)\n                 VALUES ($1,$2,$3,$4,$5::text::date,$6,'','','PREVENTIVE') ON CONFLICT DO NOTHING RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "a02270315350a862be5f03cca3f6e480e9a270f9f334195dcd6cbf4ea2f3a678"
+}

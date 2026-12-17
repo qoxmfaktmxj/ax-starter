@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT employee_id FROM payroll_tax_profiles WHERE id=$1 AND ($2::uuid IS NULL OR org_id=$2)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "employee_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "608a00f6841f9654f1065f791881922d43c11cdb001fc9790f447d597e514bf6"
+}

@@ -1,0 +1,59 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.id,a.code,a.name,a.type AS account_type,\n                  coalesce(sum(l.debit-l.credit) FILTER (WHERE j.posting_date<$1::text::date),0)::text AS \"opening!\",\n                  coalesce(sum(l.debit) FILTER (WHERE j.posting_date>=$1::text::date),0)::text AS \"debit!\",\n                  coalesce(sum(l.credit) FILTER (WHERE j.posting_date>=$1::text::date),0)::text AS \"credit!\"\n           FROM finance_ledger_entries l JOIN finance_journals j ON j.id=l.journal_id\n           JOIN finance_accounts a ON a.id=l.account_id\n           WHERE j.posted_at IS NOT NULL AND j.posting_date<=$2::text::date\n           GROUP BY a.id ORDER BY a.code",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "account_type",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "opening!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "debit!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "credit!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "5b68659b3814dc7d9e2cacda26a50e89e00af8dd3a9bea3fef111abe76c3571c"
+}

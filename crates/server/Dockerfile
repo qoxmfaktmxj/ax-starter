@@ -4,6 +4,7 @@ COPY Cargo.toml Cargo.lock ./
 COPY .sqlx .sqlx
 COPY crates/approval crates/approval
 COPY crates/auth crates/auth
+COPY crates/finance crates/finance
 COPY crates/groupware crates/groupware
 COPY crates/kernel crates/kernel
 COPY crates/ops crates/ops

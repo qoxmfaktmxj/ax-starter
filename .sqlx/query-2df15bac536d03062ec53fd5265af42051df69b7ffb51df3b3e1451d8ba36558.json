@@ -1,0 +1,27 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO maintenance_plans (org_id,code,equipment_id,title,due_date,interval_days)\n                 VALUES ($1,$2,$3,$4,$5::text::date,$6) ON CONFLICT DO NOTHING RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Text",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "2df15bac536d03062ec53fd5265af42051df69b7ffb51df3b3e1451d8ba36558"
+}

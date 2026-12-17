@@ -2,7 +2,9 @@
 
 pub mod adapters;
 pub mod benefits;
+pub mod payroll;
 pub mod payroll_profiles;
+pub mod tax_profiles;
 
 use ax_auth::policy::permissions_for_role as policy;
 use ax_kernel::Config;
@@ -18,4 +20,6 @@ where
     Arc<Config>: FromRef<S>,
 {
     benefits::router()
+        .merge(payroll_profiles::router())
+        .merge(tax_profiles::router())
 }

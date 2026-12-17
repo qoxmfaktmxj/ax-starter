@@ -175,7 +175,7 @@ export async function readPayrollTaxProfiles(
         .limit(historySize);
       const used = await usedByFinalizedPayroll(
         tx,
-        history.map(({ id }) => id),
+        (active ? [...history, active] : history).map(({ id }) => id),
       );
       await tx.insert(auditEvents).values({
         actorId: actor.id,

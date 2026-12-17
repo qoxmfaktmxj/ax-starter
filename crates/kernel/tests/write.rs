@@ -54,7 +54,7 @@ fn sha256_key_matches_ts_vectors() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/lock-vectors.json");
     let vectors: Vec<LockVector> =
         serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
-    assert_eq!(vectors.len(), 13);
+    assert_eq!(vectors.len(), 15);
     for name in [
         "employee.batch",
         "employee.batch bigint",
@@ -67,12 +67,12 @@ fn sha256_key_matches_ts_vectors() {
     let (text, hashed): (Vec<_>, Vec<_>) = vectors
         .into_iter()
         .partition(|v| v.form.as_deref() == Some("hashtextextended"));
-    assert_eq!(text.len(), 6);
+    assert_eq!(text.len(), 8);
     assert!(
         text.iter()
             .all(|v| v.key.is_none() && (v.template.is_some() || v.input == v.name))
     );
-    assert_eq!(text.iter().filter(|v| v.template.is_some()).count(), 3);
+    assert_eq!(text.iter().filter(|v| v.template.is_some()).count(), 5);
     assert_eq!(hashed.len(), 7);
     assert_eq!(
         hashed

@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT closed_at IS NOT NULL AS \"closed!\" FROM finance_periods WHERE month=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "closed!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "f03f79673ca3456661c4b8fc428ffb712f58a3b0163bb544d55b0eadd4b5b0e0"
+}

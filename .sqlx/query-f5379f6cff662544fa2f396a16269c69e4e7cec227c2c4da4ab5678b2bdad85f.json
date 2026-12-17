@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE finance_periods SET evidence=$2,reviewed_by=$3,reviewed_at=date_trunc('milliseconds',$4::timestamptz),\n             row_version=$5 WHERE id=$1 RETURNING id,row_version",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "row_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb",
+        "Uuid",
+        "Timestamptz",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "f5379f6cff662544fa2f396a16269c69e4e7cec227c2c4da4ab5678b2bdad85f"
+}

@@ -436,6 +436,118 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/finance": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["financeWorkspace"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/finance/accounts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["financeSaveAccount"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/finance/journals": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["financeSaveJournal"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/finance/periods": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["financeReadPeriod"];
+    put?: never;
+    post: operations["financeReviewPeriod"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/finance/periods/close": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["financeClosePeriod"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/finance/post": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["financePostJournal"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/finance/reports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["financeReports"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/health/live": {
     parameters: {
       query?: never;
@@ -660,6 +772,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/maintenance": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["maintenanceWorkspace"];
+    put?: never;
+    post: operations["maintenanceExecute"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/me": {
     parameters: {
       query?: never;
@@ -782,6 +910,38 @@ export interface paths {
     get: operations["organizationOverview"];
     put?: never;
     post: operations["updateOrganization"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/payroll-profiles": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["payrollProfileOverview"];
+    put?: never;
+    post: operations["payrollProfileChange"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/payroll/tax-profiles": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["payrollTaxProfileOverview"];
+    put?: never;
+    post: operations["payrollTaxProfileChange"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1824,6 +1984,190 @@ export interface components {
     FileDeletion: {
       state: string;
     };
+    FinanceAccount: {
+      active: boolean;
+      code: string;
+      /** Format: uuid */
+      id: string;
+      isBank: boolean;
+      name: string;
+      /** Format: int32 */
+      rowVersion: number;
+      type: string;
+    };
+    FinanceAccountSave: {
+      active: boolean;
+      code: string;
+      /** Format: uuid */
+      id?: string;
+      isBank?: boolean;
+      name: string;
+      /** Format: uuid */
+      requestId: string;
+      /** Format: int64 */
+      rowVersion?: number;
+      type: string;
+    };
+    FinanceClosePeriod: components["schemas"]["FinanceReviewPeriod"] & {
+      /** Format: int64 */
+      rowVersion: number;
+    };
+    FinanceJournal: {
+      description: string;
+      /** Format: uuid */
+      id: string;
+      lines: components["schemas"]["FinanceLine"][];
+      number: string;
+      /** Format: date */
+      postingDate: string;
+      /** Format: int32 */
+      rowVersion: number;
+      status: string;
+    };
+    FinanceJournalPost: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      requestId: string;
+      /** Format: int64 */
+      rowVersion: number;
+    };
+    FinanceJournalSave: {
+      description: string;
+      /** Format: uuid */
+      id?: string;
+      lines: components["schemas"]["FinanceLine"][];
+      /** Format: date */
+      postingDate: string;
+      /** Format: uuid */
+      requestId: string;
+      /** Format: int64 */
+      rowVersion?: number;
+    };
+    FinanceLedgerLine: {
+      accountCode: string;
+      /** Format: uuid */
+      accountId: string;
+      accountName: string;
+      credit: string;
+      debit: string;
+      description: string;
+      /** Format: uuid */
+      id: string;
+      number: string;
+      /** Format: date */
+      postingDate: string;
+    };
+    FinanceLine: {
+      /** Format: uuid */
+      accountId: string;
+      credit: string;
+      debit: string;
+    };
+    FinancePeriod: {
+      canClose: boolean;
+      /** Format: date-time */
+      closedAt: string | null;
+      closedBy: string | null;
+      current: components["schemas"]["FinancePeriodEvidence"];
+      /** Format: int32 */
+      draftCount: number;
+      month: string;
+      reviewed: null | components["schemas"]["FinancePeriodEvidence"];
+      /** Format: date-time */
+      reviewedAt: string | null;
+      reviewedBy: string | null;
+      /** Format: int32 */
+      rowVersion: number | null;
+      status: string;
+    };
+    FinancePeriodAccount: {
+      code: string;
+      credit: string;
+      debit: string;
+    };
+    FinancePeriodEvidence: {
+      accounts: components["schemas"]["FinancePeriodAccount"][];
+      credit: string;
+      debit: string;
+      /** Format: int32 */
+      journalCount: number;
+      /** Format: int64 */
+      ledgerCount: number;
+    };
+    FinancePeriodResult: {
+      /** Format: uuid */
+      id: string;
+      /** Format: int32 */
+      rowVersion: number;
+    };
+    FinanceReports: {
+      hasNext: boolean;
+      ledger: components["schemas"]["FinanceLedgerLine"][];
+      statements: components["schemas"]["FinanceStatements"];
+      totals: components["schemas"]["FinanceTrialAmounts"];
+      trial: components["schemas"]["FinanceTrialRow"][];
+    };
+    FinanceReviewPeriod: {
+      month: string;
+      /** Format: uuid */
+      requestId: string;
+    };
+    FinanceStatementAccount: {
+      balance: string;
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    FinanceStatementGroup: {
+      accounts: components["schemas"]["FinanceStatementAccount"][];
+      total: string;
+    };
+    FinanceStatementGroups: {
+      ASSET: components["schemas"]["FinanceStatementGroup"];
+      EQUITY: components["schemas"]["FinanceStatementGroup"];
+      EXPENSE: components["schemas"]["FinanceStatementGroup"];
+      INCOME: components["schemas"]["FinanceStatementGroup"];
+      LIABILITY: components["schemas"]["FinanceStatementGroup"];
+    };
+    FinanceStatements: {
+      difference: string;
+      groups: components["schemas"]["FinanceStatementGroups"];
+      liabilitiesAndEquity: string;
+      periodEarnings: string;
+      priorEarnings: string;
+      totalEquity: string;
+    };
+    FinanceTrialAmounts: {
+      closingCredit: string;
+      closingDebit: string;
+      credit: string;
+      debit: string;
+      openingCredit: string;
+      openingDebit: string;
+    };
+    FinanceTrialRow: {
+      closingCredit: string;
+      closingDebit: string;
+      code: string;
+      credit: string;
+      debit: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      openingCredit: string;
+      openingDebit: string;
+      type: string;
+    };
+    FinanceWorkspace: {
+      accounts: components["schemas"]["FinanceWorkspaceAccount"][];
+      hasNext: boolean;
+      journals: components["schemas"]["FinanceJournal"][];
+    };
+    FinanceWorkspaceAccount: components["schemas"]["FinanceAccount"] & {
+      inventoryControlled: boolean;
+    };
     Health: {
       status: string;
     };
@@ -2612,6 +2956,167 @@ export interface components {
       subject: string;
       unread?: boolean;
     };
+    MaintenanceCommand: components["schemas"]["MaintenanceInput"] & {
+      /** Format: uuid */
+      orgId: string;
+      /** Format: uuid */
+      requestId: string;
+    };
+    MaintenanceCreate:
+      | {
+          /** @enum {string} */
+          action: "equipment";
+          /** Format: uuid */
+          assetId?: string;
+          code: string;
+          location: string;
+          name: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "plan";
+          code: string;
+          /** Format: date */
+          dueDate: string;
+          /** Format: uuid */
+          equipmentId: string;
+          /** Format: int32 */
+          intervalDays: number;
+          title: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "schedule";
+          /** Format: date */
+          dueDate: string;
+          /** Format: uuid */
+          planId: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "request";
+          code: string;
+          description: string;
+          /** Format: uuid */
+          equipmentId: string;
+          requester: string;
+          source: string;
+          title: string;
+        };
+    MaintenanceEquipment: {
+      assetCode: string | null;
+      /** Format: uuid */
+      assetId: string | null;
+      code: string;
+      /** Format: uuid */
+      id: string;
+      location: string;
+      name: string;
+    };
+    MaintenanceInput:
+      | components["schemas"]["MaintenanceCreate"]
+      | (components["schemas"]["MaintenanceTransition"] & {
+          /** Format: int64 */
+          rowVersion: number;
+          /** Format: uuid */
+          ticketId: string;
+        });
+    MaintenanceLog: {
+      /** Format: date-time */
+      createdAt: string;
+      event: string;
+      /** Format: uuid */
+      id: string;
+      /** Format: int32 */
+      minutes: number;
+      note: string;
+      /** Format: uuid */
+      ticketId: string;
+    };
+    MaintenanceOption: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    MaintenanceOrganization: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    MaintenancePlan: {
+      code: string;
+      /** Format: date */
+      dueDate: string;
+      /** Format: uuid */
+      equipmentId: string;
+      /** Format: uuid */
+      id: string;
+      /** Format: int32 */
+      intervalDays: number;
+      scheduled: boolean;
+      title: string;
+    };
+    MaintenanceResult: {
+      /** Format: uuid */
+      id: string;
+    };
+    MaintenanceTicket: {
+      /** Format: uuid */
+      assigneeId: string | null;
+      code: string;
+      description: string;
+      /** Format: date */
+      dueDate: string | null;
+      /** Format: uuid */
+      equipmentId: string;
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      orgId: string;
+      /** Format: uuid */
+      planId: string | null;
+      requester: string;
+      /** Format: int32 */
+      rowVersion: number;
+      source: string;
+      status: string;
+      title: string;
+    };
+    MaintenanceTransition:
+      | {
+          /** @enum {string} */
+          action: "assign";
+          /** Format: uuid */
+          assigneeId: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "start";
+        }
+      | {
+          /** @enum {string} */
+          action: "log";
+          /** Format: int32 */
+          minutes: number;
+          note: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "close";
+          note: string;
+        };
+    MaintenanceWorkspace: {
+      assets: components["schemas"]["MaintenanceOption"][];
+      assignees: components["schemas"]["MaintenanceOption"][];
+      equipment: components["schemas"]["MaintenanceEquipment"][];
+      logs: components["schemas"]["MaintenanceLog"][];
+      /** Format: uuid */
+      orgId: string | null;
+      organizations: components["schemas"]["MaintenanceOrganization"][];
+      plans: components["schemas"]["MaintenancePlan"][];
+      tickets: components["schemas"]["MaintenanceTicket"][];
+    };
     ManagedOrg: {
       code: string;
       /** Format: uuid */
@@ -2807,6 +3312,141 @@ export interface components {
     OrganizationUpdateReply: {
       /** Format: int32 */
       rowVersion: number;
+    };
+    PayrollProfile: {
+      canCancel: boolean;
+      cancellationReason: string | null;
+      /** Format: date-time */
+      cancelledAt: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date */
+      effectiveFrom: string;
+      evidenceRef: string;
+      /** Format: uuid */
+      id: string;
+      monthlySalary: string;
+      reason: string;
+      /** Format: int32 */
+      rowVersion: number;
+      source: string;
+      status: string;
+    };
+    PayrollProfileCommand:
+      | {
+          /** @enum {string} */
+          action: "schedule";
+          /** Format: date */
+          effectiveFrom: string;
+          /** Format: uuid */
+          employeeId: string;
+          evidenceRef: string;
+          monthlySalary: string;
+          reason: string;
+          /** Format: uuid */
+          requestId: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "cancel";
+          /** Format: uuid */
+          profileId: string;
+          reason: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        };
+    PayrollProfileEmployee: {
+      employeeNo: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      orgName: string;
+    };
+    PayrollProfileOverview: {
+      activeProfile: null | components["schemas"]["PayrollProfile"];
+      /** Format: date */
+      asOf: string;
+      canWrite: boolean;
+      employees: components["schemas"]["PayrollProfileEmployee"][];
+      hasNextPage: boolean;
+      history: components["schemas"]["PayrollProfile"][];
+      selected: null | components["schemas"]["PayrollProfileEmployee"];
+      /** Format: date */
+      today: string;
+    };
+    PayrollProfileResult: {
+      /** Format: uuid */
+      id: string;
+      /** Format: int32 */
+      rowVersion: number;
+    };
+    PayrollTaxProfile: components["schemas"]["PayrollTaxProfileSummary"] & {
+      canCancel: boolean;
+      cancellationReason: string | null;
+      /** Format: date-time */
+      cancelledAt: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: uuid */
+      id: string;
+      reason: string;
+      /** Format: int32 */
+      rowVersion: number;
+      status: string;
+    };
+    PayrollTaxProfileCommand:
+      | {
+          /** @enum {string} */
+          action: "schedule";
+          /** Format: date */
+          effectiveFrom: string;
+          /** Format: int32 */
+          eligibleChildren: number;
+          /** Format: uuid */
+          employeeId: string;
+          /** Format: int32 */
+          familyCount: number;
+          mealExempt: boolean;
+          /** Format: int32 */
+          rate: number;
+          reason: string;
+          /** Format: uuid */
+          requestId: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "cancel";
+          /** Format: uuid */
+          profileId: string;
+          reason: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        };
+    PayrollTaxProfileOverview: {
+      active: null | components["schemas"]["PayrollTaxProfile"];
+      /** Format: date */
+      asOf: string;
+      canWrite: boolean;
+      /** Format: uuid */
+      employeeId: string;
+      history: components["schemas"]["PayrollTaxProfile"][];
+      /** Format: date */
+      today: string;
+    };
+    PayrollTaxProfileSummary: {
+      /** Format: date */
+      effectiveFrom: string;
+      /** Format: int32 */
+      eligibleChildren: number;
+      /** Format: int32 */
+      familyCount: number;
+      mealExempt: boolean;
+      /** Format: int32 */
+      rate: number;
     };
     PerformanceCommand:
       | {
@@ -6504,6 +7144,539 @@ export interface operations {
       };
     };
   };
+  financeWorkspace: {
+    parameters: {
+      query?: {
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FinanceWorkspace"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  financeSaveAccount: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FinanceAccountSave"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FinanceAccount"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  financeSaveJournal: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FinanceJournalSave"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FinanceJournal"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  financeReadPeriod: {
+    parameters: {
+      query: {
+        month: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FinancePeriod"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  financeReviewPeriod: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FinanceReviewPeriod"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FinancePeriodResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  financeClosePeriod: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FinanceClosePeriod"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FinancePeriodResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  financePostJournal: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FinanceJournalPost"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FinanceJournal"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  financeReports: {
+    parameters: {
+      query: {
+        from: string;
+        to: string;
+        accountId?: string;
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FinanceReports"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
   live: {
     parameters: {
       query?: never;
@@ -7667,6 +8840,138 @@ export interface operations {
       };
     };
   };
+  maintenanceWorkspace: {
+    parameters: {
+      query?: {
+        orgId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MaintenanceWorkspace"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  maintenanceExecute: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MaintenanceCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MaintenanceResult"];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
   me: {
     parameters: {
       query?: never;
@@ -8307,6 +9612,290 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["OrganizationUpdateReply"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  payrollProfileOverview: {
+    parameters: {
+      query?: {
+        employee?: string;
+        employeeId?: string;
+        page?: number;
+        asOf?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PayrollProfileOverview"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  payrollProfileChange: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PayrollProfileCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PayrollProfileResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  payrollTaxProfileOverview: {
+    parameters: {
+      query: {
+        employeeId: string;
+        asOf?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PayrollTaxProfileOverview"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  payrollTaxProfileChange: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PayrollTaxProfileCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PayrollProfileResult"];
         };
       };
       401: {

@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.id,l.ticket_id,l.event,l.note,l.minutes,\n                  floor(extract(epoch FROM l.created_at)*1000)::bigint AS \"created_ms!\"\n           FROM maintenance_logs l JOIN maintenance_tickets t ON t.id=l.ticket_id\n           WHERE t.org_id=$1 ORDER BY l.created_at DESC,l.id DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "ticket_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "event",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "minutes",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "created_ms!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "5e4449edad16ad40b06ea0d3223ea053c83ac68b5c5e732801fd6d980b52e6db"
+}

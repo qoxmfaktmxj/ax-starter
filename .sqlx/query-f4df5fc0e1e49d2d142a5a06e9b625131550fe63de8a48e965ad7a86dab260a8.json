@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO finance_ledger_entries (journal_id,ordinal,account_id,debit,credit)\n         SELECT $1,ordinal::int,(line->>'accountId')::uuid,(line->>'debit')::numeric,(line->>'credit')::numeric\n         FROM jsonb_array_elements($2::jsonb) WITH ORDINALITY AS entries(line,ordinal)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f4df5fc0e1e49d2d142a5a06e9b625131550fe63de8a48e965ad7a86dab260a8"
+}

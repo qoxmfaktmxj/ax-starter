@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.code,sum(l.debit)::text AS \"debit!\",sum(l.credit)::text AS \"credit!\",\n                  count(*)::int AS \"line_count!\"\n           FROM finance_ledger_entries l JOIN finance_journals j ON j.id=l.journal_id\n           JOIN finance_accounts a ON a.id=l.account_id\n           WHERE j.posting_date>=$1::text::date AND j.posting_date<($1::text::date+interval '1 month')::date\n             AND j.posted_at IS NOT NULL GROUP BY a.code ORDER BY a.code",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "code",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 1,
+        "name": "debit!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "credit!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "line_count!",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "fe7c10584da5e91c07cddad1c7d5bea0feac04e70ac4d1bd18135431cf61f311"
+}

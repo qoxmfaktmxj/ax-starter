@@ -1,0 +1,25 @@
+[package]
+name = "ax-finance"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+ax-auth = { path = "../auth" }
+ax-kernel = { path = "../kernel" }
+ax-rules = { path = "../rules" }
+axum = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "uuid", "time", "json", "macros"] }
+time = { version = "0.3", features = ["macros"] }
+utoipa = { version = "5", features = ["uuid"] }
+utoipa-axum = "0.2"
+uuid = { version = "1", features = ["serde", "v4"] }
+
+[dev-dependencies]
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "uuid", "macros", "migrate"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

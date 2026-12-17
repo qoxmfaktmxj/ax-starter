@@ -1905,3 +1905,14 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 성공 기준은 부적합 목록에서 1440px 화면의 품목 코드와 이름이 셀 안에 표시되고, 390px 화면의 상세와 작업 처리 흐름이 유지되는 것이다. 이전 실패와 같은 코드로 재현하고 검사 기준과 공통 DataGrid는 유지한다.
 - 결재 커밋 b3dd47c로 `./scripts/test-clients.ps1 -Stage Web`을 실행했다. ax-check-web-e4830ccef6에서 통합 63개 파일, API 38개 파일 통과, Chromium 161건 통과, 1건 건너뜀, 1건 실패로 종료 1. 실패한 nonconformance.spec.ts 161행은 Phase 3에서도 발생한 품목명 잘림이다.
 - 격리 프로젝트 ax-t6w-http-8de233에서 `pnpm e2e tests/e2e/nonconformance.spec.ts`의 무작위 접미사를 실패 당시 값 7545a30e로 정한 임시 사본으로 확인했다. 기존 표시 폭 198px, 내용 폭 200px로 실패했다. 품목 열의 minWidth만 216px로 넓혔다. 이전 포털 번들에서는 같은 실패를 확인했고 `pnpm exec vite build --config apps/web-portal/vite.config.ts --outDir ../.././output/ax-t71-http-e82ad5/portal` 후 같은 조건에서 214px/214px로 통과했다. 원본 그대로 `pnpm e2e tests/e2e/nonconformance.spec.ts --repeat-each=2`도 두 번 통과했다. 1440px 품목명, 390px 상세, 격리와 해제 흐름을 포함한다. 원본 시험과 공통 표는 변경하지 않았다. 컨테이너, 네트워크와 볼륨을 정리했다. 전체 Web 재검증은 후속 이관분과 함께 수행한다.
+
+## 2026-12-17 Task 7.1, 7.5, 8.8 이관 결과
+
+- 회계 기본 API 8개, 기본급과 과세 프로필 4개, 설비 보전 2개를 Rust로 전환했다. 재고 잠금 목록은 실제 호출처인 매입 청구로 좁히고, 회계 기본 경로는 전체 경로로만 매칭해 미이관 은행과 매입 청구를 구분했다. 별도 전기 함수는 급여와 자산에서 재사용한다. 금액은 원 단위 문자열을 유지한다.
+- b3dd47c의 Next 이미지와 신규 HTTP 시험으로 동일 작업에 조직 UUID 대소문자를 달리한 두 관리자의 종료와 실적 등록이 모두 성공함을 재현했다. 과세 프로필 시험은 단독 필터 시 앞선 기준 등록이 없어 예상보다 일찍 실패했다. 파일 전체를 실행해 50건 이전의 확정 급여 근거가 취소 가능으로 표시되는 문제를 재현했다. 양쪽 구현에서 작업 행 잠금과 조건부 갱신을 적용하고, 최신 이력과 기준일 프로필을 함께 확인한다.
+- `node scripts/lock-vectors.mjs` 15개, `cargo test --locked -p ax-kernel --test write sha256_key_matches_ts_vectors` 통과. 최초 오프라인 `cargo check`는 신규 쿼리 캐시 미생성으로 종료 101. 임시 로컬 PostgreSQL 시작과 정리를 묶은 명령은 자동 승인 검토에서 차단돼 실행되지 않았다. 격리 Compose의 전용 DB에서 `pnpm migrate`, `cargo sqlx prepare --workspace -- --all-targets`, `pnpm api:generate`, `cargo clippy --workspace --all-targets --locked -- -D warnings` 통과.
+- `pnpm test:api` 회계, 마감, 기본급, 과세, 설비 5개 파일의 Next, Rust 직접, Caddy 전환 각 21건 통과. `pnpm api:diff` 직접 비교 85, 43, 47, 55, 82건 일치. 전표번호는 DB와 대조한 뒤 기록에서만 문서별로 치환한다. 연계 지급 대사는 전표번호와 세액, 급여액을 대조하고 별도 JSONL로 기록했다. 이 호출은 312건 비교에서 제외했다.
+- `command-handoff.test.ts` Next 단독 17건, 혼합 포함 51건 통과. 명령별로 혼합 동시 요청 20회, 요청 ID와 변경 본문, 해시, 감사와 업무 결과를 확인했다. `node scripts/caddy-order.mjs`, `node scripts/lock-inventory.mjs` 통과. 경로별 upstream과 private, no-store 확인.
+- `cargo test --workspace --locked` 426건, `pnpm check` 종료 0. `pnpm test` 1,241건(다른 worktree 포함), `pnpm exec vitest run tests/unit --exclude '**/.claude/worktrees/**'` 현재 251건 통과.
+- Next 복귀 HTTP 21건과 Caddy 양쪽 312건 비교 통과. Rust로 다시 전환한 후 응답 주체와 캐시 정책을 재확인했다.
+- `pnpm e2e` finance, finance-periods, asset-disposal, pay-profiles, maintenance의 Chromium 6건 통과. ax-t71-http-e82ad5, ax-t71-sqlx-e82ad5 자원 이름과 라벨을 확인한 뒤 각 프로젝트에서 `down --volumes --remove-orphans`를 실행했다. 참조가 끝난 테스트 전용 이미지와 ax-t6w-http-8de233의 남은 별칭도 정리했다.

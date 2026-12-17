@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE maintenance_plans SET due_date=$2::text::date\n             WHERE id=$1 AND org_id=$3 AND due_date=$4::text::date",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "56779e93d2ad67caa7820c03ed7ba974c9891c888d0b6ccf37af9afbbc860e72"
+}

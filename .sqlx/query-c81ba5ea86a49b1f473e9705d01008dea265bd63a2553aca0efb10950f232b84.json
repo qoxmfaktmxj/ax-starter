@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id,org_id,hire_date,retired_on FROM employees\n             WHERE id=$1 AND deleted_at IS NULL AND ($2::uuid IS NULL OR org_id=$2) FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "hire_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 3,
+        "name": "retired_on",
+        "type_info": "Date"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "c81ba5ea86a49b1f473e9705d01008dea265bd63a2553aca0efb10950f232b84"
+}

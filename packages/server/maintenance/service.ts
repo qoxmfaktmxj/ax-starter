@@ -314,18 +314,21 @@ export function executeMaintenance(ctx: ExecutionContext, body: unknown) {
           case "start":
           case "log":
           case "close": {
+            // 조직 잠금 키의 UUID 표기가 달라도 같은 작업의 상태 전이는 직렬화한다.
             const [ticket] = await tx
               .select()
               .from(tickets)
               .where(
                 and(eq(tickets.orgId, orgId), eq(tickets.id, input.ticketId)),
-              );
+              )
+              .for("update");
             if (!ticket) throw invalid("같은 조직에 접수된 작업을 선택하세요.");
-            if (ticket.rowVersion !== input.rowVersion)
-              throw conflict(
+            const stale = () =>
+              conflict(
                 "작업 상태가 변경되었습니다. 다시 조회하세요.",
                 "MAINTENANCE_CONFLICT",
               );
+            if (ticket.rowVersion !== input.rowVersion) throw stale();
             const patch: Partial<typeof tickets.$inferInsert> = {
               rowVersion: ticket.rowVersion + 1,
             };
@@ -386,19 +389,40 @@ export function executeMaintenance(ctx: ExecutionContext, body: unknown) {
                     .select()
                     .from(plans)
                     .where(eq(plans.id, ticket.planId));
-                  await tx
+                  const [advanced] = await tx
                     .update(plans)
                     .set({
                       dueDate: nextDate(ticket.dueDate, plan.intervalDays),
                     })
-                    .where(eq(plans.id, plan.id));
+                    .where(
+                      and(
+                        eq(plans.id, plan.id),
+                        eq(plans.orgId, orgId),
+                        eq(plans.dueDate, ticket.dueDate),
+                      ),
+                    )
+                    .returning({ id: plans.id });
+                  if (!advanced)
+                    throw conflict(
+                      "예방보전 예정일이 변경되었습니다. 다시 조회하세요.",
+                      "MAINTENANCE_CONFLICT",
+                    );
                 }
               }
             }
-            await tx
+            const [updated] = await tx
               .update(tickets)
               .set(patch)
-              .where(eq(tickets.id, ticket.id));
+              .where(
+                and(
+                  eq(tickets.id, ticket.id),
+                  eq(tickets.orgId, orgId),
+                  eq(tickets.rowVersion, ticket.rowVersion),
+                  eq(tickets.status, ticket.status),
+                ),
+              )
+              .returning({ id: tickets.id });
+            if (!updated) throw stale();
             await tx.insert(logs).values({
               ticketId: ticket.id,
               actorId: actor.id,

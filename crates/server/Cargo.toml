@@ -11,6 +11,7 @@ workspace = true
 anyhow = "1"
 ax-approval = { path = "../approval" }
 ax-auth = { path = "../auth" }
+ax-finance = { path = "../finance" }
 ax-groupware = { path = "../groupware" }
 ax-kernel = { path = "../kernel" }
 ax-ops = { path = "../ops" }

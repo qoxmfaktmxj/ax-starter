@@ -30,6 +30,7 @@ fn modules() -> OpenApiRouter<AppState> {
         .merge(ax_org::router())
         .merge(ax_time::router())
         .merge(ax_approval::router())
+        .merge(ax_finance::router())
         .merge(ax_pay::router())
 }
 

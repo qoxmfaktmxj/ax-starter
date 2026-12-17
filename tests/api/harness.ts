@@ -100,6 +100,34 @@ async function recordApproval(value: unknown): Promise<unknown> {
     approvalNumbers.set(value.id, approvalNumbers.size + 1);
   return { ...value, receipt: `<approval#${approvalNumbers.get(value.id)}>` };
 }
+const journals = new Map<string, number>();
+
+// 전표 순번은 롤백해도 증가한다. 전표와 원장의 번호를 각각 실제 전표와 대조한다.
+async function recordFinance(value: unknown): Promise<unknown> {
+  if (!value || typeof value !== "object") return value;
+  if (Array.isArray(value)) {
+    const entries = [];
+    for (const row of value) entries.push(await recordFinance(row));
+    return entries;
+  }
+  const record = { ...value } as Record<string, unknown>;
+  for (const key of ["journals", "ledger", "rows"]) {
+    if (Array.isArray(record[key]))
+      record[key] = await recordFinance(record[key]);
+  }
+  if (!("number" in record) || !("id" in record)) return record;
+  const { rows } = await db.query(
+    "accountId" in record
+      ? "select j.id,j.sequence from finance_journals j join finance_ledger_entries l on l.journal_id=j.id where l.id=$1"
+      : "select id,sequence from finance_journals where id=$1",
+    [record.id],
+  );
+  expect(rows).toHaveLength(1);
+  const { id, sequence } = rows[0];
+  expect(record.number).toBe(documentNumber("journal", sequence));
+  if (!journals.has(id)) journals.set(id, journals.size + 1);
+  return { ...record, number: "<journal#" + journals.get(id) + ">" };
+}
 function recordFile() {
   const testPath = expect.getState().testPath ?? "unknown.test.ts";
   mkdirSync(`${recordRoot}/${side}`, { recursive: true });
@@ -279,6 +307,8 @@ export class Client {
     ) {
       body = await recordApproval(body);
     }
+    if (res.status === 200 && /^\/api\/finance(?:\/|$)/.test(pathname))
+      body = await recordFinance(body);
     appendFileSync(
       recordFile(),
       JSON.stringify({

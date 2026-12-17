@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT org_id FROM inventory_valuation_settings\n         WHERE inventory_account_id=ANY($1) OR received_not_billed_account_id=ANY($1)\n         OR ($2 AND (cogs_account_id=ANY($1) OR adjustment_account_id=ANY($1) OR price_variance_account_id=ANY($1)))\n         LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "org_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "2f55cf5996c5af82dd0a43d9d2df62de71efb0bcc150cb886cc8164fe75a7f83"
+}

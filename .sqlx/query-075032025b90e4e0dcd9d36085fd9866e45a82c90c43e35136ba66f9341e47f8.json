@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE payroll_tax_profiles SET status='CANCELLED',row_version=$2,\n                     cancelled_at=date_trunc('milliseconds',$3::timestamptz),cancelled_by=$4,cancellation_reason=$5\n                 WHERE id=$1 RETURNING id,row_version",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "row_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Timestamptz",
+        "Uuid",
+        "Varchar"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "075032025b90e4e0dcd9d36085fd9866e45a82c90c43e35136ba66f9341e47f8"
+}

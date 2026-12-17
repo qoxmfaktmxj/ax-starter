@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT u.id,coalesce(e.name,CASE WHEN u.issuer=$3 THEN u.subject ELSE u.id::text END) AS \"label!\"\n               FROM app_users u LEFT JOIN employees e ON e.id=u.employee_id WHERE u.id=$1 OR u.id=$2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "label!",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "4b01ce275d251ad6f709207efe52cae42388638b8b700008fd1133bde46330c3"
+}

@@ -1,0 +1,103 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id,employee_id,org_id,effective_from,family_count,eligible_children,withholding_rate AS rate,\n                  meal_exempt,row_version,reason,status::text AS \"status!\",created_at,cancelled_at,cancellation_reason\n           FROM payroll_tax_profiles WHERE employee_id=$1 AND ($2::uuid IS NULL OR org_id=$2)\n             AND ($3::text IS NULL OR (status='ACTIVE' AND effective_from<=$3::text::date))\n           ORDER BY effective_from DESC,created_at DESC LIMIT $4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "effective_from",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 4,
+        "name": "family_count",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "eligible_children",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 6,
+        "name": "rate",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "meal_exempt",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 8,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 9,
+        "name": "reason",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 10,
+        "name": "status!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 12,
+        "name": "cancelled_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 13,
+        "name": "cancellation_reason",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "8a291f45c836a73598ac3c8a646542da86d0fda7fc4a663e22930033ded7cda9"
+}

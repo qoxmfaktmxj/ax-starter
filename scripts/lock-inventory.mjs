@@ -48,9 +48,9 @@ const ROUTES = {
     "/api/sales",
   ],
   "packages/server/maintenance/service.ts": ["/api/maintenance"],
-  // lockInventory: finance/settlements, manufacturing/*, purchasing/returns, sales/returns
+  // 회계는 settlements.ts의 postPurchaseInvoice만 재고 잠금을 잡는다.
   "packages/server/manufacturing/service.ts": [
-    "/api/finance",
+    "/api/finance/purchase-invoices",
     "/api/manufacturing",
     "/api/purchase-returns",
     "/api/sales",

@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.id,a.code,a.name FROM fixed_assets a\n             LEFT JOIN maintenance_equipment e ON e.asset_id=a.id\n             LEFT JOIN asset_disposals d ON d.asset_id=a.id\n             WHERE e.id IS NULL AND d.asset_id IS NULL ORDER BY a.code",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "57e1fbb9973f52d0d5bda98c6b1dd19b9ff2e08c28e9ca4c28910535582ca470"
+}

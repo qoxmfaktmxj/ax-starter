@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT inventory_account_id,received_not_billed_account_id FROM inventory_valuation_settings",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "inventory_account_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "received_not_billed_account_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "caa3e75fca1fc4c7f3588b20a49c8b6a4b5c41e44636f67cb3f6f4fa2be75a69"
+}

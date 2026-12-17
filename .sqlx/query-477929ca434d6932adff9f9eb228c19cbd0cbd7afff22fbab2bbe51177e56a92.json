@@ -1,0 +1,58 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.id,p.code,p.equipment_id,p.title,p.due_date::text AS \"due_date!\",p.interval_days,\n                  EXISTS(SELECT 1 FROM maintenance_tickets t WHERE t.plan_id=p.id AND t.due_date=p.due_date) AS \"scheduled!\"\n           FROM maintenance_plans p WHERE p.org_id=$1 ORDER BY p.due_date,p.code",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "equipment_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "due_date!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "interval_days",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 6,
+        "name": "scheduled!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      null
+    ]
+  },
+  "hash": "477929ca434d6932adff9f9eb228c19cbd0cbd7afff22fbab2bbe51177e56a92"
+}

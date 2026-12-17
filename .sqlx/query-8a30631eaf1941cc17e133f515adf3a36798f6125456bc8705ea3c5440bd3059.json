@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT snapshot->'withholdingEvidence'->>'taxProfileId' AS \"profile_id!\"\n           FROM payroll_runs WHERE finalized_at IS NOT NULL\n             AND snapshot->'withholdingEvidence'->>'taxProfileId'=ANY($1::text[])",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "profile_id!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "8a30631eaf1941cc17e133f515adf3a36798f6125456bc8705ea3c5440bd3059"
+}

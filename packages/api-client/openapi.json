@@ -2583,6 +2583,587 @@
         "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
     },
+    "/api/finance": {
+      "get": {
+        "tags": ["finance"],
+        "operationId": "financeWorkspace",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "maximum": 10000,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FinanceWorkspace" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/finance/accounts": {
+      "post": {
+        "tags": ["finance"],
+        "operationId": "financeSaveAccount",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/FinanceAccountSave" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FinanceAccount" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/finance/journals": {
+      "post": {
+        "tags": ["finance"],
+        "operationId": "financeSaveJournal",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/FinanceJournalSave" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FinanceJournal" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/finance/periods": {
+      "get": {
+        "tags": ["finance"],
+        "operationId": "financeReadPeriod",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FinancePeriod" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["finance"],
+        "operationId": "financeReviewPeriod",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/FinanceReviewPeriod" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FinancePeriodResult" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/finance/periods/close": {
+      "post": {
+        "tags": ["finance"],
+        "operationId": "financeClosePeriod",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/FinanceClosePeriod" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FinancePeriodResult" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/finance/post": {
+      "post": {
+        "tags": ["finance"],
+        "operationId": "financePostJournal",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/FinanceJournalPost" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FinanceJournal" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/finance/reports": {
+      "get": {
+        "tags": ["finance"],
+        "operationId": "financeReports",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "accountId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "maximum": 10000,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FinanceReports" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/health/live": {
       "get": {
         "tags": ["health"],
@@ -3856,6 +4437,144 @@
         "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
     },
+    "/api/maintenance": {
+      "get": {
+        "tags": ["maintenance"],
+        "operationId": "maintenanceWorkspace",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceWorkspace"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["maintenance"],
+        "operationId": "maintenanceExecute",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MaintenanceCommand" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MaintenanceResult" }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/me": {
       "get": {
         "tags": ["me"],
@@ -4507,6 +5226,333 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OrganizationUpdateReply"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/payroll-profiles": {
+      "get": {
+        "tags": ["payroll"],
+        "operationId": "payrollProfileOverview",
+        "parameters": [
+          {
+            "name": "employee",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "employeeId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 10000,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "asOf",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "date" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayrollProfileOverview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["payroll"],
+        "operationId": "payrollProfileChange",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PayrollProfileCommand" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayrollProfileResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/payroll/tax-profiles": {
+      "get": {
+        "tags": ["payroll"],
+        "operationId": "payrollTaxProfileOverview",
+        "parameters": [
+          {
+            "name": "employeeId",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "asOf",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "date" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayrollTaxProfileOverview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["payroll"],
+        "operationId": "payrollTaxProfileChange",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayrollTaxProfileCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayrollProfileResult"
                 }
               }
             }
@@ -7458,6 +8504,371 @@
         "required": ["state"],
         "properties": { "state": { "type": "string" } }
       },
+      "FinanceAccount": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "type",
+          "active",
+          "isBank",
+          "rowVersion"
+        ],
+        "properties": {
+          "active": { "type": "boolean" },
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "isBank": { "type": "boolean" },
+          "name": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "type": {
+            "type": "string",
+            "pattern": "^(ASSET|LIABILITY|EQUITY|INCOME|EXPENSE)$"
+          }
+        }
+      },
+      "FinanceAccountSave": {
+        "type": "object",
+        "required": ["requestId", "code", "name", "type", "active"],
+        "properties": {
+          "active": { "type": "boolean" },
+          "code": { "type": "string", "pattern": "^[0-9]{3,12}$" },
+          "id": { "type": "string", "format": "uuid" },
+          "isBank": { "type": "boolean" },
+          "name": { "type": "string", "maxLength": 100, "minLength": 1 },
+          "requestId": { "type": "string", "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int64", "minimum": 1 },
+          "type": {
+            "type": "string",
+            "pattern": "^(ASSET|LIABILITY|EQUITY|INCOME|EXPENSE)$"
+          }
+        }
+      },
+      "FinanceClosePeriod": {
+        "allOf": [
+          { "$ref": "#/components/schemas/FinanceReviewPeriod" },
+          {
+            "type": "object",
+            "required": ["rowVersion"],
+            "properties": {
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          }
+        ]
+      },
+      "FinanceJournal": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "postingDate",
+          "description",
+          "lines",
+          "status",
+          "rowVersion"
+        ],
+        "properties": {
+          "description": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "lines": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FinanceLine" }
+          },
+          "number": { "type": "string" },
+          "postingDate": { "type": "string", "format": "date" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "status": { "type": "string", "pattern": "^(POSTED|DRAFT)$" }
+        }
+      },
+      "FinanceJournalPost": {
+        "type": "object",
+        "required": ["id", "rowVersion", "requestId"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "requestId": { "type": "string", "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int64", "minimum": 1 }
+        }
+      },
+      "FinanceJournalSave": {
+        "type": "object",
+        "required": ["requestId", "postingDate", "description", "lines"],
+        "properties": {
+          "description": { "type": "string", "maxLength": 200, "minLength": 1 },
+          "id": { "type": "string", "format": "uuid" },
+          "lines": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FinanceLine" },
+            "maxItems": 100,
+            "minItems": 2
+          },
+          "postingDate": { "type": "string", "format": "date" },
+          "requestId": { "type": "string", "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int64", "minimum": 1 }
+        }
+      },
+      "FinanceLedgerLine": {
+        "type": "object",
+        "required": [
+          "id",
+          "accountId",
+          "debit",
+          "credit",
+          "accountCode",
+          "accountName",
+          "postingDate",
+          "description",
+          "number"
+        ],
+        "properties": {
+          "accountCode": { "type": "string" },
+          "accountId": { "type": "string", "format": "uuid" },
+          "accountName": { "type": "string" },
+          "credit": { "type": "string" },
+          "debit": { "type": "string" },
+          "description": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "number": { "type": "string" },
+          "postingDate": { "type": "string", "format": "date" }
+        }
+      },
+      "FinanceLine": {
+        "type": "object",
+        "required": ["accountId", "debit", "credit"],
+        "properties": {
+          "accountId": { "type": "string", "format": "uuid" },
+          "credit": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,15})$" },
+          "debit": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,15})$" }
+        }
+      },
+      "FinancePeriod": {
+        "type": "object",
+        "required": [
+          "month",
+          "draftCount",
+          "current",
+          "status",
+          "reviewed",
+          "reviewedBy",
+          "reviewedAt",
+          "closedBy",
+          "closedAt",
+          "rowVersion",
+          "canClose"
+        ],
+        "properties": {
+          "canClose": { "type": "boolean" },
+          "closedAt": { "type": ["string", "null"], "format": "date-time" },
+          "closedBy": { "type": ["string", "null"] },
+          "current": { "$ref": "#/components/schemas/FinancePeriodEvidence" },
+          "draftCount": { "type": "integer", "format": "int32" },
+          "month": { "type": "string" },
+          "reviewed": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/FinancePeriodEvidence" }
+            ]
+          },
+          "reviewedAt": { "type": ["string", "null"], "format": "date-time" },
+          "reviewedBy": { "type": ["string", "null"] },
+          "rowVersion": { "type": ["integer", "null"], "format": "int32" },
+          "status": { "type": "string", "pattern": "^(OPEN|REVIEWED|CLOSED)$" }
+        }
+      },
+      "FinancePeriodAccount": {
+        "type": "object",
+        "required": ["code", "debit", "credit"],
+        "properties": {
+          "code": { "type": "string" },
+          "credit": { "type": "string" },
+          "debit": { "type": "string" }
+        }
+      },
+      "FinancePeriodEvidence": {
+        "type": "object",
+        "required": [
+          "journalCount",
+          "ledgerCount",
+          "debit",
+          "credit",
+          "accounts"
+        ],
+        "properties": {
+          "accounts": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FinancePeriodAccount" }
+          },
+          "credit": { "type": "string" },
+          "debit": { "type": "string" },
+          "journalCount": { "type": "integer", "format": "int32" },
+          "ledgerCount": { "type": "integer", "format": "int64" }
+        }
+      },
+      "FinancePeriodResult": {
+        "type": "object",
+        "required": ["id", "rowVersion"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int32" }
+        }
+      },
+      "FinanceReports": {
+        "type": "object",
+        "required": ["ledger", "hasNext", "trial", "totals", "statements"],
+        "properties": {
+          "hasNext": { "type": "boolean" },
+          "ledger": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FinanceLedgerLine" }
+          },
+          "statements": { "$ref": "#/components/schemas/FinanceStatements" },
+          "totals": { "$ref": "#/components/schemas/FinanceTrialAmounts" },
+          "trial": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FinanceTrialRow" }
+          }
+        }
+      },
+      "FinanceReviewPeriod": {
+        "type": "object",
+        "required": ["month", "requestId"],
+        "properties": {
+          "month": {
+            "type": "string",
+            "pattern": "^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$"
+          },
+          "requestId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "FinanceStatementAccount": {
+        "type": "object",
+        "required": ["id", "code", "name", "balance"],
+        "properties": {
+          "balance": { "type": "string" },
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "FinanceStatementGroup": {
+        "type": "object",
+        "required": ["accounts", "total"],
+        "properties": {
+          "accounts": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FinanceStatementAccount" }
+          },
+          "total": { "type": "string" }
+        }
+      },
+      "FinanceStatementGroups": {
+        "type": "object",
+        "required": ["ASSET", "LIABILITY", "EQUITY", "INCOME", "EXPENSE"],
+        "properties": {
+          "ASSET": { "$ref": "#/components/schemas/FinanceStatementGroup" },
+          "EQUITY": { "$ref": "#/components/schemas/FinanceStatementGroup" },
+          "EXPENSE": { "$ref": "#/components/schemas/FinanceStatementGroup" },
+          "INCOME": { "$ref": "#/components/schemas/FinanceStatementGroup" },
+          "LIABILITY": { "$ref": "#/components/schemas/FinanceStatementGroup" }
+        }
+      },
+      "FinanceStatements": {
+        "type": "object",
+        "required": [
+          "groups",
+          "priorEarnings",
+          "periodEarnings",
+          "totalEquity",
+          "liabilitiesAndEquity",
+          "difference"
+        ],
+        "properties": {
+          "difference": { "type": "string" },
+          "groups": { "$ref": "#/components/schemas/FinanceStatementGroups" },
+          "liabilitiesAndEquity": { "type": "string" },
+          "periodEarnings": { "type": "string" },
+          "priorEarnings": { "type": "string" },
+          "totalEquity": { "type": "string" }
+        }
+      },
+      "FinanceTrialAmounts": {
+        "type": "object",
+        "required": [
+          "openingDebit",
+          "openingCredit",
+          "debit",
+          "credit",
+          "closingDebit",
+          "closingCredit"
+        ],
+        "properties": {
+          "closingCredit": { "type": "string" },
+          "closingDebit": { "type": "string" },
+          "credit": { "type": "string" },
+          "debit": { "type": "string" },
+          "openingCredit": { "type": "string" },
+          "openingDebit": { "type": "string" }
+        }
+      },
+      "FinanceTrialRow": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "type",
+          "openingDebit",
+          "openingCredit",
+          "debit",
+          "credit",
+          "closingDebit",
+          "closingCredit"
+        ],
+        "properties": {
+          "closingCredit": { "type": "string" },
+          "closingDebit": { "type": "string" },
+          "code": { "type": "string" },
+          "credit": { "type": "string" },
+          "debit": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "openingCredit": { "type": "string" },
+          "openingDebit": { "type": "string" },
+          "type": {
+            "type": "string",
+            "pattern": "^(ASSET|LIABILITY|EQUITY|INCOME|EXPENSE)$"
+          }
+        }
+      },
+      "FinanceWorkspace": {
+        "type": "object",
+        "required": ["accounts", "journals", "hasNext"],
+        "properties": {
+          "accounts": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FinanceWorkspaceAccount" }
+          },
+          "hasNext": { "type": "boolean" },
+          "journals": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FinanceJournal" }
+          }
+        }
+      },
+      "FinanceWorkspaceAccount": {
+        "allOf": [
+          { "$ref": "#/components/schemas/FinanceAccount" },
+          {
+            "type": "object",
+            "required": ["inventoryControlled"],
+            "properties": { "inventoryControlled": { "type": "boolean" } }
+          }
+        ]
+      },
       "Health": {
         "type": "object",
         "required": ["status"],
@@ -8862,6 +10273,317 @@
           "unread": { "type": "boolean" }
         }
       },
+      "MaintenanceCommand": {
+        "allOf": [
+          { "$ref": "#/components/schemas/MaintenanceInput" },
+          {
+            "type": "object",
+            "required": ["orgId", "requestId"],
+            "properties": {
+              "orgId": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" }
+            }
+          }
+        ]
+      },
+      "MaintenanceCreate": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["code", "name", "location", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["equipment"] },
+              "assetId": { "type": "string", "format": "uuid" },
+              "code": { "type": "string", "maxLength": 40, "minLength": 1 },
+              "location": {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              "name": { "type": "string", "maxLength": 120, "minLength": 1 }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "code",
+              "equipmentId",
+              "title",
+              "dueDate",
+              "intervalDays",
+              "action"
+            ],
+            "properties": {
+              "action": { "type": "string", "enum": ["plan"] },
+              "code": { "type": "string", "maxLength": 40, "minLength": 1 },
+              "dueDate": { "type": "string", "format": "date" },
+              "equipmentId": { "type": "string", "format": "uuid" },
+              "intervalDays": {
+                "type": "integer",
+                "format": "int32",
+                "maximum": 3650,
+                "minimum": 1
+              },
+              "title": { "type": "string", "maxLength": 120, "minLength": 1 }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["planId", "dueDate", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["schedule"] },
+              "dueDate": { "type": "string", "format": "date" },
+              "planId": { "type": "string", "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "code",
+              "equipmentId",
+              "source",
+              "requester",
+              "title",
+              "description",
+              "action"
+            ],
+            "properties": {
+              "action": { "type": "string", "enum": ["request"] },
+              "code": { "type": "string", "maxLength": 40, "minLength": 1 },
+              "description": {
+                "type": "string",
+                "maxLength": 500,
+                "minLength": 1
+              },
+              "equipmentId": { "type": "string", "format": "uuid" },
+              "requester": {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              "source": {
+                "type": "string",
+                "pattern": "^(INTERNAL|CUSTOMER)$"
+              },
+              "title": { "type": "string", "maxLength": 120, "minLength": 1 }
+            }
+          }
+        ]
+      },
+      "MaintenanceEquipment": {
+        "type": "object",
+        "required": ["id", "code", "name", "location", "assetId", "assetCode"],
+        "properties": {
+          "assetCode": { "type": ["string", "null"] },
+          "assetId": { "type": ["string", "null"], "format": "uuid" },
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "location": { "type": "string" },
+          "name": { "type": "string" }
+        }
+      },
+      "MaintenanceInput": {
+        "oneOf": [
+          { "$ref": "#/components/schemas/MaintenanceCreate" },
+          {
+            "allOf": [
+              { "$ref": "#/components/schemas/MaintenanceTransition" },
+              {
+                "type": "object",
+                "required": ["ticketId", "rowVersion"],
+                "properties": {
+                  "rowVersion": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 1
+                  },
+                  "ticketId": { "type": "string", "format": "uuid" }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "MaintenanceLog": {
+        "type": "object",
+        "required": ["id", "ticketId", "event", "note", "minutes", "createdAt"],
+        "properties": {
+          "createdAt": { "type": "string", "format": "date-time" },
+          "event": {
+            "type": "string",
+            "pattern": "^(equipment|plan|schedule|request|assign|start|log|close)$"
+          },
+          "id": { "type": "string", "format": "uuid" },
+          "minutes": { "type": "integer", "format": "int32" },
+          "note": { "type": "string" },
+          "ticketId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "MaintenanceOption": {
+        "type": "object",
+        "required": ["id", "code", "name"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "MaintenanceOrganization": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "MaintenancePlan": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "equipmentId",
+          "title",
+          "dueDate",
+          "intervalDays",
+          "scheduled"
+        ],
+        "properties": {
+          "code": { "type": "string" },
+          "dueDate": { "type": "string", "format": "date" },
+          "equipmentId": { "type": "string", "format": "uuid" },
+          "id": { "type": "string", "format": "uuid" },
+          "intervalDays": { "type": "integer", "format": "int32" },
+          "scheduled": { "type": "boolean" },
+          "title": { "type": "string" }
+        }
+      },
+      "MaintenanceResult": {
+        "type": "object",
+        "required": ["id"],
+        "properties": { "id": { "type": "string", "format": "uuid" } }
+      },
+      "MaintenanceTicket": {
+        "type": "object",
+        "required": [
+          "id",
+          "orgId",
+          "code",
+          "equipmentId",
+          "planId",
+          "dueDate",
+          "source",
+          "requester",
+          "title",
+          "description",
+          "status",
+          "assigneeId",
+          "rowVersion"
+        ],
+        "properties": {
+          "assigneeId": { "type": ["string", "null"], "format": "uuid" },
+          "code": { "type": "string" },
+          "description": { "type": "string" },
+          "dueDate": { "type": ["string", "null"], "format": "date" },
+          "equipmentId": { "type": "string", "format": "uuid" },
+          "id": { "type": "string", "format": "uuid" },
+          "orgId": { "type": "string", "format": "uuid" },
+          "planId": { "type": ["string", "null"], "format": "uuid" },
+          "requester": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "source": {
+            "type": "string",
+            "pattern": "^(INTERNAL|CUSTOMER|PREVENTIVE)$"
+          },
+          "status": {
+            "type": "string",
+            "pattern": "^(OPEN|ASSIGNED|IN_PROGRESS|CLOSED)$"
+          },
+          "title": { "type": "string" }
+        }
+      },
+      "MaintenanceTransition": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["assigneeId", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["assign"] },
+              "assigneeId": { "type": "string", "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["action"],
+            "properties": { "action": { "type": "string", "enum": ["start"] } }
+          },
+          {
+            "type": "object",
+            "required": ["note", "minutes", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["log"] },
+              "minutes": {
+                "type": "integer",
+                "format": "int32",
+                "maximum": 1440,
+                "minimum": 1
+              },
+              "note": { "type": "string", "maxLength": 500, "minLength": 1 }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["note", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["close"] },
+              "note": { "type": "string", "maxLength": 500, "minLength": 1 }
+            }
+          }
+        ]
+      },
+      "MaintenanceWorkspace": {
+        "type": "object",
+        "required": [
+          "orgId",
+          "organizations",
+          "assets",
+          "assignees",
+          "equipment",
+          "plans",
+          "tickets",
+          "logs"
+        ],
+        "properties": {
+          "assets": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/MaintenanceOption" }
+          },
+          "assignees": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/MaintenanceOption" }
+          },
+          "equipment": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/MaintenanceEquipment" }
+          },
+          "logs": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/MaintenanceLog" }
+          },
+          "orgId": { "type": ["string", "null"], "format": "uuid" },
+          "organizations": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/MaintenanceOrganization" }
+          },
+          "plans": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/MaintenancePlan" }
+          },
+          "tickets": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/MaintenanceTicket" }
+          }
+        }
+      },
       "ManagedOrg": {
         "type": "object",
         "required": ["id", "code", "name", "rowVersion"],
@@ -9238,6 +10960,294 @@
         "type": "object",
         "required": ["rowVersion"],
         "properties": { "rowVersion": { "type": "integer", "format": "int32" } }
+      },
+      "PayrollProfile": {
+        "type": "object",
+        "required": [
+          "id",
+          "effectiveFrom",
+          "monthlySalary",
+          "evidenceRef",
+          "reason",
+          "rowVersion",
+          "status",
+          "source",
+          "cancellationReason",
+          "canCancel",
+          "createdAt",
+          "cancelledAt"
+        ],
+        "properties": {
+          "canCancel": { "type": "boolean" },
+          "cancellationReason": { "type": ["string", "null"] },
+          "cancelledAt": { "type": ["string", "null"], "format": "date-time" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "effectiveFrom": { "type": "string", "format": "date" },
+          "evidenceRef": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "monthlySalary": { "type": "string" },
+          "reason": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "source": { "type": "string", "pattern": "^(BASELINE|HR)$" },
+          "status": { "type": "string", "pattern": "^(ACTIVE|CANCELLED)$" }
+        }
+      },
+      "PayrollProfileCommand": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "requestId",
+              "employeeId",
+              "effectiveFrom",
+              "monthlySalary",
+              "evidenceRef",
+              "reason",
+              "action"
+            ],
+            "properties": {
+              "action": { "type": "string", "enum": ["schedule"] },
+              "effectiveFrom": { "type": "string", "format": "date" },
+              "employeeId": { "type": "string", "format": "uuid" },
+              "evidenceRef": {
+                "type": "string",
+                "maxLength": 160,
+                "minLength": 1
+              },
+              "monthlySalary": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,13}(?:\\.0{1,2})?$"
+              },
+              "reason": { "type": "string", "maxLength": 300, "minLength": 1 },
+              "requestId": { "type": "string", "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "requestId",
+              "profileId",
+              "rowVersion",
+              "reason",
+              "action"
+            ],
+            "properties": {
+              "action": { "type": "string", "enum": ["cancel"] },
+              "profileId": { "type": "string", "format": "uuid" },
+              "reason": { "type": "string", "maxLength": 300, "minLength": 1 },
+              "requestId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          }
+        ]
+      },
+      "PayrollProfileEmployee": {
+        "type": "object",
+        "required": ["id", "employeeNo", "name", "orgName"],
+        "properties": {
+          "employeeNo": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "orgName": { "type": "string" }
+        }
+      },
+      "PayrollProfileOverview": {
+        "type": "object",
+        "required": [
+          "today",
+          "asOf",
+          "employees",
+          "selected",
+          "activeProfile",
+          "history",
+          "canWrite",
+          "hasNextPage"
+        ],
+        "properties": {
+          "activeProfile": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/PayrollProfile" }
+            ]
+          },
+          "asOf": { "type": "string", "format": "date" },
+          "canWrite": { "type": "boolean" },
+          "employees": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PayrollProfileEmployee" }
+          },
+          "hasNextPage": { "type": "boolean" },
+          "history": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PayrollProfile" }
+          },
+          "selected": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/PayrollProfileEmployee" }
+            ]
+          },
+          "today": { "type": "string", "format": "date" }
+        }
+      },
+      "PayrollProfileResult": {
+        "type": "object",
+        "required": ["id", "rowVersion"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int32" }
+        }
+      },
+      "PayrollTaxProfile": {
+        "allOf": [
+          { "$ref": "#/components/schemas/PayrollTaxProfileSummary" },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "reason",
+              "rowVersion",
+              "status",
+              "canCancel",
+              "createdAt",
+              "cancelledAt",
+              "cancellationReason"
+            ],
+            "properties": {
+              "canCancel": { "type": "boolean" },
+              "cancellationReason": { "type": ["string", "null"] },
+              "cancelledAt": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "createdAt": { "type": "string", "format": "date-time" },
+              "id": { "type": "string", "format": "uuid" },
+              "reason": { "type": "string" },
+              "rowVersion": { "type": "integer", "format": "int32" },
+              "status": { "type": "string", "pattern": "^(ACTIVE|CANCELLED)$" }
+            }
+          }
+        ]
+      },
+      "PayrollTaxProfileCommand": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "requestId",
+              "employeeId",
+              "effectiveFrom",
+              "familyCount",
+              "eligibleChildren",
+              "rate",
+              "mealExempt",
+              "reason",
+              "action"
+            ],
+            "properties": {
+              "action": { "type": "string", "enum": ["schedule"] },
+              "effectiveFrom": { "type": "string", "format": "date" },
+              "eligibleChildren": {
+                "type": "integer",
+                "format": "int32",
+                "maximum": 999,
+                "minimum": 0
+              },
+              "employeeId": { "type": "string", "format": "uuid" },
+              "familyCount": {
+                "type": "integer",
+                "format": "int32",
+                "maximum": 1000,
+                "minimum": 1
+              },
+              "mealExempt": { "type": "boolean" },
+              "rate": {
+                "type": "integer",
+                "format": "int32",
+                "multipleOf": 20,
+                "maximum": 120,
+                "minimum": 80
+              },
+              "reason": { "type": "string", "maxLength": 300, "minLength": 1 },
+              "requestId": { "type": "string", "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "requestId",
+              "profileId",
+              "rowVersion",
+              "reason",
+              "action"
+            ],
+            "properties": {
+              "action": { "type": "string", "enum": ["cancel"] },
+              "profileId": { "type": "string", "format": "uuid" },
+              "reason": { "type": "string", "maxLength": 300, "minLength": 1 },
+              "requestId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          }
+        ]
+      },
+      "PayrollTaxProfileOverview": {
+        "type": "object",
+        "required": [
+          "today",
+          "asOf",
+          "employeeId",
+          "active",
+          "history",
+          "canWrite"
+        ],
+        "properties": {
+          "active": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/PayrollTaxProfile" }
+            ]
+          },
+          "asOf": { "type": "string", "format": "date" },
+          "canWrite": { "type": "boolean" },
+          "employeeId": { "type": "string", "format": "uuid" },
+          "history": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PayrollTaxProfile" }
+          },
+          "today": { "type": "string", "format": "date" }
+        }
+      },
+      "PayrollTaxProfileSummary": {
+        "type": "object",
+        "required": [
+          "effectiveFrom",
+          "familyCount",
+          "eligibleChildren",
+          "rate",
+          "mealExempt"
+        ],
+        "properties": {
+          "effectiveFrom": { "type": "string", "format": "date" },
+          "eligibleChildren": { "type": "integer", "format": "int32" },
+          "familyCount": { "type": "integer", "format": "int32" },
+          "mealExempt": { "type": "boolean" },
+          "rate": {
+            "type": "integer",
+            "format": "int32",
+            "multipleOf": 20,
+            "maximum": 120,
+            "minimum": 80
+          }
+        }
       },
       "PerformanceCommand": {
         "oneOf": [

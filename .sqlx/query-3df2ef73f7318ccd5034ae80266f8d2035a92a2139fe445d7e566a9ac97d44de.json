@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id FROM payroll_runs WHERE employee_id=$1 AND finalized_at IS NOT NULL\n           AND month >= left($2::text,7)\n           AND month <= coalesce((SELECT to_char(min(effective_from)-1,'YYYY-MM') FROM payroll_profiles\n                WHERE employee_id=$1 AND status='ACTIVE' AND effective_from>$2::text::date),month)\n         LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "3df2ef73f7318ccd5034ae80266f8d2035a92a2139fe445d7e566a9ac97d44de"
+}

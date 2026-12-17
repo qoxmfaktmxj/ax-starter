@@ -153,6 +153,30 @@ textCases.push({
   input: calendar.prefix + calendarValues[calendar.variable],
 });
 
+const maintenanceSource = "packages/server/maintenance/service.ts";
+const maintenance = dynamicTextKey(maintenanceSource);
+if (maintenance.variable !== "orgId")
+  throw new Error("설비 조직 잠금 식을 확인하세요");
+textCases.push({
+  name: "maintenance org",
+  source: maintenanceSource,
+  form: "hashtextextended",
+  template: maintenance.template,
+  input: maintenance.prefix + calendarValues.orgId,
+});
+
+const financeSource = "packages/server/finance/posting-period.ts";
+const finance = dynamicTextKey(financeSource);
+if (finance.variable !== "month")
+  throw new Error("회계 월 잠금 식을 확인하세요");
+textCases.push({
+  name: "finance period",
+  source: financeSource,
+  form: "hashtextextended",
+  template: finance.template,
+  input: finance.prefix + "2089-06",
+});
+
 const benefitSource = "packages/server/benefits/service.ts";
 const budget = [
   ...readFileSync(root + benefitSource, "utf8").matchAll(
