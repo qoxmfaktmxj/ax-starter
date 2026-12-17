@@ -2,6 +2,15 @@
 
 기준일: 2026-09-24. 상태: 계획의 로컬 가상 데이터 MVP P0 기능과 제한된 검증 완료. P1과 실제 운영 연결은 아래에 별도로 남긴다. 이 기록은 실행한 명령과 결과를 기준으로 한다.
 
+## 2026-12-17 이수 CI 대조와 웹 고밀도 장부
+
+성공 기준은 공식 RGB와 02안의 실측 색 차이를 설명하고, 제품 변경 없이 Storybook에서 CI 원색과 기존 혼합색을 비교하며 1440x900에서 기존 6행, 6열보다 많은 데이터를 표시하는 것이다.
+
+- [이수그룹 CI 자료실](https://www.isu.co.kr/kor/prcenter/ci.jsp), [매뉴얼 BS 16](https://www.isusystem.co.kr/files/ISU_CI.pdf#page=17)과 `pdftoppm`으로 렌더링한 로컬 CI PDF의 RGB 표기를 대조했다. 토큰은 블루 #008FD4, 그린 #99CA3C로 같다. 심볼 SVG의 #008FD5, #9ACA3C는 각 한 채널이 1만큼 다르고 이번 작업에서 변경하지 않았다.
+- `node output/storybook-ui/colors-before.cjs` 캡처 후 System.Drawing.Bitmap.GetPixel로 02안 머리글이 블루 #0D4968, 그린 #445E32임을 확인했다. 원색 36%와 #14222C 64%의 혼합이다. 02안의 머리글과 저장 버튼에 원색을 우선 표시하고 기존 혼합색으로 전환할 수 있게 했다. 짙은 글자와의 대비는 블루 5.20:1, 그린 9.62:1이다.
+- 02안의 촘촘한 행 높이를 34px에서 28px로 줄이고 상단 여백을 줄였다. 가상 사원 24명 중 12명씩 입사일, 이메일을 포함한 데이터 8열을 표시한다. `node output/storybook-ui/colors-web.cjs`로 8개 테마의 [실측값](../output/storybook-ui/colors-web.log), 1440x900 가로 넘침 없음과 페이지 이동을 확인했다. [블루](../output/storybook-ui/web-isu-light.png), [그린](../output/storybook-ui/web-isu-green-light.png)
+- `pnpm check`, `node node_modules/vitest/vitest.mjs run tests/unit` 249건, `pnpm build`, `pnpm storybook:build` 통과. `node output/storybook-ui/verify-ledger.cjs`로 [7개 너비와 조작](../output/storybook-ui/verify-ledger.log), `node output/storybook-ui/themes-ledger.cjs`로 [브랜드, 명암과 입력 상태](../output/storybook-ui/themes-ledger.log)를 확인했다. 실제 업무 E2E와 P1은 실행하지 않았다.
+
 ## 2026-12-17 Storybook 업무 컴포넌트 5안
 
 성공 기준은 검증한 기반 작업만 GitHub main에 반영한 뒤 별도 브랜치에서 같은 가상 데이터로 버튼, 조직 콤보, 직책 입력, 그리드 5안을 비교하고 현행 기준과 대조하는 것이다. 실제 업무 화면과 API는 변경하지 않는다.

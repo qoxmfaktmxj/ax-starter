@@ -103,10 +103,24 @@ const names = [
   "진수현",
   "서하늘",
   "오시우",
+  "최민서",
+  "한예린",
+  "김선우",
+  "차현수",
+  "서정원",
+  "강태영",
+  "박지후",
+  "문소연",
+  "임도윤",
+  "윤수아",
+  "이유빈",
+  "송은재",
 ];
 const employees = names.map((name, i) => ({
   id: "E" + (1024 + i),
   name,
+  hiredOn: `${2015 + (i % 10)}-${String(1 + ((i * 5) % 12)).padStart(2, "0")}-${String(1 + i).padStart(2, "0")}`,
+  email: `staff${1024 + i}@example.invalid`,
   orgName: units[i % units.length].team,
   position: ["대리", "과장", "부장", "사원"][i % 4],
   status: i % 5 === 1 ? "LEAVE" : "ACTIVE",
@@ -144,7 +158,7 @@ const columns: GridColumn[] = [
     editable: false,
   },
 ];
-const fullColumns: GridColumn[] = [
+const identityColumns: GridColumn[] = [
   ...columns,
   {
     field: "id",
@@ -154,29 +168,51 @@ const fullColumns: GridColumn[] = [
     minWidth: 120,
     editable: false,
   },
+];
+const salary: GridColumn = {
+  field: "salary",
+  label: "월급",
+  kind: "decimal",
+  minWidth: 214,
+  editable: false,
+};
+const fullColumns = [...identityColumns, salary];
+const ledgerColumns: GridColumn[] = [
+  ...identityColumns,
   {
-    field: "salary",
-    label: "월급",
-    kind: "decimal",
-    minWidth: 214,
+    field: "hiredOn",
+    label: "입사일",
+    kind: "date",
+    minWidth: 112,
     editable: false,
   },
+  {
+    field: "email",
+    label: "이메일",
+    kind: "text",
+    minWidth: 208,
+    editable: false,
+  },
+  salary,
 ];
 
 export function SampleGrid({
   saved,
   expanded,
+  ledger,
   label,
 }: {
   saved: Assignment;
   expanded: boolean;
+  ledger: boolean;
   label: string;
 }) {
   const [selected, setSelected] = useState<string[]>([]);
   const { language } = useLanguage();
+  const count = expanded ? (ledger ? employees.length : 12) : 2;
   const loadRows = useCallback(
     async (start: number, end: number, sort: GridSort[]) => {
-      const rows = employees.slice(0, expanded ? employees.length : 2);
+      const rows = employees.slice(0, count);
       rows[0] = {
         ...rows[0],
         orgName: saved.unit.team,
@@ -192,7 +228,7 @@ export function SampleGrid({
       });
       return { rows: rows.slice(start, end), total: rows.length };
     },
-    [expanded, saved],
+    [count, saved],
   );
   return (
     <>
@@ -200,9 +236,7 @@ export function SampleGrid({
         <h3>
           {language === "en" ? "Saved employees" : "저장된 사원 목록"}{" "}
           <small>
-            {language === "en"
-              ? employees.length + " employees"
-              : "전체 " + employees.length + "명"}
+            {language === "en" ? count + " employees" : "전체 " + count + "명"}
           </small>{" "}
           <small role="status">
             {selected.length > 0 &&
@@ -216,9 +250,9 @@ export function SampleGrid({
         onSelectedIdsChange={expanded ? setSelected : undefined}
         label={label}
         mode="browse"
-        columns={expanded ? fullColumns : columns}
+        columns={!expanded ? columns : ledger ? ledgerColumns : fullColumns}
         loadRows={loadRows}
-        pageSize={expanded ? 6 : undefined}
+        pageSize={expanded ? (ledger ? 12 : 6) : undefined}
         selectOnRowClick
       />
     </>

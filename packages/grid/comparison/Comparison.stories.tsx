@@ -23,11 +23,11 @@ const designs = [
     ko: "고밀도 장부",
     en: "Ledger",
     size: 32,
-    height: 34,
+    height: 28,
     radius: 3,
-    note: "도구를 붙여 배치하고 열마다 선을 그어 금액을 대조하기 쉽습니다. 터치할 때는 여유가 적습니다.",
+    note: "웹에서 사원 12명의 입사일, 이메일, 월급을 한 페이지에서 대조합니다.",
     english:
-      "Grouped actions and vertical rules for comparing values, with smaller touch targets.",
+      "Compare hire dates, email addresses and salaries for 12 employees per page.",
   },
   {
     id: "people",
@@ -95,6 +95,7 @@ function Comparison({
   const en = language === "en";
   const [active, select] = useState(start);
   const [mode, setMode] = useState(0);
+  const [useCI, setUseCI] = useState(true);
   const [saved, store] = useState<Assignment>(original);
   const [input, update] = useState<Assignment>(initial);
   const [feedback, notify] = useState("");
@@ -230,6 +231,7 @@ function Comparison({
         <section
           key={d.id}
           data-design={d.id}
+          data-ci={d.id === "ledger" && useCI ? "original" : undefined}
           style={
             {
               "--sample-height": d.size + "px",
@@ -250,6 +252,28 @@ function Comparison({
               {normal ? 55 : d.height}
             </small>
             {expanded && <p>{en ? d.english : d.note}</p>}
+            {expanded && d.id === "ledger" && (
+              <div
+                className="ledgerColors labModes"
+                role="group"
+                aria-label={en ? "Ledger palette" : "장부 색상"}
+              >
+                <button
+                  type="button"
+                  aria-pressed={useCI}
+                  onClick={() => setUseCI(true)}
+                >
+                  {en ? "CI original" : "CI 원색"}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={!useCI}
+                  onClick={() => setUseCI(false)}
+                >
+                  {en ? "Previous blend" : "기존 혼합색"}
+                </button>
+              </div>
+            )}
           </div>
           <div className="sampleButtons">
             <ActionButton
@@ -353,6 +377,7 @@ function Comparison({
             )}
             <SampleGrid
               expanded={expanded}
+              ledger={d.id === "ledger"}
               label={name(d) + " " + t("사원 목록")}
               saved={saved}
             />

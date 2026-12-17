@@ -311,6 +311,40 @@
   --grid-rule: var(--lab-line);
   --grid-status-radius: 2px;
 }
+/* 색을 바꿔도 원색 위에 놓이는 작은 글자의 대비를 유지한다. */
+.sample[data-ci="original"] {
+  --ledger-ink: var(--neutral-ink);
+  --grid-heading-surface: var(--ci-accent);
+  --grid-heading-text: var(--ledger-ink);
+  --grid-heading-divider: color-mix(
+    in srgb,
+    var(--ledger-ink) 25%,
+    var(--ci-accent)
+  );
+  --grid-heading-hover: color-mix(in srgb, var(--ci-accent) 86%, white);
+  --color-primary-fill: var(--ci-accent);
+  --color-primary-ink: var(--ledger-ink);
+  --color-primary-hover: var(--grid-heading-hover);
+}
+:root[data-theme="black"] .sample[data-ci="original"] {
+  --ledger-ink: var(--neutral-white);
+}
+.ledgerColors button::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  vertical-align: -1px;
+  margin-inline-end: 6px;
+  border-radius: 2px;
+  background: var(--ci-accent);
+}
+.ledgerColors button:last-child::before {
+  background: var(--ledger-blend);
+}
+.designLab {
+  --ledger-blend: var(--grid-heading-surface);
+}
 .sample[data-design="ledger"] .sampleButtons {
   gap: 0;
 }
@@ -456,6 +490,28 @@
 .designLab[data-view="single"] .sampleGrid {
   grid-area: table;
 }
+.designLab[data-view="single"] .sample[data-design="ledger"] {
+  padding-top: var(--space-3);
+  row-gap: var(--space-2);
+}
+.sample[data-design="ledger"] .sampleTitle {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+.sample[data-design="ledger"] .sampleTitle :is(p, small) {
+  margin: 0;
+}
+.ledgerColors {
+  margin-left: auto;
+  align-self: center;
+}
+@container (max-width:840px) {
+  .ledgerColors {
+    margin-left: 0;
+  }
+}
 .sampleGrid h3 {
   padding-block: 10px;
   font-size: 15px;
@@ -466,6 +522,9 @@
 }
 .designLab[data-view="single"] .employeeGrid {
   height: calc(var(--grid-header-height) + var(--grid-row-height) * 6 + 68px);
+}
+.designLab[data-view="single"] .sample[data-design="ledger"] .employeeGrid {
+  height: calc(var(--grid-header-height) + var(--grid-row-height) * 12 + 68px);
 }
 :root[data-density="default"] .sample {
   --grid-header-height: 44px;
