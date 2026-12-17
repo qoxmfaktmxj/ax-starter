@@ -48,13 +48,13 @@ pub(crate) enum PurchaseSave {
     Update(PurchaseDraftUpdate),
 }
 
-fn quantity(f: &mut Fields<'_>) -> Option<i32> {
+pub(crate) fn quantity(f: &mut Fields<'_>) -> Option<i32> {
     f.positive("quantity", Some(f64::from(i32::MAX)))
         .and_then(|n| i32::try_from(n).ok())
 }
 
 // 품목별 오류 경로를 lines, 행 인덱스, 필드로 유지한다.
-fn lines<T>(
+pub(crate) fn lines<T>(
     fields: &mut Fields<'_>,
     min: usize,
     read: impl Fn(&mut Fields<'_>, &Value) -> Option<T>,

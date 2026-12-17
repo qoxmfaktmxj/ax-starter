@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE purchase_rfqs SET row_version=$2,status=$3,selected_quote_id=$4,selection_reason=$5,order_id=$6 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Text",
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "56036878c94dc7437efd63a5ae5a629baa0b124a410078667581c255e8ae6a78"
+}

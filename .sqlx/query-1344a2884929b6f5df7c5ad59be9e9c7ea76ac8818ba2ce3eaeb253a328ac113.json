@@ -1,0 +1,65 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.quantity,e.org_id AS \"entry_org?\",m.id AS \"movement_id?\",m.item_id AS \"item_id?\",m.warehouse_id AS \"warehouse_id?\",\n             v.amount::text AS \"valuation_amount?\",i.id AS \"invoice_id?\",\n             (SELECT coalesce(sum(t.quantity),0)::int FROM purchase_returns t WHERE t.receipt_id=r.id) AS \"returned!\"\n           FROM purchase_receipts r\n           JOIN purchase_orders o ON o.id=r.order_id\n           JOIN approval_requests a ON a.id=o.approval_id\n           LEFT JOIN stock_entries e ON e.purchase_receipt_id=r.id\n           LEFT JOIN stock_movements m ON m.entry_id=e.id\n           LEFT JOIN inventory_valuation_movements v ON v.movement_id=m.id\n           LEFT JOIN finance_open_items i ON i.receipt_id=r.id\n           WHERE r.id=$1 AND a.status='APPROVED'\n             AND ($2::uuid IS NULL OR (a.org_id=$2 AND (e.id IS NULL OR e.org_id=$2)))\n           FOR UPDATE OF r",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "quantity",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "entry_org?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "movement_id?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "item_id?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "warehouse_id?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "valuation_amount?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "invoice_id?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 7,
+        "name": "returned!",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      null
+    ]
+  },
+  "hash": "1344a2884929b6f5df7c5ad59be9e9c7ea76ac8818ba2ce3eaeb253a328ac113"
+}

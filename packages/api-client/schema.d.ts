@@ -1412,6 +1412,54 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/purchase-returns": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["purchaseReturnWorkspace"];
+    put?: never;
+    post: operations["purchaseReturnCreate"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/purchase-rfqs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["purchaseRfqWorkspace"];
+    put?: never;
+    post: operations["purchaseRfqCreate"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/purchase-rfqs/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["purchaseRfqDetail"];
+    put?: never;
+    post: operations["purchaseRfqChange"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/recruiting": {
     parameters: {
       query?: never;
@@ -5628,6 +5676,12 @@ export interface components {
     };
     /** @enum {string} */
     PunchKind: "IN" | "BREAK" | "RESUME" | "OUT";
+    PurchaseDebitNote: {
+      amount: string;
+      applied: string;
+      /** Format: uuid */
+      id: string;
+    };
     PurchaseDraft: {
       /** Format: uuid */
       id: string;
@@ -5686,6 +5740,42 @@ export interface components {
       organization: string;
       receipt: string;
       title: string;
+    };
+    PurchaseReturn: {
+      cost: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      debitNote: null | components["schemas"]["PurchaseDebitNote"];
+      /** Format: uuid */
+      id: string;
+      number: string;
+      /** Format: int32 */
+      quantity: number;
+      reason: string;
+      /** Format: uuid */
+      receiptId: string;
+    };
+    PurchaseReturnCommand: {
+      lotAllocations?: components["schemas"]["ReturnLot"][];
+      /** Format: int32 */
+      quantity: number;
+      reason: string;
+      /** Format: uuid */
+      receiptId: string;
+      /** Format: uuid */
+      requestId: string;
+    };
+    PurchaseReturnResult: {
+      /** Format: uuid */
+      debitNoteId: string | null;
+      /** Format: uuid */
+      id: string;
+      number: string;
+    };
+    PurchaseReturnWorkspace: {
+      hasNext: boolean;
+      returns: components["schemas"]["PurchaseReturn"][];
+      rows: components["schemas"]["ReturnReceipt"][];
     };
     PurchaseReview: {
       lines: components["schemas"]["PurchaseReviewLine"][];
@@ -6153,6 +6243,46 @@ export interface components {
       rowVersion: number;
       status: string;
     };
+    ReturnInvoice: {
+      /** Format: uuid */
+      id: string;
+      reference: string;
+      unitPrice: string;
+    };
+    ReturnLot: {
+      /** Format: uuid */
+      lotId: string;
+      quantity: string;
+    };
+    ReturnReceipt: {
+      code: string;
+      invoice: null | components["schemas"]["ReturnInvoice"];
+      lots: components["schemas"]["ReturnableLot"][];
+      name: string;
+      orderNumber: string;
+      organization: string;
+      posted: boolean;
+      /** Format: uuid */
+      receiptId: string;
+      /** Format: int32 */
+      received: number;
+      /** Format: date-time */
+      receivedAt: string;
+      /** Format: int32 */
+      returnable: number;
+      /** Format: int32 */
+      returned: number;
+      supplier: string;
+      unit: string;
+      valuationAmount: string | null;
+      warehouse: string | null;
+    };
+    ReturnableLot: {
+      code: string;
+      /** Format: uuid */
+      lotId: string;
+      returnable: string;
+    };
     ReviewLeaveAccrualCommand: {
       attendance?: components["schemas"]["LeaveAccrualAttendance"];
       /** Format: int32 */
@@ -6187,6 +6317,153 @@ export interface components {
           /** @enum {string} */
           status: "ready";
         };
+    RfqChangeResult: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      orderId: string | null;
+      /** Format: int32 */
+      rowVersion: number;
+    };
+    RfqCommand:
+      | {
+          /** @enum {string} */
+          action: "quote";
+          lines: components["schemas"]["RfqQuoteLine"][];
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+          /** Format: uuid */
+          supplierId: string;
+          /** Format: date */
+          validUntil: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "select";
+          /** Format: uuid */
+          quoteId: string;
+          reason?: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        }
+      | {
+          /** @enum {string} */
+          action: "order";
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        };
+    RfqCreate: {
+      /** Format: uuid */
+      approvalId: string;
+      /** Format: uuid */
+      requestId: string;
+      supplierIds: string[];
+    };
+    RfqCreated: {
+      /** Format: uuid */
+      id: string;
+      number: string;
+    };
+    RfqDetail: {
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: uuid */
+      id: string;
+      lines: components["schemas"]["RfqDetailLine"][];
+      lowestTotal: string | null;
+      number: string;
+      order: null | components["schemas"]["RfqOrder"];
+      organization: string;
+      quotes: components["schemas"]["RfqQuote"][];
+      receipt: string;
+      /** Format: int32 */
+      rowVersion: number;
+      /** Format: uuid */
+      selectedQuoteId: string | null;
+      selectionReason: string | null;
+      status: string;
+      suppliers: components["schemas"]["RfqSupplier"][];
+      title: string;
+      /** Format: date */
+      today: string;
+    };
+    RfqDetailLine: {
+      code: string;
+      lowestQuoteIds: string[];
+      name: string;
+      /** Format: int32 */
+      quantity: number;
+      sourceLineId: string;
+      unit: string;
+    };
+    RfqOrder: {
+      /** Format: uuid */
+      id: string;
+      number: string;
+    };
+    RfqPricedLine: components["schemas"]["RfqQuoteLine"] & {
+      amount: string;
+    };
+    RfqQuote: {
+      expired: boolean;
+      /** Format: uuid */
+      id: string;
+      /** Format: int32 */
+      leadTimeDays: number;
+      lines: components["schemas"]["RfqPricedLine"][];
+      lowest: boolean;
+      /** Format: date-time */
+      recordedAt: string;
+      supplier: string;
+      /** Format: uuid */
+      supplierId: string;
+      total: string;
+      /** Format: date */
+      validUntil: string;
+    };
+    RfqQuoteLine: {
+      /** Format: int32 */
+      leadTimeDays: number;
+      /** Format: uuid */
+      sourceLineId: string;
+      unitPrice: string;
+    };
+    RfqSummary: {
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: uuid */
+      id: string;
+      number: string;
+      orderNumber: string | null;
+      organization: string;
+      /** Format: int32 */
+      quotes: number;
+      receipt: string;
+      status: string;
+      /** Format: int32 */
+      suppliers: number;
+      title: string;
+    };
+    RfqSupplier: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      /** Format: uuid */
+      quoteId: string | null;
+    };
+    RfqWorkspace: {
+      hasNext: boolean;
+      requests: components["schemas"]["PurchaseOrderSummary"][];
+      rows: components["schemas"]["RfqSummary"][];
+      suppliers: components["schemas"]["PurchaseSupplier"][];
+    };
     RuntimeConfig: {
       brand: string;
       profile?: string | null;
@@ -15092,6 +15369,404 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ApprovalResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  purchaseReturnWorkspace: {
+    parameters: {
+      query?: {
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseReturnWorkspace"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  purchaseReturnCreate: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PurchaseReturnCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseReturnResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  purchaseRfqWorkspace: {
+    parameters: {
+      query?: {
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RfqWorkspace"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  purchaseRfqCreate: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RfqCreate"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RfqCreated"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  purchaseRfqDetail: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RfqDetail"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  purchaseRfqChange: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RfqCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RfqChangeResult"];
         };
       };
       401: {

@@ -7,6 +7,7 @@ pub mod leave_accrual;
 pub mod leave_promotion;
 pub mod national_holidays;
 pub mod payroll_tax;
+pub mod purchasing_rfq;
 pub mod reorganization;
 pub mod severance;
 pub mod severance_tax;

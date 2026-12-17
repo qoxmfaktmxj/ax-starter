@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO purchase_returns(org_id,receipt_id,item_id,warehouse_id,stock_entry_id,invoice_id,\n            quantity,cost,reason,created_by,created_at)\n         VALUES($1,$2,$3,$4,$5,$6,$7,$8::text::numeric,$9,$10,$11) RETURNING id,number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Text",
+        "Text",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "bccf909907277e8df7b54a1305bce0bfdb5356b34638753bd6f3e51df954730e"
+}

@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO purchase_rfq_quotes(rfq_id,supplier_id,valid_until,lines,total,recorded_by,recorded_at)\n         VALUES($1,$2,$3::text::date,$4,$5::text::numeric,$6,date_trunc('milliseconds',$7::timestamptz))\n         ON CONFLICT(rfq_id,supplier_id) DO UPDATE SET valid_until=excluded.valid_until,lines=excluded.lines,\n            total=excluded.total,recorded_by=excluded.recorded_by,recorded_at=excluded.recorded_at",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Jsonb",
+        "Text",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8d4377a0941164df96b2e5cbef0a7ce14da90a1876cd9382d84264bb023fa6e7"
+}

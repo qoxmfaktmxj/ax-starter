@@ -1,0 +1,77 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id,r.number,r.status,r.created_at,a.receipt,a.title,a.organization,o.number AS \"order_number?\",\n               (SELECT count(*)::int FROM purchase_rfq_suppliers s WHERE s.rfq_id=r.id) AS \"suppliers!\",\n               (SELECT count(*)::int FROM purchase_rfq_quotes q WHERE q.rfq_id=r.id) AS \"quotes!\"\n           FROM purchase_rfqs r JOIN approval_requests a ON a.id=r.approval_id\n           LEFT JOIN purchase_orders o ON o.id=r.order_id\n           WHERE $1::uuid IS NULL OR a.org_id=$1 ORDER BY r.number DESC LIMIT 21 OFFSET $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 4,
+        "name": "receipt",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 5,
+        "name": "title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "organization",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "order_number?",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 8,
+        "name": "suppliers!",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 9,
+        "name": "quotes!",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "9d605a06a0b2fc359dcc736d1b10c90ce15bd11f4327a3c2be1dbdde2683eca0"
+}

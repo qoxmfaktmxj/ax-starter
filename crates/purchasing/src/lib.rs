@@ -4,6 +4,8 @@ mod fulfillment;
 pub mod number;
 mod orders;
 mod receipts;
+mod returns;
+mod rfq;
 mod routes;
 mod service;
 pub mod snapshot;

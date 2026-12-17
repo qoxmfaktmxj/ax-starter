@@ -11,7 +11,10 @@ workspace = true
 async-trait = "0.1"
 ax-approval = { path = "../approval" }
 ax-auth = { path = "../auth" }
+ax-finance = { path = "../finance" }
 ax-kernel = { path = "../kernel" }
+ax-ops = { path = "../ops" }
+ax-rules = { path = "../rules" }
 axum = "0.8"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -19,4 +22,4 @@ sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio",
 time = "0.3"
 utoipa = { version = "5", features = ["uuid"] }
 utoipa-axum = "0.2"
-uuid = { version = "1", features = ["serde"] }
+uuid = { version = "1", features = ["serde", "v4"] }

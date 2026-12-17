@@ -320,6 +320,11 @@ export async function applyRfqCommand(
             );
           if (!supplier)
             throw invalid("VALIDATION", "견적을 요청한 공급사를 선택하세요.");
+          const invalidQuote = () =>
+            invalid(
+              "VALIDATION",
+              "요청 품목마다 견적 단가를 한 번씩 입력하세요.",
+            );
           let compared;
           try {
             compared = compareQuotes(
@@ -328,11 +333,9 @@ export async function applyRfqCommand(
               today,
             );
           } catch {
-            throw invalid(
-              "VALIDATION",
-              "요청 품목마다 견적 단가를 한 번씩 입력하세요.",
-            );
+            throw invalidQuote();
           }
+          if (compared.quotes[0].total.length > 16) throw invalidQuote();
           const values = {
             validUntil: input.validUntil,
             lines: rfq.lines.map(

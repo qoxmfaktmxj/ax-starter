@@ -120,17 +120,17 @@ pub async fn approved_source(
 
 #[derive(Serialize, ToSchema)]
 pub(crate) struct PurchaseOrderSummary {
-    id: Uuid,
-    title: String,
-    receipt: String,
-    organization: String,
+    pub(crate) id: Uuid,
+    pub(crate) title: String,
+    pub(crate) receipt: String,
+    pub(crate) organization: String,
 }
 
 #[derive(Serialize, ToSchema)]
 pub(crate) struct PurchaseSupplier {
-    id: Uuid,
-    name: String,
-    code: String,
+    pub(crate) id: Uuid,
+    pub(crate) name: String,
+    pub(crate) code: String,
 }
 
 #[derive(Serialize, ToSchema)]

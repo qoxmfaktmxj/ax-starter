@@ -134,6 +134,73 @@ async function recordOrderNumbers(
   return { ...record, number: "<purchaseOrder#" + orderNumbers.get(id) + ">" };
 }
 
+const procurementNumbers = new Map<string, number>();
+
+// 견적과 반품은 발급 번호를 원장과 확인한 뒤, 같은 문서의 반복 참조를 같은 번호로 기록한다.
+async function recordProcurement(
+  value: unknown,
+  rfq: boolean,
+): Promise<unknown> {
+  if (!value || typeof value !== "object") return value;
+  if (Array.isArray(value)) {
+    const rows = [];
+    for (const row of value) rows.push(await recordProcurement(row, rfq));
+    return rows;
+  }
+  const rec = { ...value } as Record<string, unknown>;
+  for (const field of ["rows", "returns"])
+    if (Array.isArray(rec[field]))
+      rec[field] = await recordProcurement(rec[field], rfq);
+  if (Array.isArray(rec.requests)) {
+    const requests = [];
+    for (const request of rec.requests)
+      requests.push(await recordApproval(request));
+    rec.requests = requests;
+  }
+  if ("number" in rec) {
+    const { rows } = await db.query(
+      rfq
+        ? "select id,number,approval_id,order_id from purchase_rfqs where id=$1"
+        : "select id,number from purchase_returns where id=$1",
+      [rec.id],
+    );
+    expect(rows).toHaveLength(1);
+    const row = rows[0];
+    const kind = rfq ? "purchaseRfq" : "purchaseReturn";
+    expect(rec.number).toBe(documentNumber(kind, row.number));
+    const key = kind + ":" + row.id;
+    if (!procurementNumbers.has(key))
+      procurementNumbers.set(key, procurementNumbers.size + 1);
+    rec.number = "<" + kind + "#" + procurementNumbers.get(key) + ">";
+    if ("receipt" in rec)
+      rec.receipt = (
+        (await recordApproval({
+          id: row.approval_id,
+          receipt: rec.receipt,
+        })) as { receipt: string }
+      ).receipt;
+    if ("orderNumber" in rec) {
+      if (!row.order_id) expect(rec.orderNumber).toBeNull();
+      else
+        rec.orderNumber = (
+          (await recordOrderNumbers({
+            id: row.order_id,
+            number: rec.orderNumber,
+          })) as { number: string }
+        ).number;
+    }
+    if (rec.order) rec.order = await recordOrderNumbers(rec.order);
+  } else if ("orderNumber" in rec) {
+    rec.orderNumber = (
+      (await recordOrderNumbers(
+        { id: rec.receiptId, number: rec.orderNumber },
+        true,
+      )) as { number: string }
+    ).number;
+  }
+  return rec;
+}
+
 const journals = new Map<string, number>();
 
 // 전표 순번은 롤백해도 증가한다. 전표와 원장의 번호를 각각 실제 전표와 대조한다.
@@ -370,6 +437,15 @@ export class Client {
     const approval = /^\/api\/approvals(?:\/|$)/.test(pathname);
     const orders = /^\/api\/purchase-requests\/[^/]+\/orders$/.test(pathname);
     const receipts = pathname === "/api/purchase-receipts";
+    if (
+      res.status === 200 &&
+      (pathname.startsWith("/api/purchase-rfqs") ||
+        pathname === "/api/purchase-returns")
+    )
+      body = await recordProcurement(
+        body,
+        pathname !== "/api/purchase-returns",
+      );
     if (res.status === 200) {
       if (form || approval || orders || pathname === "/api/purchase-orders")
         body = await recordApproval(body);

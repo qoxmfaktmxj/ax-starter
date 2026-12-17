@@ -1,0 +1,46 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id,supplier_id,valid_until::text AS \"valid_until!\",recorded_at,lines AS \"lines: Json<Vec<RfqQuoteLine>>\"\n           FROM purchase_rfq_quotes WHERE rfq_id=$1 ORDER BY recorded_at,id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "supplier_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "valid_until!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "recorded_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 4,
+        "name": "lines: Json<Vec<RfqQuoteLine>>",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      false,
+      false
+    ]
+  },
+  "hash": "7ef8699132dc777f4173db8182d63d66a8ffa0b175e6742a108ebcd6c99738f4"
+}

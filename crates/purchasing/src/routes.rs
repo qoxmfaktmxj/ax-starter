@@ -34,9 +34,11 @@ where
         .routes(routes!(fulfill))
         .routes(routes!(orders_page))
         .routes(routes!(receipts::list))
+        .merge(crate::rfq::router())
+        .merge(crate::returns::router())
 }
 
-async fn post_body(
+pub(crate) async fn post_body(
     pool: &PgPool,
     config: &Config,
     request: Request,

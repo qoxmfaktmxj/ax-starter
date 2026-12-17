@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO purchase_rfq_suppliers(rfq_id,supplier_id) SELECT $1,unnest($2::uuid[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8b211b33bf5fed658e768092f8038ed7f1db3b3338ea1b92a38e375e1e7d7795"
+}

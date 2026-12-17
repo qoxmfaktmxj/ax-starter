@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.id,i.account_id,i.reference,i.row_version,i.unit_price::text AS \"unit_price!\",\n                i.amount::text AS \"amount!\",i.paid::text AS \"paid!\",i.credited::text AS \"credited!\",\n                j.posting_date,j.lines AS \"lines: Json<Vec<FinanceLine>>\"\n               FROM finance_open_items i JOIN finance_journals j ON j.id=i.id WHERE i.id=$1 FOR UPDATE OF i",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "account_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "reference",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 4,
+        "name": "unit_price!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "amount!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "paid!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "credited!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "posting_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 9,
+        "name": "lines: Json<Vec<FinanceLine>>",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null,
+      false,
+      false
+    ]
+  },
+  "hash": "0926e2a803b6dd765c33d536be1891f05b4fa7c8661fc467246d5e94615cb5d8"
+}

@@ -1,0 +1,119 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id,r.quantity,r.received_at,a.organization,o.number,o.supplier,l.code,l.name,l.unit,\n             e.id AS \"entry_id?\",m.id AS \"movement_id?\",w.name AS \"warehouse?\",v.amount::text AS \"valuation_amount?\",\n             i.id AS \"invoice_id?\",i.reference AS \"invoice_reference?\",i.unit_price::text AS \"unit_price?\",\n             (SELECT coalesce(sum(t.quantity),0)::int FROM purchase_returns t WHERE t.receipt_id=r.id) AS \"returned!\"\n           FROM purchase_receipts r\n           JOIN purchase_orders o ON o.id=r.order_id\n           JOIN approval_requests a ON a.id=o.approval_id\n           JOIN purchase_lines l ON l.approval_id=o.approval_id AND l.source_line_id=r.source_line_id\n           LEFT JOIN stock_entries e ON e.purchase_receipt_id=r.id\n           LEFT JOIN stock_movements m ON m.entry_id=e.id\n           LEFT JOIN manufacturing_warehouses w ON w.id=m.warehouse_id\n           LEFT JOIN inventory_valuation_movements v ON v.movement_id=m.id\n           LEFT JOIN finance_open_items i ON i.receipt_id=r.id\n           WHERE $1::uuid IS NULL OR (a.org_id=$1 AND (e.id IS NULL OR e.org_id=$1))\n           ORDER BY r.received_at DESC,r.id DESC LIMIT 21 OFFSET $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "quantity",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "received_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 3,
+        "name": "organization",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "number",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 5,
+        "name": "supplier",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "unit",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "entry_id?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 10,
+        "name": "movement_id?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 11,
+        "name": "warehouse?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "valuation_amount?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "invoice_id?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 14,
+        "name": "invoice_reference?",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 15,
+        "name": "unit_price?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "returned!",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "91d21250c0d187b9ff4ecaef35810bdecbed7cd8e07f54f596c580dbb1bb6a64"
+}

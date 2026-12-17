@@ -1,5 +1,19 @@
 import { createHash, randomUUID } from "node:crypto";
 import {
+  rfqFixture,
+  type RfqAction,
+  rfqOperation,
+  rfqPath,
+  returnPath,
+  createdRfq,
+  appliedRfq,
+  savedReturn,
+  verifyRfqCommand,
+  createRfq,
+  applyRfqCommand,
+  rfqDetail,
+} from "./fixtures/rfq";
+import {
   manufacturingCommand,
   type ManufacturingCommand,
 } from "../../packages/contracts/manufacturing";
@@ -6314,5 +6328,256 @@ describe("생산 명령 요청 ID 인계", () => {
         for (let i = 0; i < ROUNDS; i++) await run(action, "rust", true);
       }, 120_000);
     });
+  }
+});
+
+describe("견적과 구매 반품 요청 ID 인계", () => {
+  const f = rfqFixture("HO83");
+  const opPath = (action: RfqAction) =>
+    action === "return" ? returnPath : rfqPath;
+  async function prepare(action: RfqAction, requestId: string) {
+    const next = api.via("next", f.users.buyer.client);
+    if (action === "return") {
+      const { plain } = await f.received();
+      await f.stock(plain.id, {
+        valuation: { unitCost: "100", reference: "인계 입고" },
+      });
+      const invoice = await f.invoice(plain.id, "110");
+      expect(invoice.amount).toBe("1100");
+      const body = {
+        requestId,
+        receiptId: plain.id,
+        quantity: 3,
+        reason: "  인계 반품  ",
+      };
+      return {
+        id: "",
+        path: returnPath,
+        body,
+        replay: { ...body, reason: "인계 반품" },
+        changed: { ...body, quantity: 4 },
+      };
+    }
+    const { approvalId, lineIds } = await f.approved();
+    const suppliers = f.supplierIds;
+    if (action === "create") {
+      const body = {
+        requestId,
+        approvalId: approvalId.toUpperCase(),
+        supplierIds: [...suppliers].reverse(),
+      };
+      return {
+        id: "",
+        path: rfqPath,
+        body,
+        replay: { ...body, supplierIds: suppliers },
+        changed: { ...body, supplierIds: suppliers.slice(0, 2) },
+      };
+    }
+    const rfq = await createRfq(next, {
+      requestId: randomUUID(),
+      approvalId,
+      supplierIds: suppliers,
+    });
+    const id = rfq.id.toUpperCase();
+    const path = rfqPath + "/" + id;
+    const quote = {
+      requestId: randomUUID(),
+      action: "quote",
+      rowVersion: 1,
+      supplierId: suppliers[0],
+      validUntil: "2099-12-31",
+      lines: lineIds.map((sourceLineId, index) => ({
+        sourceLineId,
+        unitPrice: index ? "500" : "100",
+        leadTimeDays: index + 1,
+      })),
+    };
+    if (action === "quote") {
+      const body = { ...quote, requestId };
+      return {
+        id,
+        path,
+        body,
+        replay: body,
+        changed: { ...body, lines: [...body.lines].reverse() },
+      };
+    }
+    const quoted = await applyRfqCommand(next, id, quote);
+    const detail = await rfqDetail(next, id);
+    const select = {
+      requestId: randomUUID(),
+      action: "select",
+      rowVersion: quoted.rowVersion,
+      quoteId: detail.quotes[0].id,
+      reason: " 인계 선정 ",
+    };
+    if (action === "select") {
+      const body = { ...select, requestId };
+      return {
+        id,
+        path,
+        body,
+        replay: { ...body, reason: "인계 선정" },
+        changed: { ...body, reason: undefined },
+      };
+    }
+    const selected = await applyRfqCommand(next, id, select);
+    const body = {
+      action: "order",
+      requestId,
+      rowVersion: selected.rowVersion,
+    };
+    return {
+      id,
+      path,
+      body,
+      replay: body,
+      changed: { ...body, rowVersion: body.rowVersion + 1 },
+    };
+  }
+
+  async function effects(action: RfqAction) {
+    const { rows } = await db.query(
+      `with docs as (select id from approval_requests where org_id=$1),
+         rfqs as (select * from purchase_rfqs where approval_id in (select id from docs)),
+         returned_rows as (select * from purchase_returns where org_id=$1),
+         notes as (select * from purchase_debit_notes where return_id in (select id from returned_rows)),
+         journals as (select stock_entry_id as id from returned_rows union all select id from notes)
+       select
+        (select count(*) from rfqs)::int as rfqs,
+        (select coalesce(sum(row_version),0) from rfqs)::int as versions,
+        (select count(*) from purchase_rfq_suppliers where rfq_id in (select id from rfqs))::int as invited,
+        (select count(*) from purchase_rfq_quotes where rfq_id in (select id from rfqs))::int as quotes,
+        (select count(*) from rfqs where selected_quote_id is not null)::int as selections,
+        (select count(*) from purchase_orders where approval_id in (select id from docs))::int as orders,
+        (select coalesce(sum(quantity),0) from purchase_order_lines where approval_id in (select id from docs))::int as ordered,
+        (select count(*) from returned_rows)::int as returned,
+        (select count(*) from notes)::int as notes,
+        (select coalesce(sum(applied),0) from notes)::int as applied,
+        (select count(*) from stock_entries where org_id=$1 and kind='PURCHASE_RETURN')::int as movements,
+        (select coalesce(sum(quantity),0) from inventory_valuation_balances where org_id=$1)::int as quantity,
+        (select coalesce(sum(amount),0) from inventory_valuation_balances where org_id=$1)::int as amount,
+        (select count(*) from finance_journals where id in (select id from journals) and posted_at is not null)::int as posted,
+        (select count(*) from finance_ledger_entries where journal_id in (select id from journals))::int as ledger,
+        (select count(*) from command_results where actor_id=$2 and operation=$3)::int as commands,
+        (select count(*) from audit_events where actor_id=$2 and action=$3 and outcome='SUCCESS')::int as audits,
+        (select count(*) from audit_events where actor_id=$2 and action='purchase.return.debit-note' and outcome='SUCCESS')::int as debits,
+        (select count(*) from audit_events where actor_id=$2 and action='finance.inventory.post' and outcome='SUCCESS')::int as stockaudits`,
+      [f.orgId, f.users.buyer.actorId, rfqOperation(action)],
+    );
+    return rows[0] as Record<string, number>;
+  }
+  async function run(action: RfqAction, side: Side, sequential = false) {
+    const requestId = sequential ? randomUUID().toUpperCase() : randomUUID();
+    const { path, id, body, replay, changed } = await prepare(
+      action,
+      requestId,
+    );
+    const before = await effects(action);
+    const send = (target: Side, input: unknown) =>
+      api.via(target, f.users.buyer.client).request("POST", path, input);
+    const [a, b] = sequential
+      ? [await send("next", body), await send(side, replay)]
+      : await Promise.all([send("next", body), send(side, body)]);
+    expect(a.status, JSON.stringify(a.body)).toBe(200);
+    expect(orgOutcome(b)).toEqual(orgOutcome(a));
+    expect(orgOutcome(await send(side, replay))).toEqual(orgOutcome(a));
+    expect(orgOutcome(await send(side, changed))).toEqual({
+      status: 409,
+      body: commandReused,
+    });
+    const schema =
+      action === "create"
+        ? createdRfq
+        : action === "return"
+          ? savedReturn
+          : appliedRfq;
+    const result = schema.parse(a.body);
+    await verifyRfqCommand(f.users.buyer.actorId, action, id, body, result);
+    if (action === "return") {
+      const { rows } = await db.query(
+        `select r.quantity,r.cost,n.amount,n.applied,i.credited,i.row_version
+         from purchase_returns r join purchase_debit_notes n on n.return_id=r.id
+         join finance_open_items i on i.id=n.invoice_id where r.id=$1`,
+        [result.id],
+      );
+      expect(rows).toEqual([
+        {
+          quantity: 3,
+          cost: "300",
+          amount: "330",
+          applied: "330",
+          credited: "330",
+          row_version: 2,
+        },
+      ]);
+    } else if (action !== "create") {
+      const applied = appliedRfq.parse(result);
+      const detail = await rfqDetail(api.via(side, f.users.buyer.client), id);
+      expect(detail.rowVersion).toBe(applied.rowVersion);
+      expect(detail.status).toBe(
+        action === "order"
+          ? "ORDERED"
+          : action === "select"
+            ? "SELECTED"
+            : "OPEN",
+      );
+      expect(detail.order?.id ?? null).toBe(applied.orderId);
+      expect(detail.lowestTotal).toBe("3000");
+    }
+    return delta(before, await effects(action));
+  }
+
+  for (const action of [
+    "create",
+    "quote",
+    "select",
+    "order",
+    "return",
+  ] as const) {
+    let baseline: Record<string, number>;
+    const operation = rfqOperation(action);
+    it(`Next 단독 ${operation} 명령 해시와 단일 업무 효과`, async () => {
+      baseline = await run(action, "next");
+      const create = Number(action === "create"),
+        order = Number(action === "order"),
+        returned = Number(action === "return");
+      expect(baseline).toEqual({
+        rfqs: create,
+        versions: 1 - returned,
+        invited: 3 * create,
+        quotes: Number(action === "quote"),
+        selections: Number(action === "select"),
+        orders: order,
+        ordered: 14 * order,
+        returned,
+        notes: returned,
+        applied: 330 * returned,
+        movements: returned,
+        quantity: returned ? -3 : 0,
+        amount: returned ? -300 : 0,
+        posted: 2 * returned,
+        ledger: 5 * returned,
+        commands: 1,
+        audits: 1,
+        debits: returned,
+        stockaudits: returned,
+      });
+    });
+    it.skipIf(!onRust(opPath(action)))(
+      `Next 대문자 요청 ID를 Rust로 인계하는 ${operation}`,
+      async () => {
+        expect(await run(action, "rust", true)).toEqual(baseline);
+      },
+    );
+    it.skipIf(!onRust(opPath(action)))(
+      `Next와 Rust 인계 ${operation} 동시 요청 ${ROUNDS}회`,
+      async () => {
+        for (let i = 0; i < ROUNDS; i++)
+          expect(await run(action, "rust")).toEqual(baseline);
+      },
+      120000,
+    );
   }
 });

@@ -1,0 +1,95 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id,r.approval_id,r.lines AS \"lines: Json<Vec<RfqLine>>\",r.status,r.row_version,\n                 r.selected_quote_id,r.selection_reason,r.order_id,r.number,r.created_at,a.receipt,a.title,a.organization\n               FROM purchase_rfqs r JOIN approval_requests a ON a.id=r.approval_id\n               WHERE r.id=$1 AND ($2::uuid IS NULL OR a.org_id=$2)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "approval_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "lines: Json<Vec<RfqLine>>",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 3,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "selected_quote_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "selection_reason",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "order_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 8,
+        "name": "number",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 9,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 10,
+        "name": "receipt",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 11,
+        "name": "title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "organization",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "0228e306f4a334939247ac0859eae9b7ad54481b6a996139f616fb1966d8918a"
+}

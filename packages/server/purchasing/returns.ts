@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import {
   purchaseReturnCommand,
   type PurchaseReturnWorkspace,
@@ -63,6 +63,15 @@ const permission = "purchase.order.create";
 const pageSize = 20;
 const conflict = (code: string, message: string) =>
   new ApiError(409, code, message);
+
+function returnScope(actor: Awaited<ReturnType<typeof approvalActor>>) {
+  const scope = orderScope(actor);
+  if (!scope) return undefined;
+  return and(
+    scope,
+    or(isNull(stockEntries.id), eq(stockEntries.orgId, approvalRequests.orgId)),
+  );
+}
 
 function receiptRows(tx: ApprovalTx) {
   return tx
@@ -189,7 +198,7 @@ export function purchaseReturnWorkspace(
       const actor = await approvalActor(tx, ctx);
       requireGrant(ctx, actor, permission);
       const rows = await receiptRows(tx)
-        .where(orderScope(actor))
+        .where(returnScope(actor))
         .orderBy(desc(purchaseReceipts.receivedAt), desc(purchaseReceipts.id))
         .limit(pageSize + 1)
         .offset((page - 1) * pageSize);
@@ -271,7 +280,7 @@ export async function postPurchaseReturn(ctx: ExecutionContext, body: unknown) {
       and(
         eq(purchaseReceipts.id, input.receiptId),
         eq(approvalRequests.status, "APPROVED"),
-        orderScope(actor),
+        returnScope(actor),
       ),
     );
     if (!scoped) throw notFound();
@@ -284,10 +293,18 @@ export async function postPurchaseReturn(ctx: ExecutionContext, body: unknown) {
       input,
       async () => {
         // 같은 조직의 입고 평가, 매입 청구, 반품을 직렬화한 뒤 최신 잔량을 다시 읽는다.
-        await lockInventory(tx, scoped.entryOrgId ?? scoped.orgId);
+        const lockedOrgId = scoped.entryOrgId ?? scoped.orgId;
+        await lockInventory(tx, lockedOrgId);
         const [receipt] = await receiptRows(tx)
-          .where(eq(purchaseReceipts.id, input.receiptId))
+          .where(
+            and(
+              eq(purchaseReceipts.id, input.receiptId),
+              eq(approvalRequests.status, "APPROVED"),
+              returnScope(actor),
+            ),
+          )
           .for("update", { of: purchaseReceipts });
+        if (!receipt) throw notFound();
         if (
           !receipt.entryId ||
           !receipt.entryOrgId ||
@@ -299,6 +316,7 @@ export async function postPurchaseReturn(ctx: ExecutionContext, body: unknown) {
             "재고에 반영한 구매 입고만 반품할 수 있습니다.",
           );
         const orgId = receipt.entryOrgId;
+        if (orgId !== lockedOrgId) throw notFound();
         const returnable = receipt.quantity - receipt.returned;
         if (input.quantity > returnable)
           throw conflict(

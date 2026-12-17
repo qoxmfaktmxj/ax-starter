@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.supplier_id FROM purchase_rfq_suppliers i JOIN purchase_suppliers s ON s.id=i.supplier_id\n           WHERE i.rfq_id=$1 AND i.supplier_id=$2 AND s.active",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "supplier_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "ee894b26970da7d024f7b39a1297b748b8b72a4398be18a2d59b560b540ea875"
+}

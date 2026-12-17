@@ -1964,3 +1964,10 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - `pnpm test:api` 생산과 재고평가 9건이 Next, Rust 직접, Caddy 전환 및 복귀에서 각각 통과했다. `pnpm api:diff` 생산 154, 재고평가 43건이 직접과 Caddy 모두 일치했다. `command-handoff.test.ts` 전환 전 15건, 전환 후 39건 통과. 생산 12개 명령과 재고평가 개시에 대해 혼합 동시 요청 각 20회, 업무 기록과 감사 및 해시를 대조했다.
 - `pnpm migrate` 후 `cargo sqlx prepare --workspace -- --all-targets` 첫 실행에서 조회 코드의 write import 누락을 확인해 수정하고 재실행했다. SQLx, `pnpm api:generate`, Clippy, `cargo test --workspace --locked --no-fail-fast` 484건, `pnpm check`, `pnpm test` 1,241건(다른 worktree 포함), 현 작업 폴더 단위 251건 통과.
 - `node scripts/caddy-order.mjs`, `node scripts/lock-inventory.mjs` 통과. 기본 생산과 재고평가는 Rust, 계획과 LOT 조회, 부적합 관리는 Next로 확인했다. `pnpm e2e tests/e2e/manufacturing.spec.ts tests/e2e/inventory-valuation.spec.ts` Chromium 2건 통과. ax-t82-http-b3de21, ax-t82-sqlx-b3de21 라벨과 이름 확인 후 각각 `down --volumes --remove-orphans` 실행 및 전용 이미지 6개 제거.
+
+## 2026-12-17 Task 8.3 견적과 구매 반품 이관 결과
+
+- 견적 비교, 선정, 발주 전환과 반품을 Rust에 연결했다. 이전 Next에서 견적 합계 16자리 초과와 타 조직 재고의 조회 노출 시험 2건이 실패했다. 두 서버 모두 금액 한도 초과는 저장 전에 422로 거부하며, 조직 한정 계정에 승인 조직과 재고 조직이 다른 입고와 반품을 노출하지 않는다. 전사 계정은 기존 접근을 유지했다. 조직이 다른 과거 비정상 자료는 매입 청구와 반품의 재고 잠금 기준 차이에 유의해야 한다.
+- `pnpm test:api` 견적/반품, 구매 요청 2개 파일이 Next, Rust 직접, Caddy 전환과 복귀에서 각각 14건 통과. `pnpm api:diff` 각각 120, 143건으로 직접과 Caddy 비교 모두 일치했다. 번호는 원장과 대조하여 기록했고 연계 LOT 조회는 별도 파일로 검증했다. `command-handoff.test.ts` 매입 청구와 구매 요청 포함 전환 전 23건, 전환 후 33건 통과. 명령 11종의 혼합 동시 요청을 각각 20회 확인했다.
+- `pnpm migrate`, `cargo sqlx prepare --workspace -- --all-targets`, `pnpm api:generate`, Clippy, `cargo test --workspace --locked --no-fail-fast` 494건, `pnpm test` 1,241건(다른 worktree 포함), 현 작업 폴더 단위 251건, `pnpm check` 종료 0. `node scripts/caddy-order.mjs`, `node scripts/lock-inventory.mjs` 통과 및 구매 경로 5개의 401, rust, private, no-store 확인.
+- `pnpm e2e tests/e2e/purchasing.spec.ts tests/e2e/purchase-draft-nav.spec.ts` Chromium 9건 통과. ax-t83-http-02c71e와 ax-t83-sqlx-02c71e 전용 자원 확인 후 각각 `down --volumes --remove-orphans` 실행 및 전용 이미지 6개 정리.

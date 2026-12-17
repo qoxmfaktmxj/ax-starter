@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.purchase_receipt_id AS \"receipt_id!\",l.id AS lot_id,l.code,\n             trim_scale(lm.quantity - coalesce((\n               SELECT sum(abs(out_lot.quantity)) FROM purchase_returns ret\n               JOIN stock_movements out_m ON out_m.entry_id=ret.stock_entry_id\n               JOIN inventory_lot_movements out_lot ON out_lot.movement_id=out_m.id\n               WHERE ret.receipt_id=e.purchase_receipt_id AND out_lot.lot_id=l.id\n             ),0))::text AS \"returnable!\"\n           FROM inventory_lot_movements lm JOIN inventory_lots l ON l.id=lm.lot_id\n           JOIN stock_movements m ON m.id=lm.movement_id JOIN stock_entries e ON e.id=m.entry_id\n           WHERE lm.movement_id=ANY($1) AND e.purchase_receipt_id IS NOT NULL ORDER BY l.code",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "receipt_id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "lot_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "returnable!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      true,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "0a5df7245c63a34a8c9dd3348356c234a1107cb58f5f59d3606afaf6bca79b04"
+}
