@@ -1,0 +1,58 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT code,name,kind,enabled,row_version,account_code,non_taxable FROM payroll_items WHERE org_id=$1 AND enabled FOR SHARE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "enabled",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 4,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "account_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "non_taxable",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "2e61505219cd963d4609f004f7759f4b3d6b91dadf0cbc6848eadaea91b0e161"
+}

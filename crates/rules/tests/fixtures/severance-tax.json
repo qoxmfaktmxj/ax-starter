@@ -1,0 +1,896 @@
+{
+ "source": "scripts/rule-vectors.mjs severance-tax",
+ "cases": [
+  {
+   "input": {
+    "retirementIncome": "7868434",
+    "hireDate": "2023-03-02",
+    "lastEmploymentDate": "2026-01-15",
+    "serviceExclusions": [],
+    "irpTransfer": "0"
+   },
+   "result": {
+    "status": "CALCULATED",
+    "issues": [],
+    "ruleVersion": "KR-RETIREMENT-INCOME-TAX-2023-v1",
+    "retirementIncome": "7868434",
+    "serviceMonths": 35,
+    "excludedMonths": 0,
+    "serviceYears": 3,
+    "serviceYearDeduction": "3000000",
+    "convertedSalary": "19473736",
+    "convertedSalaryDeduction": "14884241",
+    "taxBase": "4589495",
+    "convertedTax": "275369",
+    "incomeTax": "68842",
+    "localIncomeTax": "6884",
+    "irpTransfer": "0",
+    "deferredIncomeTax": "0",
+    "deferredLocalIncomeTax": "0",
+    "withheldIncomeTax": "68840",
+    "withheldLocalIncomeTax": "6880",
+    "cashPayout": "7792714"
+   },
+   "lines": [
+    {
+     "code": "5110",
+     "debit": "7868434",
+     "credit": "0"
+    },
+    {
+     "code": "2300",
+     "debit": "0",
+     "credit": "75720"
+    },
+    {
+     "code": "2210",
+     "debit": "0",
+     "credit": "7792714"
+    }
+   ]
+  },
+  {
+   "input": {
+    "retirementIncome": "7868434",
+    "hireDate": "2023-03-02",
+    "lastEmploymentDate": "2026-01-15",
+    "serviceExclusions": [],
+    "irpTransfer": "7868434"
+   },
+   "result": {
+    "status": "CALCULATED",
+    "issues": [],
+    "ruleVersion": "KR-RETIREMENT-INCOME-TAX-2023-v1",
+    "retirementIncome": "7868434",
+    "serviceMonths": 35,
+    "excludedMonths": 0,
+    "serviceYears": 3,
+    "serviceYearDeduction": "3000000",
+    "convertedSalary": "19473736",
+    "convertedSalaryDeduction": "14884241",
+    "taxBase": "4589495",
+    "convertedTax": "275369",
+    "incomeTax": "68842",
+    "localIncomeTax": "6884",
+    "irpTransfer": "7868434",
+    "deferredIncomeTax": "68842",
+    "deferredLocalIncomeTax": "6884",
+    "withheldIncomeTax": "0",
+    "withheldLocalIncomeTax": "0",
+    "cashPayout": "0"
+   },
+   "lines": [
+    {
+     "code": "5110",
+     "debit": "7868434",
+     "credit": "0"
+    },
+    {
+     "code": "2220",
+     "debit": "0",
+     "credit": "7868434"
+    }
+   ]
+  },
+  {
+   "input": {
+    "retirementIncome": "7868434",
+    "hireDate": "2023-03-02",
+    "lastEmploymentDate": "2026-01-15",
+    "serviceExclusions": [],
+    "irpTransfer": "3000000"
+   },
+   "result": {
+    "status": "CALCULATED",
+    "issues": [],
+    "ruleVersion": "KR-RETIREMENT-INCOME-TAX-2023-v1",
+    "retirementIncome": "7868434",
+    "serviceMonths": 35,
+    "excludedMonths": 0,
+    "serviceYears": 3,
+    "serviceYearDeduction": "3000000",
+    "convertedSalary": "19473736",
+    "convertedSalaryDeduction": "14884241",
+    "taxBase": "4589495",
+    "convertedTax": "275369",
+    "incomeTax": "68842",
+    "localIncomeTax": "6884",
+    "irpTransfer": "3000000",
+    "deferredIncomeTax": "26247",
+    "deferredLocalIncomeTax": "2624",
+    "withheldIncomeTax": "42590",
+    "withheldLocalIncomeTax": "4250",
+    "cashPayout": "4821594"
+   },
+   "lines": [
+    {
+     "code": "5110",
+     "debit": "7868434",
+     "credit": "0"
+    },
+    {
+     "code": "2300",
+     "debit": "0",
+     "credit": "46840"
+    },
+    {
+     "code": "2210",
+     "debit": "0",
+     "credit": "4821594"
+    },
+    {
+     "code": "2220",
+     "debit": "0",
+     "credit": "3000000"
+    }
+   ]
+  },
+  {
+   "input": {
+    "retirementIncome": "7868434",
+    "hireDate": "2023-03-02",
+    "lastEmploymentDate": "2026-01-15",
+    "serviceExclusions": [],
+    "irpTransfer": "7868435"
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "issues": [
+     {
+      "code": "IRP_EXCEEDS",
+      "message": "IRP 이전액은 퇴직소득금액을 초과할 수 없습니다."
+     }
+    ],
+    "ruleVersion": "KR-RETIREMENT-INCOME-TAX-2023-v1",
+    "retirementIncome": "7868434",
+    "serviceMonths": null,
+    "excludedMonths": null,
+    "serviceYears": null,
+    "serviceYearDeduction": null,
+    "convertedSalary": null,
+    "convertedSalaryDeduction": null,
+    "taxBase": null,
+    "convertedTax": null,
+    "incomeTax": null,
+    "localIncomeTax": null,
+    "irpTransfer": "7868435",
+    "deferredIncomeTax": null,
+    "deferredLocalIncomeTax": null,
+    "withheldIncomeTax": null,
+    "withheldLocalIncomeTax": null,
+    "cashPayout": null
+   },
+   "lines": null
+  },
+  {
+   "input": {
+    "retirementIncome": "0",
+    "hireDate": "2023-03-02",
+    "lastEmploymentDate": "2026-01-15",
+    "serviceExclusions": [],
+    "irpTransfer": "0"
+   },
+   "result": {
+    "status": "CALCULATED",
+    "issues": [],
+    "ruleVersion": "KR-RETIREMENT-INCOME-TAX-2023-v1",
+    "retirementIncome": "0",
+    "serviceMonths": 35,
+    "excludedMonths": 0,
+    "serviceYears": 3,
+    "serviceYearDeduction": "0",
+    "convertedSalary": "0",
+    "convertedSalaryDeduction": "0",
+    "taxBase": "0",
+    "convertedTax": "0",
+    "incomeTax": "0",
+    "localIncomeTax": "0",
+    "irpTransfer": "0",
+    "deferredIncomeTax": "0",
+    "deferredLocalIncomeTax": "0",
+    "withheldIncomeTax": "0",
+    "withheldLocalIncomeTax": "0",
+    "cashPayout": "0"
+   },
+   "lines": []
+  },
+  {
+   "input": {
+    "retirementIncome": "1.5",
+    "hireDate": "2023-03-02",
+    "lastEmploymentDate": "2026-01-15",
+    "serviceExclusions": [],
+    "irpTransfer": "0"
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "issues": [
+     {
+      "code": "AMOUNT",
+      "message": "퇴직소득금액과 IRP 이전액을 확인하세요."
+     }
+    ],
+    "ruleVersion": "KR-RETIREMENT-INCOME-TAX-2023-v1",
+    "retirementIncome": "1.5",
+    "serviceMonths": null,
+    "excludedMonths": null,
+    "serviceYears": null,
+    "serviceYearDeduction": null,
+    "convertedSalary": null,
+    "convertedSalaryDeduction": null,
+    "taxBase": null,
+    "convertedTax": null,
+    "incomeTax": null,
+    "localIncomeTax": null,
+    "irpTransfer": "0",
+    "deferredIncomeTax": null,
+    "deferredLocalIncomeTax": null,
+    "withheldIncomeTax": null,
+    "withheldLocalIncomeTax": null,
+    "cashPayout": null
+   },
+   "lines": null
+  },
+  {
+   "input": {
+    "retirementIncome": "9999999999999999",
+    "hireDate": "2023-03-02",
+    "lastEmploymentDate": "2026-01-15",
+    "serviceExclusions": [],
+    "irpTransfer": "5222222222222222"
+   },
+   "result": {
+    "status": "CALCULATED",
+    "issues": [],
+    "ruleVersion": "KR-RETIREMENT-INCOME-TAX-2023-v1",
+    "retirementIncome": "9999999999999999",
+    "serviceMonths": 35,
+    "excludedMonths": 0,
+    "serviceYears": 3,
+    "serviceYearDeduction": "3000000",
+    "convertedSalary": "39999999987999996",
+    "convertedSalaryDeduction": "14000000042499998",
+    "taxBase": "25999999945499998",
+    "convertedTax": "11699999909534999",
+    "incomeTax": "2924999977383749",
+    "localIncomeTax": "292499997738374",
+    "irpTransfer": "5222222222222222",
+    "deferredIncomeTax": "1527499988189291",
+    "deferredLocalIncomeTax": "152749998818929",
+    "withheldIncomeTax": "1397499989194450",
+    "withheldLocalIncomeTax": "139749998919440",
+    "cashPayout": "3240527789663887"
+   },
+   "lines": [
+    {
+     "code": "5110",
+     "debit": "9999999999999999",
+     "credit": "0"
+    },
+    {
+     "code": "2300",
+     "debit": "0",
+     "credit": "1537249988113890"
+    },
+    {
+     "code": "2210",
+     "debit": "0",
+     "credit": "3240527789663887"
+    },
+    {
+     "code": "2220",
+     "debit": "0",
+     "credit": "5222222222222222"
+    }
+   ]
+  },
+  {
+   "input": {
+    "retirementIncome": "7868434",
+    "hireDate": "2026-02-01",
+    "lastEmploymentDate": "2026-01-15",
+    "serviceExclusions": [],
+    "irpTransfer": "0"
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "issues": [
+     {
+      "code": "SERVICE_DATES",
+      "message": "입사일과 마지막 재직일을 확인하세요."
+     }
+    ],
+    "ruleVersion": "KR-RETIREMENT-INCOME-TAX-2023-v1",
+    "retirementIncome": "7868434",
+    "serviceMonths": null,
+    "excludedMonths": null,
+    "serviceYears": null,
+    "serviceYearDeduction": null,
+    "convertedSalary": null,
+    "convertedSalaryDeduction": null,
+    "taxBase": null,
+    "convertedTax": null,
+    "incomeTax": null,
+    "localIncomeTax": null,
+    "irpTransfer": "0",
+    "deferredIncomeTax": null,
+    "deferredLocalIncomeTax": null,
+    "withheldIncomeTax": null,
+    "withheldLocalIncomeTax": null,
+    "cashPayout": null
+   },
+   "lines": null
+  },
+  {
+   "input": {
+    "retirementIncome": "7868434",
+    "hireDate": "2020-01-01",
+    "lastEmploymentDate": "2022-12-31",
+    "serviceExclusions": [],
+    "irpTransfer": "0"
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "issues": [
+     {
+      "code": "RULE_PERIOD",
+      "message": "2023년 1월 1일 전 퇴직분은 퇴직소득세 자동 산정 범위가 아닙니다."
+     }
+    ],
+    "ruleVersion": "KR-RETIREMENT-INCOME-TAX-2023-v1",
+    "retirementIncome": "7868434",
+    "serviceMonths": null,
+    "excludedMonths": null,
+    "serviceYears": null,
+    "serviceYearDeduction": null,
+    "convertedSalary": null,
+    "convertedSalaryDeduction": null,
+    "taxBase": null,
+    "convertedTax": null,
+    "incomeTax": null,
+    "localIncomeTax": null,
+    "irpTransfer": "0",
+    "deferredIncomeTax": null,
+    "deferredLocalIncomeTax": null,
+    "withheldIncomeTax": null,
+    "withheldLocalIncomeTax": null,
+    "cashPayout": null
+   },
+   "lines": null
+  },
+  {
+   "input": {
+    "retirementIncome": "100000000",
+    "hireDate": "2004-01-01",
+    "lastEmploymentDate": "2023-12-31",
+    "serviceExclusions": [],
+    "irpTransfer": "0"
+   },
+   "result": {
+    "status": "CALCULATED",
+    "issues": [],
+    "ruleVersion": "KR-RETIREMENT-INCOME-TAX-2023-v1",
+    "retirementIncome": "100000000",
+    "serviceMonths": 240,
+    "excludedMonths": 0,
+    "serviceYears": 20,
+    "serviceYearDeduction": "40000000",
+    "convertedSalary": "36000000",
+    "convertedSalaryDeduction": "24800000",
+    "taxBase": "11200000",
+    "convertedTax": "672000",
+    "incomeTax": "1120000",
+    "localIncomeTax": "112000",
+    "irpTransfer": "0",
+    "deferredIncomeTax": "0",
+    "deferredLocalIncomeTax": "0",
+    "withheldIncomeTax": "1120000",
+    "withheldLocalIncomeTax": "112000",
+    "cashPayout": "98768000"
+   },
+   "lines": [
+    {
+     "code": "5110",
+     "debit": "100000000",
+     "credit": "0"
+    },
+    {
+     "code": "2300",
+     "debit": "0",
+     "credit": "1232000"
+    },
+    {
+     "code": "2210",
+     "debit": "0",
+     "credit": "98768000"
+    }
+   ]
+  },
+  {
+   "input": {
+    "retirementIncome": "50000000",
+    "hireDate": "2004-01-01",
+    "lastEmploymentDate": "2023-12-31",
+    "serviceExclusions": [],
+    "irpTransfer": "0"
+   },
+   "result": {
+    "status": "CALCULATED",
+    "issues": [],
+    "ruleVersion": "KR-RETIREMENT-INCOME-TAX-2023-v1",
+    "retirementIncome": "50000000",
+    "serviceMonths": 240,
+    "excludedMonths": 0,
+    "serviceYears": 20,
+    "serviceYearDeduction": "40000000",
+    "convertedSalary": "6000000",
+    "convertedSalaryDeduction": "6000000",
+    "taxBase": "0",
+    "convertedTax": "0",
+    "incomeTax": "0",
+    "localIncomeTax": "0",
+    "irpTransfer": "0",
+    "deferredIncomeTax": "0",
+    "deferredLocalIncomeTax": "0",
+    "withheldIncomeTax": "0",
+    "withheldLocalIncomeTax": "0",
+    "cashPayout": "50000000"
+   },
+   "lines": [
+    {
+     "code": "5110",
+     "debit": "50000000",
+     "credit": "0"
+    },
+    {
+     "code": "2210",
+     "debit": "0",
+     "credit": "50000000"
+    }
+   ]
+  },
+  {
+   "input": {
+    "retirementIncome": "800000",
+    "hireDate": "2025-03-01",
+    "lastEmploymentDate": "2025-08-31",
+    "serviceExclusions": [],
+    "irpTransfer": "0"
+   },
+   "result": {
+    "status": "CALCULATED",
+    "issues": [],
+    "ruleVersion": "KR-RETIREMENT-INCOME-TAX-2023-v1",
+    "retirementIncome": "800000",
+    "serviceMonths": 6,
+    "excludedMonths": 0,
+    "serviceYears": 1,
+    "serviceYearDeduction": "800000",
+    "convertedSalary": "0",
+    "convertedSalaryDeduction": "0",
+    "taxBase": "0",
+    "convertedTax": "0",
+    "incomeTax": "0",
+    "localIncomeTax": "0",
+    "irpTransfer": "0",
+    "deferredIncomeTax": "0",
+    "deferredLocalIncomeTax": "0",
+    "withheldIncomeTax": "0",
+    "withheldLocalIncomeTax": "0",
+    "cashPayout": "800000"
+   },
+   "lines": [
+    {
+     "code": "5110",
+     "debit": "800000",
+     "credit": "0"
+    },
+    {
+     "code": "2210",
+     "debit": "0",
+     "credit": "800000"
+    }
+   ]
+  },
+  {
+   "input": {
+    "retirementIncome": "5000000",
+    "hireDate": "2023-01-01",
+    "lastEmploymentDate": "2025-12-31",
+    "serviceExclusions": [],
+    "irpTransfer": "0"
+   },
+   "result": {
+    "status": "CALCULATED",
+    "issues": [],
+    "ruleVersion": "KR-RETIREMENT-INCOME-TAX-2023-v1",
+    "retirementIncome": "5000000",
+    "serviceMonths": 36,
+    "excludedMonths": 0,
+    "serviceYears": 3,
+    "serviceYearDeduction": "3000000",
+    "convertedSalary": "8000000",
+    "convertedSalaryDeduction": "8000000",
+    "taxBase": "0",
+    "convertedTax": "0",
+    "incomeTax": "0",
+    "localIncomeTax": "0",
+    "irpTransfer": "0",
+    "deferredIncomeTax": "0",
+    "deferredLocalIncomeTax": "0",
+    "withheldIncomeTax": "0",
+    "withheldLocalIncomeTax": "0",
+    "cashPayout": "5000000"
+   },
+   "lines": [
+    {
+     "code": "5110",
+     "debit": "5000000",
+     "credit": "0"
+    },
+    {
+     "code": "2210",
+     "debit": "0",
+     "credit": "5000000"
+    }
+   ]
+  },
+  {
+   "input": {
+    "retirementIncome": "7868434",
+    "hireDate": "2023-01-01",
+    "lastEmploymentDate": "2026-01-31",
+    "serviceExclusions": [
+     {
+      "from": "2024-01-01",
+      "to": "2024-02-01"
+     }
+    ],
+    "irpTransfer": "0"
+   },
+   "result": {
+    "status": "CALCULATED",
+    "issues": [],
+    "ruleVersion": "KR-RETIREMENT-INCOME-TAX-2023-v1",
+    "retirementIncome": "7868434",
+    "serviceMonths": 37,
+    "excludedMonths": 1,
+    "serviceYears": 3,
+    "serviceYearDeduction": "3000000",
+    "convertedSalary": "19473736",
+    "convertedSalaryDeduction": "14884241",
+    "taxBase": "4589495",
+    "convertedTax": "275369",
+    "incomeTax": "68842",
+    "localIncomeTax": "6884",
+    "irpTransfer": "0",
+    "deferredIncomeTax": "0",
+    "deferredLocalIncomeTax": "0",
+    "withheldIncomeTax": "68840",
+    "withheldLocalIncomeTax": "6880",
+    "cashPayout": "7792714"
+   },
+   "lines": [
+    {
+     "code": "5110",
+     "debit": "7868434",
+     "credit": "0"
+    },
+    {
+     "code": "2300",
+     "debit": "0",
+     "credit": "75720"
+    },
+    {
+     "code": "2210",
+     "debit": "0",
+     "credit": "7792714"
+    }
+   ]
+  },
+  {
+   "input": {
+    "retirementIncome": "7868434",
+    "hireDate": "2023-03-02",
+    "lastEmploymentDate": "2026-01-15",
+    "serviceExclusions": [
+     {
+      "from": "2024-01-01",
+      "to": "2024-02-01"
+     },
+     {
+      "from": "2024-02-01",
+      "to": "2024-03-01"
+     }
+    ],
+    "irpTransfer": "0"
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "issues": [
+     {
+      "code": "SERVICE_EXCLUSION",
+      "message": "근속 제외기간이 재직 범위 안에서 겹치지 않는지 확인하세요."
+     }
+    ],
+    "ruleVersion": "KR-RETIREMENT-INCOME-TAX-2023-v1",
+    "retirementIncome": "7868434",
+    "serviceMonths": null,
+    "excludedMonths": null,
+    "serviceYears": null,
+    "serviceYearDeduction": null,
+    "convertedSalary": null,
+    "convertedSalaryDeduction": null,
+    "taxBase": null,
+    "convertedTax": null,
+    "incomeTax": null,
+    "localIncomeTax": null,
+    "irpTransfer": "0",
+    "deferredIncomeTax": null,
+    "deferredLocalIncomeTax": null,
+    "withheldIncomeTax": null,
+    "withheldLocalIncomeTax": null,
+    "cashPayout": null
+   },
+   "lines": null
+  }
+ ],
+ "years": [
+  [
+   1,
+   "1000000"
+  ],
+  [
+   5,
+   "5000000"
+  ],
+  [
+   6,
+   "7000000"
+  ],
+  [
+   10,
+   "15000000"
+  ],
+  [
+   11,
+   "17500000"
+  ],
+  [
+   20,
+   "40000000"
+  ],
+  [
+   21,
+   "43000000"
+  ],
+  [
+   30,
+   "70000000"
+  ]
+ ],
+ "deductions": [
+  [
+   7999999,
+   "7999999"
+  ],
+  [
+   8000000,
+   "8000000"
+  ],
+  [
+   8000001,
+   "8000000"
+  ],
+  [
+   69999999,
+   "45199999"
+  ],
+  [
+   70000000,
+   "45200000"
+  ],
+  [
+   70000001,
+   "45200000"
+  ],
+  [
+   99999999,
+   "61699999"
+  ],
+  [
+   100000000,
+   "61700000"
+  ],
+  [
+   100000001,
+   "61700000"
+  ],
+  [
+   299999999,
+   "151699999"
+  ],
+  [
+   300000000,
+   "151700000"
+  ],
+  [
+   300000001,
+   "151700000"
+  ],
+  [
+   399999999,
+   "186699999"
+  ],
+  [
+   400000000,
+   "186700000"
+  ],
+  [
+   400000001,
+   "186700000"
+  ]
+ ],
+ "rates": [
+  [
+   13999999,
+   "839999"
+  ],
+  [
+   14000000,
+   "840000"
+  ],
+  [
+   14000001,
+   "840000"
+  ],
+  [
+   49999999,
+   "6239999"
+  ],
+  [
+   50000000,
+   "6240000"
+  ],
+  [
+   50000001,
+   "6240000"
+  ],
+  [
+   87999999,
+   "15359999"
+  ],
+  [
+   88000000,
+   "15360000"
+  ],
+  [
+   88000001,
+   "15360000"
+  ],
+  [
+   149999999,
+   "37059999"
+  ],
+  [
+   150000000,
+   "37060000"
+  ],
+  [
+   150000001,
+   "37060000"
+  ],
+  [
+   299999999,
+   "94059999"
+  ],
+  [
+   300000000,
+   "94060000"
+  ],
+  [
+   300000001,
+   "94060000"
+  ],
+  [
+   499999999,
+   "174059999"
+  ],
+  [
+   500000000,
+   "174060000"
+  ],
+  [
+   500000001,
+   "174060000"
+  ],
+  [
+   999999999,
+   "384059999"
+  ],
+  [
+   1000000000,
+   "384060000"
+  ],
+  [
+   1000000001,
+   "384060000"
+  ],
+  [
+   1099999999,
+   "429059999"
+  ],
+  [
+   1100000000,
+   "429060000"
+  ],
+  [
+   1100000001,
+   "429060000"
+  ]
+ ],
+ "months": [
+  [
+   "2023-01-01",
+   "2025-12-31",
+   36,
+   36
+  ],
+  [
+   "2023-01-01",
+   "2026-01-01",
+   37,
+   36
+  ],
+  [
+   "2023-03-02",
+   "2026-01-15",
+   35,
+   34
+  ],
+  [
+   "2024-01-31",
+   "2024-02-28",
+   1,
+   1
+  ],
+  [
+   "2025-06-10",
+   "2025-06-10",
+   1,
+   0
+  ],
+  [
+   "2024-02-29",
+   "2025-02-27",
+   12,
+   12
+  ],
+  [
+   "2024-01-01",
+   "2024-02-01",
+   2,
+   1
+  ]
+ ]
+}

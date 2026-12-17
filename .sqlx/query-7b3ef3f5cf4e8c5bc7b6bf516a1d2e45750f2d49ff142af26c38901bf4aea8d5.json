@@ -1,0 +1,72 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT ON (employee_id,kind) id,employee_id,kind,month,row_version,basis_amount::text AS \"basis_amount?\",\n            reference,ordinary_amount::text AS \"ordinary_amount!\",adjustments AS \"adjustments: Json<Vec<PayrollInsuranceAdjustment>>\"\n           FROM payroll_insurance_notices WHERE org_id=$1 AND month=$2 AND employee_id=ANY($3)\n           ORDER BY employee_id,kind,row_version DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "month",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "basis_amount?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "reference",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "ordinary_amount!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "adjustments: Json<Vec<PayrollInsuranceAdjustment>>",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      null,
+      false
+    ]
+  },
+  "hash": "7b3ef3f5cf4e8c5bc7b6bf516a1d2e45750f2d49ff142af26c38901bf4aea8d5"
+}

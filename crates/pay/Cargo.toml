@@ -10,6 +10,7 @@ workspace = true
 [dependencies]
 async-trait = "0.1"
 ax-auth = { path = "../auth" }
+ax-finance = { path = "../finance" }
 ax-kernel = { path = "../kernel" }
 ax-org = { path = "../org" }
 ax-rules = { path = "../rules" }
@@ -23,7 +24,11 @@ utoipa = { version = "5", features = ["uuid"] }
 utoipa-axum = "0.2"
 uuid = { version = "1", features = ["serde", "v4"] }
 
+unicode-normalization = "0.1"
+rust_xlsxwriter = "0.106"
+
 [dev-dependencies]
+calamine = "0.40"
 time = { version = "0.3", features = ["macros"] }
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "uuid", "macros", "migrate"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

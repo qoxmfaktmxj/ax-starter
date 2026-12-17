@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE retirement_cases SET status='CANCELLED',row_version=$2 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "945d405cf4249ec53043b40516ac1580c57cd3fbc16766ed4c991894efd9e481"
+}

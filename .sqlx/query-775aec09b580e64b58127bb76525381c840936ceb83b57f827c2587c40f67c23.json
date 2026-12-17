@@ -1,0 +1,100 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.id,e.org_id,e.employee_no,e.name,e.monthly_salary::text AS \"monthly_salary?\",e.hire_date,e.retired_on,\n                  c.version AS \"version?\",c.closed_at AS \"closed_at?\",r.id AS \"run_id?\",r.row_version AS \"run_version?\",\n                  r.finalized_at AS \"finalized_at?\",r.snapshot AS \"snapshot?: Json<PayrollSnapshot>\"\n           FROM employees e\n           LEFT JOIN day_work_closures c ON c.employee_id=e.id AND c.org_id=$1 AND c.month=$2\n           LEFT JOIN payroll_runs r ON r.employee_id=e.id AND r.org_id=$1 AND r.month=$2\n           WHERE (e.org_id=$1 OR ($3 AND r.finalized_at IS NOT NULL)) AND e.deleted_at IS NULL\n             AND ((e.hire_date<=$4::text::date AND (e.retired_on IS NULL OR e.retired_on>=$5::text::date)) OR r.org_id=$1)\n             AND (NOT $6 OR c.closed_at IS NOT NULL)\n           ORDER BY e.employee_no LIMIT 21 OFFSET $7",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "employee_no",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "monthly_salary?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "hire_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 6,
+        "name": "retired_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 7,
+        "name": "version?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "closed_at?",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 9,
+        "name": "run_id?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 10,
+        "name": "run_version?",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 11,
+        "name": "finalized_at?",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 12,
+        "name": "snapshot?: Json<PayrollSnapshot>",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool",
+        "Text",
+        "Text",
+        "Bool",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "775aec09b580e64b58127bb76525381c840936ceb83b57f827c2587c40f67c23"
+}

@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id,employee_id,retirement_date AS date,status::text AS \"status!\",row_version,\n                  items AS \"items: Json<Vec<RetirementCheck>>\" FROM retirement_cases WHERE id=$1 FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 3,
+        "name": "status!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "items: Json<Vec<RetirementCheck>>",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      false,
+      false
+    ]
+  },
+  "hash": "b6ba51af0f68d198e3fe4a0e80d6b4d5b5a52ffb229641a820f535b89143a585"
+}

@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE payroll_items SET name=$2,kind=$3,enabled=$4,account_code=$5,non_taxable=$6,row_version=$7 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Bool",
+        "Text",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fa358ecdf1dc8bf3ac1c9d58ee218096af29f13e29db29ea8c638ef15b0518b7"
+}

@@ -1,0 +1,54 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id,employee_id,row_version,benefit_name,payroll_kind,approved_amount\n         FROM benefit_requests WHERE employee_id=ANY($1) AND org_id=$2 AND status='APPROVED' AND payroll_month=$3 ORDER BY id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 3,
+        "name": "benefit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "payroll_kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "approved_amount",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "49b33a61b1352343827ed299cac1937a64982b846e0e0e4af8151419c555cc25"
+}

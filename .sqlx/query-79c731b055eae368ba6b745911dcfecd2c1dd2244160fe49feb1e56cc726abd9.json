@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT effective_date,before_assignment->>'orgId' AS \"before_org!\",after_assignment->>'orgId' AS \"after_org!\"\n           FROM hr_appointments WHERE employee_id=$1 AND before_assignment->>'orgId'<>after_assignment->>'orgId'\n           ORDER BY effective_date,applied_at,id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "effective_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 1,
+        "name": "before_org!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "after_org!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "79c731b055eae368ba6b745911dcfecd2c1dd2244160fe49feb1e56cc726abd9"
+}

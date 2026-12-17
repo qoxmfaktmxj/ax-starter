@@ -24,6 +24,8 @@ where
     Arc<Config>: FromRef<S>,
 {
     OpenApiRouter::new()
+        .merge(super::payout::router())
+        .merge(super::run_routes::router())
         .routes(routes!(schedules, change_schedule))
         .routes(routes!(withholding_quote))
         .routes(routes!(estimate_insurance))
@@ -46,7 +48,7 @@ async fn schedules(
         .map(Json)
 }
 
-async fn post_body(
+pub(super) async fn post_body(
     pool: &PgPool,
     config: &Config,
     request: Request,

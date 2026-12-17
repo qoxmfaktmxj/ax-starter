@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE severance_cases SET settlement=$2,journal_id=$3,settled_by=$4,settled_at=$5,row_version=$6 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb",
+        "Uuid",
+        "Uuid",
+        "Timestamptz",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1ddf19ad79522eb66b0aea8ec9ac699b6026eac4b07532d27bc749e38d0871c3"
+}

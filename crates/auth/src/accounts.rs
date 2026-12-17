@@ -102,3 +102,21 @@ pub async fn link_employee(
     .map_err(|error| db_error(&error))?;
     Ok(())
 }
+
+/// 퇴직 처리에서 사원과 연결 계정을 잠근 다음 해당 시점의 계정만 비활성화한다.
+pub async fn deactivate_employee_accounts(
+    tx: &mut Tx,
+    employee_id: Uuid,
+    accounts: &[Uuid],
+) -> Result<(), ApiProblem> {
+    sqlx::query!(
+        "UPDATE app_users SET active=0, authz_version=authz_version+1, row_version=row_version+1
+         WHERE employee_id=$1 AND id=ANY($2::uuid[])",
+        employee_id,
+        accounts
+    )
+    .execute(&mut **tx)
+    .await
+    .map_err(|error| db_error(&error))?;
+    Ok(())
+}

@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO retirement_cases(employee_id,employee_no,employee_name,org_name,retirement_date,reason,created_by,items)\n                 VALUES ($1,$2,$3,$4,$5::text::date,$6,$7,$8) ON CONFLICT DO NOTHING RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Text",
+        "Varchar",
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "4af4169b1a22db0c28980e73eb5f0070a2cc6913c19f4910921a0bebfc117745"
+}

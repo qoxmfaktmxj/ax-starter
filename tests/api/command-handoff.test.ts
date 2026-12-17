@@ -1,4 +1,32 @@
 import { createHash, randomUUID } from "node:crypto";
+import { retirementCommand } from "../../packages/contracts/retirement";
+import { severanceCommand } from "../../packages/contracts/severance-workspace";
+import {
+  retirementPath,
+  severancePath,
+  retirementReused,
+  expectRetirement,
+  expectSeverance,
+  seedRetirement,
+  removeSeverance,
+  payoutAccounts,
+  checkSource,
+} from "./fixtures/retirement";
+import {
+  payrollCommand,
+  type PayrollCommand,
+} from "../../packages/contracts/payroll";
+import type { WithholdingQuote } from "../../packages/contracts/payroll-withholding";
+import {
+  payrollUser as handoffPayrollUser,
+  seedKnownSalaryProfiles as seedHandoffSalaries,
+} from "./fixtures/payroll";
+import {
+  payrollRunFixture,
+  checkPayrollCommand,
+  runResult as payrollRunResult,
+  batchResult as payrollBatchResult,
+} from "./fixtures/payroll-runs";
 import { inventoryValuationCommand } from "../../packages/contracts/inventory-valuation";
 import {
   valuationPath,
@@ -4951,4 +4979,645 @@ describe("manufacturing.valuation.open 요청 ID 인계", () => {
       for (let i = 0; i < ROUNDS; i++) await run("rust", true);
     }, 120_000);
   });
+});
+
+describe("급여 계산과 확정 요청 ID 인계", () => {
+  const path = "/api/payroll";
+  const f = payrollRunFixture("HOPAY77", 2);
+  const [first, second] = f.people;
+  type Action = PayrollCommand["action"];
+  const payDate = "2026-03-01";
+  const inputs = {
+    taxableMonthly: "3500000",
+    familyCount: 4,
+    eligibleChildren: 2,
+    rate: 100,
+    regularResidentMain: true,
+  };
+  let actor: string, client: Client, quote: WithholdingQuote;
+  let seq = 0;
+  async function send(side: Side, body: unknown) {
+    return api.via(side, client).request("POST", path, body);
+  }
+  beforeAll(async () => {
+    // 공통 afterAll이 시험 계정을 지운다. 계정은 급여 시험 조직을 참조하지 않는다.
+    const admin = await handoffPayrollUser(
+      "api-ho-pay77",
+      "HR_ADMIN",
+      "ALL",
+      ORG_A,
+    );
+    actor = admin.actorId;
+    client = admin.client;
+    for (const person of f.people)
+      await f.add(person, "급여 인계 검사", f.orgId, "3500000", "2000-01-01");
+    await seedHandoffSalaries(f.created);
+    const preview = await api
+      .via("next", client)
+      .request("POST", "/api/payroll/withholding", { payDate, inputs });
+    expect(preview.status).toBe(200);
+    quote = preview.body as WithholdingQuote;
+    expect(quote).toMatchObject({
+      incomeTax: "3510",
+      rate: 100,
+      effectiveFrom: payDate,
+      sourceSha256: expect.stringMatching(/^[a-f0-9]{64}$/),
+    });
+    for (const code of ["HAND_TAX", "HAND_LOCAL"]) {
+      const result = await send("next", {
+        action: "saveItem",
+        requestId: randomUUID(),
+        employeeNo: first.employeeNo,
+        code,
+        name: code,
+        kind: "statutoryDeduction",
+        enabled: true,
+        rowVersion: null,
+      });
+      expect(result.status, JSON.stringify(result.body)).toBe(200);
+    }
+  });
+  afterAll(async () => {
+    if (actor)
+      await db.query("delete from command_results where actor_id=$1", [actor]);
+  });
+
+  async function prepare(action: Action, requestId: string) {
+    const n = seq++;
+    const month = new Date(Date.UTC(2001, n, 1)).toISOString().slice(0, 7);
+    const employeeNo = first.employeeNo;
+    if (action === "saveItem")
+      return {
+        action,
+        requestId,
+        employeeNo,
+        code: " HAND_" + n + " ",
+        name: " 인계 식대 ",
+        enabled: true,
+        kind: "earning",
+        rowVersion: null,
+        accountCode: null,
+        nonTaxable: "MEAL",
+      };
+    if (action === "saveInsuranceNotice")
+      return {
+        action,
+        requestId,
+        employeeNo,
+        month,
+        kind: "health",
+        confirmed: true,
+        rowVersion: null,
+        reference: " 보험 인계 ",
+        ordinaryAmount: "30000",
+        basisAmount: null,
+        adjustments: [
+          { sourceMonth: "2000-01", amount: "-1000", reference: " 조정 A " },
+          { sourceMonth: "2000-02", amount: "500", reference: " 조정 B " },
+        ],
+      };
+    await f.close(first.id, month, actor);
+    if (action === "calculate")
+      return {
+        action,
+        requestId,
+        employeeNo,
+        month,
+        payDate,
+        statutoryVerification: "",
+        rowVersion: null,
+        amounts: [],
+        withholding: {
+          inputs,
+          itemCode: "HAND_TAX",
+          localTaxItemCode: "HAND_LOCAL",
+          expectedTax: quote.incomeTax,
+          sourceSha256: quote.sourceSha256,
+          overrideReason: " 인계 세액 근거 ",
+        },
+      };
+    const people = action === "finalizeBatch" ? [first, second] : [first];
+    if (action === "finalizeBatch") await f.close(second.id, month, actor);
+    for (const person of people) {
+      const initial = await send("next", {
+        employeeNo: person.employeeNo,
+        month,
+        requestId: randomUUID(),
+        action: "calculate",
+        payDate: month + "-25",
+        statutoryVerification: "공제 검토",
+        rowVersion: null,
+        amounts: [],
+      });
+      expect(initial.status, JSON.stringify(initial.body)).toBe(200);
+    }
+    if (action === "finalize")
+      return {
+        action,
+        requestId,
+        employeeNo,
+        month,
+        rowVersion: 1,
+        reviewed: true,
+      };
+    return {
+      action,
+      requestId,
+      orgId: f.orgId,
+      month,
+      rows: [second, first].map((person) => ({
+        employeeNo: person.employeeNo,
+        rowVersion: 1,
+        reviewed: true,
+      })),
+    };
+  }
+
+  function changed(input: PayrollCommand) {
+    switch (input.action) {
+      case "saveItem":
+        return { ...input, accountCode: undefined };
+      case "saveInsuranceNotice":
+        return { ...input, adjustments: [...input.adjustments].reverse() };
+      case "calculate":
+        return { ...input, statutoryVerification: "다른 근거" };
+      case "finalize":
+        return { ...input, rowVersion: 2 };
+      case "finalizeBatch":
+        return { ...input, rows: [...input.rows].reverse() };
+    }
+  }
+
+  async function effects(action: Action) {
+    const { rows } = await db.query(
+      `with runs as (select * from payroll_runs where org_id=$1)
+      select
+      (select count(*) from payroll_items where org_id=$1)::int as items,
+      (select count(*) from payroll_insurance_notices where org_id=$1 and confirmed_by=$2)::int as notices,
+      (select count(*) from runs)::int as runs,
+      (select coalesce(sum(row_version),0) from runs)::int as versions,
+      (select count(*) from runs where finalized_at is not null)::int as finalized,
+      (select count(*) from finance_journals where id in (select id from runs) and posted_at is not null)::int as journals,
+      (select count(*) from finance_ledger_entries where journal_id in (select id from runs))::int as entries,
+      (select coalesce(sum(debit),0) from finance_ledger_entries where journal_id in (select id from runs))::int as debit,
+      (select count(*) from command_results where actor_id=$2 and operation=$3)::int as commands,
+      (select count(*) from audit_events where actor_id=$2 and action=$3 and outcome='SUCCESS')::int as audits,
+      (select count(*) from audit_events where actor_id=$2 and action='payroll.finalizeBatch.rows' and outcome='SUCCESS')::int as batches,
+      (select count(*) from audit_events where actor_id=$2 and action='finance.source.post' and outcome='SUCCESS')::int as sourceaudits`,
+      [f.orgId, actor, "payroll." + action],
+    );
+    return rows[0] as Record<string, number>;
+  }
+  async function pair(action: Action, side: Side, sequential = false) {
+    const id = sequential ? randomUUID().toUpperCase() : randomUUID();
+    const body = await prepare(action, id);
+    const input = payrollCommand.parse(body);
+    const before = await effects(action);
+    const [a, b] = sequential
+      ? [await send("next", body), await send(side, body)]
+      : await Promise.all([send("next", body), send(side, body)]);
+    expect(a.status, JSON.stringify(a.body)).toBe(200);
+    expect(orgOutcome(b)).toEqual(orgOutcome(a));
+    const result = (
+      action === "finalizeBatch" ? payrollBatchResult : payrollRunResult
+    ).parse(a.body);
+    const replay = await send(side, input);
+    expect(orgOutcome(replay)).toEqual(orgOutcome(a));
+    const different = await send(side, changed(input));
+    expect(orgOutcome(different)).toEqual({ status: 409, body: commandReused });
+    await checkPayrollCommand(actor, input, result, quote);
+    if (input.action === "finalizeBatch") {
+      const runs = await db.query(
+        "select id from payroll_runs where month=$1 and org_id=$2 and finalized_at is not null order by employee_id",
+        [input.month, f.orgId],
+      );
+      expect(result).toEqual({
+        id,
+        finalizedIds: runs.rows.map((row) => row.id),
+      });
+    } else if (input.action === "calculate") {
+      const { rows } = await db.query(
+        "select snapshot from payroll_runs where id=$1 and org_id=$2",
+        [result.id, f.orgId],
+      );
+      expect(rows[0].snapshot).toMatchObject({
+        gross: "3500000",
+        deductions: "3860",
+        net: "3496140",
+        withholdingEvidence: {
+          itemCode: "HAND_TAX",
+          incomeTax: "3510",
+          source: "manual",
+          overrideReason: "인계 세액 근거",
+        },
+      });
+      expect(JSON.stringify(rows[0].snapshot)).not.toMatch(
+        /familyCount|eligibleChildren/,
+      );
+    }
+    return delta(before, await effects(action));
+  }
+  for (const action of [
+    "saveItem",
+    "saveInsuranceNotice",
+    "calculate",
+    "finalize",
+    "finalizeBatch",
+  ] as const) {
+    let baseline: Record<string, number>;
+    it(`Next 단독 payroll.${action} 명령 해시, 업무 행, 감사와 분개`, async () => {
+      baseline = await pair(action, "next");
+      const finalized =
+        action === "finalizeBatch" ? 2 : Number(action === "finalize");
+      expect(baseline).toEqual({
+        items: Number(action === "saveItem"),
+        notices: Number(action === "saveInsuranceNotice"),
+        runs: Number(action === "calculate"),
+        versions: Number(action === "calculate") + finalized,
+        finalized,
+        journals: finalized,
+        entries: 2 * finalized,
+        debit: 3500000 * finalized,
+        commands: 1,
+        audits: 1,
+        batches: Number(action === "finalizeBatch"),
+        sourceaudits: finalized,
+      });
+    });
+    it.skipIf(!onRust(path))(
+      `Next에서 저장한 payroll.${action} 대문자 요청을 Rust로 재전송한다`,
+      async () => {
+        expect(await pair(action, "rust", true)).toEqual(baseline);
+      },
+    );
+    it.skipIf(!onRust(path))(
+      `Next와 Rust 인계 payroll.${action} 동시 요청 ${ROUNDS}회`,
+      async () => {
+        for (let i = 0; i < ROUNDS; i++)
+          expect(await pair(action, "rust")).toEqual(baseline);
+      },
+      120000,
+    );
+  }
+});
+
+describe("퇴직과 퇴직금 요청 ID 인계", () => {
+  const actions = [
+    "createItem",
+    "createCase",
+    "checkItem",
+    "confirm",
+    "cancel",
+    "calculate",
+    "finalize",
+    "settle",
+  ] as const;
+  type Action = (typeof actions)[number];
+  const route = (action: Action) =>
+    ["calculate", "finalize", "settle"].includes(action)
+      ? severancePath
+      : retirementPath;
+  const day = "2026-01-15",
+    org = randomUUID(),
+    itemId = randomUUID();
+  const code = "RTH" + randomUUID().slice(0, 10).toUpperCase();
+  const item = {
+    id: itemId,
+    code,
+    title: "인계 확인",
+    required: true,
+    checkedBy: null,
+    checkedAt: null,
+  };
+  let actor: string,
+    client: Client,
+    inserted = false;
+  const accounts: string[] = [];
+  let seq = 0;
+  beforeAll(async () => {
+    const username = "api-" + code.toLowerCase();
+    client = await api.createUser({
+      username,
+      role: "HR_ADMIN",
+      orgId: ORG_A,
+      dataScope: "ALL",
+    });
+    actor = (
+      await db.query(
+        "select id from app_users where issuer='local-password' and subject=$1",
+        [username],
+      )
+    ).rows[0].id;
+    await db.query(
+      "insert into organizations(id,code,name) values($1,$2,'퇴직 인계 조직')",
+      [org, code],
+    );
+    inserted = true;
+    await db.query(
+      "insert into retirement_items(id,code,title,required) values($1,$2,$3,true)",
+      [item.id, item.code, item.title],
+    );
+    accounts.push(...(await payoutAccounts()));
+  });
+  afterAll(async () => {
+    if (!inserted) return;
+    const { rows } = await db.query(
+      "select id from employees where org_id=$1",
+      [org],
+    );
+    const people = rows.map((r) => r.id);
+    await removeSeverance(people);
+    await db.query(
+      "delete from app_users where employee_id=any($1) and issuer='retirement-handoff' and org_id=$2",
+      [people, org],
+    );
+    await db.query(
+      `delete from retirement_items where (id=$1 and code=$2) or id in (
+       select (result->>'id')::uuid from command_results where actor_id=$3 and operation='retirement.change')`,
+      [itemId, code, actor],
+    );
+    await db.query("delete from command_results where actor_id=$1", [actor]);
+    await db.query("delete from employees where org_id=$1", [org]);
+    await db.query("delete from finance_accounts where id=any($1)", [accounts]);
+    await db.query("delete from organizations where id=$1", [org]);
+  });
+
+  // 두 구간의 순서, 문자열 공백 및 선택 필드의 생략 여부를 요청 해시에 반영한다.
+  const evidence = {
+    plan: "STATUTORY",
+    continuityConfirmed: true,
+    serviceEvidenceRef: " 인계 근속 확인 ",
+    scheduledMinutes4Weeks: 9600,
+    stableWorkingHours: true,
+    wagePeriods: [
+      {
+        source: "DIRECT",
+        from: "2025-10-16",
+        to: "2025-12-31",
+        amount: "6000000",
+        evidenceRef: " 산정 구간 A ",
+      },
+      {
+        source: "DIRECT",
+        from: "2026-01-01",
+        to: day,
+        amount: "1400000",
+        evidenceRef: "산정 구간 B",
+      },
+    ],
+    excludedPeriods: [],
+    bonus: { amount: "0", evidenceRef: "상여 없음" },
+    annualLeaveAllowance: { amount: "0", evidenceRef: "연차수당 없음" },
+    ordinaryDailyWage: { amount: "70000", evidenceRef: "통상임금" },
+  };
+  async function prepare(action: Action, requestId: string, side: Side) {
+    if (action === "createItem")
+      return {
+        raw: {
+          action,
+          requestId,
+          code: " ri" + requestId.slice(0, 14).toLowerCase() + " ",
+          title: " 인계 장비 반납 ",
+          required: false,
+        },
+        change: { required: true },
+        employee: null,
+        linked: [] as string[],
+      };
+    const employee = randomUUID();
+    const retired = route(action) === severancePath;
+    await db.query(
+      `insert into employees(id,org_id,employee_no,name,hire_date,status,retired_on)
+     values($1,$2,$3,'가상 퇴직 사원','2023-03-02',$4,$5)`,
+      [
+        employee,
+        org,
+        code + "-" + ++seq,
+        retired ? "RETIRED" : "ACTIVE",
+        retired ? day : null,
+      ],
+    );
+    const linked: string[] = [];
+    if (action === "createCase")
+      return {
+        raw: {
+          action,
+          requestId,
+          employeeId: employee,
+          date: day,
+          reason: " 인계 퇴직 ",
+        },
+        change: { reason: "변경 사유" },
+        employee,
+        linked,
+      };
+    const caseId = await seedRetirement(
+      actor,
+      employee,
+      day,
+      retired,
+      action === "checkItem" ? [item] : [],
+    );
+    if (action === "confirm") {
+      linked.push(randomUUID(), randomUUID());
+      linked.sort();
+      await db.query(
+        `insert into app_users(id,issuer,subject,employee_id,org_id,role_code,data_scope)
+       select id,'retirement-handoff',id::text,$2,$3,'ORG_MANAGER','ORG' from unnest($1::uuid[]) as t(id)`,
+        [linked, employee, org],
+      );
+    }
+    const base = { action, requestId, caseId, rowVersion: 1 };
+    if (action === "checkItem")
+      return {
+        raw: { ...base, itemId, checked: true },
+        change: { checked: false },
+        employee,
+        linked,
+      };
+    if (action === "confirm" || action === "cancel")
+      return { raw: base, change: { rowVersion: 2 }, employee, linked };
+    const calc = { ...base, action: "calculate", rowVersion: null, evidence };
+    if (action === "calculate")
+      return {
+        raw: calc,
+        change: {
+          evidence: {
+            ...evidence,
+            wagePeriods: [...evidence.wagePeriods].reverse(),
+          },
+        },
+        employee,
+        linked,
+      };
+    const draft = await api
+      .via("next", client)
+      .request("POST", severancePath, { ...calc, requestId: randomUUID() });
+    expect(draft.status, JSON.stringify(draft.body)).toBe(200);
+    await checkSource(caseId);
+    const final = { ...base, action: "finalize", reviewed: true };
+    if (action === "finalize")
+      return { raw: final, change: { rowVersion: 2 }, employee, linked };
+    // 다른 서버가 저장한 sourceVersion으로 실제 확정도 가능해야 한다.
+    const finalized = await api
+      .via(side, client)
+      .request("POST", severancePath, { ...final, requestId: randomUUID() });
+    expect(finalized.status, JSON.stringify(finalized.body)).toBe(200);
+    const payout = {
+      payoutDate: "2026-01-30",
+      irpTransfer: { amount: "1000000", evidenceRef: " 인계 IRP " },
+    };
+    return {
+      raw: { ...base, rowVersion: 2, reviewed: true, payout },
+      change: { payout: { ...payout, irpTransfer: null } },
+      employee,
+      linked,
+    };
+  }
+
+  async function run(action: Action, side: Side, concurrent: boolean) {
+    const requestId = concurrent
+      ? randomUUID()
+      : "A" + randomUUID().slice(1).toUpperCase();
+    const { raw, change, employee, linked } = await prepare(
+      action,
+      requestId,
+      side,
+    );
+    const path = route(action);
+    const payroll = path === severancePath;
+    const parsed = (payroll ? severanceCommand : retirementCommand).parse(raw);
+    const send = (server: Side, body: unknown) =>
+      api.via(server, client).request("POST", path, body);
+    const first = send("next", raw);
+    if (!concurrent) await first;
+    const [a, b] = await Promise.all([
+      first,
+      send(side, concurrent ? raw : parsed),
+    ]);
+    expect(a.status, JSON.stringify(a.body)).toBe(200);
+    expect(orgOutcome(a)).toEqual(orgOutcome(b));
+    if (!concurrent) {
+      expect(orgOutcome(await send(side, { ...raw, ...change }))).toEqual({
+        status: 409,
+        body: payroll
+          ? commandReused
+          : { code: retirementReused.code, message: retirementReused.message },
+      });
+    }
+    if (payroll) {
+      const result = z
+        .strictObject({ id: z.uuid(), rowVersion: z.int() })
+        .parse(a.body);
+      await expectSeverance(actor, parsed, result);
+      const { rows } = await db.query(
+        `select id,case_id,row_version,updated_by,finalized_by,settled_by,journal_id,snapshot->'result'->>'status' as status,
+       snapshot->'result'->>'grossWon' as gross from severance_cases where employee_id=$1`,
+        [employee],
+      );
+      expect(rows).toHaveLength(1);
+      const draft = rows[0];
+      const version =
+        action === "calculate" ? 1 : action === "finalize" ? 2 : 3;
+      expect(result.rowVersion).toBe(version);
+      expect(draft).toMatchObject({
+        id: result.id,
+        row_version: version,
+        status: "CALCULATED",
+        updated_by: actor,
+        finalized_by: version >= 2 ? actor : null,
+        settled_by: version === 3 ? actor : null,
+        journal_id: version === 3 ? expect.any(String) : null,
+      });
+      await checkSource(draft.case_id);
+      if (action === "settle") {
+        const ledger = await db.query(
+          "select sum(debit)::text as debit,sum(credit)::text as credit from finance_ledger_entries where journal_id=$1",
+          [draft.journal_id],
+        );
+        expect(ledger.rows).toEqual([
+          { debit: draft.gross, credit: draft.gross },
+        ]);
+        const audit = await db.query(
+          `select a.action,a.subject_ids from audit_events a join audit_events s on a.correlation_id=s.correlation_id
+         where s.actor_id=$1 and s.action='severance.settle' and s.outcome='SUCCESS' and s.subject_ids=jsonb_build_array($2::uuid)
+         and a.actor_id=s.actor_id and a.outcome='SUCCESS' order by a.action`,
+          [actor, draft.id],
+        );
+        expect(audit.rows).toEqual([
+          { action: "finance.source.post", subject_ids: [draft.journal_id] },
+          { action: "severance.settle", subject_ids: [draft.id] },
+        ]);
+      }
+      return;
+    }
+    const result = created.parse(a.body);
+    const subjects = [result.id, ...(employee ? [employee] : []), ...linked];
+    if (action === "checkItem") subjects.push(itemId);
+    await expectRetirement(actor, parsed, result, subjects);
+    if (parsed.action === "createItem") {
+      expect(
+        (
+          await db.query(
+            "select id,title,required from retirement_items where code=$1",
+            [parsed.code],
+          )
+        ).rows,
+      ).toEqual([{ id: result.id, title: parsed.title, required: false }]);
+      return;
+    }
+    const { rows } = await db.query(
+      `select r.id,r.status,r.row_version,r.items,r.confirmed_by,e.status as employment,e.row_version as revision,e.retired_on::text as retired
+     from retirement_cases r join employees e on r.employee_id=e.id where r.employee_id=$1`,
+      [employee],
+    );
+    expect(rows).toHaveLength(1);
+    const confirm = action === "confirm";
+    expect(rows[0]).toMatchObject({
+      id: result.id,
+      status: confirm
+        ? "CONFIRMED"
+        : action === "cancel"
+          ? "CANCELLED"
+          : "DRAFT",
+      row_version: action === "createCase" ? 1 : 2,
+      confirmed_by: confirm ? actor : null,
+      employment: confirm ? "RETIRED" : "ACTIVE",
+      revision: confirm ? 2 : 1,
+      retired: confirm ? day : null,
+    });
+    if (action === "checkItem")
+      expect(rows[0].items).toEqual([
+        { ...item, checkedBy: actor, checkedAt: expect.any(String) },
+      ]);
+    if (action === "createCase") expect(rows[0].items).toContainEqual(item);
+    if (confirm) {
+      const users = await db.query(
+        "select id,active,authz_version,row_version from app_users where employee_id=$1 order by id",
+        [employee],
+      );
+      expect(users.rows).toEqual(
+        linked.map((id) => ({
+          id,
+          active: 0,
+          authz_version: 2,
+          row_version: 2,
+        })),
+      );
+    }
+  }
+  for (const action of actions) {
+    const name =
+      (route(action) === severancePath ? "severance." : "retirement.") + action;
+    it(`Next 단독 ${name} 대문자 재전송, 변경과 동시 요청 ${ROUNDS}회`, async () => {
+      await run(action, "next", false);
+      for (let i = 0; i < ROUNDS; i++) await run(action, "next", true);
+    }, 120_000);
+    describe.skipIf(!onRust(route(action)))(`Next와 Rust 인계 ${name}`, () => {
+      it("대문자 요청 키 재생과 변경 거부", () => run(action, "rust", false));
+      it(`같은 요청을 동시에 ${ROUNDS}회 전송한다`, async () => {
+        for (let i = 0; i < ROUNDS; i++) await run(action, "rust", true);
+      }, 120_000);
+    });
+  }
 });

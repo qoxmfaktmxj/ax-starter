@@ -13,7 +13,7 @@ export async function GET(request: Request) {
         "Content-Type": payrollPayoutWorkbookType,
         "Content-Disposition":
           'attachment; filename="payroll-reconciliation-' +
-          params.get("month") +
+          params.getAll("month").at(-1) +
           '.xlsx"',
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",

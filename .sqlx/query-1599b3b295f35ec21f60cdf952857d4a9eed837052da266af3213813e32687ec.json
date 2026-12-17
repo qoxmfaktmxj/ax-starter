@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id,r.row_version,r.finalized_at AS \"finalized_at!\",r.snapshot AS \"snapshot: Json<PayrollSource>\",\n                  j.sequence AS \"sequence?\",j.posting_date AS \"posting_date?\",j.posted_at AS \"posted_at?\",j.row_version AS \"journal_version?\",\n                  coalesce((\n                      SELECT jsonb_agg(jsonb_build_object('id',e.id,'code',a.code,'debit',e.debit::text,'credit',e.credit::text)\n                                       ORDER BY e.ordinal)\n                      FROM finance_ledger_entries e JOIN finance_accounts a ON a.id=e.account_id\n                      WHERE e.journal_id=j.id\n                  ),'[]'::jsonb) AS \"entries!: Json<Vec<Entry>>\"\n           FROM payroll_runs r LEFT JOIN finance_journals j ON j.id=r.id\n           WHERE r.org_id=$1 AND r.month=$2 AND r.finalized_at IS NOT NULL\n           ORDER BY r.snapshot->>'employeeNo',r.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "finalized_at!",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 3,
+        "name": "snapshot: Json<PayrollSource>",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 4,
+        "name": "sequence?",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 5,
+        "name": "posting_date?",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 6,
+        "name": "posted_at?",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 7,
+        "name": "journal_version?",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 8,
+        "name": "entries!: Json<Vec<Entry>>",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      null
+    ]
+  },
+  "hash": "1599b3b295f35ec21f60cdf952857d4a9eed837052da266af3213813e32687ec"
+}

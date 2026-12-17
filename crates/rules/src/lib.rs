@@ -8,5 +8,7 @@ pub mod leave_promotion;
 pub mod national_holidays;
 pub mod payroll_tax;
 pub mod reorganization;
+pub mod severance;
+pub mod severance_tax;
 pub mod social_insurance;
 pub mod work_regimes;

@@ -97,7 +97,7 @@ pub async fn create_posted_journal(
     journal::insert_posted(tx, details.id, details.posting_date, fields).await
 }
 
-pub(crate) async fn audit_source(tx: &mut Tx, actor: &Actor, id: Uuid) -> Result<(), ApiProblem> {
+pub async fn audit_source(tx: &mut Tx, actor: &Actor, id: Uuid) -> Result<(), ApiProblem> {
     let mut event = AuditEvent::new(actor, "finance.source.post", AuditOutcome::Success);
     event.subject_ids.push(id.to_string());
     event.changed_fields.push("ledger".to_owned());

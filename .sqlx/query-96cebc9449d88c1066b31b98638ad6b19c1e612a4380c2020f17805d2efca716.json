@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE payroll_runs SET finalized_at=date_trunc('milliseconds',$2::timestamptz),row_version=$3 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "96cebc9449d88c1066b31b98638ad6b19c1e612a4380c2020f17805d2efca716"
+}

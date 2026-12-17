@@ -5,6 +5,7 @@
 // DB, 네트워크, 비밀값을 쓰지 않는다. 입력은 tests/unit의 사례와 경계 값이다.
 import { payrollTax, socialInsurance } from "./payroll-vectors.mjs";
 import { writeFileSync } from "node:fs";
+import { severance, severanceTax } from "./severance-vectors.mjs";
 import { fileURLToPath } from "node:url";
 import {
   dayBounds,
@@ -938,6 +939,8 @@ function workRegimes() {
 }
 
 const rules = {
+  severance,
+  "severance-tax": severanceTax,
   "payroll-tax": payrollTax,
   "social-insurance": socialInsurance,
   attendance,

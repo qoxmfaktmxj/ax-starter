@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id,hire_date::text AS \"hire_date!\",retired_on::text AS retired_on,status\n            FROM employees WHERE id=$1 AND deleted_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "hire_date!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "retired_on",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "status",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null,
+      false
+    ]
+  },
+  "hash": "8d1357e5b41ef0057776c37affac68c7ab511b94cae7c1ee189810a74fd0156f"
+}

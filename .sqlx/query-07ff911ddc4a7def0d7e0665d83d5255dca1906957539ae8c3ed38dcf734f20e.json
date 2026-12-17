@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id,employee_id,retirement_date::text AS \"retired_on!\",row_version\n            FROM retirement_cases WHERE id=$1 AND status='CONFIRMED' FOR SHARE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "retired_on!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "row_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      false
+    ]
+  },
+  "hash": "07ff911ddc4a7def0d7e0665d83d5255dca1906957539ae8c3ed38dcf734f20e"
+}

@@ -101,7 +101,7 @@ pub async fn assert_inventory_accounts_unrestricted(
     Ok(())
 }
 
-pub(crate) async fn locked(
+pub async fn locked(
     tx: &mut Tx,
     ids: &[Uuid],
     codes: &[String],

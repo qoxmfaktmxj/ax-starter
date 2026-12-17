@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE severance_cases SET finalized_by=$2,finalized_at=$3,row_version=$4 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Timestamptz",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ab4e568b114be405e15dfa57b0cb96cb351d302a0314fccfe5b5af9fa830f6d1"
+}

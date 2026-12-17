@@ -30,6 +30,7 @@ function connectionString() {
 export const db = new Pool({ connectionString: connectionString(), max: 2 });
 
 export type ApiResponse = {
+  raw?: Buffer;
   status: number;
   body: unknown;
   headers: Record<string, string | string[]>;
@@ -120,6 +121,9 @@ async function recordFinance(value: unknown, ledger = false): Promise<unknown> {
     "assets",
     "disposal",
     "openingJournals",
+    "detail",
+    "draft",
+    "settlement",
   ]) {
     if (record[key])
       record[key] = await recordFinance(
@@ -190,13 +194,17 @@ function send(
         for (const [name, value] of Object.entries(res.headers))
           if (value !== undefined) out[name] = value;
         try {
+          const contentType = String(out["content-type"] ?? "");
+          const raw = Buffer.concat(chunks);
           resolve({
             status: res.statusCode ?? 0,
             headers: out,
-            body: parseBody(
-              String(out["content-type"] ?? ""),
-              Buffer.concat(chunks),
-            ),
+            body: parseBody(contentType, raw),
+            ...(contentType.startsWith(
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            )
+              ? { raw }
+              : {}),
             direct: base !== baseUrl,
           });
         } catch (error) {
@@ -334,7 +342,7 @@ export class Client {
     }
     if (
       res.status === 200 &&
-      /^\/api\/(finance(?:\/|$)|assets$|manufacturing\/valuation$)/.test(
+      /^\/api\/(finance(?:\/|$)|assets$|manufacturing\/valuation$|severance$)/.test(
         pathname,
       )
     )

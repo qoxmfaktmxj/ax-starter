@@ -6552,6 +6552,170 @@
         "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
     },
+    "/api/payroll": {
+      "get": {
+        "tags": ["payroll"],
+        "operationId": "payrollRead",
+        "parameters": [
+          {
+            "name": "mode",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "employeeNo",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PayrollView" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["payroll"],
+        "operationId": "payrollChange",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PayrollCommand" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PayrollResult" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/payroll-profiles": {
       "get": {
         "tags": ["payroll"],
@@ -6765,6 +6929,276 @@
             }
           },
           "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/payroll/payout": {
+      "get": {
+        "tags": ["payroll"],
+        "operationId": "payrollPayout",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 1000,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PayrollPayout" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/payroll/payout/content": {
+      "get": {
+        "tags": ["payroll"],
+        "operationId": "payrollPayoutDownload",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/payroll/register": {
+      "get": {
+        "tags": ["payroll"],
+        "operationId": "payrollRegister",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 1000,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "closedOnly",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PayrollRegister" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
             "description": "",
             "content": {
               "application/json": {
@@ -8185,6 +8619,167 @@
         "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
     },
+    "/api/retirement": {
+      "get": {
+        "tags": ["retirement"],
+        "operationId": "retirementOverview",
+        "parameters": [
+          {
+            "name": "employee",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "maxLength": 80 }
+          },
+          {
+            "name": "caseId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "maximum": 10000,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RetirementOverview" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["retirement"],
+        "operationId": "retirementChange",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RetirementCommand" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RetirementResult" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/runtime-config": {
       "get": {
         "tags": ["me"],
@@ -8199,6 +8794,164 @@
             }
           }
         }
+      }
+    },
+    "/api/severance": {
+      "get": {
+        "tags": ["severance"],
+        "operationId": "severanceWorkspace",
+        "parameters": [
+          {
+            "name": "caseId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "maxLength": 80 }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "format": "int64", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SeveranceWorkspace" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["severance"],
+        "operationId": "severanceChange",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/SeveranceCommand" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeveranceChangeResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
     },
     "/api/training": {
@@ -9465,6 +10218,43 @@
         }
       },
       "Block": { "type": "string", "enum": ["CLOSED", "PAYROLL", "LEAVE"] },
+      "CalculatePayroll": {
+        "type": "object",
+        "required": [
+          "employeeNo",
+          "month",
+          "requestId",
+          "payDate",
+          "statutoryVerification",
+          "rowVersion",
+          "amounts"
+        ],
+        "properties": {
+          "amounts": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PayrollAmount" },
+            "maxItems": 50
+          },
+          "employeeNo": { "type": "string" },
+          "insurance": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/InsuranceSelection" },
+            "maxItems": 4
+          },
+          "month": { "type": "string" },
+          "payDate": { "type": "string", "format": "date" },
+          "requestId": { "type": "string", "format": "uuid" },
+          "rowVersion": {
+            "type": ["integer", "null"],
+            "format": "int64",
+            "minimum": 1
+          },
+          "salaryBasisVersion": { "type": "string" },
+          "salaryProration": { "$ref": "#/components/schemas/SalaryProration" },
+          "statutoryVerification": { "type": "string" },
+          "withholding": { "$ref": "#/components/schemas/PayrollWithholding" }
+        }
+      },
       "CareRate": {
         "type": "object",
         "required": [
@@ -10364,6 +11154,38 @@
         "type": "object",
         "required": ["state"],
         "properties": { "state": { "type": "string" } }
+      },
+      "FinalizePayroll": {
+        "type": "object",
+        "required": [
+          "employeeNo",
+          "month",
+          "requestId",
+          "rowVersion",
+          "reviewed"
+        ],
+        "properties": {
+          "employeeNo": { "type": "string" },
+          "month": { "type": "string" },
+          "requestId": { "type": "string", "format": "uuid" },
+          "reviewed": { "type": "boolean" },
+          "rowVersion": { "type": "integer", "format": "int64", "minimum": 1 }
+        }
+      },
+      "FinalizePayrollBatch": {
+        "type": "object",
+        "required": ["requestId", "orgId", "month", "rows"],
+        "properties": {
+          "month": { "type": "string" },
+          "orgId": { "type": "string", "format": "uuid" },
+          "requestId": { "type": "string", "format": "uuid" },
+          "rows": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PayrollBatchRow" },
+            "maxItems": 20,
+            "minItems": 1
+          }
+        }
       },
       "FinanceAccount": {
         "type": "object",
@@ -11410,6 +12232,14 @@
           "healthInsurance": { "$ref": "#/components/schemas/HealthRate" },
           "longTermCare": { "$ref": "#/components/schemas/CareRate" },
           "nationalPension": { "$ref": "#/components/schemas/PensionRate" }
+        }
+      },
+      "InsuranceSelection": {
+        "type": "object",
+        "required": ["noticeId", "itemCode"],
+        "properties": {
+          "itemCode": { "type": "string" },
+          "noticeId": { "type": "string", "format": "uuid" }
         }
       },
       "InventoryOpeningBalance": {
@@ -12695,6 +13525,25 @@
           "status": { "type": "string" }
         }
       },
+      "LocalIncomeTaxEvidence": {
+        "type": "object",
+        "required": [
+          "itemCode",
+          "incomeTaxItemCode",
+          "incomeTax",
+          "amount",
+          "rule",
+          "sourceUrl"
+        ],
+        "properties": {
+          "amount": { "type": "string" },
+          "incomeTax": { "type": "string" },
+          "incomeTaxItemCode": { "type": "string" },
+          "itemCode": { "type": "string" },
+          "rule": { "type": "string" },
+          "sourceUrl": { "type": "string" }
+        }
+      },
       "MailCompose": {
         "type": "object",
         "required": ["requestId", "recipient", "subject", "body"],
@@ -13085,6 +13934,89 @@
           "name": { "type": "string" },
           "parentId": { "type": ["string", "null"], "format": "uuid" },
           "rowVersion": { "type": "integer", "format": "int32" }
+        }
+      },
+      "ManagedPayroll": {
+        "allOf": [
+          { "$ref": "#/components/schemas/PayrollEvidence" },
+          {
+            "type": "object",
+            "required": [
+              "employeeNo",
+              "employeeName",
+              "monthlySalary",
+              "attendanceClosed",
+              "afterRetirementMonth",
+              "statutoryVerification",
+              "benefits",
+              "items",
+              "statement"
+            ],
+            "properties": {
+              "afterRetirementMonth": { "type": "boolean" },
+              "attendanceClosed": { "type": "boolean" },
+              "benefits": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/PayrollBenefit" }
+              },
+              "employeeName": { "type": "string" },
+              "employeeNo": { "type": "string" },
+              "insuranceNotices": {
+                "type": ["array", "null"],
+                "items": {
+                  "$ref": "#/components/schemas/PayrollInsuranceNotice"
+                }
+              },
+              "items": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/PayrollItem" }
+              },
+              "localIncomeTaxEvidence": {
+                "oneOf": [
+                  { "type": "null" },
+                  { "$ref": "#/components/schemas/LocalIncomeTaxEvidence" }
+                ]
+              },
+              "monthlySalary": { "type": ["string", "null"] },
+              "salaryBasis": {
+                "oneOf": [
+                  { "type": "null" },
+                  { "$ref": "#/components/schemas/PayrollSalaryBasis" }
+                ]
+              },
+              "statement": {
+                "oneOf": [
+                  { "type": "null" },
+                  { "$ref": "#/components/schemas/PayrollStatement" }
+                ]
+              },
+              "statutoryVerification": { "type": ["string", "null"] },
+              "suggestedPayDate": {
+                "oneOf": [
+                  { "type": "null" },
+                  { "$ref": "#/components/schemas/PayDateSuggestion" }
+                ]
+              },
+              "taxProfile": {
+                "oneOf": [
+                  { "type": "null" },
+                  { "$ref": "#/components/schemas/PayrollTaxProfileSummary" }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ManualWithholding": {
+        "type": "object",
+        "required": ["inputs", "itemCode", "expectedTax", "sourceSha256"],
+        "properties": {
+          "expectedTax": { "type": "string" },
+          "inputs": { "$ref": "#/components/schemas/WithholdingInputs" },
+          "itemCode": { "type": "string" },
+          "localTaxItemCode": { "type": "string" },
+          "overrideReason": { "type": "string" },
+          "sourceSha256": { "type": "string" }
         }
       },
       "Me": {
@@ -13581,6 +14513,334 @@
           "today": { "type": "string", "format": "date" }
         }
       },
+      "PayoutOrganization": {
+        "type": "object",
+        "required": ["id", "code", "name"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string" },
+          "name": { "type": "string" }
+        }
+      },
+      "PayrollAmount": {
+        "type": "object",
+        "required": ["code", "amount", "reason"],
+        "properties": {
+          "amount": { "type": "string" },
+          "code": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      },
+      "PayrollAttendance": {
+        "type": "object",
+        "required": ["version", "closedAt", "plannedMinutes", "workedMinutes"],
+        "properties": {
+          "calendarNightWorkedMinutes": {
+            "type": ["integer", "null"],
+            "format": "int64"
+          },
+          "calendarWorkedMinutes": {
+            "type": ["integer", "null"],
+            "format": "int64"
+          },
+          "closedAt": { "type": "string" },
+          "nightWorkedMinutes": {
+            "type": ["integer", "null"],
+            "format": "int64"
+          },
+          "plannedMinutes": { "type": "integer", "format": "int64" },
+          "version": { "type": "string" },
+          "workedMinutes": { "type": "integer", "format": "int64" }
+        }
+      },
+      "PayrollBatchRow": {
+        "type": "object",
+        "required": ["employeeNo", "rowVersion", "reviewed"],
+        "properties": {
+          "employeeNo": { "type": "string" },
+          "reviewed": { "type": "boolean" },
+          "rowVersion": { "type": "integer", "format": "int64", "minimum": 1 }
+        }
+      },
+      "PayrollBenefit": {
+        "type": "object",
+        "required": ["id", "rowVersion", "name", "kind", "amount"],
+        "properties": {
+          "amount": { "type": "string" },
+          "id": { "type": "string" },
+          "kind": { "type": "string" },
+          "name": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" }
+        }
+      },
+      "PayrollCommand": {
+        "oneOf": [
+          {
+            "allOf": [
+              { "$ref": "#/components/schemas/SaveInsuranceNotice" },
+              {
+                "type": "object",
+                "required": ["action"],
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": ["saveInsuranceNotice"]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              { "$ref": "#/components/schemas/SavePayrollItem" },
+              {
+                "type": "object",
+                "required": ["action"],
+                "properties": {
+                  "action": { "type": "string", "enum": ["saveItem"] }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              { "$ref": "#/components/schemas/CalculatePayroll" },
+              {
+                "type": "object",
+                "required": ["action"],
+                "properties": {
+                  "action": { "type": "string", "enum": ["calculate"] }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              { "$ref": "#/components/schemas/FinalizePayroll" },
+              {
+                "type": "object",
+                "required": ["action"],
+                "properties": {
+                  "action": { "type": "string", "enum": ["finalize"] }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              { "$ref": "#/components/schemas/FinalizePayrollBatch" },
+              {
+                "type": "object",
+                "required": ["action"],
+                "properties": {
+                  "action": { "type": "string", "enum": ["finalizeBatch"] }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "PayrollEvidence": {
+        "type": "object",
+        "properties": {
+          "insuranceEvidence": {
+            "type": ["array", "null"],
+            "items": { "$ref": "#/components/schemas/PayrollInsuranceEvidence" }
+          },
+          "salaryBasisEvidence": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/PayrollSalaryBasisEvidence" }
+            ]
+          },
+          "withholdingEvidence": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/WithholdingEvidence" }
+            ]
+          },
+          "workRegimes": {
+            "type": ["array", "null"],
+            "items": { "$ref": "#/components/schemas/PayrollRegimeBasis" }
+          }
+        }
+      },
+      "PayrollFigures": {
+        "type": "object",
+        "required": ["amounts", "gross", "deductions", "net"],
+        "properties": {
+          "amounts": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PayrollLine" }
+          },
+          "deductions": { "type": "string" },
+          "gross": { "type": "string" },
+          "net": { "type": "string" }
+        }
+      },
+      "PayrollInsuranceAdjustment": {
+        "type": "object",
+        "required": ["sourceMonth", "amount", "reference"],
+        "properties": {
+          "amount": { "type": "string" },
+          "reference": { "type": "string" },
+          "sourceMonth": { "type": "string" }
+        }
+      },
+      "PayrollInsuranceEvidence": {
+        "type": "object",
+        "required": ["itemCode", "notice"],
+        "properties": {
+          "itemCode": { "type": "string" },
+          "notice": { "$ref": "#/components/schemas/PayrollInsuranceNotice" }
+        }
+      },
+      "PayrollInsuranceNotice": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "rowVersion",
+          "month",
+          "basisAmount",
+          "reference",
+          "ordinaryAmount",
+          "adjustments",
+          "totalAmount"
+        ],
+        "properties": {
+          "adjustments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PayrollInsuranceAdjustment"
+            }
+          },
+          "basisAmount": { "type": ["string", "null"] },
+          "id": { "type": "string" },
+          "kind": { "type": "string" },
+          "month": { "type": "string" },
+          "ordinaryAmount": { "type": "string" },
+          "reference": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "totalAmount": { "type": "string" }
+        }
+      },
+      "PayrollItem": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "kind",
+          "enabled",
+          "rowVersion",
+          "accountCode",
+          "nonTaxable"
+        ],
+        "properties": {
+          "accountCode": { "type": ["string", "null"] },
+          "code": { "type": "string" },
+          "enabled": { "type": "boolean" },
+          "kind": { "type": "string" },
+          "name": { "type": "string" },
+          "nonTaxable": { "type": ["string", "null"] },
+          "rowVersion": { "type": "integer", "format": "int32" }
+        }
+      },
+      "PayrollLine": {
+        "type": "object",
+        "required": ["code", "name", "kind", "amount", "reason"],
+        "properties": {
+          "accountCode": { "type": ["string", "null"] },
+          "amount": { "type": "string" },
+          "code": { "type": "string" },
+          "kind": { "type": "string" },
+          "name": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      },
+      "PayrollOrganization": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "PayrollPayout": {
+        "type": "object",
+        "required": [
+          "organization",
+          "month",
+          "rows",
+          "version",
+          "totals",
+          "page",
+          "hasNext",
+          "mayDownload"
+        ],
+        "properties": {
+          "hasNext": { "type": "boolean" },
+          "mayDownload": { "type": "boolean" },
+          "month": { "type": "string" },
+          "organization": { "$ref": "#/components/schemas/PayoutOrganization" },
+          "page": { "type": "integer", "minimum": 0 },
+          "rows": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PayrollPayoutRow" }
+          },
+          "totals": { "$ref": "#/components/schemas/PayrollPayoutTotals" },
+          "version": { "type": "string" }
+        }
+      },
+      "PayrollPayoutRow": {
+        "type": "object",
+        "required": [
+          "employeeNo",
+          "employeeName",
+          "payDate",
+          "gross",
+          "deductions",
+          "net",
+          "journalNo",
+          "postingDate",
+          "ledgerPayable",
+          "reconciliation"
+        ],
+        "properties": {
+          "deductions": { "type": "string" },
+          "employeeName": { "type": "string" },
+          "employeeNo": { "type": "string" },
+          "gross": { "type": "string" },
+          "journalNo": { "type": ["string", "null"] },
+          "ledgerPayable": { "type": ["string", "null"] },
+          "net": { "type": "string" },
+          "payDate": { "type": "string", "format": "date" },
+          "postingDate": { "type": ["string", "null"], "format": "date" },
+          "reconciliation": {
+            "type": "string",
+            "pattern": "^(matched|unposted|mismatch)$"
+          }
+        }
+      },
+      "PayrollPayoutTotals": {
+        "type": "object",
+        "required": [
+          "count",
+          "gross",
+          "deductions",
+          "net",
+          "ledgerPayable",
+          "unmatched"
+        ],
+        "properties": {
+          "count": { "type": "integer", "minimum": 0 },
+          "deductions": { "type": "string" },
+          "gross": { "type": "string" },
+          "ledgerPayable": { "type": "string" },
+          "net": { "type": "string" },
+          "unmatched": { "type": "integer", "minimum": 0 }
+        }
+      },
       "PayrollProfile": {
         "type": "object",
         "required": [
@@ -13721,6 +14981,192 @@
           "id": { "type": "string", "format": "uuid" },
           "rowVersion": { "type": "integer", "format": "int32" }
         }
+      },
+      "PayrollRegimeBasis": {
+        "allOf": [
+          { "$ref": "#/components/schemas/WorkRegimeDay" },
+          {
+            "type": "object",
+            "required": [
+              "from",
+              "to",
+              "plannedMinutes",
+              "workedMinutes",
+              "approvedLeaveMinutes"
+            ],
+            "properties": {
+              "approvedLeaveMinutes": { "type": "integer", "format": "int64" },
+              "from": { "type": "string" },
+              "plannedMinutes": { "type": "integer", "format": "int64" },
+              "to": { "type": "string" },
+              "workedMinutes": { "type": "integer", "format": "int64" }
+            }
+          }
+        ]
+      },
+      "PayrollRegister": {
+        "type": "object",
+        "required": [
+          "organizations",
+          "rows",
+          "month",
+          "orgId",
+          "page",
+          "hasNext",
+          "financeClosed"
+        ],
+        "properties": {
+          "financeClosed": { "type": "boolean" },
+          "hasNext": { "type": "boolean" },
+          "month": { "type": "string" },
+          "orgId": { "type": ["string", "null"] },
+          "organizations": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PayrollOrganization" }
+          },
+          "page": { "type": "integer", "format": "int64" },
+          "rows": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PayrollRegisterRow" }
+          }
+        }
+      },
+      "PayrollRegisterRow": {
+        "allOf": [
+          { "$ref": "#/components/schemas/PayrollEvidence" },
+          {
+            "type": "object",
+            "required": [
+              "employeeNo",
+              "employeeName",
+              "attendanceClosed",
+              "status",
+              "issue",
+              "statement",
+              "statutoryVerification"
+            ],
+            "properties": {
+              "attendanceClosed": { "type": "boolean" },
+              "employeeName": { "type": "string" },
+              "employeeNo": { "type": "string" },
+              "issue": { "type": ["string", "null"] },
+              "salaryBasis": {
+                "oneOf": [
+                  { "type": "null" },
+                  { "$ref": "#/components/schemas/PayrollSalaryBasis" }
+                ]
+              },
+              "statement": {
+                "oneOf": [
+                  { "type": "null" },
+                  { "$ref": "#/components/schemas/PayrollStatement" }
+                ]
+              },
+              "status": {
+                "type": "string",
+                "pattern": "^(blocked|uncalculated|stale|ready|finalized)$"
+              },
+              "statutoryVerification": { "type": ["string", "null"] }
+            }
+          }
+        ]
+      },
+      "PayrollResult": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "finalizedIds": {
+            "type": "array",
+            "items": { "type": "string", "format": "uuid" }
+          },
+          "id": { "type": "string", "format": "uuid" }
+        }
+      },
+      "PayrollSalaryBasis": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["status", "reason"],
+            "properties": {
+              "reason": { "type": "string" },
+              "status": { "type": "string", "pattern": "^blocked$" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["status", "version", "segments", "suggestedAmount"],
+            "properties": {
+              "segments": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/PayrollSalarySegment" }
+              },
+              "status": { "type": "string", "pattern": "^(single|proration)$" },
+              "suggestedAmount": { "type": "string" },
+              "version": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "PayrollSalaryBasisEvidence": {
+        "type": "object",
+        "required": ["version", "segments", "baseAmount", "method"],
+        "properties": {
+          "baseAmount": { "type": "string" },
+          "method": { "type": "string" },
+          "reference": { "type": ["string", "null"] },
+          "segments": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PayrollSalarySegment" }
+          },
+          "version": { "type": "string" }
+        }
+      },
+      "PayrollSalarySegment": {
+        "type": "object",
+        "required": [
+          "profileId",
+          "rowVersion",
+          "monthlySalary",
+          "effectiveFrom",
+          "from",
+          "to"
+        ],
+        "properties": {
+          "effectiveFrom": { "type": "string" },
+          "from": { "type": "string" },
+          "monthlySalary": { "type": "string" },
+          "profileId": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "to": { "type": "string" }
+        }
+      },
+      "PayrollStatement": {
+        "allOf": [
+          { "$ref": "#/components/schemas/PayrollFigures" },
+          {
+            "type": "object",
+            "required": [
+              "employeeNo",
+              "employeeName",
+              "payDate",
+              "attendance",
+              "month",
+              "status",
+              "rowVersion"
+            ],
+            "properties": {
+              "attendance": {
+                "$ref": "#/components/schemas/PayrollAttendance"
+              },
+              "employeeName": { "type": "string" },
+              "employeeNo": { "type": "string" },
+              "month": { "type": "string" },
+              "payDate": { "type": "string" },
+              "rowVersion": { "type": "integer", "format": "int32" },
+              "status": { "type": "string" }
+            }
+          }
+        ]
       },
       "PayrollTaxProfile": {
         "allOf": [
@@ -13868,6 +15314,55 @@
             "minimum": 80
           }
         }
+      },
+      "PayrollView": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["statement", "taxProfile", "mode"],
+            "properties": {
+              "mode": { "type": "string", "enum": ["self"] },
+              "statement": {
+                "oneOf": [
+                  { "type": "null" },
+                  { "$ref": "#/components/schemas/PayrollStatement" }
+                ]
+              },
+              "taxProfile": {
+                "oneOf": [
+                  { "type": "null" },
+                  { "$ref": "#/components/schemas/PayrollTaxProfileSummary" }
+                ]
+              }
+            }
+          },
+          {
+            "allOf": [
+              { "$ref": "#/components/schemas/ManagedPayroll" },
+              {
+                "type": "object",
+                "required": ["mode"],
+                "properties": {
+                  "mode": { "type": "string", "enum": ["manage"] }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "PayrollWithholding": {
+        "oneOf": [
+          { "$ref": "#/components/schemas/ManualWithholding" },
+          {
+            "type": "object",
+            "required": ["source", "itemCode", "localTaxItemCode"],
+            "properties": {
+              "itemCode": { "type": "string" },
+              "localTaxItemCode": { "type": "string" },
+              "source": { "type": "string", "pattern": "^profile$" }
+            }
+          }
+        ]
       },
       "PensionRate": {
         "type": "object",
@@ -15251,6 +16746,204 @@
           "total": { "type": "integer", "format": "int64" }
         }
       },
+      "RetirementCheck": {
+        "allOf": [
+          { "$ref": "#/components/schemas/RetirementItem" },
+          {
+            "type": "object",
+            "required": ["checkedBy", "checkedAt"],
+            "properties": {
+              "checkedAt": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "checkedBy": { "type": ["string", "null"], "format": "uuid" }
+            }
+          }
+        ]
+      },
+      "RetirementCommand": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["requestId", "code", "title", "required", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["createItem"] },
+              "code": {
+                "type": "string",
+                "maxLength": 20,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
+              "requestId": { "type": "string", "format": "uuid" },
+              "required": { "type": "boolean" },
+              "title": { "type": "string", "maxLength": 100, "minLength": 1 }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["requestId", "employeeId", "date", "reason", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["createCase"] },
+              "date": { "type": "string", "format": "date" },
+              "employeeId": { "type": "string", "format": "uuid" },
+              "reason": { "type": "string", "maxLength": 300, "minLength": 1 },
+              "requestId": { "type": "string", "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "requestId",
+              "caseId",
+              "rowVersion",
+              "itemId",
+              "checked",
+              "action"
+            ],
+            "properties": {
+              "action": { "type": "string", "enum": ["checkItem"] },
+              "caseId": { "type": "string", "format": "uuid" },
+              "checked": { "type": "boolean" },
+              "itemId": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["requestId", "caseId", "rowVersion", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["confirm"] },
+              "caseId": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["requestId", "caseId", "rowVersion", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["cancel"] },
+              "caseId": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          }
+        ]
+      },
+      "RetirementEmployee": {
+        "type": "object",
+        "required": ["id", "name", "employeeNo", "orgName"],
+        "properties": {
+          "employeeNo": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "orgName": { "type": "string" }
+        }
+      },
+      "RetirementEntry": {
+        "allOf": [
+          { "$ref": "#/components/schemas/RetirementSummary" },
+          {
+            "type": "object",
+            "required": ["reason", "items"],
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/RetirementCheck" }
+              },
+              "reason": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "RetirementItem": {
+        "type": "object",
+        "required": ["id", "code", "title", "required"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "required": { "type": "boolean" },
+          "title": { "type": "string" }
+        }
+      },
+      "RetirementOverview": {
+        "type": "object",
+        "required": [
+          "today",
+          "items",
+          "employees",
+          "cases",
+          "selected",
+          "hasNextPage"
+        ],
+        "properties": {
+          "cases": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/RetirementSummary" }
+          },
+          "employees": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/RetirementEmployee" }
+          },
+          "hasNextPage": { "type": "boolean" },
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/RetirementItem" }
+          },
+          "selected": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/RetirementEntry" }
+            ]
+          },
+          "today": { "type": "string", "format": "date" }
+        }
+      },
+      "RetirementResult": {
+        "type": "object",
+        "required": ["id"],
+        "properties": { "id": { "type": "string", "format": "uuid" } }
+      },
+      "RetirementSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "employeeNo",
+          "employeeName",
+          "orgName",
+          "date",
+          "status",
+          "rowVersion",
+          "confirmedAt"
+        ],
+        "properties": {
+          "confirmedAt": { "type": ["string", "null"], "format": "date-time" },
+          "date": { "type": "string", "format": "date" },
+          "employeeName": { "type": "string" },
+          "employeeNo": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "orgName": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "status": {
+            "type": "string",
+            "pattern": "^(DRAFT|CONFIRMED|CANCELLED)$"
+          }
+        }
+      },
       "ReviewLeaveAccrualCommand": {
         "type": "object",
         "required": [
@@ -15344,12 +17037,549 @@
           "profile": { "type": ["string", "null"] }
         }
       },
+      "SalaryProration": {
+        "type": "object",
+        "required": ["version", "amount", "reference"],
+        "properties": {
+          "amount": { "type": "string" },
+          "reference": { "type": "string" },
+          "version": { "type": "string" }
+        }
+      },
+      "SaveInsuranceNotice": {
+        "type": "object",
+        "required": [
+          "employeeNo",
+          "month",
+          "requestId",
+          "kind",
+          "rowVersion",
+          "basisAmount",
+          "reference",
+          "ordinaryAmount",
+          "adjustments",
+          "confirmed"
+        ],
+        "properties": {
+          "adjustments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PayrollInsuranceAdjustment"
+            },
+            "maxItems": 24
+          },
+          "basisAmount": { "type": ["string", "null"] },
+          "confirmed": { "type": "boolean" },
+          "employeeNo": { "type": "string" },
+          "kind": {
+            "type": "string",
+            "pattern": "^(pension|health|longTermCare|employment)$"
+          },
+          "month": { "type": "string" },
+          "ordinaryAmount": { "type": "string" },
+          "reference": { "type": "string" },
+          "requestId": { "type": "string", "format": "uuid" },
+          "rowVersion": {
+            "type": ["integer", "null"],
+            "format": "int64",
+            "minimum": 1
+          }
+        }
+      },
+      "SavePayrollItem": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "employeeNo",
+          "code",
+          "name",
+          "kind",
+          "enabled",
+          "rowVersion"
+        ],
+        "properties": {
+          "accountCode": { "type": ["string", "null"] },
+          "code": { "type": "string" },
+          "employeeNo": { "type": "string" },
+          "enabled": { "type": "boolean" },
+          "kind": {
+            "type": "string",
+            "pattern": "^(earning|companyDeduction|statutoryDeduction)$"
+          },
+          "name": { "type": "string" },
+          "nonTaxable": { "type": ["string", "null"] },
+          "requestId": { "type": "string", "format": "uuid" },
+          "rowVersion": {
+            "type": ["integer", "null"],
+            "format": "int64",
+            "minimum": 1
+          }
+        }
+      },
       "SavedEducationDraft": {
         "type": "object",
         "required": ["id", "rowVersion"],
         "properties": {
           "id": { "type": "string", "format": "uuid" },
           "rowVersion": { "type": "integer", "format": "int32" }
+        }
+      },
+      "SeveranceAction": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["rowVersion", "evidence", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["calculate"] },
+              "evidence": { "$ref": "#/components/schemas/SeveranceEvidence" },
+              "rowVersion": {
+                "type": ["integer", "null"],
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["rowVersion", "reviewed", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["finalize"] },
+              "reviewed": { "type": "boolean" },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["rowVersion", "reviewed", "payout", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["settle"] },
+              "payout": { "$ref": "#/components/schemas/SeverancePayout" },
+              "reviewed": { "type": "boolean" },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          }
+        ]
+      },
+      "SeveranceAmount": {
+        "type": "object",
+        "required": ["amount", "evidenceRef"],
+        "properties": {
+          "amount": { "type": "string" },
+          "evidenceRef": { "type": "string", "maxLength": 160, "minLength": 1 }
+        },
+        "additionalProperties": false
+      },
+      "SeveranceCase": {
+        "type": "object",
+        "required": [
+          "id",
+          "employeeNo",
+          "employeeName",
+          "orgName",
+          "retiredOn"
+        ],
+        "properties": {
+          "employeeName": { "type": "string" },
+          "employeeNo": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "orgName": { "type": "string" },
+          "retiredOn": { "type": "string", "format": "date" }
+        }
+      },
+      "SeveranceChangeResult": {
+        "type": "object",
+        "required": ["id", "rowVersion"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int32" }
+        }
+      },
+      "SeveranceCommand": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SeveranceAction" },
+          {
+            "type": "object",
+            "required": ["requestId", "caseId"],
+            "properties": {
+              "caseId": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" }
+            }
+          }
+        ]
+      },
+      "SeveranceDetail": {
+        "type": "object",
+        "required": [
+          "caseId",
+          "employeeNo",
+          "employeeName",
+          "orgName",
+          "retiredOn",
+          "hireDate",
+          "window",
+          "payroll",
+          "draft"
+        ],
+        "properties": {
+          "caseId": { "type": "string", "format": "uuid" },
+          "draft": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/SeveranceDraft" }
+            ]
+          },
+          "employeeName": { "type": "string" },
+          "employeeNo": { "type": "string" },
+          "hireDate": { "type": "string", "format": "date" },
+          "orgName": { "type": "string" },
+          "payroll": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SeverancePayrollOrigin" }
+          },
+          "retiredOn": { "type": "string", "format": "date" },
+          "window": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/SeverancePeriod" }
+            ]
+          }
+        }
+      },
+      "SeveranceDraft": {
+        "type": "object",
+        "required": [
+          "id",
+          "rowVersion",
+          "evidence",
+          "result",
+          "finalizedAt",
+          "settlement"
+        ],
+        "properties": {
+          "evidence": { "$ref": "#/components/schemas/SeveranceEvidence" },
+          "finalizedAt": { "type": ["string", "null"], "format": "date-time" },
+          "id": { "type": "string", "format": "uuid" },
+          "result": { "$ref": "#/components/schemas/SeveranceResult" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "settlement": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/SeveranceSettlement" }
+            ]
+          }
+        }
+      },
+      "SeveranceEvidence": {
+        "type": "object",
+        "required": [
+          "plan",
+          "continuityConfirmed",
+          "scheduledMinutes4Weeks",
+          "stableWorkingHours",
+          "wagePeriods",
+          "excludedPeriods",
+          "bonus",
+          "annualLeaveAllowance",
+          "ordinaryDailyWage"
+        ],
+        "properties": {
+          "annualLeaveAllowance": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/SeveranceAmount" }
+            ]
+          },
+          "bonus": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/SeveranceAmount" }
+            ]
+          },
+          "continuityConfirmed": { "type": "boolean" },
+          "excludedPeriods": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SeveranceExcludedPeriod" },
+            "maxItems": 92
+          },
+          "ordinaryDailyWage": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/SeveranceAmount" }
+            ]
+          },
+          "plan": {
+            "type": "string",
+            "pattern": "^(STATUTORY|DB|DC|UNKNOWN)$"
+          },
+          "scheduledMinutes4Weeks": {
+            "type": ["integer", "null"],
+            "format": "int32",
+            "maximum": 40320,
+            "minimum": 0
+          },
+          "serviceEvidenceRef": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1
+          },
+          "serviceExclusions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SeveranceServiceExclusion"
+            },
+            "maxItems": 366
+          },
+          "stableWorkingHours": { "type": "boolean" },
+          "wagePeriods": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SeveranceWagePeriod" },
+            "maxItems": 24
+          }
+        },
+        "additionalProperties": false
+      },
+      "SeveranceExcludedPeriod": {
+        "type": "object",
+        "required": ["from", "to", "amount", "evidenceRef", "reason"],
+        "properties": {
+          "amount": { "type": "string" },
+          "evidenceRef": { "type": "string" },
+          "from": { "type": "string", "format": "date" },
+          "reason": { "type": "string" },
+          "to": { "type": "string", "format": "date" }
+        },
+        "additionalProperties": false
+      },
+      "SeveranceIssue": {
+        "type": "object",
+        "required": ["code", "message"],
+        "properties": {
+          "code": { "type": "string" },
+          "message": { "type": "string" }
+        }
+      },
+      "SeverancePayout": {
+        "type": "object",
+        "required": ["payoutDate", "irpTransfer"],
+        "properties": {
+          "irpTransfer": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/SeveranceAmount" }
+            ]
+          },
+          "payoutDate": { "type": "string", "format": "date" }
+        },
+        "additionalProperties": false
+      },
+      "SeverancePayrollOrigin": {
+        "type": "object",
+        "required": ["id", "month", "gross", "finalizedAt"],
+        "properties": {
+          "finalizedAt": { "type": "string", "format": "date-time" },
+          "gross": { "type": ["string", "null"] },
+          "id": { "type": "string", "format": "uuid" },
+          "month": { "type": "string" }
+        }
+      },
+      "SeverancePeriod": {
+        "type": "object",
+        "required": ["periodStart", "periodEnd"],
+        "properties": {
+          "baseDays": { "type": "integer", "format": "int64" },
+          "eventDate": { "type": "string", "format": "date" },
+          "periodEnd": { "type": "string", "format": "date" },
+          "periodStart": { "type": "string", "format": "date" }
+        }
+      },
+      "SeveranceResult": {
+        "type": "object",
+        "required": [
+          "status",
+          "serviceDays",
+          "eventDate",
+          "periodStart",
+          "periodEnd",
+          "baseDays",
+          "excludedDays",
+          "averageDays",
+          "ordinaryPeriodWages",
+          "excludedWages",
+          "bonusIncluded",
+          "annualLeaveAllowanceIncluded",
+          "averageDailyWage",
+          "ordinaryDailyWage",
+          "basis",
+          "grossWon",
+          "issues",
+          "ruleVersion"
+        ],
+        "properties": {
+          "annualLeaveAllowanceIncluded": { "type": ["string", "null"] },
+          "averageDailyWage": { "type": ["string", "null"] },
+          "averageDays": { "type": ["integer", "null"], "format": "int64" },
+          "baseDays": { "type": ["integer", "null"], "format": "int64" },
+          "basis": { "type": ["string", "null"] },
+          "bonusIncluded": { "type": ["string", "null"] },
+          "eventDate": { "type": ["string", "null"] },
+          "excludedDays": { "type": ["integer", "null"], "format": "int64" },
+          "excludedWages": { "type": ["string", "null"] },
+          "grossWon": { "type": ["string", "null"] },
+          "issues": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SeveranceIssue" }
+          },
+          "ordinaryDailyWage": { "type": ["string", "null"] },
+          "ordinaryPeriodWages": { "type": ["string", "null"] },
+          "periodEnd": { "type": ["string", "null"] },
+          "periodStart": { "type": ["string", "null"] },
+          "ruleVersion": { "type": "string" },
+          "serviceDays": { "type": ["integer", "null"], "format": "int64" },
+          "serviceExcludedDays": {
+            "type": ["integer", "null"],
+            "format": "int64"
+          },
+          "status": {
+            "type": "string",
+            "pattern": "^(REVIEW_REQUIRED|INELIGIBLE|CALCULATED)$"
+          },
+          "totalServiceDays": { "type": ["integer", "null"], "format": "int64" }
+        }
+      },
+      "SeveranceServiceExclusion": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "evidenceRef",
+          "protectedPeriodExcluded",
+          "reason",
+          "basis"
+        ],
+        "properties": {
+          "basis": { "type": "string" },
+          "evidenceRef": { "type": "string" },
+          "from": { "type": "string", "format": "date" },
+          "protectedPeriodExcluded": { "type": "boolean" },
+          "reason": {
+            "type": "string",
+            "pattern": "^(AGREED_PERSONAL_LEAVE|BELOW_15_HOURS)$"
+          },
+          "scheduledMinutes4Weeks": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 3599,
+            "minimum": 0
+          },
+          "to": { "type": "string", "format": "date" }
+        },
+        "additionalProperties": false
+      },
+      "SeveranceSettlement": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SeverancePayout" },
+          {
+            "type": "object",
+            "required": ["tax", "journalId", "journalNo", "settledAt"],
+            "properties": {
+              "journalId": { "type": "string", "format": "uuid" },
+              "journalNo": { "type": "string" },
+              "settledAt": { "type": "string", "format": "date-time" },
+              "tax": { "$ref": "#/components/schemas/SeveranceTaxResult" }
+            }
+          }
+        ]
+      },
+      "SeveranceTaxResult": {
+        "type": "object",
+        "required": [
+          "status",
+          "issues",
+          "ruleVersion",
+          "retirementIncome",
+          "serviceMonths",
+          "excludedMonths",
+          "serviceYears",
+          "serviceYearDeduction",
+          "convertedSalary",
+          "convertedSalaryDeduction",
+          "taxBase",
+          "convertedTax",
+          "incomeTax",
+          "localIncomeTax",
+          "irpTransfer",
+          "deferredIncomeTax",
+          "deferredLocalIncomeTax",
+          "withheldIncomeTax",
+          "withheldLocalIncomeTax",
+          "cashPayout"
+        ],
+        "properties": {
+          "cashPayout": { "type": ["string", "null"] },
+          "convertedSalary": { "type": ["string", "null"] },
+          "convertedSalaryDeduction": { "type": ["string", "null"] },
+          "convertedTax": { "type": ["string", "null"] },
+          "deferredIncomeTax": { "type": ["string", "null"] },
+          "deferredLocalIncomeTax": { "type": ["string", "null"] },
+          "excludedMonths": { "type": ["integer", "null"], "format": "int32" },
+          "incomeTax": { "type": ["string", "null"] },
+          "irpTransfer": { "type": "string" },
+          "issues": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SeveranceIssue" }
+          },
+          "localIncomeTax": { "type": ["string", "null"] },
+          "retirementIncome": { "type": "string" },
+          "ruleVersion": { "type": "string" },
+          "serviceMonths": { "type": ["integer", "null"], "format": "int32" },
+          "serviceYearDeduction": { "type": ["string", "null"] },
+          "serviceYears": { "type": ["integer", "null"], "format": "int32" },
+          "status": { "type": "string" },
+          "taxBase": { "type": ["string", "null"] },
+          "withheldIncomeTax": { "type": ["string", "null"] },
+          "withheldLocalIncomeTax": { "type": ["string", "null"] }
+        }
+      },
+      "SeveranceWagePeriod": {
+        "type": "object",
+        "required": ["from", "to", "amount", "evidenceRef", "source"],
+        "properties": {
+          "amount": { "type": "string" },
+          "evidenceRef": { "type": "string" },
+          "from": { "type": "string", "format": "date" },
+          "payrollRunId": { "type": "string", "format": "uuid" },
+          "source": { "type": "string", "pattern": "^(DIRECT|PAYROLL)$" },
+          "to": { "type": "string", "format": "date" },
+          "unpaidWage": { "$ref": "#/components/schemas/SeveranceAmount" }
+        },
+        "additionalProperties": false
+      },
+      "SeveranceWorkspace": {
+        "type": "object",
+        "required": ["cases", "page", "pageSize", "total", "hasNext", "detail"],
+        "properties": {
+          "cases": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SeveranceCase" }
+          },
+          "detail": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/SeveranceDetail" }
+            ]
+          },
+          "hasNext": { "type": "boolean" },
+          "page": { "type": "integer", "format": "int64" },
+          "pageSize": { "type": "integer", "format": "int64" },
+          "total": { "type": "integer", "format": "int64" }
         }
       },
       "SocialInsuranceEstimate": {
@@ -15726,6 +17956,34 @@
           "code": { "type": "string" },
           "id": { "type": "string", "format": "uuid" },
           "name": { "type": "string" }
+        }
+      },
+      "WithholdingEvidence": {
+        "type": "object",
+        "required": [
+          "itemCode",
+          "incomeTax",
+          "rate",
+          "effectiveFrom",
+          "sourceSha256",
+          "sourceUrl"
+        ],
+        "properties": {
+          "effectiveFrom": { "type": "string" },
+          "incomeTax": { "type": "string" },
+          "itemCode": { "type": "string" },
+          "nonTaxableAmount": { "type": ["string", "null"] },
+          "overrideReason": { "type": ["string", "null"] },
+          "rate": { "type": "integer", "format": "int32" },
+          "source": { "type": ["string", "null"] },
+          "sourceSha256": { "type": "string" },
+          "sourceUrl": { "type": "string" },
+          "taxProfileId": { "type": ["string", "null"] },
+          "taxProfileRowVersion": {
+            "type": ["integer", "null"],
+            "format": "int32"
+          },
+          "taxableMonthly": { "type": ["string", "null"] }
         }
       },
       "WithholdingInputs": {

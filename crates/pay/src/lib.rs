@@ -4,6 +4,8 @@ pub mod adapters;
 pub mod benefits;
 pub mod payroll;
 pub mod payroll_profiles;
+pub mod retirement;
+pub mod severance;
 pub mod tax_profiles;
 
 use ax_auth::policy::permissions_for_role as policy;
@@ -23,4 +25,6 @@ where
         .merge(payroll_profiles::router())
         .merge(tax_profiles::router())
         .merge(payroll::router())
+        .merge(retirement::router())
+        .merge(severance::router())
 }

@@ -1,0 +1,59 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id,org_id,employee_no,name,monthly_salary::text AS \"monthly_salary?\",hire_date,retired_on FROM employees\n               WHERE employee_no=$1 AND deleted_at IS NULL AND ($2::uuid IS NULL OR org_id=$2)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "employee_no",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "monthly_salary?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "hire_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 6,
+        "name": "retired_on",
+        "type_info": "Date"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      true
+    ]
+  },
+  "hash": "e61316e115313af2146e3c23065e276d6a6a2851838de7199d9c4bc7dfc825ed"
+}

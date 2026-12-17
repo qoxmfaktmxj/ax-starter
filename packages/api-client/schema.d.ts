@@ -1092,6 +1092,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/payroll": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["payrollRead"];
+    put?: never;
+    post: operations["payrollChange"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/payroll-profiles": {
     parameters: {
       query?: never;
@@ -1118,6 +1134,54 @@ export interface paths {
     get?: never;
     put?: never;
     post: operations["payrollEstimateInsurance"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/payroll/payout": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["payrollPayout"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/payroll/payout/content": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["payrollPayoutDownload"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/payroll/register": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["payrollRegister"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -1316,6 +1380,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/retirement": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["retirementOverview"];
+    put?: never;
+    post: operations["retirementChange"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/runtime-config": {
     parameters: {
       query?: never;
@@ -1326,6 +1406,22 @@ export interface paths {
     get: operations["runtime_config"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/severance": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["severanceWorkspace"];
+    put?: never;
+    post: operations["severanceChange"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1841,6 +1937,22 @@ export interface components {
     };
     /** @enum {string} */
     Block: "CLOSED" | "PAYROLL" | "LEAVE";
+    CalculatePayroll: {
+      amounts: components["schemas"]["PayrollAmount"][];
+      employeeNo: string;
+      insurance?: components["schemas"]["InsuranceSelection"][];
+      month: string;
+      /** Format: date */
+      payDate: string;
+      /** Format: uuid */
+      requestId: string;
+      /** Format: int64 */
+      rowVersion: number | null;
+      salaryBasisVersion?: string;
+      salaryProration?: components["schemas"]["SalaryProration"];
+      statutoryVerification: string;
+      withholding?: components["schemas"]["PayrollWithholding"];
+    };
     CareRate: {
       effectiveFrom: string;
       incomePercent: string;
@@ -2376,6 +2488,23 @@ export interface components {
     };
     FileDeletion: {
       state: string;
+    };
+    FinalizePayroll: {
+      employeeNo: string;
+      month: string;
+      /** Format: uuid */
+      requestId: string;
+      reviewed: boolean;
+      /** Format: int64 */
+      rowVersion: number;
+    };
+    FinalizePayrollBatch: {
+      month: string;
+      /** Format: uuid */
+      orgId: string;
+      /** Format: uuid */
+      requestId: string;
+      rows: components["schemas"]["PayrollBatchRow"][];
     };
     FinanceAccount: {
       active: boolean;
@@ -2913,6 +3042,11 @@ export interface components {
       healthInsurance: components["schemas"]["HealthRate"];
       longTermCare: components["schemas"]["CareRate"];
       nationalPension: components["schemas"]["PensionRate"];
+    };
+    InsuranceSelection: {
+      itemCode: string;
+      /** Format: uuid */
+      noticeId: string;
     };
     InventoryOpeningBalance: {
       amount: string;
@@ -3625,6 +3759,14 @@ export interface components {
       minutes: number;
       status: string;
     };
+    LocalIncomeTaxEvidence: {
+      amount: string;
+      incomeTax: string;
+      incomeTaxItemCode: string;
+      itemCode: string;
+      rule: string;
+      sourceUrl: string;
+    };
     MailCompose: {
       body: string;
       inReplyTo?: string | null;
@@ -3830,6 +3972,34 @@ export interface components {
       parentId?: string | null;
       /** Format: int32 */
       rowVersion: number;
+    };
+    ManagedPayroll: components["schemas"]["PayrollEvidence"] & {
+      afterRetirementMonth: boolean;
+      attendanceClosed: boolean;
+      benefits: components["schemas"]["PayrollBenefit"][];
+      employeeName: string;
+      employeeNo: string;
+      insuranceNotices?:
+        | components["schemas"]["PayrollInsuranceNotice"][]
+        | null;
+      items: components["schemas"]["PayrollItem"][];
+      localIncomeTaxEvidence?:
+        | null
+        | components["schemas"]["LocalIncomeTaxEvidence"];
+      monthlySalary: string | null;
+      salaryBasis?: null | components["schemas"]["PayrollSalaryBasis"];
+      statement: null | components["schemas"]["PayrollStatement"];
+      statutoryVerification: string | null;
+      suggestedPayDate?: null | components["schemas"]["PayDateSuggestion"];
+      taxProfile?: null | components["schemas"]["PayrollTaxProfileSummary"];
+    };
+    ManualWithholding: {
+      expectedTax: string;
+      inputs: components["schemas"]["WithholdingInputs"];
+      itemCode: string;
+      localTaxItemCode?: string;
+      overrideReason?: string;
+      sourceSha256: string;
     };
     Me: {
       /** Format: uuid */
@@ -4083,6 +4253,157 @@ export interface components {
       /** Format: date */
       today: string;
     };
+    PayoutOrganization: {
+      code: string;
+      id: string;
+      name: string;
+    };
+    PayrollAmount: {
+      amount: string;
+      code: string;
+      reason: string;
+    };
+    PayrollAttendance: {
+      /** Format: int64 */
+      calendarNightWorkedMinutes?: number | null;
+      /** Format: int64 */
+      calendarWorkedMinutes?: number | null;
+      closedAt: string;
+      /** Format: int64 */
+      nightWorkedMinutes?: number | null;
+      /** Format: int64 */
+      plannedMinutes: number;
+      version: string;
+      /** Format: int64 */
+      workedMinutes: number;
+    };
+    PayrollBatchRow: {
+      employeeNo: string;
+      reviewed: boolean;
+      /** Format: int64 */
+      rowVersion: number;
+    };
+    PayrollBenefit: {
+      amount: string;
+      id: string;
+      kind: string;
+      name: string;
+      /** Format: int32 */
+      rowVersion: number;
+    };
+    PayrollCommand:
+      | (components["schemas"]["SaveInsuranceNotice"] & {
+          /** @enum {string} */
+          action: "saveInsuranceNotice";
+        })
+      | (components["schemas"]["SavePayrollItem"] & {
+          /** @enum {string} */
+          action: "saveItem";
+        })
+      | (components["schemas"]["CalculatePayroll"] & {
+          /** @enum {string} */
+          action: "calculate";
+        })
+      | (components["schemas"]["FinalizePayroll"] & {
+          /** @enum {string} */
+          action: "finalize";
+        })
+      | (components["schemas"]["FinalizePayrollBatch"] & {
+          /** @enum {string} */
+          action: "finalizeBatch";
+        });
+    PayrollEvidence: {
+      insuranceEvidence?:
+        | components["schemas"]["PayrollInsuranceEvidence"][]
+        | null;
+      salaryBasisEvidence?:
+        | null
+        | components["schemas"]["PayrollSalaryBasisEvidence"];
+      withholdingEvidence?: null | components["schemas"]["WithholdingEvidence"];
+      workRegimes?: components["schemas"]["PayrollRegimeBasis"][] | null;
+    };
+    PayrollFigures: {
+      amounts: components["schemas"]["PayrollLine"][];
+      deductions: string;
+      gross: string;
+      net: string;
+    };
+    PayrollInsuranceAdjustment: {
+      amount: string;
+      reference: string;
+      sourceMonth: string;
+    };
+    PayrollInsuranceEvidence: {
+      itemCode: string;
+      notice: components["schemas"]["PayrollInsuranceNotice"];
+    };
+    PayrollInsuranceNotice: {
+      adjustments: components["schemas"]["PayrollInsuranceAdjustment"][];
+      basisAmount: string | null;
+      id: string;
+      kind: string;
+      month: string;
+      ordinaryAmount: string;
+      reference: string;
+      /** Format: int32 */
+      rowVersion: number;
+      totalAmount: string;
+    };
+    PayrollItem: {
+      accountCode: string | null;
+      code: string;
+      enabled: boolean;
+      kind: string;
+      name: string;
+      nonTaxable: string | null;
+      /** Format: int32 */
+      rowVersion: number;
+    };
+    PayrollLine: {
+      accountCode?: string | null;
+      amount: string;
+      code: string;
+      kind: string;
+      name: string;
+      reason: string;
+    };
+    PayrollOrganization: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    PayrollPayout: {
+      hasNext: boolean;
+      mayDownload: boolean;
+      month: string;
+      organization: components["schemas"]["PayoutOrganization"];
+      page: number;
+      rows: components["schemas"]["PayrollPayoutRow"][];
+      totals: components["schemas"]["PayrollPayoutTotals"];
+      version: string;
+    };
+    PayrollPayoutRow: {
+      deductions: string;
+      employeeName: string;
+      employeeNo: string;
+      gross: string;
+      journalNo: string | null;
+      ledgerPayable: string | null;
+      net: string;
+      /** Format: date */
+      payDate: string;
+      /** Format: date */
+      postingDate: string | null;
+      reconciliation: string;
+    };
+    PayrollPayoutTotals: {
+      count: number;
+      deductions: string;
+      gross: string;
+      ledgerPayable: string;
+      net: string;
+      unmatched: number;
+    };
     PayrollProfile: {
       canCancel: boolean;
       cancellationReason: string | null;
@@ -4152,6 +4473,78 @@ export interface components {
       /** Format: int32 */
       rowVersion: number;
     };
+    PayrollRegimeBasis: components["schemas"]["WorkRegimeDay"] & {
+      /** Format: int64 */
+      approvedLeaveMinutes: number;
+      from: string;
+      /** Format: int64 */
+      plannedMinutes: number;
+      to: string;
+      /** Format: int64 */
+      workedMinutes: number;
+    };
+    PayrollRegister: {
+      financeClosed: boolean;
+      hasNext: boolean;
+      month: string;
+      orgId: string | null;
+      organizations: components["schemas"]["PayrollOrganization"][];
+      /** Format: int64 */
+      page: number;
+      rows: components["schemas"]["PayrollRegisterRow"][];
+    };
+    PayrollRegisterRow: components["schemas"]["PayrollEvidence"] & {
+      attendanceClosed: boolean;
+      employeeName: string;
+      employeeNo: string;
+      issue: string | null;
+      salaryBasis?: null | components["schemas"]["PayrollSalaryBasis"];
+      statement: null | components["schemas"]["PayrollStatement"];
+      status: string;
+      statutoryVerification: string | null;
+    };
+    PayrollResult: {
+      finalizedIds?: string[];
+      /** Format: uuid */
+      id: string;
+    };
+    PayrollSalaryBasis:
+      | {
+          reason: string;
+          status: string;
+        }
+      | {
+          segments: components["schemas"]["PayrollSalarySegment"][];
+          status: string;
+          suggestedAmount: string;
+          version: string;
+        };
+    PayrollSalaryBasisEvidence: {
+      baseAmount: string;
+      method: string;
+      reference?: string | null;
+      segments: components["schemas"]["PayrollSalarySegment"][];
+      version: string;
+    };
+    PayrollSalarySegment: {
+      effectiveFrom: string;
+      from: string;
+      monthlySalary: string;
+      profileId: string;
+      /** Format: int32 */
+      rowVersion: number;
+      to: string;
+    };
+    PayrollStatement: components["schemas"]["PayrollFigures"] & {
+      attendance: components["schemas"]["PayrollAttendance"];
+      employeeName: string;
+      employeeNo: string;
+      month: string;
+      payDate: string;
+      /** Format: int32 */
+      rowVersion: number;
+      status: string;
+    };
     PayrollTaxProfile: components["schemas"]["PayrollTaxProfileSummary"] & {
       canCancel: boolean;
       cancellationReason: string | null;
@@ -4218,6 +4611,24 @@ export interface components {
       /** Format: int32 */
       rate: number;
     };
+    PayrollView:
+      | {
+          /** @enum {string} */
+          mode: "self";
+          statement: null | components["schemas"]["PayrollStatement"];
+          taxProfile: null | components["schemas"]["PayrollTaxProfileSummary"];
+        }
+      | (components["schemas"]["ManagedPayroll"] & {
+          /** @enum {string} */
+          mode: "manage";
+        });
+    PayrollWithholding:
+      | components["schemas"]["ManualWithholding"]
+      | {
+          itemCode: string;
+          localTaxItemCode: string;
+          source: string;
+        };
     PensionRate: {
       employeePercent: string;
       limitsFrom: string;
@@ -5018,6 +5429,111 @@ export interface components {
       /** Format: int64 */
       total: number;
     };
+    RetirementCheck: components["schemas"]["RetirementItem"] & {
+      /** Format: date-time */
+      checkedAt: string | null;
+      /** Format: uuid */
+      checkedBy: string | null;
+    };
+    RetirementCommand:
+      | {
+          /** @enum {string} */
+          action: "createItem";
+          code: string;
+          /** Format: uuid */
+          requestId: string;
+          required: boolean;
+          title: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "createCase";
+          /** Format: date */
+          date: string;
+          /** Format: uuid */
+          employeeId: string;
+          reason: string;
+          /** Format: uuid */
+          requestId: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "checkItem";
+          /** Format: uuid */
+          caseId: string;
+          checked: boolean;
+          /** Format: uuid */
+          itemId: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        }
+      | {
+          /** @enum {string} */
+          action: "confirm";
+          /** Format: uuid */
+          caseId: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        }
+      | {
+          /** @enum {string} */
+          action: "cancel";
+          /** Format: uuid */
+          caseId: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        };
+    RetirementEmployee: {
+      employeeNo: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      orgName: string;
+    };
+    RetirementEntry: components["schemas"]["RetirementSummary"] & {
+      items: components["schemas"]["RetirementCheck"][];
+      reason: string;
+    };
+    RetirementItem: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      required: boolean;
+      title: string;
+    };
+    RetirementOverview: {
+      cases: components["schemas"]["RetirementSummary"][];
+      employees: components["schemas"]["RetirementEmployee"][];
+      hasNextPage: boolean;
+      items: components["schemas"]["RetirementItem"][];
+      selected: null | components["schemas"]["RetirementEntry"];
+      /** Format: date */
+      today: string;
+    };
+    RetirementResult: {
+      /** Format: uuid */
+      id: string;
+    };
+    RetirementSummary: {
+      /** Format: date-time */
+      confirmedAt: string | null;
+      /** Format: date */
+      date: string;
+      employeeName: string;
+      employeeNo: string;
+      /** Format: uuid */
+      id: string;
+      orgName: string;
+      /** Format: int32 */
+      rowVersion: number;
+      status: string;
+    };
     ReviewLeaveAccrualCommand: {
       attendance?: components["schemas"]["LeaveAccrualAttendance"];
       /** Format: int32 */
@@ -5056,11 +5572,262 @@ export interface components {
       brand: string;
       profile?: string | null;
     };
+    SalaryProration: {
+      amount: string;
+      reference: string;
+      version: string;
+    };
+    SaveInsuranceNotice: {
+      adjustments: components["schemas"]["PayrollInsuranceAdjustment"][];
+      basisAmount: string | null;
+      confirmed: boolean;
+      employeeNo: string;
+      kind: string;
+      month: string;
+      ordinaryAmount: string;
+      reference: string;
+      /** Format: uuid */
+      requestId: string;
+      /** Format: int64 */
+      rowVersion: number | null;
+    };
+    SavePayrollItem: {
+      accountCode?: string | null;
+      code: string;
+      employeeNo: string;
+      enabled: boolean;
+      kind: string;
+      name: string;
+      nonTaxable?: string | null;
+      /** Format: uuid */
+      requestId: string;
+      /** Format: int64 */
+      rowVersion: number | null;
+    };
     SavedEducationDraft: {
       /** Format: uuid */
       id: string;
       /** Format: int32 */
       rowVersion: number;
+    };
+    SeveranceAction:
+      | {
+          /** @enum {string} */
+          action: "calculate";
+          evidence: components["schemas"]["SeveranceEvidence"];
+          /** Format: int64 */
+          rowVersion: number | null;
+        }
+      | {
+          /** @enum {string} */
+          action: "finalize";
+          reviewed: boolean;
+          /** Format: int64 */
+          rowVersion: number;
+        }
+      | {
+          /** @enum {string} */
+          action: "settle";
+          payout: components["schemas"]["SeverancePayout"];
+          reviewed: boolean;
+          /** Format: int64 */
+          rowVersion: number;
+        };
+    SeveranceAmount: {
+      amount: string;
+      evidenceRef: string;
+    };
+    SeveranceCase: {
+      employeeName: string;
+      employeeNo: string;
+      /** Format: uuid */
+      id: string;
+      orgName: string;
+      /** Format: date */
+      retiredOn: string;
+    };
+    SeveranceChangeResult: {
+      /** Format: uuid */
+      id: string;
+      /** Format: int32 */
+      rowVersion: number;
+    };
+    SeveranceCommand: components["schemas"]["SeveranceAction"] & {
+      /** Format: uuid */
+      caseId: string;
+      /** Format: uuid */
+      requestId: string;
+    };
+    SeveranceDetail: {
+      /** Format: uuid */
+      caseId: string;
+      draft: null | components["schemas"]["SeveranceDraft"];
+      employeeName: string;
+      employeeNo: string;
+      /** Format: date */
+      hireDate: string;
+      orgName: string;
+      payroll: components["schemas"]["SeverancePayrollOrigin"][];
+      /** Format: date */
+      retiredOn: string;
+      window: null | components["schemas"]["SeverancePeriod"];
+    };
+    SeveranceDraft: {
+      evidence: components["schemas"]["SeveranceEvidence"];
+      /** Format: date-time */
+      finalizedAt: string | null;
+      /** Format: uuid */
+      id: string;
+      result: components["schemas"]["SeveranceResult"];
+      /** Format: int32 */
+      rowVersion: number;
+      settlement: null | components["schemas"]["SeveranceSettlement"];
+    };
+    SeveranceEvidence: {
+      annualLeaveAllowance: null | components["schemas"]["SeveranceAmount"];
+      bonus: null | components["schemas"]["SeveranceAmount"];
+      continuityConfirmed: boolean;
+      excludedPeriods: components["schemas"]["SeveranceExcludedPeriod"][];
+      ordinaryDailyWage: null | components["schemas"]["SeveranceAmount"];
+      plan: string;
+      /** Format: int32 */
+      scheduledMinutes4Weeks: number | null;
+      serviceEvidenceRef?: string;
+      serviceExclusions?: components["schemas"]["SeveranceServiceExclusion"][];
+      stableWorkingHours: boolean;
+      wagePeriods: components["schemas"]["SeveranceWagePeriod"][];
+    };
+    SeveranceExcludedPeriod: {
+      amount: string;
+      evidenceRef: string;
+      /** Format: date */
+      from: string;
+      reason: string;
+      /** Format: date */
+      to: string;
+    };
+    SeveranceIssue: {
+      code: string;
+      message: string;
+    };
+    SeverancePayout: {
+      irpTransfer: null | components["schemas"]["SeveranceAmount"];
+      /** Format: date */
+      payoutDate: string;
+    };
+    SeverancePayrollOrigin: {
+      /** Format: date-time */
+      finalizedAt: string;
+      gross: string | null;
+      /** Format: uuid */
+      id: string;
+      month: string;
+    };
+    SeverancePeriod: {
+      /** Format: int64 */
+      baseDays?: number;
+      /** Format: date */
+      eventDate?: string;
+      /** Format: date */
+      periodEnd: string;
+      /** Format: date */
+      periodStart: string;
+    };
+    SeveranceResult: {
+      annualLeaveAllowanceIncluded: string | null;
+      averageDailyWage: string | null;
+      /** Format: int64 */
+      averageDays: number | null;
+      /** Format: int64 */
+      baseDays: number | null;
+      basis: string | null;
+      bonusIncluded: string | null;
+      eventDate: string | null;
+      /** Format: int64 */
+      excludedDays: number | null;
+      excludedWages: string | null;
+      grossWon: string | null;
+      issues: components["schemas"]["SeveranceIssue"][];
+      ordinaryDailyWage: string | null;
+      ordinaryPeriodWages: string | null;
+      periodEnd: string | null;
+      periodStart: string | null;
+      ruleVersion: string;
+      /** Format: int64 */
+      serviceDays: number | null;
+      /** Format: int64 */
+      serviceExcludedDays?: number | null;
+      status: string;
+      /** Format: int64 */
+      totalServiceDays?: number | null;
+    };
+    SeveranceServiceExclusion: {
+      basis: string;
+      evidenceRef: string;
+      /** Format: date */
+      from: string;
+      protectedPeriodExcluded: boolean;
+      reason: string;
+      /** Format: int32 */
+      scheduledMinutes4Weeks?: number;
+      /** Format: date */
+      to: string;
+    };
+    SeveranceSettlement: components["schemas"]["SeverancePayout"] & {
+      /** Format: uuid */
+      journalId: string;
+      journalNo: string;
+      /** Format: date-time */
+      settledAt: string;
+      tax: components["schemas"]["SeveranceTaxResult"];
+    };
+    SeveranceTaxResult: {
+      cashPayout: string | null;
+      convertedSalary: string | null;
+      convertedSalaryDeduction: string | null;
+      convertedTax: string | null;
+      deferredIncomeTax: string | null;
+      deferredLocalIncomeTax: string | null;
+      /** Format: int32 */
+      excludedMonths: number | null;
+      incomeTax: string | null;
+      irpTransfer: string;
+      issues: components["schemas"]["SeveranceIssue"][];
+      localIncomeTax: string | null;
+      retirementIncome: string;
+      ruleVersion: string;
+      /** Format: int32 */
+      serviceMonths: number | null;
+      serviceYearDeduction: string | null;
+      /** Format: int32 */
+      serviceYears: number | null;
+      status: string;
+      taxBase: string | null;
+      withheldIncomeTax: string | null;
+      withheldLocalIncomeTax: string | null;
+    };
+    SeveranceWagePeriod: {
+      amount: string;
+      evidenceRef: string;
+      /** Format: date */
+      from: string;
+      /** Format: uuid */
+      payrollRunId?: string;
+      source: string;
+      /** Format: date */
+      to: string;
+      unpaidWage?: components["schemas"]["SeveranceAmount"];
+    };
+    SeveranceWorkspace: {
+      cases: components["schemas"]["SeveranceCase"][];
+      detail: null | components["schemas"]["SeveranceDetail"];
+      hasNext: boolean;
+      /** Format: int64 */
+      page: number;
+      /** Format: int64 */
+      pageSize: number;
+      /** Format: int64 */
+      total: number;
     };
     SocialInsuranceEstimate: {
       basis: components["schemas"]["InsuranceBasis"];
@@ -5285,6 +6052,22 @@ export interface components {
       /** Format: uuid */
       id: string;
       name: string;
+    };
+    WithholdingEvidence: {
+      effectiveFrom: string;
+      incomeTax: string;
+      itemCode: string;
+      nonTaxableAmount?: string | null;
+      overrideReason?: string | null;
+      /** Format: int32 */
+      rate: number;
+      source?: string | null;
+      sourceSha256: string;
+      sourceUrl: string;
+      taxProfileId?: string | null;
+      /** Format: int32 */
+      taxProfileRowVersion?: number | null;
+      taxableMonthly?: string | null;
     };
     WithholdingInputs: {
       /** Format: int32 */
@@ -11699,6 +12482,156 @@ export interface operations {
       };
     };
   };
+  payrollRead: {
+    parameters: {
+      query: {
+        mode: string;
+        month: string;
+        employeeNo?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PayrollView"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  payrollChange: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PayrollCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PayrollResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
   payrollProfileOverview: {
     parameters: {
       query?: {
@@ -11880,6 +12813,212 @@ export interface operations {
         };
       };
       413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  payrollPayout: {
+    parameters: {
+      query: {
+        orgId: string;
+        month: string;
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PayrollPayout"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  payrollPayoutDownload: {
+    parameters: {
+      query: {
+        orgId: string;
+        month: string;
+        version: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": number[];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  payrollRegister: {
+    parameters: {
+      query: {
+        month: string;
+        orgId?: string;
+        page?: number;
+        closedOnly?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PayrollRegister"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
         headers: {
           [name: string]: unknown;
         };
@@ -13195,6 +14334,148 @@ export interface operations {
       };
     };
   };
+  retirementOverview: {
+    parameters: {
+      query?: {
+        employee?: string;
+        caseId?: string;
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RetirementOverview"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  retirementChange: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RetirementCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RetirementResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
   runtime_config: {
     parameters: {
       query?: never;
@@ -13210,6 +14491,148 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["RuntimeConfig"];
+        };
+      };
+    };
+  };
+  severanceWorkspace: {
+    parameters: {
+      query?: {
+        caseId?: string;
+        q?: string;
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SeveranceWorkspace"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  severanceChange: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SeveranceCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SeveranceChangeResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
         };
       };
     };

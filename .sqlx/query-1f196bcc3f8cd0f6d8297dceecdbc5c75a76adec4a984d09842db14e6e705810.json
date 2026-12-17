@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT days AS \"days: Json<Vec<Value>>\" FROM day_work_closures WHERE employee_id=$1 AND month>=$2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "days: Json<Vec<Value>>",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "1f196bcc3f8cd0f6d8297dceecdbc5c75a76adec4a984d09842db14e6e705810"
+}

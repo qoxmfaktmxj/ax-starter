@@ -96,7 +96,7 @@ pub(super) enum PayScheduleCommand {
     },
 }
 
-fn valid_month(month: &str) -> bool {
+pub(super) fn valid_month(month: &str) -> bool {
     ("1900-01"..="2099-12").contains(&month)
         && month.len() == 7
         && is_iso_date(&format!("{month}-01"))

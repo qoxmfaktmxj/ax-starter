@@ -149,26 +149,39 @@ pub fn quote_withholding(
     if !input.valid() {
         return Err(invalid());
     }
-    let day = iso_date(pay_date);
-    let (effective_from, sha, credits) = if day.as_str() >= "2026-03-01" {
-        (
+    quote_profile_withholding(pay_date, input)
+}
+
+pub(super) fn source_for_date(day: &str) -> Option<(&'static str, &'static str, [i128; 3])> {
+    if day >= "2026-03-01" {
+        Some((
             "2026-03-01",
             "7b5acca8405fc40ddcc8524db65f067eb5eff267b5a8c2d1b2fde2c129490346",
             [20830_i128, 45830, 33330],
-        )
-    } else if day.as_str() >= "2024-03-01" {
-        (
+        ))
+    } else if day >= "2024-03-01" {
+        Some((
             "2024-03-01",
             "ccb2607de97e64c4828396dec53fb90acf8dd9ed9cf6770d598aa9b83219ca53",
             [12500, 29160, 25000],
-        )
+        ))
     } else {
-        return Err(period_error());
-    };
+        None
+    }
+}
+
+pub(super) fn quote_profile_withholding(
+    pay_date: Date,
+    input: &WithholdingInputs,
+) -> Result<WithholdingQuote, ApiProblem> {
+    let day = iso_date(pay_date);
+    let (effective_from, sha, credits) = source_for_date(&day).ok_or_else(period_error)?;
+    // 프로필 적용 시 입력은 기본급과 수당을 합산한 원 단위 값이다.
+    // TS Number(input.taxableMonthly)가 BigInt로 바뀌기 전의 정수 정밀도를 맞춘다.
     let salary = input
         .taxable_monthly
-        .parse::<i64>()
-        .map_err(|_| invalid())?;
+        .parse::<f64>()
+        .map_err(|_| invalid())? as i64;
     let table = TABLE
         .get_or_init(|| serde_json::from_slice(include_bytes!("../../data/withholding-table.json")))
         .as_ref()

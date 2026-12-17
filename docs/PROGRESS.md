@@ -1937,3 +1937,12 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - `pnpm test:api` 11개 파일의 Next, Rust 직접, Caddy 전환과 Next 복귀 각 41건 통과. `pnpm api:diff` 직접 및 Caddy 양쪽 모두 회계 85, 기간 43, 은행 73, 재고 회계 38, 크레딧 46, 자산 41, 처분 60, 재고평가 43, 지급 일정 81, 기본급 47, 세무 55건으로 총 612건 일치. 재고평가의 연계 생산, 판매, 외주 및 세무의 연계 지급 대사는 별도 JSONL로 검증하여 612건에서 제외했다.
 - `command-handoff.test.ts` 관련 시험은 기존 7.1 포함 전환 전 29건, 전환 후 57건 통과. 19개 명령마다 혼합 동시 요청 20회를 검증했다. `node scripts/caddy-order.mjs`, `node scripts/lock-inventory.mjs`, upstream, private, no-store 확인. `pnpm e2e` 자산, 처분, 은행, 판매 반품, 재고평가, 지급 일정, 보험 7건 통과.
 - `cargo test --workspace --locked` 449건, `pnpm check` 종료 0, `pnpm test` 1,241건(다른 worktree 포함), 현 작업 폴더 단위 시험 251건 통과. ax-t72-http-26af19와 ax-t72-sqlx-26af19 라벨과 이름 확인 후 각각 `down --volumes --remove-orphans`와 전용 이미지 6개 정리. 전용 빌드 경로와 미사용 상태를 확인하고 `cargo clean --profile dev`로 ax-server, ax-approval, ax-pay, ax-finance, ax-ops의 개발 산출물 56.9GiB를 정리했다.
+
+## 2026-12-17 Task 7.7, 7.8, 7.9 이관 결과
+
+- 급여 계산과 일괄 확정, 급여 대장, 지급 대사와 XLSX, 퇴직과 퇴직금 경로를 Rust로 전환했다. 7.8은 rust_xlsxwriter로 쓰고 Rust 시험은 calamine으로 검증한다. 퇴직 시 사원 및 계정 상태와 권한 버전을 한 트랜잭션에서 처리한다.
+- 기존 이미지에서 `pnpm test:api tests/api/payroll-payout.test.ts` 3건 중 중복 월의 파일명 시험이 실패했다. 검증한 10월 자료의 파일명이 11월로 나왔다. 양쪽 모두 검증한 마지막 귀속월과 파일명을 일치시켰다. 15자리 초과 금액, 수식으로 보이는 사번과 이름, 2명 및 26명 자료의 셀 440개 값과 타입, 대사 권한과 실패 감사를 확인했다. 과거 급여 검증 근거 미입력은 null로 유지하고 원천 급여 금액 유실 시 확정은 409로 처리한다.
+- `pnpm test:api` 8개 파일로 Next, Rust 직접, Caddy 전환, Next 복귀 각 21건 통과. `pnpm api:diff` 직접 및 Caddy 각각 급여 44, 일괄 45, 보험 31, 기본급 근거 40, 지급 대사 40, 퇴직 56, 퇴직금 61, 퇴직세 17건으로 총 334건 일치. XLSX는 셀과 헤더를 대조했다. 보험 연계의 별도 대사 조회는 전표를 DB와 확인하고 별도 JSONL에 기록해 334건에서 제외했다.
+- `command-handoff.test.ts` 기존 급여 경로 포함 전환 전 31건, 전환 후 57건 통과. 명령 19종에 혼합 동시 요청 각 20회를 포함했다. `node scripts/caddy-order.mjs`, `node scripts/lock-inventory.mjs` 통과. 재전환 후 급여, 대장, 대사, 내려받기, 퇴직, 퇴직금은 401, rust, private, no-store와 구매 신청 next를 확인했다.
+- `pnpm exec tsx scripts/rule-vectors.mjs severance severance-tax`, `pnpm migrate`, `cargo sqlx prepare --workspace -- --all-targets`, `pnpm api:generate`, `cargo deny check` 통과. Clippy 첫 실행에서 지적한 근속연수 구간 중복을 명시적인 경계로 바꿨다. `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked --no-fail-fast` 474건 통과, `pnpm check` 종료 0. `pnpm test` 1,241건(다른 worktree 포함), 현 작업 폴더 단위 시험 251건 통과.
+- `pnpm e2e` payroll-live, payroll-insurance, retirement, severance, pay-profiles, pay-schedules의 Chromium 9건 통과. ax-t77-http-583dbe, ax-t77-sqlx-583dbe의 라벨과 이름 확인 후 각각 `down --volumes --remove-orphans` 실행 및 전용 이미지 6개 제거. Phase 7 전체 Web 검증은 별도로 기록한다.

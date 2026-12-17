@@ -1,0 +1,2773 @@
+{
+ "source": "scripts/rule-vectors.mjs severance",
+ "cases": [
+  {
+   "input": {
+    "hireDate": "2014-10-02",
+    "lastEmploymentDate": "2017-09-15",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2017-06-16",
+       "to": "2017-06-30",
+       "amount": "1180000",
+       "evidenceRef": "금액 증빙"
+      },
+      {
+       "from": "2017-07-01",
+       "to": "2017-07-31",
+       "amount": "2360000",
+       "evidenceRef": "금액 증빙"
+      },
+      {
+       "from": "2017-08-01",
+       "to": "2017-08-31",
+       "amount": "2360000",
+       "evidenceRef": "금액 증빙"
+      },
+      {
+       "from": "2017-09-01",
+       "to": "2017-09-15",
+       "amount": "1180000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "4000000",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "300000",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "80000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "CALCULATED",
+    "serviceDays": 1080,
+    "totalServiceDays": 1080,
+    "serviceExcludedDays": 0,
+    "eventDate": "2017-09-16",
+    "periodStart": "2017-06-16",
+    "periodEnd": "2017-09-15",
+    "baseDays": 92,
+    "excludedDays": 0,
+    "averageDays": 92,
+    "ordinaryPeriodWages": "7080000",
+    "excludedWages": "0",
+    "bonusIncluded": "1000000.00",
+    "annualLeaveAllowanceIncluded": "75000.00",
+    "averageDailyWage": "88641.30",
+    "ordinaryDailyWage": "80000.00",
+    "basis": "AVERAGE",
+    "grossWon": "7868434",
+    "issues": [],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"CALCULATED\",\"serviceDays\":1080,\"totalServiceDays\":1080,\"serviceExcludedDays\":0,\"eventDate\":\"2017-09-16\",\"periodStart\":\"2017-06-16\",\"periodEnd\":\"2017-09-15\",\"baseDays\":92,\"excludedDays\":0,\"averageDays\":92,\"ordinaryPeriodWages\":\"7080000\",\"excludedWages\":\"0\",\"bonusIncluded\":\"1000000.00\",\"annualLeaveAllowanceIncluded\":\"75000.00\",\"averageDailyWage\":\"88641.30\",\"ordinaryDailyWage\":\"80000.00\",\"basis\":\"AVERAGE\",\"grossWon\":\"7868434\",\"issues\":[],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2014-10-02",
+    "lastEmploymentDate": "2017-09-15",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2017-06-16",
+       "to": "2017-06-30",
+       "amount": "1180000",
+       "evidenceRef": "금액 증빙"
+      },
+      {
+       "from": "2017-07-01",
+       "to": "2017-07-31",
+       "amount": "2360000",
+       "evidenceRef": "금액 증빙"
+      },
+      {
+       "from": "2017-08-01",
+       "to": "2017-08-31",
+       "amount": "2360000",
+       "evidenceRef": "금액 증빙"
+      },
+      {
+       "from": "2017-09-01",
+       "to": "2017-09-15",
+       "amount": "1180000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "4000000",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "300000",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "100000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "CALCULATED",
+    "serviceDays": 1080,
+    "totalServiceDays": 1080,
+    "serviceExcludedDays": 0,
+    "eventDate": "2017-09-16",
+    "periodStart": "2017-06-16",
+    "periodEnd": "2017-09-15",
+    "baseDays": 92,
+    "excludedDays": 0,
+    "averageDays": 92,
+    "ordinaryPeriodWages": "7080000",
+    "excludedWages": "0",
+    "bonusIncluded": "1000000.00",
+    "annualLeaveAllowanceIncluded": "75000.00",
+    "averageDailyWage": "88641.30",
+    "ordinaryDailyWage": "100000.00",
+    "basis": "ORDINARY",
+    "grossWon": "8876713",
+    "issues": [],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"CALCULATED\",\"serviceDays\":1080,\"totalServiceDays\":1080,\"serviceExcludedDays\":0,\"eventDate\":\"2017-09-16\",\"periodStart\":\"2017-06-16\",\"periodEnd\":\"2017-09-15\",\"baseDays\":92,\"excludedDays\":0,\"averageDays\":92,\"ordinaryPeriodWages\":\"7080000\",\"excludedWages\":\"0\",\"bonusIncluded\":\"1000000.00\",\"annualLeaveAllowanceIncluded\":\"75000.00\",\"averageDailyWage\":\"88641.30\",\"ordinaryDailyWage\":\"100000.00\",\"basis\":\"ORDINARY\",\"grossWon\":\"8876713\",\"issues\":[],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "CALCULATED",
+    "serviceDays": 365,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": 0,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": 0,
+    "averageDays": 90,
+    "ordinaryPeriodWages": "9000000",
+    "excludedWages": "0",
+    "bonusIncluded": "0.00",
+    "annualLeaveAllowanceIncluded": "0.00",
+    "averageDailyWage": "100000.00",
+    "ordinaryDailyWage": "90000.00",
+    "basis": "AVERAGE",
+    "grossWon": "3000000",
+    "issues": [],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"CALCULATED\",\"serviceDays\":365,\"totalServiceDays\":365,\"serviceExcludedDays\":0,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":0,\"averageDays\":90,\"ordinaryPeriodWages\":\"9000000\",\"excludedWages\":\"0\",\"bonusIncluded\":\"0.00\",\"annualLeaveAllowanceIncluded\":\"0.00\",\"averageDailyWage\":\"100000.00\",\"ordinaryDailyWage\":\"90000.00\",\"basis\":\"AVERAGE\",\"grossWon\":\"3000000\",\"issues\":[],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2020-01-01",
+    "lastEmploymentDate": "2026-05-30",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": 2342,
+    "totalServiceDays": 2342,
+    "serviceExcludedDays": 0,
+    "eventDate": "2026-05-31",
+    "periodStart": null,
+    "periodEnd": null,
+    "baseDays": null,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "CALENDAR_BOUNDARY",
+      "message": "직전 3개월에 같은 일자가 없는 월말 경계의 산정기간을 확인하세요."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":2342,\"totalServiceDays\":2342,\"serviceExcludedDays\":0,\"eventDate\":\"2026-05-31\",\"periodStart\":null,\"periodEnd\":null,\"baseDays\":null,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"CALENDAR_BOUNDARY\",\"message\":\"직전 3개월에 같은 일자가 없는 월말 경계의 산정기간을 확인하세요.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2023-03-01",
+    "lastEmploymentDate": "2024-02-28",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "INELIGIBLE",
+    "serviceDays": 365,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": 0,
+    "eventDate": "2024-02-29",
+    "periodStart": "2023-11-29",
+    "periodEnd": "2024-02-28",
+    "baseDays": 92,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": "0",
+    "issues": [
+     {
+      "code": "SERVICE_UNDER_YEAR",
+      "message": "확인된 산입 계속근로기간이 달력 기준 1년 미만입니다."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"INELIGIBLE\",\"serviceDays\":365,\"totalServiceDays\":365,\"serviceExcludedDays\":0,\"eventDate\":\"2024-02-29\",\"periodStart\":\"2023-11-29\",\"periodEnd\":\"2024-02-28\",\"baseDays\":92,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":\"0\",\"issues\":[{\"code\":\"SERVICE_UNDER_YEAR\",\"message\":\"확인된 산입 계속근로기간이 달력 기준 1년 미만입니다.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2023-03-01",
+    "lastEmploymentDate": "2024-02-29",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2023-12-01",
+       "to": "2024-02-29",
+       "amount": "9100000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "CALCULATED",
+    "serviceDays": 366,
+    "totalServiceDays": 366,
+    "serviceExcludedDays": 0,
+    "eventDate": "2024-03-01",
+    "periodStart": "2023-12-01",
+    "periodEnd": "2024-02-29",
+    "baseDays": 91,
+    "excludedDays": 0,
+    "averageDays": 91,
+    "ordinaryPeriodWages": "9100000",
+    "excludedWages": "0",
+    "bonusIncluded": "0.00",
+    "annualLeaveAllowanceIncluded": "0.00",
+    "averageDailyWage": "100000.00",
+    "ordinaryDailyWage": "90000.00",
+    "basis": "AVERAGE",
+    "grossWon": "3008220",
+    "issues": [],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"CALCULATED\",\"serviceDays\":366,\"totalServiceDays\":366,\"serviceExcludedDays\":0,\"eventDate\":\"2024-03-01\",\"periodStart\":\"2023-12-01\",\"periodEnd\":\"2024-02-29\",\"baseDays\":91,\"excludedDays\":0,\"averageDays\":91,\"ordinaryPeriodWages\":\"9100000\",\"excludedWages\":\"0\",\"bonusIncluded\":\"0.00\",\"annualLeaveAllowanceIncluded\":\"0.00\",\"averageDailyWage\":\"100000.00\",\"ordinaryDailyWage\":\"90000.00\",\"basis\":\"AVERAGE\",\"grossWon\":\"3008220\",\"issues\":[],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2026-04-02",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": null,
+    "totalServiceDays": null,
+    "serviceExcludedDays": null,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "EMPLOYMENT_DATES",
+      "message": "입사일과 근로관계 마지막 날짜를 확인하세요."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":null,\"totalServiceDays\":null,\"serviceExcludedDays\":null,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"EMPLOYMENT_DATES\",\"message\":\"입사일과 근로관계 마지막 날짜를 확인하세요.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2024-02-29",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "CALCULATED",
+    "serviceDays": 762,
+    "totalServiceDays": 762,
+    "serviceExcludedDays": 0,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": 0,
+    "averageDays": 90,
+    "ordinaryPeriodWages": "9000000",
+    "excludedWages": "0",
+    "bonusIncluded": "0.00",
+    "annualLeaveAllowanceIncluded": "0.00",
+    "averageDailyWage": "100000.00",
+    "ordinaryDailyWage": "90000.00",
+    "basis": "AVERAGE",
+    "grossWon": "6263014",
+    "issues": [],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"CALCULATED\",\"serviceDays\":762,\"totalServiceDays\":762,\"serviceExcludedDays\":0,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":0,\"averageDays\":90,\"ordinaryPeriodWages\":\"9000000\",\"excludedWages\":\"0\",\"bonusIncluded\":\"0.00\",\"annualLeaveAllowanceIncluded\":\"0.00\",\"averageDailyWage\":\"100000.00\",\"ordinaryDailyWage\":\"90000.00\",\"basis\":\"AVERAGE\",\"grossWon\":\"6263014\",\"issues\":[],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 3599,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "INELIGIBLE",
+    "serviceDays": 365,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": 0,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": "0",
+    "issues": [
+     {
+      "code": "HOURS_UNDER_THRESHOLD",
+      "message": "확인된 4주 평균 주 소정근로시간이 15시간 미만입니다."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"INELIGIBLE\",\"serviceDays\":365,\"totalServiceDays\":365,\"serviceExcludedDays\":0,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":\"0\",\"issues\":[{\"code\":\"HOURS_UNDER_THRESHOLD\",\"message\":\"확인된 4주 평균 주 소정근로시간이 15시간 미만입니다.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 3600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "CALCULATED",
+    "serviceDays": 365,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": 0,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": 0,
+    "averageDays": 90,
+    "ordinaryPeriodWages": "9000000",
+    "excludedWages": "0",
+    "bonusIncluded": "0.00",
+    "annualLeaveAllowanceIncluded": "0.00",
+    "averageDailyWage": "100000.00",
+    "ordinaryDailyWage": "90000.00",
+    "basis": "AVERAGE",
+    "grossWon": "3000000",
+    "issues": [],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"CALCULATED\",\"serviceDays\":365,\"totalServiceDays\":365,\"serviceExcludedDays\":0,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":0,\"averageDays\":90,\"ordinaryPeriodWages\":\"9000000\",\"excludedWages\":\"0\",\"bonusIncluded\":\"0.00\",\"annualLeaveAllowanceIncluded\":\"0.00\",\"averageDailyWage\":\"100000.00\",\"ordinaryDailyWage\":\"90000.00\",\"basis\":\"AVERAGE\",\"grossWon\":\"3000000\",\"issues\":[],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": null,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": null,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": null,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "WORK_HOURS_EVIDENCE",
+      "message": "산입할 근속기간의 약정 소정근로시간을 확인하세요."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":null,\"totalServiceDays\":365,\"serviceExcludedDays\":null,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"WORK_HOURS_EVIDENCE\",\"message\":\"산입할 근속기간의 약정 소정근로시간을 확인하세요.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": false,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": null,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": null,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "WORK_HOURS_EVIDENCE",
+      "message": "산입할 근속기간의 약정 소정근로시간을 확인하세요."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":null,\"totalServiceDays\":365,\"serviceExcludedDays\":null,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"WORK_HOURS_EVIDENCE\",\"message\":\"산입할 근속기간의 약정 소정근로시간을 확인하세요.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": null,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": null,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "SERVICE_EVIDENCE",
+      "message": "계속근로, 사유일, 중간정산 이력의 확인 근거를 입력하세요."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":null,\"totalServiceDays\":365,\"serviceExcludedDays\":null,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"SERVICE_EVIDENCE\",\"message\":\"계속근로, 사유일, 중간정산 이력의 확인 근거를 입력하세요.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "DC",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": null,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": null,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "PLAN_REVIEW",
+      "message": "확인된 일반 퇴직금제도만 계산할 수 있습니다."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":null,\"totalServiceDays\":365,\"serviceExcludedDays\":null,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"PLAN_REVIEW\",\"message\":\"확인된 일반 퇴직금제도만 계산할 수 있습니다.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "UNKNOWN",
+     "continuityConfirmed": false,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": false,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": null,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": null,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "PLAN_REVIEW",
+      "message": "확인된 일반 퇴직금제도만 계산할 수 있습니다."
+     },
+     {
+      "code": "SERVICE_EVIDENCE",
+      "message": "계속근로, 사유일, 중간정산 이력의 확인 근거를 입력하세요."
+     },
+     {
+      "code": "WORK_HOURS_EVIDENCE",
+      "message": "산입할 근속기간의 약정 소정근로시간을 확인하세요."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":null,\"totalServiceDays\":365,\"serviceExcludedDays\":null,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"PLAN_REVIEW\",\"message\":\"확인된 일반 퇴직금제도만 계산할 수 있습니다.\"},{\"code\":\"SERVICE_EVIDENCE\",\"message\":\"계속근로, 사유일, 중간정산 이력의 확인 근거를 입력하세요.\"},{\"code\":\"WORK_HOURS_EVIDENCE\",\"message\":\"산입할 근속기간의 약정 소정근로시간을 확인하세요.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-01-10",
+       "amount": "600000",
+       "evidenceRef": "금액 증빙",
+       "reason": "EMPLOYER_SHUTDOWN"
+      }
+     ],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "CALCULATED",
+    "serviceDays": 365,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": 0,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": 10,
+    "averageDays": 80,
+    "ordinaryPeriodWages": "9000000",
+    "excludedWages": "600000",
+    "bonusIncluded": "0.00",
+    "annualLeaveAllowanceIncluded": "0.00",
+    "averageDailyWage": "105000.00",
+    "ordinaryDailyWage": "90000.00",
+    "basis": "AVERAGE",
+    "grossWon": "3150000",
+    "issues": [],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"CALCULATED\",\"serviceDays\":365,\"totalServiceDays\":365,\"serviceExcludedDays\":0,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":10,\"averageDays\":80,\"ordinaryPeriodWages\":\"9000000\",\"excludedWages\":\"600000\",\"bonusIncluded\":\"0.00\",\"annualLeaveAllowanceIncluded\":\"0.00\",\"averageDailyWage\":\"105000.00\",\"ordinaryDailyWage\":\"90000.00\",\"basis\":\"AVERAGE\",\"grossWon\":\"3150000\",\"issues\":[],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-01-10",
+       "amount": "600000",
+       "evidenceRef": "금액 증빙",
+       "reason": "EMPLOYER_SHUTDOWN"
+      }
+     ],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "105000.01",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "CALCULATED",
+    "serviceDays": 365,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": 0,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": 10,
+    "averageDays": 80,
+    "ordinaryPeriodWages": "9000000",
+    "excludedWages": "600000",
+    "bonusIncluded": "0.00",
+    "annualLeaveAllowanceIncluded": "0.00",
+    "averageDailyWage": "105000.00",
+    "ordinaryDailyWage": "105000.01",
+    "basis": "ORDINARY",
+    "grossWon": "3150001",
+    "issues": [],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"CALCULATED\",\"serviceDays\":365,\"totalServiceDays\":365,\"serviceExcludedDays\":0,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":10,\"averageDays\":80,\"ordinaryPeriodWages\":\"9000000\",\"excludedWages\":\"600000\",\"bonusIncluded\":\"0.00\",\"annualLeaveAllowanceIncluded\":\"0.00\",\"averageDailyWage\":\"105000.00\",\"ordinaryDailyWage\":\"105000.01\",\"basis\":\"ORDINARY\",\"grossWon\":\"3150001\",\"issues\":[],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-01-10",
+       "amount": "9000001",
+       "evidenceRef": "금액 증빙",
+       "reason": "EMPLOYER_SHUTDOWN"
+      }
+     ],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": 365,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": 0,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "EXCLUSION_WAGES",
+      "message": "해당 구간의 제외 임금과 무급 의무이행 증빙을 다시 확인하세요."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":365,\"totalServiceDays\":365,\"serviceExcludedDays\":0,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"EXCLUSION_WAGES\",\"message\":\"해당 구간의 제외 임금과 무급 의무이행 증빙을 다시 확인하세요.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-01-10",
+       "amount": "600000",
+       "evidenceRef": "금액 증빙",
+       "reason": "UNPAID_PUBLIC_DUTY"
+      }
+     ],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": 365,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": 0,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "EXCLUSION_WAGES",
+      "message": "해당 구간의 제외 임금과 무급 의무이행 증빙을 다시 확인하세요."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":365,\"totalServiceDays\":365,\"serviceExcludedDays\":0,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"EXCLUSION_WAGES\",\"message\":\"해당 구간의 제외 임금과 무급 의무이행 증빙을 다시 확인하세요.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-01-10",
+       "amount": "600000",
+       "evidenceRef": "금액 증빙",
+       "reason": "EMPLOYER_SHUTDOWN"
+      },
+      {
+       "from": "2026-01-01",
+       "to": "2026-01-10",
+       "amount": "600000",
+       "evidenceRef": "금액 증빙",
+       "reason": "EMPLOYER_SHUTDOWN"
+      }
+     ],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": 365,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": 0,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "EXCLUSION_PERIOD",
+      "message": "겹치지 않는 제외기간을 각 임금 귀속 구간 안에서 나누어 입력하세요."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":365,\"totalServiceDays\":365,\"serviceExcludedDays\":0,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"EXCLUSION_PERIOD\",\"message\":\"겹치지 않는 제외기간을 각 임금 귀속 구간 안에서 나누어 입력하세요.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": 365,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": 0,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "WAGE_PERIOD_COVERAGE",
+      "message": "직전 3개월의 정확한 임금 귀속 구간을 날짜 누락과 중복 없이 입력하세요."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":365,\"totalServiceDays\":365,\"serviceExcludedDays\":0,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"WAGE_PERIOD_COVERAGE\",\"message\":\"직전 3개월의 정확한 임금 귀속 구간을 날짜 누락과 중복 없이 입력하세요.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      },
+      {
+       "from": "2026-04-01",
+       "to": "2026-03-31",
+       "amount": "1",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": 365,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": 0,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "WAGE_PERIOD_COVERAGE",
+      "message": "직전 3개월의 정확한 임금 귀속 구간을 날짜 누락과 중복 없이 입력하세요."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":365,\"totalServiceDays\":365,\"serviceExcludedDays\":0,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"WAGE_PERIOD_COVERAGE\",\"message\":\"직전 3개월의 정확한 임금 귀속 구간을 날짜 누락과 중복 없이 입력하세요.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": null,
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": 365,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": 0,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "ANNUAL_WAGE_EVIDENCE",
+      "message": "직전 12개월 상여금과 퇴직 전 확정 연차수당의 자료 또는 0원 근거를 입력하세요."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":365,\"totalServiceDays\":365,\"serviceExcludedDays\":0,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"ANNUAL_WAGE_EVIDENCE\",\"message\":\"직전 12개월 상여금과 퇴직 전 확정 연차수당의 자료 또는 0원 근거를 입력하세요.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": null
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": 365,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": 0,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "ORDINARY_WAGE_EVIDENCE",
+      "message": "확인된 1일 통상임금과 산정 근거를 입력하세요."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":365,\"totalServiceDays\":365,\"serviceExcludedDays\":0,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"ORDINARY_WAGE_EVIDENCE\",\"message\":\"확인된 1일 통상임금과 산정 근거를 입력하세요.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙",
+       "reason": "STATUTORY_CHILDCARE_LEAVE"
+      }
+     ],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": 365,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": 0,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "AVERAGE_WAGE_SPECIAL",
+      "message": "산입할 일수가 없어 평균임금 특례를 별도로 확인하세요."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":365,\"totalServiceDays\":365,\"serviceExcludedDays\":0,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"AVERAGE_WAGE_SPECIAL\",\"message\":\"산입할 일수가 없어 평균임금 특례를 별도로 확인하세요.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "-100",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": null,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": null,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "INVALID_EVIDENCE",
+      "message": "퇴직금의 입력 금액과 증빙 형식을 확인하세요."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":null,\"totalServiceDays\":365,\"serviceExcludedDays\":null,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"INVALID_EVIDENCE\",\"message\":\"퇴직금의 입력 금액과 증빙 형식을 확인하세요.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "0",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": 365,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": 0,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "ZERO_WAGE_EVIDENCE",
+      "message": "산입 임금이 0원입니다. 미지급 임금과 평균임금 특례를 확인하세요."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":365,\"totalServiceDays\":365,\"serviceExcludedDays\":0,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"ZERO_WAGE_EVIDENCE\",\"message\":\"산입 임금이 0원입니다. 미지급 임금과 평균임금 특례를 확인하세요.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9999999999999999",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "CALCULATED",
+    "serviceDays": 365,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": 0,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": 0,
+    "averageDays": 90,
+    "ordinaryPeriodWages": "9999999999999999",
+    "excludedWages": "0",
+    "bonusIncluded": "0.00",
+    "annualLeaveAllowanceIncluded": "0.00",
+    "averageDailyWage": "111111111111111.10",
+    "ordinaryDailyWage": "90000.00",
+    "basis": "AVERAGE",
+    "grossWon": "3333333333333333",
+    "issues": [],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"CALCULATED\",\"serviceDays\":365,\"totalServiceDays\":365,\"serviceExcludedDays\":0,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":0,\"averageDays\":90,\"ordinaryPeriodWages\":\"9999999999999999\",\"excludedWages\":\"0\",\"bonusIncluded\":\"0.00\",\"annualLeaveAllowanceIncluded\":\"0.00\",\"averageDailyWage\":\"111111111111111.10\",\"ordinaryDailyWage\":\"90000.00\",\"basis\":\"AVERAGE\",\"grossWon\":\"3333333333333333\",\"issues\":[],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2022-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-01-10",
+       "amount": "600000",
+       "evidenceRef": "금액 증빙",
+       "reason": "STATUTORY_CHILDCARE_LEAVE"
+      }
+     ],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     },
+     "serviceExclusions": [
+      {
+       "from": "2024-01-10",
+       "to": "2024-01-14",
+       "evidenceRef": "휴직",
+       "protectedPeriodExcluded": false,
+       "reason": "AGREED_PERSONAL_LEAVE",
+       "basis": "COLLECTIVE_AGREEMENT"
+      }
+     ]
+    }
+   },
+   "result": {
+    "status": "CALCULATED",
+    "serviceDays": 1456,
+    "totalServiceDays": 1461,
+    "serviceExcludedDays": 5,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": 10,
+    "averageDays": 80,
+    "ordinaryPeriodWages": "9000000",
+    "excludedWages": "600000",
+    "bonusIncluded": "0.00",
+    "annualLeaveAllowanceIncluded": "0.00",
+    "averageDailyWage": "105000.00",
+    "ordinaryDailyWage": "90000.00",
+    "basis": "AVERAGE",
+    "grossWon": "12565480",
+    "issues": [],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"CALCULATED\",\"serviceDays\":1456,\"totalServiceDays\":1461,\"serviceExcludedDays\":5,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":10,\"averageDays\":80,\"ordinaryPeriodWages\":\"9000000\",\"excludedWages\":\"600000\",\"bonusIncluded\":\"0.00\",\"annualLeaveAllowanceIncluded\":\"0.00\",\"averageDailyWage\":\"105000.00\",\"ordinaryDailyWage\":\"90000.00\",\"basis\":\"AVERAGE\",\"grossWon\":\"12565480\",\"issues\":[],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     },
+     "serviceExclusions": [
+      {
+       "from": "2025-03-31",
+       "to": "2025-04-03",
+       "evidenceRef": "휴직",
+       "protectedPeriodExcluded": false,
+       "reason": "AGREED_PERSONAL_LEAVE",
+       "basis": "COLLECTIVE_AGREEMENT"
+      }
+     ]
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": null,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": null,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "SERVICE_EXCLUSION_PERIOD",
+      "message": "겹치지 않는 계속근로 제외기간을 재직기간 안에 입력하세요."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":null,\"totalServiceDays\":365,\"serviceExcludedDays\":null,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"SERVICE_EXCLUSION_PERIOD\",\"message\":\"겹치지 않는 계속근로 제외기간을 재직기간 안에 입력하세요.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     },
+     "serviceExclusions": [
+      {
+       "from": "2026-03-30",
+       "to": "2026-04-01",
+       "evidenceRef": "휴직",
+       "protectedPeriodExcluded": false,
+       "reason": "AGREED_PERSONAL_LEAVE",
+       "basis": "COLLECTIVE_AGREEMENT"
+      }
+     ]
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": null,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": null,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "SERVICE_EXCLUSION_PERIOD",
+      "message": "겹치지 않는 계속근로 제외기간을 재직기간 안에 입력하세요."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":null,\"totalServiceDays\":365,\"serviceExcludedDays\":null,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"SERVICE_EXCLUSION_PERIOD\",\"message\":\"겹치지 않는 계속근로 제외기간을 재직기간 안에 입력하세요.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     },
+     "serviceExclusions": [
+      {
+       "from": "2025-05-01",
+       "to": "2025-05-04",
+       "evidenceRef": "휴직",
+       "protectedPeriodExcluded": false,
+       "reason": "AGREED_PERSONAL_LEAVE",
+       "basis": "COLLECTIVE_AGREEMENT"
+      },
+      {
+       "from": "2025-05-04",
+       "to": "2025-05-06",
+       "evidenceRef": "휴직",
+       "protectedPeriodExcluded": false,
+       "reason": "AGREED_PERSONAL_LEAVE",
+       "basis": "COLLECTIVE_AGREEMENT"
+      }
+     ]
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": null,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": null,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "SERVICE_EXCLUSION_PERIOD",
+      "message": "겹치지 않는 계속근로 제외기간을 재직기간 안에 입력하세요."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":null,\"totalServiceDays\":365,\"serviceExcludedDays\":null,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"SERVICE_EXCLUSION_PERIOD\",\"message\":\"겹치지 않는 계속근로 제외기간을 재직기간 안에 입력하세요.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     },
+     "serviceExclusions": [
+      {
+       "from": "2025-05-01",
+       "to": "2025-05-01",
+       "evidenceRef": "휴직",
+       "protectedPeriodExcluded": false,
+       "reason": "AGREED_PERSONAL_LEAVE",
+       "basis": "COLLECTIVE_AGREEMENT"
+      }
+     ]
+    }
+   },
+   "result": {
+    "status": "INELIGIBLE",
+    "serviceDays": 364,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": 1,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": "0",
+    "issues": [
+     {
+      "code": "SERVICE_UNDER_YEAR",
+      "message": "확인된 산입 계속근로기간이 달력 기준 1년 미만입니다."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"INELIGIBLE\",\"serviceDays\":364,\"totalServiceDays\":365,\"serviceExcludedDays\":1,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":\"0\",\"issues\":[{\"code\":\"SERVICE_UNDER_YEAR\",\"message\":\"확인된 산입 계속근로기간이 달력 기준 1년 미만입니다.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     },
+     "serviceExclusions": [
+      {
+       "from": "2025-05-01",
+       "to": "2025-05-03",
+       "evidenceRef": "휴직",
+       "protectedPeriodExcluded": true,
+       "reason": "AGREED_PERSONAL_LEAVE",
+       "basis": "COLLECTIVE_AGREEMENT"
+      }
+     ]
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": null,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": null,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "INVALID_EVIDENCE",
+      "message": "퇴직금의 입력 금액과 증빙 형식을 확인하세요."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":null,\"totalServiceDays\":365,\"serviceExcludedDays\":null,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"INVALID_EVIDENCE\",\"message\":\"퇴직금의 입력 금액과 증빙 형식을 확인하세요.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-01-10",
+       "amount": "0",
+       "evidenceRef": "금액 증빙",
+       "reason": "FAMILY_CARE"
+      }
+     ],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     }
+    }
+   },
+   "result": {
+    "status": "CALCULATED",
+    "serviceDays": 365,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": 0,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": 10,
+    "averageDays": 80,
+    "ordinaryPeriodWages": "9000000",
+    "excludedWages": "0",
+    "bonusIncluded": "0.00",
+    "annualLeaveAllowanceIncluded": "0.00",
+    "averageDailyWage": "112500.00",
+    "ordinaryDailyWage": "90000.00",
+    "basis": "AVERAGE",
+    "grossWon": "3375000",
+    "issues": [],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"CALCULATED\",\"serviceDays\":365,\"totalServiceDays\":365,\"serviceExcludedDays\":0,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":10,\"averageDays\":80,\"ordinaryPeriodWages\":\"9000000\",\"excludedWages\":\"0\",\"bonusIncluded\":\"0.00\",\"annualLeaveAllowanceIncluded\":\"0.00\",\"averageDailyWage\":\"112500.00\",\"ordinaryDailyWage\":\"90000.00\",\"basis\":\"AVERAGE\",\"grossWon\":\"3375000\",\"issues\":[],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-01-10",
+       "amount": "0",
+       "evidenceRef": "금액 증빙",
+       "reason": "FAMILY_CARE"
+      }
+     ],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     },
+     "serviceExclusions": [
+      {
+       "from": "2026-01-03",
+       "to": "2026-01-03",
+       "evidenceRef": "휴직",
+       "protectedPeriodExcluded": false,
+       "reason": "AGREED_PERSONAL_LEAVE",
+       "basis": "COLLECTIVE_AGREEMENT"
+      }
+     ]
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": null,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": null,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "SERVICE_PROTECTED_PERIOD",
+      "message": "법정 보호기간과 겹치는 구간을 계속근로기간에서 빼지 마세요."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":null,\"totalServiceDays\":365,\"serviceExcludedDays\":null,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"SERVICE_PROTECTED_PERIOD\",\"message\":\"법정 보호기간과 겹치는 구간을 계속근로기간에서 빼지 마세요.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-04-01",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-02",
+       "to": "2026-04-01",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     },
+     "serviceExclusions": [
+      {
+       "from": "2025-04-01",
+       "to": "2025-04-01",
+       "evidenceRef": "휴직",
+       "protectedPeriodExcluded": false,
+       "reason": "AGREED_PERSONAL_LEAVE",
+       "basis": "COLLECTIVE_AGREEMENT"
+      }
+     ]
+    }
+   },
+   "result": {
+    "status": "CALCULATED",
+    "serviceDays": 365,
+    "totalServiceDays": 366,
+    "serviceExcludedDays": 1,
+    "eventDate": "2026-04-02",
+    "periodStart": "2026-01-02",
+    "periodEnd": "2026-04-01",
+    "baseDays": 90,
+    "excludedDays": 0,
+    "averageDays": 90,
+    "ordinaryPeriodWages": "9000000",
+    "excludedWages": "0",
+    "bonusIncluded": "0.00",
+    "annualLeaveAllowanceIncluded": "0.00",
+    "averageDailyWage": "100000.00",
+    "ordinaryDailyWage": "90000.00",
+    "basis": "AVERAGE",
+    "grossWon": "3000000",
+    "issues": [],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"CALCULATED\",\"serviceDays\":365,\"totalServiceDays\":366,\"serviceExcludedDays\":1,\"eventDate\":\"2026-04-02\",\"periodStart\":\"2026-01-02\",\"periodEnd\":\"2026-04-01\",\"baseDays\":90,\"excludedDays\":0,\"averageDays\":90,\"ordinaryPeriodWages\":\"9000000\",\"excludedWages\":\"0\",\"bonusIncluded\":\"0.00\",\"annualLeaveAllowanceIncluded\":\"0.00\",\"averageDailyWage\":\"100000.00\",\"ordinaryDailyWage\":\"90000.00\",\"basis\":\"AVERAGE\",\"grossWon\":\"3000000\",\"issues\":[],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-04-01",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-02",
+       "to": "2026-04-01",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     },
+     "serviceExclusions": [
+      {
+       "from": "2025-05-01",
+       "to": "2025-05-01",
+       "evidenceRef": "휴직",
+       "protectedPeriodExcluded": false,
+       "reason": "AGREED_PERSONAL_LEAVE",
+       "basis": "COLLECTIVE_AGREEMENT"
+      }
+     ]
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": 365,
+    "totalServiceDays": 366,
+    "serviceExcludedDays": 1,
+    "eventDate": "2026-04-02",
+    "periodStart": "2026-01-02",
+    "periodEnd": "2026-04-01",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "SERVICE_YEAR_BOUNDARY",
+      "message": "제외기간 산입 후 365일인 분리 구간의 1년 자격을 확인하세요."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":365,\"totalServiceDays\":366,\"serviceExcludedDays\":1,\"eventDate\":\"2026-04-02\",\"periodStart\":\"2026-01-02\",\"periodEnd\":\"2026-04-01\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"SERVICE_YEAR_BOUNDARY\",\"message\":\"제외기간 산입 후 365일인 분리 구간의 1년 자격을 확인하세요.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-01-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 3600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     },
+     "serviceExclusions": [
+      {
+       "from": "2026-03-04",
+       "to": "2026-03-31",
+       "evidenceRef": "휴직",
+       "protectedPeriodExcluded": false,
+       "reason": "BELOW_15_HOURS",
+       "basis": "RETIREMENT_BENEFIT_ACT_ARTICLE_4",
+       "scheduledMinutes4Weeks": 3599
+      }
+     ]
+    }
+   },
+   "result": {
+    "status": "CALCULATED",
+    "serviceDays": 427,
+    "totalServiceDays": 455,
+    "serviceExcludedDays": 28,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": 0,
+    "averageDays": 90,
+    "ordinaryPeriodWages": "9000000",
+    "excludedWages": "0",
+    "bonusIncluded": "0.00",
+    "annualLeaveAllowanceIncluded": "0.00",
+    "averageDailyWage": "100000.00",
+    "ordinaryDailyWage": "90000.00",
+    "basis": "AVERAGE",
+    "grossWon": "3509590",
+    "issues": [],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"CALCULATED\",\"serviceDays\":427,\"totalServiceDays\":455,\"serviceExcludedDays\":28,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":0,\"averageDays\":90,\"ordinaryPeriodWages\":\"9000000\",\"excludedWages\":\"0\",\"bonusIncluded\":\"0.00\",\"annualLeaveAllowanceIncluded\":\"0.00\",\"averageDailyWage\":\"100000.00\",\"ordinaryDailyWage\":\"90000.00\",\"basis\":\"AVERAGE\",\"grossWon\":\"3509590\",\"issues\":[],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-01-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 3600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     },
+     "serviceExclusions": [
+      {
+       "from": "2026-03-03",
+       "to": "2026-03-30",
+       "evidenceRef": "휴직",
+       "protectedPeriodExcluded": false,
+       "reason": "BELOW_15_HOURS",
+       "basis": "RETIREMENT_BENEFIT_ACT_ARTICLE_4",
+       "scheduledMinutes4Weeks": 3599
+      }
+     ]
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": null,
+    "totalServiceDays": 455,
+    "serviceExcludedDays": null,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "SERVICE_EXCLUSION_HOURS_WINDOW",
+      "message": "초단시간 제외기간은 산정 사유일을 기준으로 역산한 4주 전체여야 합니다."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":null,\"totalServiceDays\":455,\"serviceExcludedDays\":null,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"SERVICE_EXCLUSION_HOURS_WINDOW\",\"message\":\"초단시간 제외기간은 산정 사유일을 기준으로 역산한 4주 전체여야 합니다.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-01-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "인사 근거",
+     "scheduledMinutes4Weeks": 3600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "금액 증빙"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "금액 증빙"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "금액 증빙"
+     },
+     "serviceExclusions": [
+      {
+       "from": "2026-03-04",
+       "to": "2026-03-31",
+       "evidenceRef": "휴직",
+       "protectedPeriodExcluded": false,
+       "reason": "BELOW_15_HOURS",
+       "basis": "RETIREMENT_BENEFIT_ACT_ARTICLE_4",
+       "scheduledMinutes4Weeks": 3600
+      }
+     ]
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": null,
+    "totalServiceDays": 455,
+    "serviceExcludedDays": null,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "INVALID_EVIDENCE",
+      "message": "퇴직금의 입력 금액과 증빙 형식을 확인하세요."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":null,\"totalServiceDays\":455,\"serviceExcludedDays\":null,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"INVALID_EVIDENCE\",\"message\":\"퇴직금의 입력 금액과 증빙 형식을 확인하세요.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  }
+ ],
+ "windows": [
+  {
+   "last": "2026-07-15",
+   "window": {
+    "eventDate": "2026-07-16",
+    "periodStart": "2026-04-16",
+    "periodEnd": "2026-07-15",
+    "baseDays": 91
+   }
+  },
+  {
+   "last": "2026-04-30",
+   "window": {
+    "eventDate": "2026-05-01",
+    "periodStart": "2026-02-01",
+    "periodEnd": "2026-04-30",
+    "baseDays": 89
+   }
+  },
+  {
+   "last": "2026-05-30",
+   "window": null
+  },
+  {
+   "last": "2024-02-29",
+   "window": {
+    "eventDate": "2024-03-01",
+    "periodStart": "2023-12-01",
+    "periodEnd": "2024-02-29",
+    "baseDays": 91
+   }
+  },
+  {
+   "last": "1900-01-01",
+   "window": null
+  },
+  {
+   "last": "9998-12-31",
+   "window": null
+  },
+  {
+   "last": "bad",
+   "window": null
+  }
+ ]
+}

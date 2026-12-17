@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT employee_no,employee_name,org_name FROM retirement_cases WHERE id=$1 AND status='CONFIRMED'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "employee_no",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "org_name",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "c5b782a89832f8f7295443f37384c5f449f79af49ceb5574096b2ae9c8f576e1"
+}
