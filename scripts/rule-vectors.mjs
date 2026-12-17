@@ -1,6 +1,6 @@
 // 화면과 서버가 함께 쓰는 계산 규칙의 입력과 TS 결과를 벡터로 만든다. Rust ax-rules의 tests/<rule>.rs가 읽는다.
 // 사용법:
-//   pnpm exec tsx scripts/rule-vectors.mjs attendance day-work national-holidays
+//   pnpm exec tsx scripts/rule-vectors.mjs attendance day-work national-holidays work-regimes
 // 규칙마다 crates/rules/tests/fixtures/<rule>.json을 쓴다. packages/core의 함수 결과를 JSON.stringify로 적는다.
 // DB, 네트워크, 비밀값을 쓰지 않는다. 입력은 tests/unit의 사례와 경계 값이다.
 import { writeFileSync } from "node:fs";
@@ -30,6 +30,13 @@ import {
   nationalHolidayDataset,
   nationalHolidays,
 } from "../packages/core/national-holidays.ts";
+import {
+  calculateWorkRegimeSettlement,
+  canResolveWorkRegimeFacts,
+  canReviewWorkRegimeFacts,
+  validateWorkRegime,
+  workRegimeMonthEnd,
+} from "../packages/core/work-regimes.ts";
 import { planFields } from "../packages/contracts/day-work.ts";
 
 const kinds = ["IN", "BREAK", "RESUME", "OUT"];
@@ -573,10 +580,367 @@ function holidays() {
   };
 }
 
+// tests/unit/work-regimes.test.ts의 계획 제한, 검토 기간, 의무시간대와 증빙 구간.
+function workRegimes() {
+  const monday = "2026-01-05";
+  const tuesday = "2026-01-06";
+  const day = (date, overrides) => ({
+    date,
+    start: "09:00",
+    end: "18:00",
+    breakStart: "12:00",
+    breakEnd: "13:00",
+    ...overrides,
+  });
+  const base = {
+    kind: "SELECTIVE_STANDARD",
+    from: "2026-01-01",
+    to: "2026-01-31",
+    workRulesRef: "가상 취업규칙",
+    agreementRef: "가상 근로자대표 합의",
+    agreementDate: "2025-12-15",
+    eligibilityConfirmed: true,
+    standardDayMinutes: 480,
+    agreedTotalMinutes: 9600,
+    days: [day(monday)],
+  };
+  const flexible = {
+    ...base,
+    kind: "FLEXIBLE_2_WEEK",
+    to: "2026-01-14",
+    standardDayMinutes: undefined,
+    agreedTotalMinutes: undefined,
+    wageProtectionRef: "가상 임금보전 근거",
+  };
+  const longDays = Array.from({ length: 4 }, (_, i) =>
+    day(shiftDay(monday, i), { start: "08:00", end: "22:00" }),
+  );
+  const week = Array.from({ length: 6 }, (_, i) => day(shiftDay(monday, i)));
+  const sixMonths = {
+    ...flexible,
+    kind: "FLEXIBLE_6_MONTH",
+    to: "2026-04-30",
+    wageProtectionMethod: "FILED",
+    days: [
+      day(monday, {
+        start: "13:00",
+        end: "23:00",
+        breakStart: "18:00",
+        breakEnd: "19:00",
+        notifiedOn: "2025-12-22",
+      }),
+      day(tuesday, { start: "09:30", notifiedOn: "2025-12-23" }),
+    ],
+  };
+  const validate = [
+    base,
+    { ...base, to: "2026-02-01" },
+    ...["2026-03-31", "2026-04-01"].map((to) => ({
+      ...base,
+      kind: "SELECTIVE_RND",
+      to,
+    })),
+    flexible,
+    { ...flexible, to: "2026-01-15" },
+    { ...flexible, kind: "FLEXIBLE_3_MONTH", to: "2026-03-31" },
+    ...["2026-03-31", "2026-06-30", "2026-07-01"].map((to) => ({
+      ...flexible,
+      kind: "FLEXIBLE_6_MONTH",
+      to,
+    })),
+    { ...flexible, days: longDays },
+    { ...flexible, kind: "FLEXIBLE_3_MONTH", days: [...longDays, week[4]] },
+    { ...flexible, from: monday, to: "2026-01-11", days: week },
+    sixMonths,
+    {
+      ...sixMonths,
+      days: [
+        sixMonths.days[0],
+        day(tuesday, { start: "10:00", notifiedOn: "2025-12-22" }),
+      ],
+    },
+    {
+      ...sixMonths,
+      wageProtectionMethod: undefined,
+      agreementDate: "2026-01-02",
+    },
+    {
+      ...base,
+      eligibilityConfirmed: false,
+      workRulesRef: null,
+      agreementRef: null,
+      standardDayMinutes: null,
+    },
+    { ...base, kind: "FLEXIBLE_2_WEEK" },
+    { ...base, agreedTotalMinutes: 10629 },
+    {
+      ...base,
+      coreWindow: { start: "08:00", end: "17:00" },
+      flexWindow: { start: "09:00", end: "17:00" },
+    },
+    {
+      ...base,
+      days: [day(tuesday, { breakEnd: null }), day(tuesday), day("2026-02-01")],
+    },
+    { ...base, days: [day(monday, { breakStart: null, breakEnd: null })] },
+  ].map((assignment) => ({
+    assignment,
+    serialized: JSON.stringify(validateWorkRegime(assignment)),
+  }));
+
+  const settle = [];
+  function check(assignment, facts, options, resolutions = []) {
+    const result = calculateWorkRegimeSettlement(assignment, facts, options);
+    settle.push({
+      assignment,
+      facts,
+      options,
+      serialized: JSON.stringify(result),
+      reviewable: canReviewWorkRegimeFacts(result),
+      resolutions: resolutions.map((input) => ({
+        input,
+        output: canResolveWorkRegimeFacts(result, input),
+      })),
+    });
+  }
+  function daily({ from, to }, updates = {}) {
+    const rows = [];
+    for (let date = from; date <= to; date = shiftDay(date, 1))
+      rows.push({
+        date,
+        actualMinutes: 0,
+        paidAbsenceMinutes: 0,
+        status: "CONFIRMED",
+        ...updates[date],
+      });
+    return rows;
+  }
+  const worked = (date, first, last, actualMinutes = 480) => ({
+    actualMinutes,
+    first: date + "T" + first + ":00+09:00",
+    last: date + "T" + last + ":00+09:00",
+  });
+  // 달력 월 경계와 합의 기산일을 기준으로 하는 검토 기간이 다르다.
+  const research = {
+    ...base,
+    kind: "SELECTIVE_RND",
+    from: "2026-01-20",
+    to: "2026-03-19",
+    days: [day("2026-01-20"), day("2026-02-20")],
+  };
+  const updates = {};
+  for (let date = research.from; date <= "2026-02-19"; date = shiftDay(date, 1))
+    updates[date] = worked(date, "09:00", "15:40", 400);
+  updates["2026-02-20"] = {
+    approvedAbsenceMinutes: 480,
+    paidAbsenceMinutes: 240,
+  };
+  check(research, daily(research, updates), { asOf: "2026-03-20" });
+  const shortened = {
+    ...flexible,
+    from: monday,
+    to: "2026-01-18",
+    days: week.slice(0, 5),
+  };
+  const firstWeek = daily(
+    { from: monday, to: "2026-01-11" },
+    Object.fromEntries(
+      shortened.days.map(({ date }, i) => [
+        date,
+        { actualMinutes: i === 4 ? 540 : 480 },
+      ]),
+    ),
+  );
+  check(shortened, firstWeek, {
+    asOf: "2026-01-12",
+    effectiveTo: "2026-01-11",
+  });
+
+  const rest = {
+    ...base,
+    kind: "SELECTIVE_RND",
+    to: "2026-02-05",
+    days: week.slice(0, 2),
+  };
+  const late = worked(monday, "12:00", "23:00");
+  const normal = worked(tuesday, "09:00", "18:00");
+  const pending = daily(rest, {
+    [monday]: late,
+    [tuesday]: normal,
+    "2026-01-07": { status: "PENDING", actualMinutes: 200 },
+  });
+  const evidence = (acceptedIssueCodes) => ({
+    acceptedIssueCodes,
+    actionMemo: "가상 조치 기록",
+    payrollReviewMemo: "가상 급여 검토",
+  });
+  const restOnly = evidence(["ACTUAL_REST"]);
+  check(rest, pending, { asOf: "2026-01-07" });
+  check(rest, pending, { asOf: "2026-02-06", changedDuringPeriod: true }, [
+    restOnly,
+  ]);
+
+  const segment = (start, end) => ({ start, end });
+  const standard = [segment(540, 720), segment(780, 1080)];
+  const window = {
+    ...rest,
+    coreWindow: { start: "11:00", end: "15:00" },
+    flexWindow: { start: "08:00", end: "22:00" },
+  };
+  const complete = daily(window, {
+    [monday]: {
+      ...late,
+      workedSegments: [segment(720, 960), segment(1140, 1380)],
+    },
+    [tuesday]: { ...normal, workedSegments: standard },
+  });
+  const both = evidence(["ACTUAL_REST", "ACTUAL_WINDOW_REVIEW"]);
+  check(window, complete, { asOf: "2026-02-06" }, [
+    both,
+    restOnly,
+    evidence([...both.acceptedIssueCodes, "PENDING_FACT"]),
+    { ...both, actionMemo: " " },
+    { ...both, payrollReviewMemo: " " },
+    evidence([...both.acceptedIssueCodes, "ACTUAL_REST"]),
+  ]);
+  check(
+    window,
+    complete.filter((f) => f.date !== "2026-01-09"),
+    { asOf: "2026-02-06" },
+    [both],
+  );
+
+  const beforeChange = daily(
+    { from: flexible.from, to: "2026-01-07" },
+    {
+      [monday]: worked(monday, "09:00", "18:00"),
+    },
+  );
+  const change = {
+    asOf: "2026-01-15",
+    effectiveTo: "2026-01-07",
+    changedDuringPeriod: true,
+  };
+  const verified = { ...change, verifiedChangeBoundary: true };
+  check(flexible, beforeChange, change);
+  check(flexible, beforeChange, verified, [evidence(["MID_PERIOD_CHANGE"])]);
+  check(
+    flexible,
+    [
+      ...beforeChange.map((f) =>
+        f.date === monday ? { ...f, first: "2026-01-04T09:00:00+09:00" } : f,
+      ),
+      {
+        date: "2026-01-08",
+        actualMinutes: 60,
+        paidAbsenceMinutes: 0,
+        status: "CONFIRMED",
+      },
+    ],
+    verified,
+  );
+
+  const core = {
+    ...base,
+    from: monday,
+    to: "2026-01-11",
+    agreedTotalMinutes: 2400,
+    coreWindow: { start: "10:00", end: "15:00" },
+  };
+  const end = { asOf: "2026-01-12" };
+  const sum = (parts) => parts.reduce((n, p) => n + p.end - p.start, 0);
+  const review = (workedSegments, approvedAbsenceSegments, overrides) =>
+    check(
+      core,
+      daily(core, {
+        [monday]: {
+          ...worked(
+            monday,
+            "09:00",
+            "18:00",
+            workedSegments ? Math.floor(sum(workedSegments)) : 480,
+          ),
+          approvedAbsenceMinutes: sum(approvedAbsenceSegments ?? []),
+          workedSegments,
+          approvedAbsenceSegments,
+          ...overrides,
+        },
+      }),
+      end,
+    );
+  review(standard, []);
+  review([segment(540, 660.25), segment(661.25, 720), standard[1]], []);
+  review([segment(540 - 1 / 120, 720), standard[1]], [], {
+    first: "2026-01-04T23:59:59.500Z",
+  });
+  review(
+    [segment(540, 570), segment(571, 660), segment(661, 720), standard[1]],
+    [segment(570, 571)],
+  );
+  const gap = (minutes) => [
+    segment(540, 660),
+    segment(660 + minutes, 720),
+    standard[1],
+  ];
+  review(gap(2), [segment(660, 661)]);
+  review(gap(2), [segment(660, 662)]);
+  review(gap(1), undefined, { approvedAbsenceMinutes: 1 });
+  review(undefined, []);
+  review(standard, undefined, { approvedAbsenceMinutes: 1 });
+  review(gap(1), [], { approvedAbsenceMinutes: 1 });
+
+  // 실제 기간의 시작과 종료가 뒤집힌 경우, 중복 실적, 초과근무와 타각 누락.
+  check(core, [], { ...end, effectiveFrom: "2026-01-12" });
+  check(shortened, [...firstWeek, firstWeek[0]], {
+    ...end,
+    effectiveTo: "2026-01-11",
+  });
+  check(
+    { ...flexible, from: monday, to: "2026-01-11" },
+    daily(core, { [monday]: { actualMinutes: 1201 } }),
+    end,
+  );
+  check(
+    { ...core, flexWindow: window.flexWindow },
+    daily(core, {
+      [monday]: { actualMinutes: 1080, paidAbsenceMinutes: 481 },
+      [tuesday]: { actualMinutes: 1020 },
+      "2026-01-07": { actualMinutes: 1021 },
+    }),
+    end,
+  );
+  check(
+    rest,
+    daily({ from: monday, to: tuesday }, { [monday]: { actualMinutes: 480 } }),
+    {
+      asOf: "2026-02-06",
+      effectiveFrom: monday,
+      effectiveTo: tuesday,
+    },
+  );
+  return {
+    validate,
+    settle,
+    monthEnd: [
+      ["2028-01-31", 1],
+      ["2026-01-15", 1],
+      ["2026-01-01", 3],
+      ["2026-01-29", 1],
+      ["2028-02-29", 12],
+      ["2026-12-31", 6],
+    ].map(([from, months]) => ({
+      from,
+      months,
+      output: workRegimeMonthEnd(from, months),
+    })),
+  };
+}
+
 const rules = {
   attendance,
   "day-work": dayWork,
   "national-holidays": holidays,
+  "work-regimes": workRegimes,
 };
 const names = process.argv.slice(2);
 if (!names.length || names.some((name) => !rules[name])) {

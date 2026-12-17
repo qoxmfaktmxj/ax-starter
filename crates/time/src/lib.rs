@@ -1,4 +1,4 @@
-//! 근태와 휴가. 타각, 팀 근태, 달력, 일별 근무와 휴가 신청을 처리한다.
+//! 근태와 휴가. 타각, 팀 근태, 달력, 일별 근무, 근로시간제와 휴가 신청을 처리한다.
 
 pub mod attendance;
 pub mod calendar;
@@ -30,5 +30,6 @@ where
     attendance::router()
         .merge(calendar::router())
         .merge(work::router())
+        .merge(regime::router())
         .merge(leave::router())
 }

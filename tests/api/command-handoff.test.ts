@@ -15,6 +15,10 @@ import { projectCommand } from "../../packages/contracts/projects";
 import { recruitmentCommand } from "../../packages/contracts/recruiting";
 import { reorganizationCommand } from "../../packages/contracts/reorganization";
 import {
+  assignWorkRegimeCommand,
+  closeWorkRegimeCommand,
+} from "../../packages/contracts/work-regimes";
+import {
   api,
   type ApiResponse,
   type Client,
@@ -2233,6 +2237,8 @@ async function atEffects(c: AtCase) {
        (select count(*) from punch_corrections where org_id in (${orgs}))::int as corrections,
        (select count(*) from punch_corrections where org_id in (${orgs}) and status='rejected')::int as rejected,
        (select count(*) from day_work_closures where org_id in (${orgs}))::int as closures,
+       (select count(*) from work_regime_assignments where org_id in (${orgs}))::int as assignments,
+       (select count(*) from work_regime_settlements where org_id in (${orgs}))::int as settlements,
        (select count(*) from leave_policies where code like $3)::int as policies,
        (select count(*) from audit_events
           where actor_id = $1 and action = $4 and outcome = 'SUCCESS')::int as audits,
@@ -2245,6 +2251,17 @@ async function atEffects(c: AtCase) {
 async function atCleanup() {
   const orgs = `select id from organizations where code like $1`;
   const like = [`${AT_TAG}-%`];
+  const regimePerson = `select e.org_id, e.id from employees e join organizations o on o.id=e.org_id
+    where o.code=$1 and e.employee_no=$2`;
+  const personKeys = [`${AT_TAG}-HOME`, regimeStaff];
+  await db.query(
+    `delete from work_regime_settlements where (org_id, employee_id) in (${regimePerson})`,
+    personKeys,
+  );
+  await db.query(
+    `delete from work_regime_assignments where (org_id, employee_id) in (${regimePerson})`,
+    personKeys,
+  );
   await db.query(
     `delete from attendance_punches where employee_id in (
        select id from employees where org_id in (${orgs}))`,
@@ -2318,7 +2335,112 @@ async function prepareWork(date: string) {
   });
   expect(result.status, JSON.stringify(result.body)).toBe(200);
 }
+const regimePath = "/api/attendance/regimes";
+const regimeStaff = AT_TAG + "-STAFF";
+let regimeWeek = 0;
+function nextRegime() {
+  const start = 1 + 7 * regimeWeek++;
+  const date = (offset: number) =>
+    new Date(Date.UTC(2024, 0, start + offset)).toISOString().slice(0, 10);
+  const from = date(0);
+  return {
+    kind: "FLEXIBLE_2_WEEK",
+    from,
+    to: date(6),
+    workRulesRef: " 인계 취업규칙 ",
+    wageProtectionRef: "인계 임금보전",
+    eligibilityConfirmed: true,
+    days: [
+      {
+        date: from,
+        start: "09:00",
+        end: "18:00",
+        breakStart: "12:00",
+        breakEnd: "13:00",
+      },
+    ],
+  };
+}
 const atCases: AtCase[] = [
+  {
+    operation: "attendance.regime.assign",
+    path: regimePath,
+    results: 1,
+    effect: "assignments",
+    prepare: async () => {
+      const assignment = nextRegime();
+      return (requestId) => ({
+        requestId,
+        employeeNo: regimeStaff,
+        assignment,
+      });
+    },
+    changed: (body) => ({
+      ...body,
+      assignment: { ...(body.assignment as object), agreementRef: null },
+    }),
+    digest: (body) => sha256(assignWorkRegimeCommand.parse(body)),
+    reused: commandReused,
+  },
+  {
+    operation: "attendance.regime.close",
+    path: regimePath + "/settlements",
+    results: 1,
+    effect: "settlements",
+    prepare: async () => {
+      const assignment = nextRegime();
+      const next = api.via("next", atClient);
+      const saved = await next.request("POST", regimePath, {
+        requestId: randomUUID(),
+        employeeNo: regimeStaff,
+        assignment,
+      });
+      expect(saved.status, JSON.stringify(saved.body)).toBe(200);
+      const { id: assignmentId } = created.parse(saved.body);
+      await db.query(
+        `insert into attendance_punches (request_id,employee_id,org_id,actor_id,kind,at)
+        select gen_random_uuid(),employee_id,org_id,$2,p.kind,($3::date+p.clock) at time zone 'Asia/Seoul'
+        from work_regime_assignments cross join (values ('IN',time '09:00:00.500'),('BREAK',time '12:00'),('RESUME',time '13:00'),('OUT',time '18:00:00.500')) p(kind,clock)
+        where id=$1`,
+        [assignmentId, atActor, assignment.from],
+      );
+      // DB가 발급한 배정 ID와 밀리초가 포함된 같은 타각으로 두 서버의 정산 버전을 대조한다.
+      const query =
+        regimePath +
+        "?" +
+        new URLSearchParams({
+          employeeNo: regimeStaff,
+          date: assignment.from,
+        });
+      const seen = await next.request("GET", query);
+      expect(seen.status).toBe(200);
+      if (onRust(regimePath)) {
+        const other = await api.via("rust", atClient).request("GET", query);
+        expect(other.status).toBe(200);
+        expect(other.body).toEqual(seen.body);
+      }
+      const {
+        review: { version },
+      } = z
+        .object({
+          review: z.object({
+            canClose: z.literal(true),
+            assignmentId: z.literal(assignmentId),
+            version: z.string().length(64),
+          }),
+        })
+        .parse(seen.body);
+      return (requestId) => ({
+        requestId,
+        employeeNo: regimeStaff,
+        assignmentId,
+        version,
+      });
+    },
+    changed: (body) => ({ ...body, version: "0".repeat(64) }),
+    digest: (body) => sha256(closeWorkRegimeCommand.parse(body)),
+    reused: commandReused,
+  },
   {
     operation: "attendance.calendar.save",
     path: "/api/attendance/calendar",

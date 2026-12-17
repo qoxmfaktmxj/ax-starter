@@ -434,6 +434,241 @@
         "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
     },
+    "/api/attendance/regimes": {
+      "get": {
+        "tags": ["attendance"],
+        "operationId": "attendanceReadRegimes",
+        "parameters": [
+          {
+            "name": "employeeNo",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "date" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/WorkRegimeWorkspace" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["attendance"],
+        "operationId": "attendanceAssignRegime",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignWorkRegimeCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/WorkRegimeResult" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/attendance/regimes/settlements": {
+      "post": {
+        "tags": ["attendance"],
+        "operationId": "attendanceCloseRegime",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseWorkRegimeCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/WorkRegimeResult" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/attendance/team": {
       "get": {
         "tags": ["attendance"],
@@ -3655,6 +3890,15 @@
           "message": { "type": "string" }
         }
       },
+      "AssignWorkRegimeCommand": {
+        "type": "object",
+        "required": ["requestId", "employeeNo", "assignment"],
+        "properties": {
+          "assignment": { "$ref": "#/components/schemas/WorkRegimeAssignment" },
+          "employeeNo": { "type": "string", "maxLength": 20, "minLength": 1 },
+          "requestId": { "type": "string", "format": "uuid" }
+        }
+      },
       "AttendanceState": {
         "type": "string",
         "enum": ["off", "working", "break"]
@@ -3896,6 +4140,19 @@
           { "$ref": "#/components/schemas/ChatRoomView" },
           { "$ref": "#/components/schemas/ChatRetentionView" }
         ]
+      },
+      "CloseWorkRegimeCommand": {
+        "type": "object",
+        "required": ["requestId", "employeeNo", "assignmentId", "version"],
+        "properties": {
+          "assignmentId": { "type": "string", "format": "uuid" },
+          "employeeNo": { "type": "string", "maxLength": 20, "minLength": 1 },
+          "requestId": { "type": "string", "format": "uuid" },
+          "reviewResolution": {
+            "$ref": "#/components/schemas/WorkRegimeReviewResolution"
+          },
+          "version": { "type": "string", "maxLength": 64, "minLength": 64 }
+        }
       },
       "Corporation": {
         "type": "object",
@@ -6764,6 +7021,45 @@
           "kind": { "$ref": "#/components/schemas/PunchKind" }
         }
       },
+      "WorkRegimeAssignment": {
+        "type": "object",
+        "required": ["kind", "from", "to", "eligibilityConfirmed", "days"],
+        "properties": {
+          "agreedTotalMinutes": {
+            "type": ["integer", "null"],
+            "format": "int64"
+          },
+          "agreementDate": { "type": ["string", "null"] },
+          "agreementRef": { "type": ["string", "null"] },
+          "coreWindow": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/WorkRegimeWindow" }
+            ]
+          },
+          "days": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/WorkRegimePlanDay" }
+          },
+          "eligibilityConfirmed": { "type": "boolean" },
+          "flexWindow": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/WorkRegimeWindow" }
+            ]
+          },
+          "from": { "type": "string" },
+          "kind": { "type": "string" },
+          "standardDayMinutes": {
+            "type": ["integer", "null"],
+            "format": "int64"
+          },
+          "to": { "type": "string" },
+          "wageProtectionMethod": { "type": ["string", "null"] },
+          "wageProtectionRef": { "type": ["string", "null"] },
+          "workRulesRef": { "type": ["string", "null"] }
+        }
+      },
       "WorkRegimeDay": {
         "type": "object",
         "required": ["assignmentId", "kind"],
@@ -6771,6 +7067,259 @@
           "assignmentId": { "type": "string" },
           "kind": { "type": "string" },
           "standardDayMinutes": { "type": "integer", "format": "int64" }
+        }
+      },
+      "WorkRegimeEvidenceSegment": {
+        "type": "object",
+        "required": ["start", "end"],
+        "properties": {
+          "end": { "type": "number", "format": "double" },
+          "start": { "type": "number", "format": "double" }
+        }
+      },
+      "WorkRegimeFact": {
+        "type": "object",
+        "required": ["date", "actualMinutes", "paidAbsenceMinutes", "status"],
+        "properties": {
+          "actualMinutes": { "type": "integer", "format": "int64" },
+          "approvedAbsenceMinutes": { "type": "integer", "format": "int64" },
+          "approvedAbsenceSegments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkRegimeEvidenceSegment"
+            }
+          },
+          "date": { "type": "string" },
+          "first": { "type": ["string", "null"] },
+          "last": { "type": ["string", "null"] },
+          "paidAbsenceMinutes": { "type": "integer", "format": "int64" },
+          "status": { "type": "string" },
+          "workedSegments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkRegimeEvidenceSegment"
+            }
+          }
+        }
+      },
+      "WorkRegimeIssue": {
+        "type": "object",
+        "required": ["code", "message", "severity"],
+        "properties": {
+          "code": { "type": "string" },
+          "date": { "type": "string" },
+          "message": { "type": "string" },
+          "severity": { "type": "string" },
+          "uncoveredWindows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkRegimeEvidenceSegment"
+            }
+          }
+        }
+      },
+      "WorkRegimePlanDay": {
+        "type": "object",
+        "required": ["date", "start", "end"],
+        "properties": {
+          "breakEnd": { "type": ["string", "null"] },
+          "breakStart": { "type": ["string", "null"] },
+          "date": { "type": "string" },
+          "end": { "type": "string" },
+          "notifiedOn": { "type": ["string", "null"] },
+          "start": { "type": "string" }
+        }
+      },
+      "WorkRegimeResult": {
+        "type": "object",
+        "required": ["id"],
+        "properties": { "id": { "type": "string", "format": "uuid" } }
+      },
+      "WorkRegimeReview": {
+        "allOf": [
+          { "$ref": "#/components/schemas/WorkRegimeSettlement" },
+          {
+            "type": "object",
+            "required": [
+              "assignmentId",
+              "from",
+              "to",
+              "version",
+              "closedAt",
+              "facts",
+              "canClose",
+              "canCloseWithReview"
+            ],
+            "properties": {
+              "assignmentId": { "type": "string", "format": "uuid" },
+              "canClose": { "type": "boolean" },
+              "canCloseWithReview": { "type": "boolean" },
+              "closedAt": { "type": ["string", "null"], "format": "date-time" },
+              "facts": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/WorkRegimeFact" }
+              },
+              "from": { "type": "string", "format": "date" },
+              "reviewResolution": {
+                "$ref": "#/components/schemas/WorkRegimeReviewResolution"
+              },
+              "to": { "type": "string", "format": "date" },
+              "version": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "WorkRegimeReviewResolution": {
+        "type": "object",
+        "required": ["acceptedIssueCodes", "actionMemo", "payrollReviewMemo"],
+        "properties": {
+          "acceptedIssueCodes": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "actionMemo": { "type": "string" },
+          "payrollReviewMemo": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "WorkRegimeRow": {
+        "type": "object",
+        "required": ["id", "assignment"],
+        "properties": {
+          "assignment": { "$ref": "#/components/schemas/WorkRegimeAssignment" },
+          "id": { "type": "string", "format": "uuid" }
+        }
+      },
+      "WorkRegimeSettlement": {
+        "allOf": [
+          { "$ref": "#/components/schemas/WorkRegimeTotals" },
+          {
+            "type": "object",
+            "required": [
+              "kind",
+              "status",
+              "effectiveFrom",
+              "effectiveTo",
+              "agreedTotalMinutes",
+              "agreedWorkExcessMinutes",
+              "shortEmployment",
+              "periodMonths",
+              "monthlyReviews",
+              "issues",
+              "reviewableIssueCodes",
+              "blockingIssueCodes"
+            ],
+            "properties": {
+              "agreedTotalMinutes": {
+                "type": ["integer", "null"],
+                "format": "int64"
+              },
+              "agreedWorkExcessMinutes": {
+                "type": ["integer", "null"],
+                "format": "int64"
+              },
+              "blockingIssueCodes": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "effectiveFrom": { "type": "string" },
+              "effectiveTo": { "type": "string" },
+              "issues": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/WorkRegimeIssue" }
+              },
+              "kind": { "type": "string" },
+              "monthlyReviews": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/WorkRegimeSlice" }
+              },
+              "periodMonths": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/WorkRegimeSlice" }
+              },
+              "reviewableIssueCodes": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "shortEmployment": { "type": "boolean" },
+              "status": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "WorkRegimeSlice": {
+        "allOf": [
+          { "$ref": "#/components/schemas/WorkRegimeTotals" },
+          {
+            "type": "object",
+            "required": ["complete", "from", "to"],
+            "properties": {
+              "complete": { "type": "boolean" },
+              "from": { "type": "string" },
+              "month": { "type": "string" },
+              "to": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "WorkRegimeTotals": {
+        "type": "object",
+        "required": [
+          "plannedMinutes",
+          "actualMinutes",
+          "paidAbsenceMinutes",
+          "approvedAbsenceMinutes",
+          "creditedMinutes",
+          "plannedDayExcessMinutes",
+          "referenceMinutes",
+          "referenceExcessMinutes"
+        ],
+        "properties": {
+          "actualMinutes": { "type": "integer", "format": "int64" },
+          "approvedAbsenceMinutes": { "type": "integer", "format": "int64" },
+          "creditedMinutes": { "type": "integer", "format": "int64" },
+          "paidAbsenceMinutes": { "type": "integer", "format": "int64" },
+          "plannedDayExcessMinutes": { "type": "integer", "format": "int64" },
+          "plannedMinutes": { "type": "integer", "format": "int64" },
+          "referenceExcessMinutes": { "type": "integer", "format": "int64" },
+          "referenceMinutes": { "type": "integer", "format": "int64" }
+        }
+      },
+      "WorkRegimeWindow": {
+        "type": "object",
+        "required": ["start", "end"],
+        "properties": {
+          "end": { "type": "string" },
+          "start": { "type": "string" }
+        }
+      },
+      "WorkRegimeWorkspace": {
+        "type": "object",
+        "required": [
+          "employeeNo",
+          "name",
+          "today",
+          "canManage",
+          "self",
+          "assignments",
+          "review"
+        ],
+        "properties": {
+          "assignments": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/WorkRegimeRow" }
+          },
+          "canManage": { "type": "boolean" },
+          "employeeNo": { "type": "string" },
+          "name": { "type": "string" },
+          "review": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/WorkRegimeReview" }
+            ]
+          },
+          "self": { "type": "boolean" },
+          "today": { "type": "string", "format": "date" }
         }
       },
       "WorkResult": {

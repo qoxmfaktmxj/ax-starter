@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT effective_date::text AS \"day!\" FROM hr_appointments\n           WHERE employee_id = $1 AND after_assignment->>'orgId' = $2 AND before_assignment->>'orgId' <> $2\n           ORDER BY effective_date DESC LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "day!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "0ee93b43d453e869ef6632b38ec4094821cdec6fa52ffb136c811f4ab64ec850"
+}

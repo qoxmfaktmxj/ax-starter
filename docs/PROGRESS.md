@@ -1814,3 +1814,21 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - `cargo test --workspace --locked` 357건, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `pnpm check` 통과. `pnpm test`가 표시한 170개 파일 1,241건은 다른 worktree 4개의 시험을 포함한다. `pnpm exec vitest run tests/unit --exclude '**/.claude/worktrees/**'`로 현재 작업 폴더만 34개 파일 251건 통과했다.
 - `ax-t52-suite-9bf16a`에서 최종 이미지로 `pnpm test:api` 전체 28개 파일 386건 통과. 작업 전용 Compose 프로젝트 3개의 자원과 이름을 확인한 뒤 각각 `down --volumes --remove-orphans`를 실행했다. 참조 컨테이너가 없는 전용 이미지 12개를 제거했다. 다른 프로젝트는 보존했다.
 - 독립 리뷰에서 지적한 UTF-16 오류와 관리자 조회 시험을 보완하고 재검토했다. `git diff --cached --check` 통과. Phase 5 전체 Web, Devices, P1 검사는 이번 Task에서 실행하지 않았다.
+
+## 2026-12-17 Task 5.3 근로시간제
+
+- 성공 기준은 조회, 배정, 정산이 TS와 같은 권한, 조직/기간 범위, 판정, 정산 버전, 요청 ID 멱등성과 감사 결과를 내는 것이다. 근태와 급여 HTTP 기준선, 교차 재전송, 규칙 벡터, Caddy 전환과 복귀, 관련 e2e와 전체 회귀로 검증한다.
+- `45fb29a` 기준 격리 Compose `ax-t53-http-91fc62`에서 `pnpm test:integration` 63개 파일 161건 통과. 전환 전 Rust 직접 호출은 조회, 배정, 정산 3개 모두 404였다.
+- `pnpm test:api tests/api/work-regimes.test.ts tests/api/work-regime-payroll.test.ts` Next 기준선 10건 통과. Next 반복 실행의 기록을 `scripts/api-diff.mjs`로 대조해 88건, 43건 일치. 미확정 정산 응답의 원래 배정, 일별 근거와 계산 결과로 version 18건을 다시 계산해 확인했다. 배정으로 발급한 ID는 재전송, 감사와 저장 결과 비교를 마친 후 해당 시험의 조회와 마감에서만 고정했다.
+- `pnpm test:api tests/api/command-handoff.test.ts -t attendance.regime` Next 단독 2건 통과. 실제 발급 ID를 사용하고, 타각에 500밀리초를 포함했다. `pnpm exec tsx -e`로 현재 TS 계약과 attendance 명령 벡터의 직렬화 및 해시를 비교해 배정 26건, 정산 3건 일치.
+- 독립 검토에서 초가 없는 과거 마감 시각을 Rust가 거부하는 차이를 발견했다. `cargo test --locked -p ax-rules --test attendance minute_precision_in_legacy_settlements_matches_js_dates`에서 실패를 재현했고 명시적 시간대가 붙은 분 단위 ISO 시각 처리를 보완한 뒤 `cargo test -p ax-rules --locked --test attendance` 7건 통과. 마감의 새 구간 시험도 추가했다.
+- 근로시간제 규칙, 조회, 배정과 정산을 Rust로 이관했다. 조회와 변경에서 현재 행 범위와 사원 연결을 다시 확인하고, 검토 메모는 관리 권한이 있는 타인에게만 제공한다. 마감 당시의 원본 구간, 승인 휴가와 유급 부재를 구분했다. 정산 버전은 DB의 배정 JSON과 일별 근거의 키 순서를 유지한다.
+- `pnpm exec tsx scripts/rule-vectors.mjs work-regimes`, `cargo test --locked -p ax-rules --test work_regimes`로 월말 6건, 배정 검증 22건, 정산 24건, 검토 조치 9건을 대조했다. 이슈 코드 37종을 포함한다. `pnpm exec tsx scripts/command-vectors.mjs attendance`로 단독 생성한 벡터와 기존 벡터 모두 `cargo test --locked -p ax-time --lib regime::dto::tests::hashes_match_ts_call_sites`에서 29개 입력의 바이트와 해시가 일치했다. 단독 생성 시 달라진 일련번호는 기존 fixture로 복원했다.
+- `ax-t53-sqlx-f6b24a`의 test-db에서 `pnpm migrate`, `cargo sqlx prepare --workspace -- --all-targets`(신규 쿼리 17개), `pnpm api:generate` 통과. OpenAPI에 경로 2개, operation 3개, 스키마 16개를 추가했고 기존 경로와 스키마 변경, 누락 참조는 없었다.
+- `cargo test --locked -p ax-time -p ax-rules`, `cargo test --workspace --locked` 367건, `SQLX_OFFLINE=true`로 `cargo check --locked --offline --workspace --all-targets`, `pnpm check`, `node scripts/lock-inventory.mjs`, `node scripts/caddy-order.mjs` 통과. `pnpm test` 170개 파일 1,241건은 다른 worktree 4개를 포함한다. `pnpm exec vitest run tests/unit --exclude '**/.claude/worktrees/**'`로 현재 폴더의 34개 파일 251건 통과를 확인했다.
+- `ax-t53-http-91fc62`에서 Rust 직접, Caddy 전환 후, Next 복귀에서 근무제/급여 연계 HTTP 10건씩 통과. `pnpm api:diff work-regimes` 88건, `pnpm api:diff work-regime-payroll` 43건 일치. 직접 비교와 Caddy 양쪽 비교의 기록 위치는 `output/ax-t53-http-91fc62/suite/task53`, `suite/caddy-pair`다. 비교 스크립트는 바꾸지 않았다.
+- 전환 후 `pnpm test:api tests/api/command-handoff.test.ts -t attendance.regime` 6건 통과. 배정과 정산 각각 Next와 Rust에 동일 요청을 동시에 20회 보냈고, 실제 배정 ID와 밀리초 타각으로 두 서버의 미리보기와 버전을 대조했다. 명령과 감사의 요청 계정, 업무 행 수, 월마감 직후 이전 버전의 409와 새 버전의 확정을 확인했다.
+- Rust로 다시 전환해 격리 스택의 Node fetch로 근태 5개 요청은 rust, 연차 발생과 사용촉진은 next, 미인증 401과 private, no-store를 확인했다. 신규 POST 두 경로는 교차 출처 403, 잘못된 콘텐츠 형식 422, 미인증 401을 확인했다.
+- `pnpm e2e tests/e2e/work-regimes.spec.ts` Chromium 3건 통과. `pnpm e2e tests/e2e/day-work.spec.ts tests/e2e/work-calendar.spec.ts tests/e2e/leave.spec.ts tests/e2e/overnight-shift.spec.ts tests/e2e/attendance.spec.ts` 6건 통과.
+- `ax-t53-suite-d8f416`에서 최종 이미지로 `pnpm test:api` 전체 30개 파일 402건 통과. 독립 검토에서 지적한 과거 시각 처리, 시험의 계정 대조, 사원/조직별 정리 범위와 구버전 오류 검증을 보완했다. 재검토에서 미해결 Critical/Important는 없었다.
+- 격리 Compose 3개의 프로젝트와 자원 이름을 확인하고 각각 `down --volumes --remove-orphans`로 정리했다. 컨테이너 참조가 없는 전용 이미지 12개도 제거하고 잔여 자원이 없음을 확인했다. `git diff --cached --check` 통과. Phase 5 전체 Web, Devices와 P1은 이번 Task에서 실행하지 않았다.

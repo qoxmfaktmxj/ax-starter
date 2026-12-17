@@ -46,6 +46,19 @@ fn at(minutes: i64) -> i64 {
 }
 
 #[test]
+fn minute_precision_in_legacy_settlements_matches_js_dates() {
+    assert_eq!(
+        parse_instant("2025-11-03T09:00+09:00"),
+        parse_instant("2025-11-03T00:00:00Z")
+    );
+    assert_eq!(
+        parse_instant("2025-11-03T00:00Z"),
+        parse_instant("2025-11-03T00:00:00Z")
+    );
+    assert_eq!(parse_instant("2025-11-03T00:60Z"), None);
+}
+
+#[test]
 fn breaks_are_excluded_and_reentry_is_summed() {
     use PunchKind::{Break, In, Out, Resume};
     let events = [

@@ -1,0 +1,53 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, org_id, name, employee_no, hire_date::text AS \"hire_date!\", retired_on::text AS retired_on\n               FROM employees WHERE deleted_at IS NULL AND employee_no = $1\n               AND ($2::uuid IS NULL OR org_id = $2) FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "employee_no",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "hire_date!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "retired_on",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "4fd9bf5dfa01bed155ed3e0ea96a9f88057401b6401648c3e3e9d181a59e4c5c"
+}

@@ -52,6 +52,38 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/attendance/regimes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["attendanceReadRegimes"];
+    put?: never;
+    post: operations["attendanceAssignRegime"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/attendance/regimes/settlements": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["attendanceCloseRegime"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/attendance/team": {
     parameters: {
       query?: never;
@@ -624,6 +656,12 @@ export interface components {
       issues?: unknown[] | null;
       message: string;
     };
+    AssignWorkRegimeCommand: {
+      assignment: components["schemas"]["WorkRegimeAssignment"];
+      employeeNo: string;
+      /** Format: uuid */
+      requestId: string;
+    };
     /** @enum {string} */
     AttendanceState: "off" | "working" | "break";
     AuditEvent: {
@@ -776,6 +814,15 @@ export interface components {
       | components["schemas"]["ChatPeopleView"]
       | components["schemas"]["ChatRoomView"]
       | components["schemas"]["ChatRetentionView"];
+    CloseWorkRegimeCommand: {
+      /** Format: uuid */
+      assignmentId: string;
+      employeeNo: string;
+      /** Format: uuid */
+      requestId: string;
+      reviewResolution?: components["schemas"]["WorkRegimeReviewResolution"];
+      version: string;
+    };
     Corporation: {
       businessNumber?: string | null;
       code: string;
@@ -2451,11 +2498,147 @@ export interface components {
       corrected: boolean;
       kind: components["schemas"]["PunchKind"];
     };
+    WorkRegimeAssignment: {
+      /** Format: int64 */
+      agreedTotalMinutes?: number | null;
+      agreementDate?: string | null;
+      agreementRef?: string | null;
+      coreWindow?: null | components["schemas"]["WorkRegimeWindow"];
+      days: components["schemas"]["WorkRegimePlanDay"][];
+      eligibilityConfirmed: boolean;
+      flexWindow?: null | components["schemas"]["WorkRegimeWindow"];
+      from: string;
+      kind: string;
+      /** Format: int64 */
+      standardDayMinutes?: number | null;
+      to: string;
+      wageProtectionMethod?: string | null;
+      wageProtectionRef?: string | null;
+      workRulesRef?: string | null;
+    };
     WorkRegimeDay: {
       assignmentId: string;
       kind: string;
       /** Format: int64 */
       standardDayMinutes?: number;
+    };
+    WorkRegimeEvidenceSegment: {
+      /** Format: double */
+      end: number;
+      /** Format: double */
+      start: number;
+    };
+    WorkRegimeFact: {
+      /** Format: int64 */
+      actualMinutes: number;
+      /** Format: int64 */
+      approvedAbsenceMinutes?: number;
+      approvedAbsenceSegments?: components["schemas"]["WorkRegimeEvidenceSegment"][];
+      date: string;
+      first?: string | null;
+      last?: string | null;
+      /** Format: int64 */
+      paidAbsenceMinutes: number;
+      status: string;
+      workedSegments?: components["schemas"]["WorkRegimeEvidenceSegment"][];
+    };
+    WorkRegimeIssue: {
+      code: string;
+      date?: string;
+      message: string;
+      severity: string;
+      uncoveredWindows?: components["schemas"]["WorkRegimeEvidenceSegment"][];
+    };
+    WorkRegimePlanDay: {
+      breakEnd?: string | null;
+      breakStart?: string | null;
+      date: string;
+      end: string;
+      notifiedOn?: string | null;
+      start: string;
+    };
+    WorkRegimeResult: {
+      /** Format: uuid */
+      id: string;
+    };
+    WorkRegimeReview: components["schemas"]["WorkRegimeSettlement"] & {
+      /** Format: uuid */
+      assignmentId: string;
+      canClose: boolean;
+      canCloseWithReview: boolean;
+      /** Format: date-time */
+      closedAt: string | null;
+      facts: components["schemas"]["WorkRegimeFact"][];
+      /** Format: date */
+      from: string;
+      reviewResolution?: components["schemas"]["WorkRegimeReviewResolution"];
+      /** Format: date */
+      to: string;
+      version: string;
+    };
+    WorkRegimeReviewResolution: {
+      acceptedIssueCodes: string[];
+      actionMemo: string;
+      payrollReviewMemo: string;
+    };
+    WorkRegimeRow: {
+      assignment: components["schemas"]["WorkRegimeAssignment"];
+      /** Format: uuid */
+      id: string;
+    };
+    WorkRegimeSettlement: components["schemas"]["WorkRegimeTotals"] & {
+      /** Format: int64 */
+      agreedTotalMinutes: number | null;
+      /** Format: int64 */
+      agreedWorkExcessMinutes: number | null;
+      blockingIssueCodes: string[];
+      effectiveFrom: string;
+      effectiveTo: string;
+      issues: components["schemas"]["WorkRegimeIssue"][];
+      kind: string;
+      monthlyReviews: components["schemas"]["WorkRegimeSlice"][];
+      periodMonths: components["schemas"]["WorkRegimeSlice"][];
+      reviewableIssueCodes: string[];
+      shortEmployment: boolean;
+      status: string;
+    };
+    WorkRegimeSlice: components["schemas"]["WorkRegimeTotals"] & {
+      complete: boolean;
+      from: string;
+      month?: string;
+      to: string;
+    };
+    WorkRegimeTotals: {
+      /** Format: int64 */
+      actualMinutes: number;
+      /** Format: int64 */
+      approvedAbsenceMinutes: number;
+      /** Format: int64 */
+      creditedMinutes: number;
+      /** Format: int64 */
+      paidAbsenceMinutes: number;
+      /** Format: int64 */
+      plannedDayExcessMinutes: number;
+      /** Format: int64 */
+      plannedMinutes: number;
+      /** Format: int64 */
+      referenceExcessMinutes: number;
+      /** Format: int64 */
+      referenceMinutes: number;
+    };
+    WorkRegimeWindow: {
+      end: string;
+      start: string;
+    };
+    WorkRegimeWorkspace: {
+      assignments: components["schemas"]["WorkRegimeRow"][];
+      canManage: boolean;
+      employeeNo: string;
+      name: string;
+      review: null | components["schemas"]["WorkRegimeReview"];
+      self: boolean;
+      /** Format: date */
+      today: string;
     };
     WorkResult: {
       ok: boolean;
@@ -2861,6 +3044,226 @@ export interface operations {
         };
         content: {
           "application/json": unknown;
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  attendanceReadRegimes: {
+    parameters: {
+      query?: {
+        employeeNo?: string;
+        date?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WorkRegimeWorkspace"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  attendanceAssignRegime: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AssignWorkRegimeCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WorkRegimeResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  attendanceCloseRegime: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CloseWorkRegimeCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WorkRegimeResult"];
         };
       };
       401: {

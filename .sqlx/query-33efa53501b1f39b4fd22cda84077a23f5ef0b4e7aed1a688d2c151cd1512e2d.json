@@ -1,0 +1,47 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, org_id, starts_on::text AS \"start!\", ends_on::text AS \"end!\", assignment\n           FROM work_regime_assignments WHERE employee_id = $1 AND ($2::uuid IS NULL OR org_id = $2)\n           ORDER BY starts_on DESC, id DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "start!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "end!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "assignment",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null,
+      false
+    ]
+  },
+  "hash": "33efa53501b1f39b4fd22cda84077a23f5ef0b4e7aed1a688d2c151cd1512e2d"
+}

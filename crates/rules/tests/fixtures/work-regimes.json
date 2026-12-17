@@ -1,0 +1,3909 @@
+{
+ "source": "scripts/rule-vectors.mjs work-regimes",
+ "validate": [
+  {
+   "assignment": {
+    "kind": "SELECTIVE_STANDARD",
+    "from": "2026-01-01",
+    "to": "2026-01-31",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 9600,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ]
+   },
+   "serialized": "[]"
+  },
+  {
+   "assignment": {
+    "kind": "SELECTIVE_STANDARD",
+    "from": "2026-01-01",
+    "to": "2026-02-01",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 9600,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ]
+   },
+   "serialized": "[{\"code\":\"PERIOD_LIMIT\",\"message\":\"선택한 근무제의 정산기간 또는 단위기간을 초과하거나 충족하지 못했습니다.\",\"severity\":\"BLOCKING\"}]"
+  },
+  {
+   "assignment": {
+    "kind": "SELECTIVE_RND",
+    "from": "2026-01-01",
+    "to": "2026-03-31",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 9600,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ]
+   },
+   "serialized": "[]"
+  },
+  {
+   "assignment": {
+    "kind": "SELECTIVE_RND",
+    "from": "2026-01-01",
+    "to": "2026-04-01",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 9600,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ]
+   },
+   "serialized": "[{\"code\":\"PERIOD_LIMIT\",\"message\":\"선택한 근무제의 정산기간 또는 단위기간을 초과하거나 충족하지 못했습니다.\",\"severity\":\"BLOCKING\"}]"
+  },
+  {
+   "assignment": {
+    "kind": "FLEXIBLE_2_WEEK",
+    "from": "2026-01-01",
+    "to": "2026-01-14",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "wageProtectionRef": "가상 임금보전 근거"
+   },
+   "serialized": "[]"
+  },
+  {
+   "assignment": {
+    "kind": "FLEXIBLE_2_WEEK",
+    "from": "2026-01-01",
+    "to": "2026-01-15",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "wageProtectionRef": "가상 임금보전 근거"
+   },
+   "serialized": "[{\"code\":\"PERIOD_LIMIT\",\"message\":\"선택한 근무제의 정산기간 또는 단위기간을 초과하거나 충족하지 못했습니다.\",\"severity\":\"BLOCKING\"}]"
+  },
+  {
+   "assignment": {
+    "kind": "FLEXIBLE_3_MONTH",
+    "from": "2026-01-01",
+    "to": "2026-03-31",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "wageProtectionRef": "가상 임금보전 근거"
+   },
+   "serialized": "[]"
+  },
+  {
+   "assignment": {
+    "kind": "FLEXIBLE_6_MONTH",
+    "from": "2026-01-01",
+    "to": "2026-03-31",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "wageProtectionRef": "가상 임금보전 근거"
+   },
+   "serialized": "[{\"code\":\"PERIOD_LIMIT\",\"message\":\"선택한 근무제의 정산기간 또는 단위기간을 초과하거나 충족하지 못했습니다.\",\"severity\":\"BLOCKING\"},{\"code\":\"WAGE_PROTECTION_REQUIRED\",\"message\":\"임금보전 근거와 필요한 이행 방식을 입력하세요.\",\"severity\":\"BLOCKING\"},{\"code\":\"NOTICE_REQUIRED\",\"message\":\"해당 주의 첫 근무일 2주 전까지의 일별 근무 통보 근거가 필요합니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-05\"}]"
+  },
+  {
+   "assignment": {
+    "kind": "FLEXIBLE_6_MONTH",
+    "from": "2026-01-01",
+    "to": "2026-06-30",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "wageProtectionRef": "가상 임금보전 근거"
+   },
+   "serialized": "[{\"code\":\"WAGE_PROTECTION_REQUIRED\",\"message\":\"임금보전 근거와 필요한 이행 방식을 입력하세요.\",\"severity\":\"BLOCKING\"},{\"code\":\"NOTICE_REQUIRED\",\"message\":\"해당 주의 첫 근무일 2주 전까지의 일별 근무 통보 근거가 필요합니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-05\"}]"
+  },
+  {
+   "assignment": {
+    "kind": "FLEXIBLE_6_MONTH",
+    "from": "2026-01-01",
+    "to": "2026-07-01",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "wageProtectionRef": "가상 임금보전 근거"
+   },
+   "serialized": "[{\"code\":\"PERIOD_LIMIT\",\"message\":\"선택한 근무제의 정산기간 또는 단위기간을 초과하거나 충족하지 못했습니다.\",\"severity\":\"BLOCKING\"},{\"code\":\"WAGE_PROTECTION_REQUIRED\",\"message\":\"임금보전 근거와 필요한 이행 방식을 입력하세요.\",\"severity\":\"BLOCKING\"},{\"code\":\"NOTICE_REQUIRED\",\"message\":\"해당 주의 첫 근무일 2주 전까지의 일별 근무 통보 근거가 필요합니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-05\"}]"
+  },
+  {
+   "assignment": {
+    "kind": "FLEXIBLE_2_WEEK",
+    "from": "2026-01-01",
+    "to": "2026-01-14",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "08:00",
+      "end": "22:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-01-06",
+      "start": "08:00",
+      "end": "22:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-01-07",
+      "start": "08:00",
+      "end": "22:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-01-08",
+      "start": "08:00",
+      "end": "22:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "wageProtectionRef": "가상 임금보전 근거"
+   },
+   "serialized": "[{\"code\":\"WEEKLY_PLAN_LIMIT\",\"message\":\"탄력근무의 주별 계획 시간이 한도를 초과합니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-05\"}]"
+  },
+  {
+   "assignment": {
+    "kind": "FLEXIBLE_3_MONTH",
+    "from": "2026-01-01",
+    "to": "2026-01-14",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "08:00",
+      "end": "22:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-01-06",
+      "start": "08:00",
+      "end": "22:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-01-07",
+      "start": "08:00",
+      "end": "22:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-01-08",
+      "start": "08:00",
+      "end": "22:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-01-09",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "wageProtectionRef": "가상 임금보전 근거"
+   },
+   "serialized": "[{\"code\":\"DAILY_PLAN_LIMIT\",\"message\":\"탄력근무의 일별 계획 시간이 12시간을 초과합니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-05\"},{\"code\":\"DAILY_PLAN_LIMIT\",\"message\":\"탄력근무의 일별 계획 시간이 12시간을 초과합니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-06\"},{\"code\":\"DAILY_PLAN_LIMIT\",\"message\":\"탄력근무의 일별 계획 시간이 12시간을 초과합니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-07\"},{\"code\":\"DAILY_PLAN_LIMIT\",\"message\":\"탄력근무의 일별 계획 시간이 12시간을 초과합니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-08\"},{\"code\":\"WEEKLY_PLAN_LIMIT\",\"message\":\"탄력근무의 주별 계획 시간이 한도를 초과합니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-05\"}]"
+  },
+  {
+   "assignment": {
+    "kind": "FLEXIBLE_2_WEEK",
+    "from": "2026-01-05",
+    "to": "2026-01-11",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-01-06",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-01-07",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-01-08",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-01-09",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-01-10",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "wageProtectionRef": "가상 임금보전 근거"
+   },
+   "serialized": "[{\"code\":\"PERIOD_PLAN_LIMIT\",\"message\":\"계획 총시간이 적용 기간의 주 평균 한도 또는 합의 총시간을 초과합니다.\",\"severity\":\"BLOCKING\"}]"
+  },
+  {
+   "assignment": {
+    "kind": "FLEXIBLE_6_MONTH",
+    "from": "2026-01-01",
+    "to": "2026-04-30",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "13:00",
+      "end": "23:00",
+      "breakStart": "18:00",
+      "breakEnd": "19:00",
+      "notifiedOn": "2025-12-22"
+     },
+     {
+      "date": "2026-01-06",
+      "start": "09:30",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00",
+      "notifiedOn": "2025-12-23"
+     }
+    ],
+    "wageProtectionRef": "가상 임금보전 근거",
+    "wageProtectionMethod": "FILED"
+   },
+   "serialized": "[{\"code\":\"PLAN_REST\",\"message\":\"계획된 근무일 사이에 연속 휴식 11시간이 부족합니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-06\"},{\"code\":\"NOTICE_REQUIRED\",\"message\":\"해당 주의 첫 근무일 2주 전까지의 일별 근무 통보 근거가 필요합니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-06\"}]"
+  },
+  {
+   "assignment": {
+    "kind": "FLEXIBLE_6_MONTH",
+    "from": "2026-01-01",
+    "to": "2026-04-30",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "13:00",
+      "end": "23:00",
+      "breakStart": "18:00",
+      "breakEnd": "19:00",
+      "notifiedOn": "2025-12-22"
+     },
+     {
+      "date": "2026-01-06",
+      "start": "10:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00",
+      "notifiedOn": "2025-12-22"
+     }
+    ],
+    "wageProtectionRef": "가상 임금보전 근거",
+    "wageProtectionMethod": "FILED"
+   },
+   "serialized": "[]"
+  },
+  {
+   "assignment": {
+    "kind": "FLEXIBLE_6_MONTH",
+    "from": "2026-01-01",
+    "to": "2026-04-30",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2026-01-02",
+    "eligibilityConfirmed": true,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "13:00",
+      "end": "23:00",
+      "breakStart": "18:00",
+      "breakEnd": "19:00",
+      "notifiedOn": "2025-12-22"
+     },
+     {
+      "date": "2026-01-06",
+      "start": "09:30",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00",
+      "notifiedOn": "2025-12-23"
+     }
+    ],
+    "wageProtectionRef": "가상 임금보전 근거"
+   },
+   "serialized": "[{\"code\":\"AGREEMENT_REQUIRED\",\"message\":\"배정 시작일까지 체결한 근로자대표 서면합의 근거와 날짜를 입력하세요.\",\"severity\":\"BLOCKING\"},{\"code\":\"WAGE_PROTECTION_REQUIRED\",\"message\":\"임금보전 근거와 필요한 이행 방식을 입력하세요.\",\"severity\":\"BLOCKING\"},{\"code\":\"PLAN_REST\",\"message\":\"계획된 근무일 사이에 연속 휴식 11시간이 부족합니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-06\"},{\"code\":\"NOTICE_REQUIRED\",\"message\":\"해당 주의 첫 근무일 2주 전까지의 일별 근무 통보 근거가 필요합니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-06\"}]"
+  },
+  {
+   "assignment": {
+    "kind": "SELECTIVE_STANDARD",
+    "from": "2026-01-01",
+    "to": "2026-01-31",
+    "workRulesRef": null,
+    "agreementRef": null,
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": false,
+    "standardDayMinutes": null,
+    "agreedTotalMinutes": 9600,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ]
+   },
+   "serialized": "[{\"code\":\"ELIGIBILITY_REQUIRED\",\"message\":\"대상 근로자 범위와 적용 가능 여부를 확인하세요.\",\"severity\":\"BLOCKING\"},{\"code\":\"WORK_RULES_REQUIRED\",\"message\":\"취업규칙 근거를 입력하세요.\",\"severity\":\"BLOCKING\"},{\"code\":\"AGREEMENT_REQUIRED\",\"message\":\"배정 시작일까지 체결한 근로자대표 서면합의 근거와 날짜를 입력하세요.\",\"severity\":\"BLOCKING\"},{\"code\":\"SELECTIVE_HOURS_REQUIRED\",\"message\":\"선택근무 합의 총시간과 1일 표준근로시간을 입력하세요.\",\"severity\":\"BLOCKING\"}]"
+  },
+  {
+   "assignment": {
+    "kind": "FLEXIBLE_2_WEEK",
+    "from": "2026-01-01",
+    "to": "2026-01-31",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 9600,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ]
+   },
+   "serialized": "[{\"code\":\"PERIOD_LIMIT\",\"message\":\"선택한 근무제의 정산기간 또는 단위기간을 초과하거나 충족하지 못했습니다.\",\"severity\":\"BLOCKING\"},{\"code\":\"WAGE_PROTECTION_REQUIRED\",\"message\":\"임금보전 근거와 필요한 이행 방식을 입력하세요.\",\"severity\":\"BLOCKING\"},{\"code\":\"SELECTIVE_FIELDS_ONLY\",\"message\":\"고정/선택 시간대와 표준시간/합의 총시간은 선택근무에 적용됩니다.\",\"severity\":\"BLOCKING\"}]"
+  },
+  {
+   "assignment": {
+    "kind": "SELECTIVE_STANDARD",
+    "from": "2026-01-01",
+    "to": "2026-01-31",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 10629,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ]
+   },
+   "serialized": "[{\"code\":\"AGREED_TOTAL_LIMIT\",\"message\":\"선택근무 합의 총시간의 주 평균이 40시간을 초과합니다.\",\"severity\":\"BLOCKING\"}]"
+  },
+  {
+   "assignment": {
+    "kind": "SELECTIVE_STANDARD",
+    "from": "2026-01-01",
+    "to": "2026-01-31",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 9600,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "coreWindow": {
+     "start": "08:00",
+     "end": "17:00"
+    },
+    "flexWindow": {
+     "start": "09:00",
+     "end": "17:00"
+    }
+   },
+   "serialized": "[{\"code\":\"WINDOW_RANGE\",\"message\":\"고정근무 시간대와 선택근무 가능 시간대의 범위를 확인하세요.\",\"severity\":\"BLOCKING\"},{\"code\":\"PLAN_WINDOW\",\"message\":\"선택근무 예정 시간이 합의된 시간대를 벗어납니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-05\"}]"
+  },
+  {
+   "assignment": {
+    "kind": "SELECTIVE_STANDARD",
+    "from": "2026-01-01",
+    "to": "2026-01-31",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 9600,
+    "days": [
+     {
+      "date": "2026-01-06",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": null
+     },
+     {
+      "date": "2026-01-06",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-02-01",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ]
+   },
+   "serialized": "[{\"code\":\"PLAN_TIME\",\"message\":\"근무 및 휴게 시간 범위를 확인하세요.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-06\"},{\"code\":\"PLAN_DATE\",\"message\":\"중복되지 않는 적용 기간 내 근무일을 입력하세요.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-06\"},{\"code\":\"PLAN_DATE\",\"message\":\"중복되지 않는 적용 기간 내 근무일을 입력하세요.\",\"severity\":\"BLOCKING\",\"date\":\"2026-02-01\"},{\"code\":\"PLAN_REQUIRED\",\"message\":\"실제 적용할 근무일별 계획을 입력하세요.\",\"severity\":\"BLOCKING\"}]"
+  },
+  {
+   "assignment": {
+    "kind": "SELECTIVE_STANDARD",
+    "from": "2026-01-01",
+    "to": "2026-01-31",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 9600,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": null,
+      "breakEnd": null
+     }
+    ]
+   },
+   "serialized": "[{\"code\":\"PLAN_BREAK\",\"message\":\"계획 근로시간에 필요한 휴게시간을 확인하세요.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-05\"}]"
+  }
+ ],
+ "settle": [
+  {
+   "assignment": {
+    "kind": "SELECTIVE_RND",
+    "from": "2026-01-20",
+    "to": "2026-03-19",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 9600,
+    "days": [
+     {
+      "date": "2026-01-20",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-02-20",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ]
+   },
+   "facts": [
+    {
+     "date": "2026-01-20",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-20T09:00:00+09:00",
+     "last": "2026-01-20T15:40:00+09:00"
+    },
+    {
+     "date": "2026-01-21",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-21T09:00:00+09:00",
+     "last": "2026-01-21T15:40:00+09:00"
+    },
+    {
+     "date": "2026-01-22",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-22T09:00:00+09:00",
+     "last": "2026-01-22T15:40:00+09:00"
+    },
+    {
+     "date": "2026-01-23",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-23T09:00:00+09:00",
+     "last": "2026-01-23T15:40:00+09:00"
+    },
+    {
+     "date": "2026-01-24",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-24T09:00:00+09:00",
+     "last": "2026-01-24T15:40:00+09:00"
+    },
+    {
+     "date": "2026-01-25",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-25T09:00:00+09:00",
+     "last": "2026-01-25T15:40:00+09:00"
+    },
+    {
+     "date": "2026-01-26",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-26T09:00:00+09:00",
+     "last": "2026-01-26T15:40:00+09:00"
+    },
+    {
+     "date": "2026-01-27",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-27T09:00:00+09:00",
+     "last": "2026-01-27T15:40:00+09:00"
+    },
+    {
+     "date": "2026-01-28",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-28T09:00:00+09:00",
+     "last": "2026-01-28T15:40:00+09:00"
+    },
+    {
+     "date": "2026-01-29",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-29T09:00:00+09:00",
+     "last": "2026-01-29T15:40:00+09:00"
+    },
+    {
+     "date": "2026-01-30",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-30T09:00:00+09:00",
+     "last": "2026-01-30T15:40:00+09:00"
+    },
+    {
+     "date": "2026-01-31",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-31T09:00:00+09:00",
+     "last": "2026-01-31T15:40:00+09:00"
+    },
+    {
+     "date": "2026-02-01",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-02-01T09:00:00+09:00",
+     "last": "2026-02-01T15:40:00+09:00"
+    },
+    {
+     "date": "2026-02-02",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-02-02T09:00:00+09:00",
+     "last": "2026-02-02T15:40:00+09:00"
+    },
+    {
+     "date": "2026-02-03",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-02-03T09:00:00+09:00",
+     "last": "2026-02-03T15:40:00+09:00"
+    },
+    {
+     "date": "2026-02-04",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-02-04T09:00:00+09:00",
+     "last": "2026-02-04T15:40:00+09:00"
+    },
+    {
+     "date": "2026-02-05",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-02-05T09:00:00+09:00",
+     "last": "2026-02-05T15:40:00+09:00"
+    },
+    {
+     "date": "2026-02-06",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-02-06T09:00:00+09:00",
+     "last": "2026-02-06T15:40:00+09:00"
+    },
+    {
+     "date": "2026-02-07",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-02-07T09:00:00+09:00",
+     "last": "2026-02-07T15:40:00+09:00"
+    },
+    {
+     "date": "2026-02-08",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-02-08T09:00:00+09:00",
+     "last": "2026-02-08T15:40:00+09:00"
+    },
+    {
+     "date": "2026-02-09",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-02-09T09:00:00+09:00",
+     "last": "2026-02-09T15:40:00+09:00"
+    },
+    {
+     "date": "2026-02-10",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-02-10T09:00:00+09:00",
+     "last": "2026-02-10T15:40:00+09:00"
+    },
+    {
+     "date": "2026-02-11",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-02-11T09:00:00+09:00",
+     "last": "2026-02-11T15:40:00+09:00"
+    },
+    {
+     "date": "2026-02-12",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-02-12T09:00:00+09:00",
+     "last": "2026-02-12T15:40:00+09:00"
+    },
+    {
+     "date": "2026-02-13",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-02-13T09:00:00+09:00",
+     "last": "2026-02-13T15:40:00+09:00"
+    },
+    {
+     "date": "2026-02-14",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-02-14T09:00:00+09:00",
+     "last": "2026-02-14T15:40:00+09:00"
+    },
+    {
+     "date": "2026-02-15",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-02-15T09:00:00+09:00",
+     "last": "2026-02-15T15:40:00+09:00"
+    },
+    {
+     "date": "2026-02-16",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-02-16T09:00:00+09:00",
+     "last": "2026-02-16T15:40:00+09:00"
+    },
+    {
+     "date": "2026-02-17",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-02-17T09:00:00+09:00",
+     "last": "2026-02-17T15:40:00+09:00"
+    },
+    {
+     "date": "2026-02-18",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-02-18T09:00:00+09:00",
+     "last": "2026-02-18T15:40:00+09:00"
+    },
+    {
+     "date": "2026-02-19",
+     "actualMinutes": 400,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-02-19T09:00:00+09:00",
+     "last": "2026-02-19T15:40:00+09:00"
+    },
+    {
+     "date": "2026-02-20",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 240,
+     "status": "CONFIRMED",
+     "approvedAbsenceMinutes": 480
+    },
+    {
+     "date": "2026-02-21",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-22",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-23",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-24",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-25",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-26",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-27",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-28",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-03-01",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-03-02",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-03-03",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-03-04",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-03-05",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-03-06",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-03-07",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-03-08",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-03-09",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-03-10",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-03-11",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-03-12",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-03-13",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-03-14",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-03-15",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-03-16",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-03-17",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-03-18",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-03-19",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    }
+   ],
+   "options": {
+    "asOf": "2026-03-20"
+   },
+   "serialized": "{\"plannedMinutes\":960,\"actualMinutes\":12400,\"paidAbsenceMinutes\":240,\"approvedAbsenceMinutes\":480,\"creditedMinutes\":12640,\"plannedDayExcessMinutes\":12000,\"referenceMinutes\":20228,\"referenceExcessMinutes\":0,\"kind\":\"SELECTIVE_RND\",\"status\":\"READY_FOR_REVIEW\",\"effectiveFrom\":\"2026-01-20\",\"effectiveTo\":\"2026-03-19\",\"agreedTotalMinutes\":9600,\"agreedWorkExcessMinutes\":2800,\"shortEmployment\":false,\"periodMonths\":[{\"plannedMinutes\":480,\"actualMinutes\":4800,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":4800,\"plannedDayExcessMinutes\":4400,\"referenceMinutes\":4114,\"referenceExcessMinutes\":685,\"complete\":true,\"from\":\"2026-01-20\",\"to\":\"2026-01-31\",\"month\":\"2026-01\"},{\"plannedMinutes\":480,\"actualMinutes\":7600,\"paidAbsenceMinutes\":240,\"approvedAbsenceMinutes\":480,\"creditedMinutes\":7840,\"plannedDayExcessMinutes\":7600,\"referenceMinutes\":9600,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-02-01\",\"to\":\"2026-02-28\",\"month\":\"2026-02\"},{\"plannedMinutes\":0,\"actualMinutes\":0,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":0,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":6514,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-03-01\",\"to\":\"2026-03-19\",\"month\":\"2026-03\"}],\"monthlyReviews\":[{\"plannedMinutes\":480,\"actualMinutes\":12400,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":12400,\"plannedDayExcessMinutes\":12000,\"referenceMinutes\":10628,\"referenceExcessMinutes\":1771,\"complete\":true,\"from\":\"2026-01-20\",\"to\":\"2026-02-19\"},{\"plannedMinutes\":480,\"actualMinutes\":0,\"paidAbsenceMinutes\":240,\"approvedAbsenceMinutes\":480,\"creditedMinutes\":240,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":9600,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-02-20\",\"to\":\"2026-03-19\"}],\"issues\":[],\"reviewableIssueCodes\":[],\"blockingIssueCodes\":[]}",
+   "reviewable": false,
+   "resolutions": []
+  },
+  {
+   "assignment": {
+    "kind": "FLEXIBLE_2_WEEK",
+    "from": "2026-01-05",
+    "to": "2026-01-18",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-01-06",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-01-07",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-01-08",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-01-09",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "wageProtectionRef": "가상 임금보전 근거"
+   },
+   "facts": [
+    {
+     "date": "2026-01-05",
+     "actualMinutes": 480,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-06",
+     "actualMinutes": 480,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-07",
+     "actualMinutes": 480,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-08",
+     "actualMinutes": 480,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-09",
+     "actualMinutes": 540,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-10",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-11",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    }
+   ],
+   "options": {
+    "asOf": "2026-01-12",
+    "effectiveTo": "2026-01-11"
+   },
+   "serialized": "{\"plannedMinutes\":2400,\"actualMinutes\":2460,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":2460,\"plannedDayExcessMinutes\":60,\"referenceMinutes\":2400,\"referenceExcessMinutes\":60,\"kind\":\"FLEXIBLE_2_WEEK\",\"status\":\"READY_FOR_REVIEW\",\"effectiveFrom\":\"2026-01-05\",\"effectiveTo\":\"2026-01-11\",\"agreedTotalMinutes\":null,\"agreedWorkExcessMinutes\":null,\"shortEmployment\":true,\"periodMonths\":[{\"plannedMinutes\":2400,\"actualMinutes\":2460,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":2460,\"plannedDayExcessMinutes\":60,\"referenceMinutes\":2400,\"referenceExcessMinutes\":60,\"complete\":true,\"from\":\"2026-01-05\",\"to\":\"2026-01-11\",\"month\":\"2026-01\"}],\"monthlyReviews\":[],\"issues\":[{\"code\":\"SHORT_EMPLOYMENT\",\"message\":\"배정 기간과 실제 적용 기간이 달라 단축 기간의 정산 근거를 검토하세요.\",\"severity\":\"NOTICE\"}],\"reviewableIssueCodes\":[],\"blockingIssueCodes\":[]}",
+   "reviewable": false,
+   "resolutions": []
+  },
+  {
+   "assignment": {
+    "kind": "SELECTIVE_RND",
+    "from": "2026-01-01",
+    "to": "2026-02-05",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 9600,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-01-06",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ]
+   },
+   "facts": [
+    {
+     "date": "2026-01-01",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-02",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-03",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-04",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-05",
+     "actualMinutes": 480,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-05T12:00:00+09:00",
+     "last": "2026-01-05T23:00:00+09:00"
+    },
+    {
+     "date": "2026-01-06",
+     "actualMinutes": 480,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-06T09:00:00+09:00",
+     "last": "2026-01-06T18:00:00+09:00"
+    },
+    {
+     "date": "2026-01-07",
+     "actualMinutes": 200,
+     "paidAbsenceMinutes": 0,
+     "status": "PENDING"
+    },
+    {
+     "date": "2026-01-08",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-09",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-10",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-11",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-12",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-13",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-14",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-15",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-16",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-17",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-18",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-19",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-20",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-21",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-22",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-23",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-24",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-25",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-26",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-27",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-28",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-29",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-30",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-31",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-01",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-02",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-03",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-04",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-05",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    }
+   ],
+   "options": {
+    "asOf": "2026-01-07"
+   },
+   "serialized": "{\"plannedMinutes\":960,\"actualMinutes\":960,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":960,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":12342,\"referenceExcessMinutes\":0,\"kind\":\"SELECTIVE_RND\",\"status\":\"PROVISIONAL\",\"effectiveFrom\":\"2026-01-01\",\"effectiveTo\":\"2026-02-05\",\"agreedTotalMinutes\":9600,\"agreedWorkExcessMinutes\":0,\"shortEmployment\":false,\"periodMonths\":[{\"plannedMinutes\":960,\"actualMinutes\":960,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":960,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":10628,\"referenceExcessMinutes\":0,\"complete\":false,\"from\":\"2026-01-01\",\"to\":\"2026-01-31\",\"month\":\"2026-01\"},{\"plannedMinutes\":0,\"actualMinutes\":0,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":0,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":1714,\"referenceExcessMinutes\":0,\"complete\":false,\"from\":\"2026-02-01\",\"to\":\"2026-02-05\",\"month\":\"2026-02\"}],\"monthlyReviews\":[{\"plannedMinutes\":960,\"actualMinutes\":960,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":960,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":10628,\"referenceExcessMinutes\":0,\"complete\":false,\"from\":\"2026-01-01\",\"to\":\"2026-01-31\"},{\"plannedMinutes\":0,\"actualMinutes\":0,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":0,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":1714,\"referenceExcessMinutes\":0,\"complete\":false,\"from\":\"2026-02-01\",\"to\":\"2026-02-05\"}],\"issues\":[{\"code\":\"ACTUAL_REST\",\"message\":\"기록상 다음 근무까지 연속 휴식 11시간이 부족합니다.\",\"severity\":\"REVIEW\",\"date\":\"2026-01-06\"},{\"code\":\"PENDING_FACT\",\"message\":\"확정되지 않은 일별 시간 기록이 있습니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-07\"}],\"reviewableIssueCodes\":[\"ACTUAL_REST\"],\"blockingIssueCodes\":[\"PENDING_FACT\"]}",
+   "reviewable": false,
+   "resolutions": []
+  },
+  {
+   "assignment": {
+    "kind": "SELECTIVE_RND",
+    "from": "2026-01-01",
+    "to": "2026-02-05",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 9600,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-01-06",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ]
+   },
+   "facts": [
+    {
+     "date": "2026-01-01",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-02",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-03",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-04",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-05",
+     "actualMinutes": 480,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-05T12:00:00+09:00",
+     "last": "2026-01-05T23:00:00+09:00"
+    },
+    {
+     "date": "2026-01-06",
+     "actualMinutes": 480,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-06T09:00:00+09:00",
+     "last": "2026-01-06T18:00:00+09:00"
+    },
+    {
+     "date": "2026-01-07",
+     "actualMinutes": 200,
+     "paidAbsenceMinutes": 0,
+     "status": "PENDING"
+    },
+    {
+     "date": "2026-01-08",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-09",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-10",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-11",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-12",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-13",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-14",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-15",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-16",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-17",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-18",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-19",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-20",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-21",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-22",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-23",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-24",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-25",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-26",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-27",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-28",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-29",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-30",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-31",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-01",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-02",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-03",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-04",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-05",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    }
+   ],
+   "options": {
+    "asOf": "2026-02-06",
+    "changedDuringPeriod": true
+   },
+   "serialized": "{\"plannedMinutes\":960,\"actualMinutes\":960,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":960,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":12342,\"referenceExcessMinutes\":0,\"kind\":\"SELECTIVE_RND\",\"status\":\"REVIEW_REQUIRED\",\"effectiveFrom\":\"2026-01-01\",\"effectiveTo\":\"2026-02-05\",\"agreedTotalMinutes\":9600,\"agreedWorkExcessMinutes\":0,\"shortEmployment\":false,\"periodMonths\":[{\"plannedMinutes\":960,\"actualMinutes\":960,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":960,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":10628,\"referenceExcessMinutes\":0,\"complete\":false,\"from\":\"2026-01-01\",\"to\":\"2026-01-31\",\"month\":\"2026-01\"},{\"plannedMinutes\":0,\"actualMinutes\":0,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":0,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":1714,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-02-01\",\"to\":\"2026-02-05\",\"month\":\"2026-02\"}],\"monthlyReviews\":[{\"plannedMinutes\":960,\"actualMinutes\":960,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":960,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":10628,\"referenceExcessMinutes\":0,\"complete\":false,\"from\":\"2026-01-01\",\"to\":\"2026-01-31\"},{\"plannedMinutes\":0,\"actualMinutes\":0,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":0,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":1714,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-02-01\",\"to\":\"2026-02-05\"}],\"issues\":[{\"code\":\"MID_PERIOD_CHANGE\",\"message\":\"기간 중 근무제 또는 소속 변경 이력을 검토하세요.\",\"severity\":\"BLOCKING\"},{\"code\":\"ACTUAL_REST\",\"message\":\"기록상 다음 근무까지 연속 휴식 11시간이 부족합니다.\",\"severity\":\"REVIEW\",\"date\":\"2026-01-06\"},{\"code\":\"PENDING_FACT\",\"message\":\"확정되지 않은 일별 시간 기록이 있습니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-07\"}],\"reviewableIssueCodes\":[\"ACTUAL_REST\"],\"blockingIssueCodes\":[\"MID_PERIOD_CHANGE\",\"PENDING_FACT\"]}",
+   "reviewable": false,
+   "resolutions": [
+    {
+     "input": {
+      "acceptedIssueCodes": [
+       "ACTUAL_REST"
+      ],
+      "actionMemo": "가상 조치 기록",
+      "payrollReviewMemo": "가상 급여 검토"
+     },
+     "output": false
+    }
+   ]
+  },
+  {
+   "assignment": {
+    "kind": "SELECTIVE_RND",
+    "from": "2026-01-01",
+    "to": "2026-02-05",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 9600,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-01-06",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "coreWindow": {
+     "start": "11:00",
+     "end": "15:00"
+    },
+    "flexWindow": {
+     "start": "08:00",
+     "end": "22:00"
+    }
+   },
+   "facts": [
+    {
+     "date": "2026-01-01",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-02",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-03",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-04",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-05",
+     "actualMinutes": 480,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-05T12:00:00+09:00",
+     "last": "2026-01-05T23:00:00+09:00",
+     "workedSegments": [
+      {
+       "start": 720,
+       "end": 960
+      },
+      {
+       "start": 1140,
+       "end": 1380
+      }
+     ]
+    },
+    {
+     "date": "2026-01-06",
+     "actualMinutes": 480,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-06T09:00:00+09:00",
+     "last": "2026-01-06T18:00:00+09:00",
+     "workedSegments": [
+      {
+       "start": 540,
+       "end": 720
+      },
+      {
+       "start": 780,
+       "end": 1080
+      }
+     ]
+    },
+    {
+     "date": "2026-01-07",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-08",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-09",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-10",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-11",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-12",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-13",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-14",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-15",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-16",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-17",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-18",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-19",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-20",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-21",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-22",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-23",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-24",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-25",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-26",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-27",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-28",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-29",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-30",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-31",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-01",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-02",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-03",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-04",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-05",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    }
+   ],
+   "options": {
+    "asOf": "2026-02-06"
+   },
+   "serialized": "{\"plannedMinutes\":960,\"actualMinutes\":960,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":960,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":12342,\"referenceExcessMinutes\":0,\"kind\":\"SELECTIVE_RND\",\"status\":\"REVIEW_REQUIRED\",\"effectiveFrom\":\"2026-01-01\",\"effectiveTo\":\"2026-02-05\",\"agreedTotalMinutes\":9600,\"agreedWorkExcessMinutes\":0,\"shortEmployment\":false,\"periodMonths\":[{\"plannedMinutes\":960,\"actualMinutes\":960,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":960,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":10628,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-01-01\",\"to\":\"2026-01-31\",\"month\":\"2026-01\"},{\"plannedMinutes\":0,\"actualMinutes\":0,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":0,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":1714,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-02-01\",\"to\":\"2026-02-05\",\"month\":\"2026-02\"}],\"monthlyReviews\":[{\"plannedMinutes\":960,\"actualMinutes\":960,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":960,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":10628,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-01-01\",\"to\":\"2026-01-31\"},{\"plannedMinutes\":0,\"actualMinutes\":0,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":0,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":1714,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-02-01\",\"to\":\"2026-02-05\"}],\"issues\":[{\"code\":\"ACTUAL_WINDOW_REVIEW\",\"message\":\"실근로, 승인 휴가 또는 예정 휴게로 덮이지 않은 의무시간대가 있습니다.\",\"severity\":\"REVIEW\",\"date\":\"2026-01-05\",\"uncoveredWindows\":[{\"start\":660,\"end\":720}]},{\"code\":\"ACTUAL_WINDOW_REVIEW\",\"message\":\"기록상 선택근무 합의 시간대를 벗어나 근로 여부를 검토하세요.\",\"severity\":\"REVIEW\",\"date\":\"2026-01-05\"},{\"code\":\"ACTUAL_REST\",\"message\":\"기록상 다음 근무까지 연속 휴식 11시간이 부족합니다.\",\"severity\":\"REVIEW\",\"date\":\"2026-01-06\"}],\"reviewableIssueCodes\":[\"ACTUAL_WINDOW_REVIEW\",\"ACTUAL_REST\"],\"blockingIssueCodes\":[]}",
+   "reviewable": true,
+   "resolutions": [
+    {
+     "input": {
+      "acceptedIssueCodes": [
+       "ACTUAL_REST",
+       "ACTUAL_WINDOW_REVIEW"
+      ],
+      "actionMemo": "가상 조치 기록",
+      "payrollReviewMemo": "가상 급여 검토"
+     },
+     "output": true
+    },
+    {
+     "input": {
+      "acceptedIssueCodes": [
+       "ACTUAL_REST"
+      ],
+      "actionMemo": "가상 조치 기록",
+      "payrollReviewMemo": "가상 급여 검토"
+     },
+     "output": false
+    },
+    {
+     "input": {
+      "acceptedIssueCodes": [
+       "ACTUAL_REST",
+       "ACTUAL_WINDOW_REVIEW",
+       "PENDING_FACT"
+      ],
+      "actionMemo": "가상 조치 기록",
+      "payrollReviewMemo": "가상 급여 검토"
+     },
+     "output": false
+    },
+    {
+     "input": {
+      "acceptedIssueCodes": [
+       "ACTUAL_REST",
+       "ACTUAL_WINDOW_REVIEW"
+      ],
+      "actionMemo": " ",
+      "payrollReviewMemo": "가상 급여 검토"
+     },
+     "output": false
+    },
+    {
+     "input": {
+      "acceptedIssueCodes": [
+       "ACTUAL_REST",
+       "ACTUAL_WINDOW_REVIEW"
+      ],
+      "actionMemo": "가상 조치 기록",
+      "payrollReviewMemo": " "
+     },
+     "output": false
+    },
+    {
+     "input": {
+      "acceptedIssueCodes": [
+       "ACTUAL_REST",
+       "ACTUAL_WINDOW_REVIEW",
+       "ACTUAL_REST"
+      ],
+      "actionMemo": "가상 조치 기록",
+      "payrollReviewMemo": "가상 급여 검토"
+     },
+     "output": false
+    }
+   ]
+  },
+  {
+   "assignment": {
+    "kind": "SELECTIVE_RND",
+    "from": "2026-01-01",
+    "to": "2026-02-05",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 9600,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-01-06",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "coreWindow": {
+     "start": "11:00",
+     "end": "15:00"
+    },
+    "flexWindow": {
+     "start": "08:00",
+     "end": "22:00"
+    }
+   },
+   "facts": [
+    {
+     "date": "2026-01-01",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-02",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-03",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-04",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-05",
+     "actualMinutes": 480,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-05T12:00:00+09:00",
+     "last": "2026-01-05T23:00:00+09:00",
+     "workedSegments": [
+      {
+       "start": 720,
+       "end": 960
+      },
+      {
+       "start": 1140,
+       "end": 1380
+      }
+     ]
+    },
+    {
+     "date": "2026-01-06",
+     "actualMinutes": 480,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-06T09:00:00+09:00",
+     "last": "2026-01-06T18:00:00+09:00",
+     "workedSegments": [
+      {
+       "start": 540,
+       "end": 720
+      },
+      {
+       "start": 780,
+       "end": 1080
+      }
+     ]
+    },
+    {
+     "date": "2026-01-07",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-08",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-10",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-11",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-12",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-13",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-14",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-15",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-16",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-17",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-18",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-19",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-20",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-21",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-22",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-23",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-24",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-25",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-26",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-27",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-28",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-29",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-30",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-31",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-01",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-02",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-03",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-04",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-02-05",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    }
+   ],
+   "options": {
+    "asOf": "2026-02-06"
+   },
+   "serialized": "{\"plannedMinutes\":960,\"actualMinutes\":960,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":960,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":12342,\"referenceExcessMinutes\":0,\"kind\":\"SELECTIVE_RND\",\"status\":\"REVIEW_REQUIRED\",\"effectiveFrom\":\"2026-01-01\",\"effectiveTo\":\"2026-02-05\",\"agreedTotalMinutes\":9600,\"agreedWorkExcessMinutes\":0,\"shortEmployment\":false,\"periodMonths\":[{\"plannedMinutes\":960,\"actualMinutes\":960,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":960,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":10628,\"referenceExcessMinutes\":0,\"complete\":false,\"from\":\"2026-01-01\",\"to\":\"2026-01-31\",\"month\":\"2026-01\"},{\"plannedMinutes\":0,\"actualMinutes\":0,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":0,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":1714,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-02-01\",\"to\":\"2026-02-05\",\"month\":\"2026-02\"}],\"monthlyReviews\":[{\"plannedMinutes\":960,\"actualMinutes\":960,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":960,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":10628,\"referenceExcessMinutes\":0,\"complete\":false,\"from\":\"2026-01-01\",\"to\":\"2026-01-31\"},{\"plannedMinutes\":0,\"actualMinutes\":0,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":0,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":1714,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-02-01\",\"to\":\"2026-02-05\"}],\"issues\":[{\"code\":\"ACTUAL_WINDOW_REVIEW\",\"message\":\"실근로, 승인 휴가 또는 예정 휴게로 덮이지 않은 의무시간대가 있습니다.\",\"severity\":\"REVIEW\",\"date\":\"2026-01-05\",\"uncoveredWindows\":[{\"start\":660,\"end\":720}]},{\"code\":\"ACTUAL_WINDOW_REVIEW\",\"message\":\"기록상 선택근무 합의 시간대를 벗어나 근로 여부를 검토하세요.\",\"severity\":\"REVIEW\",\"date\":\"2026-01-05\"},{\"code\":\"ACTUAL_REST\",\"message\":\"기록상 다음 근무까지 연속 휴식 11시간이 부족합니다.\",\"severity\":\"REVIEW\",\"date\":\"2026-01-06\"},{\"code\":\"MISSING_FACT\",\"message\":\"누락된 일별 시간 기록이 있습니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-09\"}],\"reviewableIssueCodes\":[\"ACTUAL_WINDOW_REVIEW\",\"ACTUAL_REST\"],\"blockingIssueCodes\":[\"MISSING_FACT\"]}",
+   "reviewable": false,
+   "resolutions": [
+    {
+     "input": {
+      "acceptedIssueCodes": [
+       "ACTUAL_REST",
+       "ACTUAL_WINDOW_REVIEW"
+      ],
+      "actionMemo": "가상 조치 기록",
+      "payrollReviewMemo": "가상 급여 검토"
+     },
+     "output": false
+    }
+   ]
+  },
+  {
+   "assignment": {
+    "kind": "FLEXIBLE_2_WEEK",
+    "from": "2026-01-01",
+    "to": "2026-01-14",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "wageProtectionRef": "가상 임금보전 근거"
+   },
+   "facts": [
+    {
+     "date": "2026-01-01",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-02",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-03",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-04",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-05",
+     "actualMinutes": 480,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-05T09:00:00+09:00",
+     "last": "2026-01-05T18:00:00+09:00"
+    },
+    {
+     "date": "2026-01-06",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-07",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    }
+   ],
+   "options": {
+    "asOf": "2026-01-15",
+    "effectiveTo": "2026-01-07",
+    "changedDuringPeriod": true
+   },
+   "serialized": "{\"plannedMinutes\":480,\"actualMinutes\":480,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":480,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"kind\":\"FLEXIBLE_2_WEEK\",\"status\":\"REVIEW_REQUIRED\",\"effectiveFrom\":\"2026-01-01\",\"effectiveTo\":\"2026-01-07\",\"agreedTotalMinutes\":null,\"agreedWorkExcessMinutes\":null,\"shortEmployment\":true,\"periodMonths\":[{\"plannedMinutes\":480,\"actualMinutes\":480,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":480,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-01-01\",\"to\":\"2026-01-07\",\"month\":\"2026-01\"}],\"monthlyReviews\":[],\"issues\":[{\"code\":\"SHORT_EMPLOYMENT\",\"message\":\"배정 기간과 실제 적용 기간이 달라 단축 기간의 정산 근거를 검토하세요.\",\"severity\":\"NOTICE\"},{\"code\":\"MID_PERIOD_CHANGE\",\"message\":\"기간 중 근무제 또는 소속 변경 이력을 검토하세요.\",\"severity\":\"BLOCKING\"}],\"reviewableIssueCodes\":[],\"blockingIssueCodes\":[\"MID_PERIOD_CHANGE\"]}",
+   "reviewable": false,
+   "resolutions": []
+  },
+  {
+   "assignment": {
+    "kind": "FLEXIBLE_2_WEEK",
+    "from": "2026-01-01",
+    "to": "2026-01-14",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "wageProtectionRef": "가상 임금보전 근거"
+   },
+   "facts": [
+    {
+     "date": "2026-01-01",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-02",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-03",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-04",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-05",
+     "actualMinutes": 480,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-05T09:00:00+09:00",
+     "last": "2026-01-05T18:00:00+09:00"
+    },
+    {
+     "date": "2026-01-06",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-07",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    }
+   ],
+   "options": {
+    "asOf": "2026-01-15",
+    "effectiveTo": "2026-01-07",
+    "changedDuringPeriod": true,
+    "verifiedChangeBoundary": true
+   },
+   "serialized": "{\"plannedMinutes\":480,\"actualMinutes\":480,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":480,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"kind\":\"FLEXIBLE_2_WEEK\",\"status\":\"REVIEW_REQUIRED\",\"effectiveFrom\":\"2026-01-01\",\"effectiveTo\":\"2026-01-07\",\"agreedTotalMinutes\":null,\"agreedWorkExcessMinutes\":null,\"shortEmployment\":true,\"periodMonths\":[{\"plannedMinutes\":480,\"actualMinutes\":480,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":480,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-01-01\",\"to\":\"2026-01-07\",\"month\":\"2026-01\"}],\"monthlyReviews\":[],\"issues\":[{\"code\":\"SHORT_EMPLOYMENT\",\"message\":\"배정 기간과 실제 적용 기간이 달라 단축 기간의 정산 근거를 검토하세요.\",\"severity\":\"NOTICE\"},{\"code\":\"MID_PERIOD_CHANGE\",\"message\":\"기간 중 근무제 또는 소속 변경 이력을 검토하세요.\",\"severity\":\"REVIEW\"}],\"reviewableIssueCodes\":[\"MID_PERIOD_CHANGE\"],\"blockingIssueCodes\":[]}",
+   "reviewable": true,
+   "resolutions": [
+    {
+     "input": {
+      "acceptedIssueCodes": [
+       "MID_PERIOD_CHANGE"
+      ],
+      "actionMemo": "가상 조치 기록",
+      "payrollReviewMemo": "가상 급여 검토"
+     },
+     "output": true
+    }
+   ]
+  },
+  {
+   "assignment": {
+    "kind": "FLEXIBLE_2_WEEK",
+    "from": "2026-01-01",
+    "to": "2026-01-14",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "wageProtectionRef": "가상 임금보전 근거"
+   },
+   "facts": [
+    {
+     "date": "2026-01-01",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-02",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-03",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-04",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-05",
+     "actualMinutes": 480,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-04T09:00:00+09:00",
+     "last": "2026-01-05T18:00:00+09:00"
+    },
+    {
+     "date": "2026-01-06",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-07",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-08",
+     "actualMinutes": 60,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    }
+   ],
+   "options": {
+    "asOf": "2026-01-15",
+    "effectiveTo": "2026-01-07",
+    "changedDuringPeriod": true,
+    "verifiedChangeBoundary": true
+   },
+   "serialized": "{\"plannedMinutes\":480,\"actualMinutes\":480,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":480,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"kind\":\"FLEXIBLE_2_WEEK\",\"status\":\"REVIEW_REQUIRED\",\"effectiveFrom\":\"2026-01-01\",\"effectiveTo\":\"2026-01-07\",\"agreedTotalMinutes\":null,\"agreedWorkExcessMinutes\":null,\"shortEmployment\":true,\"periodMonths\":[{\"plannedMinutes\":480,\"actualMinutes\":480,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":480,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-01-01\",\"to\":\"2026-01-07\",\"month\":\"2026-01\"}],\"monthlyReviews\":[],\"issues\":[{\"code\":\"SHORT_EMPLOYMENT\",\"message\":\"배정 기간과 실제 적용 기간이 달라 단축 기간의 정산 근거를 검토하세요.\",\"severity\":\"NOTICE\"},{\"code\":\"MID_PERIOD_CHANGE\",\"message\":\"기간 중 근무제 또는 소속 변경 이력을 검토하세요.\",\"severity\":\"REVIEW\"},{\"code\":\"FACT_OUTSIDE_PERIOD\",\"message\":\"실제 적용 기간 외 실적을 확인하세요.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-08\"},{\"code\":\"FACT_TIME_INVALID\",\"message\":\"타각 날짜와 확정 실근로 시간을 대사할 수 없습니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-05\"}],\"reviewableIssueCodes\":[\"MID_PERIOD_CHANGE\"],\"blockingIssueCodes\":[\"FACT_OUTSIDE_PERIOD\",\"FACT_TIME_INVALID\"]}",
+   "reviewable": false,
+   "resolutions": []
+  },
+  {
+   "assignment": {
+    "kind": "SELECTIVE_STANDARD",
+    "from": "2026-01-05",
+    "to": "2026-01-11",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 2400,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "coreWindow": {
+     "start": "10:00",
+     "end": "15:00"
+    }
+   },
+   "facts": [
+    {
+     "date": "2026-01-05",
+     "actualMinutes": 480,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-05T09:00:00+09:00",
+     "last": "2026-01-05T18:00:00+09:00",
+     "approvedAbsenceMinutes": 0,
+     "workedSegments": [
+      {
+       "start": 540,
+       "end": 720
+      },
+      {
+       "start": 780,
+       "end": 1080
+      }
+     ],
+     "approvedAbsenceSegments": []
+    },
+    {
+     "date": "2026-01-06",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-07",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-08",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-09",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-10",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-11",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    }
+   ],
+   "options": {
+    "asOf": "2026-01-12"
+   },
+   "serialized": "{\"plannedMinutes\":480,\"actualMinutes\":480,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":480,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"kind\":\"SELECTIVE_STANDARD\",\"status\":\"READY_FOR_REVIEW\",\"effectiveFrom\":\"2026-01-05\",\"effectiveTo\":\"2026-01-11\",\"agreedTotalMinutes\":2400,\"agreedWorkExcessMinutes\":0,\"shortEmployment\":false,\"periodMonths\":[{\"plannedMinutes\":480,\"actualMinutes\":480,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":480,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-01-05\",\"to\":\"2026-01-11\",\"month\":\"2026-01\"}],\"monthlyReviews\":[],\"issues\":[],\"reviewableIssueCodes\":[],\"blockingIssueCodes\":[]}",
+   "reviewable": false,
+   "resolutions": []
+  },
+  {
+   "assignment": {
+    "kind": "SELECTIVE_STANDARD",
+    "from": "2026-01-05",
+    "to": "2026-01-11",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 2400,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "coreWindow": {
+     "start": "10:00",
+     "end": "15:00"
+    }
+   },
+   "facts": [
+    {
+     "date": "2026-01-05",
+     "actualMinutes": 479,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-05T09:00:00+09:00",
+     "last": "2026-01-05T18:00:00+09:00",
+     "approvedAbsenceMinutes": 0,
+     "workedSegments": [
+      {
+       "start": 540,
+       "end": 660.25
+      },
+      {
+       "start": 661.25,
+       "end": 720
+      },
+      {
+       "start": 780,
+       "end": 1080
+      }
+     ],
+     "approvedAbsenceSegments": []
+    },
+    {
+     "date": "2026-01-06",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-07",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-08",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-09",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-10",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-11",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    }
+   ],
+   "options": {
+    "asOf": "2026-01-12"
+   },
+   "serialized": "{\"plannedMinutes\":480,\"actualMinutes\":479,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":479,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"kind\":\"SELECTIVE_STANDARD\",\"status\":\"REVIEW_REQUIRED\",\"effectiveFrom\":\"2026-01-05\",\"effectiveTo\":\"2026-01-11\",\"agreedTotalMinutes\":2400,\"agreedWorkExcessMinutes\":0,\"shortEmployment\":false,\"periodMonths\":[{\"plannedMinutes\":480,\"actualMinutes\":479,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":479,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-01-05\",\"to\":\"2026-01-11\",\"month\":\"2026-01\"}],\"monthlyReviews\":[],\"issues\":[{\"code\":\"ACTUAL_WINDOW_REVIEW\",\"message\":\"실근로, 승인 휴가 또는 예정 휴게로 덮이지 않은 의무시간대가 있습니다.\",\"severity\":\"REVIEW\",\"date\":\"2026-01-05\",\"uncoveredWindows\":[{\"start\":660.25,\"end\":661.25}]}],\"reviewableIssueCodes\":[\"ACTUAL_WINDOW_REVIEW\"],\"blockingIssueCodes\":[]}",
+   "reviewable": true,
+   "resolutions": []
+  },
+  {
+   "assignment": {
+    "kind": "SELECTIVE_STANDARD",
+    "from": "2026-01-05",
+    "to": "2026-01-11",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 2400,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "coreWindow": {
+     "start": "10:00",
+     "end": "15:00"
+    }
+   },
+   "facts": [
+    {
+     "date": "2026-01-05",
+     "actualMinutes": 480,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-04T23:59:59.500Z",
+     "last": "2026-01-05T18:00:00+09:00",
+     "approvedAbsenceMinutes": 0,
+     "workedSegments": [
+      {
+       "start": 539.9916666666667,
+       "end": 720
+      },
+      {
+       "start": 780,
+       "end": 1080
+      }
+     ],
+     "approvedAbsenceSegments": []
+    },
+    {
+     "date": "2026-01-06",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-07",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-08",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-09",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-10",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-11",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    }
+   ],
+   "options": {
+    "asOf": "2026-01-12"
+   },
+   "serialized": "{\"plannedMinutes\":480,\"actualMinutes\":480,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":480,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"kind\":\"SELECTIVE_STANDARD\",\"status\":\"READY_FOR_REVIEW\",\"effectiveFrom\":\"2026-01-05\",\"effectiveTo\":\"2026-01-11\",\"agreedTotalMinutes\":2400,\"agreedWorkExcessMinutes\":0,\"shortEmployment\":false,\"periodMonths\":[{\"plannedMinutes\":480,\"actualMinutes\":480,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":480,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-01-05\",\"to\":\"2026-01-11\",\"month\":\"2026-01\"}],\"monthlyReviews\":[],\"issues\":[],\"reviewableIssueCodes\":[],\"blockingIssueCodes\":[]}",
+   "reviewable": false,
+   "resolutions": []
+  },
+  {
+   "assignment": {
+    "kind": "SELECTIVE_STANDARD",
+    "from": "2026-01-05",
+    "to": "2026-01-11",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 2400,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "coreWindow": {
+     "start": "10:00",
+     "end": "15:00"
+    }
+   },
+   "facts": [
+    {
+     "date": "2026-01-05",
+     "actualMinutes": 478,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-05T09:00:00+09:00",
+     "last": "2026-01-05T18:00:00+09:00",
+     "approvedAbsenceMinutes": 1,
+     "workedSegments": [
+      {
+       "start": 540,
+       "end": 570
+      },
+      {
+       "start": 571,
+       "end": 660
+      },
+      {
+       "start": 661,
+       "end": 720
+      },
+      {
+       "start": 780,
+       "end": 1080
+      }
+     ],
+     "approvedAbsenceSegments": [
+      {
+       "start": 570,
+       "end": 571
+      }
+     ]
+    },
+    {
+     "date": "2026-01-06",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-07",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-08",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-09",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-10",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-11",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    }
+   ],
+   "options": {
+    "asOf": "2026-01-12"
+   },
+   "serialized": "{\"plannedMinutes\":480,\"actualMinutes\":478,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":1,\"creditedMinutes\":478,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"kind\":\"SELECTIVE_STANDARD\",\"status\":\"REVIEW_REQUIRED\",\"effectiveFrom\":\"2026-01-05\",\"effectiveTo\":\"2026-01-11\",\"agreedTotalMinutes\":2400,\"agreedWorkExcessMinutes\":0,\"shortEmployment\":false,\"periodMonths\":[{\"plannedMinutes\":480,\"actualMinutes\":478,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":1,\"creditedMinutes\":478,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-01-05\",\"to\":\"2026-01-11\",\"month\":\"2026-01\"}],\"monthlyReviews\":[],\"issues\":[{\"code\":\"ACTUAL_WINDOW_REVIEW\",\"message\":\"실근로, 승인 휴가 또는 예정 휴게로 덮이지 않은 의무시간대가 있습니다.\",\"severity\":\"REVIEW\",\"date\":\"2026-01-05\",\"uncoveredWindows\":[{\"start\":660,\"end\":661}]}],\"reviewableIssueCodes\":[\"ACTUAL_WINDOW_REVIEW\"],\"blockingIssueCodes\":[]}",
+   "reviewable": true,
+   "resolutions": []
+  },
+  {
+   "assignment": {
+    "kind": "SELECTIVE_STANDARD",
+    "from": "2026-01-05",
+    "to": "2026-01-11",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 2400,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "coreWindow": {
+     "start": "10:00",
+     "end": "15:00"
+    }
+   },
+   "facts": [
+    {
+     "date": "2026-01-05",
+     "actualMinutes": 478,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-05T09:00:00+09:00",
+     "last": "2026-01-05T18:00:00+09:00",
+     "approvedAbsenceMinutes": 1,
+     "workedSegments": [
+      {
+       "start": 540,
+       "end": 660
+      },
+      {
+       "start": 662,
+       "end": 720
+      },
+      {
+       "start": 780,
+       "end": 1080
+      }
+     ],
+     "approvedAbsenceSegments": [
+      {
+       "start": 660,
+       "end": 661
+      }
+     ]
+    },
+    {
+     "date": "2026-01-06",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-07",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-08",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-09",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-10",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-11",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    }
+   ],
+   "options": {
+    "asOf": "2026-01-12"
+   },
+   "serialized": "{\"plannedMinutes\":480,\"actualMinutes\":478,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":1,\"creditedMinutes\":478,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"kind\":\"SELECTIVE_STANDARD\",\"status\":\"REVIEW_REQUIRED\",\"effectiveFrom\":\"2026-01-05\",\"effectiveTo\":\"2026-01-11\",\"agreedTotalMinutes\":2400,\"agreedWorkExcessMinutes\":0,\"shortEmployment\":false,\"periodMonths\":[{\"plannedMinutes\":480,\"actualMinutes\":478,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":1,\"creditedMinutes\":478,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-01-05\",\"to\":\"2026-01-11\",\"month\":\"2026-01\"}],\"monthlyReviews\":[],\"issues\":[{\"code\":\"ACTUAL_WINDOW_REVIEW\",\"message\":\"실근로, 승인 휴가 또는 예정 휴게로 덮이지 않은 의무시간대가 있습니다.\",\"severity\":\"REVIEW\",\"date\":\"2026-01-05\",\"uncoveredWindows\":[{\"start\":661,\"end\":662}]}],\"reviewableIssueCodes\":[\"ACTUAL_WINDOW_REVIEW\"],\"blockingIssueCodes\":[]}",
+   "reviewable": true,
+   "resolutions": []
+  },
+  {
+   "assignment": {
+    "kind": "SELECTIVE_STANDARD",
+    "from": "2026-01-05",
+    "to": "2026-01-11",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 2400,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "coreWindow": {
+     "start": "10:00",
+     "end": "15:00"
+    }
+   },
+   "facts": [
+    {
+     "date": "2026-01-05",
+     "actualMinutes": 478,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-05T09:00:00+09:00",
+     "last": "2026-01-05T18:00:00+09:00",
+     "approvedAbsenceMinutes": 2,
+     "workedSegments": [
+      {
+       "start": 540,
+       "end": 660
+      },
+      {
+       "start": 662,
+       "end": 720
+      },
+      {
+       "start": 780,
+       "end": 1080
+      }
+     ],
+     "approvedAbsenceSegments": [
+      {
+       "start": 660,
+       "end": 662
+      }
+     ]
+    },
+    {
+     "date": "2026-01-06",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-07",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-08",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-09",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-10",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-11",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    }
+   ],
+   "options": {
+    "asOf": "2026-01-12"
+   },
+   "serialized": "{\"plannedMinutes\":480,\"actualMinutes\":478,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":2,\"creditedMinutes\":478,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"kind\":\"SELECTIVE_STANDARD\",\"status\":\"READY_FOR_REVIEW\",\"effectiveFrom\":\"2026-01-05\",\"effectiveTo\":\"2026-01-11\",\"agreedTotalMinutes\":2400,\"agreedWorkExcessMinutes\":0,\"shortEmployment\":false,\"periodMonths\":[{\"plannedMinutes\":480,\"actualMinutes\":478,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":2,\"creditedMinutes\":478,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-01-05\",\"to\":\"2026-01-11\",\"month\":\"2026-01\"}],\"monthlyReviews\":[],\"issues\":[],\"reviewableIssueCodes\":[],\"blockingIssueCodes\":[]}",
+   "reviewable": false,
+   "resolutions": []
+  },
+  {
+   "assignment": {
+    "kind": "SELECTIVE_STANDARD",
+    "from": "2026-01-05",
+    "to": "2026-01-11",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 2400,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "coreWindow": {
+     "start": "10:00",
+     "end": "15:00"
+    }
+   },
+   "facts": [
+    {
+     "date": "2026-01-05",
+     "actualMinutes": 479,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-05T09:00:00+09:00",
+     "last": "2026-01-05T18:00:00+09:00",
+     "approvedAbsenceMinutes": 1,
+     "workedSegments": [
+      {
+       "start": 540,
+       "end": 660
+      },
+      {
+       "start": 661,
+       "end": 720
+      },
+      {
+       "start": 780,
+       "end": 1080
+      }
+     ]
+    },
+    {
+     "date": "2026-01-06",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-07",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-08",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-09",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-10",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-11",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    }
+   ],
+   "options": {
+    "asOf": "2026-01-12"
+   },
+   "serialized": "{\"plannedMinutes\":480,\"actualMinutes\":479,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":1,\"creditedMinutes\":479,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"kind\":\"SELECTIVE_STANDARD\",\"status\":\"REVIEW_REQUIRED\",\"effectiveFrom\":\"2026-01-05\",\"effectiveTo\":\"2026-01-11\",\"agreedTotalMinutes\":2400,\"agreedWorkExcessMinutes\":0,\"shortEmployment\":false,\"periodMonths\":[{\"plannedMinutes\":480,\"actualMinutes\":479,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":1,\"creditedMinutes\":479,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-01-05\",\"to\":\"2026-01-11\",\"month\":\"2026-01\"}],\"monthlyReviews\":[],\"issues\":[{\"code\":\"CORE_EVIDENCE_MISSING\",\"message\":\"의무시간대를 확인하는 데 필요한 근로 또는 승인 휴가 구간 기록이 없습니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-05\"}],\"reviewableIssueCodes\":[],\"blockingIssueCodes\":[\"CORE_EVIDENCE_MISSING\"]}",
+   "reviewable": false,
+   "resolutions": []
+  },
+  {
+   "assignment": {
+    "kind": "SELECTIVE_STANDARD",
+    "from": "2026-01-05",
+    "to": "2026-01-11",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 2400,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "coreWindow": {
+     "start": "10:00",
+     "end": "15:00"
+    }
+   },
+   "facts": [
+    {
+     "date": "2026-01-05",
+     "actualMinutes": 480,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-05T09:00:00+09:00",
+     "last": "2026-01-05T18:00:00+09:00",
+     "approvedAbsenceMinutes": 0,
+     "approvedAbsenceSegments": []
+    },
+    {
+     "date": "2026-01-06",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-07",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-08",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-09",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-10",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-11",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    }
+   ],
+   "options": {
+    "asOf": "2026-01-12"
+   },
+   "serialized": "{\"plannedMinutes\":480,\"actualMinutes\":480,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":480,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"kind\":\"SELECTIVE_STANDARD\",\"status\":\"REVIEW_REQUIRED\",\"effectiveFrom\":\"2026-01-05\",\"effectiveTo\":\"2026-01-11\",\"agreedTotalMinutes\":2400,\"agreedWorkExcessMinutes\":0,\"shortEmployment\":false,\"periodMonths\":[{\"plannedMinutes\":480,\"actualMinutes\":480,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":480,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-01-05\",\"to\":\"2026-01-11\",\"month\":\"2026-01\"}],\"monthlyReviews\":[],\"issues\":[{\"code\":\"CORE_EVIDENCE_MISSING\",\"message\":\"의무시간대를 확인하는 데 필요한 근로 또는 승인 휴가 구간 기록이 없습니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-05\"}],\"reviewableIssueCodes\":[],\"blockingIssueCodes\":[\"CORE_EVIDENCE_MISSING\"]}",
+   "reviewable": false,
+   "resolutions": []
+  },
+  {
+   "assignment": {
+    "kind": "SELECTIVE_STANDARD",
+    "from": "2026-01-05",
+    "to": "2026-01-11",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 2400,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "coreWindow": {
+     "start": "10:00",
+     "end": "15:00"
+    }
+   },
+   "facts": [
+    {
+     "date": "2026-01-05",
+     "actualMinutes": 480,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-05T09:00:00+09:00",
+     "last": "2026-01-05T18:00:00+09:00",
+     "approvedAbsenceMinutes": 1,
+     "workedSegments": [
+      {
+       "start": 540,
+       "end": 720
+      },
+      {
+       "start": 780,
+       "end": 1080
+      }
+     ]
+    },
+    {
+     "date": "2026-01-06",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-07",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-08",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-09",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-10",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-11",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    }
+   ],
+   "options": {
+    "asOf": "2026-01-12"
+   },
+   "serialized": "{\"plannedMinutes\":480,\"actualMinutes\":480,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":1,\"creditedMinutes\":480,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"kind\":\"SELECTIVE_STANDARD\",\"status\":\"REVIEW_REQUIRED\",\"effectiveFrom\":\"2026-01-05\",\"effectiveTo\":\"2026-01-11\",\"agreedTotalMinutes\":2400,\"agreedWorkExcessMinutes\":0,\"shortEmployment\":false,\"periodMonths\":[{\"plannedMinutes\":480,\"actualMinutes\":480,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":1,\"creditedMinutes\":480,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-01-05\",\"to\":\"2026-01-11\",\"month\":\"2026-01\"}],\"monthlyReviews\":[],\"issues\":[{\"code\":\"CORE_EVIDENCE_MISSING\",\"message\":\"의무시간대를 확인하는 데 필요한 근로 또는 승인 휴가 구간 기록이 없습니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-05\"}],\"reviewableIssueCodes\":[],\"blockingIssueCodes\":[\"CORE_EVIDENCE_MISSING\"]}",
+   "reviewable": false,
+   "resolutions": []
+  },
+  {
+   "assignment": {
+    "kind": "SELECTIVE_STANDARD",
+    "from": "2026-01-05",
+    "to": "2026-01-11",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 2400,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "coreWindow": {
+     "start": "10:00",
+     "end": "15:00"
+    }
+   },
+   "facts": [
+    {
+     "date": "2026-01-05",
+     "actualMinutes": 479,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED",
+     "first": "2026-01-05T09:00:00+09:00",
+     "last": "2026-01-05T18:00:00+09:00",
+     "approvedAbsenceMinutes": 1,
+     "workedSegments": [
+      {
+       "start": 540,
+       "end": 660
+      },
+      {
+       "start": 661,
+       "end": 720
+      },
+      {
+       "start": 780,
+       "end": 1080
+      }
+     ],
+     "approvedAbsenceSegments": []
+    },
+    {
+     "date": "2026-01-06",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-07",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-08",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-09",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-10",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-11",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    }
+   ],
+   "options": {
+    "asOf": "2026-01-12"
+   },
+   "serialized": "{\"plannedMinutes\":480,\"actualMinutes\":479,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":1,\"creditedMinutes\":479,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"kind\":\"SELECTIVE_STANDARD\",\"status\":\"REVIEW_REQUIRED\",\"effectiveFrom\":\"2026-01-05\",\"effectiveTo\":\"2026-01-11\",\"agreedTotalMinutes\":2400,\"agreedWorkExcessMinutes\":0,\"shortEmployment\":false,\"periodMonths\":[{\"plannedMinutes\":480,\"actualMinutes\":479,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":1,\"creditedMinutes\":479,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-01-05\",\"to\":\"2026-01-11\",\"month\":\"2026-01\"}],\"monthlyReviews\":[],\"issues\":[{\"code\":\"CORE_EVIDENCE_MISMATCH\",\"message\":\"근로/승인 휴가의 구간과 확정 분수가 일치하지 않습니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-05\"}],\"reviewableIssueCodes\":[],\"blockingIssueCodes\":[\"CORE_EVIDENCE_MISMATCH\"]}",
+   "reviewable": false,
+   "resolutions": []
+  },
+  {
+   "assignment": {
+    "kind": "SELECTIVE_STANDARD",
+    "from": "2026-01-05",
+    "to": "2026-01-11",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 2400,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "coreWindow": {
+     "start": "10:00",
+     "end": "15:00"
+    }
+   },
+   "facts": [],
+   "options": {
+    "asOf": "2026-01-12",
+    "effectiveFrom": "2026-01-12"
+   },
+   "serialized": "{\"plannedMinutes\":0,\"actualMinutes\":0,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":0,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":0,\"referenceExcessMinutes\":0,\"kind\":\"SELECTIVE_STANDARD\",\"status\":\"REVIEW_REQUIRED\",\"effectiveFrom\":\"2026-01-12\",\"effectiveTo\":\"2026-01-11\",\"agreedTotalMinutes\":2400,\"agreedWorkExcessMinutes\":null,\"shortEmployment\":true,\"periodMonths\":[],\"monthlyReviews\":[],\"issues\":[{\"code\":\"SHORT_EMPLOYMENT\",\"message\":\"배정 기간과 실제 적용 기간이 달라 단축 기간의 정산 근거를 검토하세요.\",\"severity\":\"REVIEW\"},{\"code\":\"EFFECTIVE_PERIOD\",\"message\":\"실제 근무제 적용 기간을 확인하세요.\",\"severity\":\"BLOCKING\"}],\"reviewableIssueCodes\":[\"SHORT_EMPLOYMENT\"],\"blockingIssueCodes\":[\"EFFECTIVE_PERIOD\"]}",
+   "reviewable": false,
+   "resolutions": []
+  },
+  {
+   "assignment": {
+    "kind": "FLEXIBLE_2_WEEK",
+    "from": "2026-01-05",
+    "to": "2026-01-18",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-01-06",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-01-07",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-01-08",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-01-09",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "wageProtectionRef": "가상 임금보전 근거"
+   },
+   "facts": [
+    {
+     "date": "2026-01-05",
+     "actualMinutes": 480,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-06",
+     "actualMinutes": 480,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-07",
+     "actualMinutes": 480,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-08",
+     "actualMinutes": 480,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-09",
+     "actualMinutes": 540,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-10",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-11",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-05",
+     "actualMinutes": 480,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    }
+   ],
+   "options": {
+    "asOf": "2026-01-12",
+    "effectiveTo": "2026-01-11"
+   },
+   "serialized": "{\"plannedMinutes\":2400,\"actualMinutes\":2460,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":2460,\"plannedDayExcessMinutes\":60,\"referenceMinutes\":2400,\"referenceExcessMinutes\":60,\"kind\":\"FLEXIBLE_2_WEEK\",\"status\":\"REVIEW_REQUIRED\",\"effectiveFrom\":\"2026-01-05\",\"effectiveTo\":\"2026-01-11\",\"agreedTotalMinutes\":null,\"agreedWorkExcessMinutes\":null,\"shortEmployment\":true,\"periodMonths\":[{\"plannedMinutes\":2400,\"actualMinutes\":2460,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":2460,\"plannedDayExcessMinutes\":60,\"referenceMinutes\":2400,\"referenceExcessMinutes\":60,\"complete\":true,\"from\":\"2026-01-05\",\"to\":\"2026-01-11\",\"month\":\"2026-01\"}],\"monthlyReviews\":[],\"issues\":[{\"code\":\"SHORT_EMPLOYMENT\",\"message\":\"배정 기간과 실제 적용 기간이 달라 단축 기간의 정산 근거를 검토하세요.\",\"severity\":\"NOTICE\"},{\"code\":\"DUPLICATE_FACT\",\"message\":\"같은 날짜의 실적이 중복되었습니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-05\"}],\"reviewableIssueCodes\":[],\"blockingIssueCodes\":[\"DUPLICATE_FACT\"]}",
+   "reviewable": false,
+   "resolutions": []
+  },
+  {
+   "assignment": {
+    "kind": "FLEXIBLE_2_WEEK",
+    "from": "2026-01-05",
+    "to": "2026-01-11",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "wageProtectionRef": "가상 임금보전 근거"
+   },
+   "facts": [
+    {
+     "date": "2026-01-05",
+     "actualMinutes": 1201,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-06",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-07",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-08",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-09",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-10",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-11",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    }
+   ],
+   "options": {
+    "asOf": "2026-01-12"
+   },
+   "serialized": "{\"plannedMinutes\":480,\"actualMinutes\":1201,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":1201,\"plannedDayExcessMinutes\":721,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"kind\":\"FLEXIBLE_2_WEEK\",\"status\":\"REVIEW_REQUIRED\",\"effectiveFrom\":\"2026-01-05\",\"effectiveTo\":\"2026-01-11\",\"agreedTotalMinutes\":null,\"agreedWorkExcessMinutes\":null,\"shortEmployment\":false,\"periodMonths\":[{\"plannedMinutes\":480,\"actualMinutes\":1201,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":1201,\"plannedDayExcessMinutes\":721,\"referenceMinutes\":2400,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-01-05\",\"to\":\"2026-01-11\",\"month\":\"2026-01\"}],\"monthlyReviews\":[],\"issues\":[{\"code\":\"WEEKLY_EXTENSION_REVIEW\",\"message\":\"계획 대비 주별 초과 실근로가 12시간을 넘었습니다.\",\"severity\":\"REVIEW\",\"date\":\"2026-01-05\"}],\"reviewableIssueCodes\":[\"WEEKLY_EXTENSION_REVIEW\"],\"blockingIssueCodes\":[]}",
+   "reviewable": true,
+   "resolutions": []
+  },
+  {
+   "assignment": {
+    "kind": "SELECTIVE_STANDARD",
+    "from": "2026-01-05",
+    "to": "2026-01-11",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 2400,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ],
+    "coreWindow": {
+     "start": "10:00",
+     "end": "15:00"
+    },
+    "flexWindow": {
+     "start": "08:00",
+     "end": "22:00"
+    }
+   },
+   "facts": [
+    {
+     "date": "2026-01-05",
+     "actualMinutes": 1080,
+     "paidAbsenceMinutes": 481,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-06",
+     "actualMinutes": 1020,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-07",
+     "actualMinutes": 1021,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-08",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-09",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-10",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-11",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    }
+   ],
+   "options": {
+    "asOf": "2026-01-12"
+   },
+   "serialized": "{\"plannedMinutes\":480,\"actualMinutes\":3121,\"paidAbsenceMinutes\":481,\"approvedAbsenceMinutes\":481,\"creditedMinutes\":3602,\"plannedDayExcessMinutes\":2641,\"referenceMinutes\":2400,\"referenceExcessMinutes\":721,\"kind\":\"SELECTIVE_STANDARD\",\"status\":\"REVIEW_REQUIRED\",\"effectiveFrom\":\"2026-01-05\",\"effectiveTo\":\"2026-01-11\",\"agreedTotalMinutes\":2400,\"agreedWorkExcessMinutes\":721,\"shortEmployment\":false,\"periodMonths\":[{\"plannedMinutes\":480,\"actualMinutes\":3121,\"paidAbsenceMinutes\":481,\"approvedAbsenceMinutes\":481,\"creditedMinutes\":3602,\"plannedDayExcessMinutes\":2641,\"referenceMinutes\":2400,\"referenceExcessMinutes\":721,\"complete\":true,\"from\":\"2026-01-05\",\"to\":\"2026-01-11\",\"month\":\"2026-01\"}],\"monthlyReviews\":[],\"issues\":[{\"code\":\"ATTENDANCE_OVERLAP\",\"message\":\"실근로와 유급 부재의 겹침 또는 인정 시간을 확인하세요.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-05\"},{\"code\":\"CORE_EVIDENCE_MISSING\",\"message\":\"의무시간대를 확인하는 데 필요한 근로 또는 승인 휴가 구간 기록이 없습니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-05\"},{\"code\":\"WINDOW_EVIDENCE_MISSING\",\"message\":\"연속 휴식 또는 선택근무 시간대를 확인할 출퇴근 시간이 없습니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-05\"},{\"code\":\"WINDOW_EVIDENCE_MISSING\",\"message\":\"연속 휴식 또는 선택근무 시간대를 확인할 출퇴근 시간이 없습니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-06\"},{\"code\":\"WINDOW_EVIDENCE_MISSING\",\"message\":\"연속 휴식 또는 선택근무 시간대를 확인할 출퇴근 시간이 없습니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-07\"},{\"code\":\"PERIOD_EXTENSION_REVIEW\",\"message\":\"정산기간 평균 주 52시간을 초과한 실근로의 근거를 검토하세요.\",\"severity\":\"REVIEW\"}],\"reviewableIssueCodes\":[\"PERIOD_EXTENSION_REVIEW\"],\"blockingIssueCodes\":[\"ATTENDANCE_OVERLAP\",\"CORE_EVIDENCE_MISSING\",\"WINDOW_EVIDENCE_MISSING\"]}",
+   "reviewable": false,
+   "resolutions": []
+  },
+  {
+   "assignment": {
+    "kind": "SELECTIVE_RND",
+    "from": "2026-01-01",
+    "to": "2026-02-05",
+    "workRulesRef": "가상 취업규칙",
+    "agreementRef": "가상 근로자대표 합의",
+    "agreementDate": "2025-12-15",
+    "eligibilityConfirmed": true,
+    "standardDayMinutes": 480,
+    "agreedTotalMinutes": 9600,
+    "days": [
+     {
+      "date": "2026-01-05",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     },
+     {
+      "date": "2026-01-06",
+      "start": "09:00",
+      "end": "18:00",
+      "breakStart": "12:00",
+      "breakEnd": "13:00"
+     }
+    ]
+   },
+   "facts": [
+    {
+     "date": "2026-01-05",
+     "actualMinutes": 480,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    },
+    {
+     "date": "2026-01-06",
+     "actualMinutes": 0,
+     "paidAbsenceMinutes": 0,
+     "status": "CONFIRMED"
+    }
+   ],
+   "options": {
+    "asOf": "2026-02-06",
+    "effectiveFrom": "2026-01-05",
+    "effectiveTo": "2026-01-06"
+   },
+   "serialized": "{\"plannedMinutes\":960,\"actualMinutes\":480,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":480,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":685,\"referenceExcessMinutes\":0,\"kind\":\"SELECTIVE_RND\",\"status\":\"REVIEW_REQUIRED\",\"effectiveFrom\":\"2026-01-05\",\"effectiveTo\":\"2026-01-06\",\"agreedTotalMinutes\":9600,\"agreedWorkExcessMinutes\":null,\"shortEmployment\":true,\"periodMonths\":[{\"plannedMinutes\":960,\"actualMinutes\":480,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":480,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":685,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-01-05\",\"to\":\"2026-01-06\",\"month\":\"2026-01\"}],\"monthlyReviews\":[{\"plannedMinutes\":960,\"actualMinutes\":480,\"paidAbsenceMinutes\":0,\"approvedAbsenceMinutes\":0,\"creditedMinutes\":480,\"plannedDayExcessMinutes\":0,\"referenceMinutes\":685,\"referenceExcessMinutes\":0,\"complete\":true,\"from\":\"2026-01-05\",\"to\":\"2026-01-06\"}],\"issues\":[{\"code\":\"SHORT_EMPLOYMENT\",\"message\":\"배정 기간과 실제 적용 기간이 달라 단축 기간의 정산 근거를 검토하세요.\",\"severity\":\"REVIEW\"},{\"code\":\"REST_EVIDENCE_MISSING\",\"message\":\"연속 휴식 또는 선택근무 시간대를 확인할 출퇴근 시간이 없습니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-05\"},{\"code\":\"PLANNED_DAY_NO_TIME\",\"message\":\"계획 근무일에 확정 근로 또는 유급 부재 시간이 없습니다.\",\"severity\":\"BLOCKING\",\"date\":\"2026-01-06\"}],\"reviewableIssueCodes\":[\"SHORT_EMPLOYMENT\"],\"blockingIssueCodes\":[\"REST_EVIDENCE_MISSING\",\"PLANNED_DAY_NO_TIME\"]}",
+   "reviewable": false,
+   "resolutions": []
+  }
+ ],
+ "monthEnd": [
+  {
+   "from": "2028-01-31",
+   "months": 1,
+   "output": "2028-02-29"
+  },
+  {
+   "from": "2026-01-15",
+   "months": 1,
+   "output": "2026-02-14"
+  },
+  {
+   "from": "2026-01-01",
+   "months": 3,
+   "output": "2026-03-31"
+  },
+  {
+   "from": "2026-01-29",
+   "months": 1,
+   "output": "2026-02-28"
+  },
+  {
+   "from": "2028-02-29",
+   "months": 12,
+   "output": "2029-02-28"
+  },
+  {
+   "from": "2026-12-31",
+   "months": 6,
+   "output": "2027-06-30"
+  }
+ ]
+}

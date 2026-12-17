@@ -1,0 +1,27 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO work_regime_assignments (employee_id, org_id, starts_on, ends_on, assignment, assigned_by)\n         VALUES ($1, $2, $3::text::date, $4::text::date, $5, $6) RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Jsonb",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "cc6489141c146b55a898f9fc968d313961f64d133a4015a6df16ffef1751f97b"
+}

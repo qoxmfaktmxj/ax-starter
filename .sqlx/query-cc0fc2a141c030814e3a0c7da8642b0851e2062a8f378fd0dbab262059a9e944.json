@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO work_regime_settlements\n         (assignment_id, employee_id, org_id, starts_on, ends_on, snapshot, closed_by, closed_at)\n         VALUES ($1, $2, $3, $4::text::date, $5::text::date, $6, $7, $8)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Jsonb",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cc0fc2a141c030814e3a0c7da8642b0851e2062a8f378fd0dbab262059a9e944"
+}

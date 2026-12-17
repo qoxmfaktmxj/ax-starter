@@ -4,3 +4,4 @@ pub mod attendance;
 pub mod day_work;
 pub mod national_holidays;
 pub mod reorganization;
+pub mod work_regimes;

@@ -88,6 +88,13 @@ pub fn from_unix_ms(ms: i64) -> OffsetDateTime {
 
 /// ISO 시각(`Date.parse`가 읽는 `Date#toISOString`, `...+09:00` 형식)의 Unix 밀리초. 읽지 못하면 `None`이다.
 pub fn parse_instant(at: &str) -> Option<i64> {
+    // 과거 월마감의 분 단위 ISO 시각도 JS Date와 같이 읽는다.
+    if matches!(at.as_bytes().get(16), Some(b'Z' | b'z' | b'+' | b'-')) {
+        let (minute, zone) = at.split_at_checked(16)?;
+        return OffsetDateTime::parse(&format!("{minute}:00{zone}"), &Rfc3339)
+            .ok()
+            .map(unix_ms);
+    }
     OffsetDateTime::parse(at, &Rfc3339).ok().map(unix_ms)
 }
 
