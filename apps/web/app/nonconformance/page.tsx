@@ -54,7 +54,7 @@ const resultNames = {
 // 1440px 반쪽 패널에서 부적합 코드를 끝자리까지 읽도록 수량 두 열을 한 열로 합친다.
 const listColumns = [
   { ...column("code", "부적합 코드"), minWidth: 136 },
-  { ...column("item", "품목"), minWidth: 200 },
+  { ...column("item", "품목"), minWidth: 216 },
   column("lot", "로트 번호"),
   { ...column("quantity", "격리/미처리"), minWidth: 104 },
   column("state", "상태"),
