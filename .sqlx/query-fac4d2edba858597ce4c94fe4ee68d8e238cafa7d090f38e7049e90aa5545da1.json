@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.entitlement_id,\n            coalesce(sum(a.minutes) FILTER (WHERE r.status='PENDING'),0) AS \"pending!\",\n            coalesce(sum(a.minutes) FILTER (WHERE r.status='APPROVED'),0) AS \"used!\"\n           FROM leave_statutory_allocations a JOIN leave_requests r ON r.id=a.request_id\n           WHERE a.entitlement_id=ANY($1) GROUP BY a.entitlement_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "entitlement_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "pending!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "used!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "fac4d2edba858597ce4c94fe4ee68d8e238cafa7d090f38e7049e90aa5545da1"
+}

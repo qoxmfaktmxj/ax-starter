@@ -388,6 +388,86 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/leave/accrual": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["leaveAccrualWorkspace"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/leave/accrual/apply": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["leaveAccrualApply"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/leave/accrual/review": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["leaveAccrualReview"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/leave/promotion": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["leavePromotionRead"];
+    put?: never;
+    post: operations["leavePromotionChange"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/leave/promotion/expiry": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["leavePromotionExpiry"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/mail": {
     parameters: {
       query?: never;
@@ -655,6 +735,13 @@ export interface components {
       details?: unknown;
       issues?: unknown[] | null;
       message: string;
+    };
+    ApplyLeaveAccrualCommand: {
+      /** Format: uuid */
+      requestId: string;
+      /** Format: uuid */
+      reviewId: string;
+      version: string;
     };
     AssignWorkRegimeCommand: {
       assignment: components["schemas"]["WorkRegimeAssignment"];
@@ -1237,6 +1324,236 @@ export interface components {
           /** Format: int64 */
           rowVersion: number;
         };
+    LeaveAccrualApplyResult: {
+      /** Format: uuid */
+      id: string;
+    };
+    LeaveAccrualAttendance: {
+      months: components["schemas"]["LeaveAccrualMonth"][];
+      reference: string;
+    };
+    LeaveAccrualAttendanceSource: {
+      closureVersions?: string[];
+      /** Format: date */
+      periodEnd: string;
+      /** Format: date */
+      periodStart: string;
+      source: components["schemas"]["LeaveAccrualSource"];
+    };
+    LeaveAccrualDeemedEvidence: {
+      /** Format: int32 */
+      days: number;
+      kind: components["schemas"]["LeaveAccrualDeemedKind"];
+      reference: string;
+      /** Format: date */
+      startedOn?: string;
+    };
+    /** @enum {string} */
+    LeaveAccrualDeemedKind:
+      | "WORK_INJURY"
+      | "MATERNITY"
+      | "STATUTORY_CHILDCARE_LEAVE"
+      | "CHILDCARE_SHORT_WORK"
+      | "PREGNANCY_SHORT_WORK";
+    /** @enum {string} */
+    LeaveAccrualEligibility: "APPLICABLE" | "EXCLUDED" | "UNKNOWN";
+    LeaveAccrualEmployee: {
+      employeeNo: string;
+      /** Format: date */
+      hireDate: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      orgName: string;
+      /** Format: date */
+      retiredOn: string | null;
+    };
+    /** @enum {string} */
+    LeaveAccrualKind: "FIRST_YEAR_MONTHLY" | "ANNUAL";
+    LeaveAccrualLedgerEntry: {
+      /** Format: int64 */
+      available: number;
+      /** Format: int64 */
+      days: number | null;
+      /** Format: int64 */
+      expired: number;
+      /** Format: uuid */
+      id: string;
+      kind: string;
+      /** Format: int32 */
+      manualOffsetMinutes: number;
+      /** Format: int64 */
+      manualTransferredMinutes: number;
+      /** Format: int32 */
+      minutes: number;
+      /** Format: int64 */
+      pending: number;
+      periodEnd: string;
+      periodStart: string;
+      policyCode: string;
+      postedAt: string;
+      requests: components["schemas"]["LedgerRequest"][];
+      ruleVersion: string;
+      /** Format: int64 */
+      used: number;
+      validFrom: string;
+      validThrough: string;
+    };
+    /** @enum {string} */
+    LeaveAccrualManualDecision: "NO_OVERLAP" | "MATCHED";
+    LeaveAccrualManualGrant: {
+      /** Format: uuid */
+      grantId: string;
+      /** Format: date-time */
+      grantedAt: string;
+      /** Format: int64 */
+      legacyAvailable: number;
+      /** Format: int64 */
+      legacyPending: number;
+      /** Format: int32 */
+      minutes: number;
+      policyCode: string;
+      /** Format: uuid */
+      policyId: string;
+      /** Format: int32 */
+      policyYear: number;
+      /** Format: int64 */
+      unmatchedMinutes: number;
+    };
+    LeaveAccrualManualMatch: {
+      /** Format: uuid */
+      grantId: string;
+      /** Format: int32 */
+      minutes: number;
+    };
+    LeaveAccrualMonth: {
+      /** Format: int32 */
+      attendedDays: number;
+      /** Format: int32 */
+      confirmedAbsentDays: number;
+      /** Format: int32 */
+      deemedDays: number;
+      deemedEvidence?: components["schemas"]["LeaveAccrualDeemedEvidence"][];
+      /** Format: date */
+      periodEnd: string;
+      /** Format: date */
+      periodStart: string;
+      /** Format: int32 */
+      scheduledDays: number;
+      /** Format: int32 */
+      unconfirmedDays: number;
+    };
+    LeaveAccrualPreview: {
+      /** Format: uuid */
+      existingEntitlementId: string | null;
+      manualGrants: components["schemas"]["LeaveAccrualManualGrant"][];
+      months: components["schemas"]["LeaveAccrualMonth"][];
+      requiresHrAttendance: boolean;
+      result: components["schemas"]["LeaveAccrualResult"];
+      review: null | components["schemas"]["LeaveAccrualReview"];
+      version: string;
+    };
+    LeaveAccrualReason: {
+      code: string;
+      message: string;
+      /** Format: date */
+      periodStart?: string;
+    };
+    LeaveAccrualResult: {
+      /** Format: int32 */
+      attendedDays: number | null;
+      /** Format: int32 */
+      confirmedAbsentDays: number | null;
+      /** Format: int32 */
+      cycle: number;
+      /** Format: int32 */
+      days: number | null;
+      /** Format: int32 */
+      deemedDays: number | null;
+      kind: components["schemas"]["LeaveAccrualKind"];
+      /** Format: int32 */
+      minutes: number | null;
+      /** Format: date */
+      periodEnd: string | null;
+      /** Format: date */
+      periodStart: string | null;
+      /** Format: int32 */
+      qualifyingMonths: number | null;
+      reasons: components["schemas"]["LeaveAccrualReason"][];
+      ruleVersion: string;
+      /** Format: int32 */
+      scheduledDays: number | null;
+      status: components["schemas"]["LeaveAccrualStatus"];
+      /** Format: int32 */
+      unconfirmedDays: number | null;
+      /** Format: date */
+      validFrom: string | null;
+      /** Format: date */
+      validThrough: string | null;
+    };
+    LeaveAccrualReview: {
+      attendanceSources: components["schemas"]["LeaveAccrualAttendanceSource"][];
+      canApply: boolean;
+      /** Format: uuid */
+      id: string;
+      /** Format: int32 */
+      manualOffsetMinutes: number;
+      /** Format: int32 */
+      manualTransferredMinutes: number;
+      note: string;
+      result: components["schemas"]["LeaveAccrualResult"];
+      version: string;
+    };
+    /** @enum {string} */
+    LeaveAccrualReviewCondition:
+      | "NONSTANDARD_CALENDAR"
+      | "CONTINUITY_UNCERTAIN"
+      | "SUSPENDED_WORK_OBLIGATION"
+      | "VARIABLE_HOURS"
+      | "TRANSITION_RULE";
+    LeaveAccrualReviewResult: {
+      /** Format: uuid */
+      id: string;
+      result: components["schemas"]["LeaveAccrualResult"];
+      version: string;
+    };
+    LeaveAccrualSchedule:
+      | {
+          /** @enum {string} */
+          kind: "FULL_TIME";
+          /** Format: int32 */
+          standardDailyMinutes: number;
+        }
+      | {
+          /** @enum {string} */
+          kind: "PART_TIME";
+          /** Format: int32 */
+          referenceMinutes4Weeks: number;
+          /** Format: int32 */
+          scheduledMinutes4Weeks: number;
+        }
+      | {
+          /** @enum {string} */
+          kind: "UNKNOWN";
+        };
+    /** @enum {string} */
+    LeaveAccrualSource: "MONTH_CLOSURE" | "HR" | "UNCONFIRMED";
+    /** @enum {string} */
+    LeaveAccrualStatus:
+      | "ELIGIBLE"
+      | "FUTURE"
+      | "EXPIRED"
+      | "NO_ENTITLEMENT"
+      | "REVIEW_REQUIRED";
+    LeaveAccrualWorkspace: {
+      canManage: boolean;
+      employee: null | components["schemas"]["LeaveAccrualEmployee"];
+      ledger: components["schemas"]["LeaveAccrualLedgerEntry"][];
+      policies: components["schemas"]["LeavePolicy"][];
+      preview: null | components["schemas"]["LeaveAccrualPreview"];
+      /** Format: date */
+      today: string;
+    };
     LeaveBalance: {
       /** Format: int64 */
       available: number;
@@ -1412,6 +1729,60 @@ export interface components {
       startDayOffset: number;
       status: string;
     };
+    LeaveExpiryBasis: {
+      /** Format: int32 */
+      dailyMinutes: number | null;
+      dailyMinutesSource: string;
+      /** Format: uuid */
+      employeeId: string;
+      employeeNo: string;
+      /** Format: uuid */
+      entitlementId: string;
+      kind: string;
+      /** Format: int32 */
+      manualOffsetMinutes: number;
+      /** Format: int32 */
+      minutes: number;
+      /** Format: uuid */
+      orgId: string;
+      payoutRequired: boolean | null;
+      /** Format: int64 */
+      pendingMinutes: number;
+      policyCode: string;
+      promotion: components["schemas"]["LeaveExpiryPromotion"];
+      ruleVersion: string;
+      /** Format: double */
+      unusedDays: number | null;
+      /** Format: int32 */
+      unusedMinutes: number;
+      /** Format: int64 */
+      usedMinutes: number;
+      /** Format: date */
+      validFrom: string;
+      /** Format: date */
+      validThrough: string;
+    };
+    LeaveExpiryBasisList: {
+      /** Format: date */
+      from: string;
+      items: components["schemas"]["LeaveExpiryBasis"][];
+      /** Format: date */
+      to: string;
+      /** Format: date */
+      today: string;
+    };
+    LeaveExpiryPromotion: {
+      firstInWindow: boolean | null;
+      /** Format: date */
+      firstIssuedOn: string | null;
+      planOnTime: boolean | null;
+      /** Format: date */
+      planSubmittedOn: string | null;
+      secondInWindow: boolean | null;
+      /** Format: date */
+      secondIssuedOn: string | null;
+      status: components["schemas"]["LeavePromotionStatus"];
+    };
     LeaveOverview: {
       balances: components["schemas"]["LeaveBalance"][];
       canCreatePolicy: boolean;
@@ -1437,6 +1808,162 @@ export interface components {
       /** Format: int32 */
       year: number;
     };
+    /** @enum {string} */
+    LeavePromotionAction:
+      | "FIRST_UPCOMING"
+      | "FIRST_DUE"
+      | "FIRST_LATE"
+      | "AWAIT_PLAN"
+      | "SECOND_DUE"
+      | "SECOND_LATE"
+      | "COMPLETE"
+      | "NO_BALANCE"
+      | "EXPIRED";
+    LeavePromotionCommand:
+      | {
+          /** @enum {string} */
+          action: "issueFirst";
+          /** Format: uuid */
+          entitlementId: string;
+          outsideReason?: string;
+          /** Format: uuid */
+          requestId: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "acknowledge";
+          /** Format: uuid */
+          noticeId: string;
+          /** Format: uuid */
+          requestId: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "submitPlan";
+          /** Format: uuid */
+          entitlementId: string;
+          entries: components["schemas"]["LeavePromotionUsage"][];
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        }
+      | {
+          /** @enum {string} */
+          action: "issueSecond";
+          designations: components["schemas"]["LeavePromotionUsage"][];
+          /** Format: uuid */
+          entitlementId: string;
+          outsideReason?: string;
+          /** Format: uuid */
+          requestId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        };
+    LeavePromotionEmployee: {
+      employeeNo: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      orgName: string;
+    };
+    LeavePromotionLot: {
+      /** Format: date */
+      dueOn: string | null;
+      employee: components["schemas"]["LeavePromotionEmployee"];
+      /** Format: uuid */
+      entitlementId: string;
+      kind: string;
+      /** Format: int32 */
+      minutes: number;
+      nextAction: components["schemas"]["LeavePromotionAction"];
+      notices: components["schemas"]["LeavePromotionNotice"][];
+      plan: null | components["schemas"]["LeavePromotionPlan"];
+      policyCode: string;
+      /** Format: int32 */
+      remainingMinutes: number;
+      /** Format: int32 */
+      rowVersion: number;
+      schedule: components["schemas"]["LeavePromotionSchedule"];
+      status: components["schemas"]["LeavePromotionStatus"];
+      /** Format: date */
+      validFrom: string;
+      /** Format: date */
+      validThrough: string;
+    };
+    LeavePromotionNotice: {
+      designations: components["schemas"]["LeavePromotionUsage"][];
+      /** Format: uuid */
+      id: string;
+      inWindow: boolean;
+      /** Format: date-time */
+      issuedAt: string;
+      /** Format: date */
+      issuedOn: string;
+      outsideReason: string | null;
+      /** Format: date */
+      planDueOn: string | null;
+      /** Format: date-time */
+      readAt: string | null;
+      /** Format: int32 */
+      remainingMinutes: number;
+      /** Format: int32 */
+      requiredMinutes: number | null;
+      step: string;
+      /** Format: date */
+      windowEnd: string;
+      /** Format: date */
+      windowStart: string;
+    };
+    LeavePromotionPlan: {
+      entries: components["schemas"]["LeavePromotionUsage"][];
+      /** Format: int32 */
+      minutes: number;
+      onTime: boolean;
+      /** Format: int32 */
+      remainingMinutes: number;
+      /** Format: date-time */
+      submittedAt: string;
+      /** Format: date */
+      submittedOn: string;
+    };
+    LeavePromotionResult: {
+      /** Format: uuid */
+      id: string;
+      /** Format: date-time */
+      readAt?: string;
+      /** Format: int32 */
+      rowVersion?: number;
+    };
+    /** @enum {string} */
+    LeavePromotionRule: "ANNUAL" | "FIRST_YEAR" | "FIRST_YEAR_LATE";
+    LeavePromotionSchedule: {
+      /** Format: date */
+      expiresOn: string;
+      /** Format: date */
+      firstEnd: string;
+      /** Format: date */
+      firstStart: string;
+      rule: components["schemas"]["LeavePromotionRule"];
+      /** Format: date */
+      secondDeadline: string;
+    };
+    /** @enum {string} */
+    LeavePromotionStatus: "NOT_STARTED" | "IN_PROGRESS" | "MET" | "NOT_MET";
+    LeavePromotionUsage: {
+      /** Format: date */
+      date: string;
+      /** Format: int32 */
+      minutes: number;
+    };
+    LeavePromotionWorkspace: {
+      canManage: boolean;
+      canSelf: boolean;
+      lots: components["schemas"]["LeavePromotionLot"][];
+      /** Format: date */
+      today: string;
+      view: string;
+    };
     LeaveResult: {
       /** Format: uuid */
       id: string;
@@ -1446,6 +1973,14 @@ export interface components {
       end: number;
       /** Format: int64 */
       start: number;
+    };
+    LedgerRequest: {
+      date: string;
+      /** Format: uuid */
+      id: string;
+      /** Format: int32 */
+      minutes: number;
+      status: string;
     };
     MailCompose: {
       body: string;
@@ -2354,6 +2889,26 @@ export interface components {
       rowVersion: number;
       status: components["schemas"]["ReorganizationStatus"];
       title: string;
+    };
+    ReviewLeaveAccrualCommand: {
+      attendance?: components["schemas"]["LeaveAccrualAttendance"];
+      /** Format: int32 */
+      cycle: number;
+      eligibility: components["schemas"]["LeaveAccrualEligibility"];
+      /** Format: uuid */
+      employeeId: string;
+      employmentEvidence: string;
+      kind: components["schemas"]["LeaveAccrualKind"];
+      manualDecision: components["schemas"]["LeaveAccrualManualDecision"];
+      manualMatches: components["schemas"]["LeaveAccrualManualMatch"][];
+      note: string;
+      /** Format: uuid */
+      policyId: string;
+      /** Format: uuid */
+      requestId: string;
+      reviewConditions?: components["schemas"]["LeaveAccrualReviewCondition"][];
+      schedule: components["schemas"]["LeaveAccrualSchedule"];
+      version: string;
     };
     Reviewer:
       | {
@@ -4794,6 +5349,418 @@ export interface operations {
         };
       };
       413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  leaveAccrualWorkspace: {
+    parameters: {
+      query?: {
+        view?: string;
+        employeeId?: string;
+        policyId?: string;
+        kind?: components["schemas"]["LeaveAccrualKind"];
+        cycle?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LeaveAccrualWorkspace"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  leaveAccrualApply: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ApplyLeaveAccrualCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LeaveAccrualApplyResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  leaveAccrualReview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReviewLeaveAccrualCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LeaveAccrualReviewResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  leavePromotionRead: {
+    parameters: {
+      query?: {
+        view?: string;
+        stage?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LeavePromotionWorkspace"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  leavePromotionChange: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["LeavePromotionCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LeavePromotionResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  leavePromotionExpiry: {
+    parameters: {
+      query: {
+        view?: string;
+        employeeId?: string;
+        from: string;
+        to: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LeaveExpiryBasisList"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
         headers: {
           [name: string]: unknown;
         };

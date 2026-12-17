@@ -1,0 +1,58 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT entitlement_id,entries AS \"entries: Json<Vec<LeavePromotionUsage>>\",\n             minutes,remaining_minutes,submitted_at,submitted_on,on_time\n           FROM leave_promotion_plans WHERE entitlement_id=ANY($1)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "entitlement_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "entries: Json<Vec<LeavePromotionUsage>>",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 2,
+        "name": "minutes",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 3,
+        "name": "remaining_minutes",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 4,
+        "name": "submitted_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 5,
+        "name": "submitted_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 6,
+        "name": "on_time",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "b41264128ce295cb289a10d9b783e494c02b617312349b8586e7ccf3db4ff5e6"
+}

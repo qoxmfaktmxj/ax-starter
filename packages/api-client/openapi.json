@@ -2233,6 +2233,495 @@
         "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
     },
+    "/api/leave/accrual": {
+      "get": {
+        "tags": ["leave"],
+        "operationId": "leaveAccrualWorkspace",
+        "parameters": [
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "pattern": "^(self|manage)$" }
+          },
+          {
+            "name": "employeeId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "policyId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": { "$ref": "#/components/schemas/LeaveAccrualKind" }
+          },
+          {
+            "name": "cycle",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaveAccrualWorkspace"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/leave/accrual/apply": {
+      "post": {
+        "tags": ["leave"],
+        "operationId": "leaveAccrualApply",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyLeaveAccrualCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaveAccrualApplyResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/leave/accrual/review": {
+      "post": {
+        "tags": ["leave"],
+        "operationId": "leaveAccrualReview",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewLeaveAccrualCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaveAccrualReviewResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/leave/promotion": {
+      "get": {
+        "tags": ["leave"],
+        "operationId": "leavePromotionRead",
+        "parameters": [
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeavePromotionWorkspace"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["leave"],
+        "operationId": "leavePromotionChange",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LeavePromotionCommand" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeavePromotionResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/leave/promotion/expiry": {
+      "get": {
+        "tags": ["leave"],
+        "operationId": "leavePromotionExpiry",
+        "parameters": [
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "employeeId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "date" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaveExpiryBasisList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/mail": {
       "get": {
         "tags": ["mail"],
@@ -3890,6 +4379,16 @@
           "message": { "type": "string" }
         }
       },
+      "ApplyLeaveAccrualCommand": {
+        "type": "object",
+        "required": ["requestId", "reviewId", "version"],
+        "properties": {
+          "requestId": { "type": "string", "format": "uuid" },
+          "reviewId": { "type": "string", "format": "uuid" },
+          "version": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        },
+        "additionalProperties": false
+      },
       "AssignWorkRegimeCommand": {
         "type": "object",
         "required": ["requestId", "employeeNo", "assignment"],
@@ -4829,6 +5328,465 @@
           }
         ]
       },
+      "LeaveAccrualApplyResult": {
+        "type": "object",
+        "required": ["id"],
+        "properties": { "id": { "type": "string", "format": "uuid" } }
+      },
+      "LeaveAccrualAttendance": {
+        "type": "object",
+        "required": ["reference", "months"],
+        "properties": {
+          "months": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LeaveAccrualMonth" },
+            "maxItems": 12
+          },
+          "reference": { "type": "string", "maxLength": 500, "minLength": 1 }
+        },
+        "additionalProperties": false
+      },
+      "LeaveAccrualAttendanceSource": {
+        "type": "object",
+        "required": ["periodStart", "periodEnd", "source"],
+        "properties": {
+          "closureVersions": { "type": "array", "items": { "type": "string" } },
+          "periodEnd": { "type": "string", "format": "date" },
+          "periodStart": { "type": "string", "format": "date" },
+          "source": { "$ref": "#/components/schemas/LeaveAccrualSource" }
+        }
+      },
+      "LeaveAccrualDeemedEvidence": {
+        "type": "object",
+        "required": ["kind", "days", "reference"],
+        "properties": {
+          "days": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 31,
+            "minimum": 1
+          },
+          "kind": { "$ref": "#/components/schemas/LeaveAccrualDeemedKind" },
+          "reference": { "type": "string", "maxLength": 160, "minLength": 1 },
+          "startedOn": { "type": "string", "format": "date" }
+        },
+        "additionalProperties": false
+      },
+      "LeaveAccrualDeemedKind": {
+        "type": "string",
+        "enum": [
+          "WORK_INJURY",
+          "MATERNITY",
+          "STATUTORY_CHILDCARE_LEAVE",
+          "CHILDCARE_SHORT_WORK",
+          "PREGNANCY_SHORT_WORK"
+        ]
+      },
+      "LeaveAccrualEligibility": {
+        "type": "string",
+        "enum": ["APPLICABLE", "EXCLUDED", "UNKNOWN"]
+      },
+      "LeaveAccrualEmployee": {
+        "type": "object",
+        "required": [
+          "id",
+          "employeeNo",
+          "name",
+          "orgName",
+          "hireDate",
+          "retiredOn"
+        ],
+        "properties": {
+          "employeeNo": { "type": "string" },
+          "hireDate": { "type": "string", "format": "date" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "orgName": { "type": "string" },
+          "retiredOn": { "type": ["string", "null"], "format": "date" }
+        }
+      },
+      "LeaveAccrualKind": {
+        "type": "string",
+        "enum": ["FIRST_YEAR_MONTHLY", "ANNUAL"]
+      },
+      "LeaveAccrualLedgerEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "policyCode",
+          "periodStart",
+          "periodEnd",
+          "validFrom",
+          "validThrough",
+          "days",
+          "minutes",
+          "manualOffsetMinutes",
+          "manualTransferredMinutes",
+          "pending",
+          "used",
+          "available",
+          "expired",
+          "postedAt",
+          "ruleVersion",
+          "requests"
+        ],
+        "properties": {
+          "available": { "type": "integer", "format": "int64" },
+          "days": { "type": ["integer", "null"], "format": "int64" },
+          "expired": { "type": "integer", "format": "int64" },
+          "id": { "type": "string", "format": "uuid" },
+          "kind": { "type": "string" },
+          "manualOffsetMinutes": { "type": "integer", "format": "int32" },
+          "manualTransferredMinutes": { "type": "integer", "format": "int64" },
+          "minutes": { "type": "integer", "format": "int32" },
+          "pending": { "type": "integer", "format": "int64" },
+          "periodEnd": { "type": "string" },
+          "periodStart": { "type": "string" },
+          "policyCode": { "type": "string" },
+          "postedAt": { "type": "string" },
+          "requests": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LedgerRequest" }
+          },
+          "ruleVersion": { "type": "string" },
+          "used": { "type": "integer", "format": "int64" },
+          "validFrom": { "type": "string" },
+          "validThrough": { "type": "string" }
+        }
+      },
+      "LeaveAccrualManualDecision": {
+        "type": "string",
+        "enum": ["NO_OVERLAP", "MATCHED"]
+      },
+      "LeaveAccrualManualGrant": {
+        "type": "object",
+        "required": [
+          "grantId",
+          "minutes",
+          "policyId",
+          "policyYear",
+          "policyCode",
+          "grantedAt",
+          "unmatchedMinutes",
+          "legacyAvailable",
+          "legacyPending"
+        ],
+        "properties": {
+          "grantId": { "type": "string", "format": "uuid" },
+          "grantedAt": { "type": "string", "format": "date-time" },
+          "legacyAvailable": { "type": "integer", "format": "int64" },
+          "legacyPending": { "type": "integer", "format": "int64" },
+          "minutes": { "type": "integer", "format": "int32" },
+          "policyCode": { "type": "string" },
+          "policyId": { "type": "string", "format": "uuid" },
+          "policyYear": { "type": "integer", "format": "int32" },
+          "unmatchedMinutes": { "type": "integer", "format": "int64" }
+        }
+      },
+      "LeaveAccrualManualMatch": {
+        "type": "object",
+        "required": ["grantId", "minutes"],
+        "properties": {
+          "grantId": { "type": "string", "format": "uuid" },
+          "minutes": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 525600,
+            "minimum": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "LeaveAccrualMonth": {
+        "type": "object",
+        "required": [
+          "periodStart",
+          "periodEnd",
+          "scheduledDays",
+          "attendedDays",
+          "deemedDays",
+          "confirmedAbsentDays",
+          "unconfirmedDays"
+        ],
+        "properties": {
+          "attendedDays": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 31,
+            "minimum": 0
+          },
+          "confirmedAbsentDays": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 31,
+            "minimum": 0
+          },
+          "deemedDays": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 31,
+            "minimum": 0
+          },
+          "deemedEvidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeaveAccrualDeemedEvidence"
+            },
+            "maxItems": 31
+          },
+          "periodEnd": { "type": "string", "format": "date" },
+          "periodStart": { "type": "string", "format": "date" },
+          "scheduledDays": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 31,
+            "minimum": 0
+          },
+          "unconfirmedDays": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 31,
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "LeaveAccrualPreview": {
+        "type": "object",
+        "required": [
+          "version",
+          "result",
+          "months",
+          "requiresHrAttendance",
+          "manualGrants",
+          "existingEntitlementId",
+          "review"
+        ],
+        "properties": {
+          "existingEntitlementId": {
+            "type": ["string", "null"],
+            "format": "uuid"
+          },
+          "manualGrants": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LeaveAccrualManualGrant" }
+          },
+          "months": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LeaveAccrualMonth" }
+          },
+          "requiresHrAttendance": { "type": "boolean" },
+          "result": { "$ref": "#/components/schemas/LeaveAccrualResult" },
+          "review": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/LeaveAccrualReview" }
+            ]
+          },
+          "version": { "type": "string" }
+        }
+      },
+      "LeaveAccrualReason": {
+        "type": "object",
+        "required": ["code", "message"],
+        "properties": {
+          "code": { "type": "string" },
+          "message": { "type": "string" },
+          "periodStart": { "type": "string", "format": "date" }
+        }
+      },
+      "LeaveAccrualResult": {
+        "type": "object",
+        "required": [
+          "kind",
+          "cycle",
+          "ruleVersion",
+          "periodStart",
+          "periodEnd",
+          "validFrom",
+          "validThrough",
+          "status",
+          "days",
+          "minutes",
+          "scheduledDays",
+          "attendedDays",
+          "deemedDays",
+          "confirmedAbsentDays",
+          "unconfirmedDays",
+          "qualifyingMonths",
+          "reasons"
+        ],
+        "properties": {
+          "attendedDays": { "type": ["integer", "null"], "format": "int32" },
+          "confirmedAbsentDays": {
+            "type": ["integer", "null"],
+            "format": "int32"
+          },
+          "cycle": { "type": "integer", "format": "int32" },
+          "days": { "type": ["integer", "null"], "format": "int32" },
+          "deemedDays": { "type": ["integer", "null"], "format": "int32" },
+          "kind": { "$ref": "#/components/schemas/LeaveAccrualKind" },
+          "minutes": { "type": ["integer", "null"], "format": "int32" },
+          "periodEnd": { "type": ["string", "null"], "format": "date" },
+          "periodStart": { "type": ["string", "null"], "format": "date" },
+          "qualifyingMonths": {
+            "type": ["integer", "null"],
+            "format": "int32"
+          },
+          "reasons": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LeaveAccrualReason" }
+          },
+          "ruleVersion": { "type": "string" },
+          "scheduledDays": { "type": ["integer", "null"], "format": "int32" },
+          "status": { "$ref": "#/components/schemas/LeaveAccrualStatus" },
+          "unconfirmedDays": { "type": ["integer", "null"], "format": "int32" },
+          "validFrom": { "type": ["string", "null"], "format": "date" },
+          "validThrough": { "type": ["string", "null"], "format": "date" }
+        }
+      },
+      "LeaveAccrualReview": {
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "result",
+          "manualOffsetMinutes",
+          "manualTransferredMinutes",
+          "canApply",
+          "attendanceSources",
+          "note"
+        ],
+        "properties": {
+          "attendanceSources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeaveAccrualAttendanceSource"
+            }
+          },
+          "canApply": { "type": "boolean" },
+          "id": { "type": "string", "format": "uuid" },
+          "manualOffsetMinutes": { "type": "integer", "format": "int32" },
+          "manualTransferredMinutes": { "type": "integer", "format": "int32" },
+          "note": { "type": "string" },
+          "result": { "$ref": "#/components/schemas/LeaveAccrualResult" },
+          "version": { "type": "string" }
+        }
+      },
+      "LeaveAccrualReviewCondition": {
+        "type": "string",
+        "enum": [
+          "NONSTANDARD_CALENDAR",
+          "CONTINUITY_UNCERTAIN",
+          "SUSPENDED_WORK_OBLIGATION",
+          "VARIABLE_HOURS",
+          "TRANSITION_RULE"
+        ]
+      },
+      "LeaveAccrualReviewResult": {
+        "type": "object",
+        "required": ["id", "version", "result"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "result": { "$ref": "#/components/schemas/LeaveAccrualResult" },
+          "version": { "type": "string" }
+        }
+      },
+      "LeaveAccrualSchedule": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["standardDailyMinutes", "kind"],
+            "properties": {
+              "kind": { "type": "string", "enum": ["FULL_TIME"] },
+              "standardDailyMinutes": {
+                "type": "integer",
+                "format": "int32",
+                "maximum": 480,
+                "minimum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "scheduledMinutes4Weeks",
+              "referenceMinutes4Weeks",
+              "kind"
+            ],
+            "properties": {
+              "kind": { "type": "string", "enum": ["PART_TIME"] },
+              "referenceMinutes4Weeks": {
+                "type": "integer",
+                "format": "int32",
+                "maximum": 40320,
+                "minimum": 1
+              },
+              "scheduledMinutes4Weeks": {
+                "type": "integer",
+                "format": "int32",
+                "maximum": 40320,
+                "minimum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["kind"],
+            "properties": { "kind": { "type": "string", "enum": ["UNKNOWN"] } }
+          }
+        ]
+      },
+      "LeaveAccrualSource": {
+        "type": "string",
+        "enum": ["MONTH_CLOSURE", "HR", "UNCONFIRMED"]
+      },
+      "LeaveAccrualStatus": {
+        "type": "string",
+        "enum": [
+          "ELIGIBLE",
+          "FUTURE",
+          "EXPIRED",
+          "NO_ENTITLEMENT",
+          "REVIEW_REQUIRED"
+        ]
+      },
+      "LeaveAccrualWorkspace": {
+        "type": "object",
+        "required": [
+          "today",
+          "canManage",
+          "employee",
+          "policies",
+          "ledger",
+          "preview"
+        ],
+        "properties": {
+          "canManage": { "type": "boolean" },
+          "employee": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/LeaveAccrualEmployee" }
+            ]
+          },
+          "ledger": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LeaveAccrualLedgerEntry" }
+          },
+          "policies": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LeavePolicy" }
+          },
+          "preview": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/LeaveAccrualPreview" }
+            ]
+          },
+          "today": { "type": "string", "format": "date" }
+        }
+      },
       "LeaveBalance": {
         "type": "object",
         "required": [
@@ -5114,6 +6072,85 @@
           }
         }
       },
+      "LeaveExpiryBasis": {
+        "type": "object",
+        "required": [
+          "entitlementId",
+          "employeeId",
+          "employeeNo",
+          "orgId",
+          "kind",
+          "policyCode",
+          "validFrom",
+          "validThrough",
+          "minutes",
+          "manualOffsetMinutes",
+          "usedMinutes",
+          "pendingMinutes",
+          "unusedMinutes",
+          "unusedDays",
+          "payoutRequired",
+          "dailyMinutes",
+          "dailyMinutesSource",
+          "promotion",
+          "ruleVersion"
+        ],
+        "properties": {
+          "dailyMinutes": { "type": ["integer", "null"], "format": "int32" },
+          "dailyMinutesSource": { "type": "string" },
+          "employeeId": { "type": "string", "format": "uuid" },
+          "employeeNo": { "type": "string" },
+          "entitlementId": { "type": "string", "format": "uuid" },
+          "kind": { "type": "string" },
+          "manualOffsetMinutes": { "type": "integer", "format": "int32" },
+          "minutes": { "type": "integer", "format": "int32" },
+          "orgId": { "type": "string", "format": "uuid" },
+          "payoutRequired": { "type": ["boolean", "null"] },
+          "pendingMinutes": { "type": "integer", "format": "int64" },
+          "policyCode": { "type": "string" },
+          "promotion": { "$ref": "#/components/schemas/LeaveExpiryPromotion" },
+          "ruleVersion": { "type": "string" },
+          "unusedDays": { "type": ["number", "null"], "format": "double" },
+          "unusedMinutes": { "type": "integer", "format": "int32" },
+          "usedMinutes": { "type": "integer", "format": "int64" },
+          "validFrom": { "type": "string", "format": "date" },
+          "validThrough": { "type": "string", "format": "date" }
+        }
+      },
+      "LeaveExpiryBasisList": {
+        "type": "object",
+        "required": ["today", "from", "to", "items"],
+        "properties": {
+          "from": { "type": "string", "format": "date" },
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LeaveExpiryBasis" }
+          },
+          "to": { "type": "string", "format": "date" },
+          "today": { "type": "string", "format": "date" }
+        }
+      },
+      "LeaveExpiryPromotion": {
+        "type": "object",
+        "required": [
+          "status",
+          "firstIssuedOn",
+          "firstInWindow",
+          "planSubmittedOn",
+          "planOnTime",
+          "secondIssuedOn",
+          "secondInWindow"
+        ],
+        "properties": {
+          "firstInWindow": { "type": ["boolean", "null"] },
+          "firstIssuedOn": { "type": ["string", "null"], "format": "date" },
+          "planOnTime": { "type": ["boolean", "null"] },
+          "planSubmittedOn": { "type": ["string", "null"], "format": "date" },
+          "secondInWindow": { "type": ["boolean", "null"] },
+          "secondIssuedOn": { "type": ["string", "null"], "format": "date" },
+          "status": { "$ref": "#/components/schemas/LeavePromotionStatus" }
+        }
+      },
       "LeaveOverview": {
         "type": "object",
         "required": [
@@ -5172,6 +6209,278 @@
           "year": { "type": "integer", "format": "int32" }
         }
       },
+      "LeavePromotionAction": {
+        "type": "string",
+        "enum": [
+          "FIRST_UPCOMING",
+          "FIRST_DUE",
+          "FIRST_LATE",
+          "AWAIT_PLAN",
+          "SECOND_DUE",
+          "SECOND_LATE",
+          "COMPLETE",
+          "NO_BALANCE",
+          "EXPIRED"
+        ]
+      },
+      "LeavePromotionCommand": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["requestId", "entitlementId", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["issueFirst"] },
+              "entitlementId": { "type": "string", "format": "uuid" },
+              "outsideReason": {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 1
+              },
+              "requestId": { "type": "string", "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["requestId", "noticeId", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["acknowledge"] },
+              "noticeId": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "requestId",
+              "entitlementId",
+              "rowVersion",
+              "entries",
+              "action"
+            ],
+            "properties": {
+              "action": { "type": "string", "enum": ["submitPlan"] },
+              "entitlementId": { "type": "string", "format": "uuid" },
+              "entries": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/LeavePromotionUsage" },
+                "maxItems": 60,
+                "minItems": 1
+              },
+              "requestId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "requestId",
+              "entitlementId",
+              "rowVersion",
+              "designations",
+              "action"
+            ],
+            "properties": {
+              "action": { "type": "string", "enum": ["issueSecond"] },
+              "designations": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/LeavePromotionUsage" },
+                "maxItems": 60,
+                "minItems": 1
+              },
+              "entitlementId": { "type": "string", "format": "uuid" },
+              "outsideReason": {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 1
+              },
+              "requestId": { "type": "string", "format": "uuid" },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          }
+        ]
+      },
+      "LeavePromotionEmployee": {
+        "type": "object",
+        "required": ["id", "employeeNo", "name", "orgName"],
+        "properties": {
+          "employeeNo": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "orgName": { "type": "string" }
+        }
+      },
+      "LeavePromotionLot": {
+        "type": "object",
+        "required": [
+          "entitlementId",
+          "rowVersion",
+          "employee",
+          "kind",
+          "policyCode",
+          "validFrom",
+          "validThrough",
+          "minutes",
+          "remainingMinutes",
+          "schedule",
+          "notices",
+          "plan",
+          "status",
+          "nextAction",
+          "dueOn"
+        ],
+        "properties": {
+          "dueOn": { "type": ["string", "null"], "format": "date" },
+          "employee": { "$ref": "#/components/schemas/LeavePromotionEmployee" },
+          "entitlementId": { "type": "string", "format": "uuid" },
+          "kind": { "type": "string" },
+          "minutes": { "type": "integer", "format": "int32" },
+          "nextAction": { "$ref": "#/components/schemas/LeavePromotionAction" },
+          "notices": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LeavePromotionNotice" }
+          },
+          "plan": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/LeavePromotionPlan" }
+            ]
+          },
+          "policyCode": { "type": "string" },
+          "remainingMinutes": { "type": "integer", "format": "int32" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "schedule": { "$ref": "#/components/schemas/LeavePromotionSchedule" },
+          "status": { "$ref": "#/components/schemas/LeavePromotionStatus" },
+          "validFrom": { "type": "string", "format": "date" },
+          "validThrough": { "type": "string", "format": "date" }
+        }
+      },
+      "LeavePromotionNotice": {
+        "type": "object",
+        "required": [
+          "id",
+          "step",
+          "issuedAt",
+          "issuedOn",
+          "windowStart",
+          "windowEnd",
+          "planDueOn",
+          "remainingMinutes",
+          "requiredMinutes",
+          "designations",
+          "inWindow",
+          "outsideReason",
+          "readAt"
+        ],
+        "properties": {
+          "designations": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LeavePromotionUsage" }
+          },
+          "id": { "type": "string", "format": "uuid" },
+          "inWindow": { "type": "boolean" },
+          "issuedAt": { "type": "string", "format": "date-time" },
+          "issuedOn": { "type": "string", "format": "date" },
+          "outsideReason": { "type": ["string", "null"] },
+          "planDueOn": { "type": ["string", "null"], "format": "date" },
+          "readAt": { "type": ["string", "null"], "format": "date-time" },
+          "remainingMinutes": { "type": "integer", "format": "int32" },
+          "requiredMinutes": { "type": ["integer", "null"], "format": "int32" },
+          "step": { "type": "string" },
+          "windowEnd": { "type": "string", "format": "date" },
+          "windowStart": { "type": "string", "format": "date" }
+        }
+      },
+      "LeavePromotionPlan": {
+        "type": "object",
+        "required": [
+          "entries",
+          "minutes",
+          "remainingMinutes",
+          "submittedAt",
+          "submittedOn",
+          "onTime"
+        ],
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LeavePromotionUsage" }
+          },
+          "minutes": { "type": "integer", "format": "int32" },
+          "onTime": { "type": "boolean" },
+          "remainingMinutes": { "type": "integer", "format": "int32" },
+          "submittedAt": { "type": "string", "format": "date-time" },
+          "submittedOn": { "type": "string", "format": "date" }
+        }
+      },
+      "LeavePromotionResult": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "readAt": { "type": "string", "format": "date-time" },
+          "rowVersion": { "type": "integer", "format": "int32" }
+        }
+      },
+      "LeavePromotionRule": {
+        "type": "string",
+        "enum": ["ANNUAL", "FIRST_YEAR", "FIRST_YEAR_LATE"]
+      },
+      "LeavePromotionSchedule": {
+        "type": "object",
+        "required": [
+          "rule",
+          "firstStart",
+          "firstEnd",
+          "secondDeadline",
+          "expiresOn"
+        ],
+        "properties": {
+          "expiresOn": { "type": "string", "format": "date" },
+          "firstEnd": { "type": "string", "format": "date" },
+          "firstStart": { "type": "string", "format": "date" },
+          "rule": { "$ref": "#/components/schemas/LeavePromotionRule" },
+          "secondDeadline": { "type": "string", "format": "date" }
+        }
+      },
+      "LeavePromotionStatus": {
+        "type": "string",
+        "enum": ["NOT_STARTED", "IN_PROGRESS", "MET", "NOT_MET"]
+      },
+      "LeavePromotionUsage": {
+        "type": "object",
+        "required": ["date", "minutes"],
+        "properties": {
+          "date": { "type": "string", "format": "date" },
+          "minutes": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 1440,
+            "minimum": 1
+          }
+        }
+      },
+      "LeavePromotionWorkspace": {
+        "type": "object",
+        "required": ["today", "canManage", "canSelf", "view", "lots"],
+        "properties": {
+          "canManage": { "type": "boolean" },
+          "canSelf": { "type": "boolean" },
+          "lots": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LeavePromotionLot" }
+          },
+          "today": { "type": "string", "format": "date" },
+          "view": { "type": "string" }
+        }
+      },
       "LeaveResult": {
         "type": "object",
         "required": ["id"],
@@ -5183,6 +6492,16 @@
         "properties": {
           "end": { "type": "integer", "format": "int64" },
           "start": { "type": "integer", "format": "int64" }
+        }
+      },
+      "LedgerRequest": {
+        "type": "object",
+        "required": ["id", "date", "minutes", "status"],
+        "properties": {
+          "date": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "minutes": { "type": "integer", "format": "int32" },
+          "status": { "type": "string" }
         }
       },
       "MailCompose": {
@@ -6782,6 +8101,65 @@
           "status": { "$ref": "#/components/schemas/ReorganizationStatus" },
           "title": { "type": "string" }
         }
+      },
+      "ReviewLeaveAccrualCommand": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "employeeId",
+          "policyId",
+          "kind",
+          "cycle",
+          "version",
+          "eligibility",
+          "employmentEvidence",
+          "schedule",
+          "manualDecision",
+          "manualMatches",
+          "note"
+        ],
+        "properties": {
+          "attendance": {
+            "$ref": "#/components/schemas/LeaveAccrualAttendance"
+          },
+          "cycle": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 100,
+            "minimum": 1
+          },
+          "eligibility": {
+            "$ref": "#/components/schemas/LeaveAccrualEligibility"
+          },
+          "employeeId": { "type": "string", "format": "uuid" },
+          "employmentEvidence": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1
+          },
+          "kind": { "$ref": "#/components/schemas/LeaveAccrualKind" },
+          "manualDecision": {
+            "$ref": "#/components/schemas/LeaveAccrualManualDecision"
+          },
+          "manualMatches": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LeaveAccrualManualMatch" },
+            "maxItems": 100
+          },
+          "note": { "type": "string", "maxLength": 500, "minLength": 1 },
+          "policyId": { "type": "string", "format": "uuid" },
+          "requestId": { "type": "string", "format": "uuid" },
+          "reviewConditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeaveAccrualReviewCondition"
+            },
+            "maxItems": 5
+          },
+          "schedule": { "$ref": "#/components/schemas/LeaveAccrualSchedule" },
+          "version": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        },
+        "additionalProperties": false
       },
       "Reviewer": {
         "oneOf": [

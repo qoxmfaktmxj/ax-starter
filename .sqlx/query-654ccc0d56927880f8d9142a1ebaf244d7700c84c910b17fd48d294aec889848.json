@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO leave_promotion_notices\n                 (entitlement_id,step,issued_on,window_start,window_end,plan_due_on,remaining_minutes,in_window,outside_reason,issued_by)\n                 VALUES ($1,'FIRST',$2::text::date,$3::text::date,$4::text::date,$5::text::date,$6,$7,$8,$9) RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Int4",
+        "Bool",
+        "Varchar",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "654ccc0d56927880f8d9142a1ebaf244d7700c84c910b17fd48d294aec889848"
+}

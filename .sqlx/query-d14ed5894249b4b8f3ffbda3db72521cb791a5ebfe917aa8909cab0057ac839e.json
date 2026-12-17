@@ -1,0 +1,92 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.id,t.kind,t.policy_code,t.valid_from,t.valid_through,t.minutes,t.manual_offset_minutes,\n             e.id AS employee_id,e.employee_no,e.name,o.name AS org_name,coalesce(c.row_version,0) AS \"row_version!\"\n           FROM leave_statutory_entitlements t\n           JOIN employees e ON e.id=t.employee_id JOIN organizations o ON o.id=e.org_id\n           LEFT JOIN leave_promotion_cases c ON c.entitlement_id=t.id\n           WHERE e.deleted_at IS NULL AND (\n             (NOT $1 AND t.employee_id=$2) OR\n             ($1 AND t.valid_through >= $3 AND ($4 OR e.org_id=$5) AND t.employee_id IS DISTINCT FROM $2))\n           ORDER BY CASE WHEN $1 THEN t.valid_through END ASC,\n                    CASE WHEN NOT $1 THEN t.valid_through END DESC,t.id\n           LIMIT (CASE WHEN $1 THEN 300 ELSE 100 END)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "policy_code",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "valid_from",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 4,
+        "name": "valid_through",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 5,
+        "name": "minutes",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 6,
+        "name": "manual_offset_minutes",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "employee_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 8,
+        "name": "employee_no",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 9,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 10,
+        "name": "org_name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 11,
+        "name": "row_version!",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bool",
+        "Uuid",
+        "Date",
+        "Bool",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "d14ed5894249b4b8f3ffbda3db72521cb791a5ebfe917aa8909cab0057ac839e"
+}

@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO leave_statutory_entitlements\n            (employee_id,org_id,review_id,kind,policy_code,period_start,period_end,valid_from,\n             valid_through,minutes,manual_offset_minutes,posted_by)\n         VALUES ($1,$2,$3,$4,$5,$6::text::date,$7::text::date,$8::text::date,$9,$10,$11,$12)\n         ON CONFLICT DO NOTHING RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Varchar",
+        "Text",
+        "Text",
+        "Text",
+        "Date",
+        "Int4",
+        "Int4",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f080387a19f18e2c39289a01e99d4f2342314d85312213901b88f2dd6e44e60c"
+}

@@ -2,6 +2,8 @@
 
 pub mod attendance;
 pub mod day_work;
+pub mod leave_accrual;
+pub mod leave_promotion;
 pub mod national_holidays;
 pub mod reorganization;
 pub mod work_regimes;

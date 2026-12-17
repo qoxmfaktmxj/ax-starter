@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id,plan_due_on::text AS \"due!\",\n                EXISTS(SELECT 1 FROM leave_promotion_notices WHERE entitlement_id=$1 AND step='SECOND') AS \"second!\"\n           FROM leave_promotion_notices WHERE entitlement_id=$1 AND step='FIRST'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "due!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "second!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "af19a3fe984d799b9cd4ffa9e715680b15f4ac6bc55f90d6f3c4b534a591f73f"
+}

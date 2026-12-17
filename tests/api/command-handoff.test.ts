@@ -7,6 +7,12 @@ import { workCalendarCommand } from "../../packages/contracts/day-work";
 import { batchSaveRequest } from "../../packages/contracts/employees";
 import { hrRegisterCommand } from "../../packages/contracts/hr-register";
 import { leaveCommand } from "../../packages/contracts/leave";
+import {
+  reviewLeaveAccrualCommand,
+  applyLeaveAccrualCommand,
+} from "../../packages/contracts/leave-accrual-workspace";
+import { leavePromotionCommand } from "../../packages/contracts/leave-promotion";
+import { shiftDay } from "../../packages/core/day-work";
 import { nationalHolidayCommand } from "../../packages/contracts/national-holidays";
 import { departmentCommand } from "../../packages/contracts/org-master";
 import { performanceCommand } from "../../packages/contracts/performance";
@@ -2240,6 +2246,12 @@ async function atEffects(c: AtCase) {
        (select count(*) from work_regime_assignments where org_id in (${orgs}))::int as assignments,
        (select count(*) from work_regime_settlements where org_id in (${orgs}))::int as settlements,
        (select count(*) from leave_policies where code like $3)::int as policies,
+       (select count(*) from leave_accrual_reviews where reviewed_by=$1)::int as reviews,
+       (select count(*) from leave_statutory_entitlements where posted_by=$1)::int as entitlements,
+       (select count(*) from leave_promotion_notices where issued_by=$1)::int as notices,
+       (select count(*) from leave_promotion_reads where read_by=$1)::int as reads,
+       (select count(*) from leave_promotion_plans where submitted_by=$1)::int as leaveplans,
+       (select coalesce(sum(row_version),0) from leave_promotion_cases where org_id in (${orgs}))::int as promotionversions,
        (select count(*) from audit_events
           where actor_id = $1 and action = $4 and outcome = 'SUCCESS')::int as audits,
        (select count(*) from command_results
@@ -2249,6 +2261,7 @@ async function atEffects(c: AtCase) {
   return rows[0] as Record<string, number>;
 }
 async function atCleanup() {
+  await cleanupLeaveHandoff();
   const orgs = `select id from organizations where code like $1`;
   const like = [`${AT_TAG}-%`];
   const regimePerson = `select e.org_id, e.id from employees e join organizations o on o.id=e.org_id
@@ -2361,7 +2374,253 @@ function nextRegime() {
     ],
   };
 }
+const accrualPath = "/api/leave/accrual";
+const promotionPath = "/api/leave/promotion";
+const atLeaveCode = atTag();
+const leavePolicyIds: string[] = [];
+let atPolicy: string,
+  leaveToday: string,
+  periodStart: string,
+  periodEnd: string;
+let lotSequence = 0;
+
+async function cleanupLeaveHandoff() {
+  if (!leavePolicyIds.length) return;
+  const owned = [leavePolicyIds, atActor];
+  const reviews = `select id from leave_accrual_reviews where policy_id=any($1) and reviewed_by=$2`;
+  const lots = `select id from leave_statutory_entitlements where review_id in (${reviews})`;
+  await db.query(
+    `delete from leave_promotion_reads where notice_id in (select id from leave_promotion_notices where entitlement_id in (${lots}))`,
+    owned,
+  );
+  await db.query(
+    `delete from leave_promotion_plans where entitlement_id in (${lots})`,
+    owned,
+  );
+  await db.query(
+    `delete from leave_promotion_notices where entitlement_id in (${lots})`,
+    owned,
+  );
+  await db.query(
+    `delete from leave_promotion_cases where entitlement_id in (${lots})`,
+    owned,
+  );
+  await db.query(
+    `delete from leave_statutory_entitlements where id in (${lots})`,
+    owned,
+  );
+  await db.query(
+    `delete from leave_accrual_reviews where id in (${reviews})`,
+    owned,
+  );
+  await db.query("delete from leave_policies where id=any($1)", [
+    leavePolicyIds,
+  ]);
+  leavePolicyIds.length = 0;
+}
+
+async function prepareLeaveHandoff() {
+  const date = (
+    await db.query(`select current_day::text as today,
+     (date_trunc('month',current_day) - interval '1 month')::date::text as start,
+     (date_trunc('month',current_day)::date-1)::text as finish
+     from (select (clock_timestamp() at time zone 'Asia/Seoul')::date as current_day) d`)
+  ).rows[0];
+  leaveToday = date.today;
+  periodStart = date.start;
+  periodEnd = date.finish;
+  const year = Number(leaveToday.slice(0, 4));
+  const policies = await db.query(
+    `insert into leave_policies (year,code,name,unit)
+    values ($1,$2,'인계 연차',30),($3,$2,'인계 연차',30) returning id, year`,
+    [year, atLeaveCode, year + 1],
+  );
+  leavePolicyIds.push(...policies.rows.map((p) => p.id));
+  atPolicy = policies.rows.find((p) => p.year === year).id;
+}
+
+async function prepareReview() {
+  const employeeId = (
+    await db.query(
+      `insert into employees (employee_no,org_id,name,hire_date)
+    values ($1,$2,'연차 인계 사원',$3) returning id`,
+      [atTag(), atHome, periodStart],
+    )
+  ).rows[0].id as string;
+  const selection = {
+    employeeId,
+    policyId: atPolicy,
+    kind: "FIRST_YEAR_MONTHLY",
+    cycle: "1",
+  };
+  const query =
+    accrualPath + "?" + new URLSearchParams({ view: "manage", ...selection });
+  const response = await api.via("next", atClient).request("GET", query);
+  expect(response.status).toBe(200);
+  if (onRust(accrualPath)) {
+    const rust = await api.via("rust", atClient).request("GET", query);
+    expect(rust.body).toEqual(response.body);
+  }
+  const {
+    preview: { version },
+  } = z
+    .object({ preview: z.object({ version: z.string().length(64) }) })
+    .parse(response.body);
+  return (requestId: string) => ({
+    requestId,
+    ...selection,
+    cycle: 1,
+    version,
+    eligibility: "APPLICABLE",
+    employmentEvidence: " 취업 증빙 ",
+    schedule: { kind: "FULL_TIME", standardDailyMinutes: 480 },
+    attendance: {
+      reference: " 출근 증빙 ",
+      months: [
+        {
+          periodStart,
+          periodEnd,
+          scheduledDays: 20,
+          attendedDays: 20,
+          deemedDays: 0,
+          confirmedAbsentDays: 0,
+          unconfirmedDays: 0,
+        },
+      ],
+    },
+    manualDecision: "NO_OVERLAP",
+    manualMatches: [],
+    note: " 합성 근거 ",
+  });
+}
+
+// 실제 서버 시각이 어느 날이어도 사용 기간 안이다. 매번 별도 권리로 명령의 효과를 센다.
+async function preparePromotion(action: string) {
+  const own = action === "acknowledge" || action === "submitPlan";
+  const { id: staff, actor } = (
+    await db.query(
+      `select employee_id as id,id as actor from app_users
+     where issuer='handoff-work' and org_id=$1 and subject=$2`,
+      [atHome, regimeStaff],
+    )
+  ).rows[0];
+  const employee = own ? atEmployee : staff;
+  lotSequence += 1;
+  const start = shiftDay(leaveToday, -lotSequence);
+  const { id: entitlementId } = (
+    await db.query(
+      `with review as (
+      insert into leave_accrual_reviews(employee_id,org_id,policy_id,version,snapshot,reviewed_by)
+      values($1,$2,$3,$4,$5,$6) returning id)
+    insert into leave_statutory_entitlements(employee_id,org_id,review_id,policy_code,kind,period_start,period_end,valid_from,valid_through,minutes,posted_by)
+    select $1,$2,id,$7,'ANNUAL',$8::date-365,$8::date-1,$8::date,$8::date+364,480,$6 from review returning id`,
+      [
+        employee,
+        atHome,
+        atPolicy,
+        "0".repeat(64),
+        {
+          input: { schedule: { kind: "FULL_TIME", standardDailyMinutes: 480 } },
+        },
+        atActor,
+        atLeaveCode,
+        start,
+      ],
+    )
+  ).rows[0];
+  if (action === "issueFirst")
+    return (requestId: string) => ({
+      action,
+      requestId,
+      entitlementId,
+      outsideReason: " 인계 확인 ",
+    });
+  await db.query(
+    "insert into leave_promotion_cases (entitlement_id,employee_id,org_id) values ($1,$2,$3)",
+    [entitlementId, employee, atHome],
+  );
+  // 대문자 재사용 본문이 항상 다른 해시가 되도록 첫 자리에 영문자를 둔다.
+  const noticeId = "a" + randomUUID().slice(1);
+  await db.query(
+    `insert into leave_promotion_notices
+    (entitlement_id,step,issued_on,window_start,window_end,plan_due_on,remaining_minutes,in_window,issued_by,id)
+    values ($1,'FIRST',$2,$2,$2::date+9,$2::date+10,480,true,$3,$4)`,
+    [entitlementId, leaveToday, own ? actor : atActor, noticeId],
+  );
+  if (action === "acknowledge")
+    return (requestId: string) => ({ action, requestId, noticeId });
+  const entries = [
+    { date: shiftDay(leaveToday, 2), minutes: 240 },
+    { date: shiftDay(leaveToday, 1), minutes: 240 },
+  ];
+  return (requestId: string) => ({
+    action,
+    requestId,
+    entitlementId,
+    rowVersion: 1,
+    ...(action === "submitPlan"
+      ? { entries }
+      : { designations: entries, outsideReason: " 인계 확인 " }),
+  });
+}
+
 const atCases: AtCase[] = [
+  {
+    operation: "leave.statutory.review",
+    path: accrualPath + "/review",
+    results: 1,
+    effect: "reviews",
+    prepare: prepareReview,
+    changed: (b) => ({ ...b, note: "다른 검토" }),
+    digest: (b) => sha256(reviewLeaveAccrualCommand.parse(b)),
+    reused: commandReused,
+  },
+  {
+    operation: "leave.statutory.apply",
+    path: accrualPath + "/apply",
+    results: 1,
+    effect: "entitlements",
+    prepare: async () => {
+      const review = await prepareReview();
+      const response = await api
+        .via("next", atClient)
+        .request("POST", accrualPath + "/review", review(randomUUID()));
+      expect(response.status, JSON.stringify(response.body)).toBe(200);
+      const { id: reviewId, version } = z
+        .object({
+          id: z.uuid(),
+          version: z.string(),
+          result: z.object({ status: z.literal("ELIGIBLE") }),
+        })
+        .parse(response.body);
+      return (requestId) => ({ requestId, reviewId, version });
+    },
+    changed: (b) => ({ ...b, version: "0".repeat(64) }),
+    digest: (b) => sha256(applyLeaveAccrualCommand.parse(b)),
+    reused: commandReused,
+  },
+  ...(["issueFirst", "acknowledge", "submitPlan", "issueSecond"] as const).map(
+    (action): AtCase => ({
+      operation: "leave.promotion." + action,
+      path: promotionPath,
+      results: 1,
+      effect:
+        action === "acknowledge"
+          ? "reads"
+          : action === "submitPlan"
+            ? "leaveplans"
+            : "notices",
+      prepare: () => preparePromotion(action),
+      changed: (b) =>
+        action === "acknowledge"
+          ? { ...b, noticeId: String(b.noticeId).toUpperCase() }
+          : action === "submitPlan"
+            ? { ...b, entries: [...(b.entries as unknown[])].reverse() }
+            : { ...b, outsideReason: "다른 사유" },
+      digest: (b) => sha256(leavePromotionCommand.parse(b)),
+      reused: commandReused,
+    }),
+  ),
   {
     operation: "attendance.regime.assign",
     path: regimePath,
@@ -2689,6 +2948,7 @@ describe("attendance.*: 요청 ID 인계", () => {
         [AT_USER],
       )
     ).rows[0].id;
+    await prepareLeaveHandoff();
   });
   afterAll(atCleanup);
 

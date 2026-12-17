@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO leave_promotion_reads(notice_id,employee_id,read_by)\n         VALUES ($1,$2,$3) ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "dee0a35ebafdd7b065e86bd7832054f76bc7b200b8b1200b2ef0d2d869cd53d5"
+}

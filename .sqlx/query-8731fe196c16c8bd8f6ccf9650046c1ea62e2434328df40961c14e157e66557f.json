@@ -1,0 +1,79 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT g.id, g.minutes, g.granted_at, p.id AS policy_id, p.year, p.code, p.name, p.unit,\n                  coalesce(sum(m.minutes),0) AS \"already!\",\n                  coalesce(sum(m.transferred_minutes),0) AS \"transferred!\"\n           FROM leave_grants g JOIN leave_policies p ON p.id=g.policy_id\n           LEFT JOIN leave_statutory_manual_matches m ON m.grant_id=g.id\n           WHERE g.employee_id=$1 AND p.code=$2 AND p.year BETWEEN $3 AND $4\n           GROUP BY g.id,p.id ORDER BY g.granted_at,g.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "minutes",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "granted_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 3,
+        "name": "policy_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "year",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "code",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 7,
+        "name": "unit",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 8,
+        "name": "already!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 9,
+        "name": "transferred!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "8731fe196c16c8bd8f6ccf9650046c1ea62e2434328df40961c14e157e66557f"
+}

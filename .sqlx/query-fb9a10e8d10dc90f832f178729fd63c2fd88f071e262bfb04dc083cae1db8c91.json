@@ -1,0 +1,37 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id,version,snapshot AS \"snapshot: Json<Snapshot>\" FROM leave_accrual_reviews\n           WHERE employee_id=$1 AND policy_id=$2 AND snapshot->>'kind'=$3 AND snapshot->>'cycle'=$4\n           ORDER BY reviewed_at DESC,id DESC LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "version",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "snapshot: Json<Snapshot>",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "fb9a10e8d10dc90f832f178729fd63c2fd88f071e262bfb04dc083cae1db8c91"
+}

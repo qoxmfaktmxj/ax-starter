@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT n.id,c.employee_id FROM leave_promotion_notices n\n                 JOIN leave_promotion_cases c ON c.entitlement_id=n.entitlement_id\n                 WHERE n.id=$1 AND c.employee_id=$2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "a8b7f70102f43ffaa2745da915a72e72480e195470c12ca6beb424a479c2d215"
+}

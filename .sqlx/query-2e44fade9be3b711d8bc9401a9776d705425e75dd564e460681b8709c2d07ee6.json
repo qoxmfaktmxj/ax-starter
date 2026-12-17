@@ -1,0 +1,100 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT n.entitlement_id,n.id,n.step,n.issued_at,n.issued_on,n.window_start,n.window_end,\n             n.plan_due_on,n.remaining_minutes,n.required_minutes,\n             n.designations AS \"designations: Json<Vec<LeavePromotionUsage>>\", n.in_window,n.outside_reason,\n             r.read_at AS \"read_at?\"\n           FROM leave_promotion_notices n LEFT JOIN leave_promotion_reads r ON r.notice_id=n.id\n           WHERE n.entitlement_id=ANY($1) ORDER BY n.step",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "entitlement_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "step",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "issued_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 4,
+        "name": "issued_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 5,
+        "name": "window_start",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 6,
+        "name": "window_end",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 7,
+        "name": "plan_due_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 8,
+        "name": "remaining_minutes",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 9,
+        "name": "required_minutes",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 10,
+        "name": "designations: Json<Vec<LeavePromotionUsage>>",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 11,
+        "name": "in_window",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 12,
+        "name": "outside_reason",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 13,
+        "name": "read_at?",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "2e44fade9be3b711d8bc9401a9776d705425e75dd564e460681b8709c2d07ee6"
+}

@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id FROM leave_statutory_entitlements\n             WHERE employee_id=$1 AND kind=$2 AND period_start=$3::text::date AND period_end=$4::text::date",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "9cb486a551db5504abe23fd9aaf826ad4ec80d364abb4c569560158e664ccdbf"
+}

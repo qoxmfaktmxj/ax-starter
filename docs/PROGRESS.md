@@ -1832,3 +1832,17 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - `pnpm e2e tests/e2e/work-regimes.spec.ts` Chromium 3건 통과. `pnpm e2e tests/e2e/day-work.spec.ts tests/e2e/work-calendar.spec.ts tests/e2e/leave.spec.ts tests/e2e/overnight-shift.spec.ts tests/e2e/attendance.spec.ts` 6건 통과.
 - `ax-t53-suite-d8f416`에서 최종 이미지로 `pnpm test:api` 전체 30개 파일 402건 통과. 독립 검토에서 지적한 과거 시각 처리, 시험의 계정 대조, 사원/조직별 정리 범위와 구버전 오류 검증을 보완했다. 재검토에서 미해결 Critical/Important는 없었다.
 - 격리 Compose 3개의 프로젝트와 자원 이름을 확인하고 각각 `down --volumes --remove-orphans`로 정리했다. 컨테이너 참조가 없는 전용 이미지 12개도 제거하고 잔여 자원이 없음을 확인했다. `git diff --cached --check` 통과. Phase 5 전체 Web, Devices와 P1은 이번 Task에서 실행하지 않았다.
+
+## 2026-12-17 Task 5.4 연차 발생과 5.5 사용촉진
+
+- 성공 기준은 연차 검토/반영, 촉진 통지/확인/계획/지정에서 현재 권한, 기한, 근거와 잔액, 요청 해시, 잠금, 감사가 TS와 같고 두 모듈의 HTTP 비교, 고정 시계, 교차 인계, e2e, 전체 회귀와 복귀 검증이 통과하는 것이다.
+- `1bef9c6`에서 출발해 두 모듈을 병렬로 이관했다. `ax-l54-http-943f50`의 `pnpm test:integration` 63개 파일 161건 통과. `pnpm test:api tests/api/leave-accrual.test.ts tests/api/leave-promotion.test.ts` Next 7건과 `pnpm test:api tests/api/command-handoff.test.ts -t 'leave.statutory|leave.promotion'` Next 단독 6건 통과.
+- `pnpm exec tsx scripts/leave-accrual-vectors.ts`로 계산 60건, 사유 코드 23종을 대조했다. `pnpm exec tsx -e`로 TS의 현행 요청 스키마와 검토 8건, 반영 1건, 사용촉진 8건의 입력 및 해시 일치를 확인했다. Rust의 `cargo test --locked -p ax-time -p ax-rules`도 기존 명령 벡터 17건과 규칙 시험을 통과했다.
+- 최초 컴파일에서 정수 변환 오류 매핑과 SQLx 스냅샷 Debug 누락을 수정했다. 검토 증빙을 UTF-16 단위로 세던 차이를 TS 실제 계약과 Rust 실패 사례로 재현했다. 코드 포인트 기준 500자와 출근 인정 증빙 160자 경계로 수정했다. Clippy의 불필요한 참조 2개도 바로잡았다.
+- `ax-l54-sqlx-7f942b`의 test-db에 `pnpm migrate` 적용. `cargo sqlx prepare --workspace -- --all-targets`로 신규 31개 쿼리, `pnpm api:generate`로 기존 경로와 스키마 변경 없이 5개 경로 6개 operation 생성. 누락 참조가 없음을 확인했다.
+- `cargo test --locked -p ax-server --test leave_promotion` 3건 통과. 기존 마이그레이션 실행기와 SQLx 시험을 사용해 서버 시험에 배치했다. 고정 시계로 1차/2차 기한, 회신과 계획, 지연 발송, 만료 후 보상 근거를 검증했다. 반려와 승인 요청이 함께 남아도 승인분만 사용으로 계산하는 원장도 확인했다.
+- `pnpm api:diff leave-accrual` 62건, `pnpm api:diff leave-promotion` 63건이 각각 일치했다. 비교 기록은 `output/ax-l54-http-943f50/suite/task54`, `suite/caddy-pair`에 있다. 비교 도구 변경은 없다.
+- Caddy 경유 7건, Next 복귀 7건, 인계 18건 통과. 검토, 반영, 1차 촉구, 열람, 계획, 2차 지정에 각 20회 Next/Rust 동시 전송으로 업무 행과 감사의 단일 반영을 확인했다. Rust로 재전환하고 격리 환경에서 Node fetch로 휴가 경로와 인접 교육, 복리후생 upstream을 대조했다. 신규 POST 세 경로의 교차 출처 403, 잘못된 콘텐츠 형식 422, 미인증 401과 private, no-store도 확인했다.
+- `pnpm e2e tests/e2e/leave-accrual.spec.ts tests/e2e/leave.spec.ts` Chromium 3건, `cargo test --workspace --locked` 382건, `pnpm check`, `node scripts/caddy-order.mjs`, `node scripts/lock-inventory.mjs` 통과. `pnpm test` 170개 파일 1,241건은 다른 worktree를 포함한다. `pnpm exec vitest run tests/unit --exclude '**/.claude/worktrees/**'`로 현재 작업 폴더 34개 파일 251건 통과.
+- 독립 검토 후 고정 키 충돌과 시험 정리 범위를 보완했다. 기존 키를 검사하고 생성한 정책/사원에 한해서만 정리한다. 인계 시험은 통지 ID의 대소문자 변경이 항상 구분되도록 하고, 기한 외 통지 뒤 보상 근거 시험을 추가했다. 재검토에서 미해결 Critical/Important는 없었다.
+- 최종 이미지 `ax-l54-suite-c4226d`에서 `pnpm test:api` 전체 32개 파일 427건 통과. 전용 프로젝트 3개에서 자원 소유를 확인한 뒤 `down --volumes --remove-orphans`를 실행하고 참조 없는 전용 이미지 12개를 제거했다. `git diff --cached --check` 통과. Phase 5 전체 Web과 Devices, P1은 이번 작업에서 실행하지 않았다.

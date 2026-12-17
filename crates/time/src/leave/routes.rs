@@ -18,7 +18,10 @@ where
     PgPool: FromRef<S>,
     Arc<Config>: FromRef<S>,
 {
-    OpenApiRouter::new().routes(routes!(get, post))
+    OpenApiRouter::new()
+        .routes(routes!(get, post))
+        .merge(super::accrual::router())
+        .merge(super::promotion::router())
 }
 
 #[utoipa::path(get, path = "/api/leave", tag = "leave", operation_id = "leaveOverview",
