@@ -54,7 +54,7 @@ for (const brand of ["이수 그린", "이수 블루"]) {
         ).toHaveCount(0);
         await expect(second).toHaveCSS(
           "height",
-          density === "보통" ? "55px" : "34px",
+          density === "보통" ? "55px" : "28px",
         );
         const filters = await search.boundingBox();
         const list = await page.locator("#employee-list").boundingBox();

@@ -183,7 +183,7 @@ export default function EmployeesPage() {
       onSignOut={() => void requestAction("logout")}
       scopeLabel={scopeLabel(me.dataScope)}
     >
-      <section className="workspaceMain employeeWorkspace">
+      <section className="workspaceMain workspaceLedger employeeWorkspace">
         <header className="workspaceHeader">
           <div className="employeePageTitle">
             <a

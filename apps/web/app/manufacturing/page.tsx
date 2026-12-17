@@ -157,6 +157,7 @@ function Workbench() {
 export default function Page() {
   return (
     <PageShell
+      ledger
       currentHref="/manufacturing"
       title="재고/생산 관리"
       permission="manufacturing.manage"

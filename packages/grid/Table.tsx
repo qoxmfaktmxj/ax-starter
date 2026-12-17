@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, type ReactNode } from "react";
+import { useCallback, type CSSProperties, type ReactNode } from "react";
 import { DataGrid, type GridColumn } from "./DataGrid";
 import { useLanguage } from "../ui/i18n/LanguageProvider";
 import { GridPanel } from "../ui/workspace/Workspace";
@@ -17,6 +17,7 @@ export function Table({
   children?: ReactNode;
 }) {
   const { t } = useLanguage();
+  const pageSize = 10;
   const loadRows = useCallback(
     async (start: number, end: number) => ({
       rows: rows.slice(start, end),
@@ -27,13 +28,18 @@ export function Table({
   return (
     <GridPanel title={title}>
       {rows.length ? (
-        <div className="workspaceGridArea manufacturingGrid">
+        <div
+          className="workspaceGridArea manufacturingGrid"
+          style={
+            { "--table-rows": Math.min(rows.length, pageSize) } as CSSProperties
+          }
+        >
           <DataGrid
             mode="browse"
             label={t(title)}
             columns={columns}
             loadRows={loadRows}
-            pageSize={10}
+            pageSize={pageSize}
           />
         </div>
       ) : (

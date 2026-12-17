@@ -11,7 +11,7 @@ export const employeeGridTheme = themeQuartz.withParams({
   headerFontSize: "var(--grid-label-size)",
   headerColumnResizeHandleColor: "var(--grid-heading-divider)",
   headerColumnResizeHandleHeight: "35%",
-  cellHorizontalPadding: 12,
+  cellHorizontalPadding: "var(--grid-cell-padding, 12px)",
   oddRowBackgroundColor: "var(--grid-alternate)",
   rowBorder: { color: "var(--grid-rule)", width: 1 },
   rowHoverColor: "var(--grid-hover)",

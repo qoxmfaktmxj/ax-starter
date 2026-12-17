@@ -45,6 +45,12 @@ test("재고 입고부터 생산 실적과 부적합 판정까지 등록한다",
   await workCenter.getByLabel("코드", { exact: true }).fill(code);
   await workCenter.getByLabel("명칭").fill("조립 작업장");
   await save("작업장 등록");
+  await expect(
+    page.getByRole("grid").first().getByRole("row").nth(1),
+  ).toHaveCSS("height", "28px");
+  await expect(
+    page.getByRole("combobox", { name: "조직", exact: true }),
+  ).toHaveCSS("height", "32px");
   await button("재고").click();
   const movement = await open("재고 입출고/이동");
   await movement

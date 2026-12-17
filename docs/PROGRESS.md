@@ -2,6 +2,18 @@
 
 기준일: 2026-09-24. 상태: 계획의 로컬 가상 데이터 MVP P0 기능과 제한된 검증 완료. P1과 실제 운영 연결은 아래에 별도로 남긴다. 이 기록은 실행한 명령과 결과를 기준으로 한다.
 
+## 2026-12-17 이수 블루 고밀도 장부를 사원관리, 급여, 제조에 적용
+
+성공 기준은 표 머리글과 주요 버튼에 혼합 없이 이수 블루 원색과 검정 글자를 쓰고, 웹 28px 행에서 내용, 셀 편집, 선택, 오류와 검토 기능을 유지하는 것이다. 제품의 기존 설정과 권한, 요청 형식은 유지한다.
+
+- [공통 장부 스타일](../packages/ui/workspace/ledger.css)을 세 화면과 디자인 시스템 템플릿, Storybook 02안에 적용했다. 이수 블루 #008FD4와 검정의 글자 대비는 5.88:1이다. 기존 머리글 #0D4968에 검정을 올리면 2.17:1이다. 마우스가 올라가도 원색을 유지한다. 혼합색 전환은 제거했다. 웹 버튼과 폼 입력, 기본 선택 상자는 32px에 맞추고 보조 행동은 중립 테두리를 쓴다. 기존 블랙 설정에는 흰 글자를 유지한다.
+- [사원관리](../output/ledger-261217/employees.png)는 1440x900에서 완전히 보이는 행이 [기존 13개](../output/ledger-261217/before-employees.png)에서 20개로 늘었다. 최초 변경은 19개였고 1280px에서 월급 끝이 잘려 조회 전용 열 너비와 고정 이름 열의 초기 폭을 조정했다. [1280x800 상세](../output/ledger-261217/detail-laptop.png)에서 월급 끝까지 표시한다. 나머지 이메일 열은 표 내부에서 가로 이동한다.
+- [월 급여대장](../output/ledger-261217/payroll-reviewed.png)은 지급 합계, 공제 합계, 실지급액과 근태 마감을 펼치기 전에 표시한다. 계산되지 않은 금액은 하이픈, 0원은 0으로 구분한다. 상세에서 검토해야 확정할 수 있다. [제조](../output/ledger-261217/manufacturing.png)는 재고 수량을 오른쪽에 맞추고 현재 행 수에 맞춰 표 높이를 줄였다.
+- 격리 Compose 프로젝트 `ax-ledger-261217-web`의 test-web, test-worker에서 실행했다. 테스트 서버에 임시 포털 문서를 주입한 첫 캡처는 브라우저의 로컬 네트워크 요청 차단으로 실패했다. 서버가 제공하는 업무 화면을 직접 열고 캡처 스크립트의 실행기를 Node로 바꿨다. `node --experimental-strip-types /app/output/ledger-261217/screens.ts`에서 테스트 계정으로 로그인하고 실제 API로 두 사원의 급여를 계산하고 재고 입고 6건을 등록했다. [측정 결과](../output/ledger-261217/screens.log), [적용 전후 비교](../output/ledger-261217/AX-Ledger.html). `System.Drawing.Bitmap.GetPixel`로 세 화면의 머리글 픽셀이 #008FD4임을 확인했다. `node output/ledger-261217/gallery.cjs`로 비교 파일의 화면 14장을 확인했다.
+- Prettier 검사에서 급여 CSS와 비교 story의 줄바꿈을 지적해 수정했다. 최종 `pnpm check` 통과(경계 531개 소스, 컨벤션 1,194개 파일, 기준선 49건 유지). `node node_modules/vitest/vitest.mjs run tests/unit` 34개 파일 249건 통과. `pnpm build`, `pnpm storybook:build` 성공.
+- `docker compose -p ax-ledger-261217-web` 전용 프로젝트에서 `pnpm exec playwright test`로 밀도, 오류, 포커스, 배치 입력을 포함한 선행 7건 통과 후 최종 빌드로 DB를 다시 준비했다. 사원관리, 급여, 제조, 재고, 화면 템플릿 등 [15개 파일 41건](../output/ledger-261217/e2e.log)이 모두 통과했다. 기존 34px 단언을 28px로 갱신하고 16행 이상 노출, 조회 버튼 호버, 상세를 연 1280px와 1440px의 월급 셀 노출을 확인했다. `node output/storybook-ui/themes-ledger.cjs`는 개발 서버에서 CSS 요청이 404로 실패했다가 서버를 다시 시작한 뒤 [브랜드와 명암 8개 조합](../output/ledger-261217/themes.log)을 통과했다.
+- 격리 프로젝트 소유를 확인하고 `down --volumes --remove-orphans` 후 참조가 없는 전용 이미지 5개를 제거했다. 검사 전용 자원은 남지 않았다. 기존 ax-platform-pilot, cliproxy와 별도 이관 작업은 유지했다. Windows 실창, 설치형 PWA, P1은 실행하지 않았다.
+
 ## 2026-12-17 이수 CI 대조와 웹 고밀도 장부
 
 성공 기준은 공식 RGB와 02안의 실측 색 차이를 설명하고, 제품 변경 없이 Storybook에서 CI 원색과 기존 혼합색을 비교하며 1440x900에서 기존 6행, 6열보다 많은 데이터를 표시하는 것이다.

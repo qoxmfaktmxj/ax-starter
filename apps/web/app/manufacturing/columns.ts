@@ -88,14 +88,22 @@ export const jobCardColumns = [
 export const balanceColumns = [
   column("item", "품목"),
   column("warehouse", "창고"),
-  column("quantity", "재고 수량"),
+  {
+    ...column("quantity", "재고 수량"),
+    kind: "decimal" as const,
+    minWidth: 138,
+  },
 ];
 export const movementColumns = [
-  column("timestamp", "처리 시각"),
+  { ...column("timestamp", "처리 시각"), minWidth: 160 },
   column("type", "구분"),
-  column("item", "품목"),
+  { ...column("item", "품목"), minWidth: 198 },
   column("warehouse", "창고"),
-  column("quantity", "증감 수량"),
+  {
+    ...column("quantity", "증감 수량"),
+    kind: "decimal" as const,
+    minWidth: 138,
+  },
   column("entry", "재고 전표"),
   column("order", "작업지시"),
   column("sourceReference", "원천 문서"),

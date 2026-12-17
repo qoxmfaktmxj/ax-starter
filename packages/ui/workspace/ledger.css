@@ -1,0 +1,176 @@
+/* 장부 머리글과 주요 행동은 CI 원색을 공유한다. 링크와 포커스에는 별도 대비색을 쓴다. */
+.workspaceLedger,
+html:has(.workspaceMain.workspaceLedger) .workspaceModalPopup {
+  --ledger-ink: #000;
+  --color-primary-fill: var(--ci-accent);
+  --color-primary-ink: var(--ledger-ink);
+  --color-primary-hover: var(--ci-accent);
+  --grid-heading-surface: var(--ci-accent);
+  --grid-heading-hover: var(--ci-accent);
+  --grid-heading-text: var(--ledger-ink);
+  --grid-heading-divider: var(--ledger-ink);
+  --grid-rule: var(--color-border);
+  --grid-cell-padding: 8px;
+  --grid-hover: var(--color-surface-subtle);
+  --grid-alternate: var(--color-surface-subtle);
+  --work-selection: var(--color-surface-subtle);
+  --color-action: var(--ci-accent);
+  --color-action-hover: var(--color-text);
+  --color-link: var(--color-text);
+  --radius-control: 3px;
+  --control-regular: var(--control-compact);
+}
+:root[data-theme="black"] .workspaceLedger,
+:root[data-theme="black"]:has(.workspaceMain.workspaceLedger)
+  .workspaceModalPopup {
+  --ledger-ink: var(--neutral-white);
+}
+:root[data-density="compact"] .workspaceLedger {
+  --grid-row-height: 28px;
+  --grid-header-height: 32px;
+}
+.workspaceLedger .employeeGrid .ag-cell {
+  border-inline-end: 1px solid var(--grid-rule);
+}
+.workspaceLedger .gridMonogram {
+  display: none;
+}
+.workspaceLedger .gridStatus[data-status] {
+  padding: 0;
+  background: transparent;
+}
+.workspaceShell:has(.workspaceMain.workspaceLedger) .workspaceIdentity {
+  background: var(--color-surface);
+}
+.workspaceShell:has(.workspaceMain.workspaceLedger)
+  .workspaceNavigation
+  a[aria-current="page"] {
+  border-inline-start: 4px solid var(--ci-accent);
+  background: var(--color-surface-subtle);
+  color: var(--color-text);
+}
+.workspaceLedger.workspaceMain {
+  --work-gap: clamp(16px, 1.45vw, 24px);
+  padding-block: var(--space-4);
+}
+.workspaceLedger.purchaseWorkspace {
+  gap: var(--space-3);
+}
+.workspaceLedger .workspaceHeader {
+  margin-bottom: var(--space-3);
+}
+.workspaceLedger.purchaseWorkspace .workspaceHeader {
+  margin-bottom: 0;
+}
+.workspaceLedger .workspaceHeader h1 {
+  font-size: var(--font-size-title);
+}
+.workspaceLedger.purchaseWorkspace .inboxPanel {
+  padding: var(--space-3);
+  gap: var(--space-2);
+}
+.workspaceLedger .workspaceFilters {
+  gap: var(--space-2) var(--space-3);
+}
+.workspaceLedger.purchaseWorkspace .workspaceFilters {
+  padding: var(--space-3);
+  margin-bottom: 0;
+}
+.workspaceLedger .workspaceFilters button[type="submit"]:enabled {
+  background: var(--color-primary-fill);
+  color: var(--color-primary-ink);
+}
+.workspaceLedger
+  :is(
+    button[data-action="primary"],
+    .workspaceFilters button[type="submit"],
+    .employeeEditTrigger
+  ):enabled:hover,
+html:has(.workspaceMain.workspaceLedger)
+  .workspaceModalPopup
+  button[data-action="primary"]:enabled:hover {
+  background: var(--ci-accent);
+  color: var(--ledger-ink);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.workspaceLedger .ag-header-cell:hover {
+  box-shadow: inset 0 -2px var(--ledger-ink);
+}
+.workspaceLedger .ag-row[aria-selected="true"] .ag-cell[aria-colindex="1"] {
+  border-inline-start-color: var(--ci-accent);
+}
+.workspaceLedger .workspaceFilters button[type="submit"]:enabled,
+.workspaceLedger button[data-action="primary"]:enabled,
+.workspaceLedger .employeeEditTrigger {
+  border-color: var(--ci-accent);
+}
+.workspaceShell
+  .workspaceLedger
+  button[data-action][aria-pressed="true"]:enabled {
+  color: var(--ledger-ink);
+  background: var(--ci-accent);
+  border-color: var(--ci-accent);
+}
+.workspaceLedger
+  :is(.workspaceTablePanel, .workspaceDetail, .inboxPanel, .workspaceFilters) {
+  border-radius: var(--radius-control);
+}
+.workspaceLedger .manufacturingToolbar .manufacturingFields {
+  grid-template-columns: minmax(0, 20rem) auto;
+  justify-content: start;
+}
+.workspaceLedger .workspaceToolbar {
+  padding: var(--space-2) var(--space-3);
+}
+.workspaceLedger .workPanelTitle {
+  padding: var(--space-2) var(--space-3);
+}
+.workspaceLedger .workspaceGridArea.manufacturingGrid {
+  height: calc(
+    var(--grid-row-height) * var(--table-rows) + var(--grid-header-height) +
+      64px
+  );
+}
+.workspaceLedger .workspaceGridArea .ag-paging-panel {
+  min-height: 36px;
+}
+.workspaceLedger .workspaceGridArea .ag-body-horizontal-scroll.ag-invisible {
+  position: absolute;
+}
+
+@media (min-width: 901px) {
+  .workspaceLedger button[data-action][data-size="regular"],
+  html:has(.workspaceLedger)
+    .workspaceModalPopup
+    button[data-action][data-size="regular"] {
+    padding: 4px 12px;
+    font-size: 13px;
+    min-height: var(--control-regular);
+    white-space: nowrap;
+  }
+  .workspaceLedger.purchaseWorkspace .workField :is(input, select),
+  .workspaceLedger .workspaceFilters :is(input:not([data-ui]), select) {
+    height: var(--control-regular);
+    min-height: var(--control-regular);
+    padding-block: 4px;
+    padding-inline: 9px;
+    font-weight: 400;
+    font-size: 14px;
+    border-color: var(--color-control-border);
+  }
+  .workspaceLedger .workField {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .workspaceLedger .workField select {
+    cursor: pointer;
+    padding-inline-end: var(--space-6);
+  }
+  .workspaceLedger .workField select:disabled {
+    cursor: not-allowed;
+  }
+}
+.workspaceLedger :is(input, select, button):focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}

@@ -372,7 +372,11 @@ export default function DesignSystemPage() {
       )}
     >
       <Tabs.Root
-        className="workspaceMain workCatalog"
+        className={
+          section === "templates"
+            ? "workspaceMain workCatalog workspaceLedger"
+            : "workspaceMain workCatalog"
+        }
         value={section}
         onValueChange={(value) => {
           setSection(String(value));

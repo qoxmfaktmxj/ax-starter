@@ -1,4 +1,5 @@
 @import "../tokens/workspace.css";
+@import "./ledger.css";
 html:has(.workspaceShell),
 body:has(.workspaceShell) {
   overflow-x: clip;
