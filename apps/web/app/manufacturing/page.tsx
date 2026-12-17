@@ -42,7 +42,7 @@ function Workbench() {
   return (
     <>
       <section className="inboxPanel manufacturingToolbar">
-        <div className="manufacturingFields">
+        <div className="manufacturingFields manufacturingOrganization">
           <SelectField
             label="조직"
             options={data.organizations.map((org) => ({
@@ -157,7 +157,6 @@ function Workbench() {
 export default function Page() {
   return (
     <PageShell
-      ledger
       currentHref="/manufacturing"
       title="재고/생산 관리"
       permission="manufacturing.manage"

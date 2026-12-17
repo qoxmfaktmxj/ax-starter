@@ -364,6 +364,7 @@ export default function DesignSystemPage() {
   return (
     <WorkspaceShell
       layout={layout}
+      ledger={section === "templates"}
       scopeLabel={t(scopeLabel(me.dataScope))}
       onSignOut={signOutWorkspace}
       menu={groupwareMenu(
@@ -372,11 +373,7 @@ export default function DesignSystemPage() {
       )}
     >
       <Tabs.Root
-        className={
-          section === "templates"
-            ? "workspaceMain workCatalog workspaceLedger"
-            : "workspaceMain workCatalog"
-        }
+        className="workspaceMain workCatalog"
         value={section}
         onValueChange={(value) => {
           setSection(String(value));

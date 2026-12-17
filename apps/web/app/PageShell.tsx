@@ -19,13 +19,11 @@ export function PageShell({
   title,
   currentHref,
   permission,
-  ledger = false,
   children,
 }: {
   title: string;
   currentHref: string;
   permission: Permission;
-  ledger?: boolean;
   children: ReactNode;
 }) {
   const { t } = useLanguage();
@@ -56,10 +54,7 @@ export function PageShell({
           )}
         >
           <section
-            className={
-              "workspaceMain inboxWorkspace purchaseWorkspace" +
-              (ledger ? " workspaceLedger" : "")
-            }
+            className="workspaceMain inboxWorkspace purchaseWorkspace"
             onInputCapture={(e) => {
               if (e.target instanceof HTMLElement) lastField.current = e.target;
             }}

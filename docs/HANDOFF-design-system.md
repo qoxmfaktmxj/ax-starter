@@ -1,11 +1,11 @@
 # 디자인 시스템 작업 인수인계
 
-2026-12-16 기준. 사원, 급여, 제조 화면 분리 후속 작업은 [진행 기록](PROGRESS.md)에서 확인한다.
+2026-12-17 기준. 사원, 급여, 제조 화면 분리와 웹 업무 공통 밀도 확대는 [진행 기록](PROGRESS.md)에서 확인한다.
 
 ## 위치
 
 - 작업 폴더: `C:\Users\kms\Desktop\dev\ax-starter\.claude\worktrees\design-system`
-- 기반 작업 브랜치 `feat/design-system`은 main `fba8aa0`에서 시작했다. 현재 시안 브랜치는 `codex/storybook-ui`다.
+- 기반 작업 브랜치 `feat/design-system`은 main `fba8aa0`에서 시작했다. `codex/storybook-ui`의 `30f36a3`을 GitHub main에 반영했다. 웹 업무 공통 밀도 확대는 `codex/workspace-ledger`에서 진행한다.
 - 모든 명령은 이 폴더에서 실행한다. main checkout은 Codex가 `feat/rust-backend-unification`을 작업 중이라 추적 파일을 건드리지 않는다. `ax-platform-pilot` Compose 프로젝트도 건드리지 않는다.
 
 ## 끝난 것 (커밋, 검증함)
@@ -28,15 +28,15 @@
 
 ## 다음 디자인 결정
 
-웹에서 한 번에 많은 데이터를 대조하는 그리드는 사용자가 선호한 02 고밀도 장부를 우선 검토한다. 다른 공통 컴포넌트의 시안 선택은 열려 있다. 사용자가 선택한 이수 블루 원색과 검정 글자를 사원관리, 급여, 제조에 적용했다. [웹 장부 기준](../DESIGN.md#웹-고밀도-장부) 시안은 Astryx 0.6.3으로 검토했고 제품은 WorkspaceShell, SearchPanel, DataGrid를 유지한다.
+사용자가 선택한 02 고밀도 장부는 사원관리, 급여, 제조를 거쳐 공통 WorkspaceShell로 확대했다. 이수 블루 원색과 검정 글자, 웹 촘촘한 그리드 28px, 표준 컨트롤 32px를 적용한다. 달력, 조직도, 메일, 채팅은 업무별 배치와 조작 흐름을 유지한다. 다른 공통 컴포넌트의 시안 선택은 열려 있다. 시안은 Astryx 0.6.3으로 검토했고 제품은 WorkspaceShell, SearchPanel, DataGrid를 사용한다. [웹 장부 기준](../DESIGN.md#웹-고밀도-장부)
 
-1. 웹 장부는 화면에 보이는 행 수, 열 잘림, 키보드 이동을 먼저 확인한다. 사원관리 1440px에서 상세를 열면 긴 월급 끝자리가 표 오른쪽으로 밀린다. 상세 접기 전후와 좌우 스크롤에서 이름과 숫자를 함께 읽을 수 있는지 확인한다.
+1. 웹 장부는 화면에 보이는 행 수, 열 잘림, 키보드 이동을 먼저 확인한다. 사원관리 1280px와 1440px에서 상세를 열고 긴 월급의 끝자리와 고정된 이름을 확인한다. 추가 열은 표 안에서 좌우로 이동한다.
 2. 2안은 장부 대조, 3안은 단건 확인, 4안은 조직 탐색에 맞춰 검토한다. 행의 초점, 출력 대상 체크, 현재 상세의 차이를 유지한다.
 3. 5안의 변경 전후 비교는 일괄편집 중에만 검토한다. 필터로 가린 변경 건수와 실제 저장 범위를 대조한다. 사용자 선택 후 공통 토큰, Storybook, 화면 템플릿과 세 기준 화면을 함께 검증한다.
 
 ## Storybook 디자인 비교
 
-2026-12-17에 기반 작업 `23d4f9d`를 로컬과 GitHub main에 반영했다. 이후 시안은 `codex/storybook-ui`에만 커밋한다. [비교 화면](../packages/grid/comparison/Comparison.stories.tsx)과 전용 스타일은 Storybook에서만 불러온다.
+2026-12-17에 기반 작업 `23d4f9d`와 시안/세 업무 화면 적용을 담은 `30f36a3`을 순차로 로컬과 GitHub main에 반영했다. [비교 화면](../packages/grid/comparison/Comparison.stories.tsx)과 전용 스타일은 Storybook에서만 불러온다.
 
 `pnpm storybook`으로 실행하고 디자인 비교 > 업무 컴포넌트 > 5안 한눈에 보기를 연다. 같은 story 위쪽의 시안 탭을 쓰면 입력과 모의 저장 결과를 유지한다. 왼쪽에서 별도 story를 열면 처음부터 시작한다. 입력 상태, 브랜드, 명암, 언어를 바꾸고 키보드로 팀을 검색한다. 기본 밀도에서는 안별 행 높이를 비교하고, 도구 모음의 ‘보통’에서는 행을 55px로 맞춰 비교한다.
 
@@ -72,7 +72,7 @@
 
 ## 뒤로 미룬 것
 
-- 나머지 화면 약 40개.
+- 공통 셸 적용 뒤 화면별 밀도와 조작 상태의 전수 확인.
 - TextField와 SelectField가 담는 곳의 CSS 대신 자기 모양을 갖게 하기. PageShell 화면 26개를 눈으로 확인해야 한다.
 - `home/navigation` 이동은 Rust Phase 10.2 뒤. Codex checkout의 `vitest.config.ts` exclude와 `.gitignore` 수정은 Task 5.2 뒤.
 - 로고 SVG 색(`#008FD5`)과 CI 색(`#008FD4`)의 차이.

@@ -681,7 +681,7 @@ function SalesDesk() {
       ) : (
         <>
           <div className="inboxActions">
-            <label>
+            <label className="workField">
               {t("조직")}
               <select
                 value={data.orgId}
@@ -698,7 +698,7 @@ function SalesDesk() {
                 ))}
               </select>
             </label>
-            <label>
+            <label className="workField">
               {t("판매 문서 필터")}
               <select
                 value={filter}

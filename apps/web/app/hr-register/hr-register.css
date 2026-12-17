@@ -10,6 +10,17 @@
   background: var(--work-selection);
 }
 
+@media (min-width: 661px) {
+  .hrRegister .hrRegisterForm > label.workField {
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .hrRegister .hrRegisterForm > label.workField select {
+    width: auto;
+  }
+}
+
 .hrRegister .workField select {
   display: block;
   width: 100%;

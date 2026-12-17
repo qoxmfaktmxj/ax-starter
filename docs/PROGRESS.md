@@ -2,6 +2,20 @@
 
 기준일: 2026-09-24. 상태: 계획의 로컬 가상 데이터 MVP P0 기능과 제한된 검증 완료. P1과 실제 운영 연결은 아래에 별도로 남긴다. 이 기록은 실행한 명령과 결과를 기준으로 한다.
 
+## 2026-12-17 웹 업무 화면 공통 밀도 확대
+
+성공 기준은 이수 블루 #008FD4와 검정 #000000, 웹 그리드 행 28px, 입력/콤보/버튼 32px를 공통 업무 화면에 적용하는 것이다. 기존 브랜드와 밀도 선택을 유지하고 달력, 조직도, 메일, 채팅은 업무별 배치와 조작을 유지한다. 대표 업무 화면에서 좁은 화면, 키보드 이동, 대비를 확인한다.
+
+- `git fetch origin main`, `git switch main`, `git merge --ff-only codex/storybook-ui`로 검증한 세 업무 화면의 고밀도 장부 커밋 `30f36a3`을 main에 반영했다. `git push origin refs/heads/main:refs/heads/main`으로 올린 뒤 `git ls-remote origin refs/heads/main`에서 `30f36a3bb9bbcc7ba33892bf92c924d4ac7dc678`을 확인했다. `git switch -c codex/workspace-ledger`로 확대 작업을 구분했다.
+- 격리 Compose 프로젝트 `ax-ws-261217-sol`에서 `compose.yaml`, `compose.override.yaml`, `deploy/compose/portal-test.yaml`, `output/workspace-ledger/compose.test.yaml`을 사용했다. `docker compose build test-setup-e2e test-web test receipt-api`와 `docker compose up -d --no-build --wait portal test-worker`로 검사 환경을 준비했다.
+- 포털의 `node /app/output/workspace-ledger/screens.cjs` 첫 실행에서 구매 계정이 내 신청함 대신 구매요청으로 이동해 해당 화면의 검사 계정을 `hr-admin`으로 정정했다. 로트 추적은 목록 높이 계산에 필요한 행 수의 기본값을 페이지 크기 10에 맞추어 머리글과 데이터 행이 보이게 했다. 인사 기준 구분 레이블, 재무 전표 폼 여백, 모바일 채팅 행 높이도 보정했다.
+- 다시 실행한 화면 검사에서 1440px의 42개 경로, 대표 7개 경로의 390px와 320px, 제한 계정의 감사 접근 거부를 합쳐 57건을 확인했다. 추가 확인이 필요한 항목은 0건이었다. `node output/workspace-ledger/gallery.cjs`로 PNG 56장을 연결했다. [화면 모음](../output/workspace-ledger/gallery.html), [측정 결과](../output/workspace-ledger/summary.md)
+- `pnpm build`, 보정 후 `pnpm exec vite build --config apps/web-portal/vite.config.ts --emptyOutDir false`, `pnpm storybook:build`가 성공했다. `pnpm check`는 경계 531개 소스, 컨벤션 1,194개 파일을 통과했고 기준선은 기존 위반 49건이다. `node node_modules/vitest/vitest.mjs run tests/unit` 34개 파일 249건이 통과했다.
+- 전용 포털에서 `docker compose run --no-deps --rm test pnpm exec playwright test`를 실행했다. 총 165건 중 164건이 통과했고 홈 링크 색상 1건이 실패했다. 실행 중 46~48번째 검사 구간에 포털을 갱신했다. 홈 검사는 현재 셸의 링크 토큰을 사용하도록 수정하고 검정 글자와 밑줄을 확인했다. 재무에는 한 줄 계정코드 버튼 24px와 행 28px 검사를 추가했다. [전체 실행 결과](../output/workspace-ledger/e2e.log)
+- 최종 `pnpm check`, `pnpm build` 후 `pnpm exec playwright test`로 `home.spec.ts:289`, `finance.spec.ts`, `hr-register.spec.ts`, `lot-trace.spec.ts`, `chat-live.spec.ts`, `group-chat.spec.ts`, `groupware-mail.spec.ts`, `audit-layout.spec.ts`를 재검사해 12건이 통과했다. P1 전체와 실기기 검사는 실행하지 않았다. [재검사 결과](../output/workspace-ledger/recheck.log)
+- 추가 화면 검토에서 1440px 판매 표의 겹침 스크롤바가 공급가액 끝자리를 가리는 문제를 재현했다. 겹침 시 오른쪽 여백을 16px 확보하고 판매 필터 버튼을 정렬했다. 감사 표는 발생 시각과 처리 주체를 한 줄에 표시하고 변경 항목에는 최소 16rem과 줄바꿈을 적용했다. `pnpm build` 후 `node /app/output/workspace-ledger/inspect-sales.cjs`에서 1440px와 1280px 금액 셀 36개가 모두 보였다. 감사 기록 100행의 시각과 ID는 한 줄에 표시됐고, 1440px에서 온전히 보이는 행은 24개였으며 320px에서 페이지 가로 넘침은 없었다. `pnpm exec playwright test sales.spec.ts audit-layout.spec.ts` 3건이 통과했다. [수정 전](../output/workspace-ledger/inspect-before.log), [수정 후](../output/workspace-ledger/inspect-final.log), [판매/감사 E2E](../output/workspace-ledger/sales-audit.log)
+- 최종 화면 검사도 57건에서 추가 확인이 필요한 항목이 0건이었다. 최종 PNG 56장으로 갤러리를 다시 생성했고 `pnpm check`도 통과했다. 검사 자원의 소유 프로젝트를 확인하고 `docker compose -p ax-ws-261217-sol`에 같은 네 Compose 파일과 `--profile test down --volumes --remove-orphans`를 지정했다. 참조 컨테이너가 없는 전용 이미지 4개를 `docker image rm`으로 제거했다. 검사 전용 컨테이너, 네트워크, 볼륨, 이미지는 0건이고 기존 `ax-platform-pilot` 컨테이너 7개와 `cliproxy` 컨테이너 1개가 유지됐다.
+
 ## 2026-12-17 이수 블루 고밀도 장부를 사원관리, 급여, 제조에 적용
 
 성공 기준은 표 머리글과 주요 버튼에 혼합 없이 이수 블루 원색과 검정 글자를 쓰고, 웹 28px 행에서 내용, 셀 편집, 선택, 오류와 검토 기능을 유지하는 것이다. 제품의 기존 설정과 권한, 요청 형식은 유지한다.

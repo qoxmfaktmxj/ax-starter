@@ -183,7 +183,7 @@ export default function Chat() {
                   </ActionButton>
                 )}
                 {policy && settings.data && (
-                  <label>
+                  <label className="workField">
                     {t("대화 보관 기간")}{" "}
                     <select
                       value={settings.data.days}
@@ -244,7 +244,7 @@ export default function Chat() {
                       exclude={exclude}
                     />
                     {form === "invite" && (
-                      <label>
+                      <label className="workField">
                         {t("대화 공개 범위")}{" "}
                         <select
                           value={history}

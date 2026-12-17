@@ -49,6 +49,11 @@ test("감사 기록에서 공통 메뉴로 이동하고 좁은 화면에서는 �
   await expect(
     table.getByRole("cell", { name: "employee.batch" }),
   ).toBeVisible();
+  const header = table.getByRole("columnheader", { name: "작업" });
+  await expect(header).toHaveCSS("background-color", "rgb(0, 143, 212)");
+  await expect(header).toHaveCSS("color", "rgb(0, 0, 0)");
+  await expect(table.locator("thead tr")).toHaveCSS("height", "32px");
+  await expect(table.locator("tbody tr")).toHaveCSS("height", "28px");
   await openSettings(page);
   const settings = page.getByRole("dialog", { name: "화면 설정" });
   await expect(settings).toBeVisible();

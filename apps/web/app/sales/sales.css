@@ -1,6 +1,17 @@
 .salesGrid {
   min-height: 22rem;
 }
+/* 겹쳐 그리는 세로 스크롤바 아래로 마지막 금액 자릿수가 들어가지 않게 한다. */
+.salesGrid:has(
+    .ag-body-vertical-scroll.ag-scrollbar-invisible:not(
+        .ag-hidden,
+        .ag-invisible
+      )
+  )
+  :is(.gridCell--decimal, .gridHead--decimal)[col-id="total"] {
+  padding-inline-end: calc(var(--grid-cell-padding) + var(--space-4));
+}
+
 .purchaseWorkspace .salesCheck {
   display: flex;
   align-items: center;

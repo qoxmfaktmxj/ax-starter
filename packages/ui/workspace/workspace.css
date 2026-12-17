@@ -951,6 +951,7 @@ body:has(.workspaceShell) {
 }
 .workMenuChoice select,
 .workDialogFields select,
+:where(.workspaceShell.workspaceLedger) .workField select,
 .workField input {
   height: var(--control-regular, 36px);
   border: 1px solid var(--color-control-border);

@@ -1,10 +1,14 @@
-/* 장부 머리글과 주요 행동은 CI 원색을 공유한다. 링크와 포커스에는 별도 대비색을 쓴다. */
+/* 장부 머리글과 주요 행동은 CI 원색을 공유한다. */
 .workspaceLedger,
-html:has(.workspaceMain.workspaceLedger) .workspaceModalPopup {
+html:has(.workspaceShell.workspaceLedger) .workspaceModalPopup {
   --ledger-ink: #000;
   --color-primary-fill: var(--ci-accent);
   --color-primary-ink: var(--ledger-ink);
   --color-primary-hover: var(--ci-accent);
+  --color-action: var(--ci-accent);
+  --color-action-hover: var(--color-text);
+  --color-action-active: var(--ci-accent);
+  --color-action-text: var(--ledger-ink);
   --grid-heading-surface: var(--ci-accent);
   --grid-heading-hover: var(--ci-accent);
   --grid-heading-text: var(--ledger-ink);
@@ -14,14 +18,11 @@ html:has(.workspaceMain.workspaceLedger) .workspaceModalPopup {
   --grid-hover: var(--color-surface-subtle);
   --grid-alternate: var(--color-surface-subtle);
   --work-selection: var(--color-surface-subtle);
-  --color-action: var(--ci-accent);
-  --color-action-hover: var(--color-text);
   --color-link: var(--color-text);
   --radius-control: 3px;
-  --control-regular: var(--control-compact);
 }
 :root[data-theme="black"] .workspaceLedger,
-:root[data-theme="black"]:has(.workspaceMain.workspaceLedger)
+:root[data-theme="black"]:has(.workspaceShell.workspaceLedger)
   .workspaceModalPopup {
   --ledger-ink: var(--neutral-white);
 }
@@ -36,98 +37,95 @@ html:has(.workspaceMain.workspaceLedger) .workspaceModalPopup {
   display: none;
 }
 .workspaceLedger .gridStatus[data-status] {
-  padding: 0;
-  background: transparent;
+  padding-block: 0;
 }
-.workspaceShell:has(.workspaceMain.workspaceLedger) .workspaceIdentity {
+.workspaceShell.workspaceLedger .workspaceIdentity {
   background: var(--color-surface);
 }
-.workspaceShell:has(.workspaceMain.workspaceLedger)
+.workspaceShell.workspaceLedger .workspaceNavigation a[aria-current="page"],
+html:has(.workspaceShell.workspaceLedger)
+  .workspaceMenuPopup
   .workspaceNavigation
   a[aria-current="page"] {
   border-inline-start: 4px solid var(--ci-accent);
   background: var(--color-surface-subtle);
   color: var(--color-text);
 }
-.workspaceLedger.workspaceMain {
+.workspaceLedger .workspaceMain {
   --work-gap: clamp(16px, 1.45vw, 24px);
   padding-block: var(--space-4);
 }
-.workspaceLedger.purchaseWorkspace {
+.workspaceLedger .purchaseWorkspace {
   gap: var(--space-3);
 }
 .workspaceLedger .workspaceHeader {
   margin-bottom: var(--space-3);
 }
-.workspaceLedger.purchaseWorkspace .workspaceHeader {
-  margin-bottom: 0;
-}
 .workspaceLedger .workspaceHeader h1 {
   font-size: var(--font-size-title);
 }
-.workspaceLedger.purchaseWorkspace .inboxPanel {
+.workspaceLedger .purchaseWorkspace .workspaceHeader {
+  margin-bottom: 0;
+}
+.workspaceLedger .purchaseWorkspace .inboxPanel {
   padding: var(--space-3);
   gap: var(--space-2);
 }
 .workspaceLedger .workspaceFilters {
   gap: var(--space-2) var(--space-3);
 }
-.workspaceLedger.purchaseWorkspace .workspaceFilters {
+.workspaceLedger .purchaseWorkspace .workspaceFilters {
   padding: var(--space-3);
   margin-bottom: 0;
 }
-.workspaceLedger .workspaceFilters button[type="submit"]:enabled {
+.workspaceLedger .workspaceFilters button[type="submit"]:enabled,
+.workspaceShell.workspaceLedger
+  button[data-action][aria-pressed="true"]:enabled {
   background: var(--color-primary-fill);
   color: var(--color-primary-ink);
+  border-color: var(--ci-accent);
 }
 .workspaceLedger
   :is(
     button[data-action="primary"],
     .workspaceFilters button[type="submit"],
-    .employeeEditTrigger
+    button[data-action][aria-pressed="true"],
+    .employeeEditTrigger,
+    .workspaceActions .modeAction
   ):enabled:hover,
-html:has(.workspaceMain.workspaceLedger)
+html:has(.workspaceShell.workspaceLedger)
   .workspaceModalPopup
-  button[data-action="primary"]:enabled:hover {
-  background: var(--ci-accent);
-  color: var(--ledger-ink);
+  :is(button[data-action="primary"], .primary):enabled:hover {
+  background: var(--color-primary-fill);
+  color: var(--color-primary-ink);
+  border-color: var(--ci-accent);
   box-shadow: inset 0 0 0 1px currentColor;
 }
 .workspaceLedger .ag-header-cell:hover {
-  box-shadow: inset 0 -2px var(--ledger-ink);
+  box-shadow: inset 0 -2px var(--grid-heading-text);
 }
 .workspaceLedger .ag-row[aria-selected="true"] .ag-cell[aria-colindex="1"] {
   border-inline-start-color: var(--ci-accent);
 }
-.workspaceLedger .workspaceFilters button[type="submit"]:enabled,
-.workspaceLedger button[data-action="primary"]:enabled,
-.workspaceLedger .employeeEditTrigger {
-  border-color: var(--ci-accent);
-}
-.workspaceShell
-  .workspaceLedger
-  button[data-action][aria-pressed="true"]:enabled {
-  color: var(--ledger-ink);
-  background: var(--ci-accent);
+.workspaceLedger
+  :is(button[data-action="primary"], .employeeEditTrigger):enabled {
   border-color: var(--ci-accent);
 }
 .workspaceLedger
   :is(.workspaceTablePanel, .workspaceDetail, .inboxPanel, .workspaceFilters) {
   border-radius: var(--radius-control);
 }
-.workspaceLedger .manufacturingToolbar .manufacturingFields {
+.workspaceLedger .manufacturingToolbar .manufacturingOrganization {
   grid-template-columns: minmax(0, 20rem) auto;
   justify-content: start;
 }
-.workspaceLedger .workspaceToolbar {
-  padding: var(--space-2) var(--space-3);
-}
+.workspaceLedger .workspaceToolbar,
 .workspaceLedger .workPanelTitle {
   padding: var(--space-2) var(--space-3);
 }
 .workspaceLedger .workspaceGridArea.manufacturingGrid {
   height: calc(
-    var(--grid-row-height) * var(--table-rows) + var(--grid-header-height) +
+    var(--grid-row-height) * var(--table-rows, 10) + var(--grid-header-height) +
       64px
   );
 }
@@ -137,40 +135,74 @@ html:has(.workspaceMain.workspaceLedger)
 .workspaceLedger .workspaceGridArea .ag-body-horizontal-scroll.ag-invisible {
   position: absolute;
 }
+.workspaceLedger .workspaceMain thead th {
+  background: var(--grid-heading-surface);
+  color: var(--grid-heading-text);
+}
 
-@media (min-width: 901px) {
+@media (max-width: 660px) {
+  .workspaceLedger .inboxRows button {
+    min-height: var(--control-large);
+  }
+}
+
+@media (min-width: 661px) {
+  .workspaceLedger .workspaceMain table :is(th, td) {
+    padding-block: 2px;
+    padding-inline: var(--grid-cell-padding);
+    border-block-end: 1px solid var(--grid-rule);
+    border-inline-end: 1px solid var(--grid-rule);
+  }
+  .workspaceLedger .workspaceMain thead th {
+    height: var(--grid-header-height);
+  }
+  .workspaceLedger .workspaceMain tbody :is(th, td) {
+    height: var(--grid-row-height);
+  }
+}
+
+@media (min-width: 901px) and (pointer: fine) {
+  .workspaceLedger,
+  html:has(.workspaceShell.workspaceLedger) .workspaceModalPopup {
+    --control-regular: var(--control-compact);
+  }
   .workspaceLedger button[data-action][data-size="regular"],
-  html:has(.workspaceLedger)
+  html:has(.workspaceShell.workspaceLedger)
     .workspaceModalPopup
     button[data-action][data-size="regular"] {
-    padding: 4px 12px;
+    padding: var(--space-1) var(--space-3);
     font-size: 13px;
     min-height: var(--control-regular);
     white-space: nowrap;
   }
-  .workspaceLedger.purchaseWorkspace .workField :is(input, select),
-  .workspaceLedger .workspaceFilters :is(input:not([data-ui]), select) {
-    height: var(--control-regular);
+  .workspaceLedger
+    .workspaceMain
+    :is(input, select):where(
+      :not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="file"],
+        [type="range"],
+        .employeeGrid *
+      )
+    ) {
     min-height: var(--control-regular);
-    padding-block: 4px;
-    padding-inline: 9px;
-    font-weight: 400;
+    padding-block: var(--space-1);
     font-size: 14px;
-    border-color: var(--color-control-border);
+    font-weight: 400;
+  }
+  .workspaceLedger
+    .purchaseWorkspace
+    .inboxActions:has(> .workField)
+    > button[data-action] {
+    align-self: end;
   }
   .workspaceLedger .workField {
     font-size: 13px;
     font-weight: 600;
   }
-  .workspaceLedger .workField select {
-    cursor: pointer;
-    padding-inline-end: var(--space-6);
-  }
-  .workspaceLedger .workField select:disabled {
-    cursor: not-allowed;
-  }
 }
-.workspaceLedger :is(input, select, button):focus-visible {
-  outline: 2px solid var(--color-text);
-  outline-offset: 2px;
+.workspaceLedger :is(a, input, select, button):focus-visible,
+html:has(.workspaceShell.workspaceLedger) .workspaceModalPopup :focus-visible {
+  outline-color: var(--color-text);
 }

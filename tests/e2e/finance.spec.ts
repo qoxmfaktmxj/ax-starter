@@ -5,6 +5,7 @@ import { signInWithPassword } from "./login";
 test("재무 담당자가 차대변 전표를 전기하고 원장/시산표에 반영한다", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await signInWithPassword(page, "finance-manager");
   await expect(page).toHaveURL("/");
   await page.goto("/finance");
@@ -16,16 +17,48 @@ test("재무 담당자가 차대변 전표를 전기하고 원장/시산표에 �
   const names = ["검사 현금 " + suffix, "검사 자본 " + suffix];
   for (const [index, code] of codes.entries()) {
     await page.getByRole("button", { name: "새 계정과목" }).click();
-    await page.getByLabel("계정코드", { exact: true }).fill(code);
+    const accountCode = page.getByLabel("계정코드", { exact: true });
+    await accountCode.fill(code);
     await page.getByLabel("계정명", { exact: true }).fill(names[index]);
-    await page
-      .getByRole("combobox", { name: "분류", exact: true })
-      .selectOption(index === 0 ? "ASSET" : "EQUITY");
-    await page.getByRole("button", { name: "저장", exact: true }).click();
+    const category = page.getByRole("combobox", { name: "분류", exact: true });
+    await category.selectOption(index === 0 ? "ASSET" : "EQUITY");
+    const save = page.getByRole("button", { name: "저장", exact: true });
+    if (index === 0) {
+      const panel = page.getByRole("region", { name: "계정과목 등록" });
+      const panelBounds = (await panel.boundingBox())!;
+      const inputBounds = (await accountCode.boundingBox())!;
+      expect(inputBounds.x - panelBounds.x).toBeGreaterThanOrEqual(12);
+      expect(
+        panelBounds.x + panelBounds.width - inputBounds.x - inputBounds.width,
+      ).toBeGreaterThanOrEqual(12);
+      for (const control of [accountCode, category, save]) {
+        await expect(control).toHaveCSS("height", "32px");
+      }
+      await expect(save).toHaveCSS("background-color", "rgb(0, 143, 212)");
+      await expect(save).toHaveCSS("color", "rgb(0, 0, 0)");
+      await save.hover();
+      await expect(save).toHaveCSS("background-color", "rgb(0, 143, 212)");
+    }
+    await save.click();
     await expect(page.getByText("계정과목을 저장했습니다.")).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: code, exact: true }),
-    ).toBeVisible();
+    const accountList = page.getByRole("region", { name: "계정과목 목록" });
+    const codeButton = page.getByRole("button", {
+      name: code,
+      exact: true,
+    });
+    const accountButton = accountList.locator(codeButton);
+    await expect(accountButton).toBeVisible();
+    if (index === 0) {
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-density",
+        "compact",
+      );
+      const accountRow = accountList
+        .getByRole("row")
+        .filter({ has: codeButton });
+      await expect(accountRow).toHaveCSS("height", "28px");
+      await expect(accountButton).toHaveCSS("height", "24px");
+    }
   }
 
   const description = "검사 전표 " + suffix;

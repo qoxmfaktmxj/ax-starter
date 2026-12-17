@@ -61,6 +61,7 @@ function ScrollableMenu({
 
 export function WorkspaceShell({
   layout: exampleLayout,
+  ledger = true,
   menu,
   homeCurrent = false,
   currentLabel,
@@ -72,6 +73,7 @@ export function WorkspaceShell({
   children,
 }: {
   layout?: MenuLayout;
+  ledger?: boolean;
   menu: WorkspaceMenuItem[];
   homeCurrent?: boolean;
   currentLabel?: string;
@@ -308,7 +310,10 @@ export function WorkspaceShell({
   );
 
   return (
-    <div className="workspaceShell" data-menu={layout}>
+    <div
+      className={ledger ? "workspaceShell workspaceLedger" : "workspaceShell"}
+      data-menu={layout}
+    >
       <a
         className="workspaceSkip"
         href={`#${contentId}`}

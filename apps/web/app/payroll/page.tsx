@@ -218,7 +218,6 @@ export default function Page() {
   const self = me?.permissions.includes("payroll.self") ?? false;
   return (
     <PageShell
-      ledger
       title="급여"
       currentHref="/payroll"
       permission={manager ? "payroll.manage" : "payroll.self"}
