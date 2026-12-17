@@ -1971,3 +1971,9 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - `pnpm test:api` 견적/반품, 구매 요청 2개 파일이 Next, Rust 직접, Caddy 전환과 복귀에서 각각 14건 통과. `pnpm api:diff` 각각 120, 143건으로 직접과 Caddy 비교 모두 일치했다. 번호는 원장과 대조하여 기록했고 연계 LOT 조회는 별도 파일로 검증했다. `command-handoff.test.ts` 매입 청구와 구매 요청 포함 전환 전 23건, 전환 후 33건 통과. 명령 11종의 혼합 동시 요청을 각각 20회 확인했다.
 - `pnpm migrate`, `cargo sqlx prepare --workspace -- --all-targets`, `pnpm api:generate`, Clippy, `cargo test --workspace --locked --no-fail-fast` 494건, `pnpm test` 1,241건(다른 worktree 포함), 현 작업 폴더 단위 251건, `pnpm check` 종료 0. `node scripts/caddy-order.mjs`, `node scripts/lock-inventory.mjs` 통과 및 구매 경로 5개의 401, rust, private, no-store 확인.
 - `pnpm e2e tests/e2e/purchasing.spec.ts tests/e2e/purchase-draft-nav.spec.ts` Chromium 9건 통과. ax-t83-http-02c71e와 ax-t83-sqlx-02c71e 전용 자원 확인 후 각각 `down --volumes --remove-orphans` 실행 및 전용 이미지 6개 정리.
+
+## 2026-12-17 Task 8.4 판매 준비
+
+- 판매와 반품, 세금계산서의 조직 권한, 문서별 잔량, 재고와 회계 전기, 감사 및 해시 결과가 원본과 같아야 한다. 후속 생산계획의 수요 계산에서도 같은 잔량 함수를 사용한다.
+- `a146f16` 이후 첫 단계에서 ax-rules의 판매 잔량 및 세금계산서 순수 규칙만 연결했다. TS 계약과 scripts/command-vectors.mjs의 기존 sales.json을 `node --import tsx --input-type=module`로 재직렬화해 13개 명령 27개 표본의 바이트와 SHA-256 일치를 확인했다. 명령에는 계획 표에 별도로 나열되지 않은 sales.opportunity.update도 있다.
+- `cargo fmt -p ax-rules --check`, `cargo test --locked -p ax-rules` 65건(새 잔량 2건과 세금계산서 5건 포함), `cargo clippy --locked -p ax-rules --all-targets -- -D warnings` 통과. 이 단계는 판매 API 전환 전이며, HTTP와 전체 회귀를 아직 수행하지 않았다.
