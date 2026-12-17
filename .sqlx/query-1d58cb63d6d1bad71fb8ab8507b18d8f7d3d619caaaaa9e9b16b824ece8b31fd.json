@@ -1,0 +1,83 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id,org_id,code,name,limit_amount,budget_cycle AS cycle,\n                  starts_on::text AS \"starts_on!\",ends_on::text AS \"ends_on!\",active,payroll_kind,row_version\n           FROM benefit_policies WHERE (org_id IS NULL OR org_id=$1)\n             AND active AND $2::text::date BETWEEN starts_on AND ends_on ORDER BY name,code",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "limit_amount",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "cycle",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "starts_on!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "ends_on!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "active",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 9,
+        "name": "payroll_kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "row_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "1d58cb63d6d1bad71fb8ab8507b18d8f7d3d619caaaaa9e9b16b824ece8b31fd"
+}

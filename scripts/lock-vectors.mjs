@@ -153,6 +153,29 @@ textCases.push({
   input: calendar.prefix + calendarValues[calendar.variable],
 });
 
+const benefitSource = "packages/server/benefits/service.ts";
+const budget = [
+  ...readFileSync(root + benefitSource, "utf8").matchAll(
+    /hashtextextended\(\$\{("benefits\.budget\/"[^}]+)\},\s*0\)/g,
+  ),
+];
+if (budget.length !== 1) throw new Error("복리후생 예산 잠금 식을 확인하세요");
+const budgetParts = budget[0][1].split(/\s*\+\s*/);
+const budgetValues = new Map([
+  ["employeeId", actorId],
+  ["policy.id", "0f0e0d0c-0b0a-4908-8706-050403020100"],
+  ["period", "2026-12"],
+]);
+textCases.push({
+  name: "benefits budget",
+  source: benefitSource,
+  form: "hashtextextended",
+  template: budget[0][1],
+  input: budgetParts
+    .map((part) => budgetValues.get(part) ?? JSON.parse(part))
+    .join(""),
+});
+
 const bigintSource = "packages/server/employees/service.ts";
 const bigintTemplate = bigintKey(bigintSource);
 cases.push({

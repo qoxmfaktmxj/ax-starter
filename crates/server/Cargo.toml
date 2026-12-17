@@ -9,6 +9,7 @@ workspace = true
 
 [dependencies]
 anyhow = "1"
+ax-approval = { path = "../approval" }
 ax-auth = { path = "../auth" }
 ax-groupware = { path = "../groupware" }
 ax-kernel = { path = "../kernel" }

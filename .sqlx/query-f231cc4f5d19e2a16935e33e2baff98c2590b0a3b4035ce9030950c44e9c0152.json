@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id,row_version,active,starts_on,ends_on,limit_amount,budget_cycle,payroll_kind,name\n         FROM benefit_policies WHERE id=$1 AND (org_id IS NULL OR org_id=$2) FOR SHARE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "active",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 3,
+        "name": "starts_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 4,
+        "name": "ends_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 5,
+        "name": "limit_amount",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 6,
+        "name": "budget_cycle",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "payroll_kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "name",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "f231cc4f5d19e2a16935e33e2baff98c2590b0a3b4035ce9030950c44e9c0152"
+}

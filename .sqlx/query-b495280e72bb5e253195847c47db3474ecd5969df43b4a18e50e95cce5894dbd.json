@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id,c.name AS course_name,o.name AS org_name,r.due_on::text AS \"due_on!\"\n           FROM training_requirements r JOIN organizations o ON o.id=r.org_id\n           JOIN training_courses c ON c.id=r.course_id\n           WHERE EXISTS (SELECT 1 FROM training_targets t WHERE t.requirement_id=r.id\n                         AND ($1::uuid IS NULL OR t.employee_id=$1))\n           ORDER BY r.due_on DESC,c.name,r.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "course_name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "org_name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "due_on!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "b495280e72bb5e253195847c47db3474ecd5969df43b4a18e50e95cce5894dbd"
+}

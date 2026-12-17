@@ -1846,3 +1846,16 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - `pnpm e2e tests/e2e/leave-accrual.spec.ts tests/e2e/leave.spec.ts` Chromium 3건, `cargo test --workspace --locked` 382건, `pnpm check`, `node scripts/caddy-order.mjs`, `node scripts/lock-inventory.mjs` 통과. `pnpm test` 170개 파일 1,241건은 다른 worktree를 포함한다. `pnpm exec vitest run tests/unit --exclude '**/.claude/worktrees/**'`로 현재 작업 폴더 34개 파일 251건 통과.
 - 독립 검토 후 고정 키 충돌과 시험 정리 범위를 보완했다. 기존 키를 검사하고 생성한 정책/사원에 한해서만 정리한다. 인계 시험은 통지 ID의 대소문자 변경이 항상 구분되도록 하고, 기한 외 통지 뒤 보상 근거 시험을 추가했다. 재검토에서 미해결 Critical/Important는 없었다.
 - 최종 이미지 `ax-l54-suite-c4226d`에서 `pnpm test:api` 전체 32개 파일 427건 통과. 전용 프로젝트 3개에서 자원 소유를 확인한 뒤 `down --volumes --remove-orphans`를 실행하고 참조 없는 전용 이미지 12개를 제거했다. `git diff --cached --check` 통과. Phase 5 전체 Web과 Devices, P1은 이번 작업에서 실행하지 않았다.
+
+## 2026-12-17 Task 5.6 교육과 5.7 복리후생
+
+- 성공 기준은 교육 과정과 모집, 필수 교육과 이수, 복리후생 정책과 신청, 승인/반려/회수에서 권한과 한도, 버전, 서명, 동시 처리 효과와 감사가 기존 TS와 같은 것이다. Next/Rust HTTP 응답과 복귀, 관련 e2e 및 Phase 5 Web 전체 검증으로 확인한다.
+- `c5d8e70` 기준 교육 6개와 복리후생 5개 operation을 병렬 이관했다. `cargo metadata --offline --format-version 1`로 기존 의존성 연결만 갱신했다. 실제 교육 신청용 ID는 TR과 18자리 16진 문자열이며 회차가 없는 기존 신청도 허용한다. 좌석 함수는 문자열을 받고 미연계일 때 None을 반환한다. 기존 TS와 같이 회차 생성 시에 교육 과정명을 신청용 테이블에 저장한다.
+- `ax-t56-http-6ac44b`의 `pnpm test:integration` 161건 통과. 최초 복리후생 경합 시험 2건은 두 번째 요청의 간접 잠금을 확인하지 못해 실패했다. 대기 사슬을 별도 연결에서 확인하도록 수정했다.
+- 독립 리뷰에서 전사 관리자의 계정과 사원 소속이 어긋날 때 본인 신청이 결재함에 노출되고 자기 심사가 가능함을 발견했다. `pnpm test:api tests/api/benefits.test.ts -t 전사`로 Next에서, 전체 복리후생 시험으로 Rust에서 수정 전 실패를 확인했다. 양쪽 서비스에서 자기 심사는 계정에 연결된 사원 ID로 차단하고 신청 자격은 현재 소속을 계속 검증한다. 수정 후 본인 미노출, 승인/반려/신규 신청 거절과 업무 행, 명령, 성공 감사 불변을 확인했다.
+- `pnpm test:api tests/api/training.test.ts tests/api/required-training.test.ts tests/api/benefits.test.ts` 14건이 Next, Rust 직접, Caddy, Next 복귀에서 각각 통과했다. `pnpm api:diff` 비교는 training 44건, required-training 52건, benefits 138건 일치. `output/ax-t56-http-6ac44b/suite/task56`, `suite/caddy-pair`에서 확인했다. 신청 검토와 제출, 결재 등 Next에 남은 연계 호출은 실행마다 바뀌는 접수번호와 검토 토큰 때문에 training-approvals.jsonl에 분리해 HTTP 상태, upstream과 접수번호의 DB 일치, 토큰 형식과 재사용을 단언했다. 기존 시험 기록과 새 기록 모두 검토 토큰 원문을 제외했다.
+- `pnpm test:api tests/api/command-handoff.test.ts -t 'training[.]|benefits[.]'` Next 단독 8건, 전환 후 24건 통과. 8종 각각 20회 동시 재전송을 확인했다. 교육 정리는 생성한 ID만 쓰도록 보완한 뒤 24건을 재실행했다.
+- `node scripts/lock-vectors.mjs`로 예산 잠금 포함 13건을 생성했다. `node scripts/lock-inventory.mjs`, `node scripts/caddy-order.mjs` 통과. Rust 재전환 후 교육, 필수 교육, 복리후생과 인접 신청, 결재선, 급여의 미인증 401, upstream과 캐시 헤더를 확인했다.
+- `ax-t56-sqlx-6ac44b`의 test-db에 `pnpm migrate`, `cargo sqlx prepare --workspace -- --all-targets`(51개 추가), `pnpm api:generate` 통과. `cargo test --locked -p ax-approval -p ax-pay -p ax-kernel`은 교육 4개와 복리후생 11개 벡터를 포함해 통과했다. `cargo test -p ax-server --locked --test training_seats` 2건에서 기존 교육 과정, 승인 상태별 좌석, 버전과 잠금 강도를 직접 확인했다.
+- `cargo test --workspace --locked` 첫 실행의 메타데이터 메모리 매핑 오류 후 CARGO_BUILD_JOBS=2로 다시 실행해 392건 통과. `pnpm check`, `pnpm test` 1,241건(다른 worktree 포함), `pnpm exec vitest run tests/unit --exclude '**/.claude/worktrees/**'` 251건 통과. 인계 시험 정리 범위 보완 후 해당 파일의 Prettier, ESLint와 `pnpm typecheck` 통과.
+- `pnpm e2e tests/e2e/training.spec.ts tests/e2e/required-training.spec.ts tests/e2e/benefits.spec.ts tests/e2e/payroll-live.spec.ts` Chromium 7건 통과. 두 격리 프로젝트 전용 자원 확인 후 각각 `down --volumes --remove-orphans`와 참조가 없는 전용 이미지 6개 제거를 마쳤다. Web 전체 검사는 별도로 기록한다.

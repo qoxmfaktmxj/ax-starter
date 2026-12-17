@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO education_courses (id,code,name,accepting_requests)\n         VALUES ('TR'||left(replace(gen_random_uuid()::text,'-',''),18),$1,$2,true)\n         ON CONFLICT DO NOTHING RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Varchar"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "2d7ae6ce84aafa9232b06c2c3decb9afadd4c30a2f1107c3d95e199122eb912c"
+}

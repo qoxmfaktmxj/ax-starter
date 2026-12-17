@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.id FROM education_submissions s\n         JOIN approval_requests a ON a.id=s.approval_id\n         WHERE s.course_id=$1 AND a.employee_id=$2 AND a.status IN ('PENDING','APPROVED') LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "6c2d46cdeae9360ecc49ed88b0b082455fda4c790f880d0ba1598679417fd40f"
+}

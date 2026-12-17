@@ -1,0 +1,49 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.id,e.employee_no,e.name AS employee_name,t.completed_on::text AS completed_on,t.evidence\n             FROM training_targets t JOIN employees e ON e.id=t.employee_id\n             WHERE t.requirement_id=$1 AND ($2::uuid IS NULL OR t.employee_id=$2)\n             ORDER BY e.employee_no,t.id LIMIT $3 OFFSET $4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_no",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "employee_name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "completed_on",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "evidence",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      true
+    ]
+  },
+  "hash": "90324308c64006f8d8b8628679e28741cefa3e50fea49dd51a5b85ecf85ed2a7"
+}

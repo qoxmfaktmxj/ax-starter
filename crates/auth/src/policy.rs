@@ -117,6 +117,11 @@ pub fn for_role(role_code: &str) -> Policy {
     }
 }
 
+/// 업무 서비스에서 계정을 다시 읽은 후 적용할 역할 권한.
+pub fn permissions_for_role(role_code: &str) -> BTreeSet<Permission> {
+    for_role(role_code).permissions
+}
+
 /// TS `policyForRole(role).permissions`의 Set 삽입 순서 그대로의 목록. `/api/me`가 이 순서로 내보낸다.
 pub fn ordered_permissions(role_code: &str) -> Vec<Permission> {
     let mut permissions = base_permissions(role_code);

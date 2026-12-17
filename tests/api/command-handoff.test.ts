@@ -1,6 +1,20 @@
 import { createHash, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
+import {
+  benefitPolicyCommand,
+  benefitRequestCommand,
+  benefitDecisionCommand,
+  benefitWithdrawCommand,
+} from "../../packages/contracts/benefits";
+import {
+  trainingCourseCommand,
+  trainingOfferingCommand,
+} from "../../packages/contracts/training";
+import {
+  publishTrainingRequirement,
+  completeTrainingTarget,
+} from "../../packages/contracts/required-training";
 import { chatCommand } from "../../packages/contracts/chat";
 import { corporationCommand } from "../../packages/contracts/corporations";
 import { workCalendarCommand } from "../../packages/contracts/day-work";
@@ -2211,6 +2225,7 @@ const AT_TAG = "ATHOF";
 const AT_USER = "api-handoff-att";
 type AtCase = {
   operation: string;
+  documentPath?: () => string;
   auditAction?: string;
   effect?: string;
   path: string;
@@ -2228,9 +2243,34 @@ const atNo = AT_TAG + "-WORK";
 let atDay = 0;
 const atTag = () => `${AT_TAG}-${randomUUID().slice(0, 8).toUpperCase()}`;
 function atPost(side: Side, c: AtCase, body: unknown) {
-  return api.via(side, atClient).request("POST", c.path, body);
+  return api
+    .via(side, atClient)
+    .request("POST", c.documentPath?.() ?? c.path, body);
 }
 async function atEffects(c: AtCase) {
+  if (
+    c.operation.startsWith("training.") ||
+    c.operation.startsWith("benefits.")
+  ) {
+    const { rows } = await db.query(
+      `select
+      (select count(*) from training_courses where code like $3)::int as courses,
+      (select count(*) from training_offerings o join training_courses c on c.id=o.course_id where c.code like $3)::int as offerings,
+      (select count(*) from education_courses where code like $3)::int as adapters,
+      (select count(*) from training_requirements where org_id=$4)::int as requirements,
+      (select count(*) from training_targets t join training_requirements r on r.id=t.requirement_id where r.org_id=$4)::int as targets,
+      (select count(*) from training_targets where recorded_by=$1)::int as completions,
+      (select count(*) from benefit_policies where org_id=$5)::int as policies,
+      (select count(*) from benefit_requests where org_id=$5)::int as requests,
+      (select count(*) from benefit_requests where org_id=$5 and status='APPROVED')::int as decisions,
+      (select count(*) from benefit_requests where org_id=$5 and status='WITHDRAWN')::int as withdrawals,
+      (select count(*) from audit_events where actor_id=$1 and action=$2 and outcome='SUCCESS')::int as audits,
+      ((select count(*) from command_results where actor_id=$1 and operation=$2)+
+       (select count(*) from benefit_commands where actor_id=$1 and action=$2))::int as results`,
+      [atActor, c.operation, coursePrefix + "%", trainingOrg, atHome],
+    );
+    return rows[0] as Record<string, number>;
+  }
   const orgs = `select id from organizations where code like $3`;
   const { rows } = await db.query(
     `select
@@ -2261,6 +2301,31 @@ async function atEffects(c: AtCase) {
   return rows[0] as Record<string, number>;
 }
 async function atCleanup() {
+  if (trainingOrg) {
+    await db.query(
+      "delete from training_targets where requirement_id in (select id from training_requirements where org_id=$1)",
+      [trainingOrg],
+    );
+    await db.query("delete from training_requirements where org_id=$1", [
+      trainingOrg,
+    ]);
+    const saved = await db.query<{ id: string }>(
+      "select result->>'id' as id from command_results where actor_id=$1 and operation='training.course.save'",
+      [atActor],
+    );
+    const owned = [...seededCourseIds, ...saved.rows.map((r) => r.id)];
+    const { rows } = await db.query(
+      "delete from training_offerings where course_id=any($1) returning education_course_id",
+      [owned],
+    );
+    await db.query("delete from education_courses where id=any($1)", [
+      rows.map((row) => row.education_course_id),
+    ]);
+    await db.query("delete from training_courses where id=any($1)", [owned]);
+    await db.query("delete from benefit_commands where actor_id=$1", [atActor]);
+    await db.query("delete from benefit_requests where org_id=$1", [atHome]);
+    await db.query("delete from benefit_policies where org_id=$1", [atHome]);
+  }
   await cleanupLeaveHandoff();
   const orgs = `select id from organizations where code like $1`;
   const like = [`${AT_TAG}-%`];
@@ -2564,7 +2629,212 @@ async function preparePromotion(action: string) {
   });
 }
 
+// 교육 배정 대상이 타 시험의 사원 수에 따라 달라지지 않도록 별도 조직을 둔다.
+let trainingOrg: string;
+const coursePrefix = "TH" + randomUUID().slice(0, 8).toUpperCase() + "-";
+const seededCourseIds: string[] = [];
+let courseSeq = 0;
+const nextCode = () => coursePrefix + ++courseSeq;
+async function seedCourse() {
+  const { rows } = await db.query(
+    "insert into training_courses(code,name) values ($1,'인계 과정') returning id",
+    [nextCode()],
+  );
+  seededCourseIds.push(rows[0].id);
+  return rows[0].id as string;
+}
+async function seedPolicy() {
+  const { rows } = await db.query(
+    `insert into benefit_policies(org_id,code,name,limit_amount,budget_cycle,starts_on,ends_on)
+    values ($1,$2,'인계 복지',10000,'MONTHLY','2020-01-01','2099-12-31') returning id`,
+    [atHome, atTag()],
+  );
+  return rows[0].id as string;
+}
+// 한 사례의 두 서버는 같은 URL과 본문을 쓴다. 다음 사례에서만 새 신청을 준비한다.
+let benefitTarget: string;
+async function seedRequest(own: boolean) {
+  const { rows } = await db.query(
+    `insert into benefit_requests(policy_id,policy_version,budget_period,benefit_name,employee_id,org_id,limit_amount,amount,description)
+    select $1,1,$2,'인계 복지',id,org_id,10000,3000,'신청' from employees where employee_no=$3 and org_id=$4 returning id`,
+    [
+      await seedPolicy(),
+      leaveToday.slice(0, 7),
+      own ? atNo : regimeStaff,
+      atHome,
+    ],
+  );
+  benefitTarget = rows[0].id;
+}
+const benefitReused = {
+  code: "CONFLICT",
+  message: "이미 사용한 요청 번호입니다.",
+};
 const atCases: AtCase[] = [
+  {
+    operation: "training.course.save",
+    path: "/api/training/courses",
+    results: 1,
+    effect: "courses",
+    prepare: async () => {
+      const code = nextCode();
+      return (requestId) => ({
+        requestId,
+        id: null,
+        rowVersion: null,
+        code,
+        name: " 인계 과정 ",
+        active: true,
+      });
+    },
+    changed: (b) => ({ ...b, name: "다른 과정" }),
+    digest: (b) => sha256(trainingCourseCommand.parse(b)),
+    reused: commandReused,
+  },
+  {
+    operation: "training.offering.save",
+    path: "/api/training/offerings",
+    results: 1,
+    effect: "offerings",
+    prepare: async () => {
+      const courseId = await seedCourse(),
+        code = nextCode();
+      return (requestId) => ({
+        requestId,
+        id: null,
+        rowVersion: null,
+        courseId,
+        code,
+        enrollFrom: leaveToday,
+        enrollThrough: leaveToday,
+        startsOn: leaveToday,
+        endsOn: leaveToday,
+        capacity: 5,
+        open: true,
+      });
+    },
+    changed: (b) => ({ ...b, capacity: 7 }),
+    digest: (b) => sha256(trainingOfferingCommand.parse(b)),
+    reused: commandReused,
+  },
+  {
+    operation: "training.requirement.assign",
+    path: "/api/training/requirements",
+    results: 1,
+    effect: "requirements",
+    prepare: async () => {
+      const courseId = await seedCourse();
+      return (requestId) => ({
+        requestId,
+        courseId,
+        orgId: trainingOrg,
+        dueOn: shiftDay(leaveToday, 7),
+      });
+    },
+    changed: (b) => ({ ...b, dueOn: shiftDay(leaveToday, 8) }),
+    digest: (b) => sha256(publishTrainingRequirement.parse(b)),
+    reused: commandReused,
+  },
+  {
+    operation: "training.target.complete",
+    path: "/api/training/completions",
+    results: 1,
+    effect: "completions",
+    prepare: async () => {
+      const { rows } = await db.query(
+        `with req as (insert into training_requirements (course_id,org_id,year,due_on,assigned_on)
+        values ($1,$2,extract(year from $3::date),$3,$3) returning id)
+        insert into training_targets(requirement_id,employee_id) select req.id,e.id from req cross join employees e where e.org_id=$2 returning id`,
+        [await seedCourse(), trainingOrg, leaveToday],
+      );
+      const targetId = rows[0].id;
+      return (requestId) => ({
+        requestId,
+        targetId,
+        completedOn: leaveToday,
+        evidence: " 수료 근거 ",
+      });
+    },
+    changed: (b) => ({ ...b, evidence: "다른 수료 근거" }),
+    digest: (b) => sha256(completeTrainingTarget.parse(b)),
+    reused: commandReused,
+  },
+  {
+    operation: "benefits.policy.save",
+    path: "/api/benefits/policies",
+    results: 1,
+    effect: "policies",
+    prepare: async () => {
+      const code = atTag();
+      return (requestId) => ({
+        requestId,
+        id: null,
+        rowVersion: null,
+        orgId: atHome,
+        code,
+        name: " 인계 지원 ",
+        limitAmount: 10000,
+        startsOn: "2020-01-01",
+        endsOn: "2099-12-31",
+        active: true,
+      });
+    },
+    changed: (b) => ({ ...b, limitAmount: 20000 }),
+    digest: (b) => sha256(["", benefitPolicyCommand.parse(b)]),
+    reused: benefitReused,
+  },
+  {
+    operation: "benefits.request.submit",
+    path: "/api/benefits",
+    results: 1,
+    effect: "requests",
+    prepare: async () => {
+      const policyId = await seedPolicy();
+      return (requestId) => ({
+        requestId,
+        policyId,
+        policyVersion: 1,
+        amount: 3000,
+        description: " 신청 사유 ",
+      });
+    },
+    changed: (b) => ({ ...b, amount: 4000 }),
+    digest: (b) => sha256([b.policyId, benefitRequestCommand.parse(b)]),
+    reused: benefitReused,
+  },
+  {
+    operation: "benefits.request.decide",
+    path: "/api/benefits",
+    documentPath: () => `/api/benefits/${benefitTarget}/decision`,
+    results: 1,
+    effect: "decisions",
+    prepare: async () => {
+      await seedRequest(false);
+      return (requestId) => ({
+        requestId,
+        rowVersion: 1,
+        decision: "APPROVED",
+        approvedAmount: 2500,
+      });
+    },
+    changed: (b) => ({ ...b, approvedAmount: 2400 }),
+    digest: (b) => sha256([benefitTarget, benefitDecisionCommand.parse(b)]),
+    reused: benefitReused,
+  },
+  {
+    operation: "benefits.request.withdraw",
+    path: "/api/benefits",
+    documentPath: () => `/api/benefits/${benefitTarget}/withdraw`,
+    results: 1,
+    effect: "withdrawals",
+    prepare: async () => {
+      await seedRequest(true);
+      return (requestId) => ({ requestId, rowVersion: 1 });
+    },
+    changed: (b) => ({ ...b, rowVersion: 2 }),
+    digest: (b) => sha256([benefitTarget, benefitWithdrawCommand.parse(b)]),
+    reused: benefitReused,
+  },
   {
     operation: "leave.statutory.review",
     path: accrualPath + "/review",
@@ -2949,6 +3219,16 @@ describe("attendance.*: 요청 ID 인계", () => {
       )
     ).rows[0].id;
     await prepareLeaveHandoff();
+    trainingOrg = (
+      await db.query(
+        "insert into organizations (code,name) values ($1,'교육 인계 조직') returning id",
+        [atTag()],
+      )
+    ).rows[0].id;
+    await db.query(
+      "insert into employees(employee_no,org_id,name,hire_date) values ($1,$2,'교육 대상','2020-01-01')",
+      [atTag(), trainingOrg],
+    );
   });
   afterAll(atCleanup);
 
@@ -2962,10 +3242,16 @@ describe("attendance.*: 요청 ID 인계", () => {
       const effect = delta(before, await atEffects(c));
       expect(effect.audits).toBe(1);
       if (c.effect) expect(effect[c.effect]).toBe(1);
+      if (c.operation === "training.offering.save")
+        expect(effect.adapters).toBe(1);
+      if (c.operation === "training.requirement.assign")
+        expect(effect.targets).toBe(1);
       expect(effect.results).toBe(c.results);
       if (c.digest) {
         const { rows } = await db.query(
-          `select payload_hash from command_results
+          c.operation.startsWith("benefits.")
+            ? `select signature as payload_hash from benefit_commands where actor_id=$1 and action=$2 and request_id=$3`
+            : `select payload_hash from command_results
             where actor_id = $1 and operation = $2 and idempotency_key = $3`,
           [atActor, c.operation, requestId],
         );

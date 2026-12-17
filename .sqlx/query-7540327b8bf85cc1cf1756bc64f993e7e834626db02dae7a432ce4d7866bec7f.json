@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.assigned_on::text AS \"assigned_on!\",r.year,t.completed_on\n           FROM training_targets t JOIN training_requirements r ON r.id=t.requirement_id\n           WHERE t.id=$1 FOR UPDATE OF t",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "assigned_on!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "year",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "completed_on",
+        "type_info": "Date"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      false,
+      true
+    ]
+  },
+  "hash": "7540327b8bf85cc1cf1756bc64f993e7e834626db02dae7a432ce4d7866bec7f"
+}

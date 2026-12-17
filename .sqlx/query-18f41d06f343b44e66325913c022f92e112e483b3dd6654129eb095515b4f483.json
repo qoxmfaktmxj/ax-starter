@@ -1,0 +1,129 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH visible AS (\n               SELECT r.id,r.submitted_at FROM benefit_requests r JOIN employees e ON e.id=r.employee_id\n               WHERE (NOT $1 AND r.employee_id=$2) OR\n                     ($1 AND r.status='PENDING' AND ($3 OR (r.org_id=$4 AND e.org_id=$4))\n                       AND r.employee_id IS DISTINCT FROM $5)\n           ), pages AS (SELECT greatest(1,(count(*)+19)/20) AS total FROM visible),\n           selected AS (\n               SELECT id FROM visible ORDER BY submitted_at DESC,id DESC LIMIT 20\n               OFFSET (SELECT (least(total,$6::bigint)-1)*20 FROM pages)\n           )\n           SELECT p.total AS \"pages!\",r.id,r.policy_id,r.benefit_name,e.name AS employee_name,\n             o.name AS org_name,r.limit_amount,r.budget_period,r.amount,r.description,r.status,\n             r.approved_amount,r.payroll_kind,r.payroll_month,r.reason,r.row_version,r.submitted_at,r.decided_at\n           FROM selected s JOIN benefit_requests r ON r.id=s.id JOIN employees e ON e.id=r.employee_id\n             JOIN organizations o ON o.id=r.org_id CROSS JOIN pages p\n           ORDER BY r.submitted_at DESC,r.id DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "pages!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "policy_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "benefit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "employee_name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "org_name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "limit_amount",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "budget_period",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "amount",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 9,
+        "name": "description",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "approved_amount",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 12,
+        "name": "payroll_kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "payroll_month",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "reason",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 16,
+        "name": "submitted_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 17,
+        "name": "decided_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bool",
+        "Uuid",
+        "Bool",
+        "Uuid",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "18f41d06f343b44e66325913c022f92e112e483b3dd6654129eb095515b4f483"
+}

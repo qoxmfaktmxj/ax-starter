@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id FROM employees WHERE id=$1 AND org_id=$2 AND deleted_at IS NULL AND status='ACTIVE'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "643a6640d4c2fe3a7f98848db0b14cf6f0b88664f195e12c3641aa1ef0a9a483"
+}

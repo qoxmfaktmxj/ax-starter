@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO training_offerings\n            (course_id,education_course_id,enroll_from,enroll_through,starts_on,ends_on,capacity,open)\n         VALUES ($1,$2,$3::text::date,$4::text::date,$5::text::date,$6::text::date,$7,$8) RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Varchar",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Int4",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "a1cd0cfd126801384900aed238412b7eb1bd9271f050ee21ba4079eb44735039"
+}

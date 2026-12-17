@@ -1,7 +1,7 @@
 //! TS `packages/server/education-requests/service.ts:44-101` `getActor`, `draftSummaries`, `toSummary`,
 //! `getLatestEducationDraft`.
 
-use std::collections::BTreeSet;
+use crate::policy;
 
 use ax_auth::policy::can;
 use ax_kernel::{
@@ -36,10 +36,6 @@ pub struct EducationDraftSummary {
     pub course: Option<EducationCourse>,
     #[schema(value_type = String, pattern = "^DRAFT$")]
     pub status: &'static str,
-}
-
-fn policy(role_code: &str) -> BTreeSet<Permission> {
-    ax_auth::policy::for_role(role_code).permissions
 }
 
 /// TS `getLatestEducationDraft`(service.ts:90). REPEATABLE READ 읽기 전용 트랜잭션에서 `getActor`

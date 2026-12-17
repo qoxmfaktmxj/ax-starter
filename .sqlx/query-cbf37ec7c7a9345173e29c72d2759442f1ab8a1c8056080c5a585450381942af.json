@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO training_requirements (org_id,course_id,year,due_on,assigned_on)\n         VALUES ($1,$2,extract(year FROM $3::text::date)::integer,$3::text::date,$4::text::date)\n         ON CONFLICT DO NOTHING RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "cbf37ec7c7a9345173e29c72d2759442f1ab8a1c8056080c5a585450381942af"
+}

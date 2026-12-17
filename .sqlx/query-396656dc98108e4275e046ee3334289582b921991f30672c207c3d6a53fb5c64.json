@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE training_targets SET completed_on=$2::text::date,evidence=$3,recorded_by=$4 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Varchar",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "396656dc98108e4275e046ee3334289582b921991f30672c207c3d6a53fb5c64"
+}

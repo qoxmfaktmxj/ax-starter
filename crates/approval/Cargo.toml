@@ -10,13 +10,15 @@ workspace = true
 [dependencies]
 ax-auth = { path = "../auth" }
 ax-kernel = { path = "../kernel" }
+axum = "0.8"
 serde = { version = "1", features = ["derive"] }
-sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "uuid", "macros"] }
+serde_json = "1"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "uuid", "time", "json", "macros"] }
+time = "0.3"
 utoipa = { version = "5", features = ["uuid"] }
-uuid = { version = "1", features = ["serde"] }
+utoipa-axum = "0.2"
+uuid = { version = "1", features = ["serde", "v4"] }
 
 [dev-dependencies]
-serde_json = "1"
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "uuid", "macros", "migrate"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
-uuid = { version = "1", features = ["v4"] }

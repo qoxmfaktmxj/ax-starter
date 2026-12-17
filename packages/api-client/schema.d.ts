@@ -132,6 +132,70 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/benefits": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["benefitsWorkspace"];
+    put?: never;
+    post: operations["benefitsSubmit"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/benefits/policies": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["benefitsSavePolicy"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/benefits/{id}/decision": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["benefitsDecide"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/benefits/{id}/withdraw": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["benefitsWithdraw"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/chat": {
     parameters: {
       query?: never;
@@ -724,6 +788,86 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/training": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["trainingWorkspace"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/training/completions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["trainingRecordCompletion"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/training/courses": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["trainingSaveCourse"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/training/offerings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["trainingSaveOffering"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/training/requirements": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["trainingRequirements"];
+    put?: never;
+    post: operations["trainingAssignRequirement"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -769,6 +913,142 @@ export interface components {
     };
     AuditEvents: {
       rows: components["schemas"]["AuditEvent"][];
+    };
+    AvailableBenefitPolicy: components["schemas"]["BenefitPolicy"] & {
+      /** Format: int64 */
+      approvedTotal: number;
+      /** Format: int64 */
+      availableAmount: number;
+      /** Format: int64 */
+      pendingAmount: number;
+    };
+    BenefitDecision:
+      | {
+          /** Format: int32 */
+          approvedAmount: number;
+          /** @enum {string} */
+          decision: "APPROVED";
+          payrollMonth?: string | null;
+        }
+      | {
+          /** @enum {string} */
+          decision: "REJECTED";
+          reason: string;
+        };
+    BenefitDecisionCommand: components["schemas"]["BenefitDecision"] & {
+      /** Format: uuid */
+      requestId: string;
+      /** Format: int64 */
+      rowVersion: number;
+    };
+    BenefitOrganization: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    BenefitPolicy: {
+      active: boolean;
+      code: string;
+      cycle: string;
+      /** Format: date */
+      endsOn: string;
+      /** Format: uuid */
+      id: string;
+      /** Format: int32 */
+      limitAmount: number;
+      name: string;
+      /** Format: uuid */
+      orgId: string | null;
+      payrollKind: string | null;
+      /** Format: int32 */
+      rowVersion: number;
+      /** Format: date */
+      startsOn: string;
+    };
+    BenefitPolicyCommand: {
+      active: boolean;
+      code: string;
+      cycle?: string;
+      /** Format: date */
+      endsOn: string;
+      /** Format: uuid */
+      id: string | null;
+      /** Format: int32 */
+      limitAmount: number;
+      name: string;
+      /** Format: uuid */
+      orgId: string | null;
+      payrollKind?: string | null;
+      /** Format: uuid */
+      requestId: string;
+      /** Format: int64 */
+      rowVersion: number | null;
+      /** Format: date */
+      startsOn: string;
+    };
+    BenefitRequest: {
+      /** Format: int32 */
+      amount: number;
+      /** Format: int32 */
+      approvedAmount: number | null;
+      benefitName: string;
+      budgetPeriod: string | null;
+      description: string;
+      employeeName: string;
+      /** Format: uuid */
+      id: string;
+      /** Format: int32 */
+      limitAmount: number;
+      orgName: string;
+      payrollKind: string | null;
+      payrollMonth: string | null;
+      /** Format: uuid */
+      policyId: string;
+      reason: string | null;
+      /** Format: int32 */
+      rowVersion: number;
+      status: string;
+      /** Format: date-time */
+      submittedAt: string;
+      /** Format: date-time */
+      withdrawnAt: string | null;
+    };
+    BenefitRequestCommand: {
+      /** Format: int32 */
+      amount: number;
+      description: string;
+      /** Format: uuid */
+      policyId: string;
+      /** Format: int64 */
+      policyVersion: number;
+      /** Format: uuid */
+      requestId: string;
+    };
+    BenefitResult: {
+      /** Format: uuid */
+      id: string;
+    };
+    BenefitWithdrawCommand: {
+      /** Format: uuid */
+      requestId: string;
+      /** Format: int64 */
+      rowVersion: number;
+    };
+    BenefitsWorkspace: {
+      canApply: boolean;
+      canManage: boolean;
+      canManageGlobal: boolean;
+      history: components["schemas"]["BenefitRequest"][];
+      /** Format: int64 */
+      historyPageCount: number;
+      inbox: components["schemas"]["BenefitRequest"][];
+      /** Format: int64 */
+      inboxPageCount: number;
+      manageablePolicies: components["schemas"]["BenefitPolicy"][];
+      organizations: components["schemas"]["BenefitOrganization"][];
+      policies: components["schemas"]["AvailableBenefitPolicy"][];
+      /** Format: date */
+      today: string;
     };
     /** @enum {string} */
     Block: "CLOSED" | "PAYROLL" | "LEAVE";
@@ -909,6 +1189,15 @@ export interface components {
       requestId: string;
       reviewResolution?: components["schemas"]["WorkRegimeReviewResolution"];
       version: string;
+    };
+    CompleteTrainingTarget: {
+      /** Format: date */
+      completedOn: string;
+      evidence: string;
+      /** Format: uuid */
+      requestId: string;
+      /** Format: uuid */
+      targetId: string;
     };
     Corporation: {
       businessNumber?: string | null;
@@ -2596,6 +2885,16 @@ export interface components {
       organizations: components["schemas"]["ProjectOrganization"][];
       projects: components["schemas"]["ProjectSummary"][];
     };
+    PublishTrainingRequirement: {
+      /** Format: uuid */
+      courseId: string;
+      /** Format: date */
+      dueOn: string;
+      /** Format: uuid */
+      orgId: string;
+      /** Format: uuid */
+      requestId: string;
+    };
     Punch: {
       /** Format: date-time */
       at: string;
@@ -2890,6 +3189,19 @@ export interface components {
       status: components["schemas"]["ReorganizationStatus"];
       title: string;
     };
+    RequiredTrainingView: {
+      /** Format: int64 */
+      completed: number;
+      organizations: components["schemas"]["TrainingOrganization"][];
+      rules: components["schemas"]["TrainingRule"][];
+      /** Format: uuid */
+      selectedId: string | null;
+      targets: components["schemas"]["TrainingTarget"][];
+      /** Format: date */
+      today: string;
+      /** Format: int64 */
+      total: number;
+    };
     ReviewLeaveAccrualCommand: {
       attendance?: components["schemas"]["LeaveAccrualAttendance"];
       /** Format: int32 */
@@ -2949,6 +3261,122 @@ export interface components {
       state: components["schemas"]["AttendanceState"];
       /** Format: int64 */
       workedMinutes: number;
+    };
+    TrainingAssignmentResult: {
+      /** Format: int64 */
+      assigned: number;
+      /** Format: uuid */
+      id: string;
+    };
+    TrainingCourse: {
+      active: boolean;
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      /** Format: int32 */
+      rowVersion: number;
+    };
+    TrainingCourseCommand: {
+      active: boolean;
+      code: string;
+      /** Format: uuid */
+      id: string | null;
+      name: string;
+      /** Format: uuid */
+      requestId: string;
+      /** Format: int64 */
+      rowVersion: number | null;
+    };
+    TrainingHistory: {
+      /** Format: date-time */
+      approvedAt: string;
+      courseCode: string;
+      courseName: string;
+      /** Format: uuid */
+      id: string;
+    };
+    TrainingOffering: {
+      available: boolean;
+      /** Format: int32 */
+      capacity: number;
+      code: string;
+      /** Format: uuid */
+      courseId: string;
+      courseName: string;
+      educationCourseId: string;
+      /** Format: date */
+      endsOn: string;
+      /** Format: date */
+      enrollFrom: string;
+      /** Format: date */
+      enrollThrough: string;
+      /** Format: uuid */
+      id: string;
+      open: boolean;
+      /** Format: int64 */
+      reserved: number;
+      /** Format: int32 */
+      rowVersion: number;
+      /** Format: date */
+      startsOn: string;
+    };
+    TrainingOfferingCommand: {
+      /** Format: int32 */
+      capacity: number;
+      code: string;
+      /** Format: uuid */
+      courseId: string;
+      /** Format: date */
+      endsOn: string;
+      /** Format: date */
+      enrollFrom: string;
+      /** Format: date */
+      enrollThrough: string;
+      /** Format: uuid */
+      id: string | null;
+      open: boolean;
+      /** Format: uuid */
+      requestId: string;
+      /** Format: int64 */
+      rowVersion: number | null;
+      /** Format: date */
+      startsOn: string;
+    };
+    TrainingOrganization: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    TrainingResult: {
+      /** Format: uuid */
+      id: string;
+    };
+    TrainingRule: {
+      courseName: string;
+      /** Format: date */
+      dueOn: string;
+      /** Format: uuid */
+      id: string;
+      orgName: string;
+    };
+    TrainingTarget: {
+      /** Format: date */
+      completedOn: string | null;
+      employeeName: string;
+      employeeNo: string;
+      evidence: string | null;
+      /** Format: uuid */
+      id: string;
+    };
+    TrainingWorkspace: {
+      canApply: boolean;
+      canManage: boolean;
+      courses: components["schemas"]["TrainingCourse"][];
+      history: components["schemas"]["TrainingHistory"][];
+      offerings: components["schemas"]["TrainingOffering"][];
+      /** Format: date */
+      today: string;
     };
     UploadedFile: {
       /** Format: uuid */
@@ -4103,6 +4531,372 @@ export interface operations {
         };
       };
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  benefitsWorkspace: {
+    parameters: {
+      query?: {
+        historyPage?: number;
+        inboxPage?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BenefitsWorkspace"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  benefitsSubmit: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BenefitRequestCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BenefitResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  benefitsSavePolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BenefitPolicyCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BenefitResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  benefitsDecide: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BenefitDecisionCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BenefitResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  benefitsWithdraw: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BenefitWithdrawCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BenefitResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
         headers: {
           [name: string]: unknown;
         };
@@ -7341,6 +8135,419 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["RuntimeConfig"];
+        };
+      };
+    };
+  };
+  trainingWorkspace: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TrainingWorkspace"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  trainingRecordCompletion: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CompleteTrainingTarget"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TrainingResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  trainingSaveCourse: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TrainingCourseCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TrainingResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  trainingSaveOffering: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TrainingOfferingCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TrainingResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  trainingRequirements: {
+    parameters: {
+      query?: {
+        rule?: string;
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RequiredTrainingView"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  trainingAssignRequirement: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PublishTrainingRequirement"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TrainingAssignmentResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
         };
       };
     };

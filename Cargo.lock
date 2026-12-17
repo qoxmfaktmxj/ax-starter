@@ -140,11 +140,14 @@ version = "0.1.0"
 dependencies = [
  "ax-auth",
  "ax-kernel",
+ "axum",
  "serde",
  "serde_json",
  "sqlx",
+ "time",
  "tokio",
  "utoipa",
+ "utoipa-axum",
  "uuid",
 ]
 
@@ -282,12 +285,17 @@ name = "ax-pay"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "ax-auth",
  "ax-kernel",
  "ax-org",
+ "axum",
+ "serde",
  "serde_json",
  "sqlx",
  "time",
  "tokio",
+ "utoipa",
+ "utoipa-axum",
  "uuid",
 ]
 
@@ -308,6 +316,7 @@ name = "ax-server"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "ax-approval",
  "ax-auth",
  "ax-groupware",
  "ax-kernel",

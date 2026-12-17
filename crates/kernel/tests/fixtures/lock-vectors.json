@@ -74,5 +74,12 @@
     "form": "hashtextextended",
     "template": "\"work-calendar:\" + orgId",
     "input": "work-calendar:0a0b0c0d-0e0f-4a1b-8c2d-3e4f5a6b7c8d"
+  },
+  {
+    "name": "benefits budget",
+    "source": "packages/server/benefits/service.ts",
+    "form": "hashtextextended",
+    "template": "\"benefits.budget/\" + employeeId + \"/\" + policy.id + \"/\" + period",
+    "input": "benefits.budget/3f2b8c1e-9a4d-4e6f-8b2a-1c3d5e7f9a0b/0f0e0d0c-0b0a-4908-8706-050403020100/2026-12"
   }
 ]

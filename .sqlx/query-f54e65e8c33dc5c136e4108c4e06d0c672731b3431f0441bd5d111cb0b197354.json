@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO training_targets (requirement_id,employee_id)\n         SELECT $1::uuid,id FROM employees\n         WHERE org_id=$2 AND status='ACTIVE' AND hire_date <= $3::text::date AND deleted_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f54e65e8c33dc5c136e4108c4e06d0c672731b3431f0441bd5d111cb0b197354"
+}

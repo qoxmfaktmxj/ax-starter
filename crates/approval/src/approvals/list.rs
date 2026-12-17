@@ -1,6 +1,6 @@
 //! TS `packages/server/approvals/service.ts:203-285` `ownerGrants`, `eligibleEmployee`, `listApprovals`.
 
-use std::collections::BTreeSet;
+use crate::policy;
 
 use ax_kernel::{
     ApiProblem,
@@ -64,10 +64,6 @@ pub struct ApprovalSummary {
 pub struct ApprovalPage {
     pub rows: Vec<ApprovalSummary>,
     pub has_next: bool,
-}
-
-fn policy(role_code: &str) -> BTreeSet<Permission> {
-    ax_auth::policy::for_role(role_code).permissions
 }
 
 /// service.ts:203-207 `ownerGrants`(신청 유형별 소유자 조회 권한), 선언 순서 그대로.

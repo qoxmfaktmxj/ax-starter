@@ -92,7 +92,8 @@ async function identity(
   return {
     actorId: actor.id,
     employeeId: hasSelf ? person?.id : undefined,
-    linkedEmployeeId: person?.id,
+    // 사원과 계정의 소속 반영 시점이 달라도 자기 신청은 심사할 수 없다.
+    linkedEmployeeId: actor.employeeId ?? undefined,
     orgId: person?.orgId,
     canApply: hasSelf && person?.status === "ACTIVE",
     canManage,
