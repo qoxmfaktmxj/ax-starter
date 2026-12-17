@@ -103,3 +103,116 @@ it("거래처 생성의 코드 정규화, 범위, 동시 재생과 감사 기록
     );
   }
 });
+
+it("영업 기회 상태와 담당자를 한 번만 변경하고 이전 버전의 덮어쓰기를 막는다", async () => {
+  const client = target(await api.as("sales-manager"));
+  const ownerId = "00000000-0000-4000-8000-000000000001";
+  const nextOwner = "00000000-0000-4000-8000-000000000002";
+  const keys: string[] = [];
+  const key = () => {
+    const id = randomUUID();
+    keys.push(id);
+    return id;
+  };
+  const send = (body: unknown) => request(client, root, body);
+  try {
+    const customer = z
+      .object({ id: z.uuid() })
+      .parse(
+        await send({
+          action: "customer",
+          requestId: key(),
+          orgId: org,
+          code: "API84_OPP",
+          name: "기회 시험 거래처",
+        }),
+      );
+    const create = {
+      action: "opportunity",
+      requestId: key(),
+      orgId: org,
+      customerId: customer.id,
+      ownerId,
+      title: " 신규 제안 ",
+    };
+    const saved = z
+      .strictObject({
+        id: z.uuid(),
+        number: z.string().regex(/^OPP-[0-9]{8,}$/),
+      })
+      .parse(await send(create));
+    await expectCommand(
+      seller,
+      "sales.opportunity",
+      create.requestId,
+      salesCommand.parse(create),
+      saved,
+    );
+    const change = {
+      action: "opportunity.update",
+      requestId: key(),
+      orgId: org,
+      sourceId: saved.id,
+      ownerId: nextOwner,
+      rowVersion: 1,
+      stage: "LOST",
+      lossReason: " 기간 종료 ",
+    };
+    await expect(send({ ...change, lossReason: " " })).rejects.toMatchObject(
+      invalid,
+    );
+    expect(await Promise.all([send(change), send(change)])).toEqual([
+      saved,
+      saved,
+    ]);
+    await expectCommand(
+      seller,
+      "sales.opportunity.update",
+      change.requestId,
+      salesCommand.parse(change),
+      saved,
+    );
+    await expect(
+      send({ ...change, lossReason: "다른 사유" }),
+    ).rejects.toMatchObject(reused);
+    await expect(send({ ...change, requestId: key() })).rejects.toMatchObject({
+      status: 409,
+      code: "VERSION_CONFLICT",
+    });
+    const { rows } = await db.query(
+      "select owner_id,stage,loss_reason,row_version from sales_opportunities where document_id=$1",
+      [saved.id],
+    );
+    expect(rows).toEqual([
+      {
+        owner_id: nextOwner,
+        stage: "LOST",
+        loss_reason: "기간 종료",
+        row_version: 2,
+      },
+    ]);
+  } finally {
+    const { rows } = await db.query(
+      "delete from command_results where actor_id=$1 and operation=any($2) and idempotency_key=any($3) returning operation,result->>'id' as id",
+      [
+        seller,
+        ["sales.customer", "sales.opportunity", "sales.opportunity.update"],
+        keys,
+      ],
+    );
+    const ids = (operation: string) =>
+      rows.filter((r) => r.operation === operation).map((r) => r.id);
+    await db.query(
+      "delete from sales_opportunities where document_id=any($1)",
+      [ids("sales.opportunity")],
+    );
+    await db.query(
+      "delete from sales_documents where created_by=$1 and id=any($2)",
+      [seller, ids("sales.opportunity")],
+    );
+    await db.query(
+      "delete from sales_customers where created_by=$1 and id=any($2)",
+      [seller, ids("sales.customer")],
+    );
+  }
+});
