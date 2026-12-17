@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE manufacturing_job_cards SET completed_at=date_trunc('milliseconds',$2::timestamptz) WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "667d7083804e29477bf17075a6373b5ce20d64ac38e9f281e46097f9589b44ec"
+}

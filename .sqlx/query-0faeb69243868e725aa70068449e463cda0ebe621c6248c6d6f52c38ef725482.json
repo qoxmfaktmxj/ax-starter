@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT m.lot_id FROM inventory_lot_movements m\n         JOIN stock_movements s ON s.id=m.movement_id JOIN stock_entries e ON e.id=s.entry_id\n         WHERE e.org_id=$1 AND m.lot_id=ANY($2::uuid[]) AND m.quantity<0\n           AND e.kind IN ('SALES_ISSUE','ISSUE','PRODUCTION','SUBCONTRACT_RECEIPT')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "lot_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "0faeb69243868e725aa70068449e463cda0ebe621c6248c6d6f52c38ef725482"
+}

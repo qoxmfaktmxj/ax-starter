@@ -948,6 +948,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/manufacturing": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["manufacturingSnapshot"];
+    put?: never;
+    post: operations["manufacturingExecute"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/manufacturing/valuation": {
     parameters: {
       query?: never;
@@ -3162,6 +3178,17 @@ export interface components {
           /** Format: int64 */
           rowVersion: number;
         };
+    InspectionFinding: {
+      code: string;
+      note: string;
+      passed: boolean;
+      value: string;
+    };
+    InspectionReading: {
+      code: string;
+      note: string;
+      value: string;
+    };
     InsuranceBasis: {
       employmentMonthlyRemuneration: string | null;
       healthMonthlyRemuneration: string | null;
@@ -3897,6 +3924,24 @@ export interface components {
       rule: string;
       sourceUrl: string;
     };
+    LotAllocation: {
+      direction: string;
+      /** Format: uuid */
+      itemId: string;
+      /** Format: uuid */
+      lotId?: string;
+      newLot?: components["schemas"]["LotMetadata"];
+      quantity: string;
+      /** Format: uuid */
+      warehouseId: string;
+    };
+    LotMetadata: {
+      code: string;
+      /** Format: date */
+      expiresOn?: string;
+      /** Format: date */
+      manufacturedOn: string;
+    };
     MailCompose: {
       body: string;
       inReplyTo?: string | null;
@@ -4130,6 +4175,293 @@ export interface components {
       localTaxItemCode?: string;
       overrideReason?: string;
       sourceSha256: string;
+    };
+    ManufacturingAction:
+      | {
+          /** @enum {string} */
+          action: "item";
+          code: string;
+          name: string;
+          unit: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "warehouse";
+          code: string;
+          name: string;
+          quarantine?: boolean;
+        }
+      | {
+          /** @enum {string} */
+          action: "movement";
+          /** Format: uuid */
+          itemId: string;
+          kind: string;
+          lotAllocations?: components["schemas"]["LotAllocation"][];
+          quantity: string;
+          /** Format: uuid */
+          sourceId?: string;
+          /** Format: uuid */
+          targetId?: string;
+          valuation?: components["schemas"]["ReceiptValuation"];
+        }
+      | {
+          /** @enum {string} */
+          action: "purchaseReceipt";
+          lotAllocations?: components["schemas"]["LotAllocation"][];
+          /** Format: uuid */
+          receiptId: string;
+          /** Format: uuid */
+          targetId: string;
+          valuation?: components["schemas"]["ReceiptValuation"];
+        }
+      | {
+          /** @enum {string} */
+          action: "bom";
+          code: string;
+          materials: components["schemas"]["ManufacturingMaterial"][];
+          /** Format: uuid */
+          productId: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "workOrder";
+          /** Format: uuid */
+          bomId: string;
+          code: string;
+          quantity: string;
+          /** Format: uuid */
+          routingId?: string;
+          /** Format: uuid */
+          sourceId: string;
+          /** Format: uuid */
+          targetId: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "production";
+          lotAllocations?: components["schemas"]["LotAllocation"][];
+          /** Format: uuid */
+          orderId: string;
+          quantity: string;
+          /** Format: int64 */
+          rowVersion: number;
+        }
+      | {
+          /** @enum {string} */
+          action: "qualityStandard";
+          checks: components["schemas"]["QualityCheck"][];
+          code: string;
+          /** Format: uuid */
+          itemId: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "inspection";
+          /** Format: uuid */
+          entryId: string;
+          readings: components["schemas"]["InspectionReading"][];
+          /** Format: uuid */
+          standardId: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "workCenter";
+          code: string;
+          name: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "routing";
+          /** Format: uuid */
+          bomId: string;
+          code: string;
+          operations: components["schemas"]["ManufacturingOperation"][];
+        }
+      | {
+          /** @enum {string} */
+          action: "jobCard";
+          /** Format: uuid */
+          cardId: string;
+          transition: string;
+        };
+    ManufacturingBalance: {
+      /** Format: uuid */
+      itemId: string;
+      quantity: string;
+      /** Format: uuid */
+      warehouseId: string;
+    };
+    ManufacturingBom: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      materials: components["schemas"]["ManufacturingMaterial"][];
+      /** Format: uuid */
+      orgId: string;
+      /** Format: uuid */
+      productId: string;
+    };
+    ManufacturingCommand: components["schemas"]["ManufacturingAction"] & {
+      /** Format: uuid */
+      orgId: string;
+      /** Format: uuid */
+      requestId: string;
+    };
+    ManufacturingItem: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      /** Format: uuid */
+      orgId: string;
+      unit: string;
+    };
+    ManufacturingJobCard: {
+      /** Format: date-time */
+      completedAt: string | null;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      /** Format: uuid */
+      orderId: string;
+      /** Format: int32 */
+      ordinal: number;
+      /** Format: uuid */
+      routingId: string;
+      /** Format: date-time */
+      startedAt: string | null;
+      /** Format: uuid */
+      workCenterId: string;
+    };
+    ManufacturingMaterial: {
+      /** Format: uuid */
+      itemId: string;
+      quantity: string;
+    };
+    ManufacturingMovement: {
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: uuid */
+      entryId: string;
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      itemId: string;
+      kind: string;
+      /** Format: uuid */
+      orderId: string | null;
+      /** Format: uuid */
+      purchaseReceiptId: string | null;
+      quantity: string;
+      /** Format: uuid */
+      salesDeliveryId: string | null;
+      /** Format: uuid */
+      warehouseId: string;
+    };
+    ManufacturingOperation: {
+      name: string;
+      /** Format: uuid */
+      workCenterId: string;
+    };
+    ManufacturingOrder: {
+      /** Format: uuid */
+      bomId: string;
+      code: string;
+      completed: string;
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      orgId: string;
+      /** Format: uuid */
+      planId: string | null;
+      quantity: string;
+      /** Format: int32 */
+      rowVersion: number;
+      /** Format: uuid */
+      sourceId: string;
+      /** Format: uuid */
+      targetId: string;
+    };
+    ManufacturingOrganization: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    ManufacturingPurchaseReceipt: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      itemId: string | null;
+      location: string;
+      name: string;
+      /** Format: int32 */
+      quantity: number;
+      unit: string;
+    };
+    ManufacturingResult: {
+      /** Format: uuid */
+      id: string;
+    };
+    ManufacturingRouting: {
+      /** Format: uuid */
+      bomId: string;
+      code: string;
+      /** Format: uuid */
+      id: string;
+      operations: components["schemas"]["ManufacturingOperation"][];
+      /** Format: uuid */
+      orgId: string;
+    };
+    ManufacturingSnapshot: {
+      balances: components["schemas"]["ManufacturingBalance"][];
+      boms: components["schemas"]["ManufacturingBom"][];
+      hasNext: boolean;
+      inspections: components["schemas"]["QualityInspection"][];
+      items: components["schemas"]["ManufacturingItem"][];
+      jobCards: components["schemas"]["ManufacturingJobCard"][];
+      movements: components["schemas"]["ManufacturingMovement"][];
+      orders: components["schemas"]["ManufacturingOrder"][];
+      /** Format: uuid */
+      orgId: string | null;
+      organizations: components["schemas"]["ManufacturingOrganization"][];
+      productionRecords: components["schemas"]["ProductionRecord"][];
+      purchaseReceipts: components["schemas"]["ManufacturingPurchaseReceipt"][];
+      routings: components["schemas"]["ManufacturingRouting"][];
+      standards: components["schemas"]["ManufacturingStandard"][];
+      valuationActive: boolean;
+      warehouses: components["schemas"]["ManufacturingWarehouse"][];
+      workCenters: components["schemas"]["ManufacturingWorkCenter"][];
+    };
+    ManufacturingStandard: {
+      checks: components["schemas"]["QualityCheck"][];
+      code: string;
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      itemId: string;
+      /** Format: uuid */
+      orgId: string;
+    };
+    ManufacturingWarehouse: {
+      code: string;
+      /** Format: uuid */
+      custodySupplierId: string | null;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      /** Format: uuid */
+      orgId: string;
+      quarantine: boolean;
+    };
+    ManufacturingWorkCenter: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      /** Format: uuid */
+      orgId: string;
     };
     Me: {
       /** Format: uuid */
@@ -5138,6 +5470,17 @@ export interface components {
       orgId: string;
       orgName: string;
     };
+    ProductionRecord: {
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      itemId: string;
+      /** Format: uuid */
+      orderId: string;
+      quantity: string;
+    };
     ProjectAction:
       | {
           /** @enum {string} */
@@ -5383,6 +5726,33 @@ export interface components {
       drafts: components["schemas"]["PurchaseDraft"][];
       items: components["schemas"]["PurchaseItem"][];
     };
+    QualityCheck: components["schemas"]["QualityCheckKind"] & {
+      code: string;
+      name: string;
+    };
+    QualityCheckKind:
+      | {
+          /** @enum {string} */
+          kind: "VISUAL";
+        }
+      | {
+          /** @enum {string} */
+          kind: "MEASURED";
+          max: string;
+          min: string;
+        };
+    QualityInspection: {
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: uuid */
+      entryId: string;
+      findings: components["schemas"]["InspectionFinding"][];
+      /** Format: uuid */
+      id: string;
+      passed: boolean;
+      /** Format: uuid */
+      standardId: string;
+    };
     /** @description `readReceipt.parse(body)` 결과. */
     ReadReceipt: {
       /** Format: uuid */
@@ -5402,6 +5772,11 @@ export interface components {
       quantity: number;
       receivedAt: string;
       unit: string;
+    };
+    ReceiptValuation: {
+      reference: string;
+      unitCost: string;
+      zeroCost?: boolean;
     };
     RecruitmentCandidate: {
       email: string;
@@ -11825,6 +12200,139 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MaintenanceResult"];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  manufacturingSnapshot: {
+    parameters: {
+      query?: {
+        orgId?: string;
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ManufacturingSnapshot"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  manufacturingExecute: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ManufacturingCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ManufacturingResult"];
         };
       };
       400: {

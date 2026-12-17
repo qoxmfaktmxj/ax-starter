@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT checks AS \"checks: Json<Vec<QualityCheck>>\" FROM manufacturing_quality_standards\n           WHERE id=$1 AND org_id=$2 AND item_id=$3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "checks: Json<Vec<QualityCheck>>",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "51d3bc5522e611f58543642322cc98df9995f6f22acde168a4b07c7cf08d5d6d"
+}

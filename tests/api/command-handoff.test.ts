@@ -1,5 +1,17 @@
 import { createHash, randomUUID } from "node:crypto";
 import {
+  manufacturingCommand,
+  type ManufacturingCommand,
+} from "../../packages/contracts/manufacturing";
+import {
+  Factory,
+  manufacturingPath,
+  executeManufacturing,
+  savedManufacturing,
+  type MakeInput,
+  type FactoryUser,
+} from "./fixtures/manufacturing";
+import {
   purchaseFixture,
   purchasePath,
   reviewPurchase,
@@ -5852,5 +5864,455 @@ describe("구매요청과 발주, 입고 요청 ID 인계", () => {
       },
       120000,
     );
+  }
+});
+
+describe("생산 명령 요청 ID 인계", () => {
+  const f = new Factory("MFH82");
+  const orgId = f.org;
+  let actor: FactoryUser;
+  let raw: string,
+    other: string,
+    product: string,
+    purchased: string,
+    source: string,
+    target: string,
+    bomId: string,
+    center: string,
+    routingId: string,
+    standardId: string,
+    lotId: string;
+  type Action = ManufacturingCommand["action"];
+  const next = (body: MakeInput) =>
+    executeManufacturing(api.via("next", actor.client), {
+      ...body,
+      orgId,
+      requestId: randomUUID(),
+    });
+  const operations = () => [
+    { workCenterId: center, name: " 조립 " },
+    { workCenterId: center, name: "포장" },
+  ];
+  const checks = [
+    { kind: "VISUAL" as const, code: "V", name: "외관" },
+    {
+      kind: "MEASURED" as const,
+      code: "M",
+      name: " 두께 ",
+      min: " -1.000001 ",
+      max: "1.000001",
+    },
+  ];
+  const lot = (
+    itemId: string,
+    warehouseId: string,
+    code: string,
+    quantity: string,
+  ) => ({
+    itemId,
+    warehouseId,
+    direction: "IN" as const,
+    quantity,
+    newLot: { code: " " + code + " ", manufacturedOn: "2025-01-01" },
+  });
+  beforeAll(async () => {
+    actor = await f.setup();
+    await db.query(
+      "update purchase_orders set confirmed_at=now() where id=$1",
+      [f.flow.order],
+    );
+    raw = (
+      await next({
+        action: "item",
+        name: "인계 원재료",
+        code: "RAW",
+        unit: "kg",
+      })
+    ).id;
+    other = (
+      await next({
+        action: "item",
+        name: "인계 보조재",
+        code: "SUB",
+        unit: "kg",
+      })
+    ).id;
+    product = (
+      await next({
+        action: "item",
+        name: "인계 완제품",
+        code: "FG",
+        unit: "EA",
+      })
+    ).id;
+    purchased = (
+      await next({
+        action: "item",
+        name: "검사 소재",
+        code: "API-RET",
+        unit: "개",
+      })
+    ).id;
+    source = (
+      await next({ action: "warehouse", code: "SRC", name: "투입 창고" })
+    ).id;
+    target = (
+      await next({ action: "warehouse", code: "DST", name: "산출 창고" })
+    ).id;
+    center = (await next({ action: "workCenter", code: "WC", name: "작업장" }))
+      .id;
+    bomId = (
+      await next({
+        action: "bom",
+        code: "BOM",
+        productId: product,
+        materials: [{ itemId: raw, quantity: "1.25" }],
+      })
+    ).id;
+    routingId = (
+      await next({
+        action: "routing",
+        code: "RT",
+        bomId,
+        operations: operations(),
+      })
+    ).id;
+    standardId = (
+      await next({
+        action: "qualityStandard",
+        code: "QC",
+        itemId: product,
+        checks,
+      })
+    ).id;
+    for (const itemId of [raw, product, purchased]) {
+      const res = await api
+        .via("next", actor.client)
+        .request("POST", manufacturingPath + "/lots", {
+          action: "open",
+          orgId,
+          itemId,
+          requestId: randomUUID(),
+          balances: [],
+          reference: "인계 추적",
+        });
+      expect(outcome(res)).toEqual({ status: 200, body: { id: itemId } });
+    }
+    await next({
+      action: "movement",
+      itemId: raw,
+      targetId: source,
+      kind: "RECEIPT",
+      quantity: "1000",
+      lotAllocations: [lot(raw, source, "SEED", "1000")],
+    });
+    lotId = (
+      await db.query(
+        "select id from inventory_lots where org_id=$1 and item_id=$2 and code='SEED'",
+        [orgId, raw],
+      )
+    ).rows[0].id;
+  });
+  afterAll(() => f.clear());
+
+  const issueLeg = () => ({
+    itemId: raw,
+    warehouseId: source,
+    direction: "OUT" as const,
+    quantity: "1.25",
+    lotId,
+  });
+  async function prepare(
+    action: Action,
+    requestId: string,
+  ): Promise<{ body: ManufacturingCommand; change: object }> {
+    const base = { orgId, requestId };
+    const code = "M" + requestId;
+    switch (action) {
+      case "item":
+        return {
+          body: {
+            ...base,
+            action,
+            code: " " + code + " ",
+            name: " 신규 품목 ",
+            unit: " EA ",
+          },
+          change: { unit: "kg" },
+        };
+      case "warehouse":
+        return {
+          body: { ...base, action, code, name: " 인계 창고 " },
+          change: { quarantine: false },
+        };
+      case "movement": {
+        const lotAllocations = [
+          lot(raw, source, code + "A", "1"),
+          lot(raw, source, code + "B", " 0.000001 "),
+        ];
+        return {
+          body: {
+            ...base,
+            action,
+            kind: "RECEIPT",
+            targetId: source,
+            itemId: raw,
+            quantity: " 1.000001 ",
+            lotAllocations,
+          },
+          change: { lotAllocations: [...lotAllocations].reverse() },
+        };
+      }
+      case "purchaseReceipt": {
+        const receiptId = await f.flow.receipt("2025-01-01T00:00:00Z", 2);
+        const lotAllocations = [
+          lot(purchased, target, code + "A", "1"),
+          lot(purchased, target, code + "B", "1"),
+        ];
+        return {
+          body: {
+            ...base,
+            action,
+            receiptId,
+            targetId: target,
+            lotAllocations,
+          },
+          change: { lotAllocations: [...lotAllocations].reverse() },
+        };
+      }
+      case "bom": {
+        const materials = [
+          { itemId: raw, quantity: " 1.25 " },
+          { itemId: other, quantity: "0.125" },
+        ];
+        return {
+          body: { ...base, action, code, productId: product, materials },
+          change: { materials: [...materials].reverse() },
+        };
+      }
+      case "workOrder":
+        return {
+          body: {
+            ...base,
+            action,
+            code,
+            bomId,
+            routingId,
+            sourceId: source,
+            targetId: target,
+            quantity: " 5 ",
+          },
+          change: { routingId: undefined },
+        };
+      case "qualityStandard":
+        return {
+          body: { ...base, action, code, itemId: product, checks },
+          change: { checks: [...checks].reverse() },
+        };
+      case "workCenter":
+        return {
+          body: { ...base, action, code, name: " 작업장 " },
+          change: { name: "다른 작업장" },
+        };
+      case "routing":
+        return {
+          body: { ...base, action, code, bomId, operations: operations() },
+          change: { operations: operations().reverse() },
+        };
+      case "production":
+      case "jobCard":
+      case "inspection": {
+        const { id: orderId } = await next({
+          action: "workOrder",
+          bomId,
+          code,
+          sourceId: source,
+          targetId: target,
+          quantity: "1",
+          ...(action === "jobCard" ? { routingId } : {}),
+        });
+        if (action === "jobCard") {
+          const cardId = (
+            await db.query(
+              "select id from manufacturing_job_cards where order_id=$1 and ordinal=1",
+              [orderId],
+            )
+          ).rows[0].id;
+          return {
+            body: { ...base, action, cardId, transition: "START" },
+            change: { transition: "COMPLETE" },
+          };
+        }
+        const lotAllocations = [
+          issueLeg(),
+          lot(product, target, code + "FG", "1"),
+        ];
+        const production = {
+          action: "production" as const,
+          orderId,
+          quantity: "1",
+          rowVersion: 1,
+          lotAllocations,
+        };
+        if (action === "production")
+          return {
+            body: { ...base, ...production },
+            change: { lotAllocations: [...lotAllocations].reverse() },
+          };
+        const { id: entryId } = await next(production);
+        const readings = [
+          { code: "M", value: " 1.000001 ", note: "" },
+          { code: "V", value: "FAIL", note: " 외관 이상 " },
+        ];
+        return {
+          body: { ...base, action, entryId, standardId, readings },
+          change: { readings: [...readings].reverse() },
+        };
+      }
+    }
+  }
+
+  async function effects() {
+    const { rows } = await db.query(
+      `select
+     (select count(*) from manufacturing_items where org_id=$1)::int as items,
+     (select count(*) from manufacturing_warehouses where org_id=$1)::int as warehouses,
+     (select count(*) from manufacturing_work_centers where org_id=$1)::int as centers,
+     (select count(*) from manufacturing_routings where org_id=$1)::int as routes,
+     (select count(*) from manufacturing_boms where org_id=$1)::int as boms,
+     (select count(*) from manufacturing_orders where org_id=$1)::int as orders,
+     (select coalesce(sum(row_version),0) from manufacturing_orders where org_id=$1)::int as versions,
+     (select count(*) from manufacturing_job_cards j join manufacturing_orders o on o.id=j.order_id where o.org_id=$1)::int as cards,
+     (select count(*) from manufacturing_job_cards j join manufacturing_orders o on o.id=j.order_id where o.org_id=$1 and j.started_at is not null)::int as started,
+     (select count(*) from manufacturing_quality_standards where org_id=$1)::int as standards,
+     (select count(*) from manufacturing_inspections i join stock_entries e on i.entry_id=e.id where e.org_id=$1)::int as inspections,
+     (select count(*) from stock_entries where org_id=$1)::int as entries,
+     (select count(*) from stock_movements m join stock_entries e on m.entry_id=e.id where e.org_id=$1)::int as movements,
+     (select count(*) from inventory_lots where org_id=$1)::int as lots,
+     (select count(*) from inventory_lot_movements m join inventory_lots l on m.lot_id=l.id where l.org_id=$1)::int as allocations,
+     (select count(*) from inventory_lot_links k join stock_entries e on k.entry_id=e.id where e.org_id=$1)::int as links,
+     (select count(*) from audit_events where actor_id=$2 and outcome='SUCCESS')::int as audits,
+     (select count(*) from command_results where actor_id=$2)::int as results`,
+      [orgId, actor.actorId],
+    );
+    return rows[0] as Record<string, number>;
+  }
+  const expected = {
+    item: { items: 1 },
+    warehouse: { warehouses: 1 },
+    workCenter: { centers: 1 },
+    bom: { boms: 1 },
+    routing: { routes: 1 },
+    workOrder: { orders: 1, versions: 1, cards: 2 },
+    jobCard: { started: 1 },
+    qualityStandard: { standards: 1 },
+    inspection: { inspections: 1 },
+    movement: { entries: 1, movements: 1, lots: 2, allocations: 2 },
+    purchaseReceipt: { entries: 1, movements: 1, lots: 2, allocations: 2 },
+    production: {
+      entries: 1,
+      movements: 2,
+      lots: 1,
+      allocations: 2,
+      links: 1,
+      versions: 1,
+    },
+  } satisfies Record<Action, Record<string, number>>;
+  async function run(action: Action, side: Side, concurrent: boolean) {
+    const requestId = concurrent
+      ? randomUUID()
+      : "A" + randomUUID().slice(1).toUpperCase();
+    const { body, change } = await prepare(action, requestId);
+    const input = manufacturingCommand.parse(body);
+    const send = (server: Side, data: unknown) =>
+      api.via(server, actor.client).request("POST", manufacturingPath, data);
+    const before = await effects();
+    const first = send("next", body);
+    if (!concurrent) await first;
+    const [a, b] = await Promise.all([
+      first,
+      send(side, concurrent ? body : input),
+    ]);
+    expect(a.status, JSON.stringify(a.body)).toBe(200);
+    expect(outcome(b)).toEqual(outcome(a));
+    if (!concurrent)
+      expect(outcome(await send(side, { ...body, ...change }))).toEqual({
+        status: 409,
+        body: commandReused,
+      });
+    const result = created.parse(a.body);
+    await savedManufacturing(actor, body, result);
+    const changes = delta(before, await effects());
+    expect(
+      Object.fromEntries(Object.entries(changes).filter(([, n]) => n !== 0)),
+    ).toEqual({ ...expected[action], audits: 1, results: 1 });
+    if (
+      input.action === "movement" ||
+      input.action === "purchaseReceipt" ||
+      input.action === "production"
+    ) {
+      const { rows } = await db.query(
+        `select m.item_id,m.warehouse_id,m.quantity::text,sum(l.quantity)::text as lot_quantity from stock_movements m
+        join inventory_lot_movements l on l.movement_id=m.id where m.entry_id=$1 group by m.id order by m.quantity`,
+        [result.id],
+      );
+      const legs =
+        input.action === "production"
+          ? [
+              [raw, source, "-1.250000"],
+              [product, target, "1.000000"],
+            ]
+          : input.action === "movement"
+            ? [[raw, source, "1.000001"]]
+            : [[purchased, target, "2.000000"]];
+      expect(rows).toEqual(
+        legs.map(([item_id, warehouse_id, quantity]) => ({
+          item_id,
+          warehouse_id,
+          quantity,
+          lot_quantity: quantity,
+        })),
+      );
+      if (input.action === "production") {
+        expect(
+          (
+            await db.query(
+              "select row_version,completed::text from manufacturing_orders where id=$1",
+              [input.orderId],
+            )
+          ).rows,
+        ).toEqual([{ row_version: 2, completed: "1.000000" }]);
+      }
+    }
+    if (input.action === "inspection") {
+      const { rows } = await db.query(
+        "select passed,findings from manufacturing_inspections where entry_id=$1",
+        [input.entryId],
+      );
+      expect(rows).toEqual([
+        {
+          passed: false,
+          findings: [
+            { code: "V", value: "FAIL", note: "외관 이상", passed: false },
+            { code: "M", value: "1.000001", note: "", passed: true },
+          ],
+        },
+      ]);
+    }
+  }
+  for (const action of Object.keys(expected) as Action[]) {
+    it(`Next 단독 manufacturing.${action} 대문자 재전송, 변경 본문과 동시 요청 ${ROUNDS}회`, async () => {
+      await run(action, "next", false);
+      for (let i = 0; i < ROUNDS; i++) await run(action, "next", true);
+    }, 120_000);
+    describe.skipIf(
+      !onRust("^/api/manufacturing$") && !onRust(manufacturingPath),
+    )(`Next와 Rust 인계 manufacturing.${action}`, () => {
+      it("대문자 요청 키를 재생하고 변경 본문은 거부한다", () =>
+        run(action, "rust", false));
+      it(`같은 명령을 동시에 ${ROUNDS}회 전송한다`, async () => {
+        for (let i = 0; i < ROUNDS; i++) await run(action, "rust", true);
+      }, 120_000);
+    });
   }
 });

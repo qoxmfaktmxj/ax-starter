@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS(\n             SELECT 1 FROM jsonb_to_recordset($1::jsonb) AS l(item_id uuid,warehouse_id uuid,quantity numeric)\n             WHERE l.quantity<0 AND l.quantity+(SELECT coalesce(sum(m.quantity),0) FROM stock_movements m\n                WHERE m.item_id=l.item_id AND m.warehouse_id=l.warehouse_id)<0\n           ) AS \"short!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "short!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Jsonb"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "49a481fc10fb14f3a22589efa987032821df5da85a099bf9030cf98a1aae40f0"
+}

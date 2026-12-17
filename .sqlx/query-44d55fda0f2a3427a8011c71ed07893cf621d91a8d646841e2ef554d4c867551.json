@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO stock_entries(org_id,kind,order_id,purchase_receipt_id,sales_delivery_id,created_at)\n         VALUES ($1,$2,$3,$4,$5,date_trunc('milliseconds',$6::timestamptz)) RETURNING id,created_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "44d55fda0f2a3427a8011c71ed07893cf621d91a8d646841e2ef554d4c867551"
+}

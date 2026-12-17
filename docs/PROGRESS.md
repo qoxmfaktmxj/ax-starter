@@ -1957,3 +1957,10 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 신규 SQLx 쿼리 18건은 초기 오프라인 검사에서 캐시가 없어 실패했다. 격리 DB `pnpm migrate`, `cargo sqlx prepare --workspace -- --all-targets`, `pnpm api:generate`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked --no-fail-fast` 478건 통과. `pnpm test` 1,241건(다른 worktree 포함), 현 작업 폴더 단위 251건, `pnpm check` 종료 0.
 - `pnpm test:api` 구매, 결재선, 결재함 3개 파일에서 Next, Rust 직접, Caddy 전환과 복귀 각 21건 통과. `pnpm api:diff` 각각 143, 61, 96건씩 직접과 Caddy에서 일치. `command-handoff.test.ts` 매입 청구 포함 전환 전 8건, 전환 후 18건 통과. 발주와 입고의 잔량 경합은 결재 행 잠금 대기를 확인한 뒤 해제했다.
 - `node scripts/caddy-order.mjs`, `node scripts/lock-inventory.mjs`, 재전환 후 upstream, private, no-store 검사 통과. `pnpm e2e tests/e2e/purchasing.spec.ts tests/e2e/purchase-draft-nav.spec.ts` Chromium 9건과 `node tests/integration/receipt-parity.mjs` 미인증, HR, 구매 담당자 입고 4행 및 페이지 경계 등 15개 비교 통과. ax-t81-http-53cf02와 ax-t81-sqlx-53cf02 전용 자원 확인 후 `down --volumes --remove-orphans`와 전용 이미지 6개 정리.
+
+## 2026-12-17 Task 8.2 생산 이관 결과
+
+- 생산, 품질, LOT 및 재고 전기를 ax-ops에 연결했다. 수량은 소수점 여섯 자리까지 정수로 계산한다. 대소문자만 다른 창고 UUID는 원본과 같은 입력 오류이며 재고 경합은 조직 잠금 대기를 확인한다.
+- `pnpm test:api` 생산과 재고평가 9건이 Next, Rust 직접, Caddy 전환 및 복귀에서 각각 통과했다. `pnpm api:diff` 생산 154, 재고평가 43건이 직접과 Caddy 모두 일치했다. `command-handoff.test.ts` 전환 전 15건, 전환 후 39건 통과. 생산 12개 명령과 재고평가 개시에 대해 혼합 동시 요청 각 20회, 업무 기록과 감사 및 해시를 대조했다.
+- `pnpm migrate` 후 `cargo sqlx prepare --workspace -- --all-targets` 첫 실행에서 조회 코드의 write import 누락을 확인해 수정하고 재실행했다. SQLx, `pnpm api:generate`, Clippy, `cargo test --workspace --locked --no-fail-fast` 484건, `pnpm check`, `pnpm test` 1,241건(다른 worktree 포함), 현 작업 폴더 단위 251건 통과.
+- `node scripts/caddy-order.mjs`, `node scripts/lock-inventory.mjs` 통과. 기본 생산과 재고평가는 Rust, 계획과 LOT 조회, 부적합 관리는 Next로 확인했다. `pnpm e2e tests/e2e/manufacturing.spec.ts tests/e2e/inventory-valuation.spec.ts` Chromium 2건 통과. ax-t82-http-b3de21, ax-t82-sqlx-b3de21 라벨과 이름 확인 후 각각 `down --volumes --remove-orphans` 실행 및 전용 이미지 6개 제거.

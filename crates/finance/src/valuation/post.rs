@@ -68,12 +68,15 @@ pub struct ValuationLeg {
     pub quantity: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ReceiptValuation {
+    #[schema(pattern = r"^\d{1,16}(\.\d{1,6})?$")]
     pub unit_cost: String,
+    #[schema(min_length = 1, max_length = 200)]
     pub reference: String,
     #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub zero_cost: Option<bool>,
 }
 

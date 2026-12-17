@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH quantities AS (\n             SELECT o.lot_id,o.warehouse_id,o.quantity FROM inventory_lot_openings o\n             UNION ALL\n             SELECT m.lot_id,s.warehouse_id,m.quantity FROM inventory_lot_movements m\n               JOIN stock_movements s ON s.id=m.movement_id\n           )\n           SELECT q.lot_id AS \"lot_id!\",q.warehouse_id AS \"warehouse_id!\",sum(q.quantity)::text AS \"quantity!\"\n           FROM quantities q JOIN inventory_lots l ON q.lot_id=l.id\n           WHERE l.org_id=$1 AND ($2::uuid[] IS NULL OR l.id=ANY($2))\n             AND ($3::uuid[] IS NULL OR q.warehouse_id=ANY($3))\n           GROUP BY q.lot_id,q.warehouse_id HAVING sum(q.quantity)<>0",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "lot_id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "warehouse_id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "quantity!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "477ba33dbe9adfe60dc3ac294682940bc98e8b51ee031ff3cda2eb86ba87467c"
+}

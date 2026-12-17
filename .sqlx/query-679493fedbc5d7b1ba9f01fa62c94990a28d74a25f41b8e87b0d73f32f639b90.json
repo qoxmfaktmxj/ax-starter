@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id,org_id,code,plan_id,bom_id,source_id,target_id,\n                      quantity::text AS \"quantity!\",completed::text AS \"completed!\",row_version\n               FROM manufacturing_orders WHERE org_id=$1 ORDER BY code",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "plan_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "bom_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "source_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "target_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 7,
+        "name": "quantity!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "completed!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "row_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      null,
+      null,
+      false
+    ]
+  },
+  "hash": "679493fedbc5d7b1ba9f01fa62c94990a28d74a25f41b8e87b0d73f32f639b90"
+}

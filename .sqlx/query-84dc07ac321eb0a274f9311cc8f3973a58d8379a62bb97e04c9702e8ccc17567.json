@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO manufacturing_job_cards(routing_id,order_id,ordinal,work_center_id,name)\n             SELECT $1,$2,ordinal::int,(op->>'workCenterId')::uuid,op->>'name'\n             FROM jsonb_array_elements($3::jsonb) WITH ORDINALITY AS r(op,ordinal)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "84dc07ac321eb0a274f9311cc8f3973a58d8379a62bb97e04c9702e8ccc17567"
+}

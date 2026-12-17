@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO inventory_lot_movements (lot_id,movement_id,quantity)\n         SELECT lot_id,movement_id,quantity FROM jsonb_to_recordset($1::jsonb) AS m(lot_id uuid,movement_id uuid,quantity numeric)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0e633ba29a5c6af854e807978f9e002b6edcd2622528663376ba8479ebb8b741"
+}

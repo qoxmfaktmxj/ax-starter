@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH RECURSIVE genealogy(id) AS (\n             SELECT $1::uuid UNION\n             SELECT CASE WHEN $3::boolean THEN l.source_lot_id ELSE l.target_lot_id END\n             FROM inventory_lot_links l JOIN genealogy g\n               ON (CASE WHEN $3 THEN l.target_lot_id ELSE l.source_lot_id END)=g.id\n             JOIN stock_entries e ON e.id=l.entry_id WHERE e.org_id=$2\n           ) SELECT id AS \"id!\" FROM genealogy WHERE id<>$1 ORDER BY id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "5af580eb6754049fba96b385c23c03d56bcb58a387c9846fe26e1bf890ecfc09"
+}

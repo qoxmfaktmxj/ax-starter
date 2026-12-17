@@ -5676,6 +5676,155 @@
         "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
     },
+    "/api/manufacturing": {
+      "get": {
+        "tags": ["manufacturing"],
+        "operationId": "manufacturingSnapshot",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "maximum": 100000,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManufacturingSnapshot"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["manufacturing"],
+        "operationId": "manufacturingExecute",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ManufacturingCommand" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ManufacturingResult" }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/manufacturing/valuation": {
       "get": {
         "tags": ["manufacturing"],
@@ -12840,6 +12989,25 @@
           }
         ]
       },
+      "InspectionFinding": {
+        "type": "object",
+        "required": ["code", "value", "note", "passed"],
+        "properties": {
+          "code": { "type": "string" },
+          "note": { "type": "string" },
+          "passed": { "type": "boolean" },
+          "value": { "type": "string" }
+        }
+      },
+      "InspectionReading": {
+        "type": "object",
+        "required": ["code", "value", "note"],
+        "properties": {
+          "code": { "type": "string", "maxLength": 40, "minLength": 1 },
+          "note": { "type": "string", "maxLength": 500 },
+          "value": { "type": "string", "maxLength": 30, "minLength": 1 }
+        }
+      },
       "InsuranceBasis": {
         "type": "object",
         "required": [
@@ -14180,6 +14348,30 @@
           "sourceUrl": { "type": "string" }
         }
       },
+      "LotAllocation": {
+        "type": "object",
+        "required": ["itemId", "warehouseId", "direction", "quantity"],
+        "properties": {
+          "direction": { "type": "string", "pattern": "^(IN|OUT)$" },
+          "itemId": { "type": "string", "format": "uuid" },
+          "lotId": { "type": "string", "format": "uuid" },
+          "newLot": { "$ref": "#/components/schemas/LotMetadata" },
+          "quantity": {
+            "type": "string",
+            "pattern": "^\\d{1,18}(\\.\\d{1,6})?$"
+          },
+          "warehouseId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "LotMetadata": {
+        "type": "object",
+        "required": ["code", "manufacturedOn"],
+        "properties": {
+          "code": { "type": "string", "maxLength": 60, "minLength": 1 },
+          "expiresOn": { "type": "string", "format": "date" },
+          "manufacturedOn": { "type": "string", "format": "date" }
+        }
+      },
       "MailCompose": {
         "type": "object",
         "required": ["requestId", "recipient", "subject", "body"],
@@ -14653,6 +14845,520 @@
           "localTaxItemCode": { "type": "string" },
           "overrideReason": { "type": "string" },
           "sourceSha256": { "type": "string" }
+        }
+      },
+      "ManufacturingAction": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["code", "name", "unit", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["item"] },
+              "code": { "type": "string", "maxLength": 40, "minLength": 1 },
+              "name": { "type": "string", "maxLength": 120, "minLength": 1 },
+              "unit": { "type": "string", "maxLength": 20, "minLength": 1 }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["code", "name", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["warehouse"] },
+              "code": { "type": "string", "maxLength": 40, "minLength": 1 },
+              "name": { "type": "string", "maxLength": 120, "minLength": 1 },
+              "quarantine": { "type": "boolean" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["kind", "itemId", "quantity", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["movement"] },
+              "itemId": { "type": "string", "format": "uuid" },
+              "kind": {
+                "type": "string",
+                "pattern": "^(RECEIPT|ISSUE|TRANSFER)$"
+              },
+              "lotAllocations": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/LotAllocation" },
+                "maxItems": 300
+              },
+              "quantity": {
+                "type": "string",
+                "pattern": "^\\d{1,12}(\\.\\d{1,6})?$"
+              },
+              "sourceId": { "type": "string", "format": "uuid" },
+              "targetId": { "type": "string", "format": "uuid" },
+              "valuation": { "$ref": "#/components/schemas/ReceiptValuation" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["receiptId", "targetId", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["purchaseReceipt"] },
+              "lotAllocations": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/LotAllocation" },
+                "maxItems": 300
+              },
+              "receiptId": { "type": "string", "format": "uuid" },
+              "targetId": { "type": "string", "format": "uuid" },
+              "valuation": { "$ref": "#/components/schemas/ReceiptValuation" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["code", "productId", "materials", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["bom"] },
+              "code": { "type": "string", "maxLength": 40, "minLength": 1 },
+              "materials": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ManufacturingMaterial"
+                },
+                "maxItems": 50,
+                "minItems": 1
+              },
+              "productId": { "type": "string", "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "code",
+              "bomId",
+              "sourceId",
+              "targetId",
+              "quantity",
+              "action"
+            ],
+            "properties": {
+              "action": { "type": "string", "enum": ["workOrder"] },
+              "bomId": { "type": "string", "format": "uuid" },
+              "code": { "type": "string", "maxLength": 40, "minLength": 1 },
+              "quantity": {
+                "type": "string",
+                "pattern": "^\\d{1,12}(\\.\\d{1,6})?$"
+              },
+              "routingId": { "type": "string", "format": "uuid" },
+              "sourceId": { "type": "string", "format": "uuid" },
+              "targetId": { "type": "string", "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["orderId", "quantity", "rowVersion", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["production"] },
+              "lotAllocations": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/LotAllocation" },
+                "maxItems": 300
+              },
+              "orderId": { "type": "string", "format": "uuid" },
+              "quantity": {
+                "type": "string",
+                "pattern": "^\\d{1,12}(\\.\\d{1,6})?$"
+              },
+              "rowVersion": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["code", "itemId", "checks", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["qualityStandard"] },
+              "checks": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/QualityCheck" },
+                "maxItems": 30,
+                "minItems": 1
+              },
+              "code": { "type": "string", "maxLength": 40, "minLength": 1 },
+              "itemId": { "type": "string", "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["entryId", "standardId", "readings", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["inspection"] },
+              "entryId": { "type": "string", "format": "uuid" },
+              "readings": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/InspectionReading" },
+                "maxItems": 30,
+                "minItems": 1
+              },
+              "standardId": { "type": "string", "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["code", "name", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["workCenter"] },
+              "code": { "type": "string", "maxLength": 40, "minLength": 1 },
+              "name": { "type": "string", "maxLength": 120, "minLength": 1 }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["code", "bomId", "operations", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["routing"] },
+              "bomId": { "type": "string", "format": "uuid" },
+              "code": { "type": "string", "maxLength": 40, "minLength": 1 },
+              "operations": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ManufacturingOperation"
+                },
+                "maxItems": 30,
+                "minItems": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["cardId", "transition", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["jobCard"] },
+              "cardId": { "type": "string", "format": "uuid" },
+              "transition": {
+                "type": "string",
+                "pattern": "^(START|COMPLETE)$"
+              }
+            }
+          }
+        ]
+      },
+      "ManufacturingBalance": {
+        "type": "object",
+        "required": ["itemId", "warehouseId", "quantity"],
+        "properties": {
+          "itemId": { "type": "string", "format": "uuid" },
+          "quantity": { "type": "string" },
+          "warehouseId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "ManufacturingBom": {
+        "type": "object",
+        "required": ["id", "orgId", "code", "productId", "materials"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "materials": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ManufacturingMaterial" }
+          },
+          "orgId": { "type": "string", "format": "uuid" },
+          "productId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "ManufacturingCommand": {
+        "allOf": [
+          { "$ref": "#/components/schemas/ManufacturingAction" },
+          {
+            "type": "object",
+            "required": ["orgId", "requestId"],
+            "properties": {
+              "orgId": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" }
+            }
+          }
+        ]
+      },
+      "ManufacturingItem": {
+        "type": "object",
+        "required": ["id", "orgId", "code", "name", "unit"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "orgId": { "type": "string", "format": "uuid" },
+          "unit": { "type": "string" }
+        }
+      },
+      "ManufacturingJobCard": {
+        "type": "object",
+        "required": [
+          "id",
+          "orderId",
+          "routingId",
+          "workCenterId",
+          "ordinal",
+          "name",
+          "startedAt",
+          "completedAt"
+        ],
+        "properties": {
+          "completedAt": { "type": ["string", "null"], "format": "date-time" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "orderId": { "type": "string", "format": "uuid" },
+          "ordinal": { "type": "integer", "format": "int32" },
+          "routingId": { "type": "string", "format": "uuid" },
+          "startedAt": { "type": ["string", "null"], "format": "date-time" },
+          "workCenterId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "ManufacturingMaterial": {
+        "type": "object",
+        "required": ["itemId", "quantity"],
+        "properties": {
+          "itemId": { "type": "string", "format": "uuid" },
+          "quantity": {
+            "type": "string",
+            "pattern": "^\\d{1,12}(\\.\\d{1,6})?$"
+          }
+        }
+      },
+      "ManufacturingMovement": {
+        "type": "object",
+        "required": [
+          "id",
+          "entryId",
+          "itemId",
+          "warehouseId",
+          "quantity",
+          "kind",
+          "orderId",
+          "purchaseReceiptId",
+          "salesDeliveryId",
+          "createdAt"
+        ],
+        "properties": {
+          "createdAt": { "type": "string", "format": "date-time" },
+          "entryId": { "type": "string", "format": "uuid" },
+          "id": { "type": "string", "format": "uuid" },
+          "itemId": { "type": "string", "format": "uuid" },
+          "kind": { "type": "string" },
+          "orderId": { "type": ["string", "null"], "format": "uuid" },
+          "purchaseReceiptId": { "type": ["string", "null"], "format": "uuid" },
+          "quantity": { "type": "string" },
+          "salesDeliveryId": { "type": ["string", "null"], "format": "uuid" },
+          "warehouseId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "ManufacturingOperation": {
+        "type": "object",
+        "required": ["workCenterId", "name"],
+        "properties": {
+          "name": { "type": "string", "maxLength": 120, "minLength": 1 },
+          "workCenterId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "ManufacturingOrder": {
+        "type": "object",
+        "required": [
+          "id",
+          "orgId",
+          "code",
+          "planId",
+          "bomId",
+          "sourceId",
+          "targetId",
+          "quantity",
+          "completed",
+          "rowVersion"
+        ],
+        "properties": {
+          "bomId": { "type": "string", "format": "uuid" },
+          "code": { "type": "string" },
+          "completed": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "orgId": { "type": "string", "format": "uuid" },
+          "planId": { "type": ["string", "null"], "format": "uuid" },
+          "quantity": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "sourceId": { "type": "string", "format": "uuid" },
+          "targetId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "ManufacturingOrganization": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "ManufacturingPurchaseReceipt": {
+        "type": "object",
+        "required": [
+          "id",
+          "itemId",
+          "quantity",
+          "location",
+          "code",
+          "name",
+          "unit"
+        ],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "itemId": { "type": ["string", "null"], "format": "uuid" },
+          "location": { "type": "string" },
+          "name": { "type": "string" },
+          "quantity": { "type": "integer", "format": "int32" },
+          "unit": { "type": "string" }
+        }
+      },
+      "ManufacturingResult": {
+        "type": "object",
+        "required": ["id"],
+        "properties": { "id": { "type": "string", "format": "uuid" } }
+      },
+      "ManufacturingRouting": {
+        "type": "object",
+        "required": ["id", "orgId", "code", "bomId", "operations"],
+        "properties": {
+          "bomId": { "type": "string", "format": "uuid" },
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "operations": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ManufacturingOperation" }
+          },
+          "orgId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "ManufacturingSnapshot": {
+        "type": "object",
+        "required": [
+          "orgId",
+          "valuationActive",
+          "organizations",
+          "items",
+          "warehouses",
+          "boms",
+          "orders",
+          "balances",
+          "movements",
+          "purchaseReceipts",
+          "standards",
+          "productionRecords",
+          "inspections",
+          "workCenters",
+          "routings",
+          "jobCards",
+          "hasNext"
+        ],
+        "properties": {
+          "balances": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ManufacturingBalance" }
+          },
+          "boms": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ManufacturingBom" }
+          },
+          "hasNext": { "type": "boolean" },
+          "inspections": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/QualityInspection" }
+          },
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ManufacturingItem" }
+          },
+          "jobCards": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ManufacturingJobCard" }
+          },
+          "movements": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ManufacturingMovement" }
+          },
+          "orders": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ManufacturingOrder" }
+          },
+          "orgId": { "type": ["string", "null"], "format": "uuid" },
+          "organizations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ManufacturingOrganization"
+            }
+          },
+          "productionRecords": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ProductionRecord" }
+          },
+          "purchaseReceipts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ManufacturingPurchaseReceipt"
+            }
+          },
+          "routings": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ManufacturingRouting" }
+          },
+          "standards": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ManufacturingStandard" }
+          },
+          "valuationActive": { "type": "boolean" },
+          "warehouses": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ManufacturingWarehouse" }
+          },
+          "workCenters": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ManufacturingWorkCenter" }
+          }
+        }
+      },
+      "ManufacturingStandard": {
+        "type": "object",
+        "required": ["id", "orgId", "code", "itemId", "checks"],
+        "properties": {
+          "checks": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/QualityCheck" }
+          },
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "itemId": { "type": "string", "format": "uuid" },
+          "orgId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "ManufacturingWarehouse": {
+        "type": "object",
+        "required": [
+          "id",
+          "orgId",
+          "code",
+          "name",
+          "custodySupplierId",
+          "quarantine"
+        ],
+        "properties": {
+          "code": { "type": "string" },
+          "custodySupplierId": { "type": ["string", "null"], "format": "uuid" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "orgId": { "type": "string", "format": "uuid" },
+          "quarantine": { "type": "boolean" }
+        }
+      },
+      "ManufacturingWorkCenter": {
+        "type": "object",
+        "required": ["id", "orgId", "code", "name"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "orgId": { "type": "string", "format": "uuid" }
         }
       },
       "Me": {
@@ -16687,6 +17393,17 @@
           }
         ]
       },
+      "ProductionRecord": {
+        "type": "object",
+        "required": ["id", "orderId", "itemId", "quantity", "createdAt"],
+        "properties": {
+          "createdAt": { "type": "string", "format": "date-time" },
+          "id": { "type": "string", "format": "uuid" },
+          "itemId": { "type": "string", "format": "uuid" },
+          "orderId": { "type": "string", "format": "uuid" },
+          "quantity": { "type": "string" }
+        }
+      },
       "ProjectAction": {
         "oneOf": [
           {
@@ -17110,6 +17827,65 @@
           }
         }
       },
+      "QualityCheck": {
+        "allOf": [
+          { "$ref": "#/components/schemas/QualityCheckKind" },
+          {
+            "type": "object",
+            "required": ["code", "name"],
+            "properties": {
+              "code": { "type": "string", "maxLength": 40, "minLength": 1 },
+              "name": { "type": "string", "maxLength": 120, "minLength": 1 }
+            }
+          }
+        ]
+      },
+      "QualityCheckKind": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["kind"],
+            "properties": { "kind": { "type": "string", "enum": ["VISUAL"] } }
+          },
+          {
+            "type": "object",
+            "required": ["min", "max", "kind"],
+            "properties": {
+              "kind": { "type": "string", "enum": ["MEASURED"] },
+              "max": {
+                "type": "string",
+                "pattern": "^-?\\d{1,12}(\\.\\d{1,6})?$"
+              },
+              "min": {
+                "type": "string",
+                "pattern": "^-?\\d{1,12}(\\.\\d{1,6})?$"
+              }
+            }
+          }
+        ]
+      },
+      "QualityInspection": {
+        "type": "object",
+        "required": [
+          "id",
+          "entryId",
+          "standardId",
+          "passed",
+          "findings",
+          "createdAt"
+        ],
+        "properties": {
+          "createdAt": { "type": "string", "format": "date-time" },
+          "entryId": { "type": "string", "format": "uuid" },
+          "findings": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/InspectionFinding" }
+          },
+          "id": { "type": "string", "format": "uuid" },
+          "passed": { "type": "boolean" },
+          "standardId": { "type": "string", "format": "uuid" }
+        }
+      },
       "ReadReceipt": {
         "type": "object",
         "description": "`readReceipt.parse(body)` 결과.",
@@ -17147,6 +17923,18 @@
           "quantity": { "type": "integer", "format": "int32" },
           "receivedAt": { "type": "string" },
           "unit": { "type": "string" }
+        }
+      },
+      "ReceiptValuation": {
+        "type": "object",
+        "required": ["unitCost", "reference"],
+        "properties": {
+          "reference": { "type": "string", "maxLength": 200, "minLength": 1 },
+          "unitCost": {
+            "type": "string",
+            "pattern": "^\\d{1,16}(\\.\\d{1,6})?$"
+          },
+          "zeroCost": { "type": "boolean" }
         }
       },
       "RecruitmentCandidate": {

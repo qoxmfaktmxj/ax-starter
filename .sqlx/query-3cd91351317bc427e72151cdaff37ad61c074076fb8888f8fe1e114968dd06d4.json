@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO manufacturing_orders(org_id,code,bom_id,source_id,target_id,quantity,plan_id)\n         VALUES ($1,$2,$3,$4,$5,$6::text::numeric,$7) ON CONFLICT DO NOTHING RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "3cd91351317bc427e72151cdaff37ad61c074076fb8888f8fe1e114968dd06d4"
+}

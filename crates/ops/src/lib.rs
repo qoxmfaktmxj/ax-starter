@@ -1,6 +1,7 @@
 //! 운영 업무 API(spec D1 ax-ops). 첫 모듈은 프로젝트(`/api/projects`)다.
 
 mod maintenance;
+pub mod manufacturing;
 mod projects;
 
 use std::sync::Arc;
@@ -17,5 +18,7 @@ where
     PgPool: FromRef<S>,
     Arc<Config>: FromRef<S>,
 {
-    projects::router().merge(maintenance::router())
+    projects::router()
+        .merge(maintenance::router())
+        .merge(manufacturing::router())
 }

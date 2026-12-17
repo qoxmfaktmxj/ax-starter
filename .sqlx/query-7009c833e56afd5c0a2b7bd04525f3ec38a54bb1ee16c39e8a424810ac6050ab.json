@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE manufacturing_orders SET completed=$2::text::numeric,row_version=$3 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7009c833e56afd5c0a2b7bd04525f3ec38a54bb1ee16c39e8a424810ac6050ab"
+}

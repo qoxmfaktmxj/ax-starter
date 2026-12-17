@@ -1,0 +1,59 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id,i.id AS \"item_id?\",r.quantity,r.location,l.code,l.name,l.unit\n           FROM purchase_receipts r JOIN purchase_orders p ON p.id=r.order_id\n           JOIN approval_requests a ON a.id=p.approval_id\n           JOIN purchase_lines l ON l.approval_id=p.approval_id AND l.source_line_id=r.source_line_id\n           LEFT JOIN manufacturing_items i ON i.org_id=a.org_id AND i.code=l.code AND i.unit=l.unit\n           LEFT JOIN stock_entries e ON e.purchase_receipt_id=r.id\n           WHERE a.org_id=$1 AND a.status='APPROVED' AND p.confirmed_at IS NOT NULL AND e.id IS NULL\n             AND ($2::uuid IS NULL OR r.id=$2) ORDER BY r.received_at,r.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "item_id?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "quantity",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 3,
+        "name": "location",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "unit",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "6dd820715a63eefc7615efe6b63823bc09163288ecb6781e54da52984799735a"
+}

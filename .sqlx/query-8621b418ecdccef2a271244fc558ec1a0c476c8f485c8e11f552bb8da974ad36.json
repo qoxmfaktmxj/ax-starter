@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT expires_on::text AS expires_on FROM inventory_lots WHERE id=$1 AND org_id=$2 AND item_id=$3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "expires_on",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "8621b418ecdccef2a271244fc558ec1a0c476c8f485c8e11f552bb8da974ad36"
+}
