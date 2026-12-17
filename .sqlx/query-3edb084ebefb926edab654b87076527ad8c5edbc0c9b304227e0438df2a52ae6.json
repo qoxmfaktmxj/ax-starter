@@ -1,0 +1,88 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id, r.owner_id, r.kind, r.title, r.applicant, r.organization,\n            r.status::text AS \"status!\", r.receipt, r.row_version,\n            floor(extract(epoch FROM r.submitted_at)*1000)::int8 AS \"submitted_ms!\",\n            floor(extract(epoch FROM r.closed_at)*1000)::int8 AS \"closed_ms?\",\n            v.version AS \"policy_version?\"\n        FROM approval_requests r\n        LEFT JOIN approval_policy_versions v ON v.id=r.policy_version_id\n        WHERE r.id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "owner_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "applicant",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "organization",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "status!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "receipt",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 8,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 9,
+        "name": "submitted_ms!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 10,
+        "name": "closed_ms?",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 11,
+        "name": "policy_version?",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      false,
+      null,
+      null,
+      false
+    ]
+  },
+  "hash": "3edb084ebefb926edab654b87076527ad8c5edbc0c9b304227e0438df2a52ae6"
+}

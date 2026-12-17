@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ordinal,label,name,status::text AS \"status!\",reason,\n            floor(extract(epoch FROM acted_at)*1000)::int8 AS \"acted_ms?\",\n            account_id, employee_id, required_org_id, acted_by\n        FROM approval_steps WHERE request_id=$1 ORDER BY ordinal",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ordinal",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "label",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "status!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "reason",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "acted_ms?",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 6,
+        "name": "account_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 7,
+        "name": "employee_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 8,
+        "name": "required_org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 9,
+        "name": "acted_by",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      true,
+      null,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "0e31dd93c2c370355ab4a75c779a13261318c044471073d10f1dc219cc4e9ec1"
+}

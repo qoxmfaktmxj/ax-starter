@@ -19,6 +19,9 @@ pub struct ApiProblem {
     pub code: String,
     pub message: String,
     pub correlation_id: Uuid,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    pub approval_id: Option<Uuid>,
     // 키 순서를 지키는 Value(preserve_order)는 크기가 커서 `Result` 오류 크기를 줄이려고 `Box`로 둔다.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[schema(value_type = Option<Value>)]
@@ -37,6 +40,7 @@ impl ApiProblem {
             message: message.to_owned(),
             // 요청 안에서는 응답 `x-request-id`와 같은 값을 쓴다.
             correlation_id: crate::layers::request_id().unwrap_or_else(Uuid::new_v4),
+            approval_id: None,
             details: None,
             issues: None,
         }

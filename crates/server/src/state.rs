@@ -3,6 +3,7 @@
 
 use std::sync::Arc;
 
+use ax_approval::ports::ApprovalSnapshotPort;
 use ax_kernel::Config;
 use ax_org::ports::PayrollSalaryPort;
 use axum::extract::FromRef;
@@ -14,6 +15,7 @@ pub struct AppState {
     pub config: Arc<Config>,
     pub chat: Arc<ax_groupware::chat::Hub>,
     pub payroll_salary: Arc<dyn PayrollSalaryPort>,
+    pub approval_snapshots: Arc<dyn ApprovalSnapshotPort>,
 }
 
 impl AppState {
@@ -23,6 +25,7 @@ impl AppState {
             db,
             config,
             payroll_salary: Arc::new(ax_pay::adapters::PayrollSalaryAdapter),
+            approval_snapshots: Arc::new(ax_purchasing::snapshot::PurchaseSnapshotAdapter),
         }
     }
 }

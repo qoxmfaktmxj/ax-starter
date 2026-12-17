@@ -1859,3 +1859,27 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - `ax-t56-sqlx-6ac44b`의 test-db에 `pnpm migrate`, `cargo sqlx prepare --workspace -- --all-targets`(51개 추가), `pnpm api:generate` 통과. `cargo test --locked -p ax-approval -p ax-pay -p ax-kernel`은 교육 4개와 복리후생 11개 벡터를 포함해 통과했다. `cargo test -p ax-server --locked --test training_seats` 2건에서 기존 교육 과정, 승인 상태별 좌석, 버전과 잠금 강도를 직접 확인했다.
 - `cargo test --workspace --locked` 첫 실행의 메타데이터 메모리 매핑 오류 후 CARGO_BUILD_JOBS=2로 다시 실행해 392건 통과. `pnpm check`, `pnpm test` 1,241건(다른 worktree 포함), `pnpm exec vitest run tests/unit --exclude '**/.claude/worktrees/**'` 251건 통과. 인계 시험 정리 범위 보완 후 해당 파일의 Prettier, ESLint와 `pnpm typecheck` 통과.
 - `pnpm e2e tests/e2e/training.spec.ts tests/e2e/required-training.spec.ts tests/e2e/benefits.spec.ts tests/e2e/payroll-live.spec.ts` Chromium 7건 통과. 두 격리 프로젝트 전용 자원 확인 후 각각 `down --volumes --remove-orphans`와 참조가 없는 전용 이미지 6개 제거를 마쳤다. Web 전체 검사는 별도로 기록한다.
+
+- Phase 5 마지막 커밋 `bf5f070`에서 `./scripts/test-clients.ps1 -Stage Web` 종료 0. 격리 프로젝트 `ax-check-web-c385d220f4`의 통합 63개 파일, API 35개 파일, Chromium 162건 통과, 1건 건너뜀. 종료 후 해당 프로젝트 컨테이너가 없는 것을 확인했다.
+
+## 2026-12-17 Phase 6 결재
+
+- 성공 기준은 결재선 정책, 교육 신청, 결재함과 상세/결정/회수의 권한과 단계, 좌석, 영수 번호, 검토 토큰, 재전송 및 감사가 기존 TS와 같고 교육과 구매 스냅샷이 동일하게 보이는 것이다. Next 기준선과 Rust 비교, 동시 요청, 연계 업무와 Web 전체 회귀를 확인한다.
+
+- 6.1 결재선 정책, 6.2 교육 신청, 6.3 결재함과 결정을 함께 이관했다. 구매 상세는 동일 읽기 트랜잭션에 `ax-purchasing` 어댑터를 주입한다. 공유 버전 검사는 i64 입력을 잘라내지 않는다. 검토 토큰은 동일 초안을 양쪽에서 원문 대조하고 기록에는 발급과 재사용 관계만 남긴다. 접수번호는 DB 순번 대조 후 기록에서 문서별로 치환한다.
+- `pnpm test:api` 결재선, 교육 초안, 결재함, 교육, 필수교육 5개 파일 28건이 Next, Rust 직접, Caddy 전환과 Next 복귀에서 각각 통과했다. 첫 Next 실행의 목록 건수 실패는 앞서 상신한 활성 계정 사례를 뒤로 분리하고 재검증했다. `pnpm api:diff`로 직접 비교와 Caddy 양쪽 모두 61, 80, 96, 44, 52건 일치. 기록에 검토 토큰 원문이 없음을 확인했다.
+- `command-handoff.test.ts`의 Next 단독 5건, 혼합 포함 15건 통과. 5개 명령에 각각 Next/Rust 동시 요청 20회로 업무 결과, 해시, 성공 감사를 확인했다. `node scripts/caddy-order.mjs`, `node scripts/lock-inventory.mjs` 통과. 재전환 후 결재 경로 3개 401, rust, private, no-store와 구매 신청 및 급여 next 확인.
+- `pnpm exec tsx scripts/command-vectors.mjs`로 전체 재생성 후 기존 기준값과 일치. `cargo sqlx prepare --workspace -- --all-targets`, `pnpm api:generate` 통과. 교육 생성/수정 oneOf가 각 입력에서 한 분기만 선택되는지 Node로 검사했다. 최초 Rust 검토 토큰 시험은 기준값 생성용 UUID의 버전과 변형 비트가 달랐다. Node로 재현하고 입력을 수정한 후 `cargo test --workspace --locked` 402건 통과.
+- `pnpm check` 종료 0. `pnpm test` 1,241건(다른 worktree 포함), `pnpm exec vitest run tests/unit --exclude '**/.claude/worktrees/**'` 현 작업 폴더 251건 통과. `pnpm e2e` 결재, 신청, 구매, 교육, 홈, 초안 탐색 9개 파일 Chromium 34건 통과. 격리 프로젝트 ax-t61-http-8b6d14, ax-t61-sqlx-8b6d14의 자원을 확인한 뒤 각각 `down --volumes --remove-orphans` 실행, 참조 없는 전용 이미지 6개 제거. Phase 6 Web 전체 검사는 별도로 기록한다.
+
+## 2026-12-17 Task 7.1, 7.5 병렬 준비
+
+- 성공 기준은 회계 전기, 계정, 전표, 보고서, 월 마감과 기본급/세무 기준의 권한, 금액, 잠금, 재전송, 감사 결과를 TS와 일치시키고 기존 업무 연계와 Next 복귀를 확인하는 것이다. Phase 6을 검증하는 동안 독립 파일부터 준비한다.
+
+## 2026-12-17 Task 7.6, 8.8 독립 시험 준비
+
+- 지급 일정, 원천징수, 사회보험 예상은 TS 계산 벡터와 일치하고, 설비 보전은 조직별 잠금, 권한 및 작업 상태를 재현해야 한다. 연계 경로 전환 전에 별도 파일에서 시험과 구현을 준비한다.
+
+## 2026-12-17 Task 7.2, 7.3 병렬 준비
+
+- 성공 기준은 정산, 대변, 은행, 재고 회계 및 고정자산의 금액, 잔액, 월 마감, 잠금과 처리 권한이 TS와 일치하는 것이다. 7.1 전기 함수를 이용하며 통합 이전에는 분리된 파일에서만 준비한다.

@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT o.id, o.number, o.supplier,\n                  floor(extract(epoch FROM o.created_at)*1000)::int8 AS \"created_ms!\",\n                  floor(extract(epoch FROM o.confirmed_at)*1000)::int8 AS \"confirmed_ms?\",\n                  l.source_line_id,l.quantity,\n                  (SELECT coalesce(sum(r.quantity),0)::integer FROM purchase_receipts r\n                   WHERE r.order_id=l.order_id AND r.source_line_id=l.source_line_id) AS \"received!\"\n           FROM purchase_orders o JOIN purchase_order_lines l ON l.order_id=o.id\n           WHERE o.approval_id=$1 ORDER BY o.number, l.source_line_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "supplier",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "created_ms!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 4,
+        "name": "confirmed_ms?",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 5,
+        "name": "source_line_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "quantity",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "received!",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      null,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "5076dec0d0cc70f55f357610817dc11b77c7d998d7e47809a775a0e50d7ab2ef"
+}

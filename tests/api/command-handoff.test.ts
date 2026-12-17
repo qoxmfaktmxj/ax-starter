@@ -15,6 +15,23 @@ import {
   publishTrainingRequirement,
   completeTrainingTarget,
 } from "../../packages/contracts/required-training";
+import { policyEdit } from "../../packages/contracts/approval-policies";
+import {
+  decisionCommand,
+  submitCommand,
+  withdrawCommand,
+} from "../../packages/contracts/approvals";
+import { educationRequestSave } from "../../packages/contracts/education-requests";
+import {
+  applicantId,
+  managerId,
+  expectCommand,
+  review,
+  saveDraft,
+  submit,
+  savedDraft,
+  checkedApproval,
+} from "./approval-fixtures";
 import { chatCommand } from "../../packages/contracts/chat";
 import { corporationCommand } from "../../packages/contracts/corporations";
 import { workCalendarCommand } from "../../packages/contracts/day-work";
@@ -3314,4 +3331,232 @@ describe("attendance.*: 요청 ID 인계", () => {
         }, 120_000);
       },
     );
+});
+
+describe("결재 요청 ID 인계", () => {
+  const courseId = "HO-" + randomUUID().slice(0, 12);
+  const keys: string[] = [];
+  const key = (upper = false) => {
+    const id = upper ? randomUUID().toUpperCase() : randomUUID();
+    keys.push(id);
+    return id;
+  };
+  let owner: Client, approver: Client;
+  let head: { revision: number; version_id: string };
+  let inserted = false;
+  beforeAll(async () => {
+    owner = await api.as("hr-admin");
+    approver = await api.as("org-manager");
+    head = (
+      await db.query(
+        "select revision,version_id from approval_policies where kind='purchase'",
+      )
+    ).rows[0];
+    await db.query(
+      "insert into education_courses(id,code,name) values ($1,$1,'신청 인계')",
+      [courseId],
+    );
+    inserted = true;
+  });
+  afterAll(async () => {
+    if (!inserted) return;
+    const versions = (
+      await db.query(
+        "select result->>'id' as id from command_results where actor_id=$1 and operation='policy.publish' and idempotency_key=any($2)",
+        [applicantId, keys],
+      )
+    ).rows.map((r) => r.id);
+    await db.query(
+      "update approval_policies set revision=$1,version_id=$2 where kind='purchase' and version_id=any($3)",
+      [head.revision, head.version_id, versions],
+    );
+    await db.query(
+      "delete from approval_policy_steps where version_id=any($1)",
+      [versions],
+    );
+    await db.query("delete from approval_policy_versions where id=any($1)", [
+      versions,
+    ]);
+    const ids = (
+      await db.query(
+        "delete from education_submissions where course_id=$1 returning approval_id",
+        [courseId],
+      )
+    ).rows.map((r) => r.approval_id);
+    await db.query("delete from approval_steps where request_id=any($1)", [
+      ids,
+    ]);
+    await db.query("delete from approval_requests where id=any($1)", [ids]);
+    await db.query("delete from education_drafts where course_id=$1", [
+      courseId,
+    ]);
+    await db.query("delete from education_courses where id=$1", [courseId]);
+    await db.query(
+      "delete from command_results where actor_id=any($1) and idempotency_key=any($2)",
+      [[applicantId, managerId], keys],
+    );
+    expect(
+      (
+        await db.query(
+          "select id from approval_policy_versions where id=any($1) union all select actor_id from command_results where idempotency_key=any($2)",
+          [versions, keys],
+        )
+      ).rows,
+    ).toEqual([]);
+  });
+
+  const operations = {
+    "policy.publish": "/api/approval-policies",
+    "education.draft.save": "/api/requests",
+    "education.submit": "/api/requests",
+    "approval.decision": "/api/approvals",
+    "approval.withdraw": "/api/approvals",
+  };
+  type Operation = keyof typeof operations;
+  async function prepare(operation: Operation, requestId: string, side: Side) {
+    const path = operations[operation];
+    const next = api.via("next", owner);
+    if (operation === "policy.publish") {
+      const policies = (await next.request("GET", path)).body;
+      const current = z
+        .object({ policies: z.array(policyEdit) })
+        .parse(policies)
+        .policies.find((p) => p.kind === "purchase")!;
+      const body = policyEdit
+        .extend({ requestId: z.uuid() })
+        .parse({ ...current, requestId });
+      return {
+        path,
+        body,
+        payload: body,
+        changed: { ...body, revision: current.revision + 1 },
+      };
+    }
+    const draft = educationRequestSave.parse({
+      requestId,
+      courseId,
+      reason: "인계 신청 " + requestId,
+    });
+    if (operation === "education.draft.save") {
+      return {
+        path,
+        body: draft,
+        payload: draft,
+        changed: { ...draft, reason: "다른 신청" },
+      };
+    }
+    const saved = await saveDraft(next, { ...draft, requestId: key() });
+    const { reviewToken, rowVersion } = await review(next, saved.id);
+    if (side === "rust") {
+      const other = await review(api.via("rust", owner), saved.id);
+      expect(other.reviewToken === reviewToken).toBe(true);
+    }
+    const input = submitCommand.parse({ requestId, reviewToken, rowVersion });
+    if (operation === "education.submit") {
+      return {
+        path: path + "/" + saved.id + "/submit",
+        body: input,
+        payload: { id: saved.id, input },
+        changed: { ...input, reviewToken: "0".repeat(64) },
+      };
+    }
+    const { id } = await submit(next, saved.id, { ...input, requestId: key() });
+    const action = operation === "approval.decision" ? "decision" : "withdraw";
+    const body =
+      action === "decision"
+        ? decisionCommand.parse({
+            requestId,
+            rowVersion: 1,
+            decision: "APPROVED",
+          })
+        : withdrawCommand.parse({ requestId, rowVersion: 1 });
+    return {
+      path: path + "/" + id + "/" + action,
+      body,
+      payload: { id, input: { ...body, action } },
+      changed: { ...body, rowVersion: 2 },
+    };
+  }
+
+  async function run(op: Operation, side: Side, concurrent: boolean) {
+    const requestId = key(!concurrent);
+    const c = await prepare(op, requestId, side);
+    const decision = op === "approval.decision";
+    const post = (server: Side, body: unknown) =>
+      api
+        .via(server, decision ? approver : owner)
+        .request("POST", c.path, body);
+    const first = post("next", c.body);
+    if (!concurrent) await first;
+    const [a, b] = await Promise.all([first, post(side, c.body)]);
+    expect(a.status).toBe(200);
+    expect(orgOutcome(b)).toEqual(orgOutcome(a));
+    if (!concurrent) {
+      const reused =
+        op === "education.draft.save"
+          ? { ...commandReused, message: "같은 요청 ID에 다른 내용이 있습니다" }
+          : commandReused;
+      expect(orgOutcome(await post(side, c.changed))).toEqual({
+        status: 409,
+        body: reused,
+      });
+    }
+    if (op === "policy.publish") {
+      const result = z
+        .strictObject({ id: z.uuid(), revision: z.number() })
+        .parse(a.body);
+      await expectCommand(applicantId, op, requestId, c.payload, result);
+      const { rows } = await db.query(
+        "select version_id as id,revision from approval_policies where kind='purchase'",
+      );
+      expect(rows).toEqual([result]);
+      expect(result.revision).toBe(
+        z.object({ revision: z.number() }).parse(c.body).revision + 1,
+      );
+    } else if (op === "education.draft.save") {
+      const result = savedDraft.parse(a.body);
+      await expectCommand(applicantId, op, requestId, c.payload, result);
+      const { rows } = await db.query(
+        'select id,row_version as "rowVersion" from education_drafts where course_id=$1 and reason=$2',
+        [courseId, "인계 신청 " + requestId],
+      );
+      expect(rows).toEqual([{ id: result.id, rowVersion: 1 }]);
+    } else {
+      const result = await checkedApproval(a.body);
+      await expectCommand(
+        decision ? managerId : applicantId,
+        op,
+        requestId,
+        c.payload,
+        result,
+      );
+      const { rows } = await db.query(
+        `select r.row_version,r.status,s.acted_by from approval_requests r
+        join education_submissions e on e.approval_id=r.id join approval_steps s on s.request_id=r.id and s.ordinal=1
+        where e.course_id=$1 and e.reason=$2`,
+        [courseId, "인계 신청 " + requestId],
+      );
+      expect(rows).toEqual([
+        {
+          row_version: op === "education.submit" ? 1 : 2,
+          status: op === "approval.withdraw" ? "WITHDRAWN" : "PENDING",
+          acted_by: decision ? managerId : null,
+        },
+      ]);
+    }
+  }
+
+  for (const op of Object.keys(operations) as Operation[]) {
+    it(`Next 단독 ${op} 재전송, 동시 요청, 다른 본문`, async () => {
+      await run(op, "next", false);
+      await run(op, "next", true);
+    });
+    describe.skipIf(!onRust(operations[op]))(`Next와 Rust 인계 ${op}`, () => {
+      it("Next 결과를 Rust에서 재생하고 다른 본문은 거절한다", () =>
+        run(op, "rust", false));
+      it(`같은 요청을 Next와 Rust에 동시에 ${ROUNDS}회`, async () => {
+        for (let i = 0; i < ROUNDS; i++) await run(op, "rust", true);
+      }, 120_000);
+    });
+  }
 });

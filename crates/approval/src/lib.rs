@@ -2,6 +2,8 @@
 
 pub mod approvals;
 pub mod education;
+pub mod policies;
+pub mod ports;
 pub mod training;
 
 use ax_auth::policy::permissions_for_role as policy;
@@ -16,6 +18,10 @@ where
     S: Clone + Send + Sync + 'static,
     PgPool: FromRef<S>,
     Arc<Config>: FromRef<S>,
+    Arc<dyn ports::ApprovalSnapshotPort>: FromRef<S>,
 {
     training::router()
+        .merge(policies::router())
+        .merge(education::router())
+        .merge(approvals::routes::router())
 }

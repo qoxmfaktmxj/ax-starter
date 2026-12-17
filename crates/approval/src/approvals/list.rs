@@ -56,6 +56,7 @@ pub struct ApprovalSummary {
     pub organization: String,
     #[schema(format = DateTime)]
     pub submitted_at: String,
+    #[schema(required)]
     pub current_step: Option<String>,
 }
 
@@ -73,7 +74,7 @@ const OWNER_GRANTS: [(&str, Permission); 2] = [
 ];
 
 /// service.ts:208-212 `ownedKinds`.
-fn owned_kinds(session: &Actor, current: &Actor) -> Vec<String> {
+pub(super) fn owned_kinds(session: &Actor, current: &Actor) -> Vec<String> {
     OWNER_GRANTS
         .iter()
         .filter(|(_, permission)| write::has(session, current, *permission))
@@ -81,16 +82,31 @@ fn owned_kinds(session: &Actor, current: &Actor) -> Vec<String> {
         .collect()
 }
 
-struct Eligible {
-    id: Uuid,
-    org_id: Uuid,
+pub(super) struct Eligible {
+    pub id: Uuid,
+    pub org_id: Uuid,
 }
 
 /// service.ts:213-232 `eligibleEmployee(tx, actor)`.
-async fn eligible_employee(tx: &mut Tx, current: &Actor) -> Result<Option<Eligible>, ApiProblem> {
+pub(super) async fn eligible_employee(
+    tx: &mut Tx,
+    current: &Actor,
+    writing: bool,
+) -> Result<Option<Eligible>, ApiProblem> {
     let (Some(employee_id), Some(org_id)) = (current.employee_id, current.org_id) else {
         return Ok(None);
     };
+    if writing {
+        return sqlx::query_as!(
+            Eligible,
+            "SELECT id, org_id FROM employees WHERE id=$1 AND org_id=$2 AND status='ACTIVE' AND deleted_at IS NULL FOR SHARE",
+            employee_id,
+            org_id
+        )
+            .fetch_optional(&mut **tx)
+            .await
+            .map_err(|error| db_error(&error));
+    }
     sqlx::query_file_as!(
         Eligible,
         "src/approvals/sql/list/eligible.sql",
@@ -173,7 +189,7 @@ pub async fn list(
         }
         ApprovalBox::Pending | ApprovalBox::Processed => {
             write::require_grant(actor, &current, Permission::ApprovalDecide)?;
-            let Some(employee) = eligible_employee(&mut tx, &current).await? else {
+            let Some(employee) = eligible_employee(&mut tx, &current, false).await? else {
                 tx.commit().await.map_err(|error| db_error(&error))?;
                 return Ok(ApprovalPage {
                     rows: Vec::new(),

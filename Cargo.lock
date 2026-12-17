@@ -138,6 +138,7 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 name = "ax-approval"
 version = "0.1.0"
 dependencies = [
+ "async-trait",
  "ax-auth",
  "ax-kernel",
  "axum",
@@ -300,6 +301,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "ax-purchasing"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "ax-approval",
+ "ax-kernel",
+ "sqlx",
+ "uuid",
+]
+
+[[package]]
 name = "ax-rules"
 version = "0.1.0"
 dependencies = [
@@ -323,6 +335,7 @@ dependencies = [
  "ax-ops",
  "ax-org",
  "ax-pay",
+ "ax-purchasing",
  "ax-time",
  "axum",
  "form_urlencoded",

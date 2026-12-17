@@ -1,0 +1,15 @@
+[package]
+name = "ax-purchasing"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+async-trait = "0.1"
+ax-approval = { path = "../approval" }
+ax-kernel = { path = "../kernel" }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "uuid", "time", "macros"] }
+uuid = "1"

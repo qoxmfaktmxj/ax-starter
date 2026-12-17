@@ -7,7 +7,7 @@ use ax_auth::policy::can;
 use ax_kernel::{
     ApiProblem,
     actor::{Actor, Permission},
-    db::db_error,
+    db::{Tx, db_error},
     time::js_iso_string,
     write::{self, RowLock},
 };
@@ -33,6 +33,7 @@ pub struct EducationDraftSummary {
     pub row_version: i32,
     #[schema(format = DateTime)]
     pub updated_at: String,
+    #[schema(required = true)]
     pub course: Option<EducationCourse>,
     #[schema(value_type = String, pattern = "^DRAFT$")]
     pub status: &'static str,
@@ -44,6 +45,13 @@ pub async fn latest_draft(
     pool: &PgPool,
     actor: &Actor,
 ) -> Result<Option<EducationDraftSummary>, ApiProblem> {
+    let (mut tx, current) = begin_read(pool, actor).await?;
+    let mut rows = summaries(&mut tx, current.actor_id, Some(1)).await?;
+    tx.commit().await.map_err(|e| db_error(&e))?;
+    Ok(rows.pop())
+}
+
+pub(super) async fn begin_read(pool: &PgPool, actor: &Actor) -> Result<(Tx, Actor), ApiProblem> {
     let mut tx = ax_kernel::db::begin(pool)
         .await
         .map_err(|error| db_error(&error))?;
@@ -51,35 +59,69 @@ pub async fn latest_draft(
         .execute(&mut *tx)
         .await
         .map_err(|error| db_error(&error))?;
+    let current = get_actor(&mut tx, actor, RowLock::Unlocked).await?;
+    Ok((tx, current))
+}
+
+pub(super) async fn get_actor(
+    tx: &mut Tx,
+    actor: &Actor,
+    lock: RowLock,
+) -> Result<Actor, ApiProblem> {
     if !can(actor, Permission::EducationDraft) {
         return Err(ApiProblem::forbidden("내 신청함 접근 권한이 없습니다"));
     }
-    let current = write::reload(&mut tx, actor, RowLock::Unlocked, policy)
+    write::reload(tx, actor, lock, policy)
         .await?
         .filter(|current| {
             current.authz_version == actor.authz_version && can(current, Permission::EducationDraft)
         })
-        .ok_or_else(|| ApiProblem::forbidden("내 신청함 접근 권한이 변경되었습니다"))?;
-    let row = sqlx::query_file!("src/education/sql/latest.sql", current.actor_id)
-        .fetch_optional(&mut *tx)
+        .ok_or_else(|| ApiProblem::forbidden("내 신청함 접근 권한이 변경되었습니다"))
+}
+
+pub(super) async fn summaries(
+    tx: &mut Tx,
+    owner_id: Uuid,
+    limit: Option<i64>,
+) -> Result<Vec<EducationDraftSummary>, ApiProblem> {
+    let rows = sqlx::query_file!("src/education/sql/latest.sql", owner_id, limit)
+        .fetch_all(&mut **tx)
         .await
         .map_err(|error| db_error(&error))?;
-    tx.commit().await.map_err(|error| db_error(&error))?;
-    let Some(row) = row else {
-        return Ok(None);
-    };
+    rows.into_iter()
+        .map(|r| {
+            summary(
+                r.id,
+                r.row_version,
+                r.updated_ms,
+                r.course_id,
+                r.course_code,
+                r.course_name,
+            )
+        })
+        .collect()
+}
+
+pub(super) fn summary(
+    id: Uuid,
+    row_version: i32,
+    updated_ms: i64,
+    course_id: Option<String>,
+    course_code: Option<String>,
+    course_name: Option<String>,
+) -> Result<EducationDraftSummary, ApiProblem> {
     // drizzle 왼쪽 조인 중첩 객체는 열이 모두 null일 때 null이다. 과정 열은 모두 NOT NULL이라 조인 행이
     // 없을 때와 같다.
-    let course = match (row.course_id, row.course_code, row.course_name) {
+    let course = match (course_id, course_code, course_name) {
         (Some(id), Some(code), Some(name)) => Some(EducationCourse { id, code, name }),
         _ => None,
     };
-    Ok(Some(EducationDraftSummary {
-        id: row.id,
-        row_version: row.row_version,
+    Ok(EducationDraftSummary {
+        id,
+        row_version,
         // service.ts:87 `toSummary`: JS Date 범위 밖이면 toISOString이 RangeError를 던지는 자리라 500이다.
-        updated_at: js_iso_string(row.updated_ms).ok_or_else(ApiProblem::internal)?,
+        updated_at: js_iso_string(updated_ms).ok_or_else(ApiProblem::internal)?,
         course,
         status: "DRAFT",
-    }))
+    })
 }

@@ -16,6 +16,7 @@ ax-kernel = { path = "../kernel" }
 ax-ops = { path = "../ops" }
 ax-org = { path = "../org" }
 ax-pay = { path = "../pay" }
+ax-purchasing = { path = "../purchasing" }
 ax-time = { path = "../time" }
 axum = { version = "0.8", features = ["macros"] }
 form_urlencoded = "1"

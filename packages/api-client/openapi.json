@@ -7,6 +7,504 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/approval-policies": {
+      "get": {
+        "tags": ["approval-policies"],
+        "operationId": "approvalPoliciesDirectory",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PolicyDirectory" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["approval-policies"],
+        "operationId": "approvalPoliciesPublish",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PublishPolicy" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PublishedPolicy" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/approval-policies/preview": {
+      "post": {
+        "tags": ["approval-policies"],
+        "operationId": "approvalPoliciesPreview",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PreviewPolicy" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/PolicyPreviewStep" }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/approvals": {
+      "get": {
+        "tags": ["approvals"],
+        "operationId": "approvalsList",
+        "parameters": [
+          {
+            "name": "box",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(mine|pending|processed)$"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 1000000,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApprovalPage" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/approvals/{id}": {
+      "get": {
+        "tags": ["approvals"],
+        "operationId": "approvalDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApprovalDetail" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/approvals/{id}/decision": {
+      "post": {
+        "tags": ["approvals"],
+        "operationId": "approvalDecision",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalDecisionCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApprovalResult" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/approvals/{id}/withdraw": {
+      "post": {
+        "tags": ["approvals"],
+        "operationId": "approvalWithdraw",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalWithdrawCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApprovalResult" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/attendance": {
       "get": {
         "tags": ["attendance"],
@@ -4746,6 +5244,355 @@
         "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
     },
+    "/api/requests": {
+      "get": {
+        "tags": ["education"],
+        "operationId": "educationInbox",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EducationInbox" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["education"],
+        "operationId": "educationSave",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/EducationRequestSave" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SavedEducationDraft" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/requests/{id}": {
+      "get": {
+        "tags": ["education"],
+        "operationId": "educationDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EducationDraft" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/requests/{id}/review": {
+      "get": {
+        "tags": ["education"],
+        "operationId": "educationReview",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EducationReview" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/requests/{id}/submit": {
+      "post": {
+        "tags": ["education"],
+        "operationId": "educationSubmit",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EducationSubmitCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApprovalResult" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/runtime-config": {
       "get": {
         "tags": ["me"],
@@ -5210,6 +6057,7 @@
         "type": "object",
         "required": ["code", "message", "correlationId"],
         "properties": {
+          "approvalId": { "type": "string", "format": "uuid" },
           "code": { "type": "string" },
           "correlationId": { "type": "string", "format": "uuid" },
           "details": {},
@@ -5226,6 +6074,188 @@
           "version": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
         },
         "additionalProperties": false
+      },
+      "ApprovalAction": {
+        "type": "string",
+        "enum": ["withdraw", "copy", "decide"]
+      },
+      "ApprovalDecision": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["decision"],
+            "properties": {
+              "decision": { "type": "string", "enum": ["APPROVED"] }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["reason", "decision"],
+            "properties": {
+              "decision": { "type": "string", "enum": ["REJECTED"] },
+              "reason": { "type": "string", "maxLength": 500, "minLength": 1 }
+            }
+          }
+        ]
+      },
+      "ApprovalDecisionCommand": {
+        "allOf": [
+          { "$ref": "#/components/schemas/ApprovalWithdrawCommand" },
+          { "$ref": "#/components/schemas/ApprovalDecision" }
+        ]
+      },
+      "ApprovalDetail": {
+        "oneOf": [
+          {
+            "allOf": [
+              { "$ref": "#/components/schemas/ApprovalInfo" },
+              {
+                "type": "object",
+                "required": ["education"],
+                "properties": {
+                  "education": {
+                    "$ref": "#/components/schemas/EducationSnapshot"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": ["kind"],
+                "properties": {
+                  "kind": { "type": "string", "enum": ["education"] }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              { "$ref": "#/components/schemas/ApprovalInfo" },
+              {
+                "type": "object",
+                "required": ["purchase"],
+                "properties": {
+                  "purchase": {
+                    "$ref": "#/components/schemas/PurchaseSnapshot"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": ["kind"],
+                "properties": {
+                  "kind": { "type": "string", "enum": ["purchase"] }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "ApprovalInfo": {
+        "allOf": [
+          { "$ref": "#/components/schemas/ApprovalResult" },
+          {
+            "type": "object",
+            "required": [
+              "policyVersion",
+              "title",
+              "applicant",
+              "organization",
+              "submittedAt",
+              "currentStep",
+              "closedAt",
+              "allowedActions",
+              "steps"
+            ],
+            "properties": {
+              "allowedActions": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/ApprovalAction" }
+              },
+              "applicant": { "type": "string" },
+              "closedAt": { "type": ["string", "null"], "format": "date-time" },
+              "currentStep": { "type": ["string", "null"] },
+              "organization": { "type": "string" },
+              "policyVersion": {
+                "type": ["integer", "null"],
+                "format": "int32"
+              },
+              "steps": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/ApprovalStepView" }
+              },
+              "submittedAt": { "type": "string", "format": "date-time" },
+              "title": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "ApprovalPage": {
+        "type": "object",
+        "required": ["rows", "hasNext"],
+        "properties": {
+          "hasNext": { "type": "boolean" },
+          "rows": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ApprovalSummary" }
+          }
+        }
+      },
+      "ApprovalResult": {
+        "type": "object",
+        "required": ["id", "receipt", "status", "rowVersion"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "receipt": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "status": { "type": "string" }
+        }
+      },
+      "ApprovalStepView": {
+        "type": "object",
+        "required": ["ordinal", "label", "name", "status", "actedAt", "reason"],
+        "properties": {
+          "actedAt": { "type": ["string", "null"], "format": "date-time" },
+          "label": { "type": "string" },
+          "name": { "type": "string" },
+          "ordinal": { "type": "integer", "format": "int32" },
+          "reason": { "type": ["string", "null"] },
+          "status": { "type": "string" }
+        }
+      },
+      "ApprovalSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "receipt",
+          "status",
+          "rowVersion",
+          "kind",
+          "title",
+          "applicant",
+          "organization",
+          "submittedAt",
+          "currentStep"
+        ],
+        "properties": {
+          "applicant": { "type": "string" },
+          "currentStep": { "type": ["string", "null"] },
+          "id": { "type": "string", "format": "uuid" },
+          "kind": { "type": "string" },
+          "organization": { "type": "string" },
+          "receipt": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "status": { "type": "string" },
+          "submittedAt": { "type": "string", "format": "date-time" },
+          "title": { "type": "string" }
+        }
+      },
+      "ApprovalWithdrawCommand": {
+        "type": "object",
+        "required": ["requestId", "rowVersion"],
+        "properties": {
+          "requestId": { "type": "string", "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int64", "minimum": 1 }
+        }
       },
       "AssignWorkRegimeCommand": {
         "type": "object",
@@ -5960,6 +6990,19 @@
           "parentId": { "type": ["string", "null"], "format": "uuid" }
         }
       },
+      "EducationApplicant": {
+        "type": "object",
+        "required": ["account", "employee"],
+        "properties": {
+          "account": { "type": "string" },
+          "employee": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/EducationEmployee" }
+            ]
+          }
+        }
+      },
       "EducationCourse": {
         "type": "object",
         "required": ["id", "code", "name"],
@@ -5969,9 +7012,46 @@
           "name": { "type": "string" }
         }
       },
+      "EducationCourseOption": {
+        "allOf": [
+          { "$ref": "#/components/schemas/EducationCourse" },
+          {
+            "type": "object",
+            "required": ["acceptingRequests"],
+            "properties": {
+              "acceptingRequests": { "type": "boolean" },
+              "available": { "type": "boolean" }
+            }
+          }
+        ]
+      },
+      "EducationDraft": {
+        "allOf": [
+          { "$ref": "#/components/schemas/EducationDraftSummary" },
+          {
+            "type": "object",
+            "required": ["reason"],
+            "properties": { "reason": { "type": "string" } }
+          }
+        ]
+      },
+      "EducationDraftCreate": {
+        "type": "object",
+        "required": ["requestId", "courseId", "reason"],
+        "properties": {
+          "courseId": {
+            "type": ["string", "null"],
+            "maxLength": 20,
+            "minLength": 1
+          },
+          "reason": { "type": "string", "maxLength": 4000 },
+          "requestId": { "type": "string", "format": "uuid" }
+        },
+        "additionalProperties": false
+      },
       "EducationDraftSummary": {
         "type": "object",
-        "required": ["id", "rowVersion", "updatedAt", "status"],
+        "required": ["id", "rowVersion", "updatedAt", "course", "status"],
         "properties": {
           "course": {
             "oneOf": [
@@ -5984,6 +7064,96 @@
           "status": { "type": "string", "pattern": "^DRAFT$" },
           "updatedAt": { "type": "string", "format": "date-time" }
         }
+      },
+      "EducationDraftUpdate": {
+        "type": "object",
+        "required": ["requestId", "courseId", "reason", "id", "rowVersion"],
+        "properties": {
+          "courseId": {
+            "type": ["string", "null"],
+            "maxLength": 20,
+            "minLength": 1
+          },
+          "id": { "type": "string", "format": "uuid" },
+          "reason": { "type": "string", "maxLength": 4000 },
+          "requestId": { "type": "string", "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int64", "minimum": 1 }
+        },
+        "additionalProperties": false
+      },
+      "EducationEmployee": {
+        "type": "object",
+        "required": ["employeeNo", "name"],
+        "properties": {
+          "employeeNo": { "type": "string" },
+          "name": { "type": "string" }
+        }
+      },
+      "EducationInbox": {
+        "type": "object",
+        "required": ["drafts", "courses", "applicant"],
+        "properties": {
+          "applicant": { "$ref": "#/components/schemas/EducationApplicant" },
+          "courses": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/EducationCourseOption" }
+          },
+          "drafts": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/EducationDraftSummary" }
+          }
+        }
+      },
+      "EducationRequestSave": {
+        "oneOf": [
+          { "$ref": "#/components/schemas/EducationDraftCreate" },
+          { "$ref": "#/components/schemas/EducationDraftUpdate" }
+        ]
+      },
+      "EducationReview": {
+        "allOf": [
+          { "$ref": "#/components/schemas/EducationSnapshot" },
+          {
+            "type": "object",
+            "required": ["rowVersion", "steps", "reviewToken"],
+            "properties": {
+              "reviewToken": { "type": "string" },
+              "rowVersion": { "type": "integer", "format": "int32" },
+              "steps": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/EducationReviewStep" }
+              }
+            }
+          }
+        ]
+      },
+      "EducationReviewStep": {
+        "type": "object",
+        "required": ["label", "name"],
+        "properties": {
+          "label": { "type": "string" },
+          "name": { "type": "string" }
+        }
+      },
+      "EducationSnapshot": {
+        "type": "object",
+        "required": ["courseId", "courseCode", "courseName", "reason"],
+        "properties": {
+          "courseCode": { "type": "string" },
+          "courseId": { "type": "string" },
+          "courseName": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      },
+      "EducationSubmitCommand": {
+        "type": "object",
+        "required": ["requestId", "rowVersion", "reviewToken"],
+        "properties": {
+          "requestId": { "type": "string", "format": "uuid" },
+          "reviewToken": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "rowVersion": { "type": "integer", "format": "int64", "minimum": 1 }
+        },
+        "additionalProperties": false
       },
       "EmployeeBatchChange": {
         "oneOf": [
@@ -7879,6 +9049,37 @@
           "status": { "$ref": "#/components/schemas/Status" }
         }
       },
+      "OrderLine": {
+        "type": "object",
+        "required": ["sourceLineId", "quantity", "received"],
+        "properties": {
+          "quantity": { "type": "integer", "format": "int32" },
+          "received": { "type": "integer", "format": "int32" },
+          "sourceLineId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "OrderView": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "supplier",
+          "createdAt",
+          "confirmedAt",
+          "lines"
+        ],
+        "properties": {
+          "confirmedAt": { "type": ["string", "null"], "format": "date-time" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "id": { "type": "string", "format": "uuid" },
+          "lines": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OrderLine" }
+          },
+          "number": { "type": "string" },
+          "supplier": { "type": "string" }
+        }
+      },
       "Org": {
         "type": "object",
         "required": ["id", "name"],
@@ -8518,6 +9719,102 @@
           }
         }
       },
+      "PolicyApplicant": {
+        "type": "object",
+        "required": ["id", "subject", "issuer"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "issuer": { "type": "string" },
+          "subject": { "type": "string" }
+        }
+      },
+      "PolicyDirectory": {
+        "type": "object",
+        "required": ["policies", "employees", "applicants"],
+        "properties": {
+          "applicants": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PolicyApplicant" }
+          },
+          "employees": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PolicyEmployee" }
+          },
+          "policies": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PolicyView" }
+          }
+        }
+      },
+      "PolicyEdit": {
+        "type": "object",
+        "required": ["kind", "revision", "steps"],
+        "properties": {
+          "kind": { "$ref": "#/components/schemas/PolicyKind" },
+          "revision": { "type": "integer", "format": "int64", "minimum": 0 },
+          "steps": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PolicyStep" },
+            "maxItems": 20,
+            "minItems": 1
+          }
+        }
+      },
+      "PolicyEmployee": {
+        "type": "object",
+        "required": ["id", "name", "employeeNo"],
+        "properties": {
+          "employeeNo": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "PolicyKind": { "type": "string", "enum": ["education", "purchase"] },
+      "PolicyPreviewStep": {
+        "type": "object",
+        "required": ["label", "name"],
+        "properties": {
+          "label": { "type": "string" },
+          "name": { "type": "string" }
+        }
+      },
+      "PolicySource": {
+        "type": "string",
+        "enum": ["ORG_MANAGER_OF_APPLICANT", "NAMED_EMPLOYEE"]
+      },
+      "PolicyStep": {
+        "type": "object",
+        "required": ["label", "source", "employeeId"],
+        "properties": {
+          "employeeId": { "type": ["string", "null"], "format": "uuid" },
+          "label": { "type": "string", "maxLength": 60, "minLength": 1 },
+          "source": { "$ref": "#/components/schemas/PolicySource" }
+        }
+      },
+      "PolicyView": {
+        "type": "object",
+        "required": ["kind", "revision", "steps"],
+        "properties": {
+          "kind": { "$ref": "#/components/schemas/PolicyKind" },
+          "revision": { "type": "integer", "format": "int64", "minimum": 0 },
+          "steps": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PolicyStep" }
+          }
+        }
+      },
+      "PreviewPolicy": {
+        "allOf": [
+          { "$ref": "#/components/schemas/PolicyEdit" },
+          {
+            "type": "object",
+            "required": ["applicantId"],
+            "properties": {
+              "applicantId": { "type": "string", "format": "uuid" }
+            }
+          }
+        ]
+      },
       "PreviewRow": {
         "allOf": [
           { "$ref": "#/components/schemas/NationalHolidayRow" },
@@ -8733,6 +10030,18 @@
           }
         }
       },
+      "PublishPolicy": {
+        "allOf": [
+          { "$ref": "#/components/schemas/PolicyEdit" },
+          {
+            "type": "object",
+            "required": ["requestId"],
+            "properties": {
+              "requestId": { "type": "string", "format": "uuid" }
+            }
+          }
+        ]
+      },
       "PublishTrainingRequirement": {
         "type": "object",
         "required": ["requestId", "orgId", "courseId", "dueOn"],
@@ -8741,6 +10050,14 @@
           "dueOn": { "type": "string", "format": "date" },
           "orgId": { "type": "string", "format": "uuid" },
           "requestId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "PublishedPolicy": {
+        "type": "object",
+        "required": ["id", "revision"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "revision": { "type": "integer", "format": "int32" }
         }
       },
       "Punch": {
@@ -8765,6 +10082,32 @@
       "PunchKind": {
         "type": "string",
         "enum": ["IN", "BREAK", "RESUME", "OUT"]
+      },
+      "PurchaseLine": {
+        "type": "object",
+        "required": ["sourceLineId", "id", "code", "name", "unit", "quantity"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "quantity": { "type": "integer", "format": "int32" },
+          "sourceLineId": { "type": "string", "format": "uuid" },
+          "unit": { "type": "string" }
+        }
+      },
+      "PurchaseSnapshot": {
+        "type": "object",
+        "required": ["lines", "orders"],
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PurchaseLine" }
+          },
+          "orders": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OrderView" }
+          }
+        }
       },
       "ReadReceipt": {
         "type": "object",
@@ -9352,6 +10695,14 @@
         "properties": {
           "brand": { "type": "string" },
           "profile": { "type": ["string", "null"] }
+        }
+      },
+      "SavedEducationDraft": {
+        "type": "object",
+        "required": ["id", "rowVersion"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int32" }
         }
       },
       "Status": {

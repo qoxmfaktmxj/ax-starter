@@ -12,6 +12,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { hashPassword } from "better-auth/crypto";
 import { Pool } from "pg";
 import { expect } from "vitest";
+import { documentNumber } from "../../packages/core/document-number";
 import upstreams from "./upstreams.json";
 
 const ORIGIN = "http://portal:8080";
@@ -57,6 +58,48 @@ export function lastRecordedSignIn() {
 
 // 파일마다 이 프로세스의 첫 기록에서 비워, 이전 실행의 기록이 섞이지 않게 한다.
 const started = new Set<string>();
+const reviewTokens = new Map<string, string>();
+const approvalNumbers = new Map<string, number>();
+
+// 검토 토큰은 원문을 기록하지 않는다. 동일 초안의 동일 발급값만 같은 번호를 쓴다.
+function recordReview(path: string, value: unknown, issued: boolean) {
+  if (!value || typeof value !== "object" || !("reviewToken" in value))
+    return value;
+  const token = value.reviewToken;
+  const valid = typeof token === "string" && /^[a-f0-9]{64}$/.test(token);
+  if (issued) expect(valid, "검토 토큰 형식").toBe(true);
+  const key =
+    path.replace(/\/(review|submit)$/, "") + ":" + JSON.stringify(token);
+  if (!reviewTokens.has(key))
+    reviewTokens.set(
+      key,
+      `<${issued ? "issued" : valid ? "unissued" : "invalid"}#${reviewTokens.size + 1}>`,
+    );
+  return { ...value, reviewToken: reviewTokens.get(key) };
+}
+
+// bigserial 접수번호는 실행 간에 다르다. 문서별 DB 순번을 검증한 뒤 기록만 치환한다.
+async function recordApproval(value: unknown): Promise<unknown> {
+  if (!value || typeof value !== "object") return value;
+  if ("rows" in value && Array.isArray(value.rows)) {
+    const rows = [];
+    for (const row of value.rows) rows.push(await recordApproval(row));
+    return { ...value, rows };
+  }
+  if (!("receipt" in value) || !("id" in value) || typeof value.id !== "string")
+    return value;
+  const { rows } = await db.query(
+    "select receipt from approval_requests where id=$1",
+    [value.id],
+  );
+  expect(rows).toHaveLength(1);
+  expect(value.receipt).toBe(
+    documentNumber("approvalReceipt", rows[0].receipt),
+  );
+  if (!approvalNumbers.has(value.id))
+    approvalNumbers.set(value.id, approvalNumbers.size + 1);
+  return { ...value, receipt: `<approval#${approvalNumbers.get(value.id)}>` };
+}
 function recordFile() {
   const testPath = expect.getState().testPath ?? "unknown.test.ts";
   mkdirSync(`${recordRoot}/${side}`, { recursive: true });
@@ -120,6 +163,10 @@ export class RawBody {
 }
 
 export class Client {
+  get direct() {
+    return this.base === direct.next || this.base === direct.rust;
+  }
+
   constructor(
     private readonly base: string,
     readonly jar: Map<string, string> = new Map(),
@@ -197,31 +244,51 @@ export class Client {
     for (const [name, value] of Object.entries(sent))
       if (!["cookie", "host", "origin", "content-length"].includes(name))
         requestHeaders[name] = value;
+    const pathname = path.split("?")[0];
+    const form =
+      /^\/api\/(?:purchase-)?requests\/[^/]+\/(?:review|submit)$/.test(
+        pathname,
+      );
+    let requestBody =
+      payload === undefined
+        ? null
+        : raw
+          ? {
+              raw:
+                typeof payload === "string" && !form
+                  ? payload
+                  : {
+                      bytes: Buffer.byteLength(payload),
+                      sha256: createHash("sha256")
+                        .update(payload)
+                        .digest("hex"),
+                    },
+            }
+          : JSON.parse(payload.toString());
+    let body = res.body;
+    if (form) {
+      requestBody = recordReview(pathname, requestBody, false);
+      if (res.status === 200 && pathname.endsWith("/review")) {
+        expect(body).toHaveProperty("reviewToken");
+        body = recordReview(pathname, body, true);
+      }
+    }
+    if (
+      res.status === 200 &&
+      (form || /^\/api\/approvals(?:\/|$)/.test(pathname))
+    ) {
+      body = await recordApproval(body);
+    }
     appendFileSync(
       recordFile(),
       JSON.stringify({
         method,
         path,
         requestHeaders,
-        requestBody:
-          payload === undefined
-            ? null
-            : raw
-              ? {
-                  raw:
-                    typeof payload === "string"
-                      ? payload
-                      : {
-                          bytes: payload.length,
-                          sha256: createHash("sha256")
-                            .update(payload)
-                            .digest("hex"),
-                        },
-                }
-              : JSON.parse(payload.toString()),
+        requestBody,
         status: res.status,
         headers: res.headers,
-        body: res.body,
+        body,
         direct: res.direct,
         sessionTokenInDb,
       }) + "\n",

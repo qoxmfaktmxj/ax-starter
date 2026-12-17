@@ -4,6 +4,102 @@
  */
 
 export interface paths {
+  "/api/approval-policies": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["approvalPoliciesDirectory"];
+    put?: never;
+    post: operations["approvalPoliciesPublish"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/approval-policies/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["approvalPoliciesPreview"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/approvals": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["approvalsList"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/approvals/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["approvalDetail"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/approvals/{id}/decision": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["approvalDecision"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/approvals/{id}/withdraw": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["approvalWithdraw"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/attendance": {
     parameters: {
       query?: never;
@@ -772,6 +868,70 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/requests": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["educationInbox"];
+    put?: never;
+    post: operations["educationSave"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/requests/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["educationDetail"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/requests/{id}/review": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["educationReview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/requests/{id}/submit": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["educationSubmit"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/runtime-config": {
     parameters: {
       query?: never;
@@ -873,6 +1033,8 @@ export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
     ApiProblem: {
+      /** Format: uuid */
+      approvalId?: string;
       code: string;
       /** Format: uuid */
       correlationId: string;
@@ -886,6 +1048,90 @@ export interface components {
       /** Format: uuid */
       reviewId: string;
       version: string;
+    };
+    /** @enum {string} */
+    ApprovalAction: "withdraw" | "copy" | "decide";
+    ApprovalDecision:
+      | {
+          /** @enum {string} */
+          decision: "APPROVED";
+        }
+      | {
+          /** @enum {string} */
+          decision: "REJECTED";
+          reason: string;
+        };
+    ApprovalDecisionCommand: components["schemas"]["ApprovalWithdrawCommand"] &
+      components["schemas"]["ApprovalDecision"];
+    ApprovalDetail:
+      | (components["schemas"]["ApprovalInfo"] & {
+          education: components["schemas"]["EducationSnapshot"];
+        } & {
+          /** @enum {string} */
+          kind: "education";
+        })
+      | (components["schemas"]["ApprovalInfo"] & {
+          purchase: components["schemas"]["PurchaseSnapshot"];
+        } & {
+          /** @enum {string} */
+          kind: "purchase";
+        });
+    ApprovalInfo: components["schemas"]["ApprovalResult"] & {
+      allowedActions: components["schemas"]["ApprovalAction"][];
+      applicant: string;
+      /** Format: date-time */
+      closedAt: string | null;
+      currentStep: string | null;
+      organization: string;
+      /** Format: int32 */
+      policyVersion: number | null;
+      steps: components["schemas"]["ApprovalStepView"][];
+      /** Format: date-time */
+      submittedAt: string;
+      title: string;
+    };
+    ApprovalPage: {
+      hasNext: boolean;
+      rows: components["schemas"]["ApprovalSummary"][];
+    };
+    ApprovalResult: {
+      /** Format: uuid */
+      id: string;
+      receipt: string;
+      /** Format: int32 */
+      rowVersion: number;
+      status: string;
+    };
+    ApprovalStepView: {
+      /** Format: date-time */
+      actedAt: string | null;
+      label: string;
+      name: string;
+      /** Format: int32 */
+      ordinal: number;
+      reason: string | null;
+      status: string;
+    };
+    ApprovalSummary: {
+      applicant: string;
+      currentStep: string | null;
+      /** Format: uuid */
+      id: string;
+      kind: string;
+      organization: string;
+      receipt: string;
+      /** Format: int32 */
+      rowVersion: number;
+      status: string;
+      /** Format: date-time */
+      submittedAt: string;
+      title: string;
+    };
+    ApprovalWithdrawCommand: {
+      /** Format: uuid */
+      requestId: string;
+      /** Format: int64 */
+      rowVersion: number;
     };
     AssignWorkRegimeCommand: {
       assignment: components["schemas"]["WorkRegimeAssignment"];
@@ -1340,13 +1586,30 @@ export interface components {
       /** Format: uuid */
       parentId?: string | null;
     };
+    EducationApplicant: {
+      account: string;
+      employee: null | components["schemas"]["EducationEmployee"];
+    };
     EducationCourse: {
       code: string;
       id: string;
       name: string;
     };
+    EducationCourseOption: components["schemas"]["EducationCourse"] & {
+      acceptingRequests: boolean;
+      available?: boolean;
+    };
+    EducationDraft: components["schemas"]["EducationDraftSummary"] & {
+      reason: string;
+    };
+    EducationDraftCreate: {
+      courseId: string | null;
+      reason: string;
+      /** Format: uuid */
+      requestId: string;
+    };
     EducationDraftSummary: {
-      course?: null | components["schemas"]["EducationCourse"];
+      course: null | components["schemas"]["EducationCourse"];
       /** Format: uuid */
       id: string;
       /** Format: int32 */
@@ -1354,6 +1617,51 @@ export interface components {
       status: string;
       /** Format: date-time */
       updatedAt: string;
+    };
+    EducationDraftUpdate: {
+      courseId: string | null;
+      /** Format: uuid */
+      id: string;
+      reason: string;
+      /** Format: uuid */
+      requestId: string;
+      /** Format: int64 */
+      rowVersion: number;
+    };
+    EducationEmployee: {
+      employeeNo: string;
+      name: string;
+    };
+    EducationInbox: {
+      applicant: components["schemas"]["EducationApplicant"];
+      courses: components["schemas"]["EducationCourseOption"][];
+      drafts: components["schemas"]["EducationDraftSummary"][];
+    };
+    EducationRequestSave:
+      | components["schemas"]["EducationDraftCreate"]
+      | components["schemas"]["EducationDraftUpdate"];
+    EducationReview: components["schemas"]["EducationSnapshot"] & {
+      reviewToken: string;
+      /** Format: int32 */
+      rowVersion: number;
+      steps: components["schemas"]["EducationReviewStep"][];
+    };
+    EducationReviewStep: {
+      label: string;
+      name: string;
+    };
+    EducationSnapshot: {
+      courseCode: string;
+      courseId: string;
+      courseName: string;
+      reason: string;
+    };
+    EducationSubmitCommand: {
+      /** Format: uuid */
+      requestId: string;
+      reviewToken: string;
+      /** Format: int64 */
+      rowVersion: number;
     };
     EmployeeBatchChange:
       | {
@@ -2390,6 +2698,25 @@ export interface components {
       name: string;
       status: components["schemas"]["Status"];
     };
+    OrderLine: {
+      /** Format: int32 */
+      quantity: number;
+      /** Format: int32 */
+      received: number;
+      /** Format: uuid */
+      sourceLineId: string;
+    };
+    OrderView: {
+      /** Format: date-time */
+      confirmedAt: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: uuid */
+      id: string;
+      lines: components["schemas"]["OrderLine"][];
+      number: string;
+      supplier: string;
+    };
     Org: {
       /** Format: uuid */
       id: string;
@@ -2770,6 +3097,53 @@ export interface components {
       to: string;
       weekdays: number[];
     };
+    PolicyApplicant: {
+      /** Format: uuid */
+      id: string;
+      issuer: string;
+      subject: string;
+    };
+    PolicyDirectory: {
+      applicants: components["schemas"]["PolicyApplicant"][];
+      employees: components["schemas"]["PolicyEmployee"][];
+      policies: components["schemas"]["PolicyView"][];
+    };
+    PolicyEdit: {
+      kind: components["schemas"]["PolicyKind"];
+      /** Format: int64 */
+      revision: number;
+      steps: components["schemas"]["PolicyStep"][];
+    };
+    PolicyEmployee: {
+      employeeNo: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    /** @enum {string} */
+    PolicyKind: "education" | "purchase";
+    PolicyPreviewStep: {
+      label: string;
+      name: string;
+    };
+    /** @enum {string} */
+    PolicySource: "ORG_MANAGER_OF_APPLICANT" | "NAMED_EMPLOYEE";
+    PolicyStep: {
+      /** Format: uuid */
+      employeeId: string | null;
+      label: string;
+      source: components["schemas"]["PolicySource"];
+    };
+    PolicyView: {
+      kind: components["schemas"]["PolicyKind"];
+      /** Format: int64 */
+      revision: number;
+      steps: components["schemas"]["PolicyStep"][];
+    };
+    PreviewPolicy: components["schemas"]["PolicyEdit"] & {
+      /** Format: uuid */
+      applicantId: string;
+    };
     PreviewRow: components["schemas"]["NationalHolidayRow"] & {
       /** Format: uuid */
       orgId: string;
@@ -2885,6 +3259,10 @@ export interface components {
       organizations: components["schemas"]["ProjectOrganization"][];
       projects: components["schemas"]["ProjectSummary"][];
     };
+    PublishPolicy: components["schemas"]["PolicyEdit"] & {
+      /** Format: uuid */
+      requestId: string;
+    };
     PublishTrainingRequirement: {
       /** Format: uuid */
       courseId: string;
@@ -2894,6 +3272,12 @@ export interface components {
       orgId: string;
       /** Format: uuid */
       requestId: string;
+    };
+    PublishedPolicy: {
+      /** Format: uuid */
+      id: string;
+      /** Format: int32 */
+      revision: number;
     };
     Punch: {
       /** Format: date-time */
@@ -2912,6 +3296,21 @@ export interface components {
     };
     /** @enum {string} */
     PunchKind: "IN" | "BREAK" | "RESUME" | "OUT";
+    PurchaseLine: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      /** Format: int32 */
+      quantity: number;
+      /** Format: uuid */
+      sourceLineId: string;
+      unit: string;
+    };
+    PurchaseSnapshot: {
+      lines: components["schemas"]["PurchaseLine"][];
+      orders: components["schemas"]["OrderView"][];
+    };
     /** @description `readReceipt.parse(body)` 결과. */
     ReadReceipt: {
       /** Format: uuid */
@@ -3239,6 +3638,12 @@ export interface components {
     RuntimeConfig: {
       brand: string;
       profile?: string | null;
+    };
+    SavedEducationDraft: {
+      /** Format: uuid */
+      id: string;
+      /** Format: int32 */
+      rowVersion: number;
     };
     /** @enum {string} */
     Status: "ADD" | "EXISTS" | "CONFLICT" | "BLOCKED" | "STALE";
@@ -3681,6 +4086,460 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  approvalPoliciesDirectory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PolicyDirectory"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  approvalPoliciesPublish: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PublishPolicy"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublishedPolicy"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  approvalPoliciesPreview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PreviewPolicy"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PolicyPreviewStep"][];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  approvalsList: {
+    parameters: {
+      query?: {
+        box?: string;
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApprovalPage"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  approvalDetail: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApprovalDetail"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  approvalDecision: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ApprovalDecisionCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApprovalResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  approvalWithdraw: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ApprovalWithdrawCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApprovalResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
   attendanceRead: {
     parameters: {
       query?: {
@@ -8060,6 +8919,339 @@ export interface operations {
         };
         content: {
           "application/json": unknown;
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  educationInbox: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EducationInbox"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  educationSave: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["EducationRequestSave"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SavedEducationDraft"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  educationDetail: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EducationDraft"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  educationReview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EducationReview"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  educationSubmit: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["EducationSubmitCommand"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApprovalResult"];
         };
       };
       401: {

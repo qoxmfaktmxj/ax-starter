@@ -162,6 +162,8 @@ fn nullable_and_omitted_fields_hash_like_ts() {
 #[test]
 fn version_mismatch_is_409_version_conflict() {
     assert!(version::check(3, 3).is_ok());
+    assert!(version::check(3, 3_i64).is_ok());
+    assert!(version::check(3, (1_i64 << 32) + 3).is_err());
     let problem = version::check(4, 3).unwrap_err();
     assert_eq!(problem.status, StatusCode::CONFLICT);
     assert_eq!(problem.code, "VERSION_CONFLICT");

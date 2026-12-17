@@ -1,0 +1,46 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.id,e.code,e.name,e.accepting_requests,\n       CASE WHEN training_offerings.id IS NOT NULL THEN\n         coalesce(c.active AND training_offerings.open\n           AND $1::date BETWEEN training_offerings.enroll_from AND training_offerings.enroll_through\n           AND (SELECT count(*)::int FROM education_submissions s\n                JOIN approval_requests a ON a.id=s.approval_id\n                WHERE s.course_id=training_offerings.education_course_id\n                  AND a.status IN ('PENDING','APPROVED'))\n             < training_offerings.capacity, false)\n       END AS \"available?\"\nFROM education_courses e\nLEFT JOIN training_offerings ON training_offerings.education_course_id=e.id\nLEFT JOIN training_courses c ON c.id=training_offerings.course_id\nORDER BY e.code\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "accepting_requests",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 4,
+        "name": "available?",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "fb0168d2f750409b035fd86365a5e093d9f674f3ac04e18430a4971a7f4a4a34"
+}

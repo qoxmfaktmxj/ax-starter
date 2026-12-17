@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "-- education-requests/service.ts:62-82 draftSummaries(...).limit(1). 상신하지 않은 내 초안 중 최근 수정한 것.\n-- 수정 시각은 JS Date와 같게 밀리초로 내림해 epoch 밀리초로 낸다.\nSELECT d.id, d.row_version, floor(extract(epoch FROM d.updated_at) * 1000)::int8 AS \"updated_ms!\",\n       c.id AS \"course_id?\", c.code AS \"course_code?\", c.name AS \"course_name?\"\nFROM education_drafts d\nLEFT JOIN education_courses c ON d.course_id = c.id\nWHERE d.owner_id = $1\n  AND NOT EXISTS (SELECT 1 FROM education_submissions s WHERE s.draft_id = d.id)\nORDER BY d.updated_at DESC, d.id DESC\nLIMIT 1\n",
+  "query": "-- education-requests/service.ts:62-82 draftSummaries. 홈은 최근 한 건, 내 신청함은 전체다.\n-- 수정 시각은 JS Date와 같게 밀리초로 내림해 epoch 밀리초로 낸다.\nSELECT d.id, d.row_version, floor(extract(epoch FROM d.updated_at) * 1000)::int8 AS \"updated_ms!\",\n       c.id AS \"course_id?\", c.code AS \"course_code?\", c.name AS \"course_name?\"\nFROM education_drafts d\nLEFT JOIN education_courses c ON d.course_id = c.id\nWHERE d.owner_id = $1\n  AND NOT EXISTS (SELECT 1 FROM education_submissions s WHERE s.draft_id = d.id)\nORDER BY d.updated_at DESC, d.id DESC\nLIMIT $2\n",
   "describe": {
     "columns": [
       {
@@ -36,7 +36,8 @@
     ],
     "parameters": {
       "Left": [
-        "Uuid"
+        "Uuid",
+        "Int8"
       ]
     },
     "nullable": [
@@ -48,5 +49,5 @@
       false
     ]
   },
-  "hash": "06ee8877274e1f36e0bedc19580157ca9d1deb9d85c81f0347d71e9571323f27"
+  "hash": "1181624281813de3d7ba118475ab2e31c3a86ce965fee0835b5984e6c926b8bb"
 }

@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE approval_steps SET status=$3::text::approval_step_status, acted_at=$4, acted_by=$5, reason=$6\n             WHERE request_id=$1 AND ordinal=$2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Text",
+        "Timestamptz",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "91c420731b5de1bdbcd8ca731a183031e4525df40260611a23f9080de69a45b0"
+}

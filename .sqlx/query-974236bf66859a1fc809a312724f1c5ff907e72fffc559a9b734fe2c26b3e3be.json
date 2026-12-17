@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO approval_steps (request_id,ordinal,label,employee_id,account_id,name,required_org_id,status)\n           SELECT $1,ordinal::int,step->>'label',(step->>'employeeId')::uuid,(step->>'accountId')::uuid,\n                  step->>'name',(step->>'requiredOrgId')::uuid,\n                  (CASE WHEN ordinal=1 THEN 'PENDING' ELSE 'WAITING' END)::approval_step_status\n           FROM jsonb_array_elements($2::jsonb) WITH ORDINALITY AS items(step,ordinal)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "974236bf66859a1fc809a312724f1c5ff907e72fffc559a9b734fe2c26b3e3be"
+}

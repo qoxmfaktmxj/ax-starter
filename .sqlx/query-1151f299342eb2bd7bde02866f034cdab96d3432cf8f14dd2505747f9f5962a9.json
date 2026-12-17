@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT course_id,course_code,course_name,reason FROM education_submissions WHERE approval_id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "course_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "course_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "course_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "reason",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "1151f299342eb2bd7bde02866f034cdab96d3432cf8f14dd2505747f9f5962a9"
+}

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO approval_policy_steps (version_id,ordinal,label,source,employee_id)\n         SELECT $1,ordinal::int,step->>'label',step->>'source',(step->>'employeeId')::uuid\n         FROM jsonb_array_elements($2::jsonb) WITH ORDINALITY AS items(step,ordinal)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d50811ea9695df2548b02fa4797b4dc6668ba15fc1045d559b125959b3b57349"
+}

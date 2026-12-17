@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE approval_steps SET status='PENDING' WHERE request_id=$1 AND ordinal=$2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a27c66ff7b0a275d9edd679a84d35a30251f0f6f2585fd4316a5b5a9510fbb8b"
+}

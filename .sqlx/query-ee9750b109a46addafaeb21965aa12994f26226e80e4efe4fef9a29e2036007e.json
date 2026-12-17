@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE approval_steps SET status='SKIPPED' WHERE request_id=$1 AND status IN ('PENDING','WAITING')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ee9750b109a46addafaeb21965aa12994f26226e80e4efe4fef9a29e2036007e"
+}
