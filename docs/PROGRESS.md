@@ -2,6 +2,17 @@
 
 기준일: 2026-09-24. 상태: 계획의 로컬 가상 데이터 MVP P0 기능과 제한된 검증 완료. P1과 실제 운영 연결은 아래에 별도로 남긴다. 이 기록은 실행한 명령과 결과를 기준으로 한다.
 
+## 2026-12-17 Storybook 업무 컴포넌트 5안
+
+성공 기준은 검증한 기반 작업만 GitHub main에 반영한 뒤 별도 브랜치에서 같은 가상 데이터로 버튼, 조직 콤보, 직책 입력, 그리드 5안을 비교하고 현행 기준과 대조하는 것이다. 실제 업무 화면과 API는 변경하지 않는다.
+
+- `git fetch origin main`으로 기준을 확인하고 `git switch main`, `git merge --ff-only feat/design-system`으로 로컬 main을 `fba8aa0`에서 `23d4f9d`로 이동했다. `git switch -c codex/storybook-ui`로 작업을 분리했다. 사용자 승인 뒤 `git push origin refs/heads/main:refs/heads/main`, `git ls-remote origin refs/heads/main`으로 원격 main도 같은 커밋임을 확인했다.
+- [비교 story](../packages/grid/comparison/Comparison.stories.tsx)에서 공통 ActionButton, TextField, DataGrid와 기존 Base UI의 검색 콤보를 조합했다. 현행 기준은 SelectField를 쓴다. [시안별 조건](HANDOFF-design-system.md#storybook-디자인-비교), [한눈에 보기](../output/storybook-ui/all.png), [검색형 콤보](../output/storybook-ui/combo.png), [영어 다크](../output/storybook-ui/dark.png), [320px 상세](../output/storybook-ui/detail320.png).
+- Claude Code와 Codex 디자인 담당이 구상과 렌더링을 검토했다. 표의 저장된 값과 입력 중인 값을 구별하고, 조직은 경로와 대상자 소속만 강조하며 변경 검토는 이전 값과 변경 항목 수를 보여준다. 직책 오류에서는 미입력 값을 저장할 수 있는 것처럼 보이지 않도록 기존 직책만 표시한다. 5안은 후보이며 사용자 선택 전이다.
+- `pnpm check` 통과(경계 531개 소스, 컨벤션 1,193개 파일, 기존 위반 49건). `node node_modules/vitest/vitest.mjs run tests/unit` 34개 파일 249건 통과. `pnpm build`, `pnpm storybook:build` 성공. 정적 인덱스에 총 77개, 비교 7개 story가 있다.
+- `pnpm storybook --host 127.0.0.1 --exact-port`로 실행했다. `node output/storybook-ui/capture.cjs`로 캡처했다. [비교 동작 검사](../output/storybook-ui/verify.log)는 `node output/storybook-ui/verify.cjs`로 수행했다. 정적 빌드가 유발한 개발 서버 새로고침으로 한 차례 중단됐고 빌드 완료 후 통과했다. 1440, 1280, 1100, 970, 750, 390, 320px에서 페이지 가로 넘침과 둘째 행 잘림이 없다. 검색 결과 없음, 방향키/Enter, 모의 저장과 취소, 오류, 저장 중, 비활성, 시안 전환, 행 선택과 다음 페이지 이동을 확인했다. 좁은 표는 표 안에서 가로 이동한다.
+- `node output/storybook-ui/themes.cjs`로 [브랜드 4종과 라이트/다크](../output/storybook-ui/themes.log)에서 4개 상태의 주요 문구와 표본 셀 글자 대비를 측정했다. 최솟값은 4.53:1이다. `node output/storybook-ui/probe.cjs`로 월급 오름차순과 내림차순, Storybook 접근성 패널을 확인했다. 비교 화면에서 확정 위반 0건, 통과 30종, 자동 판정 보류 2종이다. 보류는 기존 DataGrid 외곽 div의 aria-label과 색 대비다. 표본 대비 측정으로 전체 접근성을 판정하지 않았다. 단독 iframe의 기본 favicon.ico 요청은 404다. 실제 제품 E2E와 P1은 이번 시안에서 실행하지 않았다.
+
 ## 2026-12-16 사원, 급여, 제조 기준 화면 분리 검증
 
 성공 기준은 WIP `4bba848`의 권한, 저장 본문, requestId와 rowVersion을 유지하며 기준선을 늘리지 않고 세 화면의 공통 입력과 편집 흐름을 확인하는 것이다. [인수인계와 다음 디자인 결정](HANDOFF-design-system.md)

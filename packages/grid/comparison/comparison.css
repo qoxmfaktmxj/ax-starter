@@ -1,0 +1,664 @@
+/* 이 파일은 비교 story에서만 불러온다. */
+.designLab {
+  --lab-ink: color-mix(
+    in srgb,
+    var(--color-text) 86%,
+    var(--neutral-control-border)
+  );
+  --lab-muted: color-mix(in srgb, var(--color-text) 64%, var(--color-surface));
+  --lab-line: color-mix(
+    in srgb,
+    var(--color-border) 75%,
+    var(--neutral-control-border)
+  );
+  --lab-soft: color-mix(in srgb, var(--color-text) 4%, var(--color-surface));
+  --lab-tint: color-mix(in srgb, var(--color-action) 8%, var(--color-surface));
+  --lab-columns: minmax(114px, 0.9fr) minmax(157px, 1.12fr)
+    minmax(146px, 1.12fr) minmax(108px, 1fr) minmax(405px, 3.25fr);
+  --lab-gap: clamp(12px, 1.6vw, 32px);
+  font-family: var(--font-sans);
+  color: var(--lab-ink);
+  background: var(--color-surface);
+  padding: 18px clamp(16px, 2vw, 36px);
+  max-width: 1680px;
+  margin: auto;
+  container-type: inline-size;
+}
+.designLab :is(h1, h2, h3, p) {
+  margin: 0;
+}
+.designLab h1 {
+  font-size: 26px;
+  line-height: 1.3;
+  letter-spacing: -0.04em;
+}
+.designLab :is(small, footer) {
+  font-size: 12px;
+  color: var(--lab-muted);
+}
+.labHeader,
+.labActions,
+.labModes,
+.labNav,
+.labNav button,
+.labSummary,
+.sampleTitle h2,
+.sampleButtons,
+.sampleTrigger,
+.sampleFind,
+.sampleOption {
+  display: flex;
+  align-items: center;
+}
+.labHeader,
+.labSummary {
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.labHeader p {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--lab-muted);
+}
+.labActions {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.labModes {
+  padding: 3px;
+  gap: 2px;
+  border-radius: 8px;
+  background: var(--lab-soft);
+}
+.labModes button,
+.labNav button {
+  color: var(--lab-muted);
+  border: 0;
+  background: none;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 580;
+  padding: 0 13px;
+  height: 30px;
+}
+.labModes button {
+  border-radius: 6px;
+}
+.labModes button[aria-pressed="true"] {
+  box-shadow: 0 1px 3px var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--lab-ink);
+}
+.labNav {
+  gap: clamp(8px, 2vw, 36px);
+  border-bottom: 1px solid var(--lab-line);
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.labNav button {
+  font-size: 14px;
+  gap: 7px;
+  padding: 0 2px;
+  height: 45px;
+  border-bottom: 3px solid transparent;
+}
+.labNav button:last-child {
+  margin-left: auto;
+}
+.labNav svg,
+.sampleButtons svg,
+.sampleTrigger svg {
+  width: 16px;
+  height: 16px;
+}
+.labNav b {
+  font-size: 12px;
+  font-weight: 600;
+}
+.labNav button[aria-pressed="true"] {
+  color: var(--color-link);
+  border-color: var(--color-action);
+  font-weight: 700;
+}
+.labNav button:hover,
+.labModes button:hover {
+  color: var(--color-link);
+}
+.labSummary {
+  padding: 9px 0;
+  font-size: 13px;
+  color: var(--lab-muted);
+}
+.labSummary strong {
+  margin-inline: 10px 4px;
+  color: var(--lab-ink);
+}
+.labSummary [role="status"] {
+  color: var(--color-link);
+  font-weight: 640;
+}
+.labLabels,
+.sample {
+  display: grid;
+  grid-template-columns: var(--lab-columns);
+  column-gap: var(--lab-gap);
+  padding-inline: 14px;
+  align-items: center;
+}
+.labLabels {
+  height: 36px;
+  color: var(--lab-muted);
+  font-size: 13px;
+  font-weight: 630;
+  background: var(--lab-soft);
+  border-block: 1px solid var(--lab-line);
+}
+.sample {
+  --grid-header-height: 34px;
+  --grid-rule: color-mix(
+    in srgb,
+    var(--color-border) 76%,
+    var(--color-surface)
+  );
+  --grid-body-muted: var(--lab-muted);
+  padding-block: 8px;
+  border-bottom: 1px solid var(--lab-line);
+}
+.sample:not([data-design="ledger"], [data-design="reference"]) {
+  --grid-heading-surface: var(--lab-soft);
+  --grid-heading-text: var(--lab-muted);
+  --grid-heading-divider: var(--color-border-strong);
+  --grid-heading-hover: var(--lab-tint);
+  --grid-alternate: var(--color-surface);
+}
+.sample > * {
+  min-width: 0;
+}
+.sampleTitle h2 {
+  font-size: 16px;
+  line-height: 1.45;
+  gap: 9px;
+  letter-spacing: -0.025em;
+}
+.sampleTitle b {
+  font-size: 13px;
+  color: var(--color-link);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.sampleTitle small {
+  display: block;
+  margin-top: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.sampleTitle p {
+  margin-top: 8px;
+  color: var(--lab-muted);
+}
+.sampleButtons {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sampleButtons button[data-action] {
+  font-size: 13px;
+  min-height: var(--sample-height);
+  border-radius: var(--radius-control);
+  padding-inline: clamp(10px, 1vw, 18px);
+  white-space: nowrap;
+  gap: 6px;
+}
+.sample :is(.workField, .workField label),
+.sampleCombo {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 580;
+  align-content: center;
+}
+.sample .workField input,
+.sample .workField select,
+.sampleTrigger {
+  height: var(--sample-height);
+  width: 100%;
+  min-width: 0;
+  padding: 0 11px;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--lab-ink);
+  font-size: 14px;
+  font-weight: 480;
+}
+.sampleTrigger {
+  gap: 6px;
+  text-align: start;
+}
+.sampleTrigger span {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sampleTrigger svg {
+  flex: none;
+}
+.sampleCombo small,
+.sampleInput > small {
+  font-weight: 500;
+  display: block;
+  line-height: 1.4;
+}
+.sampleInput > small {
+  margin-top: 6px;
+}
+.sample .workField small[role="alert"] {
+  color: var(--color-danger);
+}
+.sample :is(input, select, .sampleTrigger):enabled:hover {
+  border-color: var(--color-action);
+}
+.sample .workField input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+  box-shadow: inset 0 0 0 1px var(--color-danger);
+}
+.sample :is(.sampleTrigger, select, input):disabled {
+  color: var(--color-text-disabled);
+  background: var(--color-surface-disabled);
+  border-color: var(--color-border);
+}
+.designLab :is(button, input, select):focus-visible,
+.sampleTrigger[data-popup-open] {
+  outline: 2px solid var(--color-action);
+  outline-offset: 2px;
+}
+.sampleGrid .employeeGrid {
+  --ag-wrapper-border: 0;
+  --ag-wrapper-border-radius: 0;
+  --ag-font-size: var(--font-size-base);
+  height: calc(var(--grid-header-height) + 2 * var(--grid-row-height) + 5px);
+  min-height: 0;
+  border-radius: var(--radius-control);
+  border-color: var(--grid-rule);
+}
+.designLab[data-view="all"]
+  .employeeGrid
+  .ag-body-horizontal-scroll.ag-invisible {
+  position: absolute;
+}
+.sampleGrid .gridPersonName {
+  font-weight: 620;
+}
+.sample:not([data-design="people"], [data-design="reference"]) .gridMonogram {
+  display: none;
+}
+.sample .gridStatus svg {
+  width: 12px;
+  height: 12px;
+}
+.sample[data-design="standard"] {
+  --grid-status-radius: 5px;
+}
+.sample[data-design="standard"] .sampleGrid {
+  --grid-alternate: color-mix(
+    in srgb,
+    var(--lab-soft) 55%,
+    var(--color-surface)
+  );
+}
+.sample[data-design="ledger"] {
+  --grid-header-height: 32px;
+  --grid-rule: var(--lab-line);
+  --grid-status-radius: 2px;
+}
+.sample[data-design="ledger"] .sampleButtons {
+  gap: 0;
+}
+.sample[data-design="ledger"] .sampleButtons button {
+  border-radius: 0;
+}
+.sample[data-design="ledger"] .sampleButtons button:first-child {
+  border-radius: 3px 0 0 3px;
+}
+.sample[data-design="ledger"] .sampleButtons button:last-child {
+  border-radius: 0 3px 3px 0;
+}
+.sample[data-design="ledger"] .ag-cell {
+  border-inline-end: 1px solid var(--grid-rule);
+}
+.sample[data-design="ledger"] .ag-header-cell {
+  border-inline-end: 1px solid var(--grid-heading-divider);
+}
+.sample[data-design="ledger"] .gridStatus {
+  padding: 0;
+  background: transparent;
+}
+.sample[data-design="people"] {
+  --grid-header-height: 36px;
+  --grid-heading-surface: var(--color-surface);
+  --grid-heading-divider: transparent;
+}
+.sample[data-design="people"] .sampleButtons button {
+  border-radius: 24px;
+  padding-inline: 17px;
+}
+.sample[data-design="people"]
+  :is(input, .sampleTrigger):enabled:not([aria-invalid="true"]) {
+  background-color: var(--color-surface);
+  border-color: var(--color-control-border);
+  box-shadow: 0 2px 3px var(--lab-soft);
+}
+.sample[data-design="people"]
+  :is(.sampleTrigger, input):enabled:is(:hover, :focus-visible):not(
+    [aria-invalid="true"]
+  ) {
+  border-color: var(--color-action);
+}
+.sample[data-design="people"] .employeeGrid {
+  border-color: transparent;
+}
+.sample[data-design="people"] .gridMonogram {
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+}
+.sample[data-design="org"]
+  .sampleButtons
+  button[data-action="primary"]:enabled {
+  background: var(--color-action);
+  color: var(--color-action-text);
+  border-color: var(--color-action);
+}
+.sample[data-design="org"]
+  .sampleButtons
+  button[data-action="primary"]:enabled:hover {
+  background: var(--color-action-hover);
+}
+.sample[data-design="org"] button[data-action="secondary"]:enabled {
+  border-color: transparent;
+}
+.sample[data-design="org"]
+  :is(.sampleTrigger, input):enabled:not([aria-invalid="true"]) {
+  background: var(--lab-soft);
+  border: 0;
+  border-block-end: 2px solid var(--color-control-border);
+  border-radius: 4px 4px 0 0;
+}
+.sample[data-design="org"] .sampleTrigger svg:first-child {
+  color: var(--color-link);
+}
+.sample[data-design="org"] .employeeGrid {
+  border-inline: 0;
+  border-top: 2px solid var(--color-action);
+  border-radius: 0;
+}
+.sample[data-design="org"]
+  .ag-row[row-id="E1024"]:not([aria-selected="true"])
+  .ag-cell[col-id="orgName"] {
+  background: var(--lab-tint);
+  color: var(--color-link);
+  font-weight: 630;
+}
+.sample[data-design="review"] :is(.sampleCombo, .sampleInput) > small {
+  overflow-wrap: anywhere;
+}
+.sample[data-design="review"]
+  .sampleGrid[data-title-change="true"]
+  .ag-row[row-id="E1024"]:not([aria-selected="true"])
+  [col-id="position"],
+.sample[data-design="review"]
+  .sampleGrid[data-team-change="true"]
+  .ag-row[row-id="E1024"]:not([aria-selected="true"])
+  [col-id="orgName"] {
+  background: color-mix(
+    in srgb,
+    var(--brand-isu-gold) 16%,
+    var(--color-surface)
+  );
+  font-weight: 620;
+}
+.sample[data-design="review"]
+  :is(.sampleInput, .sampleCombo):has(> small)
+  :is(input, .sampleTrigger):enabled:not([aria-invalid="true"]) {
+  border-inline-start: 3px solid var(--brand-isu-gold);
+}
+.sample[data-design="review"] .sampleGrid {
+  --grid-heading-surface: var(--lab-tint);
+  --grid-heading-text: var(--color-link);
+}
+.sample[data-design="reference"] {
+  --grid-header-height: 36px;
+}
+.designLab[data-view="single"] .sample {
+  grid-template-columns: minmax(200px, 1fr) minmax(160px, 1fr) auto;
+  grid-template-areas: "title title title" "combo input buttons" "table table table";
+  gap: 24px 16px;
+  padding: 24px 0 0;
+  border-top: 1px solid var(--lab-line);
+  align-items: start;
+}
+.designLab[data-view="single"] .sampleTitle {
+  grid-area: title;
+}
+.designLab[data-view="single"] .sampleTitle h2 {
+  font-size: 20px;
+}
+.designLab[data-view="single"] .sampleCombo {
+  grid-area: combo;
+}
+.designLab[data-view="single"] .sampleInput {
+  grid-area: input;
+}
+.designLab[data-view="single"] .sampleButtons {
+  grid-area: buttons;
+  margin-top: 26px;
+}
+.designLab[data-view="single"] .sampleGrid {
+  grid-area: table;
+}
+.sampleGrid h3 {
+  padding-block: 10px;
+  font-size: 15px;
+}
+.sampleGrid h3 small {
+  margin-left: 8px;
+  font-weight: 500;
+}
+.designLab[data-view="single"] .employeeGrid {
+  height: calc(var(--grid-header-height) + var(--grid-row-height) * 6 + 68px);
+}
+:root[data-density="default"] .sample {
+  --grid-header-height: 44px;
+}
+.designLab footer {
+  padding-top: 18px;
+}
+.samplePositioner {
+  z-index: var(--z-menu);
+  width: min(max(248px, var(--anchor-width)), var(--available-width));
+  outline: none;
+}
+.sampleOptions {
+  font: 14px/1.45 var(--font-sans);
+  box-shadow: var(--shadow-menu);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  padding: 5px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  max-height: min(360px, var(--available-height));
+  overflow-y: auto;
+}
+.sampleFind {
+  gap: 7px;
+  border-bottom: 1px solid var(--color-border);
+  padding: 5px 7px 9px;
+  margin-bottom: 4px;
+}
+.sampleFind input {
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  background: transparent;
+  outline: 0;
+  border: 0;
+}
+.sampleFind:focus-within {
+  border-color: var(--color-action);
+}
+.sampleFind input::placeholder {
+  color: var(--grid-body-muted);
+}
+.sampleOption {
+  gap: 10px;
+  min-height: 37px;
+  padding: 6px 10px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.sampleOption small {
+  color: var(--grid-body-muted);
+  font-size: 12px;
+}
+.sampleOption span:last-child:not(:first-child) {
+  margin-inline-start: auto;
+  color: var(--color-link);
+}
+.sampleOption[data-highlighted] {
+  background: var(--work-selection);
+}
+.sampleOption[aria-selected="true"] {
+  font-weight: 650;
+  color: var(--color-link);
+}
+.sampleOptions[data-design="ledger"],
+.sampleOptions[data-design="ledger"] .sampleOption {
+  border-radius: 2px;
+}
+.sampleOptions[data-design="ledger"] .sampleOption {
+  min-height: 30px;
+}
+.sampleOptions[data-design="people"] .sampleOption {
+  min-height: 44px;
+}
+.sampleOptions[data-design="org"] .sampleOption small {
+  order: -1;
+}
+.scrollHint {
+  display: none;
+}
+.sampleCombo,
+.sampleInput,
+.sampleButtons {
+  align-self: start;
+}
+.designLab[data-view="all"] :is(.sampleCombo, .sampleInput, .sampleButtons) {
+  margin-top: calc(
+    var(--grid-row-height) - var(--sample-height) / 2 +
+      var(--grid-header-height) / 2 - 12px
+  );
+}
+.designLab[data-view="all"] .sampleButtons {
+  margin-top: calc(
+    var(--grid-row-height) - var(--sample-height) / 2 +
+      var(--grid-header-height) / 2 + 14px
+  );
+}
+.sampleOptions[data-design="org"] .sampleOption small {
+  min-width: 5.6em;
+}
+@container (max-width: 1030px) {
+  .labLabels {
+    display: none;
+  }
+  .designLab[data-view="all"] :is(.sampleCombo, .sampleInput) {
+    margin: 0;
+  }
+  .designLab[data-view="all"] .sampleButtons {
+    margin-top: 26px;
+  }
+  .designLab[data-view="all"] .sample {
+    grid-template-columns: minmax(122px, 0.8fr) minmax(165px, 1fr) 1fr 1fr;
+    gap: 16px;
+    padding: 18px 0;
+  }
+  .designLab[data-view="all"] .sampleGrid {
+    grid-column: 1/-1;
+  }
+  .labNav {
+    gap: 4px 18px;
+  }
+}
+@container (max-width: 840px) {
+  .scrollHint {
+    display: block;
+  }
+  .labNav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+    gap: 4px;
+  }
+  .labNav button {
+    justify-content: center;
+    height: 36px;
+    background: var(--lab-soft);
+    border-radius: 5px;
+    border-bottom: none;
+  }
+  .labNav button[aria-pressed="true"] {
+    background: var(--work-selection);
+    box-shadow: inset 0 -2px var(--color-action);
+  }
+  .labNav button:last-child {
+    margin-left: 0;
+    grid-column: 1/-1;
+  }
+  .designLab[data-view] .sample {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "title title" "combo input" "buttons buttons" "table table";
+    gap: 14px 12px;
+    padding-block: 18px;
+  }
+  .sampleTitle {
+    grid-area: title;
+  }
+  .sampleTitle h2 {
+    display: inline-flex;
+  }
+  .sampleTitle small {
+    display: inline-block;
+    margin-left: 14px;
+  }
+  .sampleCombo {
+    grid-area: combo;
+  }
+  .sampleInput {
+    grid-area: input;
+  }
+  .designLab[data-view] .sampleButtons {
+    grid-area: buttons;
+    margin: 0;
+  }
+  .sampleGrid {
+    grid-area: table;
+  }
+  .labSummary {
+    border-bottom: 1px solid var(--lab-line);
+  }
+  .designLab[data-view="all"] .employeeGrid {
+    height: calc(var(--grid-header-height) + var(--grid-row-height) * 2 + 22px);
+  }
+  .sampleButtons button[data-action] {
+    min-height: 40px;
+  }
+  .labActions {
+    gap: 6px;
+  }
+  .labActions button[data-action] {
+    padding-inline: 7px;
+  }
+  .labModes button {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+}
