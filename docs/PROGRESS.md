@@ -2027,3 +2027,9 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 전환 상태 `pnpm e2e tests/e2e/subcontract.spec.ts tests/e2e/lot-trace.spec.ts` Chromium 2건 통과. 격리 DB 지정 `cargo test --workspace --locked --no-fail-fast` 96개 묶음 515건 통과.
 - `pnpm test` 170개 파일 1,241건, `pnpm check` 종료 0(tool-env와 격리 DB 지정), `node scripts/lock-inventory.mjs`, `node scripts/caddy-order.mjs` 통과.
 - ax-t87-http-b43330 라벨과 이름(컨테이너 11개, volume 2개, network 2개) 확인 후 `down --volumes --remove-orphans` 실행, 참조 없는 전용 이미지 6개 제거. 격리 SQLx DB ax-t84-sqlx-7f3a91은 이후 Task에서 이어 쓰기 위해 유지했다.
+
+## 2026-12-18 Phase 8 종료 검사
+
+- 성공 기준: Task 8.1~8.7 이관을 모두 반영한 전환 상태에서 `./scripts/test-clients.ps1 -Stage Web`이 통과해야 한다.
+- 59122e7 기준 `./scripts/test-clients.ps1 -Stage Web` 종료 0. 검사 프로젝트 ax-check-web-c5e04e2020에서 `pnpm test:integration` 63개 파일 161건, `pnpm test:api` 67개 파일 894건(10건 건너뜀, command-handoff 461건 중 10건), `pnpm e2e` Chromium 162건 통과(1건 건너뜀). 로그는 output/phase8-end/web.log.
+- 스크립트가 검사 전용 자원 이름을 확인한 뒤 `down --volumes --remove-orphans`와 전용 이미지 제거를 실행했다. 이후 ax-check-web-c5e04e2020 컨테이너, volume, 이미지가 남지 않은 것을 확인했다.
