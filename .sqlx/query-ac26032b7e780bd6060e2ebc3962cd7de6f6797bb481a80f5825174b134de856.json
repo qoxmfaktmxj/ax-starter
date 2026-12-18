@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"n!\" FROM manufacturing_warehouses\n                   WHERE org_id=$1 AND id=ANY($2::uuid[]) AND custody_supplier_id IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "n!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "ac26032b7e780bd6060e2ebc3962cd7de6f6797bb481a80f5825174b134de856"
+}

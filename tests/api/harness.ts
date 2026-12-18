@@ -134,6 +134,35 @@ async function recordOrderNumbers(
   return { ...record, number: "<purchaseOrder#" + orderNumbers.get(id) + ">" };
 }
 
+const subcontractNumbers = new Map<string, number>();
+
+// 외주 응답의 id는 발주 ID 또는 지급/입고 ID다. 발주 원장 순번과 확인한 뒤 같은 발주를 같은 번호로 기록한다.
+async function subcontractToken(id: string, number: string) {
+  const { rows } = await db.query(
+    `select o.id,o.number from subcontract_orders o where o.id=$1
+     union all select o.id,o.number from subcontract_orders o
+     join subcontract_operations p on p.order_id=o.id where p.id=$1`,
+    [id],
+  );
+  expect(rows).toHaveLength(1);
+  expect(number).toBe(documentNumber("subcontract", rows[0].number));
+  if (!subcontractNumbers.has(rows[0].id))
+    subcontractNumbers.set(rows[0].id, subcontractNumbers.size + 1);
+  return "<subcontract#" + subcontractNumbers.get(rows[0].id) + ">";
+}
+
+async function recordSubcontract(body: unknown, command: boolean) {
+  if (command) {
+    const doc = body as { id: string; number: string };
+    return { ...doc, number: await subcontractToken(doc.id, doc.number) };
+  }
+  const ws = body as { orders: { id: string; number: string }[] };
+  const orders = [];
+  for (const row of ws.orders)
+    orders.push({ ...row, number: await subcontractToken(row.id, row.number) });
+  return { ...ws, orders };
+}
+
 const procurementNumbers = new Map<string, number>();
 
 // 견적과 반품은 발급 번호를 원장과 확인한 뒤, 같은 문서의 반복 참조를 같은 번호로 기록한다.
@@ -571,6 +600,8 @@ export class Client {
       };
     } else if (res.status === 200 && pathname === "/api/sales/tax-invoices")
       body = await recordTaxInvoiceNumbers(body, method === "POST");
+    else if (res.status === 200 && pathname === "/api/subcontract")
+      body = await recordSubcontract(body, method === "POST");
     appendFileSync(
       recordFile(),
       JSON.stringify({

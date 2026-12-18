@@ -1,0 +1,3877 @@
+{
+  "commands": [
+    {
+      "body": null,
+      "details": {
+        "formErrors": [
+          "Invalid input: expected object, received null"
+        ],
+        "fieldErrors": {}
+      },
+      "issues": [
+        {
+          "path": [],
+          "message": "Invalid input: expected object, received null"
+        }
+      ]
+    },
+    {
+      "body": [],
+      "details": {
+        "formErrors": [
+          "Invalid input: expected object, received array"
+        ],
+        "fieldErrors": {}
+      },
+      "issues": [
+        {
+          "path": [],
+          "message": "Invalid input: expected object, received array"
+        }
+      ]
+    },
+    {
+      "body": {},
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "action": [
+            "Invalid discriminator value. Expected 'order' | 'send' | 'receive'"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "action"
+          ],
+          "message": "Invalid discriminator value. Expected 'order' | 'send' | 'receive'"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "close"
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "action": [
+            "Invalid discriminator value. Expected 'order' | 'send' | 'receive'"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "action"
+          ],
+          "message": "Invalid discriminator value. Expected 'order' | 'send' | 'receive'"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "order"
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "orgId": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "requestId": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "quantity": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "supplierId": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "bomId": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "sourceId": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "targetId": [
+            "Invalid input: expected string, received undefined"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "orgId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "requestId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "quantity"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "supplierId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "bomId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "sourceId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "targetId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "send"
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "orgId": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "requestId": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "quantity": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "orderId": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "rowVersion": [
+            "Invalid input: expected number, received undefined"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "orgId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "requestId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "quantity"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "orderId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "rowVersion"
+          ],
+          "message": "Invalid input: expected number, received undefined"
+        }
+      ]
+    },
+    {
+      "body": {
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000002",
+        "quantity": " 2.50 ",
+        "action": "order",
+        "supplierId": "a0000000-0000-4000-8000-000000000001",
+        "bomId": "a0000000-0000-4000-8000-000000000002",
+        "sourceId": "a0000000-0000-4000-8000-000000000001",
+        "targetId": "a0000000-0000-4000-8000-000000000002"
+      },
+      "ok": {
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000002",
+        "quantity": "2.50",
+        "action": "order",
+        "supplierId": "a0000000-0000-4000-8000-000000000001",
+        "bomId": "a0000000-0000-4000-8000-000000000002",
+        "sourceId": "a0000000-0000-4000-8000-000000000001",
+        "targetId": "a0000000-0000-4000-8000-000000000002"
+      }
+    },
+    {
+      "body": {
+        "orgId": "A0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000002",
+        "quantity": " 2.50 ",
+        "action": "order",
+        "supplierId": "a0000000-0000-4000-8000-000000000001",
+        "bomId": "a0000000-0000-4000-8000-000000000002",
+        "sourceId": "a0000000-0000-4000-8000-000000000001",
+        "targetId": "a0000000-0000-4000-8000-000000000002",
+        "extra": 1
+      },
+      "ok": {
+        "orgId": "A0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000002",
+        "quantity": "2.50",
+        "action": "order",
+        "supplierId": "a0000000-0000-4000-8000-000000000001",
+        "bomId": "a0000000-0000-4000-8000-000000000002",
+        "sourceId": "a0000000-0000-4000-8000-000000000001",
+        "targetId": "a0000000-0000-4000-8000-000000000002"
+      }
+    },
+    {
+      "body": {
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000002",
+        "quantity": "0",
+        "action": "order",
+        "supplierId": "x",
+        "bomId": "a0000000-0000-4000-8000-000000000002",
+        "sourceId": "a0000000-0000-4000-8000-000000000001",
+        "targetId": 1
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "quantity": [
+            "Invalid input"
+          ],
+          "supplierId": [
+            "Invalid UUID"
+          ],
+          "targetId": [
+            "Invalid input: expected string, received number"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "quantity"
+          ],
+          "message": "Invalid input"
+        },
+        {
+          "path": [
+            "supplierId"
+          ],
+          "message": "Invalid UUID"
+        },
+        {
+          "path": [
+            "targetId"
+          ],
+          "message": "Invalid input: expected string, received number"
+        }
+      ]
+    },
+    {
+      "body": {
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000002",
+        "quantity": "1234567890123",
+        "action": "order",
+        "supplierId": "a0000000-0000-4000-8000-000000000001",
+        "bomId": "a0000000-0000-4000-8000-000000000002",
+        "sourceId": "a0000000-0000-4000-8000-000000000001",
+        "targetId": "a0000000-0000-4000-8000-000000000002"
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "quantity": [
+            "Invalid string: must match pattern /^\\d{1,12}(\\.\\d{1,6})?$/"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "quantity"
+          ],
+          "message": "Invalid string: must match pattern /^\\d{1,12}(\\.\\d{1,6})?$/"
+        }
+      ]
+    },
+    {
+      "body": {
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000002",
+        "quantity": "1.1234567",
+        "action": "order",
+        "supplierId": "a0000000-0000-4000-8000-000000000001",
+        "bomId": "a0000000-0000-4000-8000-000000000002",
+        "sourceId": "a0000000-0000-4000-8000-000000000001",
+        "targetId": "a0000000-0000-4000-8000-000000000002"
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "quantity": [
+            "Invalid string: must match pattern /^\\d{1,12}(\\.\\d{1,6})?$/"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "quantity"
+          ],
+          "message": "Invalid string: must match pattern /^\\d{1,12}(\\.\\d{1,6})?$/"
+        }
+      ]
+    },
+    {
+      "body": {
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000002",
+        "quantity": " 2.50 ",
+        "action": "send",
+        "orderId": "a0000000-0000-4000-8000-000000000001",
+        "rowVersion": 1
+      },
+      "ok": {
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000002",
+        "quantity": "2.50",
+        "action": "send",
+        "orderId": "a0000000-0000-4000-8000-000000000001",
+        "rowVersion": 1
+      }
+    },
+    {
+      "body": {
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000002",
+        "quantity": " 2.50 ",
+        "action": "receive",
+        "orderId": "a0000000-0000-4000-8000-000000000001",
+        "rowVersion": 1,
+        "lotAllocations": []
+      },
+      "ok": {
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000002",
+        "quantity": "2.50",
+        "action": "receive",
+        "orderId": "a0000000-0000-4000-8000-000000000001",
+        "rowVersion": 1,
+        "lotAllocations": []
+      }
+    },
+    {
+      "body": {
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000002",
+        "quantity": " 2.50 ",
+        "action": "send",
+        "orderId": "a0000000-0000-4000-8000-000000000001",
+        "rowVersion": 1,
+        "lotAllocations": [
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "OUT",
+            "quantity": "1",
+            "lotId": "a0000000-0000-4000-8000-000000000002"
+          }
+        ]
+      },
+      "ok": {
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000002",
+        "quantity": "2.50",
+        "action": "send",
+        "orderId": "a0000000-0000-4000-8000-000000000001",
+        "rowVersion": 1,
+        "lotAllocations": [
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "OUT",
+            "quantity": "1",
+            "lotId": "a0000000-0000-4000-8000-000000000002"
+          }
+        ]
+      }
+    },
+    {
+      "body": {
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000002",
+        "quantity": " 2.50 ",
+        "action": "send",
+        "orderId": "a0000000-0000-4000-8000-000000000001",
+        "rowVersion": 0
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "rowVersion": [
+            "Too small: expected number to be >=1"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "rowVersion"
+          ],
+          "message": "Too small: expected number to be >=1"
+        }
+      ]
+    },
+    {
+      "body": {
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000002",
+        "quantity": " 2.50 ",
+        "action": "send",
+        "orderId": "x",
+        "rowVersion": 1.5
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "orderId": [
+            "Invalid UUID"
+          ],
+          "rowVersion": [
+            "Invalid input: expected int, received number"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "orderId"
+          ],
+          "message": "Invalid UUID"
+        },
+        {
+          "path": [
+            "rowVersion"
+          ],
+          "message": "Invalid input: expected int, received number"
+        }
+      ]
+    },
+    {
+      "body": {
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000002",
+        "quantity": " 2.50 ",
+        "action": "send",
+        "orderId": "a0000000-0000-4000-8000-000000000001",
+        "rowVersion": "1",
+        "lotAllocations": null
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "rowVersion": [
+            "Invalid input: expected number, received string"
+          ],
+          "lotAllocations": [
+            "Invalid input: expected array, received null"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "rowVersion"
+          ],
+          "message": "Invalid input: expected number, received string"
+        },
+        {
+          "path": [
+            "lotAllocations"
+          ],
+          "message": "Invalid input: expected array, received null"
+        }
+      ]
+    },
+    {
+      "body": {
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000002",
+        "quantity": " 2.50 ",
+        "action": "send",
+        "orderId": "a0000000-0000-4000-8000-000000000001",
+        "rowVersion": 1,
+        "lotAllocations": [
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          }
+        ]
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "lotAllocations": [
+            "Too big: expected array to have <=300 items"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "lotAllocations"
+          ],
+          "message": "Too big: expected array to have <=300 items"
+        }
+      ]
+    },
+    {
+      "body": {
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000002",
+        "quantity": " 2.50 ",
+        "action": "send",
+        "orderId": "a0000000-0000-4000-8000-000000000001",
+        "rowVersion": 1,
+        "lotAllocations": [
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "UP",
+            "quantity": "-1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01"
+            }
+          }
+        ]
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "lotAllocations": [
+            "Invalid option: expected one of \"IN\"|\"OUT\"",
+            "Invalid string: must match pattern /^\\d{1,18}(\\.\\d{1,6})?$/",
+            "Invalid input"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "lotAllocations",
+            0,
+            "direction"
+          ],
+          "message": "Invalid option: expected one of \"IN\"|\"OUT\""
+        },
+        {
+          "path": [
+            "lotAllocations",
+            0,
+            "quantity"
+          ],
+          "message": "Invalid string: must match pattern /^\\d{1,18}(\\.\\d{1,6})?$/"
+        },
+        {
+          "path": [
+            "lotAllocations",
+            0,
+            "quantity"
+          ],
+          "message": "Invalid input"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "receive",
+        "quantity": 1
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "orgId": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "requestId": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "quantity": [
+            "Invalid input: expected string, received number"
+          ],
+          "orderId": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "rowVersion": [
+            "Invalid input: expected number, received undefined"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "orgId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "requestId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "quantity"
+          ],
+          "message": "Invalid input: expected string, received number"
+        },
+        {
+          "path": [
+            "orderId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "rowVersion"
+          ],
+          "message": "Invalid input: expected number, received undefined"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "query": "",
+      "ok": {
+        "page": 1
+      }
+    },
+    {
+      "query": "orgId=a0000000-0000-4000-8000-000000000001",
+      "ok": {
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "page": 1
+      }
+    },
+    {
+      "query": "orgId=x",
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "orgId": [
+            "Invalid UUID"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "orgId"
+          ],
+          "message": "Invalid UUID"
+        }
+      ]
+    },
+    {
+      "query": "orgId=",
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "orgId": [
+            "Invalid UUID"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "orgId"
+          ],
+          "message": "Invalid UUID"
+        }
+      ]
+    },
+    {
+      "query": "page=2",
+      "ok": {
+        "page": 2
+      }
+    },
+    {
+      "query": "page=",
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "page": [
+            "Too small: expected number to be >=1"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "page"
+          ],
+          "message": "Too small: expected number to be >=1"
+        }
+      ]
+    },
+    {
+      "query": "page=0",
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "page": [
+            "Too small: expected number to be >=1"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "page"
+          ],
+          "message": "Too small: expected number to be >=1"
+        }
+      ]
+    },
+    {
+      "query": "page=10001",
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "page": [
+            "Too big: expected number to be <=10000"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "page"
+          ],
+          "message": "Too big: expected number to be <=10000"
+        }
+      ]
+    },
+    {
+      "query": "page=1.5",
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "page": [
+            "Invalid input: expected int, received number"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "page"
+          ],
+          "message": "Invalid input: expected int, received number"
+        }
+      ]
+    },
+    {
+      "query": "page=abc",
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "page": [
+            "Invalid input: expected number, received NaN"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "page"
+          ],
+          "message": "Invalid input: expected number, received NaN"
+        }
+      ]
+    },
+    {
+      "query": "page=+3+",
+      "ok": {
+        "page": 3
+      }
+    },
+    {
+      "query": "page=0x10",
+      "ok": {
+        "page": 16
+      }
+    },
+    {
+      "query": "page=1e3",
+      "ok": {
+        "page": 1000
+      }
+    },
+    {
+      "query": "orgId=A0000000-0000-4000-8000-000000000001&page=2&extra=1",
+      "ok": {
+        "orgId": "A0000000-0000-4000-8000-000000000001",
+        "page": 2
+      }
+    }
+  ]
+}

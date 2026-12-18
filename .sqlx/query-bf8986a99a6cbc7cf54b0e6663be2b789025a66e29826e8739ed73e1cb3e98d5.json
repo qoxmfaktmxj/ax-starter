@@ -1,0 +1,89 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id,number,supplier_id,source_id,custody_id,target_id,row_version,\n                          product AS \"product: Json<SubcontractItem>\",\n                          materials AS \"materials: Json<Vec<StoredMaterial>>\",\n                          quantity::text AS \"quantity!\",sent::text AS \"sent!\",received::text AS \"received!\"\n                   FROM subcontract_orders WHERE org_id=$1 AND id=$2 FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "supplier_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "source_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "custody_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "target_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "product: Json<SubcontractItem>",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 8,
+        "name": "materials: Json<Vec<StoredMaterial>>",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 9,
+        "name": "quantity!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "sent!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "received!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "bf8986a99a6cbc7cf54b0e6663be2b789025a66e29826e8739ed73e1cb3e98d5"
+}

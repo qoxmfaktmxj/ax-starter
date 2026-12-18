@@ -1700,6 +1700,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/subcontract": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["subcontractWorkspace"];
+    put?: never;
+    post: operations["subcontractExecute"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/training": {
     parameters: {
       query?: never;
@@ -4979,6 +4995,14 @@ export interface components {
       /** Format: uuid */
       sourceLineId: string;
     };
+    OrderMaterial: {
+      custody: string;
+      /** Format: uuid */
+      itemId: string;
+      label: string;
+      perUnit: string;
+      unit: string;
+    };
     OrderSource: {
       /** Format: uuid */
       id: string;
@@ -7154,6 +7178,23 @@ export interface components {
       /** Format: int32 */
       rowVersion: number;
     };
+    ScBom: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      product: string;
+    };
+    ScMaster: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    ScOrganization: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
     SeveranceAction:
       | {
           /** @enum {string} */
@@ -7391,6 +7432,86 @@ export interface components {
     };
     /** @enum {string} */
     Status: "ADD" | "EXISTS" | "CONFLICT" | "BLOCKED" | "STALE";
+    /** @description OpenAPI 전용 본문 설명. 실제 판정은 [`SubcontractCommand::parse`]가 한다. */
+    SubcontractCommandBody: {
+      action: string;
+      /** Format: uuid */
+      bomId?: string;
+      lotAllocations?: components["schemas"]["LotAllocation"][];
+      /** Format: uuid */
+      orderId?: string;
+      /** Format: uuid */
+      orgId: string;
+      quantity: string;
+      /** Format: uuid */
+      requestId: string;
+      /** Format: int64 */
+      rowVersion?: number;
+      /** Format: uuid */
+      sourceId?: string;
+      /** Format: uuid */
+      supplierId?: string;
+      /** Format: uuid */
+      targetId?: string;
+    };
+    SubcontractItem: {
+      /** Format: uuid */
+      itemId: string;
+      label: string;
+      unit: string;
+    };
+    SubcontractMovement: {
+      date: string;
+      /** Format: uuid */
+      entryId: string;
+      /** Format: uuid */
+      id: string;
+      kind: string;
+      quantity: string;
+    };
+    SubcontractOrder: {
+      bom: string;
+      custody: string;
+      /** Format: uuid */
+      custodyId: string;
+      /** Format: uuid */
+      id: string;
+      materials: components["schemas"]["OrderMaterial"][];
+      movements: components["schemas"]["SubcontractMovement"][];
+      number: string;
+      outstanding: string;
+      product: components["schemas"]["SubcontractItem"];
+      quantity: string;
+      receivable: string;
+      received: string;
+      /** Format: int32 */
+      rowVersion: number;
+      sent: string;
+      source: string;
+      /** Format: uuid */
+      sourceId: string;
+      status: string;
+      supplier: string;
+      target: string;
+      /** Format: uuid */
+      targetId: string;
+      unsent: string;
+    };
+    SubcontractResult: {
+      /** Format: uuid */
+      id: string;
+      number: string;
+    };
+    SubcontractWorkspace: {
+      boms: components["schemas"]["ScBom"][];
+      hasNext: boolean;
+      orders: components["schemas"]["SubcontractOrder"][];
+      /** Format: uuid */
+      orgId?: string | null;
+      organizations: components["schemas"]["ScOrganization"][];
+      suppliers: components["schemas"]["ScMaster"][];
+      warehouses: components["schemas"]["ScMaster"][];
+    };
     TaxInvoiceBuyer: {
       address: string;
       name: string;
@@ -18099,6 +18220,155 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["SeveranceChangeResult"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  subcontractWorkspace: {
+    parameters: {
+      query?: {
+        orgId?: string;
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SubcontractWorkspace"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  subcontractExecute: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SubcontractCommandBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SubcontractResult"];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
         };
       };
       401: {

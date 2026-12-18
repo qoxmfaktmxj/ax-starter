@@ -173,6 +173,7 @@ import { salesCommand } from "../../packages/contracts/sales";
 import { salesTaxInvoiceCommand } from "../../packages/contracts/sales-tax-invoice";
 import { planningCommand } from "../../packages/contracts/manufacturing-planning";
 import { nonconformanceCommand } from "../../packages/contracts/nonconformance";
+import { subcontractCommand } from "../../packages/contracts/subcontract";
 import { inventoryLotCommand } from "../../packages/contracts/inventory-lot";
 import upstreams from "./upstreams.json";
 
@@ -7903,6 +7904,227 @@ describe("부적합 요청 ID 인계", () => {
       async () => {
         for (let i = 0; i < ROUNDS; i++)
           expect(await runNc(action, "rust", false)).toEqual(baseline);
+      },
+      120000,
+    );
+  }
+});
+
+describe("외주 요청 ID 인계", () => {
+  const SC_PATH = "/api/subcontract";
+  const orgId = randomUUID();
+  const employeeId = randomUUID();
+  const supplierId = randomUUID();
+  const code = "SCH" + orgId.slice(0, 6).toUpperCase();
+  let scActor: FactoryUser;
+  let bomId: string, sourceId: string, targetId: string;
+
+  async function mfgNext(body: object) {
+    return executeManufacturing(api.via("next", scActor.client), {
+      ...body,
+      orgId,
+      requestId: randomUUID(),
+    });
+  }
+  async function scNext(body: object) {
+    const res = await api
+      .via("next", scActor.client)
+      .request("POST", SC_PATH, { ...body, orgId, requestId: randomUUID() });
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    return z
+      .object({ id: z.uuid(), number: z.string() })
+      .strict()
+      .parse(res.body);
+  }
+
+  beforeAll(async () => {
+    const occupied = await db.query(
+      `select 'org' from organizations where id=$1 or code=$3
+       union all select 'emp' from employees where id=$2
+       union all select 'sup' from purchase_suppliers where id=$4 or code='SCH82-SUP'`,
+      [orgId, employeeId, code, supplierId],
+    );
+    expect(occupied.rows, "외주 인계 시험 키 충돌").toEqual([]);
+    await db.query(
+      "insert into organizations(id,code,name) values($1,$2,'외주 인계 조직')",
+      [orgId, code],
+    );
+    await db.query(
+      "insert into employees(id,org_id,employee_no,name,hire_date) values($1,$2,$3,'외주 인계 담당','2025-01-01')",
+      [employeeId, orgId, code],
+    );
+    await db.query(
+      "insert into purchase_suppliers(id,code,name) values($1,'SCH82-SUP','외주 인계 공급사')",
+      [supplierId],
+    );
+    scActor = await handoffPayrollUser(
+      "api-sch82-manager",
+      "PRODUCTION_MANAGER",
+      "ORG",
+      orgId,
+      employeeId,
+    );
+    const raw = (
+      await mfgNext({
+        action: "item",
+        code: "SCH-M",
+        name: "인계 소재",
+        unit: "EA",
+      })
+    ).id;
+    const product = (
+      await mfgNext({
+        action: "item",
+        code: "SCH-FG",
+        name: "인계 완제",
+        unit: "EA",
+      })
+    ).id;
+    sourceId = (
+      await mfgNext({
+        action: "warehouse",
+        code: "SCH-S",
+        name: "인계 소재 창고",
+      })
+    ).id;
+    targetId = (
+      await mfgNext({
+        action: "warehouse",
+        code: "SCH-T",
+        name: "인계 완제 창고",
+      })
+    ).id;
+    await mfgNext({
+      action: "movement",
+      kind: "RECEIPT",
+      itemId: raw,
+      targetId: sourceId,
+      quantity: "1000",
+    });
+    bomId = (
+      await mfgNext({
+        action: "bom",
+        code: "SCH-B",
+        productId: product,
+        materials: [{ itemId: raw, quantity: "1" }],
+      })
+    ).id;
+  });
+
+  afterAll(async () => {
+    const orders = "select id from subcontract_orders where org_id=$1";
+    await db.query(
+      `delete from subcontract_operations where order_id in (${orders})`,
+      [orgId],
+    );
+    await db.query("delete from subcontract_orders where org_id=$1", [orgId]);
+    const entries = "select id from stock_entries where org_id=$1";
+    await db.query(
+      `delete from stock_movements where entry_id in (${entries})`,
+      [orgId],
+    );
+    await db.query("delete from stock_entries where org_id=$1", [orgId]);
+    await db.query("delete from manufacturing_boms where org_id=$1", [orgId]);
+    await db.query("delete from manufacturing_items where org_id=$1", [orgId]);
+    await db.query("delete from manufacturing_warehouses where org_id=$1", [
+      orgId,
+    ]);
+    await db.query("delete from command_results where actor_id=$1", [
+      scActor.actorId,
+    ]);
+    await db.query("delete from app_users where id=$1", [scActor.actorId]);
+    await db.query("delete from employees where id=$1", [employeeId]);
+    await db.query("delete from purchase_suppliers where id=$1", [supplierId]);
+    await db.query("delete from organizations where id=$1", [orgId]);
+    // 로그인 계정은 이 파일의 공통 afterAll에서 api.cleanup()으로 정리한다.
+  });
+
+  type ScAction = "order" | "send" | "receive";
+  const orderBody = () => ({
+    action: "order",
+    quantity: "2",
+    supplierId,
+    bomId,
+    sourceId,
+    targetId,
+  });
+
+  // 지급과 입고는 실행마다 Next로 새 발주(입고는 지급까지)를 만든다.
+  async function prepare(action: ScAction, requestId: string) {
+    const base = { orgId, requestId };
+    if (action === "order") {
+      const body = subcontractCommand.parse({ ...base, ...orderBody() });
+      return { body, changed: { ...body, quantity: "3" } };
+    }
+    const { id: orderId } = await scNext(orderBody());
+    let rowVersion = 1;
+    if (action === "receive") {
+      await scNext({ action: "send", orderId, rowVersion, quantity: "2" });
+      rowVersion = 2;
+    }
+    const body = subcontractCommand.parse({
+      ...base,
+      action,
+      orderId,
+      rowVersion,
+      quantity: "1",
+    });
+    return { body, changed: { ...body, quantity: "2" } };
+  }
+
+  async function effects(operation: string) {
+    const { rows } = await db.query(
+      `select
+         (select count(*) from subcontract_orders where org_id=$1)::int as orders,
+         (select count(*) from subcontract_operations o join subcontract_orders s on s.id=o.order_id where s.org_id=$1)::int as operations,
+         (select count(*) from stock_entries where org_id=$1)::int as entries,
+         (select count(*) from command_results where actor_id=$2 and operation=$3)::int as commands,
+         (select count(*) from audit_events where actor_id=$2 and action=$3 and outcome='SUCCESS')::int as audits`,
+      [orgId, scActor.actorId, operation],
+    );
+    return rows[0] as Record<string, number>;
+  }
+
+  async function runSc(action: ScAction, side: Side, sequential: boolean) {
+    const requestId = sequential
+      ? "A" + randomUUID().slice(1).toUpperCase()
+      : randomUUID();
+    const operation = "subcontract." + action;
+    const { body, changed } = await prepare(action, requestId);
+    const before = await effects(operation);
+    const post = (to: Side, input: unknown) =>
+      api.via(to, scActor.client).request("POST", SC_PATH, input);
+    const first = post("next", body);
+    if (sequential) await first;
+    const [a, b] = await Promise.all([first, post(side, body)]);
+    expect(a.status, JSON.stringify(a.body)).toBe(200);
+    expect(orgOutcome(b)).toEqual(orgOutcome(a));
+    if (sequential) {
+      expect(orgOutcome(await post(side, changed))).toEqual({
+        status: 409,
+        body: commandReused,
+      });
+    }
+    return delta(before, await effects(operation));
+  }
+
+  for (const action of ["order", "send", "receive"] as const) {
+    let baseline: Record<string, number>;
+    it(`Next 단독 subcontract.${action} 명령 해시와 단일 업무 효과`, async () => {
+      baseline = await runSc(action, "next", false);
+      expect(baseline).toMatchObject({ commands: 1, audits: 1 });
+    });
+    it.skipIf(!onRust(SC_PATH))(
+      `Next 대문자 요청 ID를 Rust로 인계하는 subcontract.${action}`,
+      async () => {
+        expect(await runSc(action, "rust", true)).toEqual(baseline);
+      },
+    );
+    it.skipIf(!onRust(SC_PATH))(
+      `Next와 Rust 인계 subcontract.${action} 동시 요청 ${ROUNDS}회`,
+      async () => {
+        for (let i = 0; i < ROUNDS; i++)
+          expect(await runSc(action, "rust", false)).toEqual(baseline);
       },
       120000,
     );

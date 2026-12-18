@@ -2015,3 +2015,15 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 전환 상태 `pnpm e2e tests/e2e/nonconformance.spec.ts tests/e2e/manufacturing-planning.spec.ts tests/e2e/lot-trace.spec.ts` Chromium 4건 통과. 격리 DB 지정 `cargo test --workspace --locked --no-fail-fast` 96개 묶음 513건 통과.
 - `pnpm test` 170개 파일 1,241건, `pnpm check` 종료 0(tool-env와 격리 DB 지정), `node scripts/lock-inventory.mjs`, `node scripts/caddy-order.mjs` 통과.
 - ax-t86-http-56723e 라벨과 이름(컨테이너 11개, volume 2개, network 2개) 확인 후 `down --volumes --remove-orphans` 실행, 참조 없는 전용 이미지 6개 제거. 격리 SQLx DB ax-t84-sqlx-7f3a91은 Task 8.7에서 이어 쓰기 위해 유지했다.
+
+## 2026-12-18 Task 8.7 외주 이관 결과
+
+- 성공 기준: /api/subcontract(GET, POST)를 ax-ops로 옮기고 입력 오류, 해시, 응답, DB 효과, 감사가 Next와 같아야 한다. 재고 기록은 기존 post_subcontract_stock을 쓴다.
+- crates/ops/src/subcontract에 dto, service, vectors와 라우터를 추가했다. 발주(공급사, BOM, 내부 창고, 수탁 창고 생성), 지급, 입고, 30건 페이지 조회의 순서와 메시지를 packages/server/subcontract/service.ts에 맞췄다. TS처럼 조직 ID와 원천/대상 창고 ID를 원문 문자열로 비교한다. 생산 dto의 수량 검사를 quantity_field로 공개해 함께 쓴다.
+- 격리 DB에서 `cargo test -p ax-ops --lib subcontract` 2건 통과. command-vectors/subcontract.json의 subcontract.* 9건의 해시 입력이 바이트와 SHA-256까지 같다. `pnpm exec tsx scripts/subcontract-zod-vectors.ts`로 만든 crates/ops/tests/fixtures/subcontract-zod.json의 명령 20건, 조회 조건 14건 오류가 경로, 메시지, details까지 같다. `cargo sqlx prepare --workspace -- --all-targets`(새 캐시 15건), `pnpm api:generate`, `cargo clippy -p ax-ops -p ax-server --all-targets -- -D warnings` 통과.
+- HTTP 시험 tests/api/subcontract.test.ts(조회 권한과 페이지, 계약 위반, 기준정보 404, BOM 소수 자릿수, 발주/지급/입고, 버전 충돌, 수량 초과, 완료, 32건 페이지)와 command-handoff의 외주 인계 블록(order, send, receive)을 추가했다. 전용 ax-t87-http-b43330 첫 실행에서 Next와 Rust가 같은 2건이 실패했고 시험 오류였다(대문자 원천 창고가 대상 창고와 달라 발주가 생성됨). 대상 창고의 대문자 ID로 바꿨다. 외주 문서 번호(bigserial)는 실행마다 달라 tests/api/harness.ts가 subcontract_orders 순번과 확인한 뒤 기록에서만 치환하고, 시험 공급사 코드는 고정값으로 바꿨다. 이후 Next 4건, Rust 직접 4건 통과, `pnpm api:diff` 78건 일치.
+- Caddyfile @rust에 /api/subcontract를 더하고 tests/api/upstreams.json에 rust로 추가했다. 복귀/전환 파일은 output/task87에 두고 `node scripts/caddy-order.mjs output/task87/Caddyfile.rust` 통과.
+- output/task87/switch.ps1로 빈 DB에서 subcontract, inventory-valuation, manufacturing, nonconformance, command-handoff를 실행했다. Next 복귀 상태 기준선 462건(16건 건너뜀), Rust 직접 462건, Caddy 전환 후 468건(10건 건너뜀) 통과. `pnpm api:diff` 직접 비교와 전환 비교 모두 subcontract 78, inventory-valuation 43, manufacturing 154, nonconformance 63건 일치. Caddy 경유 외주 요청 68건의 upstream이 복귀 상태 next, 전환 상태 rust이고 모두 private, no-store다.
+- 전환 상태 `pnpm e2e tests/e2e/subcontract.spec.ts tests/e2e/lot-trace.spec.ts` Chromium 2건 통과. 격리 DB 지정 `cargo test --workspace --locked --no-fail-fast` 96개 묶음 515건 통과.
+- `pnpm test` 170개 파일 1,241건, `pnpm check` 종료 0(tool-env와 격리 DB 지정), `node scripts/lock-inventory.mjs`, `node scripts/caddy-order.mjs` 통과.
+- ax-t87-http-b43330 라벨과 이름(컨테이너 11개, volume 2개, network 2개) 확인 후 `down --volumes --remove-orphans` 실행, 참조 없는 전용 이미지 6개 제거. 격리 SQLx DB ax-t84-sqlx-7f3a91은 이후 Task에서 이어 쓰기 위해 유지했다.

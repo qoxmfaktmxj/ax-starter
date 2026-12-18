@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO manufacturing_warehouses(org_id,code,name,custody_supplier_id)\n                   VALUES($1,$2,$3,$4) ON CONFLICT (org_id,custody_supplier_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ba882d51218b8d5dae6e658555e0152af3c42b0c100285348052515034b0833e"
+}

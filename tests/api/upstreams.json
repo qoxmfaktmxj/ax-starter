@@ -77,6 +77,7 @@
     "/api/manufacturing/plans": "rust",
     "/api/manufacturing/lots": "rust",
     "/api/manufacturing/nonconformances": "rust",
+    "/api/subcontract": "rust",
     "/api/purchase-returns": "rust",
     "/api/purchase-rfqs": "rust",
     "/api/sales": "rust",

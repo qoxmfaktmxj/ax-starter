@@ -3,6 +3,7 @@
 mod maintenance;
 pub mod manufacturing;
 mod projects;
+mod subcontract;
 
 use std::sync::Arc;
 
@@ -21,4 +22,5 @@ where
     projects::router()
         .merge(maintenance::router())
         .merge(manufacturing::router())
+        .merge(subcontract::router())
 }

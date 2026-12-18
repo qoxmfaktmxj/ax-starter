@@ -24,7 +24,7 @@ mod stock;
 pub use ax_finance::valuation::{ReceiptValuation, StockEntryRef, ValuationLeg};
 pub use dto::{
     CheckKind, InspectionReading, LotAllocation, LotMetadata, Material, Operation, QualityCheck,
-    allocation, list,
+    allocation, list, quantity as quantity_field,
 };
 pub use orders::{NewWorkOrder, create_work_order};
 pub use quality::{InspectionFinding, evaluate_checks};

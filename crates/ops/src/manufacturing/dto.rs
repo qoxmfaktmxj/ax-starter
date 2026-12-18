@@ -155,7 +155,7 @@ fn decimal(
     Some(text.to_owned())
 }
 
-pub(super) fn quantity(f: &mut Fields<'_>, lot: bool) -> Option<String> {
+pub fn quantity(f: &mut Fields<'_>, lot: bool) -> Option<String> {
     let (max, pattern) = if lot {
         (18, r"/^\d{1,18}(\.\d{1,6})?$/")
     } else {

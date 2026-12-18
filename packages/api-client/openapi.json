@@ -11056,6 +11056,173 @@
         "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
     },
+    "/api/subcontract": {
+      "get": {
+        "tags": ["subcontract"],
+        "operationId": "subcontractWorkspace",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "maximum": 10000,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubcontractWorkspace"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["subcontract"],
+        "operationId": "subcontractExecute",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubcontractCommandBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SubcontractResult" }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/training": {
       "get": {
         "tags": ["training"],
@@ -17445,6 +17612,17 @@
         },
         "additionalProperties": false
       },
+      "OrderMaterial": {
+        "type": "object",
+        "required": ["itemId", "label", "unit", "perUnit", "custody"],
+        "properties": {
+          "custody": { "type": "string" },
+          "itemId": { "type": "string", "format": "uuid" },
+          "label": { "type": "string" },
+          "perUnit": { "type": "string" },
+          "unit": { "type": "string" }
+        }
+      },
       "OrderSource": {
         "type": "object",
         "required": [
@@ -21623,6 +21801,32 @@
           "rowVersion": { "type": "integer", "format": "int32" }
         }
       },
+      "ScBom": {
+        "type": "object",
+        "required": ["id", "code", "product"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "product": { "type": "string" }
+        }
+      },
+      "ScMaster": {
+        "type": "object",
+        "required": ["id", "code", "name"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "ScOrganization": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
       "SeveranceAction": {
         "oneOf": [
           {
@@ -22134,6 +22338,152 @@
       "Status": {
         "type": "string",
         "enum": ["ADD", "EXISTS", "CONFLICT", "BLOCKED", "STALE"]
+      },
+      "SubcontractCommandBody": {
+        "type": "object",
+        "description": "OpenAPI 전용 본문 설명. 실제 판정은 [`SubcontractCommand::parse`]가 한다.",
+        "required": ["action", "orgId", "requestId", "quantity"],
+        "properties": {
+          "action": { "type": "string", "pattern": "^(order|send|receive)$" },
+          "bomId": { "type": "string", "format": "uuid" },
+          "lotAllocations": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LotAllocation" },
+            "maxItems": 300
+          },
+          "orderId": { "type": "string", "format": "uuid" },
+          "orgId": { "type": "string", "format": "uuid" },
+          "quantity": {
+            "type": "string",
+            "pattern": "^\\d{1,12}(\\.\\d{1,6})?$"
+          },
+          "requestId": { "type": "string", "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int64", "minimum": 1 },
+          "sourceId": { "type": "string", "format": "uuid" },
+          "supplierId": { "type": "string", "format": "uuid" },
+          "targetId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "SubcontractItem": {
+        "type": "object",
+        "required": ["itemId", "label", "unit"],
+        "properties": {
+          "itemId": { "type": "string", "format": "uuid" },
+          "label": { "type": "string" },
+          "unit": { "type": "string" }
+        }
+      },
+      "SubcontractMovement": {
+        "type": "object",
+        "required": ["id", "entryId", "kind", "quantity", "date"],
+        "properties": {
+          "date": { "type": "string" },
+          "entryId": { "type": "string", "format": "uuid" },
+          "id": { "type": "string", "format": "uuid" },
+          "kind": { "type": "string", "pattern": "^(send|receive)$" },
+          "quantity": { "type": "string" }
+        }
+      },
+      "SubcontractOrder": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "supplier",
+          "bom",
+          "source",
+          "custody",
+          "target",
+          "sourceId",
+          "custodyId",
+          "targetId",
+          "product",
+          "materials",
+          "quantity",
+          "sent",
+          "received",
+          "unsent",
+          "outstanding",
+          "receivable",
+          "rowVersion",
+          "status",
+          "movements"
+        ],
+        "properties": {
+          "bom": { "type": "string" },
+          "custody": { "type": "string" },
+          "custodyId": { "type": "string", "format": "uuid" },
+          "id": { "type": "string", "format": "uuid" },
+          "materials": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OrderMaterial" }
+          },
+          "movements": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SubcontractMovement" }
+          },
+          "number": { "type": "string" },
+          "outstanding": { "type": "string" },
+          "product": { "$ref": "#/components/schemas/SubcontractItem" },
+          "quantity": { "type": "string" },
+          "receivable": { "type": "string" },
+          "received": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "sent": { "type": "string" },
+          "source": { "type": "string" },
+          "sourceId": { "type": "string", "format": "uuid" },
+          "status": {
+            "type": "string",
+            "pattern": "^(OPEN|IN_PROGRESS|COMPLETE)$"
+          },
+          "supplier": { "type": "string" },
+          "target": { "type": "string" },
+          "targetId": { "type": "string", "format": "uuid" },
+          "unsent": { "type": "string" }
+        }
+      },
+      "SubcontractResult": {
+        "type": "object",
+        "required": ["id", "number"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "number": { "type": "string" }
+        }
+      },
+      "SubcontractWorkspace": {
+        "type": "object",
+        "required": [
+          "organizations",
+          "suppliers",
+          "warehouses",
+          "boms",
+          "orders",
+          "hasNext"
+        ],
+        "properties": {
+          "boms": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ScBom" }
+          },
+          "hasNext": { "type": "boolean" },
+          "orders": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SubcontractOrder" }
+          },
+          "orgId": { "type": ["string", "null"], "format": "uuid" },
+          "organizations": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ScOrganization" }
+          },
+          "suppliers": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ScMaster" }
+          },
+          "warehouses": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ScMaster" }
+          }
+        }
       },
       "TaxInvoiceBuyer": {
         "type": "object",

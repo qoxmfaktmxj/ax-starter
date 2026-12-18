@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT b.id,b.code,i.name AS product FROM manufacturing_boms b\n           JOIN manufacturing_items i ON b.product_id=i.id WHERE b.org_id=$1 ORDER BY b.code",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "product",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "4a3e26f4f9b7717f3300b839a87a8e9cc39bf90402df467fee48e5e886f3e6f3"
+}
