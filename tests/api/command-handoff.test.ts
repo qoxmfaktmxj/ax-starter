@@ -172,6 +172,7 @@ import {
 import { salesCommand } from "../../packages/contracts/sales";
 import { salesTaxInvoiceCommand } from "../../packages/contracts/sales-tax-invoice";
 import { planningCommand } from "../../packages/contracts/manufacturing-planning";
+import { nonconformanceCommand } from "../../packages/contracts/nonconformance";
 import { inventoryLotCommand } from "../../packages/contracts/inventory-lot";
 import upstreams from "./upstreams.json";
 
@@ -7594,4 +7595,316 @@ describe("생산계획과 로트 요청 ID 인계", () => {
     },
     120000,
   );
+});
+
+describe("부적합 요청 ID 인계", () => {
+  const NC_PATH = "/api/manufacturing/nonconformances";
+  const orgId = randomUUID();
+  const employeeId = randomUUID();
+  const code = "NCH" + orgId.slice(0, 6).toUpperCase();
+  let ncActor: FactoryUser;
+  let raw: string,
+    source: string,
+    target: string,
+    quarantine: string,
+    standardId: string,
+    inspectionId: string;
+  let seq = 0;
+
+  async function mfgNext(body: object) {
+    return executeManufacturing(api.via("next", ncActor.client), {
+      ...body,
+      orgId,
+      requestId: randomUUID(),
+    });
+  }
+  async function ncNext(body: object) {
+    const res = await api
+      .via("next", ncActor.client)
+      .request("POST", NC_PATH, { ...body, orgId, requestId: randomUUID() });
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    return z.object({ id: z.uuid() }).passthrough().parse(res.body);
+  }
+
+  beforeAll(async () => {
+    const occupied = await db.query(
+      `select 'org' from organizations where id=$1 or code=$3
+       union all select 'emp' from employees where id=$2`,
+      [orgId, employeeId, code],
+    );
+    expect(occupied.rows, "부적합 인계 시험 키 충돌").toEqual([]);
+    await db.query(
+      "insert into organizations(id,code,name) values($1,$2,'부적합 인계 조직')",
+      [orgId, code],
+    );
+    await db.query(
+      "insert into employees(id,org_id,employee_no,name,hire_date) values($1,$2,$3,'부적합 인계 담당','2025-01-01')",
+      [employeeId, orgId, code],
+    );
+    ncActor = await handoffPayrollUser(
+      "api-nch82-manager",
+      "PRODUCTION_MANAGER",
+      "ORG",
+      orgId,
+      employeeId,
+    );
+    raw = (
+      await mfgNext({
+        action: "item",
+        code: "NCH-M",
+        name: "인계 소재",
+        unit: "EA",
+      })
+    ).id;
+    const product = (
+      await mfgNext({
+        action: "item",
+        code: "NCH-FG",
+        name: "인계 완제",
+        unit: "EA",
+      })
+    ).id;
+    source = (
+      await mfgNext({
+        action: "warehouse",
+        code: "NCH-S",
+        name: "인계 소재 창고",
+      })
+    ).id;
+    target = (
+      await mfgNext({
+        action: "warehouse",
+        code: "NCH-T",
+        name: "인계 완제 창고",
+      })
+    ).id;
+    quarantine = (
+      await mfgNext({
+        action: "warehouse",
+        code: "NCH-Q",
+        name: "인계 격리 창고",
+        quarantine: true,
+      })
+    ).id;
+    await mfgNext({
+      action: "movement",
+      kind: "RECEIPT",
+      itemId: raw,
+      targetId: source,
+      quantity: "300",
+    });
+    const bom = await mfgNext({
+      action: "bom",
+      code: "NCH-B",
+      productId: product,
+      materials: [{ itemId: raw, quantity: "1" }],
+    });
+    const order = await mfgNext({
+      action: "workOrder",
+      code: "NCH-WO",
+      bomId: bom.id,
+      sourceId: source,
+      targetId: target,
+      quantity: "200",
+    });
+    const production = await mfgNext({
+      action: "production",
+      orderId: order.id,
+      quantity: "200",
+      rowVersion: 1,
+    });
+    standardId = (
+      await mfgNext({
+        action: "qualityStandard",
+        code: "NCH-QC",
+        itemId: product,
+        checks: [{ code: "V", name: "외관", kind: "VISUAL" }],
+      })
+    ).id;
+    inspectionId = (
+      await mfgNext({
+        action: "inspection",
+        entryId: production.id,
+        standardId,
+        readings: [{ code: "V", value: "FAIL", note: "인계 불량" }],
+      })
+    ).id;
+  });
+
+  afterAll(async () => {
+    const entries = "select id from stock_entries where org_id=$1";
+    await db.query("delete from manufacturing_dispositions where org_id=$1", [
+      orgId,
+    ]);
+    await db.query(
+      "delete from manufacturing_nonconformances where org_id=$1",
+      [orgId],
+    );
+    await db.query(
+      `delete from manufacturing_inspections where entry_id in (${entries})`,
+      [orgId],
+    );
+    await db.query(
+      `delete from stock_movements where entry_id in (${entries})`,
+      [orgId],
+    );
+    await db.query("delete from stock_entries where org_id=$1", [orgId]);
+    await db.query(
+      "delete from manufacturing_job_cards where order_id in (select id from manufacturing_orders where org_id=$1)",
+      [orgId],
+    );
+    await db.query("delete from manufacturing_orders where org_id=$1", [orgId]);
+    await db.query(
+      "delete from manufacturing_quality_standards where org_id=$1",
+      [orgId],
+    );
+    await db.query("delete from manufacturing_boms where org_id=$1", [orgId]);
+    await db.query("delete from manufacturing_items where org_id=$1", [orgId]);
+    await db.query("delete from manufacturing_warehouses where org_id=$1", [
+      orgId,
+    ]);
+    await db.query("delete from command_results where actor_id=$1", [
+      ncActor.actorId,
+    ]);
+    await db.query("delete from app_users where id=$1", [ncActor.actorId]);
+    await db.query("delete from employees where id=$1", [employeeId]);
+    await db.query("delete from organizations where id=$1", [orgId]);
+    // 로그인 계정은 이 파일의 공통 afterAll에서 api.cleanup()으로 정리한다.
+  });
+
+  type NcAction = "create" | "rework" | "reinspect" | "scrap" | "release";
+
+  // 처리 명령은 실행마다 Next로 새 격리 수량을 만들고, 재검사는 재작업까지 준비한다.
+  async function prepare(action: NcAction, requestId: string) {
+    const base = { orgId, requestId };
+    const held = {
+      action: "create",
+      inspectionId,
+      warehouseId: target,
+      quarantineWarehouseId: quarantine,
+      quantity: "1",
+    };
+    if (action === "create") {
+      const body = nonconformanceCommand.parse({
+        ...base,
+        ...held,
+        code: "NCH-C-" + ++seq,
+        reason: "인계 격리",
+      });
+      return { body, changed: { ...body, reason: "변경 격리" } };
+    }
+    const { id: nonconformanceId } = await ncNext({
+      ...held,
+      code: "NCH-H-" + ++seq,
+      reason: "인계 준비",
+    });
+    const disposition = {
+      ...base,
+      nonconformanceId,
+      rowVersion: 1,
+      quantity: "1",
+    };
+    if (action === "reinspect") {
+      const { id: dispositionId } = await ncNext({
+        action: "rework",
+        nonconformanceId,
+        rowVersion: 1,
+        quantity: "1",
+        reason: "인계 재작업",
+        code: "NCH-RW-" + ++seq,
+        components: [],
+      });
+      const body = nonconformanceCommand.parse({
+        ...base,
+        action: "reinspect",
+        dispositionId,
+        rowVersion: 1,
+        standardId,
+        readings: [{ code: "V", value: "PASS", note: "" }],
+      });
+      return {
+        body,
+        changed: {
+          ...body,
+          readings: [{ code: "V", value: "FAIL", note: "변경" }],
+        },
+      };
+    }
+    const body = nonconformanceCommand.parse(
+      action === "rework"
+        ? {
+            ...disposition,
+            action,
+            reason: "인계 재작업",
+            code: "NCH-RW-" + ++seq,
+            components: [],
+          }
+        : { ...disposition, action, reason: "인계 " + action },
+    );
+    return { body, changed: { ...body, reason: "변경 처리" } };
+  }
+
+  async function effects(operation: string) {
+    const { rows } = await db.query(
+      `select
+         (select count(*) from manufacturing_nonconformances where org_id=$1)::int as nonconformances,
+         (select count(*) from manufacturing_dispositions where org_id=$1)::int as dispositions,
+         (select count(*) from stock_entries where org_id=$1)::int as entries,
+         (select count(*) from command_results where actor_id=$2 and operation=$3)::int as commands,
+         (select count(*) from audit_events where actor_id=$2 and action=$3 and outcome='SUCCESS')::int as audits`,
+      [orgId, ncActor.actorId, operation],
+    );
+    return rows[0] as Record<string, number>;
+  }
+
+  async function runNc(action: NcAction, side: Side, sequential: boolean) {
+    const requestId = sequential
+      ? "A" + randomUUID().slice(1).toUpperCase()
+      : randomUUID();
+    const operation = "manufacturing.nonconformance." + action;
+    const { body, changed } = await prepare(action, requestId);
+    const before = await effects(operation);
+    const post = (to: Side, input: unknown) =>
+      api.via(to, ncActor.client).request("POST", NC_PATH, input);
+    const first = post("next", body);
+    if (sequential) await first;
+    const [a, b] = await Promise.all([first, post(side, body)]);
+    expect(a.status, JSON.stringify(a.body)).toBe(200);
+    expect(orgOutcome(b)).toEqual(orgOutcome(a));
+    if (sequential) {
+      expect(orgOutcome(await post(side, changed))).toEqual({
+        status: 409,
+        body: commandReused,
+      });
+    }
+    return delta(before, await effects(operation));
+  }
+
+  for (const action of [
+    "create",
+    "rework",
+    "reinspect",
+    "scrap",
+    "release",
+  ] as const) {
+    let baseline: Record<string, number>;
+    it(`Next 단독 manufacturing.nonconformance.${action} 명령 해시와 단일 업무 효과`, async () => {
+      baseline = await runNc(action, "next", false);
+      expect(baseline).toMatchObject({ commands: 1, audits: 1, entries: 1 });
+    });
+    it.skipIf(!onRust(NC_PATH))(
+      `Next 대문자 요청 ID를 Rust로 인계하는 manufacturing.nonconformance.${action}`,
+      async () => {
+        expect(await runNc(action, "rust", true)).toEqual(baseline);
+      },
+    );
+    it.skipIf(!onRust(NC_PATH))(
+      `Next와 Rust 인계 manufacturing.nonconformance.${action} 동시 요청 ${ROUNDS}회`,
+      async () => {
+        for (let i = 0; i < ROUNDS; i++)
+          expect(await runNc(action, "rust", false)).toEqual(baseline);
+      },
+      120000,
+    );
+  }
 });

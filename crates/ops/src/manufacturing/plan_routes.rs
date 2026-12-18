@@ -3,6 +3,8 @@
 use super::{
     lot::{self, InventoryLotWorkspace, LotOptions},
     lot_dto::{LotCommand, options_query, workspace_query},
+    nc_dto::{NonconformanceCommand, NonconformanceCommandBody},
+    nonconformance::{self, NonconformanceWorkspace},
     plan_dto::{PlanningCommand, PlanningCommandBody, org_query},
     planning::{self, PlanningRegister},
 };
@@ -31,6 +33,7 @@ where
         .routes(routes!(read_plans, execute_plan))
         .routes(routes!(read_lots, open_lot))
         .routes(routes!(read_lot_options))
+        .routes(routes!(read_nonconformances, execute_nonconformance))
 }
 
 async fn body(
@@ -146,6 +149,52 @@ async fn read_lot_options(
     let actor = context::resolve(&pool, &headers, &config).await?;
     let (org, source) = options_query(query.as_deref())?;
     lot::read_options(&pool, &actor, &org, source)
+        .await
+        .map(Json)
+}
+
+#[utoipa::path(get, path = "/api/manufacturing/nonconformances", tag = "manufacturing", operation_id = "manufacturingNonconformances",
+    security(("webSession" = []), ("desktopSession" = [])),
+    params(("orgId" = Option<String>, Query, format = Uuid)),
+    responses((status = 200, body = NonconformanceWorkspace), (status = 401, body = ApiProblem),
+        (status = 403, body = ApiProblem), (status = 422, body = ApiProblem), (status = 500, body = ApiProblem)))]
+async fn read_nonconformances(
+    State(pool): State<PgPool>,
+    State(config): State<Arc<Config>>,
+    headers: HeaderMap,
+    RawQuery(query): RawQuery,
+) -> Result<Json<NonconformanceWorkspace>, ApiProblem> {
+    let actor = context::resolve(&pool, &headers, &config).await?;
+    let org = super::nc_dto::org_query(query.as_deref())?;
+    nonconformance::read(&pool, &actor, org).await.map(Json)
+}
+
+#[derive(Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+struct NonconformanceResult {
+    id: Uuid,
+    #[schema(nullable = true)]
+    entry_id: Option<Uuid>,
+    #[schema(nullable = false)]
+    inspection_id: Option<Uuid>,
+    #[schema(nullable = true)]
+    nonconformance_id: Option<Uuid>,
+}
+
+#[utoipa::path(post, path = "/api/manufacturing/nonconformances", tag = "manufacturing", operation_id = "manufacturingNonconformanceExecute",
+    security(("webSession" = []), ("desktopSession" = [])),
+    request_body = NonconformanceCommandBody,
+    responses((status = 200, body = NonconformanceResult), (status = 400, body = ApiProblem),
+        (status = 401, body = ApiProblem), (status = 403, body = ApiProblem), (status = 404, body = ApiProblem),
+        (status = 409, body = ApiProblem), (status = 413, body = ApiProblem), (status = 422, body = ApiProblem),
+        (status = 500, body = ApiProblem)))]
+async fn execute_nonconformance(
+    State(pool): State<PgPool>,
+    State(config): State<Arc<Config>>,
+    request: Request,
+) -> Result<Json<Value>, ApiProblem> {
+    let (actor, body) = body(&pool, &config, request).await?;
+    nonconformance::execute(&pool, &actor, NonconformanceCommand::parse(&body)?)
         .await
         .map(Json)
 }

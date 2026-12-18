@@ -6083,6 +6083,156 @@
         "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
     },
+    "/api/manufacturing/nonconformances": {
+      "get": {
+        "tags": ["manufacturing"],
+        "operationId": "manufacturingNonconformances",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NonconformanceWorkspace"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["manufacturing"],
+        "operationId": "manufacturingNonconformanceExecute",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NonconformanceCommandBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NonconformanceResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/manufacturing/plans": {
       "get": {
         "tags": ["manufacturing"],
@@ -13108,6 +13258,40 @@
           "time": { "type": "string" }
         }
       },
+      "FailedInspection": {
+        "type": "object",
+        "required": [
+          "id",
+          "entryId",
+          "itemId",
+          "quantity",
+          "createdAt",
+          "remaining",
+          "lots"
+        ],
+        "properties": {
+          "createdAt": { "type": "string" },
+          "entryId": { "type": "string", "format": "uuid" },
+          "id": { "type": "string", "format": "uuid" },
+          "itemId": { "type": "string", "format": "uuid" },
+          "lots": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FailedInspectionLot" }
+          },
+          "orderId": { "type": ["string", "null"], "format": "uuid" },
+          "quantity": { "type": "string" },
+          "remaining": { "type": "string" }
+        }
+      },
+      "FailedInspectionLot": {
+        "type": "object",
+        "required": ["lotId", "quantity", "remaining"],
+        "properties": {
+          "lotId": { "type": "string", "format": "uuid" },
+          "quantity": { "type": "string" },
+          "remaining": { "type": "string" }
+        }
+      },
       "FieldGrant": {
         "type": "object",
         "required": ["read", "write", "export"],
@@ -16965,6 +17149,243 @@
           "status": { "$ref": "#/components/schemas/Status" }
         }
       },
+      "NcAccount": {
+        "type": "object",
+        "required": ["id", "code", "name"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "NcDisposition": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "quantity",
+          "reason",
+          "status",
+          "rowVersion",
+          "entryId",
+          "components",
+          "createdAt"
+        ],
+        "properties": {
+          "amount": { "type": ["string", "null"] },
+          "code": { "type": ["string", "null"] },
+          "components": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReworkComponent" }
+          },
+          "createdAt": { "type": "string" },
+          "entryId": { "type": "string", "format": "uuid" },
+          "id": { "type": "string", "format": "uuid" },
+          "inspectionId": { "type": ["string", "null"], "format": "uuid" },
+          "kind": { "type": "string", "pattern": "^(REWORK|SCRAP|RELEASE)$" },
+          "lossAccountId": { "type": ["string", "null"], "format": "uuid" },
+          "outputLotId": { "type": ["string", "null"], "format": "uuid" },
+          "quantity": { "type": "string" },
+          "reason": { "type": "string" },
+          "releaseEntryId": { "type": ["string", "null"], "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "status": {
+            "type": "string",
+            "pattern": "^(REWORKED|PASSED|FAILED|DONE)$"
+          }
+        }
+      },
+      "NcItem": {
+        "type": "object",
+        "required": ["id", "code", "name", "unit"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "unit": { "type": "string" }
+        }
+      },
+      "NcLot": {
+        "type": "object",
+        "required": ["id", "itemId", "code"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "itemId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "NcOrganization": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "NcRecord": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "inspectionId",
+          "itemId",
+          "warehouseId",
+          "quarantineWarehouseId",
+          "quantity",
+          "open",
+          "status",
+          "reason",
+          "rowVersion",
+          "createdAt",
+          "dispositions"
+        ],
+        "properties": {
+          "code": { "type": "string" },
+          "createdAt": { "type": "string" },
+          "dispositions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/NcDisposition" }
+          },
+          "id": { "type": "string", "format": "uuid" },
+          "inspectionId": { "type": "string", "format": "uuid" },
+          "itemId": { "type": "string", "format": "uuid" },
+          "lotId": { "type": ["string", "null"], "format": "uuid" },
+          "open": { "type": "string" },
+          "parentDispositionId": {
+            "type": ["string", "null"],
+            "format": "uuid"
+          },
+          "quantity": { "type": "string" },
+          "quarantineWarehouseId": { "type": "string", "format": "uuid" },
+          "reason": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "status": {
+            "type": "string",
+            "pattern": "^(OPEN|IN_REWORK|CLOSED)$"
+          },
+          "warehouseId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "NcStandard": {
+        "type": "object",
+        "required": ["id", "code", "itemId", "checks"],
+        "properties": {
+          "checks": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/QualityCheck" }
+          },
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "itemId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "NcWarehouse": {
+        "type": "object",
+        "required": ["id", "code", "name", "quarantine"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "quarantine": { "type": "boolean" }
+        }
+      },
+      "NonconformanceCommandBody": {
+        "type": "object",
+        "description": "OpenAPI 전용 본문 설명. 실제 판정은 [`NonconformanceCommand::parse`]가 한다.",
+        "required": ["action", "orgId", "requestId"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "pattern": "^(create|rework|reinspect|scrap|release)$"
+          },
+          "code": { "type": "string" },
+          "components": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReworkComponent" }
+          },
+          "dispositionId": { "type": "string", "format": "uuid" },
+          "inspectionId": { "type": "string", "format": "uuid" },
+          "lossAccountId": { "type": "string", "format": "uuid" },
+          "lotAllocations": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LotAllocation" }
+          },
+          "lotId": { "type": "string", "format": "uuid" },
+          "nonconformanceId": { "type": "string", "format": "uuid" },
+          "orgId": { "type": "string", "format": "uuid" },
+          "quantity": { "type": "string" },
+          "quarantineWarehouseId": { "type": "string", "format": "uuid" },
+          "readings": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/InspectionReading" }
+          },
+          "reason": { "type": "string" },
+          "requestId": { "type": "string", "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int64" },
+          "standardId": { "type": "string", "format": "uuid" },
+          "warehouseId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "NonconformanceResult": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "entryId": { "type": ["string", "null"], "format": "uuid" },
+          "id": { "type": "string", "format": "uuid" },
+          "inspectionId": { "type": "string", "format": "uuid" },
+          "nonconformanceId": { "type": ["string", "null"], "format": "uuid" }
+        }
+      },
+      "NonconformanceWorkspace": {
+        "type": "object",
+        "required": [
+          "organizations",
+          "valuationActive",
+          "items",
+          "warehouses",
+          "lots",
+          "standards",
+          "lossAccounts",
+          "failedInspections",
+          "nonconformances"
+        ],
+        "properties": {
+          "failedInspections": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FailedInspection" }
+          },
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/NcItem" }
+          },
+          "lossAccounts": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/NcAccount" }
+          },
+          "lots": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/NcLot" }
+          },
+          "nonconformances": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/NcRecord" }
+          },
+          "orgId": { "type": ["string", "null"], "format": "uuid" },
+          "organizations": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/NcOrganization" }
+          },
+          "standards": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/NcStandard" }
+          },
+          "valuationActive": { "type": "boolean" },
+          "warehouses": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/NcWarehouse" }
+          }
+        }
+      },
       "OpeningBalance": {
         "type": "object",
         "required": ["warehouseId", "quantity", "lot"],
@@ -20515,6 +20936,18 @@
             }
           }
         ]
+      },
+      "ReworkComponent": {
+        "type": "object",
+        "required": ["itemId", "warehouseId", "quantity"],
+        "properties": {
+          "itemId": { "type": "string", "format": "uuid" },
+          "quantity": {
+            "type": "string",
+            "pattern": "^\\d{1,12}(\\.\\d{1,6})?$"
+          },
+          "warehouseId": { "type": "string", "format": "uuid" }
+        }
       },
       "RfqChangeResult": {
         "type": "object",

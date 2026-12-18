@@ -996,6 +996,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/manufacturing/nonconformances": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["manufacturingNonconformances"];
+    put?: never;
+    post: operations["manufacturingNonconformanceExecute"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/manufacturing/plans": {
     parameters: {
       query?: never;
@@ -2744,6 +2760,26 @@ export interface components {
       dayOffset?: number;
       kind: components["schemas"]["PunchKind"];
       time: string;
+    };
+    FailedInspection: {
+      createdAt: string;
+      /** Format: uuid */
+      entryId: string;
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      itemId: string;
+      lots: components["schemas"]["FailedInspectionLot"][];
+      /** Format: uuid */
+      orderId?: string | null;
+      quantity: string;
+      remaining: string;
+    };
+    FailedInspectionLot: {
+      /** Format: uuid */
+      lotId: string;
+      quantity: string;
+      remaining: string;
     };
     FieldGrant: {
       export: boolean;
@@ -4765,6 +4801,150 @@ export interface components {
       name: string;
       status: components["schemas"]["Status"];
     };
+    NcAccount: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    NcDisposition: {
+      amount?: string | null;
+      code?: string | null;
+      components: components["schemas"]["ReworkComponent"][];
+      createdAt: string;
+      /** Format: uuid */
+      entryId: string;
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      inspectionId?: string | null;
+      kind: string;
+      /** Format: uuid */
+      lossAccountId?: string | null;
+      /** Format: uuid */
+      outputLotId?: string | null;
+      quantity: string;
+      reason: string;
+      /** Format: uuid */
+      releaseEntryId?: string | null;
+      /** Format: int32 */
+      rowVersion: number;
+      status: string;
+    };
+    NcItem: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      unit: string;
+    };
+    NcLot: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      itemId: string;
+    };
+    NcOrganization: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    NcRecord: {
+      code: string;
+      createdAt: string;
+      dispositions: components["schemas"]["NcDisposition"][];
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      inspectionId: string;
+      /** Format: uuid */
+      itemId: string;
+      /** Format: uuid */
+      lotId?: string | null;
+      open: string;
+      /** Format: uuid */
+      parentDispositionId?: string | null;
+      quantity: string;
+      /** Format: uuid */
+      quarantineWarehouseId: string;
+      reason: string;
+      /** Format: int32 */
+      rowVersion: number;
+      status: string;
+      /** Format: uuid */
+      warehouseId: string;
+    };
+    NcStandard: {
+      checks: components["schemas"]["QualityCheck"][];
+      code: string;
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      itemId: string;
+    };
+    NcWarehouse: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      quarantine: boolean;
+    };
+    /** @description OpenAPI 전용 본문 설명. 실제 판정은 [`NonconformanceCommand::parse`]가 한다. */
+    NonconformanceCommandBody: {
+      action: string;
+      code?: string;
+      components?: components["schemas"]["ReworkComponent"][];
+      /** Format: uuid */
+      dispositionId?: string;
+      /** Format: uuid */
+      inspectionId?: string;
+      /** Format: uuid */
+      lossAccountId?: string;
+      lotAllocations?: components["schemas"]["LotAllocation"][];
+      /** Format: uuid */
+      lotId?: string;
+      /** Format: uuid */
+      nonconformanceId?: string;
+      /** Format: uuid */
+      orgId: string;
+      quantity?: string;
+      /** Format: uuid */
+      quarantineWarehouseId?: string;
+      readings?: components["schemas"]["InspectionReading"][];
+      reason?: string;
+      /** Format: uuid */
+      requestId: string;
+      /** Format: int64 */
+      rowVersion?: number;
+      /** Format: uuid */
+      standardId?: string;
+      /** Format: uuid */
+      warehouseId?: string;
+    };
+    NonconformanceResult: {
+      /** Format: uuid */
+      entryId?: string | null;
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      inspectionId?: string;
+      /** Format: uuid */
+      nonconformanceId?: string | null;
+    };
+    NonconformanceWorkspace: {
+      failedInspections: components["schemas"]["FailedInspection"][];
+      items: components["schemas"]["NcItem"][];
+      lossAccounts: components["schemas"]["NcAccount"][];
+      lots: components["schemas"]["NcLot"][];
+      nonconformances: components["schemas"]["NcRecord"][];
+      /** Format: uuid */
+      orgId?: string | null;
+      organizations: components["schemas"]["NcOrganization"][];
+      standards: components["schemas"]["NcStandard"][];
+      valuationActive: boolean;
+      warehouses: components["schemas"]["NcWarehouse"][];
+    };
     OpeningBalance: {
       lot: components["schemas"]["LotMetadata"];
       quantity: string;
@@ -6636,6 +6816,13 @@ export interface components {
           /** @enum {string} */
           status: "ready";
         };
+    ReworkComponent: {
+      /** Format: uuid */
+      itemId: string;
+      quantity: string;
+      /** Format: uuid */
+      warehouseId: string;
+    };
     RfqChangeResult: {
       /** Format: uuid */
       id: string;
@@ -13387,6 +13574,146 @@ export interface operations {
         };
       };
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  manufacturingNonconformances: {
+    parameters: {
+      query?: {
+        orgId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NonconformanceWorkspace"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  manufacturingNonconformanceExecute: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NonconformanceCommandBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NonconformanceResult"];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
         headers: {
           [name: string]: unknown;
         };

@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE manufacturing_nonconformances SET allocated=$1::text::numeric,row_version=row_version+1\n         WHERE id=$2 AND row_version=$3 RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "c3d6e03f4fd0a5d092f0fc21c78a6245953ad547770507b10fb1fec862b44088"
+}

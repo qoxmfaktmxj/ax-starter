@@ -1,0 +1,83 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.id,d.code AS \"disposition_code?\",d.quantity::text AS \"quantity!\",d.status,d.row_version,\n                  d.entry_id,d.output_lot_id,n.code,n.item_id,n.warehouse_id,n.quarantine_warehouse_id\n           FROM manufacturing_dispositions d JOIN manufacturing_nonconformances n ON n.id=d.nonconformance_id\n           WHERE d.id=$1 AND d.org_id=$2 AND d.kind='REWORK'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "disposition_code?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "quantity!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "entry_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "output_lot_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 7,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "item_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 9,
+        "name": "warehouse_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 10,
+        "name": "quarantine_warehouse_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      null,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "737b7eec931b6a9a2e42b9adb2d5ac011c21f83da46bd5a4b9fe07d678c94eff"
+}

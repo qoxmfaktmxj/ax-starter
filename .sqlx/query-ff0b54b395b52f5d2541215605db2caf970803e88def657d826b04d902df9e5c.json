@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT movement_id,lot_id,quantity::text AS \"quantity!\" FROM inventory_lot_movements\n           WHERE movement_id=ANY($1) ORDER BY lot_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "movement_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "lot_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "quantity!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "ff0b54b395b52f5d2541215605db2caf970803e88def657d826b04d902df9e5c"
+}

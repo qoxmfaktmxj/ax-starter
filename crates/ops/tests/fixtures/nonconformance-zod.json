@@ -1,0 +1,943 @@
+{
+  "commands": [
+    {
+      "body": null,
+      "details": {
+        "formErrors": [
+          "Invalid input: expected object, received null"
+        ],
+        "fieldErrors": {}
+      },
+      "issues": [
+        {
+          "path": [],
+          "message": "Invalid input: expected object, received null"
+        }
+      ]
+    },
+    {
+      "body": {},
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "action": [
+            "Invalid discriminator value. Expected 'create' | 'rework' | 'reinspect' | 'scrap' | 'release'"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "action"
+          ],
+          "message": "Invalid discriminator value. Expected 'create' | 'rework' | 'reinspect' | 'scrap' | 'release'"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "close"
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "action": [
+            "Invalid discriminator value. Expected 'create' | 'rework' | 'reinspect' | 'scrap' | 'release'"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "action"
+          ],
+          "message": "Invalid discriminator value. Expected 'create' | 'rework' | 'reinspect' | 'scrap' | 'release'"
+        }
+      ]
+    },
+    {
+      "body": {
+        "action": "create"
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "orgId": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "requestId": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "code": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "inspectionId": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "warehouseId": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "quarantineWarehouseId": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "quantity": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "reason": [
+            "Invalid input: expected string, received undefined"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "orgId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "requestId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "code"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "inspectionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "warehouseId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "quarantineWarehouseId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "quantity"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "reason"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        }
+      ]
+    },
+    {
+      "body": {
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "action": "create",
+        "code": " NC-1 ",
+        "inspectionId": "a0000000-0000-4000-8000-000000000001",
+        "warehouseId": "a0000000-0000-4000-8000-000000000001",
+        "quarantineWarehouseId": "a0000000-0000-4000-8000-000000000002",
+        "quantity": "1",
+        "reason": "외관"
+      },
+      "ok": {
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "action": "create",
+        "code": "NC-1",
+        "inspectionId": "a0000000-0000-4000-8000-000000000001",
+        "warehouseId": "a0000000-0000-4000-8000-000000000001",
+        "quarantineWarehouseId": "a0000000-0000-4000-8000-000000000002",
+        "quantity": "1",
+        "reason": "외관"
+      }
+    },
+    {
+      "body": {
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "action": "create",
+        "code": " NC-1 ",
+        "inspectionId": "a0000000-0000-4000-8000-000000000001",
+        "warehouseId": "a0000000-0000-4000-8000-000000000001",
+        "quarantineWarehouseId": "a0000000-0000-4000-8000-000000000002",
+        "quantity": "1",
+        "reason": "외관",
+        "lotId": "a0000000-0000-4000-8000-000000000002",
+        "extra": 1
+      },
+      "ok": {
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "action": "create",
+        "code": "NC-1",
+        "inspectionId": "a0000000-0000-4000-8000-000000000001",
+        "lotId": "a0000000-0000-4000-8000-000000000002",
+        "warehouseId": "a0000000-0000-4000-8000-000000000001",
+        "quarantineWarehouseId": "a0000000-0000-4000-8000-000000000002",
+        "quantity": "1",
+        "reason": "외관"
+      }
+    },
+    {
+      "body": {
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "action": "create",
+        "code": "",
+        "inspectionId": "a0000000-0000-4000-8000-000000000001",
+        "warehouseId": "a0000000-0000-4000-8000-000000000001",
+        "quarantineWarehouseId": "a0000000-0000-4000-8000-000000000002",
+        "quantity": "0",
+        "reason": "",
+        "lotId": "x"
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "code": [
+            "Too small: expected string to have >=1 characters"
+          ],
+          "lotId": [
+            "Invalid UUID"
+          ],
+          "quantity": [
+            "Invalid input"
+          ],
+          "reason": [
+            "Too small: expected string to have >=1 characters"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "code"
+          ],
+          "message": "Too small: expected string to have >=1 characters"
+        },
+        {
+          "path": [
+            "lotId"
+          ],
+          "message": "Invalid UUID"
+        },
+        {
+          "path": [
+            "quantity"
+          ],
+          "message": "Invalid input"
+        },
+        {
+          "path": [
+            "reason"
+          ],
+          "message": "Too small: expected string to have >=1 characters"
+        }
+      ]
+    },
+    {
+      "body": {
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "action": "create",
+        "code": " NC-1 ",
+        "inspectionId": "a0000000-0000-4000-8000-000000000001",
+        "warehouseId": "a0000000-0000-4000-8000-000000000001",
+        "quarantineWarehouseId": "a0000000-0000-4000-8000-000000000002",
+        "quantity": "1234567890123",
+        "reason": "외관"
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "quantity": [
+            "Invalid string: must match pattern /^\\d{1,12}(\\.\\d{1,6})?$/"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "quantity"
+          ],
+          "message": "Invalid string: must match pattern /^\\d{1,12}(\\.\\d{1,6})?$/"
+        }
+      ]
+    },
+    {
+      "body": {
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "nonconformanceId": "a0000000-0000-4000-8000-000000000002",
+        "rowVersion": 1,
+        "quantity": " 2.5 ",
+        "reason": " 치수 ",
+        "action": "rework",
+        "code": "RW",
+        "components": []
+      },
+      "ok": {
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "nonconformanceId": "a0000000-0000-4000-8000-000000000002",
+        "rowVersion": 1,
+        "quantity": "2.5",
+        "reason": "치수",
+        "action": "rework",
+        "code": "RW",
+        "components": []
+      }
+    },
+    {
+      "body": {
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "nonconformanceId": "a0000000-0000-4000-8000-000000000002",
+        "rowVersion": 1,
+        "quantity": " 2.5 ",
+        "reason": " 치수 ",
+        "action": "rework",
+        "code": "RW",
+        "components": [
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "quantity": "1"
+          }
+        ],
+        "lotAllocations": [
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "OUT",
+            "quantity": "1",
+            "lotId": "a0000000-0000-4000-8000-000000000002"
+          }
+        ]
+      },
+      "ok": {
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "nonconformanceId": "a0000000-0000-4000-8000-000000000002",
+        "rowVersion": 1,
+        "quantity": "2.5",
+        "reason": "치수",
+        "action": "rework",
+        "code": "RW",
+        "components": [
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "quantity": "1"
+          }
+        ],
+        "lotAllocations": [
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "OUT",
+            "quantity": "1",
+            "lotId": "a0000000-0000-4000-8000-000000000002"
+          }
+        ]
+      }
+    },
+    {
+      "body": {
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "nonconformanceId": "a0000000-0000-4000-8000-000000000002",
+        "rowVersion": 1,
+        "quantity": " 2.5 ",
+        "reason": " 치수 ",
+        "action": "rework",
+        "code": "RW",
+        "components": [
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "quantity": "1"
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "quantity": "1"
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "quantity": "1"
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "quantity": "1"
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "quantity": "1"
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "quantity": "1"
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "quantity": "1"
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "quantity": "1"
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "quantity": "1"
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "quantity": "1"
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "quantity": "1"
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "quantity": "1"
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "quantity": "1"
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "quantity": "1"
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "quantity": "1"
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "quantity": "1"
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "quantity": "1"
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "quantity": "1"
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "quantity": "1"
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "quantity": "1"
+          },
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "quantity": "1"
+          }
+        ]
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "components": [
+            "Too big: expected array to have <=20 items"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "components"
+          ],
+          "message": "Too big: expected array to have <=20 items"
+        }
+      ]
+    },
+    {
+      "body": {
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "nonconformanceId": "a0000000-0000-4000-8000-000000000002",
+        "rowVersion": 1,
+        "quantity": " 2.5 ",
+        "reason": " 치수 ",
+        "action": "rework",
+        "components": [
+          {
+            "itemId": "x",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "quantity": "0"
+          }
+        ],
+        "lotAllocations": [
+          {
+            "itemId": "a0000000-0000-4000-8000-000000000001",
+            "warehouseId": "a0000000-0000-4000-8000-000000000002",
+            "direction": "IN",
+            "quantity": "1",
+            "newLot": {
+              "code": "L-1",
+              "manufacturedOn": "2026-01-01",
+              "expiresOn": "2025-01-01"
+            }
+          }
+        ]
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "code": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "components": [
+            "Invalid UUID",
+            "Invalid input"
+          ],
+          "lotAllocations": [
+            "유효기한은 제조일 이후여야 합니다."
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "code"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "components",
+            0,
+            "itemId"
+          ],
+          "message": "Invalid UUID"
+        },
+        {
+          "path": [
+            "components",
+            0,
+            "quantity"
+          ],
+          "message": "Invalid input"
+        },
+        {
+          "path": [
+            "lotAllocations",
+            0,
+            "newLot"
+          ],
+          "message": "유효기한은 제조일 이후여야 합니다."
+        }
+      ]
+    },
+    {
+      "body": {
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "nonconformanceId": "a0000000-0000-4000-8000-000000000002",
+        "rowVersion": 1,
+        "quantity": " 2.5 ",
+        "reason": " 치수 ",
+        "action": "rework",
+        "code": "RW",
+        "components": "x",
+        "lotAllocations": null
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "components": [
+            "Invalid input: expected array, received string"
+          ],
+          "lotAllocations": [
+            "Invalid input: expected array, received null"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "components"
+          ],
+          "message": "Invalid input: expected array, received string"
+        },
+        {
+          "path": [
+            "lotAllocations"
+          ],
+          "message": "Invalid input: expected array, received null"
+        }
+      ]
+    },
+    {
+      "body": {
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "action": "reinspect",
+        "dispositionId": "a0000000-0000-4000-8000-000000000001",
+        "rowVersion": 2,
+        "standardId": "a0000000-0000-4000-8000-000000000002",
+        "readings": [
+          {
+            "code": "A",
+            "value": "PASS",
+            "note": ""
+          }
+        ]
+      },
+      "ok": {
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "action": "reinspect",
+        "dispositionId": "a0000000-0000-4000-8000-000000000001",
+        "rowVersion": 2,
+        "standardId": "a0000000-0000-4000-8000-000000000002",
+        "readings": [
+          {
+            "code": "A",
+            "value": "PASS",
+            "note": ""
+          }
+        ]
+      }
+    },
+    {
+      "body": {
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "action": "reinspect",
+        "dispositionId": "x",
+        "rowVersion": 0,
+        "standardId": "a0000000-0000-4000-8000-000000000002",
+        "readings": []
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "dispositionId": [
+            "Invalid UUID"
+          ],
+          "rowVersion": [
+            "Too small: expected number to be >0"
+          ],
+          "readings": [
+            "Too small: expected array to have >=1 items"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "dispositionId"
+          ],
+          "message": "Invalid UUID"
+        },
+        {
+          "path": [
+            "rowVersion"
+          ],
+          "message": "Too small: expected number to be >0"
+        },
+        {
+          "path": [
+            "readings"
+          ],
+          "message": "Too small: expected array to have >=1 items"
+        }
+      ]
+    },
+    {
+      "body": {
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "action": "reinspect",
+        "dispositionId": "a0000000-0000-4000-8000-000000000001",
+        "rowVersion": 1.5,
+        "readings": [
+          {
+            "code": "",
+            "value": "",
+            "note": 1
+          }
+        ]
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "rowVersion": [
+            "Invalid input: expected int, received number"
+          ],
+          "standardId": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "readings": [
+            "Too small: expected string to have >=1 characters",
+            "Too small: expected string to have >=1 characters",
+            "Invalid input: expected string, received number"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "rowVersion"
+          ],
+          "message": "Invalid input: expected int, received number"
+        },
+        {
+          "path": [
+            "standardId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "readings",
+            0,
+            "code"
+          ],
+          "message": "Too small: expected string to have >=1 characters"
+        },
+        {
+          "path": [
+            "readings",
+            0,
+            "value"
+          ],
+          "message": "Too small: expected string to have >=1 characters"
+        },
+        {
+          "path": [
+            "readings",
+            0,
+            "note"
+          ],
+          "message": "Invalid input: expected string, received number"
+        }
+      ]
+    },
+    {
+      "body": {
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "nonconformanceId": "a0000000-0000-4000-8000-000000000002",
+        "rowVersion": 1,
+        "quantity": " 2.5 ",
+        "reason": " 치수 ",
+        "action": "scrap"
+      },
+      "ok": {
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "nonconformanceId": "a0000000-0000-4000-8000-000000000002",
+        "rowVersion": 1,
+        "quantity": "2.5",
+        "reason": "치수",
+        "action": "scrap"
+      }
+    },
+    {
+      "body": {
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "nonconformanceId": "a0000000-0000-4000-8000-000000000002",
+        "rowVersion": 1,
+        "quantity": " 2.5 ",
+        "reason": " 치수 ",
+        "action": "scrap",
+        "lossAccountId": "a0000000-0000-4000-8000-000000000002"
+      },
+      "ok": {
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "nonconformanceId": "a0000000-0000-4000-8000-000000000002",
+        "rowVersion": 1,
+        "quantity": "2.5",
+        "reason": "치수",
+        "action": "scrap",
+        "lossAccountId": "a0000000-0000-4000-8000-000000000002"
+      }
+    },
+    {
+      "body": {
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "nonconformanceId": "a0000000-0000-4000-8000-000000000002",
+        "rowVersion": "1",
+        "quantity": " 2.5 ",
+        "reason": " 치수 ",
+        "action": "scrap",
+        "lossAccountId": "x"
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "rowVersion": [
+            "Invalid input: expected number, received string"
+          ],
+          "lossAccountId": [
+            "Invalid UUID"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "rowVersion"
+          ],
+          "message": "Invalid input: expected number, received string"
+        },
+        {
+          "path": [
+            "lossAccountId"
+          ],
+          "message": "Invalid UUID"
+        }
+      ]
+    },
+    {
+      "body": {
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "nonconformanceId": "a0000000-0000-4000-8000-000000000002",
+        "rowVersion": 1,
+        "quantity": " 2.5 ",
+        "reason": " 치수 ",
+        "action": "release"
+      },
+      "ok": {
+        "orgId": "a0000000-0000-4000-8000-000000000001",
+        "requestId": "a0000000-0000-4000-8000-000000000001",
+        "nonconformanceId": "a0000000-0000-4000-8000-000000000002",
+        "rowVersion": 1,
+        "quantity": "2.5",
+        "reason": "치수",
+        "action": "release"
+      }
+    },
+    {
+      "body": {
+        "action": "release",
+        "quantity": "1"
+      },
+      "details": {
+        "formErrors": [],
+        "fieldErrors": {
+          "orgId": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "requestId": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "nonconformanceId": [
+            "Invalid input: expected string, received undefined"
+          ],
+          "rowVersion": [
+            "Invalid input: expected number, received undefined"
+          ],
+          "reason": [
+            "Invalid input: expected string, received undefined"
+          ]
+        }
+      },
+      "issues": [
+        {
+          "path": [
+            "orgId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "requestId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "nonconformanceId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "path": [
+            "rowVersion"
+          ],
+          "message": "Invalid input: expected number, received undefined"
+        },
+        {
+          "path": [
+            "reason"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "query": "",
+      "ok": null
+    },
+    {
+      "query": "orgId=a0000000-0000-4000-8000-000000000001",
+      "ok": "a0000000-0000-4000-8000-000000000001"
+    },
+    {
+      "query": "orgId=x",
+      "details": {
+        "formErrors": [
+          "Invalid UUID"
+        ],
+        "fieldErrors": {}
+      },
+      "issues": [
+        {
+          "path": [],
+          "message": "Invalid UUID"
+        }
+      ]
+    },
+    {
+      "query": "orgId=A0000000-0000-4000-8000-000000000001",
+      "ok": "A0000000-0000-4000-8000-000000000001"
+    }
+  ]
+}

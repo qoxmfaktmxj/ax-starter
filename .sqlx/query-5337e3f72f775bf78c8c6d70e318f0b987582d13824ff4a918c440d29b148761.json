@@ -1,0 +1,106 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id,nonconformance_id,kind,code,quantity::text AS \"quantity!\",reason,status,row_version,\n                  entry_id,release_entry_id,output_lot_id,inspection_id,loss_account_id,components,created_at\n           FROM manufacturing_dispositions WHERE org_id=$1 ORDER BY created_at,id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "nonconformance_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "quantity!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "reason",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 8,
+        "name": "entry_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 9,
+        "name": "release_entry_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 10,
+        "name": "output_lot_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 11,
+        "name": "inspection_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 12,
+        "name": "loss_account_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 13,
+        "name": "components",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 14,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      null,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "5337e3f72f775bf78c8c6d70e318f0b987582d13824ff4a918c440d29b148761"
+}

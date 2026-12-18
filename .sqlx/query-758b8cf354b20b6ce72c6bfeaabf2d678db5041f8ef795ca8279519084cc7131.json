@@ -1,0 +1,59 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.id,e.id AS entry_id,e.order_id,s.id AS movement_id,s.item_id,s.quantity::text AS \"quantity!\",i.created_at\n           FROM manufacturing_inspections i\n           JOIN stock_entries e ON e.id=i.entry_id\n           JOIN stock_movements s ON s.entry_id=e.id AND s.quantity>0\n           WHERE e.org_id=$1 AND e.kind='PRODUCTION' AND i.passed=false AND ($2::uuid IS NULL OR i.id=$2)\n           ORDER BY i.created_at DESC,i.id DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "entry_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "order_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "movement_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "item_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "quantity!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      null,
+      false
+    ]
+  },
+  "hash": "758b8cf354b20b6ce72c6bfeaabf2d678db5041f8ef795ca8279519084cc7131"
+}

@@ -3,6 +3,10 @@ mod dto;
 mod lot;
 mod lot_dto;
 pub mod lot_post;
+mod nc_dto;
+#[cfg(test)]
+mod nc_vectors;
+mod nonconformance;
 mod orders;
 mod plan_dto;
 mod plan_math;

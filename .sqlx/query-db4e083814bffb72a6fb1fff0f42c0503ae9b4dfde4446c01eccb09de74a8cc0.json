@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id FROM manufacturing_warehouses\n                 WHERE id=$1 AND org_id=$2 AND quarantine=true AND custody_supplier_id IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "db4e083814bffb72a6fb1fff0f42c0503ae9b4dfde4446c01eccb09de74a8cc0"
+}

@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE manufacturing_dispositions SET status=$1,inspection_id=$2,release_entry_id=$3,row_version=$4\n         WHERE id=$5",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f0c8fa9773beb74a1b19f09640d7f9bc85482fd6ed394dab8341a715c21668e4"
+}
