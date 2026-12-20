@@ -5,13 +5,9 @@ import { signInSocial } from "../auth-client";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
 import "./desktop-link.css";
-import type { loadReviewer } from "./loadReviewer";
+import type { Reviewer } from "@/packages/contracts/desktop-reviewer";
 
-export function DesktopConsent({
-  reviewer,
-}: {
-  reviewer: Awaited<ReturnType<typeof loadReviewer>>;
-}) {
+export function DesktopConsent({ reviewer }: { reviewer: Reviewer }) {
   const { language } = useLanguage();
   const label = (ko: string, en: string) => (language === "en" ? en : ko);
   const [code, setCode] = useState("");

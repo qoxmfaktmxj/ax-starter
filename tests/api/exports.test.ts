@@ -19,7 +19,7 @@ import upstreams from "./upstreams.json";
 // 로그인은 언제나 Caddy를 거친다. AX_RECORD_SIDE=rust면 출력 경로만 같은 쿠키로 api:8081에 직접 보낸다.
 const rust = process.env.AX_RECORD_SIDE === "rust";
 const routes: Record<string, string> = upstreams.routes;
-const onRust = (path: string) => routes[path] === "rust";
+const onRust = (path: string) => (routes[path] ?? upstreams.default) === "rust";
 const PATH = "/api/exports";
 const ORG_A = "11111111-1111-4111-8111-111111111111";
 const EMP = "00000000-0000-4000-8000-000000000003"; // ORG_A

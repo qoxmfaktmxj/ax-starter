@@ -2048,3 +2048,21 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - Node apps/worker의 채팅 게이트웨이는 compose에서 더 이상 실행하지 않는다(/api/chat/live는 Task 3.6부터 ax-server). scripts/boss-init.ts, pg-boss, apps/worker는 복귀 검사(output/task91/legacy-worker.yaml)용으로 남아 있고 Task 10.4에서 사용자 확인 후 지운다.
 - 전체 회귀: 처음 실행(ax-check-web-7c361f9f8b)은 integration 173건, test:api 902건 통과 후 e2e 도중 사용자 요청으로 중지하고 자원을 정리했다(output/task91/web/web.log). 다시 실행한 `./scripts/test-clients.ps1 -Stage Web` 종료 0. 검사 프로젝트 ax-check-web-97bcf76c4c에서 `pnpm test:integration` 64개 파일 173건, `pnpm test:api` 68개 파일 902건(10건 건너뜀, command-handoff 461건 중 10건), `pnpm e2e` Chromium 162건 통과(1건 건너뜀). 로그는 output/task91/web/web-rerun.log. 스크립트가 전용 자원 이름을 확인한 뒤 `down --volumes --remove-orphans`와 전용 이미지 제거를 실행했고, 이후 해당 프로젝트의 컨테이너, volume, network, 이미지가 남지 않은 것을 확인했다.
 - 격리 SQLx DB ax-t84-sqlx-7f3a91은 Phase 10에서 이어 쓰기 위해 유지했다.
+
+## 2026-12-20 로컬 Rust 빌드 캐시 관리
+
+- 성공 기준은 실행 중인 빌드와 최근 캐시를 보호하고 누적된 디버그 캐시만 자동 정리하는 것이다. 이 PC의 프로젝트 전용 Cargo 홈에 개발/시험 프로필의 `debug = 1`, `incremental = false`를 설정했다. 저장소를 복제해도 이 로컬 설정과 예약 작업은 자동 설치되지 않는다.
+- Windows 사용자 예약 작업 `AX-Starter-Cargo-Cache`가 로그인 중 매시간 확인한다. 지정한 Cargo 대상 폴더별로 마지막 변경 후 30분이 지나고 크기 12GiB 이상 또는 7일 이상 미사용이면 `cargo clean --offline --profile dev`를 실행한다. 빌드 중이거나 링크, 보호 파일이 있는 경로는 건너뛴다. 실행 기록은 `%LOCALAPPDATA%\AX-Starter\BuildMaintenance\last-run.txt`에 있다.
+- 임시 크레이트에서 `cargo build --lib --offline -vv`, `cargo test --offline --lib -vv`의 옵션을 확인했다. `Clean-Cargo.ps1 -Probe`에서 새 캐시 유지, 8일 경과 조건의 디버그 캐시 삭제, 소스 및 릴리스 보존을 확인했다. `Get-ScheduledTaskInfo`로 실행 결과 0과 다음 실행을 확인했다. 기존 릴리스 산출물은 이번에 한해 별도로 정리했다.
+
+## 2026-12-20 Task 10.1, 10.2, 10.2a 경로 전수 확인, 화면 Next 제거, 마지막 인계 시험
+
+- 성공 기준: Next의 API 경로와 메서드가 모두 ax-server에 있고(누락 0), Caddy가 /api/* 전체를 api:8081로 보내며, 포털 라우트 표가 기존 page.tsx 화면을 모두 포함해야 한다. Next를 빼기 전 auth-handoff, command-handoff의 next 경유 사례가 마지막으로 통과해야 한다.
+- `scripts/route-baseline.mjs`가 apps/web/app/api를 펼쳐 tests/api/route-baseline.json(129개 경로)을 만든다. 인증 catch-all은 Task 1.3의 13개 경로로 펼치고, /api/internal/receipt-access는 internal, /api/chat/live는 ws로 분류했다. Next 소스를 지운 뒤에는 이 표가 기준이다.
+- `scripts/route-coverage.mjs`: api, ws는 packages/api-client/openapi.json(`api-contract.mjs --check`가 ax-server와 일치를 보장)과, auth는 OpenAPI에 없고 /api/auth/* 하나로 받으므로 crates/auth/src/routes/mod.rs의 route 표와 비교한다. internal은 Caddy가 404로 막아 대상에서 뺐다. 결과는 129개 경로 누락 0이다. 가짜 경로 2건(api, auth)을 넣으면 두 건 모두 보고하고 종료 1인 것을 확인했다. `pnpm api:check`에 이어 붙였다. 계획의 "Zod 계약과 OpenAPI 스키마 비교"는 범용 비교기를 만들지 않았고, 모듈마다 둔 Zod 벡터 대조(crates/*/tests/fixtures/*-zod.json)로 대신한다.
+- Caddyfile의 /api/*를 조건 없는 api:8081 하나(X-AX-Upstream rust)로 바꾸고 web:3000을 뺐다. tests/api/upstreams.json은 default rust, /api/internal만 none이다. `scripts/caddy-order.mjs`는 /api/internal 404가 앞에 있고 /api/* 프록시가 api:8081 하나인지 검사하도록 바꿨고 통과했다.
+- 화면: 포털은 이미 Home, Profile, DeviceConsent를 useRemote로 /api/home, /api/my-profile/view, /api/desktop-reviewer에서 읽는다. DesktopConsent가 쓰던 Reviewer 타입을 packages/contracts/desktop-reviewer.ts로 옮겼다. apps/web/app/login/LoginScene.tsx(next/image)는 어디서도 import하지 않아 고치지 않고 Task 10.4 삭제 후보로 둔다. `scripts/portal-routes.mjs`가 page.tsx 43개 화면이 포털 라우트 표와 Caddy @portal 목록에 모두 있는지 검사하고 누락 0이다.
+- `pnpm check`(tool-env, 격리 DB 지정) 종료 0(output/phase10/check-10.1.log), `pnpm build` 종료 0.
+- 첫 Web 회귀(ax-check-web-0d37b1ca0d)에서 test:api가 603건 통과, 309건 건너뜀이었다. command-handoff, exports 시험의 onRust가 upstreams.json의 명시 키만 보아 default rust를 놓친 시험 오류였다. `(routes[path] ?? upstreams.default) === "rust"`로 고치고(training.test.ts도 같음), e2e 도중 실행을 멈춘 뒤 라벨과 이름(15개 전용)을 확인하고 `down --volumes --remove-orphans`, 전용 이미지 7개를 지웠다.
+- 다시 실행한 `./scripts/test-clients.ps1 -Stage Web`(ax-check-web-24ed060c09, Next test-web 포함): `pnpm test:integration` 64개 파일 173건, `pnpm test:api` 68개 파일 912건 통과(건너뜀 0). command-handoff 461건과 auth-handoff 16건이 api.via("next") 사례까지 모두 통과해 Task 10.2a 마지막 인계 시험을 기록한다. `pnpm e2e`는 161건 통과, 1건 건너뜀, 1건 실패였다(로그 output/phase10/web-10.2a.log).
+- 실패한 e2e는 groupware-mail.spec.ts "메일 연결 오류에서 다시 조회하고 보내기 오류 뒤 작성 내용을 유지한다"다. 홈의 받은 메일 미리보기도 `/api/mail?box=inbox&page=1`을 부르는데, 시험이 `times: 1`로 등록한 503 응답을 그 요청이 먼저 소비했다. trace에서 홈 요청이 가로채이고 /mail 화면 요청은 실제 200인 것을 확인했다. 9.1 회귀에서는 시점이 맞아 통과한 기존 시험의 경쟁이다. /mail 화면 문서에서 나온 첫 조회만 503으로 응답하도록 고쳤고, 재검증은 Task 10.4 뒤 전체 회귀에서 한다. 스크립트가 전용 자원을 정리했고 남은 컨테이너, volume, network, 이미지 0개를 확인했다.

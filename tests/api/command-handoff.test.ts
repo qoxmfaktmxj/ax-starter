@@ -191,7 +191,7 @@ const ROUNDS = 20;
 type Side = "next" | "rust";
 
 const routes: Record<string, string> = upstreams.routes;
-const onRust = (path: string) => routes[path] === "rust";
+const onRust = (path: string) => (routes[path] ?? upstreams.default) === "rust";
 
 const created = z.object({ id: z.uuid() }).strict();
 const problem = z

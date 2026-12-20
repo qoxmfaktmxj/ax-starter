@@ -147,15 +147,17 @@ test("메일 연결 오류에서 다시 조회하고 보내기 오류 뒤 작성
 }) => {
   await signInWithPassword(page, "purchase-user");
   await expect(page).toHaveURL("/");
-  await page.route(
-    "**/api/mail?box=inbox&*",
-    (route) =>
-      route.fulfill({
-        status: 503,
-        json: { message: "메일 서버에 연결할 수 없습니다." },
-      }),
-    { times: 1 },
-  );
+  // 홈의 받은 메일 미리보기도 같은 주소를 부르므로 /mail 화면의 첫 조회만 실패시킨다.
+  let failed = false;
+  await page.route("**/api/mail?box=inbox&*", (route) => {
+    if (failed || new URL(route.request().frame().url()).pathname !== "/mail")
+      return route.continue();
+    failed = true;
+    return route.fulfill({
+      status: 503,
+      json: { message: "메일 서버에 연결할 수 없습니다." },
+    });
+  });
   await page.goto("/mail");
   await expect(page.getByRole("main").getByRole("alert")).toContainText(
     "메일 서버에 연결할 수 없습니다.",

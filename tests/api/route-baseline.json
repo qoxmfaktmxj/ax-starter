@@ -1,0 +1,647 @@
+[
+  {
+    "path": "/api/approval-policies",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/approval-policies/preview",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/approvals",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/approvals/{id}",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/approvals/{id}/decision",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/approvals/{id}/withdraw",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/assets",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/attendance",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/attendance/calendar",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/attendance/calendar/national-holidays",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/attendance/regimes",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/attendance/regimes/settlements",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/attendance/team",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/attendance/work",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/audit",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/auth/callback/local-oidc",
+    "methods": ["GET"],
+    "kind": "auth"
+  },
+  {
+    "path": "/api/auth/device",
+    "methods": ["GET"],
+    "kind": "auth"
+  },
+  {
+    "path": "/api/auth/device/approve",
+    "methods": ["POST"],
+    "kind": "auth"
+  },
+  {
+    "path": "/api/auth/device/code",
+    "methods": ["POST"],
+    "kind": "auth"
+  },
+  {
+    "path": "/api/auth/device/deny",
+    "methods": ["POST"],
+    "kind": "auth"
+  },
+  {
+    "path": "/api/auth/device/token",
+    "methods": ["POST"],
+    "kind": "auth"
+  },
+  {
+    "path": "/api/auth/error",
+    "methods": ["GET"],
+    "kind": "auth"
+  },
+  {
+    "path": "/api/auth/get-session",
+    "methods": ["GET"],
+    "kind": "auth"
+  },
+  {
+    "path": "/api/auth/sign-in/email",
+    "methods": ["POST"],
+    "kind": "auth"
+  },
+  {
+    "path": "/api/auth/sign-in/social",
+    "methods": ["POST"],
+    "kind": "auth"
+  },
+  {
+    "path": "/api/auth/sign-in/username",
+    "methods": ["POST"],
+    "kind": "auth"
+  },
+  {
+    "path": "/api/auth/sign-out",
+    "methods": ["POST"],
+    "kind": "auth"
+  },
+  {
+    "path": "/api/auth/sign-up/email",
+    "methods": ["POST"],
+    "kind": "auth"
+  },
+  {
+    "path": "/api/benefits",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/benefits/{id}/decision",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/benefits/{id}/withdraw",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/benefits/policies",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/chat",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/chat/live",
+    "methods": ["GET"],
+    "kind": "ws"
+  },
+  {
+    "path": "/api/desktop-reviewer",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/employees/{id}",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/employees/{id}/files",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/employees/batch",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/employees/query",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/exports",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/exports/{id}",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/exports/{id}/content",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/files/{id}",
+    "methods": ["DELETE"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/files/{id}/content",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/finance",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/finance/accounts",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/finance/bank",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/finance/bank/match",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/finance/credits",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/finance/credits/allocate",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/finance/credits/refund",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/finance/journals",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/finance/open-items",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/finance/periods",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/finance/periods/close",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/finance/post",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/finance/purchase-invoices",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/finance/receipts",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/finance/reports",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/finance/settlements",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/health/live",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/health/ready",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/home",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/home/mode",
+    "methods": ["GET", "PUT"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/home/system",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/hr-register",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/internal/receipt-access",
+    "methods": ["GET"],
+    "kind": "internal"
+  },
+  {
+    "path": "/api/leave",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/leave/accrual",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/leave/accrual/apply",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/leave/accrual/review",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/leave/promotion",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/leave/promotion/expiry",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/mail",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/mail/open",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/maintenance",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/manufacturing",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/manufacturing/lots",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/manufacturing/lots/options",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/manufacturing/nonconformances",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/manufacturing/plans",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/manufacturing/valuation",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/me",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/my-profile",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/my-profile/view",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/org-master",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/org-master/chart",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/org-master/corporations",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/org-master/reorganizations",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/organization",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/payroll",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/payroll-profiles",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/payroll/insurance-estimate",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/payroll/payout",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/payroll/payout/content",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/payroll/register",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/payroll/schedules",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/payroll/tax-profiles",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/payroll/withholding",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/performance",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/personnel",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/projects",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/purchase-orders",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/purchase-receipts",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/purchase-requests",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/purchase-requests/{id}/fulfillment",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/purchase-requests/{id}/orders",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/purchase-requests/{id}/review",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/purchase-requests/{id}/submit",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/purchase-returns",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/purchase-rfqs",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/purchase-rfqs/{id}",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/recruiting",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/requests",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/requests/{id}",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/requests/{id}/review",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/requests/{id}/submit",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/retirement",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/runtime-config",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/sales",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/sales/returns",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/sales/tax-invoices",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/severance",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/subcontract",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/training",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/training/completions",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/training/courses",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/training/offerings",
+    "methods": ["POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/training/requirements",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  }
+]

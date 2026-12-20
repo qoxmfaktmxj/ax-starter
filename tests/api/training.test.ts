@@ -169,7 +169,8 @@ async function prepare() {
     })
     .parse(await approval(admin, path + "/review"));
   if (
-    (upstreams.routes as Record<string, string>)["/api/requests"] === "rust"
+    ((upstreams.routes as Record<string, string>)["/api/requests"] ??
+      upstreams.default) === "rust"
   ) {
     const next = await api
       .via("next", admin)

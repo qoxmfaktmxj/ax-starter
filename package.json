@@ -26,7 +26,7 @@
     "e2e": "playwright test",
     "portal:build": "pnpm build",
     "api:generate": "node scripts/api-contract.mjs",
-    "api:check": "node scripts/api-contract.mjs --check",
+    "api:check": "node scripts/api-contract.mjs --check && node scripts/route-coverage.mjs",
     "stop": "node scripts/workspace.mjs stop",
     "api:build": "next build apps/web",
     "api:dev": "next dev apps/web",

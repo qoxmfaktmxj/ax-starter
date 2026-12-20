@@ -35,9 +35,8 @@ function oidcClientSecret(): string {
 
 const desktopClient = "isu-workspace";
 const sessionBearer = bearer();
-export type Reviewer =
-  | { status: "sign-in" | "forbidden" }
-  | { status: "ready"; account: string };
+import type { Reviewer } from "../../contracts/desktop-reviewer";
+export type { Reviewer };
 
 export async function getDesktopReviewer(headers: Headers): Promise<Reviewer> {
   if (!headers.has("cookie") || headers.has("authorization"))

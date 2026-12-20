@@ -43,22 +43,12 @@
 		header Cache-Control "public, max-age=31536000, immutable"
 		file_server
 	}
-	# Caddy 2.10.2는 이름 붙은 matcher도 path 길이로 재정렬하므로 handle 안에서 route로 순서를 고정한다.
-	# 모듈 이관은 @rust path 목록에 정확 경로와 /*만 추가하고 scripts/caddy-order.mjs를 실행한다.
+	# Task 10.1부터 /api/* 전체를 ax-server가 처리한다. /api/internal/*은 위 handle이 먼저 404로 막는다.
+	# 경로 기준표는 tests/api/route-baseline.json이고 scripts/route-coverage.mjs가 누락을 검사한다.
 	handle /api/* {
-		route {
-			# 조직 기준, 법인(Task 4.1)과 조직도, 조직개편(Task 4.2)을 합쳐 /api/org-master 아래 전체가 Rust다.
-			# 사원 첨부(Task 3.4)와 사원 조회, 일괄 저장(Task 4.3)을 합쳐 /api/employees 아래 전체가 Rust다.
-			# 근태와 휴가 하위 경로는 모두 Rust다.
-			@rust path /api/purchase-receipts /api/purchase-receipts/* /api/projects /api/audit /api/home /api/home/* /api/my-profile /api/my-profile/* /api/auth /api/auth/* /api/me /api/me/* /api/runtime-config /api/runtime-config/* /api/health /api/health/* /api/desktop-reviewer /api/desktop-reviewer/* /api/files/* /api/mail /api/mail/* /api/chat /api/chat/* /api/organization /api/org-master /api/org-master/* /api/employees/* /api/hr-register /api/personnel /api/recruiting /api/performance /api/attendance /api/attendance/* /api/leave /api/leave/* /api/training /api/training/* /api/benefits /api/benefits/* /api/approval-policies /api/approval-policies/* /api/requests /api/requests/* /api/approvals /api/approvals/* /api/payroll-profiles /api/maintenance /api/finance /api/finance/* /api/assets /api/payroll /api/payroll/* /api/retirement /api/severance /api/purchase-requests /api/purchase-requests/* /api/purchase-orders /api/manufacturing /api/manufacturing/* /api/purchase-rfqs /api/purchase-rfqs/* /api/purchase-returns /api/sales /api/sales/* /api/subcontract /api/exports /api/exports/*
-			reverse_proxy @rust api:8081 {
-				header_down Cache-Control "private, no-store"
-				header_down X-AX-Upstream rust
-			}
-			reverse_proxy web:3000 {
-				header_down Cache-Control "private, no-store"
-				header_down X-AX-Upstream next
-			}
+		reverse_proxy api:8081 {
+			header_down Cache-Control "private, no-store"
+			header_down X-AX-Upstream rust
 		}
 	}
 	handle {
