@@ -186,12 +186,29 @@ async function cleanup() {
     [ids],
   );
   const jobs = rows.map((r) => r.id as string);
-  // 시험 중 Worker가 접수 작업을 처리했으면 스냅샷 행이 있다.
-  await db.query(
-    "delete from export_job_items where job_id = any($1::uuid[])",
-    [jobs],
-  );
-  await db.query("delete from export_jobs where id = any($1::uuid[])", [jobs]);
+  // 시험 중 Worker가 접수 작업을 처리했으면 스냅샷 행이 있다. 작업 행을 먼저 잠가
+  // 처리 중인 Worker의 커밋을 기다리고, 그 뒤의 스냅샷 행 추가는 이 잠금 뒤로 미룬다.
+  const client = await db.connect();
+  try {
+    await client.query("begin");
+    await client.query(
+      "select id from export_jobs where id = any($1::uuid[]) for update",
+      [jobs],
+    );
+    await client.query(
+      "delete from export_job_items where job_id = any($1::uuid[])",
+      [jobs],
+    );
+    await client.query("delete from export_jobs where id = any($1::uuid[])", [
+      jobs,
+    ]);
+    await client.query("commit");
+  } catch (error) {
+    await client.query("rollback");
+    throw error;
+  } finally {
+    client.release();
+  }
   await db.query(
     "delete from file_objects where owner_kind = 'EXPORT' and owner_id = any($1::uuid[])",
     [jobs],
