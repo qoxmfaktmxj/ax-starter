@@ -1,19 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { api, type Client, db, type ApiResponse } from "./harness";
 
-// 전환 중에는 한 사용자의 요청이 next와 rust를 오간다. 한쪽이 만든 세션, OIDC state, 기기 코드를
-// 다른 쪽이 그대로 이어받는지 양방향으로 확인한다. Caddy를 거치지 않고 api.via로 직접 보낸다.
+// 한쪽이 만든 세션, OIDC state, 기기 코드를 다른 요청이 그대로 이어받는지 확인한다. 전환 기간에는
+// next와 rust 양방향이었고, Task 10.4에서 Next를 지운 뒤에는 rust 단독이다. 사례마다 다른
+// X-Forwarded-For로 레이트리밋 버킷을 나누려고 Caddy를 거치지 않고 api.via("rust")로 직접 보낸다.
 // X-Forwarded-For는 사례마다 다른 값을 써서 양쪽 레이트리밋 버킷이 겹치지 않게 한다.
 
 const REVIEW = { "x-ax-desktop-review": "1" };
 const GRANT = "urn:ietf:params:oauth:grant-type:device_code";
 const CLIENT_ID = "isu-workspace";
 const DAY = 86_400_000;
-type Side = "next" | "rust";
-const directions: [Side, Side][] = [
-  ["next", "rust"],
-  ["rust", "next"],
-];
+type Side = "rust";
+const directions: [Side, Side][] = [["rust", "rust"]];
 
 function fixturePassword() {
   const value = process.env.LOCAL_FIXTURE_PASSWORD;
@@ -44,7 +42,7 @@ const cookies = (res: ApiResponse) => [res.headers["set-cookie"] ?? []].flat();
 const sessionToken = (jar: Map<string, string>) =>
   decodeURIComponent(jar.get("better-auth.session_token") ?? "").split(".")[0];
 
-// DB 값을 UTC 벽시계 그대로 ISO로 읽는다. Rust와 Next 모두 이 형식으로 내보내야 한다.
+// DB 값을 UTC 벽시계 그대로 ISO로 읽는다. Rust는 이 형식으로 내보내야 한다.
 async function storedExpiry(token: string) {
   const { rows } = await db.query(
     `select to_char(expires_at, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as iso

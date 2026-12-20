@@ -11,7 +11,6 @@ x-local-env: &local-env
   DATABASE_URL: postgres://ax:ax@db:5432/ax_local
   FILE_ROOT: /data/files
   LOCAL_FIXTURE_PASSWORD: local-fixture-pass-2026
-  NEXT_TELEMETRY_DISABLED: '1'
 
 x-test-env: &test-env
   AX_MAIL_FIXTURE: "1"
@@ -24,7 +23,6 @@ x-test-env: &test-env
   DATABASE_URL: postgres://ax:ax@test-db:5432/ax_e2e
   FILE_ROOT: /data/files
   LOCAL_FIXTURE_PASSWORD: local-fixture-pass-2026
-  NEXT_TELEMETRY_DISABLED: '1'
 
 services:
   groupware-mail:

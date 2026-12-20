@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID, scryptSync } from "node:crypto";
 import {
   appendFileSync,
   mkdirSync,
@@ -9,7 +9,6 @@ import { request as httpRequest } from "node:http";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { hashPassword } from "better-auth/crypto";
 import { Pool } from "pg";
 import { expect } from "vitest";
 import { documentNumber } from "../../packages/core/document-number";
@@ -17,7 +16,7 @@ import upstreams from "./upstreams.json";
 
 const ORIGIN = "http://portal:8080";
 const baseUrl = process.env.API_BASE_URL ?? ORIGIN;
-const direct = { next: "http://web:3000", rust: "http://api:8081" } as const;
+const direct = "http://api:8081";
 const side = process.env.AX_RECORD_SIDE ?? "next";
 const recordRoot = process.env.AX_RECORD_ROOT ?? "output/api-record";
 
@@ -36,6 +35,19 @@ export type ApiResponse = {
   headers: Record<string, string | string[]>;
   direct: boolean;
 };
+
+// ax-auth password::hash와 같은 형식: salt:key(소문자 hex), scrypt N=16384 r=16 p=1 64바이트,
+// salt 입력은 hex 문자열 바이트, 비밀번호는 NFKC.
+function hashPassword(password: string) {
+  const salt = randomBytes(16).toString("hex");
+  const key = scryptSync(password.normalize("NFKC"), salt, 64, {
+    N: 16384,
+    r: 16,
+    p: 1,
+    maxmem: 64 * 1024 * 1024,
+  });
+  return `${salt}:${key.toString("hex")}`;
+}
 
 function fixturePassword() {
   const value = process.env.LOCAL_FIXTURE_PASSWORD;
@@ -419,7 +431,7 @@ export class RawBody {
 
 export class Client {
   get direct() {
-    return this.base === direct.next || this.base === direct.rust;
+    return this.base === direct;
   }
 
   constructor(
@@ -681,7 +693,7 @@ export const api = {
     employeeId?: string;
   }) {
     const id = `api-test-${randomUUID()}`;
-    const hash = await hashPassword(fixturePassword());
+    const hash = hashPassword(fixturePassword());
     await db.query(
       `insert into "user" (id, name, email, email_verified, username, display_username)
        values ($1, $2, $3, false, $2, $2)`,
@@ -722,8 +734,8 @@ export const api = {
     }
   },
 
-  // from의 쿠키를 그대로 가지고 Caddy를 거치지 않고 next 또는 rust로 직접 보낸다.
-  via(target: "next" | "rust", from?: Client) {
-    return new Client(direct[target], from?.jar);
+  // from의 쿠키를 그대로 가지고 rust(api:8081)로 직접 또는 caddy(포털)를 거쳐 보낸다.
+  via(target: "caddy" | "rust", from?: Client) {
+    return new Client(target === "rust" ? direct : baseUrl, from?.jar);
   },
 };

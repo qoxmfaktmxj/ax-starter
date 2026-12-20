@@ -177,18 +177,17 @@ import { subcontractCommand } from "../../packages/contracts/subcontract";
 import { inventoryLotCommand } from "../../packages/contracts/inventory-lot";
 import upstreams from "./upstreams.json";
 
-// 멱등 명령 인계(모듈 계획 0.6절 (6)). 전환 중에는 같은 요청 ID가 Next와 Rust를 오갈 수 있다.
-// Next가 처리한 요청을 Rust에 다시 보내면 저장 결과를 그대로 돌려주고, 같은 요청을 동시에 보내도
-// 업무 행 변경과 성공 감사는 Next 단독 실행에서 기록한 건수와 같아야 한다.
-// 쓰기 모듈 Task마다 operation 사례를 이 파일에 더한다. Rust 쪽 사례는 그 모듈 경로가
-// upstreams.json에서 rust일 때만 실행한다(파일럿 projects는 Task 3.1에서 전환).
+// 멱등 명령 회귀(모듈 계획 0.6절 (6)). 전환 기간에는 Next와 Rust 사이 인계를 검사했고,
+// Task 10.4에서 Next를 지운 뒤에는 같은 사례를 caddy(포털 경유, upstream 헤더 검사 포함)와
+// rust(api:8081 직접) 사이에서 실행한다. 처리한 요청을 다시 보내면 저장 결과를 그대로 돌려주고,
+// 같은 요청을 동시에 보내도 업무 행 변경과 성공 감사는 caddy 단독 실행에서 기록한 건수와 같아야 한다.
 
 const ORG_A = "11111111-1111-4111-8111-111111111111";
 const OWNER = "00000000-0000-4000-8000-000000000001";
 const WORKER = "00000000-0000-4000-8000-000000000002";
 const PATH = "/api/projects";
 const ROUNDS = 20;
-type Side = "next" | "rust";
+type Side = "caddy" | "rust";
 
 const routes: Record<string, string> = upstreams.routes;
 const onRust = (path: string) => (routes[path] ?? upstreams.default) === "rust";
@@ -244,7 +243,7 @@ function outcome(res: ApiResponse) {
 }
 
 async function create(body: Record<string, unknown>) {
-  const res = await post("next", body);
+  const res = await post("caddy", body);
   expect(res.status).toBe(200);
   return created.parse(res.body).id;
 }
@@ -340,7 +339,7 @@ const cases: Case[] = [
   },
 ];
 
-// Next 단독 실행에서 기록한 operation별 업무 효과와 동시 요청 응답 상태.
+// Caddy 단독 실행에서 기록한 operation별 업무 효과와 동시 요청 응답 상태.
 const baseline = new Map<
   string,
   { effect: Record<string, number>; statuses: number[] }
@@ -385,14 +384,14 @@ afterAll(async () => {
   await api.cleanup();
 });
 
-describe("Next 단독 기준", () => {
+describe("Caddy 단독 기준", () => {
   for (const c of cases)
     it(`${c.operation}: 재전송, 동시 요청, 다른 본문`, async () => {
       // 1회 실행의 업무 효과와 TS가 저장한 해시(= sha256(JSON.stringify(Zod 파싱 결과))).
       const single = await c.prepare();
       const requestId = randomUUID();
       const before = await effects(c.operation);
-      const first = await post("next", single(requestId));
+      const first = await post("caddy", single(requestId));
       expect(first.status).toBe(200);
       const effect = delta(before, await effects(c.operation));
       expect(effect.audits).toBe(1);
@@ -402,23 +401,23 @@ describe("Next 단독 기준", () => {
           .update(JSON.stringify(projectCommand.parse(single(requestId))))
           .digest("hex"),
       );
-      const again = await post("next", single(requestId));
+      const again = await post("caddy", single(requestId));
       expect(outcome(again)).toEqual(outcome(first));
       expect(delta(before, await effects(c.operation))).toEqual(effect);
 
-      // Next끼리 동시 요청: actor 잠금으로 직렬화되어 둘 다 같은 성공 응답이다.
+      // Caddy끼리 동시 요청: actor 잠금으로 직렬화되어 둘 다 같은 성공 응답이다.
       const pair = await c.prepare();
       const pairId = randomUUID();
       const pairBefore = await effects(c.operation);
       const [a, b] = await Promise.all([
-        post("next", pair(pairId)),
-        post("next", pair(pairId)),
+        post("caddy", pair(pairId)),
+        post("caddy", pair(pairId)),
       ]);
       expect(outcome(a)).toEqual(outcome(b));
       expect(delta(pairBefore, await effects(c.operation))).toEqual(effect);
       baseline.set(c.operation, { effect, statuses: [a.status, b.status] });
 
-      const reused = await post("next", c.changed(single(requestId)));
+      const reused = await post("caddy", c.changed(single(requestId)));
       expect(reused.status).toBe(409);
       expect(outcome(reused).body).toEqual({
         code: "IDEMPOTENCY_KEY_REUSED",
@@ -430,7 +429,7 @@ describe("Next 단독 기준", () => {
   it("대문자 요청 ID는 원문 그대로 키가 된다", async () => {
     const body = await cases[0].prepare();
     const requestId = randomUUID().toUpperCase();
-    const first = await post("next", body(requestId));
+    const first = await post("caddy", body(requestId));
     expect(first.status).toBe(200);
     const { rows } = await db.query(
       `select idempotency_key from command_results
@@ -438,14 +437,14 @@ describe("Next 단독 기준", () => {
       [actorId, requestId],
     );
     expect(rows.map((r) => r.idempotency_key)).toEqual([requestId]);
-    expect(outcome(await post("next", body(requestId)))).toEqual(
+    expect(outcome(await post("caddy", body(requestId)))).toEqual(
       outcome(first),
     );
   });
 });
 
 describe.skipIf(!onRust(PATH))(
-  "Next와 Rust 인계 (projects가 rust일 때)",
+  "Caddy와 Rust 인계 (projects가 rust일 때)",
   () => {
     it("Caddy가 /api/projects를 rust로 보낸다", async () => {
       const res = await manager.request("GET", `${PATH}?orgId=${ORG_A}`);
@@ -453,26 +452,26 @@ describe.skipIf(!onRust(PATH))(
       expectUpstream(res, PATH);
     });
 
-    it("Next가 저장한 대문자 요청 ID를 Rust가 그대로 찾는다", async () => {
+    it("Caddy가 저장한 대문자 요청 ID를 Rust가 그대로 찾는다", async () => {
       const { effect } = baseline.get("projects.project") ?? {};
       expect(effect).toBeDefined();
       const body = await cases[0].prepare();
       const requestId = randomUUID().toUpperCase();
       const before = await effects("projects.project");
-      const first = await post("next", body(requestId));
+      const first = await post("caddy", body(requestId));
       const replay = await post("rust", body(requestId));
       expect(outcome(replay)).toEqual(outcome(first));
       expect(delta(before, await effects("projects.project"))).toEqual(effect);
     });
 
     for (const c of cases) {
-      it(`${c.operation}: Next가 처리한 요청 ID를 Rust에 재전송`, async () => {
+      it(`${c.operation}: Caddy가 처리한 요청 ID를 Rust에 재전송`, async () => {
         const { effect } = baseline.get(c.operation) ?? {};
         expect(effect).toBeDefined();
         const body = await c.prepare();
         const requestId = randomUUID();
         const before = await effects(c.operation);
-        const first = await post("next", body(requestId));
+        const first = await post("caddy", body(requestId));
         const replay = await post("rust", body(requestId));
         expect(outcome(replay)).toEqual(outcome(first));
         expect(delta(before, await effects(c.operation))).toEqual(effect);
@@ -485,7 +484,7 @@ describe.skipIf(!onRust(PATH))(
         });
       });
 
-      it(`${c.operation}: 같은 요청을 Next와 Rust에 동시에 ${ROUNDS}회`, async () => {
+      it(`${c.operation}: 같은 요청을 Caddy와 Rust에 동시에 ${ROUNDS}회`, async () => {
         const recorded = baseline.get(c.operation);
         expect(recorded).toBeDefined();
         for (let round = 0; round < ROUNDS; round++) {
@@ -493,7 +492,7 @@ describe.skipIf(!onRust(PATH))(
           const requestId = randomUUID();
           const before = await effects(c.operation);
           const [a, b] = await Promise.all([
-            post("next", body(requestId)),
+            post("caddy", body(requestId)),
             post("rust", body(requestId)),
           ]);
           expect(recorded?.statuses).toContain(a.status);
@@ -576,24 +575,24 @@ describe("mail.send: sent_mail 요청 ID", () => {
     );
   });
 
-  it("Next 단독: 재전송, 동시 요청, 다른 본문", async () => {
+  it("Caddy 단독: 재전송, 동시 요청, 다른 본문", async () => {
     const body = mailBody(randomUUID());
-    const first = await sendMail("next", body);
+    const first = await sendMail("caddy", body);
     expect(first.status).toBe(200);
     expect(mailRow.parse(first.body).state).toBe("accepted");
-    const again = await sendMail("next", body);
+    const again = await sendMail("caddy", body);
     expect(mailOutcome(again)).toEqual(mailOutcome(first));
     expect(await mailEffects(body.requestId)).toEqual(once);
 
     const pair = mailBody(randomUUID());
     const [a, b] = await Promise.all([
-      sendMail("next", pair),
-      sendMail("next", pair),
+      sendMail("caddy", pair),
+      sendMail("caddy", pair),
     ]);
     expect(mailOutcome(a)).toEqual(mailOutcome(b));
     expect(await mailEffects(pair.requestId)).toEqual(once);
 
-    const reused = await sendMail("next", { ...body, subject: "다른 제목" });
+    const reused = await sendMail("caddy", { ...body, subject: "다른 제목" });
     expect(outcome(reused)).toEqual({
       status: 409,
       body: {
@@ -604,11 +603,11 @@ describe("mail.send: sent_mail 요청 ID", () => {
   });
 
   describe.skipIf(!onRust(MAIL_PATH))(
-    "Next와 Rust 인계 (mail이 rust일 때)",
+    "Caddy와 Rust 인계 (mail이 rust일 때)",
     () => {
-      it("Next가 보낸 요청 ID를 Rust에 재전송하면 저장된 행을 돌려준다", async () => {
+      it("Caddy가 보낸 요청 ID를 Rust에 재전송하면 저장된 행을 돌려준다", async () => {
         const body = mailBody(randomUUID().toUpperCase());
-        const first = await sendMail("next", body);
+        const first = await sendMail("caddy", body);
         const replay = await sendMail("rust", body);
         expect(replay.status).toBe(200);
         expect(mailRow.parse(replay.body)).toEqual(mailRow.parse(first.body));
@@ -623,11 +622,11 @@ describe("mail.send: sent_mail 요청 ID", () => {
         });
       });
 
-      it(`같은 요청을 Next와 Rust에 동시에 ${ROUNDS}회`, async () => {
+      it(`같은 요청을 Caddy와 Rust에 동시에 ${ROUNDS}회`, async () => {
         for (let round = 0; round < ROUNDS; round++) {
           const body = mailBody(randomUUID());
           const [a, b] = await Promise.all([
-            sendMail("next", body),
+            sendMail("caddy", body),
             sendMail("rust", body),
           ]);
           expect(mailOutcome(a)).toEqual(mailOutcome(b));
@@ -687,7 +686,7 @@ async function chatEffects(operation: string) {
   return rows[0] as Record<string, number>;
 }
 async function chatRoom() {
-  const res = await chatPost("next", {
+  const res = await chatPost("caddy", {
     action: "create",
     requestId: randomUUID(),
     title: "인계 기준 방",
@@ -858,11 +857,11 @@ describe("chat: command_results 인라인 요청 ID", () => {
   });
 
   for (const c of chatCases)
-    it(`Next 단독 ${c.operation}: 재전송, 동시 요청, 다른 본문`, async () => {
+    it(`Caddy 단독 ${c.operation}: 재전송, 동시 요청, 다른 본문`, async () => {
       const single = await c.prepare();
       const requestId = randomUUID();
       const before = await chatEffects(c.operation);
-      const first = await chatPost("next", single(requestId));
+      const first = await chatPost("caddy", single(requestId));
       expect(first.status).toBe(200);
       const effect = delta(before, await chatEffects(c.operation));
       expect(effect.audits).toBe(1);
@@ -882,7 +881,7 @@ describe("chat: command_results 인라인 요청 ID", () => {
           )
           .digest("hex"),
       );
-      const again = await chatPost("next", single(requestId));
+      const again = await chatPost("caddy", single(requestId));
       expect(chatOutcome(again)).toEqual(chatOutcome(first));
       expect(delta(before, await chatEffects(c.operation))).toEqual(effect);
 
@@ -890,14 +889,14 @@ describe("chat: command_results 인라인 요청 ID", () => {
       const pairId = randomUUID();
       const pairBefore = await chatEffects(c.operation);
       const [a, b] = await Promise.all([
-        chatPost("next", pair(pairId)),
-        chatPost("next", pair(pairId)),
+        chatPost("caddy", pair(pairId)),
+        chatPost("caddy", pair(pairId)),
       ]);
       expect(chatOutcome(a)).toEqual(chatOutcome(b));
       expect(delta(pairBefore, await chatEffects(c.operation))).toEqual(effect);
       chatBaseline.set(c.operation, { effect, statuses: [a.status, b.status] });
 
-      const reused = await chatPost("next", c.changed(single(requestId)));
+      const reused = await chatPost("caddy", c.changed(single(requestId)));
       expect(chatOutcome(reused)).toEqual({
         status: 409,
         body: { code: "CONFLICT", message: "이미 사용한 요청 ID입니다." },
@@ -905,7 +904,7 @@ describe("chat: command_results 인라인 요청 ID", () => {
     });
 
   describe.skipIf(!onRust(CHAT_PATH))(
-    "Next와 Rust 인계 (chat이 rust일 때)",
+    "Caddy와 Rust 인계 (chat이 rust일 때)",
     () => {
       it("Caddy가 /api/chat을 rust로 보낸다", async () => {
         const res = await chatter.request("GET", `${CHAT_PATH}?view=rooms`);
@@ -913,26 +912,26 @@ describe("chat: command_results 인라인 요청 ID", () => {
         expectUpstream(res, CHAT_PATH);
       });
 
-      it("Next가 저장한 대문자 요청 ID를 Rust가 그대로 찾는다", async () => {
+      it("Caddy가 저장한 대문자 요청 ID를 Rust가 그대로 찾는다", async () => {
         const { effect } = chatBaseline.get("chat.create") ?? {};
         expect(effect).toBeDefined();
         const body = await chatCases[0].prepare();
         const requestId = randomUUID().toUpperCase();
         const before = await chatEffects("chat.create");
-        const first = await chatPost("next", body(requestId));
+        const first = await chatPost("caddy", body(requestId));
         const replay = await chatPost("rust", body(requestId));
         expect(chatOutcome(replay)).toEqual(chatOutcome(first));
         expect(delta(before, await chatEffects("chat.create"))).toEqual(effect);
       });
 
       for (const c of chatCases) {
-        it(`${c.operation}: Next가 처리한 요청 ID를 Rust에 재전송`, async () => {
+        it(`${c.operation}: Caddy가 처리한 요청 ID를 Rust에 재전송`, async () => {
           const { effect } = chatBaseline.get(c.operation) ?? {};
           expect(effect).toBeDefined();
           const body = await c.prepare();
           const requestId = randomUUID();
           const before = await chatEffects(c.operation);
-          const first = await chatPost("next", body(requestId));
+          const first = await chatPost("caddy", body(requestId));
           const replay = await chatPost("rust", body(requestId));
           expect(chatOutcome(replay)).toEqual(chatOutcome(first));
           expect(delta(before, await chatEffects(c.operation))).toEqual(effect);
@@ -943,7 +942,7 @@ describe("chat: command_results 인라인 요청 ID", () => {
           });
         });
 
-        it(`${c.operation}: 같은 요청을 Next와 Rust에 동시에 ${ROUNDS}회`, async () => {
+        it(`${c.operation}: 같은 요청을 Caddy와 Rust에 동시에 ${ROUNDS}회`, async () => {
           const recorded = chatBaseline.get(c.operation);
           expect(recorded).toBeDefined();
           for (let round = 0; round < ROUNDS; round++) {
@@ -951,7 +950,7 @@ describe("chat: command_results 인라인 요청 ID", () => {
             const requestId = randomUUID();
             const before = await chatEffects(c.operation);
             const [a, b] = await Promise.all([
-              chatPost("next", body(requestId)),
+              chatPost("caddy", body(requestId)),
               chatPost("rust", body(requestId)),
             ]);
             expect(recorded?.statuses).toContain(a.status);
@@ -1340,11 +1339,11 @@ describe("org: 조직, 조직 기준, 법인 요청 ID", () => {
   afterAll(orgCleanup);
 
   for (const c of orgCases)
-    it(`Next 단독 ${c.action}: 재전송, 동시 요청, 다른 본문`, async () => {
+    it(`Caddy 단독 ${c.action}: 재전송, 동시 요청, 다른 본문`, async () => {
       const single = await c.prepare();
       const requestId = randomUUID();
       const before = await orgEffects(c);
-      const first = await orgPost("next", c.path, single(requestId));
+      const first = await orgPost("caddy", c.path, single(requestId));
       expect(first.status, JSON.stringify(first.body)).toBe(200);
       const effect = delta(before, await orgEffects(c));
       expect(effect.audits).toBe(1);
@@ -1355,7 +1354,7 @@ describe("org: 조직, 조직 기준, 법인 요청 ID", () => {
         [orgActor, c.operation, requestId],
       );
       expect(rows[0]?.payload_hash).toBe(c.digest(single(requestId)));
-      const again = await orgPost("next", c.path, single(requestId));
+      const again = await orgPost("caddy", c.path, single(requestId));
       expect(orgOutcome(again)).toEqual(orgOutcome(first));
       expect(delta(before, await orgEffects(c))).toEqual(effect);
 
@@ -1363,15 +1362,15 @@ describe("org: 조직, 조직 기준, 법인 요청 ID", () => {
       const pairId = randomUUID();
       const pairBefore = await orgEffects(c);
       const [a, b] = await Promise.all([
-        orgPost("next", c.path, pair(pairId)),
-        orgPost("next", c.path, pair(pairId)),
+        orgPost("caddy", c.path, pair(pairId)),
+        orgPost("caddy", c.path, pair(pairId)),
       ]);
       expect(orgOutcome(a)).toEqual(orgOutcome(b));
       expect(delta(pairBefore, await orgEffects(c))).toEqual(effect);
       orgBaseline.set(c, { effect, statuses: [a.status, b.status] });
 
       const reused = await orgPost(
-        "next",
+        "caddy",
         c.path,
         c.changed(single(requestId)),
       );
@@ -1380,15 +1379,15 @@ describe("org: 조직, 조직 기준, 법인 요청 ID", () => {
 
   for (const c of orgCases)
     describe.skipIf(!onRust(c.path))(
-      `Next와 Rust 인계 ${c.action} (${c.path}가 rust일 때)`,
+      `Caddy와 Rust 인계 ${c.action} (${c.path}가 rust일 때)`,
       () => {
-        it("Next가 저장한 대문자 요청 ID를 Rust가 그대로 찾고 다른 본문은 409다", async () => {
+        it("Caddy가 저장한 대문자 요청 ID를 Rust가 그대로 찾고 다른 본문은 409다", async () => {
           const { effect } = orgBaseline.get(c) ?? {};
           expect(effect).toBeDefined();
           const body = await c.prepare();
           const requestId = randomUUID().toUpperCase();
           const before = await orgEffects(c);
-          const first = await orgPost("next", c.path, body(requestId));
+          const first = await orgPost("caddy", c.path, body(requestId));
           const replay = await orgPost("rust", c.path, body(requestId));
           expect(orgOutcome(replay)).toEqual(orgOutcome(first));
           expect(delta(before, await orgEffects(c))).toEqual(effect);
@@ -1400,7 +1399,7 @@ describe("org: 조직, 조직 기준, 법인 요청 ID", () => {
           expect(orgOutcome(reused)).toEqual({ status: 409, body: c.reused });
         });
 
-        it(`같은 요청을 Next와 Rust에 동시에 ${ROUNDS}회`, async () => {
+        it(`같은 요청을 Caddy와 Rust에 동시에 ${ROUNDS}회`, async () => {
           const recorded = orgBaseline.get(c);
           expect(recorded).toBeDefined();
           for (let round = 0; round < ROUNDS; round++) {
@@ -1408,7 +1407,7 @@ describe("org: 조직, 조직 기준, 법인 요청 ID", () => {
             const requestId = randomUUID();
             const before = await orgEffects(c);
             const [a, b] = await Promise.all([
-              orgPost("next", c.path, body(requestId)),
+              orgPost("caddy", c.path, body(requestId)),
               orgPost("rust", c.path, body(requestId)),
             ]);
             expect(recorded?.statuses).toContain(a.status);
@@ -1573,11 +1572,11 @@ describe("employee.batch: command_results 인라인 요청 ID", () => {
   afterAll(empCleanup);
 
   for (const c of empCases)
-    it(`Next 단독 ${c.name}: 재전송, 동시 요청, 다른 본문`, async () => {
+    it(`Caddy 단독 ${c.name}: 재전송, 동시 요청, 다른 본문`, async () => {
       const single = await c.prepare();
       const requestId = randomUUID();
       const before = await empEffects();
-      const first = await empPost("next", single(requestId));
+      const first = await empPost("caddy", single(requestId));
       expect(first.status, JSON.stringify(first.body)).toBe(200);
       const effect = delta(before, await empEffects());
       expect(effect.audits).toBe(1);
@@ -1590,7 +1589,7 @@ describe("employee.batch: command_results 인라인 요청 ID", () => {
       expect(rows[0]?.payload_hash).toBe(
         sha256(batchSaveRequest.parse(single(requestId)).changes),
       );
-      const again = await empPost("next", single(requestId));
+      const again = await empPost("caddy", single(requestId));
       expect(orgOutcome(again)).toEqual(orgOutcome(first));
       expect(delta(before, await empEffects())).toEqual(effect);
 
@@ -1598,28 +1597,28 @@ describe("employee.batch: command_results 인라인 요청 ID", () => {
       const pairId = randomUUID();
       const pairBefore = await empEffects();
       const [a, b] = await Promise.all([
-        empPost("next", pair(pairId)),
-        empPost("next", pair(pairId)),
+        empPost("caddy", pair(pairId)),
+        empPost("caddy", pair(pairId)),
       ]);
       expect(orgOutcome(a)).toEqual(orgOutcome(b));
       expect(delta(pairBefore, await empEffects())).toEqual(effect);
       empBaseline.set(c, { effect, statuses: [a.status, b.status] });
 
-      const reused = await empPost("next", c.changed(single(requestId)));
+      const reused = await empPost("caddy", c.changed(single(requestId)));
       expect(orgOutcome(reused)).toEqual({ status: 409, body: updateReused });
     });
 
   for (const c of empCases)
     describe.skipIf(!onRust(EMP_ROUTE))(
-      `Next와 Rust 인계 employee.batch ${c.name} (${EMP_ROUTE}가 rust일 때)`,
+      `Caddy와 Rust 인계 employee.batch ${c.name} (${EMP_ROUTE}가 rust일 때)`,
       () => {
-        it("Next가 저장한 대문자 요청 ID를 Rust가 그대로 찾고 다른 본문은 409다", async () => {
+        it("Caddy가 저장한 대문자 요청 ID를 Rust가 그대로 찾고 다른 본문은 409다", async () => {
           const { effect } = empBaseline.get(c) ?? {};
           expect(effect).toBeDefined();
           const body = await c.prepare();
           const requestId = randomUUID().toUpperCase();
           const before = await empEffects();
-          const first = await empPost("next", body(requestId));
+          const first = await empPost("caddy", body(requestId));
           const replay = await empPost("rust", body(requestId));
           expect(orgOutcome(replay)).toEqual(orgOutcome(first));
           expect(delta(before, await empEffects())).toEqual(effect);
@@ -1630,7 +1629,7 @@ describe("employee.batch: command_results 인라인 요청 ID", () => {
           });
         });
 
-        it(`같은 요청을 Next와 Rust에 동시에 ${ROUNDS}회`, async () => {
+        it(`같은 요청을 Caddy와 Rust에 동시에 ${ROUNDS}회`, async () => {
           const recorded = empBaseline.get(c);
           expect(recorded).toBeDefined();
           for (let round = 0; round < ROUNDS; round++) {
@@ -1638,7 +1637,7 @@ describe("employee.batch: command_results 인라인 요청 ID", () => {
             const requestId = randomUUID();
             const before = await empEffects();
             const [a, b] = await Promise.all([
-              empPost("next", body(requestId)),
+              empPost("caddy", body(requestId)),
               empPost("rust", body(requestId)),
             ]);
             expect(recorded?.statuses).toContain(a.status);
@@ -1864,7 +1863,7 @@ describe("hr.register, personnel.change: command_results 인라인 요청 ID", (
       )
     ).rows[0].id;
     const register = await api
-      .via("next", hrClient)
+      .via("caddy", hrClient)
       .request("GET", "/api/hr-register");
     expect(register.status).toBe(200);
     hrToday = (register.body as { effectiveDate: string }).effectiveDate;
@@ -1872,11 +1871,11 @@ describe("hr.register, personnel.change: command_results 인라인 요청 ID", (
   afterAll(hrCleanup);
 
   for (const c of hrCases)
-    it(`Next 단독 ${c.action}: 재전송, 동시 요청, 다른 본문`, async () => {
+    it(`Caddy 단독 ${c.action}: 재전송, 동시 요청, 다른 본문`, async () => {
       const single = await c.prepare();
       const requestId = randomUUID();
       const before = await hrEffects(c);
-      const first = await hrPost("next", c.path, single(requestId));
+      const first = await hrPost("caddy", c.path, single(requestId));
       expect(first.status, JSON.stringify(first.body)).toBe(200);
       const effect = delta(before, await hrEffects(c));
       expect(effect.audits).toBe(1);
@@ -1887,7 +1886,7 @@ describe("hr.register, personnel.change: command_results 인라인 요청 ID", (
         [hrActor, c.operation, requestId],
       );
       expect(rows[0]?.payload_hash).toBe(c.digest(single(requestId)));
-      const again = await hrPost("next", c.path, single(requestId));
+      const again = await hrPost("caddy", c.path, single(requestId));
       expect(orgOutcome(again)).toEqual(orgOutcome(first));
       expect(delta(before, await hrEffects(c))).toEqual(effect);
 
@@ -1895,28 +1894,32 @@ describe("hr.register, personnel.change: command_results 인라인 요청 ID", (
       const pairId = randomUUID();
       const pairBefore = await hrEffects(c);
       const [a, b] = await Promise.all([
-        hrPost("next", c.path, pair(pairId)),
-        hrPost("next", c.path, pair(pairId)),
+        hrPost("caddy", c.path, pair(pairId)),
+        hrPost("caddy", c.path, pair(pairId)),
       ]);
       expect(orgOutcome(a)).toEqual(orgOutcome(b));
       expect(delta(pairBefore, await hrEffects(c))).toEqual(effect);
       hrBaseline.set(c, { effect, statuses: [a.status, b.status] });
 
-      const reused = await hrPost("next", c.path, c.changed(single(requestId)));
+      const reused = await hrPost(
+        "caddy",
+        c.path,
+        c.changed(single(requestId)),
+      );
       expect(orgOutcome(reused)).toEqual({ status: 409, body: c.reused });
     });
 
   for (const c of hrCases)
     describe.skipIf(!onRust(c.path))(
-      `Next와 Rust 인계 ${c.action} (${c.path}가 rust일 때)`,
+      `Caddy와 Rust 인계 ${c.action} (${c.path}가 rust일 때)`,
       () => {
-        it("Next가 저장한 대문자 요청 ID를 Rust가 그대로 찾고 다른 본문은 409다", async () => {
+        it("Caddy가 저장한 대문자 요청 ID를 Rust가 그대로 찾고 다른 본문은 409다", async () => {
           const { effect } = hrBaseline.get(c) ?? {};
           expect(effect).toBeDefined();
           const body = await c.prepare();
           const requestId = randomUUID().toUpperCase();
           const before = await hrEffects(c);
-          const first = await hrPost("next", c.path, body(requestId));
+          const first = await hrPost("caddy", c.path, body(requestId));
           const replay = await hrPost("rust", c.path, body(requestId));
           expect(orgOutcome(replay)).toEqual(orgOutcome(first));
           expect(delta(before, await hrEffects(c))).toEqual(effect);
@@ -1928,7 +1931,7 @@ describe("hr.register, personnel.change: command_results 인라인 요청 ID", (
           expect(orgOutcome(reused)).toEqual({ status: 409, body: c.reused });
         });
 
-        it(`같은 요청을 Next와 Rust에 동시에 ${ROUNDS}회`, async () => {
+        it(`같은 요청을 Caddy와 Rust에 동시에 ${ROUNDS}회`, async () => {
           const recorded = hrBaseline.get(c);
           expect(recorded).toBeDefined();
           for (let round = 0; round < ROUNDS; round++) {
@@ -1936,7 +1939,7 @@ describe("hr.register, personnel.change: command_results 인라인 요청 ID", (
             const requestId = randomUUID();
             const before = await hrEffects(c);
             const [a, b] = await Promise.all([
-              hrPost("next", c.path, body(requestId)),
+              hrPost("caddy", c.path, body(requestId)),
               hrPost("rust", c.path, body(requestId)),
             ]);
             expect(recorded?.statuses).toContain(a.status);
@@ -2264,7 +2267,7 @@ describe("recruiting.change, performance.*: 요청 ID 인계", () => {
       ).rows[0].id;
     }
     const workspace = await api
-      .via("next", rpClients.manager)
+      .via("caddy", rpClients.manager)
       .request("GET", "/api/performance");
     expect(workspace.status).toBe(200);
     rpToday = (workspace.body as { today: string }).today;
@@ -2272,11 +2275,11 @@ describe("recruiting.change, performance.*: 요청 ID 인계", () => {
   afterAll(rpCleanup);
 
   for (const c of rpCases)
-    it(`Next 단독 ${c.action}: 재전송, 동시 요청, 다른 본문`, async () => {
+    it(`Caddy 단독 ${c.action}: 재전송, 동시 요청, 다른 본문`, async () => {
       const single = await c.prepare();
       const requestId = randomUUID();
       const before = await rpEffects(c);
-      const first = await rpPost("next", c, single(requestId));
+      const first = await rpPost("caddy", c, single(requestId));
       expect(first.status, JSON.stringify(first.body)).toBe(200);
       const effect = delta(before, await rpEffects(c));
       expect(effect.audits).toBe(1);
@@ -2287,7 +2290,7 @@ describe("recruiting.change, performance.*: 요청 ID 인계", () => {
         [rpActors[c.user], c.operation, requestId],
       );
       expect(rows[0]?.payload_hash).toBe(c.digest(single(requestId)));
-      const again = await rpPost("next", c, single(requestId));
+      const again = await rpPost("caddy", c, single(requestId));
       expect(orgOutcome(again)).toEqual(orgOutcome(first));
       expect(delta(before, await rpEffects(c))).toEqual(effect);
 
@@ -2295,28 +2298,28 @@ describe("recruiting.change, performance.*: 요청 ID 인계", () => {
       const pairId = randomUUID();
       const pairBefore = await rpEffects(c);
       const [a, b] = await Promise.all([
-        rpPost("next", c, pair(pairId)),
-        rpPost("next", c, pair(pairId)),
+        rpPost("caddy", c, pair(pairId)),
+        rpPost("caddy", c, pair(pairId)),
       ]);
       expect(orgOutcome(a)).toEqual(orgOutcome(b));
       expect(delta(pairBefore, await rpEffects(c))).toEqual(effect);
       rpBaseline.set(c, { effect, statuses: [a.status, b.status] });
 
-      const reused = await rpPost("next", c, c.changed(single(requestId)));
+      const reused = await rpPost("caddy", c, c.changed(single(requestId)));
       expect(orgOutcome(reused)).toEqual({ status: 409, body: c.reused });
     });
 
   for (const c of rpCases)
     describe.skipIf(!onRust(c.path))(
-      `Next와 Rust 인계 ${c.action} (${c.path}가 rust일 때)`,
+      `Caddy와 Rust 인계 ${c.action} (${c.path}가 rust일 때)`,
       () => {
-        it("Next가 저장한 대문자 요청 ID를 Rust가 그대로 찾고 다른 본문은 409다", async () => {
+        it("Caddy가 저장한 대문자 요청 ID를 Rust가 그대로 찾고 다른 본문은 409다", async () => {
           const { effect } = rpBaseline.get(c) ?? {};
           expect(effect).toBeDefined();
           const body = await c.prepare();
           const requestId = randomUUID().toUpperCase();
           const before = await rpEffects(c);
-          const first = await rpPost("next", c, body(requestId));
+          const first = await rpPost("caddy", c, body(requestId));
           const replay = await rpPost("rust", c, body(requestId));
           expect(orgOutcome(replay)).toEqual(orgOutcome(first));
           expect(delta(before, await rpEffects(c))).toEqual(effect);
@@ -2324,7 +2327,7 @@ describe("recruiting.change, performance.*: 요청 ID 인계", () => {
           expect(orgOutcome(reused)).toEqual({ status: 409, body: c.reused });
         });
 
-        it(`같은 요청을 Next와 Rust에 동시에 ${ROUNDS}회`, async () => {
+        it(`같은 요청을 Caddy와 Rust에 동시에 ${ROUNDS}회`, async () => {
           const recorded = rpBaseline.get(c);
           expect(recorded).toBeDefined();
           for (let round = 0; round < ROUNDS; round++) {
@@ -2332,7 +2335,7 @@ describe("recruiting.change, performance.*: 요청 ID 인계", () => {
             const requestId = randomUUID();
             const before = await rpEffects(c);
             const [a, b] = await Promise.all([
-              rpPost("next", c, body(requestId)),
+              rpPost("caddy", c, body(requestId)),
               rpPost("rust", c, body(requestId)),
             ]);
             expect(recorded?.statuses).toContain(a.status);
@@ -2560,7 +2563,7 @@ const oneDay = (date: string) => ({
   breakEnd: null,
 });
 async function prepareWork(date: string) {
-  const result = await api.via("next", atClient).request("POST", workPath, {
+  const result = await api.via("caddy", atClient).request("POST", workPath, {
     type: "assign",
     id: randomUUID(),
     employeeNo: atNo,
@@ -2675,7 +2678,7 @@ async function prepareReview() {
   };
   const query =
     accrualPath + "?" + new URLSearchParams({ view: "manage", ...selection });
-  const response = await api.via("next", atClient).request("GET", query);
+  const response = await api.via("caddy", atClient).request("GET", query);
   expect(response.status).toBe(200);
   if (onRust(accrualPath)) {
     const rust = await api.via("rust", atClient).request("GET", query);
@@ -2856,7 +2859,7 @@ const payrollHandoff = [false, true].flatMap((tax) =>
         if (action === "schedule")
           return (requestId) => ({ ...schedule, requestId });
         const created = await api
-          .via("next", atClient)
+          .via("caddy", atClient)
           .request("POST", path, { ...schedule, requestId: randomUUID() });
         expect(created.status).toBe(200);
         const { id, rowVersion } = savedDraft.parse(created.body);
@@ -3118,7 +3121,7 @@ const atCases: AtCase[] = [
     prepare: async () => {
       const review = await prepareReview();
       const response = await api
-        .via("next", atClient)
+        .via("caddy", atClient)
         .request("POST", accrualPath + "/review", review(randomUUID()));
       expect(response.status, JSON.stringify(response.body)).toBe(200);
       const { id: reviewId, version } = z
@@ -3183,7 +3186,7 @@ const atCases: AtCase[] = [
     effect: "settlements",
     prepare: async () => {
       const assignment = nextRegime();
-      const next = api.via("next", atClient);
+      const next = api.via("caddy", atClient);
       const saved = await next.request("POST", regimePath, {
         requestId: randomUUID(),
         employeeNo: regimeStaff,
@@ -3270,7 +3273,7 @@ const atCases: AtCase[] = [
         )
       ).rows[0].id as string;
       const seen = await api
-        .via("next", atClient)
+        .via("caddy", atClient)
         .request(
           "GET",
           `/api/attendance/calendar/national-holidays?year=2027&orgId=${orgId}`,
@@ -3398,7 +3401,7 @@ const atCases: AtCase[] = [
         ],
       );
       const seen = await api
-        .via("next", atClient)
+        .via("caddy", atClient)
         .request("GET", workPath + "?date=" + date);
       const { version } = z
         .object({ version: z.string().length(64), canClose: z.literal(true) })
@@ -3498,11 +3501,11 @@ describe("attendance.*: 요청 ID 인계", () => {
   afterAll(atCleanup);
 
   for (const c of atCases)
-    it(`Next 단독 ${c.auditAction?.startsWith("payroll.") ? c.auditAction : c.operation}: 재전송, 동시 요청, 다른 본문`, async () => {
+    it(`Caddy 단독 ${c.auditAction?.startsWith("payroll.") ? c.auditAction : c.operation}: 재전송, 동시 요청, 다른 본문`, async () => {
       const single = await c.prepare();
       const requestId = randomUUID();
       const before = await atEffects(c);
-      const first = await atPost("next", c, single(requestId));
+      const first = await atPost("caddy", c, single(requestId));
       expect(first.status, JSON.stringify(first.body)).toBe(200);
       const effect = delta(before, await atEffects(c));
       expect(effect.audits).toBe(1);
@@ -3522,18 +3525,18 @@ describe("attendance.*: 요청 ID 인계", () => {
         );
         expect(rows[0]?.payload_hash).toBe(c.digest(single(requestId)));
       }
-      const again = await atPost("next", c, single(requestId));
+      const again = await atPost("caddy", c, single(requestId));
       expect(orgOutcome(again)).toEqual(orgOutcome(first));
       expect(delta(before, await atEffects(c))).toEqual(effect);
-      const reused = await atPost("next", c, c.changed(single(requestId)));
+      const reused = await atPost("caddy", c, c.changed(single(requestId)));
       expect(orgOutcome(reused)).toEqual({ status: 409, body: c.reused });
 
       const pair = await c.prepare();
       const pairId = randomUUID();
       const pairBefore = await atEffects(c);
       const [a, b] = await Promise.all([
-        atPost("next", c, pair(pairId)),
-        atPost("next", c, pair(pairId)),
+        atPost("caddy", c, pair(pairId)),
+        atPost("caddy", c, pair(pairId)),
       ]);
       expect(a.status).toBe(first.status);
       expect(orgOutcome(a)).toEqual(orgOutcome(b));
@@ -3543,15 +3546,15 @@ describe("attendance.*: 요청 ID 인계", () => {
 
   for (const c of atCases)
     describe.skipIf(!onRust(c.path))(
-      `Next와 Rust 인계 ${c.auditAction?.startsWith("payroll.") ? c.auditAction : c.operation} (${c.path}가 rust일 때)`,
+      `Caddy와 Rust 인계 ${c.auditAction?.startsWith("payroll.") ? c.auditAction : c.operation} (${c.path}가 rust일 때)`,
       () => {
-        it("Next에서 저장한 요청을 Rust에서 재전송하고 다른 본문은 409다", async () => {
+        it("Caddy에서 저장한 요청을 Rust에서 재전송하고 다른 본문은 409다", async () => {
           const { effect } = atBaseline.get(c) ?? {};
           expect(effect).toBeDefined();
           const body = await c.prepare();
           const requestId = randomUUID().toUpperCase();
           const before = await atEffects(c);
-          const first = await atPost("next", c, body(requestId));
+          const first = await atPost("caddy", c, body(requestId));
           expect(first.status, JSON.stringify(first.body)).toBe(200);
           const replay = await atPost("rust", c, body(requestId));
           expect(orgOutcome(replay)).toEqual(orgOutcome(first));
@@ -3560,7 +3563,7 @@ describe("attendance.*: 요청 ID 인계", () => {
           expect(orgOutcome(reused)).toEqual({ status: 409, body: c.reused });
         });
 
-        it(`같은 요청을 Next와 Rust에 동시에 ${ROUNDS}회`, async () => {
+        it(`같은 요청을 Caddy와 Rust에 동시에 ${ROUNDS}회`, async () => {
           const recorded = atBaseline.get(c);
           expect(recorded).toBeDefined();
           for (let round = 0; round < ROUNDS; round++) {
@@ -3568,7 +3571,7 @@ describe("attendance.*: 요청 ID 인계", () => {
             const requestId = randomUUID();
             const before = await atEffects(c);
             const [a, b] = await Promise.all([
-              atPost("next", c, body(requestId)),
+              atPost("caddy", c, body(requestId)),
               atPost("rust", c, body(requestId)),
             ]);
             expect(recorded?.statuses).toContain(a.status);
@@ -3713,7 +3716,7 @@ describe("회계 요청 ID 인계", () => {
       if (op === "finance.journal.save")
         return { body: draft, changed: { ...draft, description: "새 전표" } };
       const saved = await api
-        .via("next", client)
+        .via("caddy", client)
         .request("POST", endpoint("finance.journal.save"), draft);
       expect(saved.status).toBe(200);
       const body = financeJournalPost.parse({
@@ -3729,7 +3732,7 @@ describe("회계 요청 ID 인계", () => {
     if (op === "finance.period.review")
       return { body: review, changed: { ...review, month: "2099-11" } };
     const result = await api
-      .via("next", client)
+      .via("caddy", client)
       .request("POST", endpoint("finance.period.review"), review);
     expect(result.status).toBe(200);
     const body = financeClosePeriod.parse({
@@ -3748,7 +3751,7 @@ describe("회계 요청 ID 인계", () => {
       api
         .via(server, close ? closer : client)
         .request("POST", endpoint(op), value);
-    const first = send("next", body);
+    const first = send("caddy", body);
     if (!concurrent) await first;
     const [a, b] = await Promise.all([first, send(side, body)]);
     expect(a.status).toBe(200);
@@ -3803,14 +3806,14 @@ describe("회계 요청 ID 인계", () => {
     }
   }
   for (const op of Object.keys(paths) as Operation[]) {
-    it(`Next 단독 ${op} 재전송, 동시 요청, 다른 본문`, async () => {
-      await run(op, "next", false);
-      await run(op, "next", true);
+    it(`Caddy 단독 ${op} 재전송, 동시 요청, 다른 본문`, async () => {
+      await run(op, "caddy", false);
+      await run(op, "caddy", true);
     });
-    describe.skipIf(!onRust(endpoint(op)))(`Next와 Rust 인계 ${op}`, () => {
-      it("Next 결과를 Rust에서 재생하고 다른 본문은 거절한다", () =>
+    describe.skipIf(!onRust(endpoint(op)))(`Caddy와 Rust 인계 ${op}`, () => {
+      it("Caddy 결과를 Rust에서 재생하고 다른 본문은 거절한다", () =>
         run(op, "rust", false));
-      it(`같은 요청을 Next와 Rust에 동시에 ${ROUNDS}회`, async () => {
+      it(`같은 요청을 Caddy와 Rust에 동시에 ${ROUNDS}회`, async () => {
         for (let i = 0; i < ROUNDS; i++) await run(op, "rust", true);
       }, 120_000);
     });
@@ -3899,7 +3902,7 @@ describe("결재 요청 ID 인계", () => {
   type Operation = keyof typeof operations;
   async function prepare(operation: Operation, requestId: string, side: Side) {
     const path = operations[operation];
-    const next = api.via("next", owner);
+    const next = api.via("caddy", owner);
     if (operation === "policy.publish") {
       const policies = (await next.request("GET", path)).body;
       const current = z
@@ -3970,7 +3973,7 @@ describe("결재 요청 ID 인계", () => {
       api
         .via(server, decision ? approver : owner)
         .request("POST", c.path, body);
-    const first = post("next", c.body);
+    const first = post("caddy", c.body);
     if (!concurrent) await first;
     const [a, b] = await Promise.all([first, post(side, c.body)]);
     expect(a.status).toBe(200);
@@ -4031,14 +4034,14 @@ describe("결재 요청 ID 인계", () => {
   }
 
   for (const op of Object.keys(operations) as Operation[]) {
-    it(`Next 단독 ${op} 재전송, 동시 요청, 다른 본문`, async () => {
-      await run(op, "next", false);
-      await run(op, "next", true);
+    it(`Caddy 단독 ${op} 재전송, 동시 요청, 다른 본문`, async () => {
+      await run(op, "caddy", false);
+      await run(op, "caddy", true);
     });
-    describe.skipIf(!onRust(operations[op]))(`Next와 Rust 인계 ${op}`, () => {
-      it("Next 결과를 Rust에서 재생하고 다른 본문은 거절한다", () =>
+    describe.skipIf(!onRust(operations[op]))(`Caddy와 Rust 인계 ${op}`, () => {
+      it("Caddy 결과를 Rust에서 재생하고 다른 본문은 거절한다", () =>
         run(op, "rust", false));
-      it(`같은 요청을 Next와 Rust에 동시에 ${ROUNDS}회`, async () => {
+      it(`같은 요청을 Caddy와 Rust에 동시에 ${ROUNDS}회`, async () => {
         for (let i = 0; i < ROUNDS; i++) await run(op, "rust", true);
       }, 120_000);
     });
@@ -4172,7 +4175,7 @@ describe("설비 보전 요청 ID 인계", () => {
     const input = maintenanceCommand.parse(body);
     const send = (server: Side, data: unknown) =>
       api.via(server, client).request("POST", path, data);
-    const first = send("next", body);
+    const first = send("caddy", body);
     if (!concurrent) await first;
     const [a, b] = await Promise.all([
       first,
@@ -4285,12 +4288,12 @@ describe("설비 보전 요청 ID 인계", () => {
     "log",
     "close",
   ] as const) {
-    it(`Next 단독 maintenance.${action} 대문자 재전송, 다른 본문과 동시 요청 ${ROUNDS}회`, async () => {
-      await run(action, "next", false);
-      for (let i = 0; i < ROUNDS; i++) await run(action, "next", true);
+    it(`Caddy 단독 maintenance.${action} 대문자 재전송, 다른 본문과 동시 요청 ${ROUNDS}회`, async () => {
+      await run(action, "caddy", false);
+      for (let i = 0; i < ROUNDS; i++) await run(action, "caddy", true);
     }, 120_000);
     describe.skipIf(!onRust(path))(
-      `Next와 Rust 인계 maintenance.${action}`,
+      `Caddy와 Rust 인계 maintenance.${action}`,
       () => {
         it("대문자 요청 ID를 재생하고 변경한 요청은 거절한다", () =>
           run(action, "rust", false));
@@ -4394,7 +4397,7 @@ describe("회계 정산 요청 ID 인계", () => {
     income = await flowAccount("4100");
     await flow.stock();
     await flow.purchase(person, order, 2 * (ROUNDS + 1));
-    const next = api.via("next", client);
+    const next = api.via("caddy", client);
     const invoice = await flow.invoice(
       next,
       await flow.customer("H"),
@@ -4559,7 +4562,7 @@ describe("회계 정산 요청 ID 인계", () => {
       op === "finance.credit.issue" ? await issuedTotals() : undefined;
     const send = (server: Side, data: unknown) =>
       api.via(server, client).request("POST", "/api/finance/" + suffix, data);
-    const first = send("next", body);
+    const first = send("caddy", body);
     if (!concurrent) await first;
     const [a, b] = await Promise.all([
       first,
@@ -4652,12 +4655,12 @@ describe("회계 정산 요청 ID 인계", () => {
     }
   }
   for (const op of Object.keys(ops) as Operation[]) {
-    it(`Next 단독 ${op} 대문자 재전송과 다른 본문, 동시 요청 ${ROUNDS}회`, async () => {
-      await run(op, "next", false);
-      for (let i = 0; i < ROUNDS; i++) await run(op, "next", true);
+    it(`Caddy 단독 ${op} 대문자 재전송과 다른 본문, 동시 요청 ${ROUNDS}회`, async () => {
+      await run(op, "caddy", false);
+      for (let i = 0; i < ROUNDS; i++) await run(op, "caddy", true);
     }, 120_000);
     describe.skipIf(!onRust("/api/finance/" + ops[op][0]))(
-      `Next와 Rust 인계 ${op}`,
+      `Caddy와 Rust 인계 ${op}`,
       () => {
         it("대문자 키로 재생하고 같은 키의 다른 본문은 거부한다", () =>
           run(op, "rust", false));
@@ -4708,7 +4711,7 @@ describe("고정자산 요청 ID 인계", () => {
     available: "2005-01-15",
   });
   async function seed(body: unknown) {
-    const result = await post("next", body);
+    const result = await post("caddy", body);
     expect(result.status, JSON.stringify(result.body)).toBe(200);
     return z.strictObject({ id: z.uuid() }).parse(result.body).id;
   }
@@ -4808,8 +4811,8 @@ describe("고정자산 요청 ID 인계", () => {
     const body = { ...value, requestId: randomUUID().toUpperCase() };
     const before = await effects(type);
     const [a, b] = sequential
-      ? [await post("next", body), await post(side, body)]
-      : await Promise.all([post("next", body), post(side, body)]);
+      ? [await post("caddy", body), await post(side, body)]
+      : await Promise.all([post("caddy", body), post(side, body)]);
     expect(a.status, JSON.stringify(a.body)).toBe(200);
     expect(orgOutcome(a)).toEqual(orgOutcome(b));
     const schema = z.strictObject({ id: z.uuid() });
@@ -4834,8 +4837,8 @@ describe("고정자산 요청 ID 인계", () => {
 
   for (const type of ["class", "acquire", "depreciate", "dispose"] as const) {
     let baseline: Record<string, number>;
-    it(`Next 단독 assets.${type} 해시, 감사와 전기 효과`, async () => {
-      baseline = await pair(type, "next");
+    it(`Caddy 단독 assets.${type} 해시, 감사와 전기 효과`, async () => {
+      baseline = await pair(type, "caddy");
       expect(baseline).toEqual({
         classes: Number(type === "class"),
         assets: Number(type === "acquire"),
@@ -4850,13 +4853,13 @@ describe("고정자산 요청 ID 인계", () => {
       });
     });
     it.skipIf(!onRust(path))(
-      `Next에서 확정한 assets.${type} 요청을 Rust로 재전송한다`,
+      `Caddy에서 확정한 assets.${type} 요청을 Rust로 재전송한다`,
       async () => {
         expect(await pair(type, "rust", true)).toEqual(baseline);
       },
     );
     it.skipIf(!onRust(path))(
-      `Next와 Rust 인계 assets.${type} 동시 요청 ${ROUNDS}회`,
+      `Caddy와 Rust 인계 assets.${type} 동시 요청 ${ROUNDS}회`,
       async () => {
         expect(baseline).toBeDefined();
         for (let round = 0; round < ROUNDS; round++) {
@@ -4940,7 +4943,7 @@ describe("manufacturing.valuation.open 요청 ID 인계", () => {
       const parsed = inventoryValuationCommand.parse(body);
       const send = (server: Side, payload: unknown) =>
         api.via(server, client).request("POST", valuationPath, payload);
-      const initial = send("next", body);
+      const initial = send("caddy", body);
       if (!concurrent) await initial;
       const [a, b] = await Promise.all([
         initial,
@@ -5011,11 +5014,11 @@ describe("manufacturing.valuation.open 요청 ID 인계", () => {
       await db.query("delete from organizations where id=$1", [orgId]);
     }
   }
-  it("Next 단독 대문자 재전송, 잔액 순서 변경과 동시 요청", async () => {
-    await run("next", false);
-    for (let i = 0; i < ROUNDS; i++) await run("next", true);
+  it("Caddy 단독 대문자 재전송, 잔액 순서 변경과 동시 요청", async () => {
+    await run("caddy", false);
+    for (let i = 0; i < ROUNDS; i++) await run("caddy", true);
   }, 120_000);
-  describe.skipIf(!onRust(valuationPath))("Next와 Rust 인계", () => {
+  describe.skipIf(!onRust(valuationPath))("Caddy와 Rust 인계", () => {
     it("대문자 요청 키를 재생하고 잔액 순서가 바뀌면 409를 반환한다", () =>
       run("rust", false));
     it(`동일 요청을 동시에 ${ROUNDS}회 전송한다`, async () => {
@@ -5056,7 +5059,7 @@ describe("급여 계산과 확정 요청 ID 인계", () => {
       await f.add(person, "급여 인계 검사", f.orgId, "3500000", "2000-01-01");
     await seedHandoffSalaries(f.created);
     const preview = await api
-      .via("next", client)
+      .via("caddy", client)
       .request("POST", "/api/payroll/withholding", { payDate, inputs });
     expect(preview.status).toBe(200);
     quote = preview.body as WithholdingQuote;
@@ -5067,7 +5070,7 @@ describe("급여 계산과 확정 요청 ID 인계", () => {
       sourceSha256: expect.stringMatching(/^[a-f0-9]{64}$/),
     });
     for (const code of ["HAND_TAX", "HAND_LOCAL"]) {
-      const result = await send("next", {
+      const result = await send("caddy", {
         action: "saveItem",
         requestId: randomUUID(),
         employeeNo: first.employeeNo,
@@ -5142,7 +5145,7 @@ describe("급여 계산과 확정 요청 ID 인계", () => {
     const people = action === "finalizeBatch" ? [first, second] : [first];
     if (action === "finalizeBatch") await f.close(second.id, month, actor);
     for (const person of people) {
-      const initial = await send("next", {
+      const initial = await send("caddy", {
         employeeNo: person.employeeNo,
         month,
         requestId: randomUUID(),
@@ -5217,8 +5220,8 @@ describe("급여 계산과 확정 요청 ID 인계", () => {
     const input = payrollCommand.parse(body);
     const before = await effects(action);
     const [a, b] = sequential
-      ? [await send("next", body), await send(side, body)]
-      : await Promise.all([send("next", body), send(side, body)]);
+      ? [await send("caddy", body), await send(side, body)]
+      : await Promise.all([send("caddy", body), send(side, body)]);
     expect(a.status, JSON.stringify(a.body)).toBe(200);
     expect(orgOutcome(b)).toEqual(orgOutcome(a));
     const result = (
@@ -5268,8 +5271,8 @@ describe("급여 계산과 확정 요청 ID 인계", () => {
     "finalizeBatch",
   ] as const) {
     let baseline: Record<string, number>;
-    it(`Next 단독 payroll.${action} 명령 해시, 업무 행, 감사와 분개`, async () => {
-      baseline = await pair(action, "next");
+    it(`Caddy 단독 payroll.${action} 명령 해시, 업무 행, 감사와 분개`, async () => {
+      baseline = await pair(action, "caddy");
       const finalized =
         action === "finalizeBatch" ? 2 : Number(action === "finalize");
       expect(baseline).toEqual({
@@ -5288,13 +5291,13 @@ describe("급여 계산과 확정 요청 ID 인계", () => {
       });
     });
     it.skipIf(!onRust(path))(
-      `Next에서 저장한 payroll.${action} 대문자 요청을 Rust로 재전송한다`,
+      `Caddy에서 저장한 payroll.${action} 대문자 요청을 Rust로 재전송한다`,
       async () => {
         expect(await pair(action, "rust", true)).toEqual(baseline);
       },
     );
     it.skipIf(!onRust(path))(
-      `Next와 Rust 인계 payroll.${action} 동시 요청 ${ROUNDS}회`,
+      `Caddy와 Rust 인계 payroll.${action} 동시 요청 ${ROUNDS}회`,
       async () => {
         for (let i = 0; i < ROUNDS; i++)
           expect(await pair(action, "rust")).toEqual(baseline);
@@ -5494,7 +5497,7 @@ describe("퇴직과 퇴직금 요청 ID 인계", () => {
         linked,
       };
     const draft = await api
-      .via("next", client)
+      .via("caddy", client)
       .request("POST", severancePath, { ...calc, requestId: randomUUID() });
     expect(draft.status, JSON.stringify(draft.body)).toBe(200);
     await checkSource(caseId);
@@ -5532,7 +5535,7 @@ describe("퇴직과 퇴직금 요청 ID 인계", () => {
     const parsed = (payroll ? severanceCommand : retirementCommand).parse(raw);
     const send = (server: Side, body: unknown) =>
       api.via(server, client).request("POST", path, body);
-    const first = send("next", raw);
+    const first = send("caddy", raw);
     if (!concurrent) await first;
     const [a, b] = await Promise.all([
       first,
@@ -5652,11 +5655,11 @@ describe("퇴직과 퇴직금 요청 ID 인계", () => {
   for (const action of actions) {
     const name =
       (route(action) === severancePath ? "severance." : "retirement.") + action;
-    it(`Next 단독 ${name} 대문자 재전송, 변경과 동시 요청 ${ROUNDS}회`, async () => {
-      await run(action, "next", false);
-      for (let i = 0; i < ROUNDS; i++) await run(action, "next", true);
+    it(`Caddy 단독 ${name} 대문자 재전송, 변경과 동시 요청 ${ROUNDS}회`, async () => {
+      await run(action, "caddy", false);
+      for (let i = 0; i < ROUNDS; i++) await run(action, "caddy", true);
     }, 120_000);
-    describe.skipIf(!onRust(route(action)))(`Next와 Rust 인계 ${name}`, () => {
+    describe.skipIf(!onRust(route(action)))(`Caddy와 Rust 인계 ${name}`, () => {
       it("대문자 요청 키 재생과 변경 거부", () => run(action, "rust", false));
       it(`같은 요청을 동시에 ${ROUNDS}회 전송한다`, async () => {
         for (let i = 0; i < ROUNDS; i++) await run(action, "rust", true);
@@ -5668,7 +5671,7 @@ describe("퇴직과 퇴직금 요청 ID 인계", () => {
 describe("구매요청과 발주, 입고 요청 ID 인계", () => {
   const f = purchaseFixture("HO81");
   function prepareOrder(approvalId: string, sourceLineId: string) {
-    return makeOrder(api.via("next", f.users.buyer.client), approvalId, {
+    return makeOrder(api.via("caddy", f.users.buyer.client), approvalId, {
       requestId: randomUUID(),
       supplierId: f.suppliers[0],
       lines: [{ sourceLineId, quantity: 3 }],
@@ -5681,7 +5684,7 @@ describe("구매요청과 발주, 입고 요청 ID 인계", () => {
   ) {
     const owner = f.users.owner,
       buyer = f.users.buyer;
-    const next = api.via("next", owner.client);
+    const next = api.via("caddy", owner.client);
     if (operation === "purchase.save") {
       const draft = f.draftInput();
       const body = { ...draft, requestId };
@@ -5753,7 +5756,7 @@ describe("구매요청과 발주, 입고 요청 ID 인계", () => {
         changed: { ...body, orderId: other.id },
       };
     }
-    await fulfillOrder(api.via("next", buyer.client), id, {
+    await fulfillOrder(api.via("caddy", buyer.client), id, {
       requestId: randomUUID(),
       action: "confirm",
       orderId: order.id,
@@ -5812,8 +5815,8 @@ describe("구매요청과 발주, 입고 요청 ID 인계", () => {
     const send = (server: Side, input: unknown) =>
       api.via(server, who.client).request("POST", path, input);
     const [a, b] = sequential
-      ? [await send("next", body), await send(side, replay)]
-      : await Promise.all([send("next", body), send(side, body)]);
+      ? [await send("caddy", body), await send(side, replay)]
+      : await Promise.all([send("caddy", body), send(side, body)]);
     expect(a.status, JSON.stringify(a.body)).toBe(200);
     expect(orgOutcome(a)).toEqual(orgOutcome(b));
     const result =
@@ -5849,8 +5852,8 @@ describe("구매요청과 발주, 입고 요청 ID 인계", () => {
     "purchase.receipt.create",
   ] as const) {
     let baseline: Record<string, number>;
-    it(`Next 단독 ${operation} 동일 요청, 해시와 단일 업무 효과`, async () => {
-      baseline = await run(operation, "next");
+    it(`Caddy 단독 ${operation} 동일 요청, 해시와 단일 업무 효과`, async () => {
+      baseline = await run(operation, "caddy");
       const submit = Number(operation === "purchase.submit");
       const order = Number(operation === "purchase.order.create");
       const receipt = Number(operation === "purchase.receipt.create");
@@ -5871,13 +5874,13 @@ describe("구매요청과 발주, 입고 요청 ID 인계", () => {
       });
     });
     it.skipIf(!onRust(purchasePath))(
-      `Next 대문자 요청을 Rust에서 재전송하는 ${operation} 인계`,
+      `Caddy 대문자 요청을 Rust에서 재전송하는 ${operation} 인계`,
       async () => {
         expect(await run(operation, "rust", true)).toEqual(baseline);
       },
     );
     it.skipIf(!onRust(purchasePath))(
-      `Next와 Rust 인계 ${operation} 동시 요청 ${ROUNDS}회`,
+      `Caddy와 Rust 인계 ${operation} 동시 요청 ${ROUNDS}회`,
       async () => {
         for (let i = 0; i < ROUNDS; i++)
           expect(await run(operation, "rust")).toEqual(baseline);
@@ -5904,7 +5907,7 @@ describe("생산 명령 요청 ID 인계", () => {
     lotId: string;
   type Action = ManufacturingCommand["action"];
   const next = (body: MakeInput) =>
-    executeManufacturing(api.via("next", actor.client), {
+    executeManufacturing(api.via("caddy", actor.client), {
       ...body,
       orgId,
       requestId: randomUUID(),
@@ -6007,7 +6010,7 @@ describe("생산 명령 요청 ID 인계", () => {
     ).id;
     for (const itemId of [raw, product, purchased]) {
       const res = await api
-        .via("next", actor.client)
+        .via("caddy", actor.client)
         .request("POST", manufacturingPath + "/lots", {
           action: "open",
           orgId,
@@ -6247,7 +6250,7 @@ describe("생산 명령 요청 ID 인계", () => {
     const send = (server: Side, data: unknown) =>
       api.via(server, actor.client).request("POST", manufacturingPath, data);
     const before = await effects();
-    const first = send("next", body);
+    const first = send("caddy", body);
     if (!concurrent) await first;
     const [a, b] = await Promise.all([
       first,
@@ -6321,13 +6324,13 @@ describe("생산 명령 요청 ID 인계", () => {
     }
   }
   for (const action of Object.keys(expected) as Action[]) {
-    it(`Next 단독 manufacturing.${action} 대문자 재전송, 변경 본문과 동시 요청 ${ROUNDS}회`, async () => {
-      await run(action, "next", false);
-      for (let i = 0; i < ROUNDS; i++) await run(action, "next", true);
+    it(`Caddy 단독 manufacturing.${action} 대문자 재전송, 변경 본문과 동시 요청 ${ROUNDS}회`, async () => {
+      await run(action, "caddy", false);
+      for (let i = 0; i < ROUNDS; i++) await run(action, "caddy", true);
     }, 120_000);
     describe.skipIf(
       !onRust("^/api/manufacturing$") && !onRust(manufacturingPath),
-    )(`Next와 Rust 인계 manufacturing.${action}`, () => {
+    )(`Caddy와 Rust 인계 manufacturing.${action}`, () => {
       it("대문자 요청 키를 재생하고 변경 본문은 거부한다", () =>
         run(action, "rust", false));
       it(`같은 명령을 동시에 ${ROUNDS}회 전송한다`, async () => {
@@ -6342,7 +6345,7 @@ describe("견적과 구매 반품 요청 ID 인계", () => {
   const opPath = (action: RfqAction) =>
     action === "return" ? returnPath : rfqPath;
   async function prepare(action: RfqAction, requestId: string) {
-    const next = api.via("next", f.users.buyer.client);
+    const next = api.via("caddy", f.users.buyer.client);
     if (action === "return") {
       const { plain } = await f.received();
       await f.stock(plain.id, {
@@ -6484,8 +6487,8 @@ describe("견적과 구매 반품 요청 ID 인계", () => {
     const send = (target: Side, input: unknown) =>
       api.via(target, f.users.buyer.client).request("POST", path, input);
     const [a, b] = sequential
-      ? [await send("next", body), await send(side, replay)]
-      : await Promise.all([send("next", body), send(side, body)]);
+      ? [await send("caddy", body), await send(side, replay)]
+      : await Promise.all([send("caddy", body), send(side, body)]);
     expect(a.status, JSON.stringify(a.body)).toBe(200);
     expect(orgOutcome(b)).toEqual(orgOutcome(a));
     expect(orgOutcome(await send(side, replay))).toEqual(orgOutcome(a));
@@ -6544,8 +6547,8 @@ describe("견적과 구매 반품 요청 ID 인계", () => {
   ] as const) {
     let baseline: Record<string, number>;
     const operation = rfqOperation(action);
-    it(`Next 단독 ${operation} 명령 해시와 단일 업무 효과`, async () => {
-      baseline = await run(action, "next");
+    it(`Caddy 단독 ${operation} 명령 해시와 단일 업무 효과`, async () => {
+      baseline = await run(action, "caddy");
       const create = Number(action === "create"),
         order = Number(action === "order"),
         returned = Number(action === "return");
@@ -6572,13 +6575,13 @@ describe("견적과 구매 반품 요청 ID 인계", () => {
       });
     });
     it.skipIf(!onRust(opPath(action)))(
-      `Next 대문자 요청 ID를 Rust로 인계하는 ${operation}`,
+      `Caddy 대문자 요청 ID를 Rust로 인계하는 ${operation}`,
       async () => {
         expect(await run(action, "rust", true)).toEqual(baseline);
       },
     );
     it.skipIf(!onRust(opPath(action)))(
-      `Next와 Rust 인계 ${operation} 동시 요청 ${ROUNDS}회`,
+      `Caddy와 Rust 인계 ${operation} 동시 요청 ${ROUNDS}회`,
       async () => {
         for (let i = 0; i < ROUNDS; i++)
           expect(await run(action, "rust")).toEqual(baseline);
@@ -6743,7 +6746,7 @@ describe("판매와 세금계산서 요청 ID 인계", () => {
     invoiceId?: string;
     stockEntryId?: string;
   }> {
-    const next = api.via("next", salesClientBase);
+    const next = api.via("caddy", salesClientBase);
     const send = (body: unknown) => next.request("POST", SALES_PATH, body);
 
     if (upTo === "customer") return { customerId: sharedCustomerId };
@@ -7032,7 +7035,7 @@ describe("판매와 세금계산서 요청 ID 인계", () => {
       taxVersion = (taxRows[0] as { row_version: number }).row_version;
     } else {
       const createRes = await api
-        .via("next", salesClientBase)
+        .via("caddy", salesClientBase)
         .request("POST", TAX_PATH, {
           requestId: randomUUID(),
           action: "create",
@@ -7127,7 +7130,7 @@ describe("판매와 세금계산서 요청 ID 인계", () => {
         draftVersion = (draftRows[0] as { row_version: number }).row_version;
       } else {
         const amendRes = await api
-          .via("next", salesClientBase)
+          .via("caddy", salesClientBase)
           .request("POST", TAX_PATH, {
             requestId: randomUUID(),
             action: "amend",
@@ -7184,8 +7187,8 @@ describe("판매와 세금계산서 요청 ID 인계", () => {
     const send = (target: Side, input: unknown) =>
       api.via(target, salesClientBase).request("POST", path, input);
     const [a, b] = sequential
-      ? [await send("next", body), await send(side, replay)]
-      : await Promise.all([send("next", body), send(side, body)]);
+      ? [await send("caddy", body), await send(side, replay)]
+      : await Promise.all([send("caddy", body), send(side, body)]);
     expect(a.status, JSON.stringify(a.body)).toBe(200);
     expect(orgOutcome(b)).toEqual(orgOutcome(a));
     expect(orgOutcome(await send(side, replay))).toEqual(orgOutcome(a));
@@ -7215,8 +7218,8 @@ describe("판매와 세금계산서 요청 ID 인계", () => {
   for (const action of salesActions) {
     let baseline: Record<string, number>;
     const operation = salesOperation(action);
-    it(`Next 단독 ${operation} 명령 해시와 단일 업무 효과`, async () => {
-      baseline = await runSales(action, "next");
+    it(`Caddy 단독 ${operation} 명령 해시와 단일 업무 효과`, async () => {
+      baseline = await runSales(action, "caddy");
       expect(baseline.commands).toBe(1);
       expect(baseline.audits).toBe(1);
       if (action === "customer") expect(baseline.customers).toBe(1);
@@ -7236,13 +7239,13 @@ describe("판매와 세금계산서 요청 ID 인계", () => {
       if (action === "invoice") expect(baseline.openItems).toBe(1);
     });
     it.skipIf(!onRust(salesActionPath(action)))(
-      `Next 대문자 요청 ID를 Rust로 인계하는 ${operation}`,
+      `Caddy 대문자 요청 ID를 Rust로 인계하는 ${operation}`,
       async () => {
         expect(await runSales(action, "rust", true)).toEqual(baseline);
       },
     );
     it.skipIf(!onRust(salesActionPath(action)))(
-      `Next와 Rust 인계 ${operation} 동시 요청 ${ROUNDS}회`,
+      `Caddy와 Rust 인계 ${operation} 동시 요청 ${ROUNDS}회`,
       async () => {
         for (let i = 0; i < ROUNDS; i++)
           expect(await runSales(action, "rust")).toEqual(baseline);
@@ -7263,8 +7266,8 @@ describe("생산계획과 로트 요청 ID 인계", () => {
   // 마스터 데이터 (beforeAll에서 채워진다)
   let srcId: string, tgtId: string, bomId: string, materialId: string;
 
-  async function mfgNext(body: object) {
-    return executeManufacturing(api.via("next", planActor.client), {
+  async function mfgCaddy(body: object) {
+    return executeManufacturing(api.via("caddy", planActor.client), {
       ...body,
       orgId,
       requestId: randomUUID(),
@@ -7293,35 +7296,35 @@ describe("생산계획과 로트 요청 ID 인계", () => {
       orgId,
       employeeId,
     );
-    const mat = await mfgNext({
+    const mat = await mfgCaddy({
       action: "item",
       code: "PCH-M",
       name: "계획 소재",
       unit: "EA",
     });
     materialId = mat.id;
-    const fg = await mfgNext({
+    const fg = await mfgCaddy({
       action: "item",
       code: "PCH-FG",
       name: "계획 완제",
       unit: "EA",
     });
     srcId = (
-      await mfgNext({
+      await mfgCaddy({
         action: "warehouse",
         code: "PCH-S",
         name: "계획 자재 창고",
       })
     ).id;
     tgtId = (
-      await mfgNext({
+      await mfgCaddy({
         action: "warehouse",
         code: "PCH-T",
         name: "계획 완제 창고",
       })
     ).id;
     bomId = (
-      await mfgNext({
+      await mfgCaddy({
         action: "bom",
         code: "PCH-B",
         productId: fg.id,
@@ -7398,14 +7401,14 @@ describe("생산계획과 로트 요청 ID 인계", () => {
     // 다음 계획의 순소요를 줄이므로 convert는 실행마다 새 완제품 BOM을 쓴다.
     let planBom = bomId;
     if (action === "manufacturing.plan.convert") {
-      const product = await mfgNext({
+      const product = await mfgCaddy({
         action: "item",
         code: "PCH-C-" + requestId.slice(0, 8),
         name: "전환 완제",
         unit: "EA",
       });
       planBom = (
-        await mfgNext({
+        await mfgCaddy({
           action: "bom",
           code: "PCH-CB-" + requestId.slice(0, 8),
           productId: product.id,
@@ -7415,7 +7418,7 @@ describe("생산계획과 로트 요청 ID 인계", () => {
     }
     const { id: planId } = z.object({ id: z.uuid() }).parse(
       (
-        await api.via("next", planActor.client).request("POST", PLAN_PATH, {
+        await api.via("caddy", planActor.client).request("POST", PLAN_PATH, {
           action: "create",
           orgId,
           requestId: randomUUID(),
@@ -7477,7 +7480,7 @@ describe("생산계획과 로트 요청 ID 인계", () => {
     const before = await planEffects(action);
     const send = (target: Side, input: unknown) =>
       api.via(target, planActor.client).request("POST", PLAN_PATH, input);
-    const first = send("next", body);
+    const first = send("caddy", body);
     if (sequential) await first;
     const [a, b] = await Promise.all([first, send(side, body)]);
     expect(a.status, JSON.stringify(a.body)).toBe(200);
@@ -7495,7 +7498,7 @@ describe("생산계획과 로트 요청 ID 인계", () => {
     const requestId = sequential
       ? "A" + randomUUID().slice(1).toUpperCase()
       : randomUUID();
-    const { id: lotItem } = await mfgNext({
+    const { id: lotItem } = await mfgCaddy({
       action: "item",
       code: "PCH-L-" + requestId.slice(0, 8),
       name: "로트 인계 품목",
@@ -7526,7 +7529,7 @@ describe("생산계획과 로트 요청 ID 인계", () => {
     };
     const send = (target: Side, input: unknown) =>
       api.via(target, planActor.client).request("POST", LOT_PATH, input);
-    const first = send("next", body);
+    const first = send("caddy", body);
     if (sequential) await first;
     const [a, b] = await Promise.all([first, send(side, body)]);
     expect(a.status, JSON.stringify(a.body)).toBe(200);
@@ -7549,8 +7552,8 @@ describe("생산계획과 로트 요청 ID 인계", () => {
 
   for (const action of planActions) {
     let baseline: Record<string, number>;
-    it(`Next 단독 ${action} 명령 해시와 단일 업무 효과`, async () => {
-      baseline = await runPlan(action, "next", false);
+    it(`Caddy 단독 ${action} 명령 해시와 단일 업무 효과`, async () => {
+      baseline = await runPlan(action, "caddy", false);
       expect(baseline.commands).toBe(1);
       expect(baseline.audits).toBe(1);
       if (action === "manufacturing.plan.create")
@@ -7559,13 +7562,13 @@ describe("생산계획과 로트 요청 ID 인계", () => {
         expect(baseline.orders).toBeGreaterThan(0);
     });
     it.skipIf(!onRust(PLAN_PATH))(
-      `Next 대문자 요청 ID를 Rust로 인계하는 ${action}`,
+      `Caddy 대문자 요청 ID를 Rust로 인계하는 ${action}`,
       async () => {
         expect(await runPlan(action, "rust", true)).toEqual(baseline);
       },
     );
     it.skipIf(!onRust(PLAN_PATH))(
-      `Next와 Rust 인계 ${action} 동시 요청 ${ROUNDS}회`,
+      `Caddy와 Rust 인계 ${action} 동시 요청 ${ROUNDS}회`,
       async () => {
         for (let i = 0; i < ROUNDS; i++)
           expect(await runPlan(action, "rust", false)).toEqual(baseline);
@@ -7576,20 +7579,20 @@ describe("생산계획과 로트 요청 ID 인계", () => {
 
   // lot.open 인계.
   let lotBaseline: Record<string, number>;
-  it("Next 단독 manufacturing.lot.open 명령 해시와 단일 업무 효과", async () => {
-    lotBaseline = await runLot("next", false);
+  it("Caddy 단독 manufacturing.lot.open 명령 해시와 단일 업무 효과", async () => {
+    lotBaseline = await runLot("caddy", false);
     expect(lotBaseline.commands).toBe(1);
     expect(lotBaseline.audits).toBe(1);
     expect(lotBaseline.tracking).toBe(1);
   });
   it.skipIf(!onRust(LOT_PATH))(
-    "Next 대문자 요청 ID를 Rust로 인계하는 manufacturing.lot.open",
+    "Caddy 대문자 요청 ID를 Rust로 인계하는 manufacturing.lot.open",
     async () => {
       expect(await runLot("rust", true)).toEqual(lotBaseline);
     },
   );
   it.skipIf(!onRust(LOT_PATH))(
-    `Next와 Rust 인계 manufacturing.lot.open 동시 요청 ${ROUNDS}회`,
+    `Caddy와 Rust 인계 manufacturing.lot.open 동시 요청 ${ROUNDS}회`,
     async () => {
       for (let i = 0; i < ROUNDS; i++)
         expect(await runLot("rust", false)).toEqual(lotBaseline);
@@ -7612,16 +7615,16 @@ describe("부적합 요청 ID 인계", () => {
     inspectionId: string;
   let seq = 0;
 
-  async function mfgNext(body: object) {
-    return executeManufacturing(api.via("next", ncActor.client), {
+  async function mfgCaddy(body: object) {
+    return executeManufacturing(api.via("caddy", ncActor.client), {
       ...body,
       orgId,
       requestId: randomUUID(),
     });
   }
-  async function ncNext(body: object) {
+  async function ncCaddy(body: object) {
     const res = await api
-      .via("next", ncActor.client)
+      .via("caddy", ncActor.client)
       .request("POST", NC_PATH, { ...body, orgId, requestId: randomUUID() });
     expect(res.status, JSON.stringify(res.body)).toBe(200);
     return z.object({ id: z.uuid() }).passthrough().parse(res.body);
@@ -7650,7 +7653,7 @@ describe("부적합 요청 ID 인계", () => {
       employeeId,
     );
     raw = (
-      await mfgNext({
+      await mfgCaddy({
         action: "item",
         code: "NCH-M",
         name: "인계 소재",
@@ -7658,7 +7661,7 @@ describe("부적합 요청 ID 인계", () => {
       })
     ).id;
     const product = (
-      await mfgNext({
+      await mfgCaddy({
         action: "item",
         code: "NCH-FG",
         name: "인계 완제",
@@ -7666,41 +7669,41 @@ describe("부적합 요청 ID 인계", () => {
       })
     ).id;
     source = (
-      await mfgNext({
+      await mfgCaddy({
         action: "warehouse",
         code: "NCH-S",
         name: "인계 소재 창고",
       })
     ).id;
     target = (
-      await mfgNext({
+      await mfgCaddy({
         action: "warehouse",
         code: "NCH-T",
         name: "인계 완제 창고",
       })
     ).id;
     quarantine = (
-      await mfgNext({
+      await mfgCaddy({
         action: "warehouse",
         code: "NCH-Q",
         name: "인계 격리 창고",
         quarantine: true,
       })
     ).id;
-    await mfgNext({
+    await mfgCaddy({
       action: "movement",
       kind: "RECEIPT",
       itemId: raw,
       targetId: source,
       quantity: "300",
     });
-    const bom = await mfgNext({
+    const bom = await mfgCaddy({
       action: "bom",
       code: "NCH-B",
       productId: product,
       materials: [{ itemId: raw, quantity: "1" }],
     });
-    const order = await mfgNext({
+    const order = await mfgCaddy({
       action: "workOrder",
       code: "NCH-WO",
       bomId: bom.id,
@@ -7708,14 +7711,14 @@ describe("부적합 요청 ID 인계", () => {
       targetId: target,
       quantity: "200",
     });
-    const production = await mfgNext({
+    const production = await mfgCaddy({
       action: "production",
       orderId: order.id,
       quantity: "200",
       rowVersion: 1,
     });
     standardId = (
-      await mfgNext({
+      await mfgCaddy({
         action: "qualityStandard",
         code: "NCH-QC",
         itemId: product,
@@ -7723,7 +7726,7 @@ describe("부적합 요청 ID 인계", () => {
       })
     ).id;
     inspectionId = (
-      await mfgNext({
+      await mfgCaddy({
         action: "inspection",
         entryId: production.id,
         standardId,
@@ -7775,7 +7778,7 @@ describe("부적합 요청 ID 인계", () => {
 
   type NcAction = "create" | "rework" | "reinspect" | "scrap" | "release";
 
-  // 처리 명령은 실행마다 Next로 새 격리 수량을 만들고, 재검사는 재작업까지 준비한다.
+  // 처리 명령은 실행마다 Caddy로 새 격리 수량을 만들고, 재검사는 재작업까지 준비한다.
   async function prepare(action: NcAction, requestId: string) {
     const base = { orgId, requestId };
     const held = {
@@ -7794,7 +7797,7 @@ describe("부적합 요청 ID 인계", () => {
       });
       return { body, changed: { ...body, reason: "변경 격리" } };
     }
-    const { id: nonconformanceId } = await ncNext({
+    const { id: nonconformanceId } = await ncCaddy({
       ...held,
       code: "NCH-H-" + ++seq,
       reason: "인계 준비",
@@ -7806,7 +7809,7 @@ describe("부적합 요청 ID 인계", () => {
       quantity: "1",
     };
     if (action === "reinspect") {
-      const { id: dispositionId } = await ncNext({
+      const { id: dispositionId } = await ncCaddy({
         action: "rework",
         nonconformanceId,
         rowVersion: 1,
@@ -7867,7 +7870,7 @@ describe("부적합 요청 ID 인계", () => {
     const before = await effects(operation);
     const post = (to: Side, input: unknown) =>
       api.via(to, ncActor.client).request("POST", NC_PATH, input);
-    const first = post("next", body);
+    const first = post("caddy", body);
     if (sequential) await first;
     const [a, b] = await Promise.all([first, post(side, body)]);
     expect(a.status, JSON.stringify(a.body)).toBe(200);
@@ -7889,18 +7892,18 @@ describe("부적합 요청 ID 인계", () => {
     "release",
   ] as const) {
     let baseline: Record<string, number>;
-    it(`Next 단독 manufacturing.nonconformance.${action} 명령 해시와 단일 업무 효과`, async () => {
-      baseline = await runNc(action, "next", false);
+    it(`Caddy 단독 manufacturing.nonconformance.${action} 명령 해시와 단일 업무 효과`, async () => {
+      baseline = await runNc(action, "caddy", false);
       expect(baseline).toMatchObject({ commands: 1, audits: 1, entries: 1 });
     });
     it.skipIf(!onRust(NC_PATH))(
-      `Next 대문자 요청 ID를 Rust로 인계하는 manufacturing.nonconformance.${action}`,
+      `Caddy 대문자 요청 ID를 Rust로 인계하는 manufacturing.nonconformance.${action}`,
       async () => {
         expect(await runNc(action, "rust", true)).toEqual(baseline);
       },
     );
     it.skipIf(!onRust(NC_PATH))(
-      `Next와 Rust 인계 manufacturing.nonconformance.${action} 동시 요청 ${ROUNDS}회`,
+      `Caddy와 Rust 인계 manufacturing.nonconformance.${action} 동시 요청 ${ROUNDS}회`,
       async () => {
         for (let i = 0; i < ROUNDS; i++)
           expect(await runNc(action, "rust", false)).toEqual(baseline);
@@ -7919,16 +7922,16 @@ describe("외주 요청 ID 인계", () => {
   let scActor: FactoryUser;
   let bomId: string, sourceId: string, targetId: string;
 
-  async function mfgNext(body: object) {
-    return executeManufacturing(api.via("next", scActor.client), {
+  async function mfgCaddy(body: object) {
+    return executeManufacturing(api.via("caddy", scActor.client), {
       ...body,
       orgId,
       requestId: randomUUID(),
     });
   }
-  async function scNext(body: object) {
+  async function scCaddy(body: object) {
     const res = await api
-      .via("next", scActor.client)
+      .via("caddy", scActor.client)
       .request("POST", SC_PATH, { ...body, orgId, requestId: randomUUID() });
     expect(res.status, JSON.stringify(res.body)).toBe(200);
     return z
@@ -7965,7 +7968,7 @@ describe("외주 요청 ID 인계", () => {
       employeeId,
     );
     const raw = (
-      await mfgNext({
+      await mfgCaddy({
         action: "item",
         code: "SCH-M",
         name: "인계 소재",
@@ -7973,7 +7976,7 @@ describe("외주 요청 ID 인계", () => {
       })
     ).id;
     const product = (
-      await mfgNext({
+      await mfgCaddy({
         action: "item",
         code: "SCH-FG",
         name: "인계 완제",
@@ -7981,20 +7984,20 @@ describe("외주 요청 ID 인계", () => {
       })
     ).id;
     sourceId = (
-      await mfgNext({
+      await mfgCaddy({
         action: "warehouse",
         code: "SCH-S",
         name: "인계 소재 창고",
       })
     ).id;
     targetId = (
-      await mfgNext({
+      await mfgCaddy({
         action: "warehouse",
         code: "SCH-T",
         name: "인계 완제 창고",
       })
     ).id;
-    await mfgNext({
+    await mfgCaddy({
       action: "movement",
       kind: "RECEIPT",
       itemId: raw,
@@ -8002,7 +8005,7 @@ describe("외주 요청 ID 인계", () => {
       quantity: "1000",
     });
     bomId = (
-      await mfgNext({
+      await mfgCaddy({
         action: "bom",
         code: "SCH-B",
         productId: product,
@@ -8049,17 +8052,17 @@ describe("외주 요청 ID 인계", () => {
     targetId,
   });
 
-  // 지급과 입고는 실행마다 Next로 새 발주(입고는 지급까지)를 만든다.
+  // 지급과 입고는 실행마다 Caddy로 새 발주(입고는 지급까지)를 만든다.
   async function prepare(action: ScAction, requestId: string) {
     const base = { orgId, requestId };
     if (action === "order") {
       const body = subcontractCommand.parse({ ...base, ...orderBody() });
       return { body, changed: { ...body, quantity: "3" } };
     }
-    const { id: orderId } = await scNext(orderBody());
+    const { id: orderId } = await scCaddy(orderBody());
     let rowVersion = 1;
     if (action === "receive") {
-      await scNext({ action: "send", orderId, rowVersion, quantity: "2" });
+      await scCaddy({ action: "send", orderId, rowVersion, quantity: "2" });
       rowVersion = 2;
     }
     const body = subcontractCommand.parse({
@@ -8094,7 +8097,7 @@ describe("외주 요청 ID 인계", () => {
     const before = await effects(operation);
     const post = (to: Side, input: unknown) =>
       api.via(to, scActor.client).request("POST", SC_PATH, input);
-    const first = post("next", body);
+    const first = post("caddy", body);
     if (sequential) await first;
     const [a, b] = await Promise.all([first, post(side, body)]);
     expect(a.status, JSON.stringify(a.body)).toBe(200);
@@ -8110,18 +8113,18 @@ describe("외주 요청 ID 인계", () => {
 
   for (const action of ["order", "send", "receive"] as const) {
     let baseline: Record<string, number>;
-    it(`Next 단독 subcontract.${action} 명령 해시와 단일 업무 효과`, async () => {
-      baseline = await runSc(action, "next", false);
+    it(`Caddy 단독 subcontract.${action} 명령 해시와 단일 업무 효과`, async () => {
+      baseline = await runSc(action, "caddy", false);
       expect(baseline).toMatchObject({ commands: 1, audits: 1 });
     });
     it.skipIf(!onRust(SC_PATH))(
-      `Next 대문자 요청 ID를 Rust로 인계하는 subcontract.${action}`,
+      `Caddy 대문자 요청 ID를 Rust로 인계하는 subcontract.${action}`,
       async () => {
         expect(await runSc(action, "rust", true)).toEqual(baseline);
       },
     );
     it.skipIf(!onRust(SC_PATH))(
-      `Next와 Rust 인계 subcontract.${action} 동시 요청 ${ROUNDS}회`,
+      `Caddy와 Rust 인계 subcontract.${action} 동시 요청 ${ROUNDS}회`,
       async () => {
         for (let i = 0; i < ROUNDS; i++)
           expect(await runSc(action, "rust", false)).toEqual(baseline);

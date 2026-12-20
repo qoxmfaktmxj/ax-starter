@@ -1,42 +1,28 @@
-// 출력 작업(export_jobs) 소유권을 Node Worker와 Rust Worker 사이에서 넘기는 대사 스크립트(Task 9.1 Step 3).
-// 사용법: node scripts/export-reconcile.mjs --takeover|--rollback [--output <경로>]
-//   환경 변수: DATABASE_URL(필수), FILE_ROOT(복귀의 고아 파일 삭제, 기본 /data/files)
+// 출력 작업(export_jobs) 소유권을 Node Worker에서 Rust Worker로 넘기는 대사 스크립트(Task 9.1 Step 3).
+// 사용법: node scripts/export-reconcile.mjs --takeover [--output <경로>]
+//   환경 변수: DATABASE_URL(필수)
 //   결과 표: 기본 output/export-reconcile.json. 실행마다 runs 배열에 1건을 더한다.
 //
 // 인수(--takeover): 한 트랜잭션에서 export_jobs 테이블 잠금, export_switch.owner = 'rust', owner = 'node' 행 대사.
 //   pg-boss 행은 data->>'exportJobId'로 연결하고, 이 스크립트 표시(output.reconciledBy)가 있는 행은 다시 더하지 않는다.
 //   행별 시도 수는 started_on IS NULL이면 0, 아니면 retry_count + 1이다(pg-boss는 다시 선점할 때만 retry_count를 올린다).
 //   pgboss 스키마가 없으면(Rust Worker 단독 구성) 모든 행의 대상 큐 행이 없는 것으로 같은 규칙을 적용한다.
-// 복귀(--rollback): 먼저 테이블 잠금과 export_switch.owner = 'node'를 커밋하고, owner = 'rust' 행을 행마다 한
-//   트랜잭션에서 처리한다. 큐 등록은 pg-boss send의 db 옵션으로 소유 변경과 같은 트랜잭션에서 한다.
-// 두 동작 모두 다시 실행해도 결과가 같다. 이미 넘긴 행은 대상이 아니다.
-import {
-  lstat,
-  mkdir,
-  readFile,
-  realpath,
-  unlink,
-  writeFile,
-} from "node:fs/promises";
-import { dirname, join, resolve, sep } from "node:path";
+// 복귀(--rollback)는 Task 10.4에서 Node Worker와 pg-boss를 지우면서 없앴다.
+// 다시 실행해도 결과가 같다. 이미 넘긴 행은 대상이 아니다.
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
 import pg from "pg";
 
 const QUEUE = "employee-export";
 const MARKER = "export-reconcile";
 const LIVE_STATES = new Set(["created", "retry", "active"]);
 const MAX_ATTEMPTS = 4;
-const RETRY_DELAY_SECONDS = 5;
-const RETRY_LIMIT = MAX_ATTEMPTS - 1;
-const KEY_PATTERN =
-  /^\d{4}\/\d{2}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function parseArgs(argv) {
-  const modes = argv.filter(
-    (arg) => arg === "--takeover" || arg === "--rollback",
-  );
+  const modes = argv.filter((arg) => arg === "--takeover");
   if (modes.length !== 1)
     throw new Error(
-      "사용법: node scripts/export-reconcile.mjs --takeover|--rollback [--output <경로>]",
+      "사용법: node scripts/export-reconcile.mjs --takeover [--output <경로>]",
     );
   const outputIndex = argv.indexOf("--output");
   const output =
@@ -199,186 +185,6 @@ async function takeover(client, rows) {
   }
 }
 
-// packages/server/storage/fs.ts의 저장소 배치(FILE_ROOT/연/월/ID, 마커 파일, 심볼릭 링크 거부)를 따른다.
-async function deleteOrphanFile(key) {
-  if (!KEY_PATTERN.test(key)) throw new Error(`Invalid storage key: ${key}`);
-  const root = resolve(process.env.FILE_ROOT ?? "/data/files");
-  const path = resolve(root, key);
-  if (!path.startsWith(`${root}${sep}`))
-    throw new Error("Invalid storage path");
-  const rootInfo = await lstat(root);
-  if (
-    !rootInfo.isDirectory() ||
-    rootInfo.isSymbolicLink() ||
-    (await realpath(root)) !== root
-  )
-    throw new Error("Storage root invalid");
-  const marker = await lstat(join(root, ".ax-storage-marker"));
-  if (!marker.isFile() || marker.isSymbolicLink())
-    throw new Error("Storage marker missing");
-  try {
-    const [year, month] = key.split("/");
-    for (const dir of [join(root, year), join(root, year, month)]) {
-      const info = await lstat(dir);
-      if (
-        !info.isDirectory() ||
-        info.isSymbolicLink() ||
-        (await realpath(dir)) !== dir
-      )
-        throw new Error("Storage directory invalid");
-    }
-    const file = await lstat(path);
-    if (!file.isFile() || file.isSymbolicLink())
-      throw new Error("Storage object invalid");
-    await unlink(path);
-    return true;
-  } catch (error) {
-    if (error.code === "ENOENT") return false;
-    throw error;
-  }
-}
-
-async function rollback(client, connectionString, rows) {
-  if (!(await hasPgBoss(client)))
-    throw new Error(
-      "pgboss 스키마가 없습니다. 복귀 전에 pnpm boss-init으로 pg-boss 큐를 만드세요",
-    );
-  await client.query("BEGIN");
-  try {
-    await client.query("LOCK TABLE export_jobs IN SHARE ROW EXCLUSIVE MODE");
-    await client.query("UPDATE export_switch SET owner = 'node'");
-    await client.query("COMMIT");
-  } catch (error) {
-    await client.query("ROLLBACK");
-    throw error;
-  }
-  const { PgBoss } = await import("pg-boss");
-  const boss = new PgBoss({
-    connectionString,
-    schema: "pgboss",
-    max: 2,
-    migrate: false,
-    createSchema: false,
-    supervise: false,
-    schedule: false,
-  });
-  boss.on("error", (error) => console.error(error));
-  await boss.start();
-  try {
-    const { rows: ids } = await client.query(
-      "SELECT id FROM export_jobs WHERE owner = 'rust' ORDER BY created_at, id",
-    );
-    for (const { id } of ids) {
-      await client.query("BEGIN");
-      try {
-        const row = await rollbackRow(client, boss, id);
-        await client.query("COMMIT");
-        if (row) rows.push(row);
-      } catch (error) {
-        await client.query("ROLLBACK");
-        throw error;
-      }
-    }
-  } finally {
-    await boss.stop({ graceful: false });
-  }
-  return { pgboss: true };
-}
-
-async function rollbackRow(client, boss, id) {
-  const { rows: found } = await client.query(
-    `SELECT id, actor_id, status, attempts, next_run_at, dispatched_at, artifact_id, artifact_object_key
-       FROM export_jobs WHERE id = $1 AND owner = 'rust' FOR UPDATE`,
-    [id],
-  );
-  if (found.length === 0) return null;
-  const job = found[0];
-  const result = {
-    id,
-    before: {
-      status: job.status,
-      attempts: job.attempts,
-      nextRunAt: iso(job.next_run_at),
-    },
-    rule: "",
-    orphanDeleted: false,
-    queueJobId: null,
-  };
-  const finish = async (sql, params = []) => {
-    const { rows } = await client.query(
-      `UPDATE export_jobs SET ${sql}${sql ? ", " : ""}owner = 'node', updated_at = now()
-        WHERE id = $1 RETURNING status, attempts, next_run_at`,
-      [id, ...params],
-    );
-    result.after = {
-      status: rows[0].status,
-      attempts: rows[0].attempts,
-      nextRunAt: iso(rows[0].next_run_at),
-    };
-    return result;
-  };
-  if (
-    job.status === "SUCCEEDED" ||
-    job.status === "DENIED" ||
-    (job.status === "FAILED" && job.attempts >= MAX_ATTEMPTS)
-  ) {
-    result.rule = "terminal";
-    return finish("");
-  }
-  if (job.attempts >= MAX_ATTEMPTS) {
-    result.rule = "exhausted";
-    return finish(
-      `status = 'FAILED', error_code = COALESCE(NULLIF(error_code, ''), 'GENERATION_FAILED'),
-       lease_until = NULL, lease_token = NULL`,
-    );
-  }
-  if (
-    job.attempts === 0 &&
-    job.status === "PENDING" &&
-    job.dispatched_at == null
-  ) {
-    result.rule = "undispatched";
-    return finish("");
-  }
-  if (job.artifact_object_key) {
-    const { rows: meta } = await client.query(
-      `SELECT 1 FROM file_objects
-        WHERE object_key = $1 AND size IS NOT NULL AND sha256 IS NOT NULL AND sha256 <> ''`,
-      [job.artifact_object_key],
-    );
-    if (meta.length === 0)
-      result.orphanDeleted = await deleteOrphanFile(job.artifact_object_key);
-  }
-  result.rule = "requeued";
-  const done = await finish(
-    `status = CASE WHEN status = 'RUNNING' THEN 'PENDING' ELSE status END,
-     lease_until = NULL, lease_token = NULL, dispatched_at = COALESCE(dispatched_at, now()),
-     artifact_reserved_id = CASE WHEN artifact_id IS NULL THEN NULL ELSE artifact_reserved_id END,
-     artifact_object_key = CASE WHEN artifact_id IS NULL THEN NULL ELSE artifact_object_key END`,
-  );
-  const queueJobId = await boss.send(
-    QUEUE,
-    { exportJobId: id, actorId: job.actor_id },
-    {
-      singletonKey: id,
-      retryLimit: RETRY_LIMIT - job.attempts,
-      retryDelay: RETRY_DELAY_SECONDS * 2 ** job.attempts,
-      retryBackoff: true,
-      ...(job.next_run_at ? { startAfter: new Date(job.next_run_at) } : {}),
-      db: { executeSql: (text, values) => client.query(text, values) },
-    },
-  );
-  if (!queueJobId) throw new Error(`pg-boss 등록 실패: ${id}`);
-  done.queueJobId = queueJobId;
-  // 시험 전용: 등록 직후 중단을 재현한다(APP_PROFILE=test에서만).
-  if (
-    process.env.APP_PROFILE === "test" &&
-    process.env.EXPORT_RECONCILE_ABORT_AFTER_SEND === id
-  )
-    throw new Error(`시험 중단: ${id}`);
-  return done;
-}
-
 async function appendResult(path, run) {
   let document = { runs: [] };
   try {
@@ -400,10 +206,7 @@ async function main() {
   await client.connect();
   const run = { mode, startedAt: new Date().toISOString(), rows: [] };
   try {
-    const result =
-      mode === "takeover"
-        ? await takeover(client, run.rows)
-        : await rollback(client, connectionString, run.rows);
+    const result = await takeover(client, run.rows);
     const { rows } = await client.query("SELECT owner FROM export_switch");
     Object.assign(run, result, { switchOwner: rows[0]?.owner ?? null });
     run.finishedAt = new Date().toISOString();

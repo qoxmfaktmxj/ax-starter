@@ -46,7 +46,6 @@ for (const file of sourceFiles) {
         )) ||
       (name.startsWith("packages/grid/") &&
         /(packages\/server|apps\/|next|drizzle)/.test(resolved)) ||
-      (name.startsWith("apps/worker/") && /next/.test(resolved)) ||
       (name.endsWith("/page.tsx") &&
         /(packages\/server|drizzle|node-postgres|pg-boss)/.test(resolved));
     if (restricted) violations.push(`${name}: ${target}`);

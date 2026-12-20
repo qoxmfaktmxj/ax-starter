@@ -33,9 +33,9 @@ it("createUser는 연결한 계정으로 로그인하고 /api/me가 응답한다
   expect((res.body as { actorId: string }).actorId).toBe(rows[0].id);
 });
 
-it("via(next)는 Caddy 없이 같은 세션 쿠키로 응답한다", async () => {
+it("via(rust)는 Caddy 없이 같은 세션 쿠키로 응답한다", async () => {
   const client = await api.as("hr-admin");
-  const res = await api.via("next", client).request("GET", "/api/me");
+  const res = await api.via("rust", client).request("GET", "/api/me");
   expect(res.status).toBe(200);
   expect(res.direct).toBe(true);
   expect(res.headers["x-ax-upstream"]).toBeUndefined();

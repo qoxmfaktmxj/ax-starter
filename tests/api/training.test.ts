@@ -12,7 +12,6 @@ import {
   submitCommand,
 } from "../../packages/contracts/approvals";
 import { documentNumber } from "../../packages/core/document-number";
-import upstreams from "./upstreams.json";
 import { api, type Client, db, expectUpstream, RawBody } from "./harness";
 import {
   cleanupCourses,
@@ -168,19 +167,6 @@ async function prepare() {
         .length(2),
     })
     .parse(await approval(admin, path + "/review"));
-  if (
-    ((upstreams.routes as Record<string, string>)["/api/requests"] ??
-      upstreams.default) === "rust"
-  ) {
-    const next = await api
-      .via("next", admin)
-      .request("GET", path + "/review", undefined, {}, () => true);
-    expect(next.status).toBe(200);
-    const token = z
-      .object({ reviewToken: submitCommand.shape.reviewToken })
-      .parse(next.body);
-    expect(token.reviewToken === review.reviewToken).toBe(true);
-  }
   reviewTokens.set(path + "/submit", review.reviewToken);
   return {
     path: path + "/submit",

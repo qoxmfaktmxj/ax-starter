@@ -409,9 +409,13 @@ async fn fingerprint(mut file: tokio::fs::File) -> std::io::Result<(i64, String)
     Ok((size, format!("{:x}", hash.finalize())))
 }
 
-/// 세션 advisory lock을 잡은 전용 연결. 닫으면 잠금이 풀린다.
+/// 세션 advisory lock을 잡은 전용 연결을 닫는다. close는 서버 프로세스가 끝날 때 잠금을 풀어서
+/// 바로 뒤의 잠금 시도가 아직 잡힌 것으로 볼 수 있으므로, 먼저 명시적으로 푼다.
 async fn close(lock: Option<PgConnection>) {
-    if let Some(connection) = lock {
+    if let Some(mut connection) = lock {
+        let _ = sqlx::query("SELECT pg_advisory_unlock_all()")
+            .execute(&mut connection)
+            .await;
         let _ = connection.close().await;
     }
 }
