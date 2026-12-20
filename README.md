@@ -26,25 +26,26 @@
 | 위치 | 역할 |
 | --- | --- |
 | `apps/web-portal` | Vite 포털 진입점과 라우터, 채팅 화면. `apps/web/app`의 업무 화면을 지연 로딩한다. |
-| `apps/web` | Next 앱. 업무 화면 컴포넌트와 `/api` Route Handler |
-| `apps/worker` | pg-boss 작업(출력물 등)과 채팅 WebSocket 게이트웨이 |
+| `apps/web` | 업무 화면 컴포넌트(`app/<경로>/page.tsx`)와 정적 파일. Next 앱은 Task 10.4에서 지웠고 포털이 이 화면을 지연 로딩한다. |
 | `apps/desktop` | Tauri 2 Windows 셸. 포털을 WebView2로 열고 SSO, 알림, 창 복원을 담당 |
 | `packages/contracts` | 화면과 서버가 공유하는 업무 계약(Zod) |
 | `packages/core` | 순수 계산과 권한 규칙(세금, 연차, 근무제 등) |
-| `packages/server` | 업무 Service, Drizzle 스키마와 마이그레이션, 인증, 메일, 파일 |
 | `packages/ui`, `packages/grid` | 공통 업무 UI와 토큰, 자체 DataGrid(AG Grid Community 어댑터) |
 | `packages/api-client` | Rust 서버 OpenAPI에서 생성한 클라이언트 |
-| `crates/server` | Axum/SQLx 입고 장부 조회 API |
+| `crates/server` | `ax-server`(serve, migrate, seed, openapi). /api 전체 라우터와 OpenAPI 명세 |
+| `crates/worker` | `ax-worker`. 출력물(XLSX, PDF) 작업과 주기 작업(파일 삭제, 채팅 보관 정리, 조직개편 적용) |
+| `crates/<업무>` | auth, kernel(공통 오류, 권한, 멱등 명령, 감사), org, time, pay, approval, purchasing, sales, finance, groupware(메일, 채팅, 파일, 출력), ops, rules의 Service와 SQL |
+| `db/migrations` | SQL 마이그레이션과 저널. 새 파일은 `ax-server migrate new <이름>`으로 만든다. |
 | `deploy/` | Caddy 설정, Compose 보조 파일(사설 HTTPS, 테스트, 사내 CA) |
 
-브라우저 요청은 Caddy(3190)가 받아 포털 정적 파일, `/api/purchase-receipts`는 Rust, 나머지 `/api/*`는 Next로 보낸다. 상세는 [아키텍처](ARCHITECTURE.md), [기술 스택](TECH_STACK.md)에 있다.
+브라우저 요청은 Caddy(3190)가 받아 포털 정적 파일을 제공하고 `/api/*` 전체를 ax-server(api:8081)로 보낸다. 백엔드는 Rust 하나다([ADR 0003](docs/adr/0003-rust-single-backend.md)). 상세는 [아키텍처](ARCHITECTURE.md), [기술 스택](TECH_STACK.md)에 있다.
 
 의존 규칙([AGENTS.md](AGENTS.md) 3항, `pnpm architecture`가 검사):
 
 - `packages/contracts`에는 DB, Next, AG Grid 타입을 넣지 않는다.
 - `packages/core`는 서버 구현을 import하지 않는다.
-- UI는 repository를 직접 호출하지 않고 업무 Service/API를 거친다. `page.tsx`는 `packages/server`, Drizzle, pg-boss를 import하지 않는다.
-- Worker와 공유하는 파일에는 Next 전용 import를 넣지 않는다. AG Grid Enterprise는 의존성에 넣지 않는다.
+- UI는 repository를 직접 호출하지 않고 `/api`(생성 클라이언트 또는 `fetch`)를 거친다.
+- AG Grid Enterprise는 의존성에 넣지 않는다.
 
 공용 규칙은 한 곳에 두고 가져다 쓴다. 같은 규칙을 모듈마다 다시 만들지 않는다.
 
@@ -54,8 +55,8 @@
 | 업무 시간대, 날짜, UTC 오프셋(`businessTimeZone`, `businessDate`) | [packages/core/time-zone.ts](packages/core/time-zone.ts) |
 | 검색어 LIKE 패턴 이스케이프(`likeContains`) | [packages/core/search.ts](packages/core/search.ts) |
 | 스프레드시트 수식 주입 방지(`spreadsheetText`) | [packages/core/spreadsheet.ts](packages/core/spreadsheet.ts) |
-| 업무 오류 422/409/404/403(`invalid`, `conflict`, `notFound`, `forbidden`) | [packages/server/errors.ts](packages/server/errors.ts) |
-| 실행 프로필과 공개 주소(`isFixtureProfile`, `appOrigin`) | [packages/server/runtime.ts](packages/server/runtime.ts) |
+| 업무 오류 422/409/404/403(`invalid`, `conflict`, `not_found`, `forbidden`) | [crates/kernel/src/error.rs](crates/kernel/src/error.rs) |
+| 실행 프로필과 공개 주소(`is_fixture`, `APP_ORIGIN`) | [crates/kernel/src/config.rs](crates/kernel/src/config.rs) |
 
 ## 처음 실행
 
@@ -66,7 +67,7 @@ pnpm install --frozen-lockfile
 pnpm start
 ```
 
-`pnpm start`는 포털을 빌드하고 Compose 프로젝트 `ax-platform-pilot`(local 프로필)에서 이미지 빌드, DB 마이그레이션, 빈 DB일 때만 시드, 포털/Worker 기동을 수행한다. 끝나면 http://localhost:3190/login 을 연다.
+`pnpm start`는 포털을 빌드하고 Compose 프로젝트 `ax-platform-pilot`(local 프로필)에서 이미지 빌드, DB 마이그레이션, 빈 DB일 때만 시드, api/Worker/포털 기동을 수행한다. 끝나면 http://localhost:3190/login 을 연다.
 
 | 명령 | 용도 |
 | --- | --- |
@@ -93,7 +94,7 @@ pnpm start
 | `sales-manager` | SALES_MANAGER(조직) | CRM, 견적/수주/납품/청구, 프로젝트 원가 |
 | `inactive-user` | 비활성 | 인증 경로와 무관하게 업무 접근 거부 확인 |
 
-계정 정의는 [crates/server/src/seed](crates/server/src/seed)에 있다(`ax-server seed [--business]`). TS 원본 [scripts/seed.ts](scripts/seed.ts), [scripts/business-fixtures.ts](scripts/business-fixtures.ts)와의 일치는 `node scripts/seed-diff.mjs`로 확인한다. 새 DB에서는 `seed`가 두 묶음을 모두 만든다.
+계정 정의는 [crates/server/src/seed](crates/server/src/seed)에 있다(`ax-server seed [--business]`). 새 DB에서는 `seed`가 두 묶음을 모두 만든다.
 
 ### 기존 DB 갱신
 
@@ -111,17 +112,18 @@ docker compose -p ax-platform-pilot -f compose.yaml -f compose.override.yaml --p
 pnpm check                               # 포맷, 린트, 타입, 아키텍처 경계
 pnpm exec vitest run tests/unit          # 단위 테스트 (= pnpm test)
 pnpm build                               # 포털 빌드
-./scripts/test-clients.ps1 -Stage Web    # 격리 PostgreSQL 통합 + Chromium e2e
+./scripts/test-clients.ps1 -Stage Web    # 격리 Compose에서 HTTP API 시험 + Chromium e2e
 ./scripts/test-clients.ps1 -Stage Devices # Windows 실창 + 설치형 PWA
 ./scripts/test-clients.ps1 -Stage All    # 두 단계 모두 (= pnpm test:platforms)
 ```
 
 - `test-clients.ps1`은 단계마다 `ax-check-<단계>-<임의값>` Compose 프로젝트(test 프로필)를 만들고, 끝나면 그 프로젝트의 컨테이너, 네트워크, volume과 전용 이미지 태그만 정리한다.
 - Devices 단계는 `cargo`(Windows x64 MSVC Rust)로 `apps/desktop`을 빌드하고 Chrome으로 Windows/PWA 검사를 실행한다. 실행하는 셸의 PATH에 `cargo`, MSVC, Windows SDK가 잡혀 있어야 한다(없으면 `cargo`를 찾지 못해 이 단계만 실패한다). 기본 포트 3194/8194는 `AX_TEST_PORT`, `AX_TEST_IDP_PORT`로 바꾼다. 사내 CA가 필요하면 `AX_BUILD_CA_FILE`을 지정한다.
-- `pnpm api:check`는 Rust OpenAPI와 생성 클라이언트의 차이를 검사하며 `cargo`가 필요하다.
+- `pnpm api:check`는 Rust OpenAPI와 생성 클라이언트의 차이, `tests/api/route-baseline.json`의 경로 누락을 검사하며 `cargo`가 필요하다.
+- Rust 시험은 `cargo test --workspace`로 실행한다. SQLx 시험은 `DATABASE_URL`에 지정한 PostgreSQL에 시험별 DB를 만들므로 로컬 업무 DB가 아닌 격리 DB를 지정한다.
 - 일회성 Docker 검사 규칙([AGENTS.md](AGENTS.md) 8항): 고유한 `-p` 이름을 쓰고, 끝나면 전용 자원인지 확인한 뒤 `docker compose -p <이름> --profile test down --volumes --remove-orphans`로 정리한다. `ax-platform-pilot`/`ax-starter`의 local volume, 다른 작업의 컨테이너, 공유 이미지는 보존하고 `docker system prune`은 쓰지 않는다.
 
-테스트 위치: `tests/unit`, `tests/integration`, `tests/e2e`, `tests/clients`(Windows/PWA).
+테스트 위치: `tests/unit`, `tests/api`(HTTP), `tests/e2e`, `tests/clients`(Windows/PWA), `crates/*/tests`.
 
 ## Windows 앱과 모바일 PWA
 
@@ -142,7 +144,7 @@ PWA는 같은 포털 URL을 쓴다. Android USB 개발 기기는 `adb reverse tc
 | [AGENTS.md](AGENTS.md) | 코딩 전 항상. 변경 범위, 의존 규칙, 권한 판정, 테스트 데이터, 금지 문자, Docker 정리 규칙 |
 | [DESIGN.md](DESIGN.md) | 업무 화면을 추가하거나 바꿀 때. 공통 UI, DataGrid, 화면 템플릿(`/design-system`) 기준 |
 | [PRODUCT.md](PRODUCT.md) | 제품 목적, 유지할 결정, 만들지 않는 것 |
-| [ARCHITECTURE.md](ARCHITECTURE.md), [TECH_STACK.md](TECH_STACK.md) | 실행 경로, Rust 입고 장부, 목표 경계, 버전과 라이선스 |
+| [ARCHITECTURE.md](ARCHITECTURE.md), [TECH_STACK.md](TECH_STACK.md), [ADR 0003](docs/adr/0003-rust-single-backend.md) | 실행 경로, Rust 단일 백엔드, 목표 경계, 버전과 라이선스 |
 | [MIGRATION_PLAN.md](MIGRATION_PLAN.md) | 웹, Windows, 모바일 순서로 기능을 완성하는 기준 |
 | [HANDOFF.md](HANDOFF.md), [Claude 인계서](docs/CLAUDE_HANDOFF_2026-12-11.md) | 실행/설치 절차, 코드 시작점, 인계 당시 검증 |
 | [docs/PROGRESS.md](docs/PROGRESS.md) | 작업별 성공 기준, 실행한 명령과 결과. 마지막 항목부터 읽는다. 작업 후 결과를 여기에 남긴다. |
@@ -150,10 +152,11 @@ PWA는 같은 포털 URL을 쓴다. Android USB 개발 기기는 `adb reverse tc
 | [docs/HR_ERP_COVERAGE.md](docs/HR_ERP_COVERAGE.md) | 업무별 구현 범위와 확장할 범위 |
 | [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md), [docs/RECOVERY.md](docs/RECOVERY.md) | 의존성 기록, 복구 절차 |
 
-## 현재 상태 (2026-12-14 기준)
+## 현재 상태 (2026-12-21 기준)
 
-- 마이그레이션은 `0000`부터 `0037_purchasing_rfq_returns`까지 38개다([마지막 SQL](db/migrations/0037_purchasing_rfq_returns.sql)). 최근 반영: 국가 공휴일(0034), 과세 프로필/지방소득세/급여 계정 매핑(0035), 연차 사용촉진(0036), 공급사 견적 비교와 구매 반품(0037).
-- 마지막 전체 회귀(2026-12-14 보안 점검/공용화 후): `scripts/test-clients.ps1`에서 격리 PostgreSQL 62개 파일 152건, Chromium 162건, Windows 실창과 설치형 PWA 390px 단계 통과([기록](docs/PROGRESS.md)). `pnpm check`(476개 소스)와 단위 31개 파일 221건 통과.
+- 백엔드는 Rust `ax-server`, `ax-worker` 하나다(Next, TS 서버, Node Worker는 Task 10.4에서 삭제, [ADR 0003](docs/adr/0003-rust-single-backend.md)).
+- 마이그레이션은 `0000`부터 `0039_export_owner_rust`까지 40개다([마지막 SQL](db/migrations/0039_export_owner_rust.sql)). 최근 반영: 공급사 견적 비교와 구매 반품(0037), 출력 작업 임대와 소유권(0038), 빈 DB 출력 소유자 rust(0039).
+- 마지막 전체 회귀(2026-12-21, Task 10.5): `scripts/test-clients.ps1`에서 HTTP API 시험 68개 파일 904건, Chromium 162건(1건 건너뜀), Windows 실창과 설치형 PWA 390px 단계 통과([기록](docs/PROGRESS.md)). `pnpm check`, 단위 22개 파일 178건, `cargo test --workspace` 556건 통과.
 - 실제 화면 캡처: [교대 작업](docs/screenshots/overnight/README.md), [퇴직소득세/세금계산서/조직개편/부적합](docs/screenshots/wave8/README.md).
 
 알려진 남은 항목:
@@ -165,18 +168,18 @@ PWA는 같은 포털 URL을 쓴다. Android USB 개발 기기는 `adb reverse tc
 - 구매/영업: 공급사 환급 미수 회수, 교환품 재입고, 매입 세금계산서, 외화, 매출 세금계산서의 국세청 전송/ASP 연동.
 - 생산: 로트별 원가(현재 창고 이동평균), 재작업 가공비/간접비 배부, 재작업 공정 라우팅, 부분 재검사.
 - 공휴일: 2025년 이전과 2028년 이후 데이터셋 없음, 임시공휴일 미반영.
-- 운영 배포 전 확인: local/test가 아닌 프로필은 `APP_ORIGIN`, `OIDC_CLIENT_SECRET`, `BETTER_AUTH_SECRET`이 없으면 기동하지 않는다. 메일 발송은 수신 도메인을 제한하지 않는다(사내 정책이 정해지면 추가). `pnpm audit`의 남은 moderate 2건은 drizzle-kit 개발 전용 esbuild와 exceljs 내부 archiver의 glob이다.
+- 운영 배포 전 확인: local/test가 아닌 프로필은 `APP_ORIGIN`, `OIDC_CLIENT_SECRET`, `BETTER_AUTH_SECRET`이 없으면 기동하지 않는다. 메일 발송은 수신 도메인을 제한하지 않는다(사내 정책이 정해지면 추가). `pnpm audit` 결과는 Task 10.4 의존성 삭제 뒤 다시 확인한다.
 - 운영: 실제 IdP/NAS/S3/악성코드 검사기, 외부 AI, 코드 서명, 테넌트 격리는 연결하지 않았다. [제품 기준](PRODUCT.md), [아키텍처](ARCHITECTURE.md)
 
 ## 부가 도구
 
 ### 외부 메일 서비스 연결
 
-local 프로필의 메일 서버는 메모리 사서함이며 인터넷으로 전달하지 않는다. 실제 SMTP/IMAP 사서함을 쓰려면 체크아웃 밖에 비밀 JSON을 두고(`smtp`, `imap`의 host/port/secure, `accounts`에 업무 계정 UUID별 address/user/pass) Compose override의 `web`에 아래를 추가한다. 업무 계정 UUID는 로그인 후 `/api/me`의 `actorId`다.
+local 프로필의 메일 서버는 메모리 사서함이며 인터넷으로 전달하지 않는다. 실제 SMTP/IMAP 사서함을 쓰려면 체크아웃 밖에 비밀 JSON을 두고(`smtp`, `imap`의 host/port/secure, `accounts`에 업무 계정 UUID별 address/user/pass) Compose override의 `api`에 아래를 추가한다. 업무 계정 UUID는 로그인 후 `/api/me`의 `actorId`다.
 
 ```yaml
 services:
-  web:
+  api:
     environment:
       AX_MAIL_CONFIG_FILE: /run/secrets/ax-mail.json
       AX_MAIL_FIXTURE: "0"

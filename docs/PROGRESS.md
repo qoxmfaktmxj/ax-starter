@@ -2089,3 +2089,12 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 첫 `cargo test --workspace`에서 crates/worker/tests/exports.rs session_lock_excludes_node_processor가 1건 실패했다. 같은 시험만 8회 돌리면 2회 실패했다. Exporter가 처리 후 전용 연결을 close만 해서 서버 프로세스가 끝나기 전 바로 뒤의 pg_try_advisory_lock이 잠금을 볼 수 있었다. close 전에 pg_advisory_unlock_all()을 부르도록 고친 뒤 15회 모두 통과했다.
 - 결과(tool-env, 격리 DB 지정): `pnpm check` 종료 0(output/phase10/check-10.4.log, route-coverage 129개 누락 0), `pnpm test` 22개 파일 178건 통과(output/phase10/unit-10.4.log, 로컬에 남은 .claude/worktrees의 복사본은 `--exclude '.claude/**'`로 뺐다), `pnpm build` 종료 0, `cargo test --workspace --locked` 102개 묶음 556건 통과(output/phase10/cargo-test-10.4.log). `node scripts/portal-routes.mjs` 39개 화면 누락 0(지운 Next 전용 page.tsx 4개가 빠졌다).
 - 전체 회귀(Web, Devices)는 Task 10.5에서 `./scripts/test-clients.ps1 -Stage All`로 실행한다.
+
+## 2026-12-21 Task 10.5 전체 회귀와 문서
+
+- 성공 기준: `scripts/test-clients.ps1 -Stage All`(tool-env 적용)이 HTTP 시험, Chromium e2e, Windows, PWA 모두 통과하고, 빈 DB에서 migrate, seed, 기동이 성공하며, README, ARCHITECTURE.md, TECH_STACK.md, ADR 0003, PROGRESS를 현재 구조로 맞춘다.
+- 첫 `./scripts/test-clients.ps1 -Stage All`(output/phase10/all-10.5.log): Web 단계 ax-check-web-63e2f0d796에서 `pnpm test:api` 68개 파일 904건 통과(auth-handoff를 rust 한 방향으로 줄여 Task 10.2a의 912건보다 8건 적다), `pnpm e2e` Chromium 162건 통과, 1건 건너뜀. Task 10.2a에서 실패한 groupware-mail.spec.ts 메일 연결 오류 시험이 이번에 통과해 수정을 확인했다. Devices 단계는 tool-env를 적용하지 않은 셸에서 실행해 `cargo`를 찾지 못하고 실패했다(시험 실패가 아닌 실행 환경 문제). 두 프로젝트 모두 스크립트가 정리했고 남은 컨테이너, volume, network, 이미지 0개를 확인했다.
+- tool-env를 적용해 다시 실행한 `./scripts/test-clients.ps1 -Stage Devices` 종료 0(ax-check-devices-1e30fa5893, output/phase10/devices-10.5.log): Windows 실창 사원 검색, 상세 수정, 저장과 재조회, Windows 알림 수신, 본문 비노출, 최소화 창 복원, 대상 방 열기와 답장, 모바일 터치 화면 로그인, 결재, 채팅, 오프라인 안내, 업무 API 캐시 제외, 재접속, 설치형 PWA 390px 사원 검색과 수정이 통과했다. 남은 자원 0개.
+- 빈 DB 기동: 두 단계 모두 빈 test volume에서 test-migrate, test-export-takeover, seed, api, worker, portal을 띄워 시험했다. local 프로필 빈 DB 기동과 첫 출력 SUCCEEDED는 Task 10.3(ax-t103-79d1de)에서 확인했다. 기존 로컬 DB(ax-platform-pilot, 3190) 재배포는 사용자 환경이므로 확인 후 진행한다.
+- 문서: README 구조 표, 요청 경로, 공용 규칙 위치, 시험 위치, 메일 연결 예시(web에서 api), 현재 상태를 고쳤다. ARCHITECTURE.md의 업무 API, 실시간과 작업 행과 요청 경로 절, TECH_STACK.md의 Rust 서버, Rust Worker, 마이그레이션 항목, docs/DEPENDENCIES.md의 npm 의존성 표와 메일, 채팅 문장을 현재 구성으로 바꿨다. docs/adr/0003-rust-single-backend.md를 새로 썼다.
+- Phase 11 기술 안내서: diagram-design 절차로 output/tech-guide를 Rust 단일 백엔드 기준(작성일 2026-12-20, API 경로 129, 마이그레이션 40, 화면 39)으로 다시 만들었다. 이전 판은 output/tech-guide/2026-12-14에 두었다. 그림 4개 self_check, verify_geometry 지적 0건, 금지 문자 0건, 브라우저 콘솔 오류 0건이다. output/은 git에 남지 않는다.
