@@ -5,7 +5,7 @@ import type {
   LeaveAccrualResult,
 } from "@/packages/contracts/leave-accrual";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
-import { Table, column } from "../manufacturing/Fields";
+import { Table, column } from "@/packages/grid/Table";
 
 export const accrualKinds: Record<LeaveAccrualInput["kind"], string> = {
   FIRST_YEAR_MONTHLY: "첫해 월 개근 연차",

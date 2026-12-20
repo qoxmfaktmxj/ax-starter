@@ -164,7 +164,13 @@ test("메일 연결 오류에서 다시 조회하고 보내기 오류 뒤 작성
   );
   await page.getByRole("button", { name: "새로고침" }).click();
   await expect(page.getByText("받은 메일이 없습니다.")).toBeVisible();
-  await page.getByRole("button", { name: "메일 쓰기" }).click();
+  const compose = page.getByRole("button", { name: "메일 쓰기" });
+  await expect(compose).toHaveCSS("height", "32px");
+  await expect(compose).toHaveCSS("background-color", "rgb(0, 143, 212)");
+  await expect(compose).toHaveCSS("color", "rgb(0, 0, 0)");
+  await compose.hover();
+  await expect(compose).toHaveCSS("background-color", "rgb(0, 143, 212)");
+  await compose.click();
   await page.getByLabel("받는 사람").fill(partner);
   await page.getByLabel("제목").fill("입력 보존 검사");
   await page.getByLabel("본문").fill("네트워크 연결을 기다립니다.");

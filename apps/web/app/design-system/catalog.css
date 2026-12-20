@@ -89,7 +89,7 @@
     display: none;
   }
   .catalogIndex button {
-    flex: 1;
+    flex: 1 0 40%;
     min-height: var(--control-large);
     padding-inline: var(--space-1);
     text-align: center;

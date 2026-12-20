@@ -1,5 +1,5 @@
 "use client";
-import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
+import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 
 import { useState, useEffect, useRef } from "react";
 import { ActionButton } from "@/packages/ui/workspace/Workspace";
@@ -11,14 +11,15 @@ import type {
 } from "@/packages/contracts/purchasing";
 import type { ApprovalResult } from "@/packages/contracts/approvals";
 import {
-  usePurchaseExpiry,
-  usePurchaseDraft,
-  usePurchaseNavigation,
-} from "./PurchaseNavigation";
+  useSessionExpiry,
+  useDraftGuard,
+  useGuardedNavigation,
+} from "../NavigationGuard";
 import { leaveWorkspace } from "../leaveWorkspace";
 import { clientUuid } from "../clientUuid";
-import { useRemote, requestJson, RequestFailure } from "../approvals/client";
-import { FetchState, PurchaseShell, useMutation } from "./Workspace";
+import { useRemote, requestJson, RequestFailure } from "@/packages/ui/request";
+import { FetchState, PageShell, useMutation } from "../PageShell";
+import "./purchase.css";
 type Workspace = { items: Item[]; drafts: PurchaseDraft[] };
 const blank = (): DraftLine => ({
   id: clientUuid(),
@@ -27,7 +28,7 @@ const blank = (): DraftLine => ({
 });
 function Editor() {
   const { t } = useLanguage();
-  const unauthorized = usePurchaseExpiry();
+  const unauthorized = useSessionExpiry();
   const workspace = useRemote<Workspace>(
       "/api/purchase-requests",
       unauthorized,
@@ -59,8 +60,8 @@ function Editor() {
   }, [workspace.data]);
   const dirty =
     editing && JSON.stringify(lines) !== JSON.stringify(saved?.lines ?? []);
-  const request = usePurchaseNavigation();
-  usePurchaseDraft({
+  const request = useGuardedNavigation();
+  useDraftGuard({
     dirty,
     busy: mutation.busy,
     recovery: lines
@@ -339,12 +340,12 @@ function Editor() {
 }
 export default function Page() {
   return (
-    <PurchaseShell
+    <PageShell
       currentHref="/purchasing"
       title="구매요청"
       permission="purchase.request"
     >
       <Editor />
-    </PurchaseShell>
+    </PageShell>
   );
 }

@@ -13,7 +13,7 @@ import {
 } from "../../web/app/home/navigation";
 import { signOutWorkspace } from "../../web/app/leaveWorkspace";
 import { clientUuid } from "../../web/app/clientUuid";
-import { useRemote, RequestFailure } from "../../web/app/approvals/client";
+import { useRemote, RequestFailure } from "@/packages/ui/request";
 import {
   chatUrl,
   command,
@@ -183,7 +183,7 @@ export default function Chat() {
                   </ActionButton>
                 )}
                 {policy && settings.data && (
-                  <label>
+                  <label className="workField">
                     {t("대화 보관 기간")}{" "}
                     <select
                       value={settings.data.days}
@@ -244,7 +244,7 @@ export default function Chat() {
                       exclude={exclude}
                     />
                     {form === "invite" && (
-                      <label>
+                      <label className="workField">
                         {t("대화 공개 범위")}{" "}
                         <select
                           value={history}

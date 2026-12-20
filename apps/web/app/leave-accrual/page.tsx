@@ -5,18 +5,11 @@ import type { LeaveOverview, LeaveStatus } from "@/packages/contracts/leave";
 import type { LeaveAccrualWorkspace } from "@/packages/contracts/leave-accrual-workspace";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
+import { useRemote } from "@/packages/ui/request";
 import { leaveWorkspace } from "../leaveWorkspace";
-import { column, Table } from "../manufacturing/Fields";
-import {
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import {
-  FetchState,
-  PurchaseShell,
-  useMutation,
-} from "../purchasing/Workspace";
+import { column, Table } from "@/packages/grid/Table";
+import { useSessionExpiry, useGuardedNavigation } from "../NavigationGuard";
+import { FetchState, PageShell, useMutation } from "../PageShell";
 import {
   accrualKinds,
   AccrualResult,
@@ -24,7 +17,7 @@ import {
 } from "./AccrualResult";
 import { accrualEndpoint, ReviewForm, type Selection } from "./ReviewForm";
 import { StaffPicker } from "./StaffPicker";
-import "../manufacturing/manufacturing.css";
+import "@/packages/ui/workspace/forms.css";
 import "./leave-accrual.css";
 
 type Staff = LeaveOverview["employees"][number];
@@ -176,8 +169,8 @@ function ApplyReview({
 
 function Desk() {
   const { t } = useLanguage();
-  const unauthorized = usePurchaseExpiry();
-  const navigate = usePurchaseNavigation();
+  const unauthorized = useSessionExpiry();
+  const navigate = useGuardedNavigation();
   const [view, setView] = useState<"self" | "manage">("self");
   const [canManage, setCanManage] = useState(false);
   const [staff, setStaff] = useState<Staff | null>(null);
@@ -429,12 +422,12 @@ function Desk() {
 
 export default function LeaveAccrualPage() {
   return (
-    <PurchaseShell
+    <PageShell
       title="연차 발생"
       permission="leave.self"
       currentHref="/leave-accrual"
     >
       <Desk />
-    </PurchaseShell>
+    </PageShell>
   );
 }

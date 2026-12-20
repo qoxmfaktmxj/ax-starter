@@ -12,12 +12,9 @@ import {
   SearchPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
-import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-} from "../purchasing/PurchaseNavigation";
-import { FetchState, useMutation } from "../purchasing/Workspace";
+import { useRemote } from "@/packages/ui/request";
+import { useDraftGuard, useSessionExpiry } from "../NavigationGuard";
+import { FetchState, useMutation } from "../PageShell";
 import { amount, api, Table, today } from "./controls";
 
 const statusTitles = {
@@ -35,14 +32,14 @@ export function PeriodClose({
   const [month, setMonth] = useState(() => today().slice(0, 7));
   const [query, setQuery] = useState(month);
   const [notice, setNotice] = useState("");
-  const unauthorized = usePurchaseExpiry();
+  const unauthorized = useSessionExpiry();
   const { busy, error, run, send, setError } = useMutation();
   const remote = useRemote<FinancePeriod>(
     api + "/periods?month=" + query,
     unauthorized,
   );
   const period = remote.data;
-  usePurchaseDraft({ dirty: false, busy });
+  useDraftGuard({ dirty: false, busy });
   const snapshot = period?.reviewed ?? period?.current;
 
   async function review() {

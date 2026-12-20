@@ -1,6 +1,6 @@
-import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
+import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { useEffect, useState } from "react";
-import { SaveButton } from "../../../../packages/ui/workspace/Workspace";
+import { SaveButton } from "@/packages/ui/workspace/Workspace";
 
 export function SaveButtonExample() {
   const { t } = useLanguage();

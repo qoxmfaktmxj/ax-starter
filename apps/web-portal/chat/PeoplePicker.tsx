@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
-import { useRemote } from "../../web/app/approvals/client";
+import { useRemote } from "@/packages/ui/request";
 import { chatUrl, type Person } from "./live";
 
 export function PeoplePicker({

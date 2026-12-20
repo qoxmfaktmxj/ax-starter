@@ -1,3 +1,4 @@
+/* 업무 패널, 목록 행, 상세, 행동 줄, 알림. 접두사 inbox는 처음 쓴 화면(내 신청함)의 이름이 남은 것이다. */
 .inboxWorkspace {
   max-width: 1320px;
   justify-self: start;
@@ -15,12 +16,12 @@
   flex: 1;
   max-width: 34rem;
 }
-.inboxWorkspace .workspaceFilters label {
+.inboxWorkspace .workspaceFilters label:where(:not([data-ui])) {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   white-space: nowrap;
 }
-.inboxWorkspace .workspaceFilters input {
+.inboxWorkspace .workspaceFilters input:where(:not([data-ui])) {
   width: 100%;
 }
 .inboxColumns {
@@ -156,7 +157,7 @@
   .inboxWorkspace .workspaceFilters {
     grid-template-columns: minmax(0, 1fr) auto;
   }
-  .inboxWorkspace .workspaceFilters label {
+  .inboxWorkspace .workspaceFilters label:where(:not([data-ui])) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -178,7 +179,7 @@
   font: inherit;
   color: var(--color-text);
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-control-border);
 }
 .inboxDetail ol {
   padding-inline-start: 1.5rem;

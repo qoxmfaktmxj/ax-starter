@@ -5,6 +5,8 @@
 export type AuthResult = { ok: boolean; status: number };
 
 function post(path: string, body: unknown): Promise<Response> {
+  // 로그인의 401은 비밀번호 오류라서 requestJson처럼 /login으로 보내지 않고 상태를 그대로 돌려준다.
+  // eslint-disable-next-line no-restricted-globals
   return fetch(`/api/auth${path}`, {
     method: "POST",
     credentials: "include",

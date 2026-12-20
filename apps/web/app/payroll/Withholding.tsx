@@ -9,9 +9,10 @@ import {
 } from "@/packages/contracts/payroll-withholding";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
-import { postJson } from "../approvals/client";
-import { usePurchaseExpiry } from "../purchasing/PurchaseNavigation";
-import { useMutation } from "../purchasing/Workspace";
+import { CheckboxField } from "@/packages/ui/workspace/CheckboxField";
+import { postJson } from "@/packages/ui/request";
+import { useSessionExpiry } from "../NavigationGuard";
+import { useMutation } from "../PageShell";
 import { businessTimeZone } from "@/packages/core/time-zone";
 
 export const withholdingSourceLabel = "국세청 근로소득 간이세액표";
@@ -52,7 +53,7 @@ export function WithholdingLookup({
   applyDisabled?: boolean;
 }) {
   const { t, dateFormat } = useLanguage();
-  const expiry = usePurchaseExpiry();
+  const expiry = useSessionExpiry();
   const mutation = useMutation();
   const [date, setDate] = useState(today);
   const [salary, setSalary] = useState("");
@@ -166,16 +167,11 @@ export function WithholdingLookup({
           </select>
         </label>
       </div>
-      <label className="payrollCheck">
-        <input
-          type="checkbox"
-          checked={regular}
-          onChange={(e) => setRegular(e.target.checked)}
-        />
-        {t(
-          "거주자의 주된 근무지 정기급여이며 별도 감면이 없음을 확인했습니다.",
-        )}
-      </label>
+      <CheckboxField
+        label="거주자의 주된 근무지 정기급여이며 별도 감면이 없음을 확인했습니다."
+        checked={regular}
+        onChange={(e) => setRegular(e.target.checked)}
+      />
       <div className="inboxActions">
         <ActionButton
           primary

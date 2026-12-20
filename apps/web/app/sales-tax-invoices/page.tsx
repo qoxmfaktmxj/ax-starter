@@ -17,16 +17,9 @@ import {
   GridPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
-import {
-  FetchState,
-  PurchaseShell,
-  useMutation,
-} from "../purchasing/Workspace";
-import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-} from "../purchasing/PurchaseNavigation";
+import { useRemote } from "@/packages/ui/request";
+import { FetchState, PageShell, useMutation } from "../PageShell";
+import { useDraftGuard, useSessionExpiry } from "../NavigationGuard";
 import "../sales/sales.css";
 
 const url = "/api/sales/tax-invoices";
@@ -281,7 +274,7 @@ function Amendment({
 
 function TaxInvoiceDesk() {
   const { t } = useLanguage();
-  const unauthorized = usePurchaseExpiry();
+  const unauthorized = useSessionExpiry();
   const [orgId, setOrgId] = useState("");
   const [mismatch, setMismatch] = useState(false);
   const [page, setPage] = useState(1);
@@ -290,7 +283,7 @@ function TaxInvoiceDesk() {
   const [notice, setNotice] = useState("");
   const [dirty, setDirty] = useState(false);
   const mutation = useMutation();
-  usePurchaseDraft({ dirty, busy: mutation.busy });
+  useDraftGuard({ dirty, busy: mutation.busy });
   const remote = useRemote<SalesTaxInvoiceWorkspace>(
     `${url}?page=${page}${orgId ? "&orgId=" + orgId : ""}${mismatch ? "&mismatch=1" : ""}`,
     unauthorized,
@@ -648,12 +641,12 @@ function TaxInvoiceDesk() {
 
 export default function SalesTaxInvoicePage() {
   return (
-    <PurchaseShell
+    <PageShell
       title="매출 세금계산서"
       currentHref="/sales-tax-invoices"
       permission="sales.manage"
     >
       <TaxInvoiceDesk />
-    </PurchaseShell>
+    </PageShell>
   );
 }

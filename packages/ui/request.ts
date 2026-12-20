@@ -1,3 +1,4 @@
+// 화면이 서버를 부르는 한 곳. 401이면 로그인으로 보내고, 실패 응답의 message를 오류로 던진다.
 "use client";
 import { useEffect, useEffectEvent, useState } from "react";
 export class RequestFailure extends Error {

@@ -14,19 +14,27 @@ import {
   SearchPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
+import { CheckboxField } from "@/packages/ui/workspace/CheckboxField";
+import { SelectField } from "@/packages/ui/workspace/SelectField";
+import { useRemote } from "@/packages/ui/request";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import { FetchState, useMutation } from "../purchasing/Workspace";
-import { Statement, currentMonth, won } from "./Statement";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState, useMutation } from "../PageShell";
+import { formatDecimal } from "@/packages/ui/formatDecimal";
+import { Statement, currentMonth } from "./Statement";
 import { Payout } from "./Payout";
 import { RegimeBasis } from "./RegimeBasis";
 import { WithholdingSource } from "./Withholding";
 
 type EmployeeLookup = { month: string; employeeNo: string };
+const totals = [
+  ["gross", "지급 합계"],
+  ["deductions", "공제 합계"],
+  ["net", "실지급액"],
+] as const;
 const labels: Record<PayrollRegisterRow["status"], string> = {
   blocked: "처리 조건 미충족",
   uncalculated: "계산 전",
@@ -46,19 +54,18 @@ function RegisterResults({
   move: (page: number) => void;
   refreshed: (count: number) => void;
 }) {
-  const { t, dateFormat } = useLanguage();
-  const navigate = usePurchaseNavigation();
+  const { t } = useLanguage();
+  const navigate = useGuardedNavigation();
   const mutation = useMutation();
   const [selected, setSelected] = useState<string[]>([]);
   const [payoutOpen, setPayoutOpen] = useState(false);
-  const locale = dateFormat.resolvedOptions().locale;
   const orgName = data.organizations.find((org) => org.id === data.orgId)?.name;
   const error = mutation.error?.match(/^([^/]+) \/ (.+)$/);
   const errorMessage =
     error && data.rows.some((row) => row.employeeNo === error[1])
       ? error[1] + " / " + t(error[2])
       : t(mutation.error);
-  usePurchaseDraft({ dirty: selected.length > 0, busy: mutation.busy });
+  useDraftGuard({ dirty: selected.length > 0, busy: mutation.busy });
 
   if (payoutOpen && data.orgId)
     return (
@@ -100,8 +107,11 @@ function RegisterResults({
 
   return (
     <section className="inboxPanel" aria-label={t("월 급여대장")}>
-      <h2>{t("월 급여대장")}</h2>
-      <div className="inboxActions">
+      <div className="inboxActions payrollRegisterTitle">
+        <h2>{t("월 급여대장")}</h2>
+        <p>
+          {data.month} / {orgName}
+        </p>
         <ActionButton
           disabled={mutation.busy}
           onClick={() =>
@@ -114,9 +124,6 @@ function RegisterResults({
           {t("급여 지급 대사")}
         </ActionButton>
       </div>
-      <p>
-        {data.month} / {orgName}
-      </p>
       {data.financeClosed && (
         <p role="status">
           {t("회계 월마감으로 이 귀속월의 급여를 확정할 수 없습니다.")}
@@ -128,45 +135,66 @@ function RegisterResults({
         </p>
       )}
       {data.rows.length ? (
-        <ul className="payrollRegisterRows">
-          {data.rows.map((row) => (
-            <li key={row.employeeNo}>
-              <details>
-                <summary>
-                  <strong>
-                    {row.employeeName} / {row.employeeNo}
-                  </strong>
-                  <span>
-                    {t(
-                      selected.includes(row.employeeNo)
-                        ? "검토 확인"
-                        : labels[row.status],
+        <div className="payrollRegisterLedger">
+          <div className="payrollRegisterHead" aria-hidden="true">
+            <span>
+              {t("사원")} / {t("사번")}
+            </span>
+            <span>{t("처리 상태")}</span>
+            <span>{t("근태")}</span>
+            {totals.map(([key, label]) => (
+              <span key={key} className="payrollRegisterAmount">
+                {t(label)} (KRW)
+              </span>
+            ))}
+          </div>
+          <ul className="payrollRegisterRows">
+            {data.rows.map((row) => (
+              <li key={row.employeeNo}>
+                <details>
+                  <summary>
+                    <strong>
+                      {row.employeeName} / {row.employeeNo}
+                    </strong>
+                    <span>
+                      {t(
+                        selected.includes(row.employeeNo)
+                          ? "검토 확인"
+                          : labels[row.status],
+                      )}
+                    </span>
+                    <span>
+                      {t(row.attendanceClosed ? "근태 마감" : "근태 미마감")}
+                    </span>
+                    {totals.map(([key, label]) => (
+                      <span key={key} className="payrollRegisterAmount">
+                        <span className="payrollAmountLabel">
+                          {t(label)} (KRW){" "}
+                        </span>
+                        {row.statement
+                          ? formatDecimal(row.statement[key])
+                          : "-"}
+                      </span>
+                    ))}
+                  </summary>
+                  <div className="payrollRegisterDetail">
+                    {row.issue && <p>{t(row.issue)}</p>}
+                    {row.statement && (
+                      <Statement item={row.statement} management embedded />
                     )}
-                  </span>
-                  {row.statement && (
-                    <span>{won(row.statement.net, locale)}</span>
-                  )}
-                </summary>
-                <div className="payrollRegisterDetail">
-                  {row.issue && <p>{t(row.issue)}</p>}
-                  <p>{t(row.attendanceClosed ? "근태 마감" : "근태 미마감")}</p>
-                  {row.statement && (
-                    <Statement item={row.statement} management embedded />
-                  )}
-                  {row.statutoryVerification && (
-                    <p>
-                      <strong>{t("법정 공제 검증 근거")} </strong>
-                      {row.statutoryVerification}
-                    </p>
-                  )}
-                  {row.withholdingEvidence && (
-                    <WithholdingSource evidence={row.withholdingEvidence} />
-                  )}
-                  <RegimeBasis periods={row.workRegimes} />
-                  {row.status === "ready" && (
-                    <label className="payrollCheck">
-                      <input
-                        type="checkbox"
+                    {row.statutoryVerification && (
+                      <p>
+                        <strong>{t("법정 공제 검증 근거")} </strong>
+                        {row.statutoryVerification}
+                      </p>
+                    )}
+                    {row.withholdingEvidence && (
+                      <WithholdingSource evidence={row.withholdingEvidence} />
+                    )}
+                    <RegimeBasis periods={row.workRegimes} />
+                    {row.status === "ready" && (
+                      <CheckboxField
+                        label="이 사원의 지급/공제 내역을 검토했습니다."
                         checked={selected.includes(row.employeeNo)}
                         disabled={mutation.busy || data.financeClosed}
                         onChange={(event) => {
@@ -178,30 +206,29 @@ function RegisterResults({
                           );
                         }}
                       />
-                      {t("이 사원의 지급/공제 내역을 검토했습니다.")}
-                    </label>
-                  )}
-                  {row.status !== "finalized" && (
-                    <div className="inboxActions">
-                      <ActionButton
-                        onClick={() =>
-                          navigate(() =>
-                            openEmployee({
-                              month: data.month,
-                              employeeNo: row.employeeNo,
-                            }),
-                          )
-                        }
-                      >
-                        {t("사원별 급여 열기")}
-                      </ActionButton>
-                    </div>
-                  )}
-                </div>
-              </details>
-            </li>
-          ))}
-        </ul>
+                    )}
+                    {row.status !== "finalized" && (
+                      <div className="inboxActions">
+                        <ActionButton
+                          onClick={() =>
+                            navigate(() =>
+                              openEmployee({
+                                month: data.month,
+                                employeeNo: row.employeeNo,
+                              }),
+                            )
+                          }
+                        >
+                          {t("사원별 급여 열기")}
+                        </ActionButton>
+                      </div>
+                    )}
+                  </div>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : (
         <p role="status">{t("조회 조건에 해당하는 사원이 없습니다.")}</p>
       )}
@@ -236,8 +263,8 @@ export function Register({
   openEmployee: (input: EmployeeLookup) => void;
 }) {
   const { t } = useLanguage();
-  const navigate = usePurchaseNavigation();
-  const unauthorized = usePurchaseExpiry();
+  const navigate = useGuardedNavigation();
+  const unauthorized = useSessionExpiry();
   const [month, setMonth] = useState(currentMonth);
   const [orgId, setOrgId] = useState("");
   const [closedOnly, setClosedOnly] = useState(false);
@@ -255,6 +282,7 @@ export function Register({
   return (
     <>
       <SearchPanel
+        id="payroll-register-query"
         aria-label={t("월 급여대장 조회 조건")}
         pending={loading}
         onSubmit={(event) => {
@@ -278,29 +306,17 @@ export function Register({
           value={month}
           onChange={(event) => setMonth(event.target.value)}
         />
-        <label>
-          {t("조직")}
-          <select
-            required
-            value={selectedOrg}
-            onChange={(event) => setOrgId(event.target.value)}
-          >
-            <option value="">{t("조직 선택")}</option>
-            {orgs.map((org) => (
-              <option value={org.id} key={org.id}>
-                {org.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="payrollCheck">
-          <input
-            type="checkbox"
-            checked={closedOnly}
-            onChange={(event) => setClosedOnly(event.target.checked)}
-          />
-          {t("근태 마감 사원만")}
-        </label>
+        <SelectField
+          label="조직"
+          options={orgs.map((org) => ({ id: org.id, label: org.name }))}
+          value={selectedOrg}
+          onChange={setOrgId}
+        />
+        <CheckboxField
+          label="근태 마감 사원만"
+          checked={closedOnly}
+          onChange={(event) => setClosedOnly(event.target.checked)}
+        />
       </SearchPanel>
       {finalizedCount !== null && (
         <p role="status">

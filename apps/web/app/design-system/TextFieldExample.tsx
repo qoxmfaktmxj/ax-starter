@@ -1,6 +1,6 @@
-import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
+import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { useState } from "react";
-import { TextField } from "../../../../packages/ui/workspace/Workspace";
+import { TextField } from "@/packages/ui/workspace/Workspace";
 
 export function TextFieldExample() {
   const { t } = useLanguage();

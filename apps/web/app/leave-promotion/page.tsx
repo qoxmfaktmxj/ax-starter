@@ -19,19 +19,13 @@ import {
   GridPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
+import { useRemote } from "@/packages/ui/request";
 import { accrualKinds } from "../leave-accrual/AccrualResult";
-import { column, SelectField } from "../manufacturing/Fields";
-import {
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import {
-  FetchState,
-  PurchaseShell,
-  useMutation,
-} from "../purchasing/Workspace";
-import "../manufacturing/manufacturing.css";
+import { column } from "@/packages/grid/Table";
+import { SelectField } from "@/packages/ui/workspace/SelectField";
+import { useSessionExpiry, useGuardedNavigation } from "../NavigationGuard";
+import { FetchState, PageShell, useMutation } from "../PageShell";
+import "@/packages/ui/workspace/forms.css";
 import "./leave-promotion.css";
 
 const endpoint = "/api/leave/promotion";
@@ -452,8 +446,8 @@ function Detail({
 
 function Desk() {
   const { t } = useLanguage();
-  const unauthorized = usePurchaseExpiry();
-  const navigate = usePurchaseNavigation();
+  const unauthorized = useSessionExpiry();
+  const navigate = useGuardedNavigation();
   const [view, setView] = useState<"self" | "manage">("self");
   const [stage, setStage] = useState<"due" | "all">("due");
   const [selectedId, setSelectedId] = useState("");
@@ -591,12 +585,12 @@ function Desk() {
 
 export default function LeavePromotionPage() {
   return (
-    <PurchaseShell
+    <PageShell
       title="연차 사용촉진"
       permission="leave.self"
       currentHref="/leave-promotion"
     >
       <Desk />
-    </PurchaseShell>
+    </PageShell>
   );
 }

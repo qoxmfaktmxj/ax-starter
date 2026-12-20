@@ -455,6 +455,35 @@ test("개시 잔량, 생산, 외주, 납품의 로트를 연결하고 작은 화
   });
   await expect(itemCell).toBeVisible();
   expect(await unclipped(itemCell)).toBe(true);
+  const grid = master.locator(".ag-grid-viewport");
+  await expect(
+    grid.getByRole("columnheader", { name: "로트 번호" }),
+  ).toBeVisible();
+  await expect
+    .poll(() =>
+      itemCell.evaluate((cell) => {
+        const viewport = cell.closest(".ag-grid-viewport")!;
+        const bounds = viewport.getBoundingClientRect();
+        const header = viewport
+          .querySelector('[role="columnheader"][col-id="code"]')!
+          .getBoundingClientRect();
+        const row = cell.closest(".ag-row")!.getBoundingClientRect();
+        const item = cell.getBoundingClientRect();
+        const bottom = bounds.top + viewport.clientTop + viewport.clientHeight;
+        return (
+          header.height > 0 &&
+          row.height > 0 &&
+          header.top >= bounds.top &&
+          header.left >= bounds.left &&
+          header.right <= bounds.right &&
+          header.bottom <= row.top &&
+          row.bottom <= bottom &&
+          item.left >= bounds.left &&
+          item.right <= bounds.right
+        );
+      }),
+    )
+    .toBe(true);
   for (const [region, name] of [
     [master, "조회 품목"],
     [page.getByRole("region", { name: "품목 로트 추적 개시" }), "개시 품목"],

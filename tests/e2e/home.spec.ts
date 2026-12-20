@@ -302,15 +302,19 @@ test("라이트 홈은 흰 바탕과 검정 글자를 쓰고 모바일에서도 
   const hr = page
     .getByRole("navigation", { name: "업무 시스템" })
     .getByRole("link", { name: /HR 시스템/ });
-  const linkColor = await page.evaluate(() => {
+  const linkColor = await hr.evaluate((link) => {
+    const shell = link.closest(".workspaceShell")!;
     const sample = document.createElement("span");
     sample.style.color = "var(--color-link)";
-    document.body.append(sample);
+    sample.hidden = true;
+    shell.append(sample);
     const value = getComputedStyle(sample).color;
     sample.remove();
     return value;
   });
+  expect(linkColor).toBe("rgb(0, 0, 0)");
   await expect(hr).toHaveCSS("color", linkColor);
+  await expect(hr).toHaveCSS("text-decoration-line", "underline");
   const modes = page.getByRole("group", { name: "홈 모드" });
   await expect(modes.getByRole("button", { pressed: true })).not.toHaveCSS(
     "box-shadow",

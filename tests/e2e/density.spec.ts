@@ -96,11 +96,47 @@ for (const theme of ["isu-green", "isu"]) {
       const regular = await visibleRowCount(page, 55);
       expect(regular).toBeGreaterThan(0);
       await setDensity(page, "촘촘하게");
-      const compact = await visibleRowCount(page, 34);
+      const compact = await visibleRowCount(page, 28);
       expect(compact).toBeGreaterThan(regular);
+      expect(compact).toBeGreaterThanOrEqual(16);
+      const search = page.getByRole("form", { name: "사원 검색" });
+      const button = search.getByRole("button", { name: "조회", exact: true });
+      await expect(button).toHaveCSS(
+        "background-color",
+        theme === "isu" ? "rgb(0, 143, 212)" : "rgb(153, 202, 60)",
+      );
+      await expect(button).toHaveCSS("color", "rgb(0, 0, 0)");
+      await expect(search.getByLabel("사번", { exact: true })).toHaveCSS(
+        "height",
+        "32px",
+      );
+      await expect(search.getByRole("combobox", { name: "조직" })).toHaveCSS(
+        "height",
+        "32px",
+      );
+      await expect(page.getByRole("columnheader", { name: "월급" })).toHaveCSS(
+        "color",
+        "rgb(0, 0, 0)",
+      );
       console.log(
         `${theme}/${mode} 1440x900 보통 ${regular}행, 촘촘하게 ${compact}행`,
       );
+      await button.hover();
+      await expect(button).toHaveCSS(
+        "background-color",
+        theme === "isu" ? "rgb(0, 143, 212)" : "rgb(153, 202, 60)",
+      );
+      await page.getByRole("gridcell", { name: "E002", exact: true }).click();
+      await expect(page.locator(".detailCard")).toBeVisible();
+      expect(await visibleRowCount(page, 28)).toBeGreaterThanOrEqual(16);
+      await expect(
+        page.locator(".ag-row[row-index='0'] [col-id=monthlySalary]"),
+      ).toBeInViewport({ ratio: 1 });
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await expect(
+        page.locator(".ag-row[row-index='0'] [col-id=monthlySalary]"),
+      ).toBeInViewport({ ratio: 1 });
+      await page.setViewportSize({ width: 1440, height: 900 });
       const response = await page.reload();
       expect(await response!.text()).toMatch(
         /<html[^>]*data-density="compact"/,
@@ -110,16 +146,9 @@ for (const theme of ["isu-green", "isu"]) {
       await page.getByRole("button", { name: "일괄편집" }).click();
       const first = page.getByRole("row").filter({ hasText: "E001" });
       const nameCell = first.locator('[col-id="name"]');
-      page.on(
-        "dialog",
-        (dialog) =>
-          void dialog.accept(
-            dialog.message().includes("사번") ? "QA-DENSITY" : "가상 월급 입력",
-          ),
-      );
       for (const [density, height] of [
         ["보통", 55],
-        ["촘촘하게", 34],
+        ["촘촘하게", 28],
       ] as const) {
         await setDensity(page, density);
         await expect(first).toHaveCSS("height", `${height}px`);
@@ -153,6 +182,10 @@ for (const theme of ["isu-green", "isu"]) {
           await page.keyboard.press("Escape");
         }
         await page.getByRole("button", { name: "추가", exact: true }).click();
+        const add = page.getByRole("dialog", { name: "사원 추가" });
+        await add.getByLabel("사번", { exact: true }).fill("QA-DENSITY");
+        await add.getByLabel("이름", { exact: true }).fill("가상 월급 입력");
+        await add.getByRole("button", { name: "확인", exact: true }).click();
         const initialSalary = page
           .getByRole("row")
           .filter({ hasText: "QA-DENSITY" })

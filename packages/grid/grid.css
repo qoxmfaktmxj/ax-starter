@@ -126,7 +126,7 @@
     appearance: auto;
     opacity: 1;
     position: relative;
-    z-index: 1;
+    z-index: var(--z-sticky);
   }
   .employeeGrid .ag-cell.ag-cell-focus:focus,
   .employeeGrid .ag-cell.ag-cell-inline-editing:focus-within {

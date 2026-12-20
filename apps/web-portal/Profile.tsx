@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { ProfileView } from "../web/app/my-profile/ProfileView";
-import { useRemote } from "../web/app/approvals/client";
+import { useRemote } from "@/packages/ui/request";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 
 export default function Profile() {

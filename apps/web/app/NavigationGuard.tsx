@@ -14,7 +14,7 @@ import {
 import { DirtyDialog } from "@/packages/ui/DirtyDialog";
 import { ActionButton } from "@/packages/ui/workspace/Workspace";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
-import { isLeavingWorkspace, leaveWorkspace } from "../leaveWorkspace";
+import { isLeavingWorkspace, leaveWorkspace } from "./leaveWorkspace";
 
 type Action = () => void | Promise<void>;
 type Draft = {
@@ -31,17 +31,17 @@ const Context = createContext<{
   request: (action: Action) => void;
 } | null>(null);
 
-export function usePurchaseNavigation() {
+export function useGuardedNavigation() {
   const value = useContext(Context);
-  if (!value) throw new Error("PurchaseNavigation is required");
+  if (!value) throw new Error("NavigationGuard is required");
   return value.request;
 }
-export function usePurchaseExpiry() {
+export function useSessionExpiry() {
   const context = useContext(Context);
-  if (!context) throw new Error("PurchaseNavigation is required");
+  if (!context) throw new Error("NavigationGuard is required");
   return context.unauthorized;
 }
-export function usePurchaseDraft(state: Draft) {
+export function useDraftGuard(state: Draft) {
   const context = useContext(Context);
   const ref = useRef(state);
   useLayoutEffect(() => {
@@ -51,7 +51,7 @@ export function usePurchaseDraft(state: Draft) {
   useLayoutEffect(() => register?.(ref), [register]);
 }
 
-export function PurchaseNavigation({
+export function NavigationGuard({
   children,
 }: {
   children: (

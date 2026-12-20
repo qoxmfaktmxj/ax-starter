@@ -4,11 +4,16 @@
 }
 
 .creditContent,
-.creditTotals {
+.creditTotals,
+.financePanelBody {
   padding: var(--space-3);
   overflow-wrap: anywhere;
   min-width: 0;
 }
+.financePanelBody > button[data-action] {
+  margin-block-end: var(--space-2);
+}
+.financePanelBody > .financeTable,
 .creditContent > .financeTable {
   margin-block-end: var(--space-3);
 }
@@ -62,6 +67,35 @@
   padding: var(--space-2);
   text-align: start;
   white-space: nowrap;
+}
+
+@media (min-width: 901px) and (pointer: fine) {
+  [data-density="compact"]
+    .workspaceLedger
+    .financePanelBody
+    .financeTable
+    td:has(> .financeRowSelect) {
+    padding-block: 1px;
+  }
+  [data-density="compact"]
+    .workspaceLedger
+    .financePanelBody
+    .financeTable
+    .financeRowSelect {
+    min-height: 24px;
+    padding: 0 var(--space-1);
+    border-color: transparent;
+    vertical-align: middle;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  [data-density="compact"]
+    .workspaceLedger
+    .financePanelBody
+    .financeTable
+    .financeRowSelect:enabled:not([aria-pressed="true"], :hover) {
+    background: transparent;
+  }
 }
 
 .financeTable .financeAmount {

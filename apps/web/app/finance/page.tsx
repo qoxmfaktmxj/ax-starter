@@ -24,17 +24,13 @@ import {
   SearchPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
+import { FetchState, PageShell, useMutation } from "../PageShell";
 import {
-  FetchState,
-  PurchaseShell,
-  useMutation,
-} from "../purchasing/Workspace";
-import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import { useRemote } from "../approvals/client";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { useRemote } from "@/packages/ui/request";
 import { clientUuid } from "../clientUuid";
 import { amount, api, Pages, Table, today } from "./controls";
 import { PurchaseInvoices, Receivables } from "./Receivables";
@@ -95,7 +91,7 @@ function Accounts({
   const [dirty, setDirty] = useState(false);
   const [notice, setNotice] = useState("");
   const { busy, error, run, send, setError } = useMutation();
-  const request = usePurchaseNavigation();
+  const request = useGuardedNavigation();
   const update = (fields: Partial<AccountInput>) => {
     setForm((value) => ({ ...value, ...fields }));
     setDirty(true);
@@ -112,7 +108,7 @@ function Accounts({
     reload();
     return true;
   }
-  usePurchaseDraft({
+  useDraftGuard({
     dirty,
     busy,
     save,
@@ -129,34 +125,39 @@ function Accounts({
   return (
     <GridLayout>
       <GridPanel title="계정과목 목록">
-        <ActionButton onClick={() => select(newAccount())}>
-          {t("새 계정과목")}
-        </ActionButton>
-        {data.accounts.length ? (
-          <Table headers={["계정코드", "계정명", "분류", "사용 상태"]}>
-            {data.accounts.map((row) => (
-              <tr key={row.id}>
-                <td>
-                  <ActionButton
-                    onClick={() => select(row)}
-                    aria-pressed={form.id === row.id}
-                  >
-                    {row.code}
-                  </ActionButton>
-                </td>
-                <td>{row.name}</td>
-                <td>{t(row.isBank ? "은행 계정" : accountTypes[row.type])}</td>
-                <td>{t(row.active ? "사용" : "중지")}</td>
-              </tr>
-            ))}
-          </Table>
-        ) : (
-          <p>{t("등록된 계정과목이 없습니다.")}</p>
-        )}
+        <div className="financePanelBody">
+          <ActionButton onClick={() => select(newAccount())}>
+            {t("새 계정과목")}
+          </ActionButton>
+          {data.accounts.length ? (
+            <Table headers={["계정코드", "계정명", "분류", "사용 상태"]}>
+              {data.accounts.map((row) => (
+                <tr key={row.id}>
+                  <td>
+                    <ActionButton
+                      className="financeRowSelect"
+                      onClick={() => select(row)}
+                      aria-pressed={form.id === row.id}
+                    >
+                      {row.code}
+                    </ActionButton>
+                  </td>
+                  <td>{row.name}</td>
+                  <td>
+                    {t(row.isBank ? "은행 계정" : accountTypes[row.type])}
+                  </td>
+                  <td>{t(row.active ? "사용" : "중지")}</td>
+                </tr>
+              ))}
+            </Table>
+          ) : (
+            <p>{t("등록된 계정과목이 없습니다.")}</p>
+          )}
+        </div>
       </GridPanel>
       <GridPanel title={form.id ? "계정과목 수정" : "계정과목 등록"}>
         <form
-          className="financeForm"
+          className="financeForm financePanelBody"
           onSubmit={(event) => {
             event.preventDefault();
             void save();
@@ -261,7 +262,7 @@ function Journals({
   const [dirty, setDirty] = useState(false);
   const [notice, setNotice] = useState("");
   const { busy, error, run, send, setError } = useMutation();
-  const request = usePurchaseNavigation();
+  const request = useGuardedNavigation();
   const editable = form.status === "DRAFT";
   const active = data.accounts.filter(
     (account) =>
@@ -336,7 +337,7 @@ function Journals({
     setNotice("전표를 원장에 전기했습니다.");
     reload();
   }
-  usePurchaseDraft({
+  useDraftGuard({
     dirty,
     busy,
     save,
@@ -353,43 +354,48 @@ function Journals({
   return (
     <GridLayout>
       <GridPanel title="전표 목록">
-        <ActionButton onClick={() => select(newJournal())}>
-          {t("새 전표")}
-        </ActionButton>
-        {data.journals.length ? (
-          <Table headers={["전표번호", "전기일", "적요", "상태"]}>
-            {data.journals.map((row) => (
-              <tr key={row.id}>
-                <td>
-                  <ActionButton
-                    onClick={() => select(asJournal(row))}
-                    aria-pressed={form.id === row.id}
-                  >
-                    {row.number}
-                  </ActionButton>
-                </td>
-                <td>{row.postingDate}</td>
-                <td>{row.description}</td>
-                <td>{t(row.status === "POSTED" ? "전기 완료" : "초안")}</td>
-              </tr>
-            ))}
-          </Table>
-        ) : (
-          <p>{t("등록된 전표가 없습니다.")}</p>
-        )}
-        <Pages page={page} hasNext={data.hasNext} change={changePage} />
+        <div className="financePanelBody">
+          <ActionButton onClick={() => select(newJournal())}>
+            {t("새 전표")}
+          </ActionButton>
+          {data.journals.length ? (
+            <Table headers={["전표번호", "전기일", "적요", "상태"]}>
+              {data.journals.map((row) => (
+                <tr key={row.id}>
+                  <td>
+                    <ActionButton
+                      className="financeRowSelect"
+                      onClick={() => select(asJournal(row))}
+                      aria-pressed={form.id === row.id}
+                    >
+                      {row.number}
+                    </ActionButton>
+                  </td>
+                  <td>{row.postingDate}</td>
+                  <td>{row.description}</td>
+                  <td>{t(row.status === "POSTED" ? "전기 완료" : "초안")}</td>
+                </tr>
+              ))}
+            </Table>
+          ) : (
+            <p>{t("등록된 전표가 없습니다.")}</p>
+          )}
+          <Pages page={page} hasNext={data.hasNext} change={changePage} />
+        </div>
       </GridPanel>
       <GridPanel title={form.number || "새 전표 작성"}>
-        {!active.length && editable && (
-          <p>{t("전표를 작성하려면 사용 중인 계정과목을 먼저 등록하세요.")}</p>
-        )}
         <form
-          className="financeForm"
+          className="financeForm financePanelBody"
           onSubmit={(event) => {
             event.preventDefault();
             void save();
           }}
         >
+          {!active.length && editable && (
+            <p>
+              {t("전표를 작성하려면 사용 중인 계정과목을 먼저 등록하세요.")}
+            </p>
+          )}
           <TextField
             label="전기일"
             type="date"
@@ -547,7 +553,7 @@ function Reports({
   });
   const [query, setQuery] = useState(filters);
   const [page, setPage] = useState(1);
-  const unauthorized = usePurchaseExpiry();
+  const unauthorized = useSessionExpiry();
   const search = new URLSearchParams({
     from: query.from,
     to: query.to,
@@ -704,8 +710,8 @@ function Finance() {
   const [page, setPage] = useState(1);
   const [period, setPeriod] = useState<string>();
   const [cached, setCached] = useState<FinanceWorkspace>();
-  const request = usePurchaseNavigation();
-  const unauthorized = usePurchaseExpiry();
+  const request = useGuardedNavigation();
+  const unauthorized = useSessionExpiry();
   const remote = useRemote<FinanceWorkspace>(
     api + "?page=" + page,
     unauthorized,
@@ -816,12 +822,12 @@ function Finance() {
 
 export default function Page() {
   return (
-    <PurchaseShell
+    <PageShell
       title="재무회계"
       currentHref="/finance"
       permission="finance.manage"
     >
       <Finance />
-    </PurchaseShell>
+    </PageShell>
   );
 }

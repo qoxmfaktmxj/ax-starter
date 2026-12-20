@@ -12,18 +12,14 @@ import {
   GridPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
+import { useRemote } from "@/packages/ui/request";
 import { leaveWorkspace } from "../leaveWorkspace";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import {
-  FetchState,
-  PurchaseShell,
-  useMutation,
-} from "../purchasing/Workspace";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState, PageShell, useMutation } from "../PageShell";
 import { useWorkspaceUser } from "../useWorkspaceUser";
 import "../benefits/benefits.css";
 import { RequiredTraining } from "./RequiredTraining";
@@ -47,7 +43,7 @@ function CourseForm({
   const { t } = useLanguage();
   const mutation = useMutation();
   const [dirty, setDirty] = useState(false);
-  usePurchaseDraft({ dirty, busy: mutation.busy });
+  useDraftGuard({ dirty, busy: mutation.busy });
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
@@ -130,7 +126,7 @@ function OfferingForm({
   const { t } = useLanguage();
   const mutation = useMutation();
   const [dirty, setDirty] = useState(false);
-  usePurchaseDraft({ dirty, busy: mutation.busy });
+  useDraftGuard({ dirty, busy: mutation.busy });
   const courseOptions = data.courses.filter(
     (course) => course.active || course.id === offering?.courseId,
   );
@@ -261,8 +257,8 @@ function OfferingView({ row }: { row: TrainingOffering }) {
 
 function Training() {
   const { t, dateFormat } = useLanguage();
-  const unauthorized = usePurchaseExpiry();
-  const navigate = usePurchaseNavigation();
+  const unauthorized = useSessionExpiry();
+  const navigate = useGuardedNavigation();
   const remote = useRemote<TrainingWorkspace>("/api/training", unauthorized);
   const [mode, setMode] = useState<Mode>("applications");
   const [selected, select] = useState("");
@@ -455,12 +451,12 @@ export default function Page() {
     ? "training.manage"
     : "training.self";
   return (
-    <PurchaseShell
+    <PageShell
       title="교육 관리"
       currentHref="/training"
       permission={permission}
     >
       <Training />
-    </PurchaseShell>
+    </PageShell>
   );
 }

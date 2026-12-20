@@ -14,3 +14,10 @@ output/
 data/
 /target/
 __pycache__/
+storybook-static/
+.claude/worktrees/
+.claude/launch.json
+.arena/
+.vitest/
+.impeccable/
+.ruff_cache/

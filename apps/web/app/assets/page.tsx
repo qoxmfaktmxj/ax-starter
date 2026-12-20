@@ -4,17 +4,13 @@ import type { AssetView } from "@/packages/contracts/assets";
 import type { FinanceAccount } from "@/packages/contracts/finance";
 import { ActionButton, GridPanel } from "@/packages/ui/workspace/Workspace";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
-import { useRemote } from "../approvals/client";
+import { useRemote } from "@/packages/ui/request";
+import { PageShell, FetchState, useMutation } from "../PageShell";
 import {
-  PurchaseShell,
-  FetchState,
-  useMutation,
-} from "../purchasing/Workspace";
-import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
 import "./assets.css";
 import { DisposalForm } from "./DisposalForm";
 
@@ -61,11 +57,11 @@ function Assets() {
     [notice, setNotice] = useState("");
   const read = useRemote<AssetView>(
       "/api/assets?page=" + page,
-      usePurchaseExpiry(),
+      useSessionExpiry(),
     ),
     mut = useMutation(),
-    navigate = usePurchaseNavigation();
-  usePurchaseDraft({ dirty, busy: mut.busy, uncertain: dirty && mut.busy });
+    navigate = useGuardedNavigation();
+  useDraftGuard({ dirty, busy: mut.busy, uncertain: dirty && mut.busy });
   function change(next: typeof tab) {
     if (next === tab) return;
     navigate(() => {
@@ -400,12 +396,12 @@ function Assets() {
 }
 export default function Page() {
   return (
-    <PurchaseShell
+    <PageShell
       title="고정자산"
       currentHref="/assets"
       permission="assets.manage"
     >
       <Assets />
-    </PurchaseShell>
+    </PageShell>
   );
 }

@@ -5,22 +5,19 @@ import type { PayrollProfileOverview } from "@/packages/contracts/payroll-profil
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { formatDecimal } from "@/packages/ui/formatDecimal";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
-import { SelectField, column, Table } from "../manufacturing/Fields";
+import { useRemote } from "@/packages/ui/request";
+import { SelectField } from "@/packages/ui/workspace/SelectField";
+import { column, Table } from "@/packages/grid/Table";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import {
-  FetchState,
-  PurchaseShell,
-  useMutation,
-} from "../purchasing/Workspace";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState, PageShell, useMutation } from "../PageShell";
 import { useWorkspaceUser } from "../useWorkspaceUser";
 import { PaySchedulePanel } from "./PaySchedulePanel";
 import { TaxProfilePanel } from "./TaxProfilePanel";
-import "../manufacturing/manufacturing.css";
+import "@/packages/ui/workspace/forms.css";
 import "./pay-profiles.css";
 
 const endpoint = "/api/payroll-profiles";
@@ -41,7 +38,7 @@ function EditProfile({
   const { t } = useLanguage();
   const mutation = useMutation();
   const [draft, setDraft] = useState("");
-  usePurchaseDraft({
+  useDraftGuard({
     dirty: Boolean(draft),
     busy: mutation.busy,
     recovery: draft,
@@ -130,7 +127,7 @@ function CancelReservation({
   const mutation = useMutation();
   const [profileId, setProfileId] = useState("");
   const [draft, setDraft] = useState("");
-  usePurchaseDraft({
+  useDraftGuard({
     dirty: Boolean(draft) || Boolean(profileId),
     busy: mutation.busy,
     recovery: draft,
@@ -196,8 +193,8 @@ function CancelReservation({
 
 function Profiles({ canWrite }: { canWrite: boolean }) {
   const { t, dateFormat } = useLanguage();
-  const unauthorized = usePurchaseExpiry();
-  const navigate = usePurchaseNavigation();
+  const unauthorized = useSessionExpiry();
+  const navigate = useGuardedNavigation();
   const [search, setSearch] = useState("");
   const [keyword, setKeyword] = useState("");
   const [date, setDate] = useState("");
@@ -419,7 +416,7 @@ function Profiles({ canWrite }: { canWrite: boolean }) {
 
 function Desk() {
   const { t } = useLanguage();
-  const navigate = usePurchaseNavigation();
+  const navigate = useGuardedNavigation();
   const { me, authError } = useWorkspaceUser();
   const [tab, setTab] = useState<"profiles" | "schedule">("profiles");
   if (!me)
@@ -457,12 +454,12 @@ function Desk() {
 
 export default function PayProfilesPage() {
   return (
-    <PurchaseShell
+    <PageShell
       title="사원별 급여 기준"
       currentHref="/pay-profiles"
       permission="payroll.manage"
     >
       <Desk />
-    </PurchaseShell>
+    </PageShell>
   );
 }

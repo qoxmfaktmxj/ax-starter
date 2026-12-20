@@ -14,19 +14,15 @@ import {
   GridPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
-import { column, Table } from "../manufacturing/Fields";
+import { useRemote } from "@/packages/ui/request";
+import { column, Table } from "@/packages/grid/Table";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import {
-  FetchState,
-  PurchaseShell,
-  useMutation,
-} from "../purchasing/Workspace";
-import "../manufacturing/manufacturing.css";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState, PageShell, useMutation } from "../PageShell";
+import "@/packages/ui/workspace/forms.css";
 import "../lot-trace/lot-trace.css";
 import "../purchase-rfqs/purchase-rfqs.css";
 
@@ -70,7 +66,7 @@ function ReturnForm({
   const { t } = useLanguage();
   const mutation = useMutation();
   const [draft, setDraft] = useState("");
-  usePurchaseDraft({
+  useDraftGuard({
     dirty: Boolean(draft),
     busy: mutation.busy,
     recovery: draft,
@@ -183,13 +179,13 @@ function ReturnForm({
 
 function Content() {
   const { t, dateFormat } = useLanguage();
-  const navigate = usePurchaseNavigation();
+  const navigate = useGuardedNavigation();
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState("");
   const [notice, setNotice] = useState("");
   const remote = useRemote<PurchaseReturnWorkspace>(
     endpoint + "?page=" + page,
-    usePurchaseExpiry(),
+    useSessionExpiry(),
   );
   const data = remote.data;
   const loadRows = useCallback(
@@ -343,12 +339,12 @@ function Content() {
 
 export default function Page() {
   return (
-    <PurchaseShell
+    <PageShell
       title="구매 반품"
       currentHref="/purchase-returns"
       permission="purchase.order.create"
     >
       <Content />
-    </PurchaseShell>
+    </PageShell>
   );
 }

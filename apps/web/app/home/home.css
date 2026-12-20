@@ -126,6 +126,17 @@
 
 .homePrimary:hover {
   background: var(--color-primary-hover);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+@media (min-width: 901px) and (pointer: fine) {
+  .homeSystems a,
+  .homePrimary,
+  .homeTextLink {
+    min-height: var(--control-regular);
+  }
+  .homePrimary {
+    padding-block: var(--space-1);
+  }
 }
 
 .homeTextLink {

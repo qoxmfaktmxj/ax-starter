@@ -18,14 +18,14 @@ import {
   GridPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
+import { useRemote } from "@/packages/ui/request";
 import { clientUuid } from "../clientUuid";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import { FetchState, useMutation } from "../purchasing/Workspace";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState, useMutation } from "../PageShell";
 import { OrgChartTree } from "./OrgChartTree";
 
 const api = "/api/org-master/reorganizations";
@@ -57,12 +57,12 @@ const nextDay = (day: string) =>
 
 export function Reorganizations() {
   const { t } = useLanguage();
-  const navigate = usePurchaseNavigation();
+  const navigate = useGuardedNavigation();
   const [selected, setSelected] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const remote = useRemote<ReorganizationDirectory>(
     api + (selected ? "?id=" + selected : ""),
-    usePurchaseExpiry(),
+    useSessionExpiry(),
   );
   const data = remote.data;
   if (!data) return <FetchState {...remote} />;
@@ -162,10 +162,10 @@ function PlanEditor({
   );
   const [dirty, setDirty] = useState(false);
   const write = useMutation();
-  usePurchaseDraft({ dirty, busy: write.busy });
+  useDraftGuard({ dirty, busy: write.busy });
   const chart = useRemote<OrgChart>(
     effectiveOn ? "/api/org-master/chart?asOf=" + effectiveOn : null,
-    usePurchaseExpiry(),
+    useSessionExpiry(),
   );
   const created = changes.flatMap((change) =>
     change.kind === "CREATE"
@@ -424,7 +424,7 @@ function ChangeForm({
       ? "/api/org-master/chart?" +
           new URLSearchParams({ asOf: effectiveOn, orgId: source })
       : null,
-    usePurchaseExpiry(),
+    useSessionExpiry(),
   );
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

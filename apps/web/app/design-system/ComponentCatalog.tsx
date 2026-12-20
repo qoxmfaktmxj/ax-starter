@@ -1,6 +1,7 @@
-import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
+import { ConfirmDialogExample } from "@/packages/ui/ConfirmDialogExample";
+import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { useState } from "react";
-import { EmployeeStatusBadge } from "../../../../packages/ui/workspace/EmployeeStatusBadge";
+import { EmployeeStatusBadge } from "@/packages/ui/workspace/EmployeeStatusBadge";
 import { SaveButtonExample } from "./SaveButtonExample";
 import { TextFieldExample } from "./TextFieldExample";
 import "./catalog.css";
@@ -38,9 +39,23 @@ function StatusExample() {
   );
 }
 
+function ConfirmExample() {
+  const { t } = useLanguage();
+  return (
+    <section className="workReading" aria-labelledby="confirm-example-title">
+      <header className="specimenHeading">
+        <h2 id="confirm-example-title">{t("확인 대화상자")}</h2>
+        <code>ConfirmDialog</code>
+      </header>
+      <ConfirmDialogExample />
+    </section>
+  );
+}
+
 const examples = [
   { id: "save", label: "저장 버튼", preview: <SaveButtonExample /> },
   { id: "field", label: "입력 필드", preview: <TextFieldExample /> },
+  { id: "confirm", label: "확인 대화상자", preview: <ConfirmExample /> },
   {
     id: "badge",
     label: "상태 배지",

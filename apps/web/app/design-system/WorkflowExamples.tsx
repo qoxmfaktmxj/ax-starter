@@ -1,6 +1,6 @@
-import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
+import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { useState } from "react";
-import type { EducationCourse } from "../../../../packages/contracts/education-requests";
+import type { EducationCourse } from "@/packages/contracts/education-requests";
 import { CoursePickerDialog } from "../my-requests/CoursePickerDialog";
 import { EducationDraftForm } from "../my-requests/EducationDraftForm";
 import "./workflow-examples.css";

@@ -11,18 +11,6 @@
   max-width: 100%;
 }
 
-.purchaseWorkspace .payrollCheck {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.purchaseWorkspace .payrollCheck input {
-  width: auto;
-  min-height: 0;
-  accent-color: var(--color-action);
-}
-
 .payrollFacts {
   display: flex;
   flex-wrap: wrap;
@@ -98,15 +86,109 @@
   padding: 0;
   list-style: none;
 }
-.payrollRegisterRows li + li {
-  border-block-start: 1px solid var(--color-border);
+.payrollRegisterTitle h2 {
+  font-size: var(--font-size-lg);
+}
+.payrollRegisterTitle button {
+  margin-inline-start: auto;
+}
+.payrollRegisterLedger {
+  min-width: 0;
+  container-type: inline-size;
+}
+.payrollRegisterHead,
+.payrollRegisterRows summary {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 0.85fr repeat(3, 1.18fr);
+  align-items: center;
+  border-bottom: 1px solid var(--grid-rule);
+  font-size: var(--grid-label-size, 13px);
+}
+.payrollRegisterHead {
+  min-height: var(--grid-header-height);
+  background: var(--grid-heading-surface);
+  color: var(--grid-heading-text);
+  font-weight: 600;
+}
+.payrollRegisterHead > *,
+.payrollRegisterRows summary > * {
+  padding-inline: var(--grid-cell-padding);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.payrollRegisterHead > * + * {
+  border-inline-start: 1px solid var(--grid-heading-divider);
+}
+.payrollRegisterRows summary > * + * {
+  border-inline-start: 1px solid var(--grid-rule);
 }
 .payrollRegisterRows summary {
   cursor: pointer;
-  padding-block: var(--space-3);
+  min-height: var(--grid-row-height);
+  list-style: none;
 }
-.payrollRegisterRows summary > * {
-  margin-inline-end: var(--space-3);
+.payrollRegisterRows summary::-webkit-details-marker {
+  display: none;
+}
+.payrollRegisterRows summary strong::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline: 2px 10px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+}
+.payrollRegisterRows details[open] summary strong::before {
+  transform: rotate(45deg);
+}
+.payrollRegisterAmount {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.payrollRegisterAmount:last-child {
+  font-weight: 650;
+}
+.payrollRegisterRows > li:nth-child(even) summary {
+  background: var(--grid-alternate);
+}
+.payrollRegisterRows > li summary:hover {
+  background: var(--grid-hover);
+}
+.payrollRegisterRows > li details[open] summary {
+  background: var(--work-selection);
+}
+.payrollRegisterDetail {
+  padding-inline: var(--space-3);
+}
+@container (min-width: 900px) {
+  .payrollAmountLabel {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}
+@container (max-width: 899px) {
+  .payrollRegisterHead {
+    display: none;
+  }
+  .payrollRegisterRows summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-1);
+    padding-block: var(--space-2);
+  }
+  .payrollRegisterRows summary > * + * {
+    border: 0;
+  }
+  .payrollRegisterAmount {
+    grid-column: 1/-1;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
 }
 .payrollRegisterRows summary:focus-visible {
   outline: 2px solid var(--color-action);
@@ -117,10 +199,6 @@
   display: grid;
   gap: var(--space-3);
   padding-block: var(--space-3);
-}
-.purchaseWorkspace .workspaceFilters label.payrollCheck {
-  display: flex;
-  white-space: normal;
 }
 
 .payrollPayoutTable {
@@ -177,4 +255,10 @@
 .payrollForm .payrollInsuranceAdjustment {
   padding-block: var(--space-2);
   border-block-start: 1px solid var(--color-border);
+}
+
+@media (max-width: 660px) {
+  #payroll-register-query .workField {
+    grid-column: 1 / -1;
+  }
 }

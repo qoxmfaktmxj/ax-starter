@@ -382,7 +382,9 @@ export function DataGrid<TRow extends { id: string }>(
               ? 196
               : editMinWidth[column.display ?? column.kind]),
         initialWidth:
-          column.display === "person" ? editMinWidth.person : undefined,
+          column.display === "person"
+            ? (column.minWidth ?? editMinWidth.person)
+            : undefined,
         tooltipField: column.field as ColDef<TRow>["field"],
         flex:
           column.display === "person" || column.field === "orgName" ? 1.35 : 1,

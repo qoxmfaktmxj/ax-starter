@@ -1,16 +1,16 @@
 "use client";
-import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
+import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Tabs } from "@base-ui/react/tabs";
 import type {
   OrganizationOverview,
   OrganizationManagement,
-} from "../../../../packages/contracts/organization";
+} from "@/packages/contracts/organization";
 import {
   WorkspaceShell,
   ActionButton,
-} from "../../../../packages/ui/workspace/Workspace";
+} from "@/packages/ui/workspace/Workspace";
 import { availableShortcuts, groupwareMenu } from "../home/navigation";
 import { leaveWorkspace } from "../leaveWorkspace";
 import { useDiscardGuard } from "../useDiscardGuard";

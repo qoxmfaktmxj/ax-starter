@@ -7,13 +7,13 @@ import {
   TextField,
   ActionButton,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
+import { useRemote } from "@/packages/ui/request";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import { FetchState, useMutation } from "../purchasing/Workspace";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState, useMutation } from "../PageShell";
 import "../benefits/benefits.css";
 
 const url = "/api/payroll/schedules";
@@ -24,8 +24,8 @@ const adjustments = {
 } as const;
 export function PaySchedulePanel() {
   const { t } = useLanguage(),
-    navigate = usePurchaseNavigation(),
-    unauthorized = usePurchaseExpiry(),
+    navigate = useGuardedNavigation(),
+    unauthorized = useSessionExpiry(),
     write = useMutation();
   const [org, setOrg] = useState(""),
     [month, setMonth] = useState(""),
@@ -36,7 +36,7 @@ export function PaySchedulePanel() {
   if (org) params.set("orgId", org);
   if (month) params.set("month", month);
   const remote = useRemote<PayScheduleView>(url + "?" + params, unauthorized);
-  usePurchaseDraft({ dirty, busy: write.busy });
+  useDraftGuard({ dirty, busy: write.busy });
   const data = remote.data;
   if (!data) return <FetchState {...remote} />;
   const latest = data.rules.find((r) => !r.cancelled),

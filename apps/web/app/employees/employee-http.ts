@@ -16,3 +16,8 @@ export async function jsonPost<T>(
     };
   return { status: response.status, data };
 }
+
+// 상세와 첨부, 출력 확인 중에는 로그인 화면으로 자동 이동해 편집 중인 입력을 잃지 않는다.
+export function keepEmployeeInput(): never {
+  throw new Error("로그인이 필요합니다");
+}

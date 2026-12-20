@@ -4,7 +4,7 @@ import type { MailDetail, MailPage } from "@/packages/contracts/mail";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton } from "@/packages/ui/workspace/Workspace";
 import { WorkspaceIcon } from "@/packages/ui/workspace/WorkspaceIcon";
-import { postJson, useRemote } from "../approvals/client";
+import { postJson, useRemote } from "@/packages/ui/request";
 
 export function HomeInbox() {
   const { t, dateFormat } = useLanguage();

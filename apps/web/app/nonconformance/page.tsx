@@ -17,20 +17,17 @@ import {
   GridPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
-import { column, SelectField, Table } from "../manufacturing/Fields";
+import { useRemote } from "@/packages/ui/request";
+import { column, Table } from "@/packages/grid/Table";
+import { SelectField } from "@/packages/ui/workspace/SelectField";
 import { LotFields, lotQuantity, movementFields } from "../lot-trace/LotFields";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import {
-  FetchState,
-  PurchaseShell,
-  useMutation,
-} from "../purchasing/Workspace";
-import "../manufacturing/manufacturing.css";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState, PageShell, useMutation } from "../PageShell";
+import "@/packages/ui/workspace/forms.css";
 import "./nonconformance.css";
 
 const endpoint = "/api/manufacturing/nonconformances";
@@ -73,7 +70,7 @@ type Option = { id: string; label: string };
 function useDraft() {
   const mutation = useMutation();
   const [draft, setDraft] = useState("");
-  usePurchaseDraft({
+  useDraftGuard({
     dirty: Boolean(draft),
     busy: mutation.busy,
     recovery: draft,
@@ -246,7 +243,7 @@ function DispositionForm({
   saved: () => void;
 }) {
   const { t } = useLanguage();
-  const unauthorized = usePurchaseExpiry();
+  const unauthorized = useSessionExpiry();
   const { mutation, capture, clear } = useDraft();
   const pendingRework = record.dispositions.find(
     (row) => row.status === "REWORKED",
@@ -620,8 +617,8 @@ function Detail({
 
 function Content() {
   const { t } = useLanguage();
-  const navigate = usePurchaseNavigation();
-  const unauthorized = usePurchaseExpiry();
+  const navigate = useGuardedNavigation();
+  const unauthorized = useSessionExpiry();
   const [orgId, setOrgId] = useState("");
   const [filter, setFilter] = useState("");
   const [selectedId, setSelectedId] = useState("");
@@ -752,12 +749,12 @@ function Content() {
 
 export default function Page() {
   return (
-    <PurchaseShell
+    <PageShell
       title="부적합 관리"
       currentHref="/nonconformance"
       permission="manufacturing.manage"
     >
       <Content />
-    </PurchaseShell>
+    </PageShell>
   );
 }

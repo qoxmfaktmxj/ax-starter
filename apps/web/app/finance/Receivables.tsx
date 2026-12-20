@@ -21,13 +21,13 @@ import {
   GridPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
-import { FetchState, useMutation } from "../purchasing/Workspace";
+import { useRemote } from "@/packages/ui/request";
+import { FetchState, useMutation } from "../PageShell";
 import {
-  usePurchaseDraft,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
+  useDraftGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
 import { amount, api, Pages, Table, today } from "./controls";
 
 export function PurchaseInvoices({ accounts }: { accounts: FinanceAccount[] }) {
@@ -42,8 +42,8 @@ export function PurchaseInvoices({ accounts }: { accounts: FinanceAccount[] }) {
   });
   const [dirty, setDirty] = useState(false);
   const [notice, setNotice] = useState("");
-  const request = usePurchaseNavigation();
-  const unauthorized = usePurchaseExpiry();
+  const request = useGuardedNavigation();
+  const unauthorized = useSessionExpiry();
   const remote = useRemote<FinanceReceipts>(
     api + "/receipts?page=" + page,
     unauthorized,
@@ -84,7 +84,7 @@ export function PurchaseInvoices({ accounts }: { accounts: FinanceAccount[] }) {
     return true;
   }
 
-  usePurchaseDraft({
+  useDraftGuard({
     dirty,
     busy,
     save,
@@ -302,8 +302,8 @@ export function Receivables() {
   });
   const [dirty, setDirty] = useState(false);
   const [notice, setNotice] = useState("");
-  const request = usePurchaseNavigation();
-  const unauthorized = usePurchaseExpiry();
+  const request = useGuardedNavigation();
+  const unauthorized = useSessionExpiry();
   const query = new URLSearchParams({
     page: String(page),
     openOnly: String(openOnly),
@@ -370,7 +370,7 @@ export function Receivables() {
     return true;
   }
 
-  usePurchaseDraft({
+  useDraftGuard({
     dirty,
     busy,
     save,

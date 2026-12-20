@@ -91,6 +91,13 @@
 .mailRows button:hover {
   background: var(--color-surface-subtle);
 }
+@media (min-width: 901px) and (pointer: fine) {
+  .mailRows button {
+    align-items: center;
+    min-height: var(--control-regular);
+    padding-block: var(--space-1);
+  }
+}
 .mailError {
   color: var(--color-danger);
 }

@@ -16,8 +16,8 @@ import {
   GridPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
-import { usePurchaseDraft } from "../purchasing/PurchaseNavigation";
-import { useMutation } from "../purchasing/Workspace";
+import { useDraftGuard } from "../NavigationGuard";
+import { useMutation } from "../PageShell";
 
 export function useWon() {
   const { language } = useLanguage();
@@ -37,7 +37,7 @@ export function WithdrawButton({
 }) {
   const { t } = useLanguage();
   const mutation = useMutation();
-  usePurchaseDraft({ dirty: false, busy: mutation.busy });
+  useDraftGuard({ dirty: false, busy: mutation.busy });
   return (
     <div className="inboxActions">
       <ActionButton
@@ -77,7 +77,7 @@ export function ApplyForm({
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
   const policy = data.policies.find((item) => item.id === id);
-  usePurchaseDraft({
+  useDraftGuard({
     dirty: Boolean(id || amount || description),
     busy: mutation.busy,
     recovery: description,
@@ -197,7 +197,7 @@ export function PolicyForm({
   const { t } = useLanguage();
   const mutation = useMutation();
   const [dirty, setDirty] = useState(false);
-  usePurchaseDraft({ dirty, busy: mutation.busy });
+  useDraftGuard({ dirty, busy: mutation.busy });
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
@@ -349,7 +349,7 @@ export function DecisionForm({
   const [decision, setDecision] = useState<"APPROVED" | "REJECTED">("APPROVED");
   const [dirty, setDirty] = useState(false);
   const [reason, setReason] = useState("");
-  usePurchaseDraft({ dirty, busy: mutation.busy, recovery: reason });
+  useDraftGuard({ dirty, busy: mutation.busy, recovery: reason });
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ActionButton } from "@/packages/ui/workspace/Workspace";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
-import { requestJson, RequestFailure } from "../../web/app/approvals/client";
+import { requestJson, RequestFailure } from "@/packages/ui/request";
 import {
   chatUrl,
   roomInView,

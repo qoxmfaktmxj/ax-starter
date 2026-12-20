@@ -1,0 +1,70 @@
+/* PageShell 본문(.purchaseWorkspace)의 배치와 그 안의 입력 기본값. 접두사는 처음 쓴 화면(구매)의 이름이 남은 것이다. */
+.purchaseWorkspace {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  width: 100%;
+  min-width: 0;
+}
+.purchaseWorkspace .workspaceHeader {
+  margin-bottom: 0;
+}
+.purchaseWorkspace .inboxPanel {
+  padding: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+.purchaseWorkspace h2,
+.purchaseWorkspace h3,
+.purchaseWorkspace p {
+  margin: 0;
+}
+.purchaseWorkspace label:where(:not([data-ui])) {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.purchaseWorkspace input:where(:not([data-ui])),
+.purchaseWorkspace select {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  padding: var(--space-2);
+  min-height: var(--control-regular);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+.purchaseWorkspace fieldset {
+  display: grid;
+  gap: var(--space-3);
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.purchaseWorkspace ol,
+.purchaseWorkspace ul {
+  margin: 0;
+  padding-inline-start: 1.4rem;
+  overflow-wrap: anywhere;
+}
+.purchaseWorkspace .inboxActions {
+  align-items: center;
+}
+.purchaseWorkspace button:focus-visible,
+.purchaseWorkspace a:focus-visible,
+.purchaseWorkspace select:focus-visible,
+.purchaseWorkspace input:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: 2px;
+}
+@media (max-width: 660px) {
+  .purchaseWorkspace .inboxPanel {
+    padding: var(--space-3);
+  }
+}

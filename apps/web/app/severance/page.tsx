@@ -13,17 +13,11 @@ import {
   TextField,
 } from "@/packages/ui/workspace/Workspace";
 import { formatDecimal } from "@/packages/ui/formatDecimal";
-import { useRemote } from "../approvals/client";
-import { SelectField, Table, column } from "../manufacturing/Fields";
-import {
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import {
-  FetchState,
-  PurchaseShell,
-  useMutation,
-} from "../purchasing/Workspace";
+import { useRemote } from "@/packages/ui/request";
+import { SelectField } from "@/packages/ui/workspace/SelectField";
+import { Table, column } from "@/packages/grid/Table";
+import { useSessionExpiry, useGuardedNavigation } from "../NavigationGuard";
+import { FetchState, PageShell, useMutation } from "../PageShell";
 import {
   EvidenceForm,
   exclusions,
@@ -35,7 +29,7 @@ import {
   type Detail,
 } from "./EvidenceForm";
 import { SettlementPanel } from "./SettlementPanel";
-import "../manufacturing/manufacturing.css";
+import "@/packages/ui/workspace/forms.css";
 import "./severance.css";
 
 const statuses: Record<SeveranceResult["status"], string> = {
@@ -309,8 +303,8 @@ function Result({
 
 function Desk() {
   const { t, dateFormat } = useLanguage();
-  const navigate = usePurchaseNavigation();
-  const unauthorized = usePurchaseExpiry();
+  const navigate = useGuardedNavigation();
+  const unauthorized = useSessionExpiry();
   const [caseId, setCaseId] = useState("");
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
@@ -535,12 +529,12 @@ function Desk() {
 
 export default function SeverancePage() {
   return (
-    <PurchaseShell
+    <PageShell
       title="퇴직금"
       currentHref="/severance"
       permission="retirement.manage"
     >
       <Desk />
-    </PurchaseShell>
+    </PageShell>
   );
 }

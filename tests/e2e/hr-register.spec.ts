@@ -5,13 +5,27 @@ import { signInWithPassword } from "./login";
 test("인사 담당자는 기준을 등록하고 좁은 화면에서 사원을 조회한다", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 1440, height: 900 });
   await signInWithPassword(page, "hr-admin");
   await page.goto("/hr-register");
   await expect(
     page.getByRole("heading", { name: "인사 기준관리" }),
   ).toBeVisible();
-  await page.getByRole("combobox", { name: "구분" }).selectOption("POSITION");
+  const kind = page.getByRole("combobox", { name: "구분" });
+  await expect(kind).toBeVisible();
+  expect(
+    await kind.evaluate((select) => {
+      const label = (select as HTMLSelectElement).labels![0];
+      const text = Array.from(label.childNodes).find(
+        (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+      )!;
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      return range.getClientRects().length;
+    }),
+  ).toBe(1);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await kind.selectOption("POSITION");
   const code = "E2E-" + randomUUID().slice(0, 8).toUpperCase();
   await page.getByRole("textbox", { name: "코드" }).fill(code);
   await page.getByRole("textbox", { name: "명칭" }).fill("가상 직책");

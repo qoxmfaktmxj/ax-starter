@@ -9,6 +9,8 @@ ui:
   grid_adapter: packages/grid/DataGrid.tsx
   business_reference: /employees
   examples: /design-system
+  component_states: pnpm storybook
+  conventions: docs/CONVENTIONS.md
   default_menu: side
   menu_options: [side, top]
   grid_templates: [1, 2, 3, 4]
@@ -28,6 +30,8 @@ ui:
 | 화면 템플릿 | 업무 패턴을 조합한 재사용 가능한 화면 배치 | 메뉴 A/B, 목록과 선택 상세, 기준 표와 하위 표 |
 
 공통 UI를 바꿀 때는 무엇을 어떤 상태에서 확인하면 되는지 먼저 적는다. 카탈로그 예시는 실제 업무에서 쓰는 컴포넌트를 가져와 같은 입력과 상태를 다시 재현할 수 있게 만든다. 예를 들어 저장 중인 버튼은 진행 문구와 중복 클릭 방지를 단독으로 확인하고, 사원관리에서는 실제 저장 요청과 연결해 확인한다.
+
+확인하는 곳은 둘이다. 컴포넌트 하나의 상태와 토큰 값은 Storybook(`pnpm storybook`)에서 서버 없이 본다. 도구 모음에서 브랜드, 명암, 표 밀도, 언어를 바꾸고 `기초 규칙/토큰`에서 색, 대비, 글자, 간격을 확인한다. 로그인한 계정의 권한이 반영된 화면 템플릿은 포털의 `/design-system`에서 본다. 공통 컴포넌트를 추가하거나 상태를 바꾸면 같은 폴더의 `<이름>.stories.tsx`를 함께 고친다. 코드 규칙과 검사는 [코딩 컨벤션](docs/CONVENTIONS.md)에 있다.
 
 컴포넌트 탭은 목록에서 고른 예시 하나를 표시한다. 데스크톱에서는 목록을 왼쪽에, 좁은 화면에서는 예시 위에 둔다. 예시 제목 옆에는 구현에서 사용하는 컴포넌트 이름을 표시한다. 같은 탭 안에서 항목을 바꿔도 예시에 입력한 값은 유지한다.
 
@@ -56,16 +60,27 @@ ui:
 
 업무 화면은 DashLite Demo2 주문 목록을 기준으로 한다. 라이트 모드는 흰 바탕과 검정 글자, 다크 모드는 짙은 남색 바탕과 한 단계 밝은 작업면을 쓴다. 화면 제목과 주요 행동을 같은 줄에 배치한다. 표의 이름은 굵기로, 숫자는 오른쪽 정렬과 같은 폭의 숫자로 구분한다. 색이 상태를 나타낼 때는 반드시 ‘재직’, ‘휴직’처럼 뜻을 글자로도 표시한다.
 
-값의 원본은 [업무 토큰](packages/ui/tokens/workspace.css), [기본 토큰](packages/ui/tokens/index.css), [공통 스타일](packages/ui/workspace/workspace.css)이다. 업무 색상은 셸이 있는 페이지에 적용하며, 확인 대화상자도 같은 색을 사용한다.
+값의 원본은 [업무 토큰](packages/ui/tokens/workspace.css), [기본 토큰](packages/ui/tokens/index.css), [공통 스타일](packages/ui/workspace/workspace.css)이다. 업무 색상은 셸이 있는 페이지에 적용하며, 확인 대화상자도 같은 색을 사용한다. 셸 없이 업무 색상을 쓰는 페이지는 `html`에 `data-surface="workspace"`를 둔다. 컨트롤 높이(`--control-*`), 쌓임 순서(`--z-*`), 업무 상태색(`--work-*`)은 모든 페이지에서 같은 값이다.
 
 | 역할 | 적용 기준 |
 | --- | --- |
 | 바탕과 작업면 | 바탕과 작업면은 흰색(#fff), 제목과 본문은 검정(#000)을 쓴다. 한 조회 영역을 한 작업면에 둔다. |
-| 제목과 본문 | 로컬 Pretendard 계열. 화면 제목 30px/700, 작은 화면 24px. 본문과 데이터 14px, 버튼 13px/600, 안내 12~13px. |
-| 행동과 선택 | 브랜드 선택지는 SSMS와 같은 이수 블루(#008FD4), 이수 그린(#99CA3C), 이수 골드(#B4985A), 블랙(#000000)이다. 선택한 색은 주요 버튼의 채움, 메뉴 머리 영역, 현재 메뉴, 선택 탭, 포커스와 표 머리글에 적용한다. 승인/오류 상태와 CI 원본은 자체 의미색을 유지한다. 이수 블루의 조회/저장 등 주요 버튼은 흰 글자를 쓰고, 버튼 배경과 호버 배경은 글자 대비가 4.5:1 이상인 파랑을 쓴다. 원색을 견본에 표시하고, 주요 행동은 명암에 맞춘 `--color-action`, 선택 행은 `--work-selection`을 쓴다. 일반 조회와 내보내기는 중립 테두리를 쓴다. ‘화면 설정’에서 편집 중에도 브랜드와 명암을 독립적으로 바꿀 수 있다. [역할 토큰](packages/ui/semantic.css) |
+| 제목과 본문 | 로컬 Pretendard 계열. 공통 셸의 기본 제목은 30px/700, 작은 화면은 24px다. 고밀도 장부 제목은 굵기 700과 `--font-size-title`(1.5rem)을 쓴다. 본문과 데이터의 기본값은 `--font-size-base`(0.875rem), 버튼은 13px/600, 안내는 12~13px다. |
+| 행동과 선택 | 브랜드 선택지는 SSMS와 같은 이수 블루(#008FD4), 이수 그린(#99CA3C), 이수 골드(#B4985A), 블랙(#000000)이다. 선택한 색은 주요 버튼의 채움, 현재 메뉴의 시작선, 선택한 주요 행동과 표 머리글에 적용한다. 승인/오류 상태와 CI 원본은 자체 의미색을 유지한다. 웹 업무 셸의 표 머리글과 주요 버튼은 아래의 고밀도 장부 기준을 따른다. 원색은 견본에 표시한다. 링크, 초점, 선택 행에는 배경과 구별되는 역할 토큰을 사용한다. 보조 행동과 내보내기는 중립 테두리를 쓴다. ‘화면 설정’에서 편집 중에도 브랜드와 명암을 독립적으로 바꿀 수 있다. [역할 토큰](packages/ui/semantic.css) |
 | 상태 | 재직은 `--work-positive`와 밝은 초록 배경, 휴직은 `--work-pending`과 밝은 노랑 배경. 실패에는 구체적인 이유와 다음 행동을 적는다. |
-| 크기와 간격 | 기본 간격 4, 8, 12, 16, 24px. 본문 좌우 여백은 16~40px. 일반 입력은 높이 36px, 모서리 5px. ‘화면 설정 > 표 밀도’는 촘촘하게(본문 34px/머리글 36px)가 초기값이다. 보통은 55px/44px다. |
-| 버튼 | `ActionButton`의 `size`를 사용한다. compact 32px는 밀집된 도구, regular 36px는 기본, large 44px는 큰 행동이나 터치 영역에 사용한다. |
+| 비활성 | 버튼과 입력은 `--color-text-disabled` 글자와 `--color-surface-disabled` 면을 쓴다. 현재 테마의 글자색을 바탕에 각각 64%, 6% 섞어 일반 상태와 구별한다. 브랜드 4종과 라이트/다크에서 글자와 면의 대비를 4.5:1 이상으로 유지한다. |
+| 크기와 간격 | 기본 간격 4, 8, 12, 16, 24px. 본문 좌우 여백은 16~40px. ‘화면 설정 > 표 밀도’의 초기값은 촘촘하게다. 업무 셸의 크기는 아래 기준을 따르고 좁은 화면과 터치 환경은 컨트롤의 조작 영역을 확보한다. |
+| 버튼 | `ActionButton`의 `size`를 사용한다. compact는 32px, regular는 기본 크기, large는 44px다. 고밀도 웹 업무 셸에서 regular는 32px를 사용한다. |
+
+### 웹 고밀도 장부
+
+공통 업무 화면은 [WorkspaceShell](packages/ui/workspace/Workspace.tsx)에서 [고밀도 장부](packages/ui/workspace/ledger.css) 토큰을 상속한다. PageShell로 조립한 업무와 WorkspaceShell을 직접 쓰는 업무가 같은 기준을 공유한다. 사용자에게 저장된 브랜드와 밀도를 적용하며 설정이 없으면 이수 블루, 라이트, 촘촘하게를 쓴다.
+
+- 머리글과 주요 버튼은 이수 블루 #008FD4, 글자는 검정 #000000이다. 마우스를 올려도 색을 섞지 않고 안쪽 테두리로 반응을 보인다. 그린과 골드도 원색에 검정, 블랙은 흰 글자를 쓴다. 선택 행은 체크와 시작선, 포커스는 셀 안쪽의 선, 검증 오류는 문구로 구별한다.
+- 901px 이상이고 정밀 포인터를 사용하는 웹 환경에서는 표준 입력, 콤보, 버튼을 32px 기준으로 맞춘다. 컨트롤 모서리는 3px다. 촘촘한 그리드는 본문 28px와 머리글 32px, 보통은 55px와 44px다. 여러 줄을 표시하는 내용은 필요한 높이를 확보한다. 이름 앞의 반복 글자를 생략하고 재직 상태는 아이콘과 글자로 구분한다. 재무 표의 한 줄 계정코드와 전표번호 조회/선택 버튼은 901px 이상인 정밀 포인터 환경의 촘촘한 밀도에서 24px로 표시해 28px 행 안에 배치한다. 재무 업무의 일반 행동 버튼은 32px다.
+- 사원 상세가 열려도 긴 월급을 확인한다. 월 급여대장은 지급, 공제, 실지급액을 사원별로 대조하고 상세를 펼쳐 검토한다. 좁은 화면에서는 금액마다 항목명을 붙인다. 제조 재고와 증감 수량은 소수 자릿수를 유지해 오른쪽에 맞춘다.
+- 달력은 날짜별 일정, 조직도는 계층 탐색과 선택 상세, 메일은 편지함과 읽기/쓰기, 채팅은 대화방과 메시지 입력에 맞춰 배치한다. 공통 색상과 조작 상태를 사용하고 업무에 필요한 탐색, 읽기, 입력 흐름을 유지한다.
+- [Storybook 업무 장부](packages/ui/workspace/WorkspaceShell.stories.tsx)와 /design-system의 화면 템플릿에서 크기와 색을 확인한다. [Storybook 02안](packages/grid/comparison/Comparison.stories.tsx)은 시안 비교에 사용한다. 카탈로그의 나머지 탭은 컴포넌트와 패턴별 예시 상태를 표시한다. 실제 업무에서는 권한별 열, 행 편집, 저장과 검토 여부를 확인한다.
 
 ## 메뉴와 페이지 뼈대
 
@@ -102,7 +117,7 @@ Windows 채팅은 대화방 목록, 대화, 직원 선택을 같은 작업 영�
 
 대화방 상단 메뉴는 내 알림 설정을 표시한다. 기본값은 '전체 알림'이고 '@멘션만', '알림 끄기'를 선택할 수 있다. 세 설정 모두 안 읽은 건수는 같은 기준으로 계산한다. 메시지 입력에서 @를 입력하면 해당 방의 참여자 이름과 사번을 표시한다. 방향키와 Enter 또는 마우스로 선택하고 Esc로 목록을 닫는다.
 
-라이트 테마의 바탕은 흰색, 본문은 검정이다. 다크 테마에서는 탐색 영역과 작업 영역의 명도를 구분한다. 브랜드 색상과 표 밀도는 별도로 바꿀 수 있다. ISU 심볼/슬로건 조합은 로그인 화면에 사용한다. 화면용 색은 CI 매뉴얼 BS 16의 RGB 값이며, 인쇄용 CMYK에서 변환한 PNG 색(#0086D1, #9CC813)은 쓰지 않는다. 매뉴얼 서체(한글 전용 서체, 영문 DIN)는 라이선스와 파일이 없어 Pretendard/Geist를 유지한다. 공통 색, 텍스트와 입력 상태는 [Windows 공통 UI](apps/approval-desktop/src/ui.rs), 조합 예시는 [디자인 시스템 화면](apps/approval-desktop/src/ui/catalog.rs)에 있다.
+라이트 테마의 바탕은 흰색, 본문은 검정이다. 다크 테마에서는 탐색 영역과 작업 영역의 명도를 구분한다. 브랜드 색상과 표 밀도는 별도로 바꿀 수 있다. ISU 심볼/슬로건 조합은 로그인 화면에 사용한다. 화면용 색은 CI 매뉴얼 BS 16의 RGB 값이며, 인쇄용 CMYK에서 변환한 PNG 색(#0086D1, #9CC813)은 쓰지 않는다. 매뉴얼 서체(한글 전용 서체, 영문 DIN)는 라이선스와 파일이 없어 Pretendard/Geist를 유지한다. Windows 앱은 [웹 포털을 창에 띄우므로](apps/desktop/tauri.conf.json) 색, 입력 상태, 컴포넌트는 웹과 같은 `packages/ui`를 쓴다. 이 절의 메뉴 열 배치와 창 크기 기준은 네이티브 UI 시절에 적은 것이라 현재 앱에서 다시 확인해야 한다.
 
 ## 화면 유형 선택
 
@@ -139,10 +154,15 @@ Windows 채팅은 대화방 목록, 대화, 직원 선택을 같은 작업 영�
 | `WorkspaceShell` | 업무 페이지 전체 | 메뉴 목록, A/B 배치, 조회 범위, 선택과 로그아웃 처리, 필요한 경우 상단 검색 |
 | `SearchPanel` | 검색 필터와 조회 버튼 | 폼 이름, 레이블이 있는 입력, 제출 핸들러, 실제 요청의 pending 상태 |
 | `TextField` | 사번, 과정명 등 문자열 입력 | label, value, onChange. hint는 입력 형식, error는 수정할 이유다. 오류를 입력과 연결한다. |
+| [SelectField](packages/ui/workspace/SelectField.tsx) | 정해진 목록에서 하나 고르기 | label, options(id와 label), value, onChange. 빈 값을 허용하면 optional에 그 문구(예: 전체)를 준다. |
+| [CheckboxField](packages/ui/workspace/CheckboxField.tsx) | 켜고 끄는 조건 하나 | label과 checked, onChange. 조회 조건과 폼 어디에 두어도 같은 모양이다. |
+| [Notice](packages/ui/workspace/Notice.tsx) | 요청의 진행, 성공, 실패 한 줄 | tone(info, success, error)과 번역한 문구. 오류는 이유와 다음 행동을 적는다. |
+| [ConfirmDialog](packages/ui/ConfirmDialog.tsx) | 입력을 잃거나 되돌리기 어려운 행동 앞의 확인, 값 한두 개를 받는 입력 | title, 확인 문구, onConfirm, onCancel, 요청 중이면 pending. 입력을 받을 때는 children에 필드를 넣는다. `window.confirm`과 `window.prompt`는 쓰지 않는다. 수정 창 위에 확인 창을 열면 아래 창을 어둡게 한다. Esc로 확인 창만 닫으면 입력을 유지하고 초점을 돌려준다. [중첩 예시](packages/ui/ConfirmDialogExample.tsx) |
 | `ActionButton` | 조회, 저장, Excel 요청 | primary, size, disabled, pending, pendingLabel. API 동작은 소유 화면에 둔다. |
 | `SaveButton` | 사원 일괄편집, 디자인 시스템의 컴포넌트 탭 | 변경 건수와 저장 가능 여부, 진행 상태, 저장 핸들러. 마지막 셀을 편집 중이면 건수 집계 전에도 저장을 시작할 수 있다. |
 | [ExportActions와 ExportResult](packages/ui/workspace/ExportActions.tsx) | Excel/PDF 요청과 결과 | 요청 핸들러, 선택 행 여부, 진행 중 형식과 활성 권한. 완료된 작업의 다운로드 주소는 서버에서 재인가한다. |
 | `GridLayout`, `GridPanel` | 1~4개 업무 표 | 하위 패널과 제목. 각 패널은 별도의 DataGrid나 해당 업무의 표를 담는다. |
+| [Table](packages/grid/Table.tsx) | 이미 받은 행을 읽기만 하는 표 | title, columns, rows. 10행씩 나눈다. 0건이면 빈 결과 문구를 보인다. |
 | `DataGrid` | 행 비교, 다중 선택, 일괄편집 | columns, label, browse의 loadRows 또는 batch-edit의 rows. AG Grid 타입은 어댑터 내부에서만 사용한다. |
 | `DirtyDialog` | 미저장 상태에서 조회, 이동, 모드 변경 | 변경 건수, 계속 편집, 버리고 이동, 저장 후 이동 핸들러 |
 

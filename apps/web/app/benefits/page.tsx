@@ -15,15 +15,15 @@ import {
   GridPanel,
   WorkspaceShell,
 } from "@/packages/ui/workspace/Workspace";
-import { useRemote } from "../approvals/client";
+import { useRemote } from "@/packages/ui/request";
 import { availableShortcuts, groupwareMenu } from "../home/navigation";
 import { leaveWorkspace, signOutWorkspace } from "../leaveWorkspace";
 import {
-  PurchaseNavigation,
-  usePurchaseExpiry,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import { FetchState } from "../purchasing/Workspace";
+  NavigationGuard,
+  useSessionExpiry,
+  useGuardedNavigation,
+} from "../NavigationGuard";
+import { FetchState } from "../PageShell";
 import { scopeLabel, useWorkspaceUser } from "../useWorkspaceUser";
 import {
   ApplyForm,
@@ -32,7 +32,7 @@ import {
   useWon,
   WithdrawButton,
 } from "./Forms";
-import "../my-requests/inbox.css";
+import "@/packages/ui/workspace/panels.css";
 import "./benefits.css";
 
 type Tab = "self" | "inbox" | "policies";
@@ -170,8 +170,8 @@ function Paging({
 function Benefits({ self }: { self: boolean }) {
   const { t, dateFormat } = useLanguage();
   const won = useWon();
-  const navigate = usePurchaseNavigation();
-  const unauthorized = usePurchaseExpiry();
+  const navigate = useGuardedNavigation();
+  const unauthorized = useSessionExpiry();
   const [tab, setTab] = useState<Tab>(self ? "self" : "inbox");
   const [selected, select] = useState("");
   const [historyPage, setHistoryPage] = useState(1);
@@ -401,7 +401,7 @@ export default function Page() {
       </main>
     );
   return (
-    <PurchaseNavigation>
+    <NavigationGuard>
       {(request, lastField, notice, onUncertainExpired) => (
         <WorkspaceShell
           scopeLabel={scopeLabel(me.dataScope)}
@@ -428,6 +428,6 @@ export default function Page() {
           </section>
         </WorkspaceShell>
       )}
-    </PurchaseNavigation>
+    </NavigationGuard>
   );
 }

@@ -31,13 +31,21 @@
   text-align: start;
   border: 0;
   border-bottom: 1px solid var(--color-border);
-  padding: 12px 8px;
+  padding: var(--space-2);
+  min-height: var(--control-regular);
   color: inherit;
   background: transparent;
   overflow-wrap: anywhere;
 }
+@media (min-width: 901px) and (pointer: fine) {
+  .chatRooms li button {
+    padding-block: var(--space-1);
+  }
+}
 .chatRooms li button[aria-current] {
   background: var(--work-selection);
+  box-shadow: inset 3px 0 var(--color-action);
+  font-weight: 650;
 }
 .chatRoomTitle,
 .chatPeople {
@@ -148,7 +156,8 @@
   .chatDetail {
     padding-inline: 4px;
   }
-  .chatLayout button {
-    min-height: 44px;
+  .chatLayout button,
+  .chatRooms li button {
+    min-height: var(--control-large);
   }
 }

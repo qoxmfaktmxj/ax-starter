@@ -5,7 +5,7 @@ import type {
   FieldGrant,
   FieldGroup,
   Permission,
-} from "../../../packages/core/authz";
+} from "@/packages/core/authz";
 
 export type WorkspaceUser = {
   actorId: string;

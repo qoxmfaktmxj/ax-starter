@@ -19,31 +19,33 @@ test("appearance choices update the grid without losing selection and survive na
     .click();
   await settings.click();
   const dialog = page.getByRole("dialog", { name: "화면 설정" });
-  const buttons = new Set<string>();
   const surfaces = new Set<string>();
-  for (const [brand, mode] of [
-    ["이수 골드", "라이트"],
-    ["블랙", "라이트"],
-    ["이수 그린", "라이트"],
-    ["이수 블루", "라이트"],
-    ["이수 골드", "다크"],
-    ["블랙", "다크"],
-    ["이수 그린", "다크"],
-    ["이수 블루", "다크"],
+  const query = page.locator('#employee-query button[type="submit"]');
+  for (const [brand, mode, brandColor] of [
+    ["이수 골드", "라이트", "rgb(180, 152, 90)"],
+    ["블랙", "라이트", "rgb(0, 0, 0)"],
+    ["이수 그린", "라이트", "rgb(153, 202, 60)"],
+    ["이수 블루", "라이트", "rgb(0, 143, 212)"],
+    ["이수 골드", "다크", "rgb(180, 152, 90)"],
+    ["블랙", "다크", "rgb(0, 0, 0)"],
+    ["이수 그린", "다크", "rgb(153, 202, 60)"],
+    ["이수 블루", "다크", "rgb(0, 143, 212)"],
   ]) {
     await dialog.getByRole("radio", { name: brand }).check();
     await dialog.getByRole("radio", { name: mode }).check();
     const colors = await page.evaluate(() => {
       const style = (selector: string) =>
         getComputedStyle(document.querySelector(selector)!);
-      const primary = style(".modeAction");
       return {
-        primary: primary.backgroundColor,
         surface: style(".ag-root-wrapper").backgroundColor,
         panel: style(".workspaceTablePanel").backgroundColor,
       };
     });
-    buttons.add(colors.primary);
+    await expect(query).toHaveCSS("background-color", brandColor);
+    await expect(query).toHaveCSS(
+      "color",
+      brand === "블랙" ? "rgb(255, 255, 255)" : "rgb(0, 0, 0)",
+    );
     surfaces.add(colors.surface);
     expect(colors.surface).toBe(colors.panel);
     for (const selector of [
@@ -56,7 +58,6 @@ test("appearance choices update the grid without losing selection and survive na
       ).toBeGreaterThanOrEqual(4.5);
     }
   }
-  expect(buttons.size).toBe(8);
   expect(surfaces.size).toBe(2);
   await page.keyboard.press("Escape");
   await expect(settings).toBeFocused();

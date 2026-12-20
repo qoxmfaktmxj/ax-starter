@@ -4,12 +4,9 @@ import { useRef, useState, type FormEvent } from "react";
 import type { OrderSource, OrderView } from "@/packages/contracts/purchasing";
 import { ActionButton } from "@/packages/ui/workspace/Workspace";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
-import { postJson, RequestFailure } from "../approvals/client";
+import { postJson, RequestFailure } from "@/packages/ui/request";
 import { clientUuid } from "../clientUuid";
-import {
-  usePurchaseNavigation,
-  usePurchaseExpiry,
-} from "../purchasing/PurchaseNavigation";
+import { useGuardedNavigation, useSessionExpiry } from "../NavigationGuard";
 
 type ReceiptInput = { itemId: string; quantity: string; location: string };
 type ReceiptAction =
@@ -34,7 +31,7 @@ const blank: ReceiptInput = { itemId: "", location: "", quantity: "" };
 
 // 발주 상세가 재조회되는 동안에도 요청 본문과 멱등 키는 승인 요청 목록이 소유한다.
 export function useReceiptDrafts() {
-  const unauthorized = usePurchaseExpiry();
+  const unauthorized = useSessionExpiry();
   const [entries, setEntries] = useState<Record<string, Entry>>({});
   const current = useRef(entries);
   function put(orderId: string, entry: Entry | null) {
@@ -97,7 +94,7 @@ export function OrderReceiving({
   receiving: ReturnType<typeof useReceiptDrafts>;
 }) {
   const { t } = useLanguage();
-  const navigate = usePurchaseNavigation();
+  const navigate = useGuardedNavigation();
   const entry = receiving.entries[order.id],
     input = entry ?? blank;
   const open = order.lines.filter((line) => line.quantity > line.received);

@@ -55,7 +55,7 @@ test("selected employee, focused cell and validation errors remain distinct", as
         );
         await expect(row).toHaveCSS(
           "height",
-          density === "보통" ? "55px" : "34px",
+          density === "보통" ? "55px" : "28px",
         );
         await number.click();
         await number.press("ArrowRight");

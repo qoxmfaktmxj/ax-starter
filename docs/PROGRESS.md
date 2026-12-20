@@ -2,7 +2,105 @@
 
 기준일: 2026-09-24. 상태: 계획의 로컬 가상 데이터 MVP P0 기능과 제한된 검증 완료. P1과 실제 운영 연결은 아래에 별도로 남긴다. 이 기록은 실행한 명령과 결과를 기준으로 한다.
 
-## 2026-11-10 main 동기화와 후속 작업 확인
+## 2026-12-17 웹 업무 화면 공통 밀도 확대
+
+성공 기준은 이수 블루 #008FD4와 검정 #000000, 웹 그리드 행 28px, 입력/콤보/버튼 32px를 공통 업무 화면에 적용하는 것이다. 기존 브랜드와 밀도 선택을 유지하고 달력, 조직도, 메일, 채팅은 업무별 배치와 조작을 유지한다. 대표 업무 화면에서 좁은 화면, 키보드 이동, 대비를 확인한다.
+
+- `git fetch origin main`, `git switch main`, `git merge --ff-only codex/storybook-ui`로 검증한 세 업무 화면의 고밀도 장부 커밋 `30f36a3`을 main에 반영했다. `git push origin refs/heads/main:refs/heads/main`으로 올린 뒤 `git ls-remote origin refs/heads/main`에서 `30f36a3bb9bbcc7ba33892bf92c924d4ac7dc678`을 확인했다. `git switch -c codex/workspace-ledger`로 확대 작업을 구분했다.
+- 격리 Compose 프로젝트 `ax-ws-261217-sol`에서 `compose.yaml`, `compose.override.yaml`, `deploy/compose/portal-test.yaml`, `output/workspace-ledger/compose.test.yaml`을 사용했다. `docker compose build test-setup-e2e test-web test receipt-api`와 `docker compose up -d --no-build --wait portal test-worker`로 검사 환경을 준비했다.
+- 포털의 `node /app/output/workspace-ledger/screens.cjs` 첫 실행에서 구매 계정이 내 신청함 대신 구매요청으로 이동해 해당 화면의 검사 계정을 `hr-admin`으로 정정했다. 로트 추적은 목록 높이 계산에 필요한 행 수의 기본값을 페이지 크기 10에 맞추어 머리글과 데이터 행이 보이게 했다. 인사 기준 구분 레이블, 재무 전표 폼 여백, 모바일 채팅 행 높이도 보정했다.
+- 다시 실행한 화면 검사에서 1440px의 42개 경로, 대표 7개 경로의 390px와 320px, 제한 계정의 감사 접근 거부를 합쳐 57건을 확인했다. 추가 확인이 필요한 항목은 0건이었다. `node output/workspace-ledger/gallery.cjs`로 PNG 56장을 연결했다. [화면 모음](../output/workspace-ledger/gallery.html), [측정 결과](../output/workspace-ledger/summary.md)
+- `pnpm build`, 보정 후 `pnpm exec vite build --config apps/web-portal/vite.config.ts --emptyOutDir false`, `pnpm storybook:build`가 성공했다. `pnpm check`는 경계 531개 소스, 컨벤션 1,194개 파일을 통과했고 기준선은 기존 위반 49건이다. `node node_modules/vitest/vitest.mjs run tests/unit` 34개 파일 249건이 통과했다.
+- 전용 포털에서 `docker compose run --no-deps --rm test pnpm exec playwright test`를 실행했다. 총 165건 중 164건이 통과했고 홈 링크 색상 1건이 실패했다. 실행 중 46~48번째 검사 구간에 포털을 갱신했다. 홈 검사는 현재 셸의 링크 토큰을 사용하도록 수정하고 검정 글자와 밑줄을 확인했다. 재무에는 한 줄 계정코드 버튼 24px와 행 28px 검사를 추가했다. [전체 실행 결과](../output/workspace-ledger/e2e.log)
+- 최종 `pnpm check`, `pnpm build` 후 `pnpm exec playwright test`로 `home.spec.ts:289`, `finance.spec.ts`, `hr-register.spec.ts`, `lot-trace.spec.ts`, `chat-live.spec.ts`, `group-chat.spec.ts`, `groupware-mail.spec.ts`, `audit-layout.spec.ts`를 재검사해 12건이 통과했다. P1 전체와 실기기 검사는 실행하지 않았다. [재검사 결과](../output/workspace-ledger/recheck.log)
+- 추가 화면 검토에서 1440px 판매 표의 겹침 스크롤바가 공급가액 끝자리를 가리는 문제를 재현했다. 겹침 시 오른쪽 여백을 16px 확보하고 판매 필터 버튼을 정렬했다. 감사 표는 발생 시각과 처리 주체를 한 줄에 표시하고 변경 항목에는 최소 16rem과 줄바꿈을 적용했다. `pnpm build` 후 `node /app/output/workspace-ledger/inspect-sales.cjs`에서 1440px와 1280px 금액 셀 36개가 모두 보였다. 감사 기록 100행의 시각과 ID는 한 줄에 표시됐고, 1440px에서 온전히 보이는 행은 24개였으며 320px에서 페이지 가로 넘침은 없었다. `pnpm exec playwright test sales.spec.ts audit-layout.spec.ts` 3건이 통과했다. [수정 전](../output/workspace-ledger/inspect-before.log), [수정 후](../output/workspace-ledger/inspect-final.log), [판매/감사 E2E](../output/workspace-ledger/sales-audit.log)
+- 최종 화면 검사도 57건에서 추가 확인이 필요한 항목이 0건이었다. 최종 PNG 56장으로 갤러리를 다시 생성했고 `pnpm check`도 통과했다. 검사 자원의 소유 프로젝트를 확인하고 `docker compose -p ax-ws-261217-sol`에 같은 네 Compose 파일과 `--profile test down --volumes --remove-orphans`를 지정했다. 참조 컨테이너가 없는 전용 이미지 4개를 `docker image rm`으로 제거했다. 검사 전용 컨테이너, 네트워크, 볼륨, 이미지는 0건이고 기존 `ax-platform-pilot` 컨테이너 7개와 `cliproxy` 컨테이너 1개가 유지됐다.
+
+## 2026-12-17 이수 블루 고밀도 장부를 사원관리, 급여, 제조에 적용
+
+성공 기준은 표 머리글과 주요 버튼에 혼합 없이 이수 블루 원색과 검정 글자를 쓰고, 웹 28px 행에서 내용, 셀 편집, 선택, 오류와 검토 기능을 유지하는 것이다. 제품의 기존 설정과 권한, 요청 형식은 유지한다.
+
+- [공통 장부 스타일](../packages/ui/workspace/ledger.css)을 세 화면과 디자인 시스템 템플릿, Storybook 02안에 적용했다. 이수 블루 #008FD4와 검정의 글자 대비는 5.88:1이다. 기존 머리글 #0D4968에 검정을 올리면 2.17:1이다. 마우스가 올라가도 원색을 유지한다. 혼합색 전환은 제거했다. 웹 버튼과 폼 입력, 기본 선택 상자는 32px에 맞추고 보조 행동은 중립 테두리를 쓴다. 기존 블랙 설정에는 흰 글자를 유지한다.
+- [사원관리](../output/ledger-261217/employees.png)는 1440x900에서 완전히 보이는 행이 [기존 13개](../output/ledger-261217/before-employees.png)에서 20개로 늘었다. 최초 변경은 19개였고 1280px에서 월급 끝이 잘려 조회 전용 열 너비와 고정 이름 열의 초기 폭을 조정했다. [1280x800 상세](../output/ledger-261217/detail-laptop.png)에서 월급 끝까지 표시한다. 나머지 이메일 열은 표 내부에서 가로 이동한다.
+- [월 급여대장](../output/ledger-261217/payroll-reviewed.png)은 지급 합계, 공제 합계, 실지급액과 근태 마감을 펼치기 전에 표시한다. 계산되지 않은 금액은 하이픈, 0원은 0으로 구분한다. 상세에서 검토해야 확정할 수 있다. [제조](../output/ledger-261217/manufacturing.png)는 재고 수량을 오른쪽에 맞추고 현재 행 수에 맞춰 표 높이를 줄였다.
+- 격리 Compose 프로젝트 `ax-ledger-261217-web`의 test-web, test-worker에서 실행했다. 테스트 서버에 임시 포털 문서를 주입한 첫 캡처는 브라우저의 로컬 네트워크 요청 차단으로 실패했다. 서버가 제공하는 업무 화면을 직접 열고 캡처 스크립트의 실행기를 Node로 바꿨다. `node --experimental-strip-types /app/output/ledger-261217/screens.ts`에서 테스트 계정으로 로그인하고 실제 API로 두 사원의 급여를 계산하고 재고 입고 6건을 등록했다. [측정 결과](../output/ledger-261217/screens.log), [적용 전후 비교](../output/ledger-261217/AX-Ledger.html). `System.Drawing.Bitmap.GetPixel`로 세 화면의 머리글 픽셀이 #008FD4임을 확인했다. `node output/ledger-261217/gallery.cjs`로 비교 파일의 화면 14장을 확인했다.
+- Prettier 검사에서 급여 CSS와 비교 story의 줄바꿈을 지적해 수정했다. 최종 `pnpm check` 통과(경계 531개 소스, 컨벤션 1,194개 파일, 기준선 49건 유지). `node node_modules/vitest/vitest.mjs run tests/unit` 34개 파일 249건 통과. `pnpm build`, `pnpm storybook:build` 성공.
+- `docker compose -p ax-ledger-261217-web` 전용 프로젝트에서 `pnpm exec playwright test`로 밀도, 오류, 포커스, 배치 입력을 포함한 선행 7건 통과 후 최종 빌드로 DB를 다시 준비했다. 사원관리, 급여, 제조, 재고, 화면 템플릿 등 [15개 파일 41건](../output/ledger-261217/e2e.log)이 모두 통과했다. 기존 34px 단언을 28px로 갱신하고 16행 이상 노출, 조회 버튼 호버, 상세를 연 1280px와 1440px의 월급 셀 노출을 확인했다. `node output/storybook-ui/themes-ledger.cjs`는 개발 서버에서 CSS 요청이 404로 실패했다가 서버를 다시 시작한 뒤 [브랜드와 명암 8개 조합](../output/ledger-261217/themes.log)을 통과했다.
+- 격리 프로젝트 소유를 확인하고 `down --volumes --remove-orphans` 후 참조가 없는 전용 이미지 5개를 제거했다. 검사 전용 자원은 남지 않았다. 기존 ax-platform-pilot, cliproxy와 별도 이관 작업은 유지했다. Windows 실창, 설치형 PWA, P1은 실행하지 않았다.
+
+## 2026-12-17 이수 CI 대조와 웹 고밀도 장부
+
+성공 기준은 공식 RGB와 02안의 실측 색 차이를 설명하고, 제품 변경 없이 Storybook에서 CI 원색과 기존 혼합색을 비교하며 1440x900에서 기존 6행, 6열보다 많은 데이터를 표시하는 것이다.
+
+- [이수그룹 CI 자료실](https://www.isu.co.kr/kor/prcenter/ci.jsp), [매뉴얼 BS 16](https://www.isusystem.co.kr/files/ISU_CI.pdf#page=17)과 `pdftoppm`으로 렌더링한 로컬 CI PDF의 RGB 표기를 대조했다. 토큰은 블루 #008FD4, 그린 #99CA3C로 같다. 심볼 SVG의 #008FD5, #9ACA3C는 각 한 채널이 1만큼 다르고 이번 작업에서 변경하지 않았다.
+- `node output/storybook-ui/colors-before.cjs` 캡처 후 System.Drawing.Bitmap.GetPixel로 02안 머리글이 블루 #0D4968, 그린 #445E32임을 확인했다. 원색 36%와 #14222C 64%의 혼합이다. 02안의 머리글과 저장 버튼에 원색을 우선 표시하고 기존 혼합색으로 전환할 수 있게 했다. 짙은 글자와의 대비는 블루 5.20:1, 그린 9.62:1이다.
+- 02안의 촘촘한 행 높이를 34px에서 28px로 줄이고 상단 여백을 줄였다. 가상 사원 24명 중 12명씩 입사일, 이메일을 포함한 데이터 8열을 표시한다. `node output/storybook-ui/colors-web.cjs`로 8개 테마의 [실측값](../output/storybook-ui/colors-web.log), 1440x900 가로 넘침 없음과 페이지 이동을 확인했다. [블루](../output/storybook-ui/web-isu-light.png), [그린](../output/storybook-ui/web-isu-green-light.png)
+- `pnpm check`, `node node_modules/vitest/vitest.mjs run tests/unit` 249건, `pnpm build`, `pnpm storybook:build` 통과. `node output/storybook-ui/verify-ledger.cjs`로 [7개 너비와 조작](../output/storybook-ui/verify-ledger.log), `node output/storybook-ui/themes-ledger.cjs`로 [브랜드, 명암과 입력 상태](../output/storybook-ui/themes-ledger.log)를 확인했다. 실제 업무 E2E와 P1은 실행하지 않았다.
+
+## 2026-12-17 Storybook 업무 컴포넌트 5안
+
+성공 기준은 검증한 기반 작업만 GitHub main에 반영한 뒤 별도 브랜치에서 같은 가상 데이터로 버튼, 조직 콤보, 직책 입력, 그리드 5안을 비교하고 현행 기준과 대조하는 것이다. 실제 업무 화면과 API는 변경하지 않는다.
+
+- `git fetch origin main`으로 기준을 확인하고 `git switch main`, `git merge --ff-only feat/design-system`으로 로컬 main을 `fba8aa0`에서 `23d4f9d`로 이동했다. `git switch -c codex/storybook-ui`로 작업을 분리했다. 사용자 승인 뒤 `git push origin refs/heads/main:refs/heads/main`, `git ls-remote origin refs/heads/main`으로 원격 main도 같은 커밋임을 확인했다.
+- [비교 story](../packages/grid/comparison/Comparison.stories.tsx)에서 공통 ActionButton, TextField, DataGrid와 기존 Base UI의 검색 콤보를 조합했다. 현행 기준은 SelectField를 쓴다. [시안별 조건](HANDOFF-design-system.md#storybook-디자인-비교), [한눈에 보기](../output/storybook-ui/all.png), [검색형 콤보](../output/storybook-ui/combo.png), [영어 다크](../output/storybook-ui/dark.png), [320px 상세](../output/storybook-ui/detail320.png).
+- Claude Code와 Codex 디자인 담당이 구상과 렌더링을 검토했다. 표의 저장된 값과 입력 중인 값을 구별하고, 조직은 경로와 대상자 소속만 강조하며 변경 검토는 이전 값과 변경 항목 수를 보여준다. 직책 오류에서는 미입력 값을 저장할 수 있는 것처럼 보이지 않도록 기존 직책만 표시한다. 5안은 후보이며 사용자 선택 전이다.
+- `pnpm check` 통과(경계 531개 소스, 컨벤션 1,193개 파일, 기존 위반 49건). `node node_modules/vitest/vitest.mjs run tests/unit` 34개 파일 249건 통과. `pnpm build`, `pnpm storybook:build` 성공. 정적 인덱스에 총 77개, 비교 7개 story가 있다.
+- `pnpm storybook --host 127.0.0.1 --exact-port`로 실행했다. `node output/storybook-ui/capture.cjs`로 캡처했다. [비교 동작 검사](../output/storybook-ui/verify.log)는 `node output/storybook-ui/verify.cjs`로 수행했다. 정적 빌드가 유발한 개발 서버 새로고침으로 한 차례 중단됐고 빌드 완료 후 통과했다. 1440, 1280, 1100, 970, 750, 390, 320px에서 페이지 가로 넘침과 둘째 행 잘림이 없다. 검색 결과 없음, 방향키/Enter, 모의 저장과 취소, 오류, 저장 중, 비활성, 시안 전환, 행 선택과 다음 페이지 이동을 확인했다. 좁은 표는 표 안에서 가로 이동한다.
+- `node output/storybook-ui/themes.cjs`로 [브랜드 4종과 라이트/다크](../output/storybook-ui/themes.log)에서 4개 상태의 주요 문구와 표본 셀 글자 대비를 측정했다. 최솟값은 4.53:1이다. `node output/storybook-ui/probe.cjs`로 월급 오름차순과 내림차순, Storybook 접근성 패널을 확인했다. 비교 화면에서 확정 위반 0건, 통과 30종, 자동 판정 보류 2종이다. 보류는 기존 DataGrid 외곽 div의 aria-label과 색 대비다. 표본 대비 측정으로 전체 접근성을 판정하지 않았다. 단독 iframe의 기본 favicon.ico 요청은 404다. 실제 제품 E2E와 P1은 이번 시안에서 실행하지 않았다.
+
+## 2026-12-16 사원, 급여, 제조 기준 화면 분리 검증
+
+성공 기준은 WIP `4bba848`의 권한, 저장 본문, requestId와 rowVersion을 유지하며 기준선을 늘리지 않고 세 화면의 공통 입력과 편집 흐름을 확인하는 것이다. [인수인계와 다음 디자인 결정](HANDOFF-design-system.md)
+
+- 사원 상세/첨부, 출력을 각각 hook으로 분리하고 직접 fetch 5곳에 requestJson을 적용했다. 상태 코드와 일괄 저장 오류 본문을 함께 사용하는 기존 jsonPost는 유지했다. 진행 중이던 조회는 대상이 바뀌면 중지한다. 사원 추가는 필수 입력 2개를 한 창에서 받고, 삭제 예정과 입력 폐기는 ConfirmDialog를 쓴다. 중첩된 아래 창만 어둡게 하고 확인 문구 영어 번역과 Storybook, 컴포넌트 탭 예시를 추가했다.
+- [수정 전 검사](../output/ds-261216/draft-before-e2e.log)에서 첨부 응답을 모의한 후 이름 초안과 실행 취소 기록이 사라졌다. 첨부 변경은 일괄편집 목록을 초기화하지 않고 상세를 갱신한다. 빈 사원 추가, 수정 충돌에서 Esc 취소 시 입력과 초점 유지, 재조회도 확인했다.
+- 급여대장 조직의 빈 항목은 ‘선택’이다. [320px 수정 전](../output/ds-261216/payroll-before-320.png) 귀속월 외부 폭 39px, 내부 폭 37px로 [검사 실패](../output/ds-261216/pay-before.log). 월과 조직을 각각 한 줄로 배치해 [320px](../output/ds-261216/payroll-320.png)에서 262px, [390px](../output/ds-261216/payroll-390.png)에서 332px로 넓혔다. [제조 창고 등록](../output/ds-261216/manufacturing-390.png)의 체크박스는 16px와 레이블 한 줄이다. `docker compose run`으로 실행한 [screens.cjs](../output/ds-261216/screens.cjs)에서 1440, 390, 320px 모두 페이지 가로 넘침이 없었다. [사원 추가](../output/ds-261216/add-320.png), [확인 창](../output/ds-261216/catalog-320.png)
+- `node node_modules/eslint/bin/eslint.js apps packages scripts tests --prune-suppressions`로 억제 93건에서 78건으로 감소. `pnpm exec tsx scripts/check-conventions.ts --update` 후 제조 import 1건의 위치만 변경, 총 49건 유지. [pnpm check](../output/ds-261216/check-final.log) 통과(경계 529개 소스, 컨벤션 1,190개 파일). `node node_modules/vitest/vitest.mjs run tests/unit` 34개 파일 249건 통과. `pnpm build`, `pnpm storybook:build` 성공.
+- `bash output/ds-261216/run-e2e.sh final`에 [24개 spec](../output/ds-261216/final-specs.txt)을 전달했다. [첫 결과](../output/ds-261216/final-e2e.log)는 69건 중 67건 통과. 교육 신청의 저장 직후 상세 GET과 테스트의 요청 가로채기 해제가 겹쳐 시간 초과가 발생했다. [모바일 수정 후 재검사](../output/ds-261216/narrow-e2e.log)는 20건 중 19건 통과로 교육 신청 실패는 재현되지 않았다. 테스트의 해제 시점을 상세가 열린 뒤로 옮겼고 동일 요청 ID, 중복 저장 방지와 충돌 검사는 유지했다.
+- 두 검사에서 비활성 저장 버튼의 글자 대비가 4.16:1이었다. 글자 혼합 비율을 55%에서 64%로 바꾸고 Storybook 대비 표에 추가했다. `node output/ds-261216/stories.cjs`로 [브랜드 4종과 명암 2종](../output/ds-261216/stories.log)에서 11개 항목이 모두 4.5:1 이상이고 비활성은 라이트 5.87:1, 다크 5.39:1이다. 중첩 확인의 취소 초점, Esc 복귀, 한글/영어 문구와 세 위치의 체크박스 크기를 확인했다.
+- 최종 빌드에서 `bash output/ds-261216/run-e2e.sh verified workspace-system.spec.ts my-requests.spec.ts employee-detail-edit.spec.ts grid-interactions.spec.ts payroll.spec.ts employee-layout.spec.ts`로 [6개 파일 22건](../output/ds-261216/verified-e2e.log)이 모두 통과했다.
+- 전용 test 컨테이너에서 `node /app/output/ds-261216/employee-files.cjs`를 실행했다. 첫 시도에서 검사 코드가 행 ID를 잘못된 요소에서 읽어 수정했다. [재검사](../output/ds-261216/employee-files.log)에서 고정 fixture 업로드와 다운로드 200, 삭제 후 다운로드 403, 선택 Excel과 목록 PDF의 요청 202, 다운로드 200과 파일 서명을 확인했다.
+- 같은 최종 빌드에서 `docker compose -p ax-ds-261216 -f compose.yaml -f output/ds-261216/compose.test.yaml --profile test run --no-deps --rm test pnpm exec playwright test`에 [나머지 18개 spec](../output/ds-261216/remaining-specs.txt)을 전달해 [49건](../output/ds-261216/remaining-e2e.log)이 통과했다. 두 묶음 총 24개 파일 71건 통과. 전체 제품 E2E, Windows 실창, 설치형 PWA, P1은 실행하지 않았다.
+- `ax-ds-261216`, `ax-ds-narrow-261216` 전용 자원을 확인하고 각 프로젝트에서 `down --volumes --remove-orphans` 후 참조 컨테이너가 없는 전용 이미지 3개씩을 제거했다. 두 프로젝트의 잔여 자원은 없으며 `ax-platform-pilot` 7개와 `cliproxy` 1개가 실행 중이다.
+
+## 2026-12-16 코딩 컨벤션 검사, 토큰 정리, Storybook 도입
+
+브랜치 `feat/design-system`(main `fba8aa0` 기준, 워크트리 `.claude/worktrees/design-system`). Rust 이관 브랜치와 같은 체크아웃을 쓰지 않으려고 분리했다.
+
+성공 기준은 네 가지다. 새 위반은 `pnpm check`에서 실패하고 기존 위반은 기준선에 고정된다. 공통 컴포넌트가 업무 셸 없이 그려진다. Storybook이 서버 없이 열리고 외부 요청을 보내지 않는다. 셸이 있는 기존 화면의 토큰 값은 비활성 색과 블랙/다크의 링크색 말고는 바뀌지 않는다.
+
+- 컨벤션: [docs/CONVENTIONS.md](CONVENTIONS.md)를 추가했다. ESLint에 `no-alert`, `react-hooks` 2종, `max-lines` 400, 깊은 상대 경로 금지를 넣고 기존 위반 52개 파일을 `eslint-suppressions.json`에 고정했다. [컨벤션 검사](../scripts/check-conventions.ts)는 금지 문자, 화면 간 import, CSS 색 리터럴, z-index, media query 폭을 보고 기존 위반 223건(화면 간 import 202건, 폭 21건)을 `scripts/conventions-baseline.json`에 고정했다. `pnpm architecture`가 함께 실행한다.
+- 검사 시험: `apps/web/app/zz-probe`에 `window.confirm`, 다른 화면 CSS import, `#123456`, `z-index: 50`, `max-width: 777px`를 넣었을 때 ESLint와 컨벤션 검사가 모두 종료 코드 1로 실패했고 지운 뒤 통과했다. 검사 함수의 단위 테스트는 15건이다.
+- 경로: 화면 코드의 `../../packages/...` 50곳(20개 파일)을 `@/packages/...`로 바꿨다. 이관 브랜치가 고치는 `home`, `my-profile`, `desktop-link`, `login`과 앱 루트의 3개 파일은 충돌을 피하려고 남겼다(9건, 기준선).
+- 토큰: 컨트롤 높이, 페이지 여백, 업무 상태색, 선택색을 셸 범위에서 `:root`로 옮겼다. 값은 같다. 업무 화면 값은 `html[data-surface="workspace"]`로도 켤 수 있다. `--z-*` 7개와 `--shadow-menu`를 만들고 공통 CSS의 숫자를 바꿨다. 값은 같다.
+- 바뀐 값: 비활성 버튼과 입력이 `--color-text-disabled`, `--color-surface-disabled`를 쓴다. 전에는 밝은 업무 화면에서 일반 상태와 같은 검정 글자, 흰 면이었다. 블랙/다크의 `--color-action`을 `#c4cbd1`로 바꿨다. 전에는 링크 4.30:1, 선택한 메뉴 3.67:1로 기준 4.5:1에 못 미쳤다. 공통 CSS의 `max-width: 600px` 2곳은 660px로 맞췄다.
+- Storybook 11.0.5(`@storybook/react-vite`, `@storybook/addon-a11y`)를 넣었다. `pnpm storybook`, `pnpm storybook:build`. story 50개: 토큰 5종(색, 대비, 글자, 간격과 크기, 쌓임 순서), ActionButton, SaveButton, TextField, SearchPanel, EmployeeStatusBadge, ExportActions, DirtyDialog, AppearanceSettings, DataGrid, GridLayout, WorkspaceShell.
+- 확인: Storybook을 띄워 요청 143건이 모두 localhost이고 콘솔 오류가 없음을 봤다. 대비 표는 브랜드 4종과 라이트/다크 8개 조합에서 위 수정 뒤 10개 항목이 모두 4.5:1 이상이다. 셸 없는 페이지의 CSS는 옮긴 토큰을 쓰지 않는다(`login`, `desktop-link`, `web-portal` 확인).
+- 실행 결과: `pnpm check` 통과(아키텍처 490개 소스, 컨벤션 1,147개 파일), 단위 32개 파일 236건 통과, `pnpm build`와 `pnpm storybook:build` 성공. 시작 시점 기준선은 단위 31개 파일 221건이었다.
+- 하지 않은 것: 통합 테스트와 e2e는 돌리지 않았다. 로그인한 실제 포털에서 비활성 색을 확인하지 않았다. Storybook의 WorkspaceShell story로만 봤다.
+- DESIGN.md의 Windows 그룹웨어 절이 없어진 `apps/approval-desktop`을 가리키고 있어 링크를 `apps/desktop`으로 고치고 재확인이 필요하다고 적었다.
+
+## 2026-12-16 기본 컴포넌트 추가: 확인 대화상자, 체크박스, 알림
+
+성공 기준은 세 가지다. 기준 화면(사원, 급여, 제조)이 직접 만든 컨트롤 중 공통 컴포넌트가 없던 것을 채운다. 새 컴포넌트는 조회 조건과 PageShell 본문 어디에 두어도 같은 모양이다. 기존 화면의 CSS 우선순위는 바뀌지 않는다.
+
+- 조사: 화면 82개 tsx에서 직접 쓴 `<select>` 123개, 체크박스 33개, `role="alert"` 120개, `window.confirm/prompt` 6곳을 셌다. 탭 role과 직접 만든 대화상자는 없어 Tabs와 Pagination은 만들지 않았다.
+- 추가: [ConfirmDialog](../packages/ui/ConfirmDialog.tsx)(확인과 값 입력), [CheckboxField](../packages/ui/workspace/CheckboxField.tsx), [Notice](../packages/ui/workspace/Notice.tsx). story는 SelectField와 Table을 더해 19개가 늘어 모두 69개다.
+- 화면 CSS의 `label`, `input` 기본값 6곳에 `:where(:not([data-ui]))`를 붙였다. `:where`라 기존 요소에 대한 우선순위는 같고 새 컴포넌트만 빠진다.
+- 바뀐 값: PageShell 본문의 입력과 선택 상자, 상세의 textarea 테두리를 `--color-border`(흰 바탕에서 약 1.3:1)에서 `--color-control-border`로 바꿨다. 조회 조건의 입력은 이미 이 토큰이었다.
+- 확인(Storybook): ConfirmDialog는 열면 취소에 포커스가 가고 Esc로 닫으면 연 버튼으로 돌아온다. 입력이 있으면 첫 입력에 포커스가 가고 빈 값으로 확인하면 required 검증이 막는다. CheckboxField는 SearchPanel과 PageShell 본문에서 모두 16px이다. 콘솔 오류는 없다.
+- 단위 테스트 7건(체크박스 마크업, Notice의 role, SelectField의 레이블 연결과 빈 선택)을 먼저 쓰고 실패를 본 뒤 구현했다.
+- 하지 않은 것: SelectField와 TextField의 테두리와 배치는 아직 담는 곳(SearchPanel, PageShell 본문)의 CSS가 정한다. 컴포넌트가 자기 모양을 갖게 하려면 화면 26개를 눈으로 확인해야 해서 남겼다.
+
+성공 기준은 세 가지다. 화면 폴더가 다른 화면 폴더를 가져오는 곳이 줄고 기준선이 그만큼 낮아진다. 빌드된 CSS 규칙이 이동 전과 같다. 타입 검사, 린트, 단위 테스트, 포털 빌드가 통과한다.
+
+- 이동: `approvals/client.ts`는 `packages/ui/request.ts`, `purchasing/Workspace.tsx`는 `apps/web/app/PageShell.tsx`, `purchasing/PurchaseNavigation.tsx`는 `apps/web/app/NavigationGuard.tsx`, `manufacturing/Fields.tsx`는 `packages/grid/Table.tsx`(Table, column)와 `packages/ui/workspace/SelectField.tsx`로 옮겼다. CSS는 `my-requests/inbox.css`가 `panels.css`, `purchasing/purchase.css`가 `page.css`, `manufacturing/manufacturing.css`가 `forms.css`(모두 `packages/ui/workspace`)가 됐다. 구매 화면만 쓰는 `.purchaseLine`은 구매 폴더에 남겼다.
+- 이름: 구매 화면 밖의 25개 화면이 쓰던 `PurchaseShell`, `PurchaseNavigation`, `usePurchaseNavigation`, `usePurchaseExpiry`, `usePurchaseDraft`를 `PageShell`, `NavigationGuard`, `useGuardedNavigation`, `useSessionExpiry`, `useDraftGuard`로 바꿨다. CSS 클래스 이름은 바꾸지 않았다.
+- 결과: 72개 파일의 import 194곳을 고쳤다. 화면 간 import는 202건에서 28건이 됐다. 남은 것은 `home/navigation` 14건(Rust 이관 10.2가 `home`을 고치므로 그 뒤에 옮긴다)과 한 업무 영역의 두세 화면이 같이 쓰는 폼, CSS 14건이다.
+- CSS 확인: 이동 전후의 포털 빌드에서 규칙 1,060개가 모두 같고, CSS chunk 40개 중 39개가 바이트 단위로 같다. 달라진 1개는 PageShell chunk에서 `.purchaseLine` 198바이트가 구매 화면 chunk로 나간 것이다.
+- 요청: `packages/ui/request.ts`의 현재 동작(성공, 실패 문구와 상태, JSON이 아닌 실패, 401 처리기, 취소한 요청)을 단위 테스트 6건으로 고정했다. 화면의 직접 `fetch` 호출을 ESLint로 막고 기존 28곳(16개 파일)을 기준선에 고정했다.
+- e2e: 이동 직후의 작업 폴더로 격리 프로젝트 `ax-ds-261216`(이미지 `ax-ds-261216-runtime:test`, 공유 태그는 건드리지 않음)를 빌드해 사원 3개, 급여 3개, 제조 2개, 구매 2개, 이동 보호, 내 신청함, 교육 결재, 재무 2개, 로그인의 17개 파일을 돌렸다. 50건 통과(3.3분). [기록](../output/ds-261216/baseline-e2e.log)
+- 하지 않은 것: 통합 테스트와 나머지 e2e 파일은 돌리지 않았다.
 
 성공 기준은 원격 main과의 동기화 여부, 미병합 작업과 PR 유무를 확인하는 것이다.
 

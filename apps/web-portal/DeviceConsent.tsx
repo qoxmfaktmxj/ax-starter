@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { DesktopConsent } from "../web/app/desktop-link/DesktopConsent";
-import { useRemote } from "../web/app/approvals/client";
+import { useRemote } from "@/packages/ui/request";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 
 export default function DeviceConsent() {

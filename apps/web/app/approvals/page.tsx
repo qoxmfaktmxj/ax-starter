@@ -2,7 +2,7 @@
 import {
   formatMessage,
   useLanguage,
-} from "../../../../packages/ui/i18n/LanguageProvider";
+} from "@/packages/ui/i18n/LanguageProvider";
 
 import { useEffect, useRef, useState } from "react";
 import {
@@ -25,9 +25,9 @@ import { scopeLabel, useWorkspaceUser } from "../useWorkspaceUser";
 import { availableShortcuts, groupwareMenu } from "../home/navigation";
 import { useDiscardGuard } from "../useDiscardGuard";
 import { leaveWorkspace } from "../leaveWorkspace";
-import { postJson, RequestFailure, useRemote } from "./client";
+import { postJson, RequestFailure, useRemote } from "@/packages/ui/request";
 import { clientUuid } from "../clientUuid";
-import "../my-requests/inbox.css";
+import "@/packages/ui/workspace/panels.css";
 
 const boxes: Record<ApprovalBox, string> = {
   mine: "상신한 건",

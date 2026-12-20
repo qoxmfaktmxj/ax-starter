@@ -2,23 +2,19 @@
 import {
   formatMessage,
   useLanguage,
-} from "../../../../packages/ui/i18n/LanguageProvider";
+} from "@/packages/ui/i18n/LanguageProvider";
 
 import {
-  usePurchaseDraft,
-  usePurchaseNavigation,
-  usePurchaseExpiry,
-} from "../purchasing/PurchaseNavigation";
+  useDraftGuard,
+  useGuardedNavigation,
+  useSessionExpiry,
+} from "../NavigationGuard";
 import { OrderReceiving, useReceiptDrafts } from "./OrderReceiving";
 import { useState } from "react";
 import { ActionButton } from "@/packages/ui/workspace/Workspace";
 import type { OrderSource } from "@/packages/contracts/purchasing";
-import { useRemote, RequestFailure } from "../approvals/client";
-import {
-  PurchaseShell,
-  FetchState,
-  useMutation,
-} from "../purchasing/Workspace";
+import { useRemote, RequestFailure } from "@/packages/ui/request";
+import { PageShell, FetchState, useMutation } from "../PageShell";
 type Catalog = {
   rows: { id: string; receipt: string; title: string; organization: string }[];
   hasNext: boolean;
@@ -38,7 +34,7 @@ function Allocate({
   receiving: ReturnType<typeof useReceiptDrafts>;
 }) {
   const { t } = useLanguage();
-  const unauthorized = usePurchaseExpiry();
+  const unauthorized = useSessionExpiry();
   const url = "/api/purchase-requests/" + id + "/orders",
     source = useRemote<OrderSource>(url, unauthorized),
     mutation = useMutation();
@@ -50,7 +46,7 @@ function Allocate({
     field: string;
     message: string;
   } | null>(null);
-  usePurchaseDraft({
+  useDraftGuard({
     dirty: Boolean(supplier || Object.values(quantities).some(Boolean)),
     busy: mutation.busy,
     recovery: [supplier, ...Object.values(quantities)]
@@ -337,11 +333,11 @@ function Orders() {
     [id, select] = useState("");
   const remote = useRemote<Catalog>(
     "/api/purchase-orders?page=" + page,
-    usePurchaseExpiry(),
+    useSessionExpiry(),
   );
   const receiving = useReceiptDrafts();
   const drafts = Object.values(receiving.entries);
-  usePurchaseDraft({
+  useDraftGuard({
     dirty: drafts.some((d) =>
       Boolean(d.command || d.itemId || d.location || d.quantity),
     ),
@@ -352,7 +348,7 @@ function Orders() {
       .filter(Boolean)
       .join("\n"),
   });
-  const navigate = usePurchaseNavigation();
+  const navigate = useGuardedNavigation();
   function switchTo(next: string, nextPage = page) {
     if (next === id && nextPage === page) return;
     navigate(() => {
@@ -413,12 +409,12 @@ function Orders() {
 }
 export default function Page() {
   return (
-    <PurchaseShell
+    <PageShell
       currentHref="/purchase-orders"
       title="발주 대기"
       permission="purchase.order.create"
     >
       <Orders />
-    </PurchaseShell>
+    </PageShell>
   );
 }

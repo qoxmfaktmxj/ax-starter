@@ -5,11 +5,8 @@ import type { FinanceAccount } from "@/packages/contracts/finance";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { formatDecimal } from "@/packages/ui/formatDecimal";
-import {
-  usePurchaseDraft,
-  usePurchaseNavigation,
-} from "../purchasing/PurchaseNavigation";
-import { useMutation } from "../purchasing/Workspace";
+import { useDraftGuard, useGuardedNavigation } from "../NavigationGuard";
+import { useMutation } from "../PageShell";
 
 export function DisposalForm({
   asset,
@@ -24,13 +21,13 @@ export function DisposalForm({
 }) {
   const { t } = useLanguage(),
     write = useMutation(),
-    navigate = usePurchaseNavigation();
+    navigate = useGuardedNavigation();
   const [open, setOpen] = useState(false),
     [kind, setKind] = useState<"SALE" | "SCRAP">("SALE"),
     [amount, setAmount] = useState(""),
     [vat, setVat] = useState("0"),
     [dirty, setDirty] = useState(false);
-  usePurchaseDraft({ dirty, busy: write.busy });
+  useDraftGuard({ dirty, busy: write.busy });
   const archived = asset.disposal;
   if (archived)
     return (

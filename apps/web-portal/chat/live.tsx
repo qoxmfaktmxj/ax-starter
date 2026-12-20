@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import type { ChatCommand } from "@/packages/contracts/chat";
-import { requestJson, RequestFailure } from "../../web/app/approvals/client";
+import { requestJson, RequestFailure } from "@/packages/ui/request";
 import { showAlert, syncAlerts } from "./alerts";
 import { ChatUnread } from "@/packages/ui/workspace/ChatUnread";
 

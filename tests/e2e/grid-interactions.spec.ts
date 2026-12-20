@@ -16,6 +16,13 @@ function employeeCell(page: Page, employeeNo: string, value: string): Locator {
     .getByRole("gridcell", { name: value, exact: true });
 }
 
+async function fillNewEmployee(page: Page, employeeNo: string, name: string) {
+  const dialog = page.getByRole("dialog", { name: "사원 추가" });
+  await dialog.getByLabel("사번", { exact: true }).fill(employeeNo);
+  await dialog.getByLabel("이름", { exact: true }).fill(name);
+  await dialog.getByRole("button", { name: "확인", exact: true }).click();
+}
+
 test("기존 사원의 원장 월급은 읽기 전용이고 신규 행만 초기 월급을 입력할 수 있다", async ({
   page,
 }) => {
@@ -29,9 +36,8 @@ test("기존 사원의 원장 월급은 읽기 전용이고 신규 행만 초기
       .locator('[col-id="monthlySalary"]');
   await salary("E001").dblclick();
   await expect(salary("E001").locator("input")).toHaveCount(0);
-  const answers = ["QA-NEW-SAL", "가상 급여 기준"];
-  page.on("dialog", (dialog) => void dialog.accept(answers.shift()));
   await page.getByRole("button", { name: "추가", exact: true }).click();
+  await fillNewEmployee(page, "QA-NEW-SAL", "가상 급여 기준");
   await salary("QA-NEW-SAL").dblclick();
   await expect(salary("QA-NEW-SAL").locator("input")).toBeVisible();
 });
@@ -140,12 +146,50 @@ test("adding a row can be undone and redone as one action", async ({
   page,
 }) => {
   await openBatch(page);
-  const answers = ["E999", "추가 테스트"];
-  page.on("dialog", (dialog) => void dialog.accept(answers.shift()));
   await page.getByRole("button", { name: "추가" }).click();
+  const dialog = page.getByRole("dialog", { name: "사원 추가" });
+  await dialog.getByRole("button", { name: "확인", exact: true }).click();
+  await expect(dialog.getByLabel("사번", { exact: true })).toBeFocused();
+  await fillNewEmployee(page, "E999", "추가 테스트");
   await expect(employeeCell(page, "E999", "추가 테스트")).toBeVisible();
   await page.getByRole("button", { name: "실행 취소" }).click();
   await expect(employeeCell(page, "E999", "추가 테스트")).toHaveCount(0);
   await page.getByRole("button", { name: "다시 실행" }).click();
   await expect(employeeCell(page, "E999", "추가 테스트")).toBeVisible();
+});
+
+test("첨부 갱신 후에도 사원 일괄편집 초안을 유지한다", async ({ page }) => {
+  await openBatch(page);
+  const row = page.getByRole("row").filter({ hasText: "E001" });
+  await row.getByRole("checkbox").click();
+  const name = row.locator('[col-id="name"]');
+  await name.dblclick();
+  await name.locator("input").fill("첨부 전 초안");
+  await page.keyboard.press("Enter");
+  await expect(name).toContainText("첨부 전 초안");
+  await page.route("**/api/employees/*/files", (route) =>
+    route.fulfill({
+      json:
+        route.request().method() === "POST"
+          ? { state: "QUARANTINED" }
+          : {
+              rows: [
+                {
+                  id: "fixture",
+                  originalName: "draft.png",
+                  state: "QUARANTINED",
+                },
+              ],
+            },
+    }),
+  );
+  await page.getByLabel("첨부할 PNG 또는 PDF 파일").setInputFiles({
+    name: "draft.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("fixture"),
+  });
+  await page.getByRole("button", { name: "첨부 업로드" }).click();
+  await expect(page.getByText("draft.png")).toBeVisible();
+  await expect(name).toContainText("첨부 전 초안");
+  await expect(page.getByRole("button", { name: "실행 취소" })).toBeEnabled();
 });
