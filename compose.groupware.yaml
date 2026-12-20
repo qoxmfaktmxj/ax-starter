@@ -1,19 +1,23 @@
-# 이미지는 저장소에서 빌드한다(web은 runtime, export-takeover는 tools, api/migrate/seed/worker는 api 이미지).
+# 이미지는 저장소에서 빌드한다(export-takeover는 tools, api/migrate/seed/worker는 api 이미지).
 # 이 저장소 변경 뒤에는 먼저 다시 빌드한다:
-#   docker compose -p ax-groupware-demo -f compose.yaml -f compose.groupware.yaml --profile local build web api migrate export-takeover seed worker
+#   docker compose -p ax-groupware-demo -f compose.yaml -f compose.groupware.yaml --profile local build api migrate export-takeover seed worker
 services:
-  web:
-    image: ax-groupware-demo-runtime:local
-    ports: !override ["127.0.0.1:3188:3000"]
-    environment: &demo
-      APP_ORIGIN: http://localhost:3188
-      OIDC_ISSUER: http://oidc.localhost:8188/default
-    # 홈, 내 정보 화면 로더가 ax-server(api)를 부른다.
+  # 화면은 포털(Caddy)이 apps/web-portal/dist로 제공하고 /api/*는 api로 보낸다. 먼저 pnpm build를 실행한다.
+  portal:
+    image: caddy:2.10.2-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    profiles: [local]
+    ports: ["127.0.0.1:3188:8080"]
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./apps/web-portal/dist:/srv/portal:ro
+      - ./deploy/caddy/entry.html:/srv/portal-entry.html:ro
     depends_on:
       api: { condition: service_started }
   # SSO 업무 계정은 seed가 OIDC_ISSUER로 넣으므로 api도 같은 issuer로 찾아야 한다.
   api:
-    environment: *demo
+    environment: &demo
+      APP_ORIGIN: http://localhost:3188
+      OIDC_ISSUER: http://oidc.localhost:8188/default
   worker:
     environment: *demo
   oidc:

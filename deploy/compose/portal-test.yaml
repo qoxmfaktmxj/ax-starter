@@ -7,12 +7,6 @@ services:
       - test-files:/data/files
       - ./output/${COMPOSE_PROJECT_NAME}/suite:/app/output
       - ./output/${COMPOSE_PROJECT_NAME}/traces:/app/test-results
-  test-web:
-    image: ${COMPOSE_PROJECT_NAME}-runtime:test
-    environment: *origin
-    networks:
-      default:
-        aliases: [web]
   test-worker:
     environment: *origin
   test-setup-e2e:
@@ -23,7 +17,6 @@ services:
     profiles: !override [test]
     ports: !override []
     depends_on: !override
-      test-web: { condition: service_started }
       api: { condition: service_started }
   api:
     profiles: !override [test]
@@ -37,7 +30,9 @@ services:
     volumes: !override
       - test-files:/data/files
     depends_on: !override
+      groupware-mail: { condition: service_started }
       test-db: { condition: service_healthy }
+      test-oidc: { condition: service_started }
       test-init-files: { condition: service_completed_successfully }
       test-setup-e2e: { condition: service_completed_successfully }
   receipt-reader:

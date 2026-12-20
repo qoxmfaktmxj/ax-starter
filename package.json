@@ -28,8 +28,6 @@
     "api:generate": "node scripts/api-contract.mjs",
     "api:check": "node scripts/api-contract.mjs --check && node scripts/route-coverage.mjs",
     "stop": "node scripts/workspace.mjs stop",
-    "api:build": "next build apps/web",
-    "api:dev": "next dev apps/web",
     "desktop:build": "pnpm --dir apps/desktop run bundle",
     "test:platforms": "powershell -NoProfile -ExecutionPolicy RemoteSigned -File scripts/test-clients.ps1"
   },

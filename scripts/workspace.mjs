@@ -40,7 +40,7 @@ if (task === "stop") {
 } else if (task === "dev" || task === "start") {
   run(process.execPath, [process.env.npm_execpath, "run", "build"]);
   dc("config", "--quiet");
-  dc("build", "web", "migrate", "export-takeover", "seed", "api", "worker");
+  dc("build", "migrate", "export-takeover", "seed", "api", "worker");
   dc("up", "-d", "--wait", "db", "oidc", "groupware-mail");
   dc("run", "--rm", "init-files");
   dc("run", "--rm", "migrate");

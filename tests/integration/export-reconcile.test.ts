@@ -270,6 +270,8 @@ beforeEach(async () => {
   await pool.query("DELETE FROM export_jobs");
   await pool.query("DELETE FROM file_objects");
   await pool.query("UPDATE export_switch SET owner = 'node'");
+  // 0039가 빈 DB를 rust로 두므로 0039 전 Node 설치 상태로 되돌린다.
+  await emptyPool.query("UPDATE export_switch SET owner = 'node'");
 });
 
 describe("export-reconcile --takeover", () => {

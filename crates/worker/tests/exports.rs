@@ -1131,7 +1131,8 @@ async fn migration_applies_on_empty_db_without_pgboss(pool: PgPool) {
         .fetch_one(&pool)
         .await
         .unwrap();
-    assert_eq!(owner, "node");
+    // 0039가 빈 DB의 출력 소유자를 rust로 바꾼다(Task 10.3).
+    assert_eq!(owner, "rust");
     assert_eq!(
         run_migrations(&pool, Path::new(REPO_MIGRATIONS))
             .await
@@ -1191,11 +1192,12 @@ async fn migration_on_existing_db_with_pgboss_fixes_terminal_rows(pool: PgPool) 
         }
         rows.push(id);
     }
+    // 0038과 0039. 0039는 export_switch만 바꾸고 기존 행의 owner는 그대로 둔다.
     assert_eq!(
         run_migrations(&pool, Path::new(REPO_MIGRATIONS))
             .await
             .unwrap(),
-        1
+        2
     );
     let mut attempts = Vec::new();
     for id in &rows {

@@ -24,16 +24,11 @@ services:
       - ./apps/web-portal/dist:/srv/portal:ro
       - ./deploy/caddy/entry.html:/srv/portal-entry.html:ro
     depends_on:
-      web: { condition: service_started }
       api: { condition: service_started }
-  web:
-    image: ${COMPOSE_PROJECT_NAME}-runtime:local
-    ports: !override []
+  api:
     environment: &pilot
       APP_ORIGIN: http://localhost:3190
       OIDC_ISSUER: http://oidc.localhost:8190/default
-  api:
-    environment: *pilot
   worker:
     environment: *pilot
   migrate:

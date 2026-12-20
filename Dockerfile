@@ -12,15 +12,3 @@ RUN --mount=type=secret,id=build_ca,mode=0444 cp -r /root/.cache/ms-playwright /
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY . .
-
-FROM tools AS build
-ENV APP_PROFILE=local
-RUN pnpm api:build
-RUN mkdir -p apps/web/.next/standalone/apps/web/.next && cp -r apps/web/.next/static apps/web/.next/standalone/apps/web/.next/static && cp -r apps/web/public apps/web/.next/standalone/apps/web/public
-
-FROM build AS runtime
-RUN groupadd -g 10001 ax && useradd -u 10001 -g ax -m ax
-USER ax
-ENV NODE_ENV=production
-ENV HOSTNAME=0.0.0.0
-CMD ["node", "apps/web/.next/standalone/apps/web/server.js"]

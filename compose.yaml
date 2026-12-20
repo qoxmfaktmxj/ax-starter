@@ -16,7 +16,7 @@ x-local-env: &local-env
 x-test-env: &test-env
   AX_MAIL_FIXTURE: "1"
   APP_PROFILE: test
-  APP_ORIGIN: http://test-web:3000
+  APP_ORIGIN: http://portal:8080
   OIDC_ISSUER: http://test-oidc:8080/default
   OIDC_CLIENT_ID: ax-starter
   OIDC_CLIENT_SECRET: local-secret
@@ -104,24 +104,6 @@ services:
       db: { condition: service_healthy }
       migrate: { condition: service_completed_successfully }
 
-  web:
-    image: ax-starter-runtime:local
-    networks: [default, local-chat]
-    build:
-      context: .
-      target: runtime
-    profiles: [local]
-    environment: *local-env
-    ports: ['127.0.0.1:3000:3000']
-    volumes:
-      - local-files:/data/files
-    depends_on:
-      groupware-mail: { condition: service_started }
-      db: { condition: service_healthy }
-      oidc: { condition: service_started }
-      init-files: { condition: service_completed_successfully }
-      migrate: { condition: service_completed_successfully }
-
   api:
     build:
       context: .
@@ -134,7 +116,9 @@ services:
     volumes:
       - local-files:/data/files
     depends_on:
+      groupware-mail: { condition: service_started }
       db: { condition: service_healthy }
+      oidc: { condition: service_started }
       init-files: { condition: service_completed_successfully }
 
   worker:
@@ -228,23 +212,6 @@ services:
       test-db: { condition: service_healthy }
       test-migrate: { condition: service_completed_successfully }
 
-  test-web:
-    image: ax-starter-runtime:test
-    networks: [default, test-chat]
-    build:
-      context: .
-      target: runtime
-    profiles: [test]
-    environment: *test-env
-    volumes:
-      - test-files:/data/files
-    depends_on:
-      groupware-mail: { condition: service_started }
-      test-db: { condition: service_healthy }
-      test-oidc: { condition: service_started }
-      test-init-files: { condition: service_completed_successfully }
-      test-setup-e2e: { condition: service_completed_successfully }
-
   test-worker:
     build:
       context: .
@@ -278,12 +245,6 @@ services:
       groupware-mail: { condition: service_started }
       test-db: { condition: service_healthy }
       test-init-files: { condition: service_completed_successfully }
-
-networks:
-  local-chat:
-    internal: true
-  test-chat:
-    internal: true
 
 volumes:
   local-db:

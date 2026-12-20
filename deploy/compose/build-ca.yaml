@@ -3,9 +3,6 @@ secrets:
   build_ca:
     file: ${AX_BUILD_CA_FILE:?신뢰하는 공개 CA PEM 번들의 경로가 필요합니다}
 services:
-  web:
-    build:
-      secrets: [build_ca]
   migrate:
     build:
       secrets: [build_ca]
@@ -31,9 +28,6 @@ services:
     build:
       secrets: [build_ca]
   test:
-    build:
-      secrets: [build_ca]
-  test-web:
     build:
       secrets: [build_ca]
   test-setup-e2e:

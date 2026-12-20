@@ -8,7 +8,7 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   reporter: "list",
   use: {
-    baseURL: process.env.APP_ORIGIN ?? "http://test-web:3000",
+    baseURL: process.env.APP_ORIGIN ?? "http://portal:8080",
     trace: "retain-on-failure",
   },
   projects: [
