@@ -1,9 +1,16 @@
 // apps/web/app/api의 경로와 메서드를 tests/api/route-baseline.json으로 펼친다.
 // Next 소스를 지운 뒤에는 이 파일이 경로 기준표다(Task 10.1).
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const root = "apps/web/app/api";
+// Task 10.4에서 Next API 소스를 지웠으므로 기준표는 고정이다. 새 경로는 JSON에 직접 더한다.
+if (!existsSync(root)) {
+  console.error(
+    "apps/web/app/api가 없습니다. tests/api/route-baseline.json은 Task 10.4 이후 고정 기준표입니다.",
+  );
+  process.exit(1);
+}
 // 인증 catch-all은 Task 1.3 목록으로 펼친다.
 const auth = [
   ["/api/auth/sign-in/username", ["POST"]],
