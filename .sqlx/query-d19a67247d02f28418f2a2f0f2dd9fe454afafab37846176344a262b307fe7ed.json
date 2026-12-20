@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE export_jobs SET snapshot_at = now(), subject_ids = $2, projection_version = 1,\n                    status = 'RUNNING', updated_at = now()\n             WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d19a67247d02f28418f2a2f0f2dd9fe454afafab37846176344a262b307fe7ed"
+}

@@ -1,0 +1,65 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- exports/service.ts:113-118, :132-137 요청한 actor의 출력 작업. 시각은 JS Date처럼 밀리초로 자른다.\nSELECT id, status, format, floor(extract(epoch FROM snapshot_at) * 1000)::int8 AS snapshot_ms,\n       error_code, artifact_id, authz_version, subject_ids\nFROM export_jobs\nWHERE id = $1 AND actor_id = $2\nLIMIT 1\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "status",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "format",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "snapshot_ms",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 4,
+        "name": "error_code",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "artifact_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "authz_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "subject_ids",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      true,
+      true,
+      false,
+      true
+    ]
+  },
+  "hash": "78a1492704324fa95542aea615d0edaa854821c27112fb549e129964571e13f4"
+}

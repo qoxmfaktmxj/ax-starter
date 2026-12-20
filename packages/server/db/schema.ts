@@ -194,6 +194,16 @@ export const exportJobs = pgTable(
     subjectIds: jsonb("subject_ids").$type<string[]>(),
     projectionVersion: integer("projection_version"),
     errorCode: varchar("error_code", { length: 40 }),
+    // Rust Worker 시도 수와 임대(Task 9.1). owner는 INSERT 시점의 export_switch 값이다.
+    attempts: integer("attempts").notNull().default(0),
+    nextRunAt: timestamp("next_run_at", { withTimezone: true }),
+    leaseUntil: timestamp("lease_until", { withTimezone: true }),
+    leaseToken: uuid("lease_token"),
+    artifactReservedId: uuid("artifact_reserved_id"),
+    artifactObjectKey: varchar("artifact_object_key", { length: 100 }),
+    owner: varchar("owner", { length: 10 })
+      .notNull()
+      .default(sql`export_owner()`),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -208,6 +218,11 @@ export const exportJobs = pgTable(
     ),
   ],
 );
+
+// 출력 작업을 처리할 Worker(node 또는 rust). 한 행이며 export-reconcile.mjs가 바꾼다.
+export const exportSwitch = pgTable("export_switch", {
+  owner: varchar("owner", { length: 10 }).notNull(),
+});
 
 export const exportJobItems = pgTable(
   "export_job_items",

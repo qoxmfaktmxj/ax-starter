@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO export_job_items (job_id, ordinal, employee_id, projected_json)\n                 SELECT $1, * FROM UNNEST($2::int4[], $3::uuid[], $4::jsonb[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4Array",
+        "UuidArray",
+        "JsonbArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8694ed9cc0b67682c411f332d42578b6437b74cf8136431472c3749d31833411"
+}

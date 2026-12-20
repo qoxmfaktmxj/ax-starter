@@ -1,0 +1,90 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- exports/processor.ts:42-56 exportWhere, :85-100 ensureSnapshot 배치(사원 id 순서로 200건).\n-- $1, $2는 scope_filter의 조직, 사원(ALL은 둘 다 NULL). $3은 selectedIds, $4~$7은 조회 조건, $8은 직전 배치의 마지막 id.\n-- monthly_salary는 ax_org current_salary_sql()의 $tz를 $9로 바꾼 것과 같다(tests/exports.rs가 확인한다).\nSELECT \"employees\".\"id\", \"employees\".\"employee_no\", \"employees\".\"name\", \"employees\".\"org_id\",\n       \"organizations\".\"name\" AS \"org_name!\", \"employees\".\"position\",\n       \"employees\".\"hire_date\"::text AS \"hire_date!\", \"employees\".\"status\", \"employees\".\"email\",\n       (\n    select \"payroll_profiles\".\"monthly_salary\" from \"payroll_profiles\"\n    where \"payroll_profiles\".\"employee_id\" = \"employees\".\"id\" and \"payroll_profiles\".\"status\" = 'ACTIVE'\n      and \"payroll_profiles\".\"effective_from\" <= least((current_timestamp at time zone $9)::date, \"employees\".\"retired_on\")\n    order by \"payroll_profiles\".\"effective_from\" desc limit 1\n  )::text AS \"monthly_salary\",\n       \"employees\".\"row_version\"\nFROM \"employees\"\nINNER JOIN \"organizations\" ON \"organizations\".\"id\" = \"employees\".\"org_id\"\nWHERE \"employees\".\"deleted_at\" IS NULL\n  AND ($1::uuid IS NULL OR \"employees\".\"org_id\" = $1)\n  AND ($2::uuid IS NULL OR \"employees\".\"id\" = $2)\n  AND ($3::uuid[] IS NULL OR \"employees\".\"id\" = ANY($3))\n  AND ($4::text IS NULL OR \"employees\".\"employee_no\" ILIKE $4)\n  AND ($5::text IS NULL OR \"employees\".\"name\" ILIKE $5)\n  AND ($6::uuid IS NULL OR \"employees\".\"org_id\" = $6)\n  AND ($7::text IS NULL OR \"employees\".\"status\" = $7)\n  AND ($8::uuid IS NULL OR \"employees\".\"id\" > $8)\nORDER BY \"employees\".\"id\"\nLIMIT 200\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_no",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "org_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "org_name!",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "position",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "hire_date!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "status",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 8,
+        "name": "email",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 9,
+        "name": "monthly_salary",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "row_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "UuidArray",
+        "Text",
+        "Text",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      false,
+      null,
+      false
+    ]
+  },
+  "hash": "703c1c30d21e0291ca6ebe44a26dc8878c6b9a5f15ff8becac5ce8ab38fd1493"
+}

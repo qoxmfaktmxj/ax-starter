@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO audit_events (actor_id, correlation_id, action, outcome, subject_ids, source)\n             VALUES ($1, $2, 'export.generate', 'SUCCESS', $3, 'worker')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "467a4990ccc96e471749c86042c21ce1b353b35395446bef4af6de659b35c540"
+}

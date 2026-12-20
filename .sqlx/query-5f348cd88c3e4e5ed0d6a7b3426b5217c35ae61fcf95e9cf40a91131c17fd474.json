@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE export_jobs SET\n                 attempts = attempts + 1,\n                 status = 'RUNNING',\n                 lease_until = now() + make_interval(secs => $2),\n                 lease_token = $3,\n                 artifact_reserved_id = CASE WHEN artifact_id IS NULL THEN $4 ELSE artifact_reserved_id END,\n                 artifact_object_key = $5,\n                 updated_at = now()\n               WHERE id = $1\n               RETURNING actor_id, authz_version, format, request, attempts",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "actor_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "authz_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "format",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "request",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 4,
+        "name": "attempts",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Float8",
+        "Uuid",
+        "Uuid",
+        "Varchar"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "5f348cd88c3e4e5ed0d6a7b3426b5217c35ae61fcf95e9cf40a91131c17fd474"
+}

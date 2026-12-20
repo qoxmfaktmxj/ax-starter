@@ -79,16 +79,19 @@ services:
     depends_on:
       db: { condition: service_healthy }
 
-  # pg-boss 큐 생성. Phase 9에서 Rust 워커가 대체하면 제거한다.
-  boss-init:
+  # 출력 작업 소유권을 Rust Worker로 넘긴다. 이미 넘긴 행은 대상이 아니어서 다시 실행해도 결과가 같다.
+  export-takeover:
     build:
       context: .
       target: tools
     profiles: [local]
     environment: *local-env
-    command: node --import tsx scripts/boss-init.ts
+    command: node scripts/export-reconcile.mjs --takeover
+    volumes:
+      - local-files:/data/files
     depends_on:
       migrate: { condition: service_completed_successfully }
+      init-files: { condition: service_completed_successfully }
 
   seed:
     build:
@@ -117,7 +120,7 @@ services:
       db: { condition: service_healthy }
       oidc: { condition: service_started }
       init-files: { condition: service_completed_successfully }
-      boss-init: { condition: service_completed_successfully }
+      migrate: { condition: service_completed_successfully }
 
   api:
     build:
@@ -135,20 +138,18 @@ services:
       init-files: { condition: service_completed_successfully }
 
   worker:
-    image: ax-starter-runtime:local
-    networks:
-      default: {}
-      local-chat:
-        aliases: [ax-chat-events]
+    build:
+      context: .
+      dockerfile: crates/server/Dockerfile
     profiles: [local]
     environment: *local-env
-    command: node --import tsx apps/worker/index.ts
+    entrypoint: [ax-worker]
     volumes:
       - local-files:/data/files
     depends_on:
       db: { condition: service_healthy }
       init-files: { condition: service_completed_successfully }
-      boss-init: { condition: service_completed_successfully }
+      export-takeover: { condition: service_completed_successfully }
 
   tools:
     build:
@@ -203,15 +204,18 @@ services:
     depends_on:
       test-db: { condition: service_healthy }
 
-  test-boss-init:
+  test-export-takeover:
     build:
       context: .
       target: tools
     profiles: [test]
     environment: *test-env
-    command: node --import tsx scripts/boss-init.ts
+    command: node scripts/export-reconcile.mjs --takeover
+    volumes:
+      - test-files:/data/files
     depends_on:
       test-migrate: { condition: service_completed_successfully }
+      test-init-files: { condition: service_completed_successfully }
 
   test-setup-e2e:
     build:
@@ -222,7 +226,7 @@ services:
     command: [seed]
     depends_on:
       test-db: { condition: service_healthy }
-      test-boss-init: { condition: service_completed_successfully }
+      test-migrate: { condition: service_completed_successfully }
 
   test-web:
     image: ax-starter-runtime:test
@@ -242,20 +246,19 @@ services:
       test-setup-e2e: { condition: service_completed_successfully }
 
   test-worker:
-    image: ax-starter-runtime:test
-    networks:
-      default: {}
-      test-chat:
-        aliases: [ax-chat-events]
+    build:
+      context: .
+      dockerfile: crates/server/Dockerfile
     profiles: [test]
     environment: *test-env
-    command: node --import tsx apps/worker/index.ts
+    entrypoint: [ax-worker]
     volumes:
       - test-files:/data/files
     depends_on:
       test-db: { condition: service_healthy }
       test-init-files: { condition: service_completed_successfully }
       test-setup-e2e: { condition: service_completed_successfully }
+      test-export-takeover: { condition: service_completed_successfully }
 
   test:
     build:

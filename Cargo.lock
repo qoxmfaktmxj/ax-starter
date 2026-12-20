@@ -436,6 +436,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "ax-worker"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "ax-auth",
+ "ax-groupware",
+ "ax-kernel",
+ "ax-org",
+ "ax-server",
+ "rand 0.9.5",
+ "rust_xlsxwriter",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "sqlx",
+ "time",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+ "uuid",
+ "zip",
+]
+
+[[package]]
 name = "axum"
 version = "0.8.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"

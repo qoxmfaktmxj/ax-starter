@@ -1,6 +1,6 @@
-# 이미지는 저장소에서 빌드한다(web/worker는 runtime, boss-init은 tools, api/migrate/seed는 api 이미지).
-# 이 저장소 변경(scripts/boss-init.ts 등) 뒤에는 먼저 다시 빌드한다:
-#   docker compose -p ax-groupware-demo -f compose.yaml -f compose.groupware.yaml --profile local build web api migrate boss-init seed
+# 이미지는 저장소에서 빌드한다(web은 runtime, export-takeover는 tools, api/migrate/seed/worker는 api 이미지).
+# 이 저장소 변경 뒤에는 먼저 다시 빌드한다:
+#   docker compose -p ax-groupware-demo -f compose.yaml -f compose.groupware.yaml --profile local build web api migrate export-takeover seed worker
 services:
   web:
     image: ax-groupware-demo-runtime:local
@@ -15,7 +15,6 @@ services:
   api:
     environment: *demo
   worker:
-    image: ax-groupware-demo-runtime:local
     environment: *demo
   oidc:
     ports: !override ["127.0.0.1:8188:8188"]
@@ -26,7 +25,7 @@ services:
         aliases: [oidc.localhost]
   migrate:
     environment: *demo
-  boss-init:
+  export-takeover:
     image: ax-groupware-demo-tools:local
     environment: *demo
   seed:

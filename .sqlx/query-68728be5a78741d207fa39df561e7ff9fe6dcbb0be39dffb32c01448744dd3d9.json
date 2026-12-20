@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE file_objects SET size = $2, sha256 = $3,\n                            waiver_expires_at = now() + interval '30 days'\n                     WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8",
+        "Varchar"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "68728be5a78741d207fa39df561e7ff9fe6dcbb0be39dffb32c01448744dd3d9"
+}

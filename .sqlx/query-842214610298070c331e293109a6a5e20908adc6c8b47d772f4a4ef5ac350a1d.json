@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE file_objects SET state = 'AVAILABLE' WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "842214610298070c331e293109a6a5e20908adc6c8b47d772f4a4ef5ac350a1d"
+}

@@ -9,13 +9,19 @@ services:
   migrate:
     build:
       secrets: [build_ca]
-  boss-init:
+  export-takeover:
+    build:
+      secrets: [build_ca]
+  worker:
     build:
       secrets: [build_ca]
   test-migrate:
     build:
       secrets: [build_ca]
-  test-boss-init:
+  test-export-takeover:
+    build:
+      secrets: [build_ca]
+  test-worker:
     build:
       secrets: [build_ca]
   seed:

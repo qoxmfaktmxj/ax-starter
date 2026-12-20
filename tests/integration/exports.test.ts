@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import ExcelJS from "exceljs";
 import { and, eq, sql } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db } from "../../packages/server/db";
 import {
   appUsers,
@@ -37,6 +37,18 @@ async function fileBytes(key: string): Promise<Buffer> {
 }
 
 describe("export jobs with actual artifacts", () => {
+  // 이 파일은 Node 처리기를 직접 부른다. 같은 DB의 Rust Worker가 작업을 가져가지 않도록 시험 동안 소유자를 node로 둔다.
+  let owner = "rust";
+  beforeAll(async () => {
+    const rows = await db.execute<{ owner: string }>(
+      sql`select owner from export_switch`,
+    );
+    owner = rows.rows[0]?.owner ?? owner;
+    await db.execute(sql`update export_switch set owner = 'node'`);
+  });
+  afterAll(async () => {
+    await db.execute(sql`update export_switch set owner = ${owner}`);
+  });
   it("replays one job, keeps one xlsx artifact, and preserves salary strings", async () => {
     const ctx = await resolveActorContext(adminId);
     const request = {

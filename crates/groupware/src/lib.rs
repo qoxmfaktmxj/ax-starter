@@ -2,6 +2,7 @@
 
 mod audit;
 pub mod chat;
+mod exports;
 pub mod files;
 mod home;
 mod mail;
@@ -26,6 +27,7 @@ where
         .merge(audit::router())
         .merge(home::router())
         .merge(files::router())
+        .merge(exports::router())
         .merge(mail::router())
         .merge(chat::router())
 }

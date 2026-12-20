@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"count!\" FROM employees\n                   WHERE id = ANY($1) AND deleted_at IS NULL\n                     AND ($2::uuid IS NULL OR org_id = $2)\n                     AND ($3::uuid IS NULL OR id = $3)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "d2e318a9e3e791624277976709121099015a886c8a2b2c5494efece2af01be69"
+}

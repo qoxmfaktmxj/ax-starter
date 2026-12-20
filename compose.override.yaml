@@ -35,7 +35,6 @@ services:
   api:
     environment: *pilot
   worker:
-    image: ${COMPOSE_PROJECT_NAME}-runtime:local
     environment: *pilot
   migrate:
     environment: *pilot

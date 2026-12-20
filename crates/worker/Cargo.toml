@@ -1,0 +1,31 @@
+[package]
+name = "ax-worker"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = "1"
+rand = "0.9"
+ax-auth = { path = "../auth" }
+ax-groupware = { path = "../groupware" }
+ax-kernel = { path = "../kernel" }
+ax-org = { path = "../org" }
+rust_xlsxwriter = "0.106"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "macros", "uuid", "json", "time"] }
+time = { version = "0.3", features = ["formatting", "macros"] }
+tokio = { version = "1", features = ["fs", "io-util", "macros", "process", "rt-multi-thread", "signal", "time"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["json", "env-filter"] }
+uuid = { version = "1", features = ["serde", "v4"] }
+
+[dev-dependencies]
+ax-server = { path = "../server" }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "macros", "uuid", "json", "time", "migrate"] }
+zip = { version = "9", default-features = false, features = ["deflate"] }

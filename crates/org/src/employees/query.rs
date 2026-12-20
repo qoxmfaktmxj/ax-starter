@@ -98,7 +98,13 @@ pub struct EmployeePage {
 impl EmployeeQuery {
     /// `employeeQuery`(z.object(...).strict(), filters/offset/limit/sort 기본값). 실패하면 Zod 오류와 같은 422다.
     pub fn parse(body: &Value) -> Result<Self, ApiProblem> {
-        let object = expect_object(body)?;
+        let (query, f) = Self::read(expect_object(body)?);
+        f.finish(|| query)
+    }
+
+    /// 상위 스키마의 하위 객체로 읽는다(`exportRequest.query`). 값과 그 실패를 돌려준다.
+    /// 부른 쪽이 [`Fields::nest`]로 실패를 자기 경로 아래로 옮긴다.
+    pub fn read(object: &Map<String, Value>) -> (Option<Self>, Fields<'_>) {
         let mut f = Fields::new(object);
         let filters = match object.get("filters") {
             None => Some(EmployeeFilters::default()),
@@ -122,14 +128,15 @@ impl EmployeeQuery {
         .map(|limit| limit.unwrap_or(50));
         let sort = sort(&mut f, object.get("sort"));
         f.strict(&["filters", "offset", "limit", "sort"]);
-        f.finish(|| {
+        let query = (|| {
             Some(Self {
                 filters: filters?,
                 offset: offset?,
                 limit: limit?,
                 sort: sort?,
             })
-        })
+        })();
+        (query, f)
     }
 }
 

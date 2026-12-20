@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- 출력 접수 제한(spec D12, Task 9.1): 진행 중(PENDING, RUNNING)이거나 재시도를 기다리는(FAILED, attempts < 4) 작업 수.\nSELECT count(*)::int AS \"count!\"\nFROM export_jobs\nWHERE actor_id = $1\n  AND (status IN ('PENDING', 'RUNNING') OR (status = 'FAILED' AND attempts < 4))\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count!",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "3a018a8a0d3ae2e33fcb482f341c6ff0315dae0de1ae40ce6f3053ad28babb5e"
+}
