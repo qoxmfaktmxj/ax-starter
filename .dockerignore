@@ -4,7 +4,13 @@ node_modules
 **/.next
 .git
 .omx
-.env
+**/.env
+**/.env.*
+**/.npmrc
+**/*.key
+**/*.pem
+**/*.p12
+**/*.pfx
 data
 test-results
 playwright-report

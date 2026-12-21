@@ -13,6 +13,13 @@ fn load(vars: &[(&str, &str)]) -> anyhow::Result<Config> {
 }
 
 const DB: (&str, &str) = ("DATABASE_URL", "postgres://ax:ax@db:5432/ax_local");
+const PRODUCTION: [(&str, &str); 5] = [
+    ("APP_PROFILE", "production"),
+    DB,
+    ("APP_ORIGIN", "https://ax.example.test"),
+    ("OIDC_ISSUER", "https://login.example.test/default"),
+    ("OIDC_CLIENT_SECRET", "test-only"),
+];
 
 #[test]
 fn fixture_profiles_use_local_defaults() {
@@ -20,23 +27,28 @@ fn fixture_profiles_use_local_defaults() {
         let config = load(&[("APP_PROFILE", profile), DB]).unwrap();
         assert!(config.is_fixture());
         assert_eq!(config.app_origin, "http://host.docker.internal:3000");
+        assert_eq!(
+            config.oidc_issuer,
+            "http://host.docker.internal:8090/default"
+        );
         assert_eq!(config.oidc_client_secret, "local-secret");
     }
 }
 
 #[test]
 fn other_profiles_require_origin_secret_and_oidc_secret() {
-    let complete = [
-        ("APP_PROFILE", "production"),
-        DB,
-        ("APP_ORIGIN", "https://ax.example.test"),
-        ("BETTER_AUTH_SECRET", "s"),
-        ("OIDC_CLIENT_SECRET", "o"),
-    ];
+    let key = uuid::Uuid::new_v4().simple().to_string();
+    let mut complete = PRODUCTION.to_vec();
+    complete.push(("BETTER_AUTH_SECRET", &key));
     let config = load(&complete).unwrap();
     assert!(!config.is_fixture());
     assert_eq!(config.app_origin, "https://ax.example.test");
-    for missing in ["APP_ORIGIN", "BETTER_AUTH_SECRET", "OIDC_CLIENT_SECRET"] {
+    for missing in [
+        "APP_ORIGIN",
+        "BETTER_AUTH_SECRET",
+        "OIDC_CLIENT_SECRET",
+        "OIDC_ISSUER",
+    ] {
         let vars: Vec<_> = complete
             .iter()
             .copied()
@@ -49,15 +61,49 @@ fn other_profiles_require_origin_secret_and_oidc_secret() {
 
 #[test]
 fn any_auth_secret_variable_satisfies_the_secret_requirement() {
+    let entry = format!("1:{}", uuid::Uuid::new_v4());
     for secret in ["BETTER_AUTH_SECRETS", "BETTER_AUTH_SECRET", "AUTH_SECRET"] {
-        let config = load(&[
-            ("APP_PROFILE", "production"),
-            DB,
-            ("APP_ORIGIN", "https://ax.example.test"),
-            ("OIDC_CLIENT_SECRET", "o"),
-            (secret, "1:s"),
-        ]);
+        let mut vars = PRODUCTION.to_vec();
+        vars.push((secret, &entry));
+        let config = load(&vars);
         assert!(config.is_ok(), "{secret}");
+    }
+}
+
+#[test]
+fn rejects_unsafe_non_fixture_settings_without_echoing_values() {
+    let signing_key = uuid::Uuid::new_v4().simple().to_string();
+    let rotated = format!("2:short,1:{signing_key}");
+    for (key, value) in [
+        ("APP_ORIGIN", "http://ax.example.test"),
+        ("APP_ORIGIN", "https://ax.example.test/path"),
+        ("OIDC_ISSUER", "http://login.example.test/default"),
+        ("OIDC_ISSUER", "https://user:pass@login.example.test"),
+        ("OIDC_ISSUER", "https://login.example.test/?a=1"),
+        ("OIDC_ISSUER", "https://login.example.test/#fragment"),
+        ("OIDC_CLIENT_SECRET", "local-secret"),
+        ("OIDC_CLIENT_SECRET", "   "),
+        ("BETTER_AUTH_SECRET", "short"),
+        ("BETTER_AUTH_SECRET", &signing_key[..31]),
+        (
+            "BETTER_AUTH_SECRET",
+            "better-auth-secret-12345678901234567890",
+        ),
+        (
+            "BETTER_AUTH_SECRET",
+            "isolated-test-secret-012345678901234567890",
+        ),
+        (
+            "BETTER_AUTH_SECRET",
+            "local-only-change-before-any-nonlocal-use-0123456789",
+        ),
+        ("BETTER_AUTH_SECRETS", &rotated),
+    ] {
+        let mut vars = PRODUCTION.to_vec();
+        vars.push(("BETTER_AUTH_SECRET", &signing_key));
+        vars.push((key, value));
+        let error = load(&vars).err().expect(key).to_string();
+        assert!(!error.contains(value), "{key}");
     }
 }
 

@@ -9,6 +9,7 @@
     "build": "vite build --config apps/web-portal/vite.config.ts",
     "start": "node scripts/workspace.mjs start",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm architecture && pnpm check:rust && pnpm api:check",
+    "check:security": "pnpm audit && cargo deny --locked check advisories && cargo deny --locked --manifest-path apps/desktop/Cargo.toml check advisories",
     "check:rust": "cargo fmt --all --check && cargo clippy --workspace --all-targets --locked -- -D warnings && cargo deny check && cargo sqlx prepare --workspace --check -- --all-targets",
     "format:check": "prettier --check --end-of-line auto apps packages scripts tests",
     "lint": "eslint apps packages scripts tests",
@@ -33,7 +34,6 @@
     "ag-grid-community": "36.2.0",
     "ag-grid-react": "36.2.0",
     "decimal.js": "10.6.0",
-    "exceljs": "4.4.0",
     "openapi-fetch": "0.17.0",
     "pg": "8.23.0",
     "playwright": "1.63.0",
@@ -59,6 +59,7 @@
     "@typescript/native": "npm:typescript@7.0.2",
     "eslint": "9.39.1",
     "eslint-plugin-react-hooks": "7.1.1",
+    "exceljs": "4.4.0",
     "imapflow": "2.12.2",
     "mailparser": "3.15.0",
     "nodemailer": "10.6.1",
@@ -67,7 +68,7 @@
     "storybook": "11.0.5",
     "tsx": "4.23.15",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "vite": "8.3.3",
+    "vite": "8.3.7",
     "vitest": "5.0.3"
   }
 }
