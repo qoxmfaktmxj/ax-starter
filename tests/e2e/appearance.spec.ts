@@ -2,6 +2,7 @@ import { openSettings, closeSettings } from "./workspace-navigation";
 import { expect, test } from "@playwright/test";
 import { signInToEmployees } from "./login";
 import { textContrast } from "./text-contrast";
+import { expectBlueButton } from "./ledger-button";
 
 test("appearance choices update the grid without losing selection and survive navigation", async ({
   page,
@@ -39,13 +40,22 @@ test("appearance choices update the grid without losing selection and survive na
       return {
         surface: style(".ag-root-wrapper").backgroundColor,
         panel: style(".workspaceTablePanel").backgroundColor,
+        header: getComputedStyle(
+          document.querySelector(".ag-header-row")!,
+          "::after",
+        ).backgroundColor,
       };
     });
-    await expect(query).toHaveCSS("background-color", brandColor);
-    await expect(query).toHaveCSS(
-      "color",
-      brand === "블랙" ? "rgb(255, 255, 255)" : "rgb(0, 0, 0)",
-    );
+    expect(colors.header).toBe(brandColor);
+    if (brand === "이수 블루") {
+      await expectBlueButton(query);
+    } else {
+      await expect(query).toHaveCSS("background-color", brandColor);
+      await expect(query).toHaveCSS(
+        "color",
+        brand === "블랙" ? "rgb(255, 255, 255)" : "rgb(0, 0, 0)",
+      );
+    }
     surfaces.add(colors.surface);
     expect(colors.surface).toBe(colors.panel);
     for (const selector of [

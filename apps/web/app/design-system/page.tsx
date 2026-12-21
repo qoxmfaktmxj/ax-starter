@@ -1,4 +1,5 @@
 "use client";
+import { readMenuLayout } from "@/packages/ui/appearance";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 
 import { useCallback, useState } from "react";
@@ -303,7 +304,7 @@ function SettingsExample({
 export default function DesignSystemPage() {
   const { t } = useLanguage();
   const { me, authError } = useWorkspaceUser();
-  const [layout, setLayout] = useState<MenuLayout>("side");
+  const [layout, setLayout] = useState<MenuLayout>(readMenuLayout);
   const [section, setSection] = useState("templates");
   const [count, setCount] = useState(1);
   const [view, setView] = useState<
@@ -364,7 +365,6 @@ export default function DesignSystemPage() {
   return (
     <WorkspaceShell
       layout={layout}
-      ledger={section === "templates"}
       scopeLabel={t(scopeLabel(me.dataScope))}
       onSignOut={signOutWorkspace}
       menu={groupwareMenu(

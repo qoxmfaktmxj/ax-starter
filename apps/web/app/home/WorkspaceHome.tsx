@@ -1,4 +1,5 @@
 "use client";
+import { Link } from "react-router-dom";
 import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
 
 import { useRef, useState } from "react";
@@ -169,7 +170,7 @@ export default function WorkspaceHome({
                         <ul className="homeShortcuts">
                           {pendingApprovals.map(({ id, receipt, title }) => (
                             <li key={id}>
-                              <a href={`/approvals?box=pending&id=${id}`}>
+                              <Link to={`/approvals?box=pending&id=${id}`}>
                                 <WorkspaceIcon name="inbox" />
                                 <span>
                                   <strong>{title}</strong>
@@ -179,7 +180,7 @@ export default function WorkspaceHome({
                                   className="homeArrow"
                                   aria-hidden="true"
                                 />
-                              </a>
+                              </Link>
                             </li>
                           ))}
                         </ul>
@@ -188,9 +189,9 @@ export default function WorkspaceHome({
                           {t("현재 처리할 결재가 없습니다.")}
                         </p>
                       )}
-                      <a className="homeTextLink" href="/approvals">
+                      <Link className="homeTextLink" to="/approvals">
                         {t("처리할 건 열기")}
-                      </a>
+                      </Link>
                     </section>
                   )}
                   {canWriteDraft && (
@@ -222,9 +223,9 @@ export default function WorkspaceHome({
                       )}
                       {!failed.education && (
                         <div className="homeDraftActions">
-                          <a
+                          <Link
                             className="homeTextLink"
-                            href={
+                            to={
                               latestDraft
                                 ? `/my-requests?draft=${encodeURIComponent(latestDraft.id)}`
                                 : "/my-requests?new=1"
@@ -232,10 +233,10 @@ export default function WorkspaceHome({
                           >
                             <WorkspaceIcon name="edit" />
                             {latestDraft ? t("이어서 작성") : t("새 교육 신청")}
-                          </a>
-                          <a className="homeTextLink" href="/my-requests">
+                          </Link>
+                          <Link className="homeTextLink" to="/my-requests">
                             {t("내 신청함 전체")}
-                          </a>
+                          </Link>
                         </div>
                       )}
                     </section>
@@ -254,12 +255,12 @@ export default function WorkspaceHome({
                     ),
                   )
                   .map((group) => (
-                    <a key={group.key} href={"/?system=" + group.key}>
+                    <Link key={group.key} to={"/?system=" + group.key}>
                       {t(group.label)}
-                    </a>
+                    </Link>
                   ))}
                 {permissions.includes("mail.use") && (
-                  <a href="/mail">{t("메일")}</a>
+                  <Link to="/mail">{t("메일")}</Link>
                 )}
               </nav>
             )}
@@ -302,14 +303,14 @@ export default function WorkspaceHome({
                     <ul className="homeShortcuts">
                       {systemLinks.map(({ label, icon, href, detail }) => (
                         <li key={href}>
-                          <a href={href} aria-label={t(label)}>
+                          <Link to={href} aria-label={t(label)}>
                             <WorkspaceIcon name={icon} />
                             <span>
                               <strong>{t(label)}</strong>
                               <small>{t(detail)}</small>
                             </span>
                             <span className="homeArrow" aria-hidden="true" />
-                          </a>
+                          </Link>
                         </li>
                       ))}
                     </ul>
@@ -323,17 +324,19 @@ export default function WorkspaceHome({
                         aria-label={t("인사 업무 바로가기")}
                       >
                         {canWriteDraft && (
-                          <a href="/my-requests?new=1">{t("새 교육 신청")}</a>
+                          <Link to="/my-requests?new=1">
+                            {t("새 교육 신청")}
+                          </Link>
                         )}
                         {canReadOrganization &&
                           permissions.includes("org.manage") && (
                             <>
-                              <a href="/organization?section=accounts">
+                              <Link to="/organization?section=accounts">
                                 {t("계정 연결")}
-                              </a>
-                              <a href="/organization?section=managers">
+                              </Link>
+                              <Link to="/organization?section=managers">
                                 {t("조직 책임자 지정")}
-                              </a>
+                              </Link>
                             </>
                           )}
                       </nav>
@@ -345,9 +348,9 @@ export default function WorkspaceHome({
                   <h2>{t("업무 바로가기")}</h2>
                   {(mainLinks.length ? mainLinks : workLinks.slice(0, 4)).map(
                     (item) => (
-                      <a key={item.href} href={item.href}>
+                      <Link key={item.href} to={item.href}>
                         {t(item.label)}
-                      </a>
+                      </Link>
                     ),
                   )}
                 </nav>
@@ -376,9 +379,9 @@ export default function WorkspaceHome({
                       {t("계정에 연결된 소속이 없습니다.")}
                     </p>
                   )}
-                  <a className="homeTextLink" href="/my-profile">
+                  <Link className="homeTextLink" to="/my-profile">
                     {t("내 인사정보")}
-                  </a>
+                  </Link>
                 </section>
               )}
               {!system && available.length === 0 && mode === "work" && (

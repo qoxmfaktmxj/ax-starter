@@ -1,5 +1,6 @@
 "use client";
 
+import { Link } from "react-router-dom";
 import { useState, type FormEvent } from "react";
 import type {
   TrainingCourse,
@@ -426,9 +427,9 @@ function Training() {
               <ul className="inboxRows">
                 {data.history.map((row) => (
                   <li key={row.id} className="benefitForm">
-                    <a href={"/approvals?box=mine&id=" + row.id}>
+                    <Link to={"/approvals?box=mine&id=" + row.id}>
                       {row.courseCode} / {row.courseName}
-                    </a>
+                    </Link>
                     <time dateTime={row.approvedAt}>
                       {dateFormat.format(new Date(row.approvedAt))}
                     </time>

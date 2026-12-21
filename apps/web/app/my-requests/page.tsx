@@ -1,4 +1,6 @@
 "use client";
+import { Link, Navigate } from "react-router-dom";
+import { WorkspacePending } from "@/packages/ui/workspace/WorkspaceAccess";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -18,7 +20,7 @@ import {
 } from "@/packages/ui/workspace/Workspace";
 import { availableShortcuts, groupwareMenu } from "../home/navigation";
 import {
-  isLeavingWorkspace,
+  useLeaveWarning,
   leaveWorkspace,
   signOutWorkspace,
 } from "../leaveWorkspace";
@@ -57,8 +59,8 @@ async function read<T>(
     if (res.status === 401 && !signal.aborted) onUnauthorized();
     if (res.status === 409) {
       const problem = await res.json();
-      if (problem.approvalId)
-        window.location.assign(
+      if (problem.approvalId && !signal.aborted)
+        leaveWorkspace(
           "/approvals?box=mine&id=" + encodeURIComponent(problem.approvalId),
         );
     }
@@ -126,14 +128,6 @@ export default function MyRequestsPage() {
   const focusDetail = useRef(false);
   const permitted =
     !expired && Boolean(me?.permissions.includes("education.draft"));
-  useEffect(() => {
-    if (
-      me &&
-      !me.permissions.includes("education.draft") &&
-      me.permissions.includes("purchase.request")
-    )
-      window.location.replace("/purchasing");
-  }, [me]);
   const dirty =
     !!edit &&
     (edit.courseId !== (edit.saved?.course?.id ?? null) ||
@@ -205,16 +199,7 @@ export default function MyRequestsPage() {
       document.querySelector<HTMLElement>(".requestExample h2")?.focus();
   }, [formVisible]);
 
-  useEffect(() => {
-    if (!dirty && !expired) return;
-    const warn = (event: BeforeUnloadEvent) => {
-      if (isLeavingWorkspace()) return;
-      event.preventDefault();
-      event.returnValue = "";
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty, expired]);
+  useLeaveWarning(() => dirty || expired || inFlight.current);
 
   function loadList() {
     setInbox(null);
@@ -425,9 +410,10 @@ export default function MyRequestsPage() {
   }
   if (me && !permitted && me.permissions.includes("purchase.request"))
     return (
-      <main className="workspaceAuth">
-        <p role="status">{t("권한을 확인하고 있습니다.")}</p>
-      </main>
+      <>
+        <WorkspacePending />
+        <Navigate replace to="/purchasing" />
+      </>
     );
   if (!me || authError || !permitted) {
     const message =
@@ -473,7 +459,7 @@ export default function MyRequestsPage() {
         <header className="workspaceHeader">
           <h1>{t("내 신청함")}</h1>
           {!edit && me.permissions.includes("purchase.request") && (
-            <a href="/purchasing">{t("새 구매요청")}</a>
+            <Link to="/purchasing">{t("새 구매요청")}</Link>
           )}
           {!edit && (
             <ActionButton onClick={() => navigate("/approvals?box=mine")}>

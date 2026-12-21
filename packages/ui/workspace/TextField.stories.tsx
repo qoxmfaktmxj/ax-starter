@@ -18,6 +18,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const 기본: Story = {};
+export const 포커스: Story = {
+  args: { autoFocus: true, defaultValue: "E012" },
+};
 export const 안내문구: Story = { args: { hint: "영문과 숫자 20자 이내" } };
 export const 읽기전용: Story = {
   args: { readOnly: true, defaultValue: "E2026001" },

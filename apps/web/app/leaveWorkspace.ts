@@ -1,14 +1,40 @@
 "use client";
 
 import { signOut } from "./auth-client";
+import { useLayoutEffect } from "react";
+
+let navigate: ((href: string) => boolean) | undefined;
+export function setWorkspaceNavigation(handler: (href: string) => boolean) {
+  navigate = handler;
+}
+
+const warnings = new Set<() => boolean>();
+export function hasUnsavedWork() {
+  return [...warnings].some((warn) => warn());
+}
+
+// 같은 문서의 뒤로/앞으로 이동과 탭을 닫을 때 같은 편집 상태를 검사한다.
+export function useLeaveWarning(shouldWarn: () => boolean) {
+  useLayoutEffect(() => {
+    warnings.add(shouldWarn);
+    function warn(event: BeforeUnloadEvent) {
+      if (!leaving && shouldWarn()) {
+        event.preventDefault();
+        event.returnValue = "";
+      }
+    }
+    window.addEventListener("beforeunload", warn);
+    return () => {
+      warnings.delete(shouldWarn);
+      window.removeEventListener("beforeunload", warn);
+    };
+  }, [shouldWarn]);
+}
 
 // 사용자가 승인한 페이지 이동에서만 브라우저의 중복 경고를 건너뛴다.
 let leaving = false;
-export function isLeavingWorkspace() {
-  return leaving;
-}
-
 export function leaveWorkspace(href: string) {
+  if (navigate?.(href)) return;
   leaving = true;
   const reset = () => {
     leaving = false;

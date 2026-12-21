@@ -80,6 +80,7 @@ for (const brand of ["이수 그린", "이수 블루"]) {
       name: "가상사원01 (E001) 상세 보기",
     });
     await expect(jump).toBeInViewport();
+    const listBeforeJump = await page.locator("#employee-list").elementHandle();
     await jump.press("Enter");
     await expect(detail).toBeFocused();
     await expect(
@@ -87,6 +88,9 @@ for (const brand of ["이수 그린", "이수 블루"]) {
     ).toBeInViewport();
     await detail.getByRole("link", { name: "목록으로" }).press("Enter");
     await expect(page.locator("#employee-list")).toBeFocused();
+    expect(await listBeforeJump.evaluate((el) => el.isConnected)).toBe(true);
+    await expect(page.getByText("전체 1건")).toBeVisible();
+    await expect(first.getByRole("checkbox")).toBeChecked();
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

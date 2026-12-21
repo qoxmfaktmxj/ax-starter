@@ -57,6 +57,40 @@ a {
   box-shadow: var(--focus-ring);
 }
 
+/* 표 편집기는 셀 자체에 포커스를 표시한다. */
+@media (forced-colors: none) {
+  :root
+    :is(input, select, textarea):enabled:focus:not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="file"],
+      [type="color"],
+      [type="button"],
+      [type="submit"],
+      [type="reset"],
+      [type="image"],
+      .ag-cell-inline-editing *
+    ) {
+    outline: none;
+    border-color: var(--color-field-focus);
+    background-color: var(--color-field-focus-bg);
+    box-shadow: 0 0 0 3px
+      color-mix(in srgb, var(--color-field-focus) 14%, transparent);
+  }
+  :is(input, textarea)[readonly]:focus {
+    --color-field-focus-bg: var(--color-surface-subtle);
+  }
+  :is(input, select, textarea)[aria-invalid="true"]:focus {
+    --color-field-focus: var(--color-danger);
+    --color-field-focus-bg: color-mix(
+      in srgb,
+      var(--color-danger) 5%,
+      var(--color-surface)
+    );
+  }
+}
+
 ::selection {
   color: var(--color-text);
   background: color-mix(in srgb, var(--color-action) 24%, var(--color-surface));

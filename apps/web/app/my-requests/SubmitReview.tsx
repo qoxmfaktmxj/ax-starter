@@ -1,3 +1,4 @@
+import { leaveWorkspace } from "../leaveWorkspace";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { useRef, useState } from "react";
 import type { ApprovalResult } from "@/packages/contracts/approvals";
@@ -50,10 +51,10 @@ export function SubmitReview({
         },
         onUnauthorized,
       );
-      window.location.assign("/approvals?box=mine&id=" + res.id);
+      leaveWorkspace("/approvals?box=mine&id=" + res.id);
     } catch (err) {
       if (err instanceof RequestFailure && err.approvalId) {
-        window.location.assign("/approvals?box=mine&id=" + err.approvalId);
+        leaveWorkspace("/approvals?box=mine&id=" + err.approvalId);
         return;
       }
       if (err instanceof RequestFailure && err.status < 500) {

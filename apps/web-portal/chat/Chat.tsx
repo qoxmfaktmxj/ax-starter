@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useLeaveWarning } from "../../web/app/leaveWorkspace";
+import { useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   ActionButton,
@@ -47,13 +48,7 @@ export default function Chat() {
   );
   const attempt = useRef(new Map<string, string>()),
     locked = useRef(false);
-  useEffect(() => {
-    function warn(e: BeforeUnloadEvent) {
-      if (Object.values(drafts).some((v) => v.trim())) e.preventDefault();
-    }
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [drafts]);
+  useLeaveWarning(() => busy || Object.values(drafts).some((v) => !!v.trim()));
   async function submit(cmd: OmitCommand) {
     if (locked.current) return;
     locked.current = true;

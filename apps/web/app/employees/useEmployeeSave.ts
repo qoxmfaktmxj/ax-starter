@@ -16,7 +16,7 @@ import type { GridColumn, GridEditingCell } from "@/packages/grid/DataGrid";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { clientUuid } from "../clientUuid";
 import {
-  isLeavingWorkspace,
+  useLeaveWarning,
   leaveWorkspace,
   signOutWorkspace,
 } from "../leaveWorkspace";
@@ -101,21 +101,13 @@ export function useEmployeeSave({
   const resumeEditor = useRef<GridEditingCell | null>(null);
   const checkingLeave = useRef(false);
 
-  useEffect(() => {
-    if (mode !== "batch-edit") return;
-    const warn = (event: BeforeUnloadEvent) => {
-      if (isLeavingWorkspace()) return;
-      if (
+  useLeaveWarning(
+    () =>
+      mode === "batch-edit" &&
+      (savingRef.current ||
         expiredText !== null ||
-        hasDraftChanges(readEditorRef.current?.() ?? null)
-      ) {
-        event.preventDefault();
-        event.returnValue = "";
-      }
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [mode, hasDraftChanges, expiredText]);
+        hasDraftChanges(readEditorRef.current?.() ?? null)),
+  );
 
   function recoverEmployeeDraft() {
     const pendingChanges = changesRef.current;

@@ -4,6 +4,7 @@ import { ImapFlow } from "imapflow";
 import { simpleParser } from "mailparser";
 import nodemailer from "nodemailer";
 import { signInWithPassword } from "./login";
+import { expectBlueButton } from "./ledger-button";
 
 const partner = "partner@partner.example.test";
 const admin = "hr-admin@ax.example.test";
@@ -166,10 +167,9 @@ test("메일 연결 오류에서 다시 조회하고 보내기 오류 뒤 작성
   await expect(page.getByText("받은 메일이 없습니다.")).toBeVisible();
   const compose = page.getByRole("button", { name: "메일 쓰기" });
   await expect(compose).toHaveCSS("height", "32px");
-  await expect(compose).toHaveCSS("background-color", "rgb(0, 143, 212)");
-  await expect(compose).toHaveCSS("color", "rgb(0, 0, 0)");
+  await expectBlueButton(compose);
   await compose.hover();
-  await expect(compose).toHaveCSS("background-color", "rgb(0, 143, 212)");
+  await expectBlueButton(compose);
   await compose.click();
   await page.getByLabel("받는 사람").fill(partner);
   await page.getByLabel("제목").fill("입력 보존 검사");

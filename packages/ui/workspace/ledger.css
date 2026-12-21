@@ -1,10 +1,8 @@
-/* 장부 머리글과 주요 행동은 CI 원색을 공유한다. */
+/* 머리글은 CI 원색을 유지하고 파란 버튼은 흰 글자용 공통 행동색을 상속한다. */
 .workspaceLedger,
 html:has(.workspaceShell.workspaceLedger) .workspaceModalPopup {
   --ledger-ink: #000;
-  --color-primary-fill: var(--ci-accent);
-  --color-primary-ink: var(--ledger-ink);
-  --color-primary-hover: var(--ci-accent);
+  --color-primary-hover: var(--color-primary-fill);
   --color-action: var(--ci-accent);
   --color-action-hover: var(--color-text);
   --color-action-active: var(--ci-accent);
@@ -20,6 +18,12 @@ html:has(.workspaceShell.workspaceLedger) .workspaceModalPopup {
   --work-selection: var(--color-surface-subtle);
   --color-link: var(--color-text);
   --radius-control: 3px;
+}
+:root[data-theme]:not([data-theme="isu"]) .workspaceLedger,
+:root[data-theme]:not([data-theme="isu"]):has(.workspaceShell.workspaceLedger)
+  .workspaceModalPopup {
+  --color-primary-fill: var(--ci-accent);
+  --color-primary-ink: var(--ledger-ink);
 }
 :root[data-theme="black"] .workspaceLedger,
 :root[data-theme="black"]:has(.workspaceShell.workspaceLedger)
@@ -41,15 +45,6 @@ html:has(.workspaceShell.workspaceLedger) .workspaceModalPopup {
 }
 .workspaceShell.workspaceLedger .workspaceIdentity {
   background: var(--color-surface);
-}
-.workspaceShell.workspaceLedger .workspaceNavigation a[aria-current="page"],
-html:has(.workspaceShell.workspaceLedger)
-  .workspaceMenuPopup
-  .workspaceNavigation
-  a[aria-current="page"] {
-  border-inline-start: 4px solid var(--ci-accent);
-  background: var(--color-surface-subtle);
-  color: var(--color-text);
 }
 .workspaceLedger .workspaceMain {
   --work-gap: clamp(16px, 1.45vw, 24px);

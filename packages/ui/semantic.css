@@ -6,6 +6,17 @@
   --color-action-hover: color-mix(in srgb, var(--ci-accent) 52%, black);
   --color-action-active: color-mix(in srgb, var(--ci-accent) 45%, black);
   --color-action-text: var(--neutral-white);
+  --color-menu-current: var(--color-action);
+  --color-menu-selected: #eef1f4;
+  --color-menu-selected-text: #142433;
+  --color-menu-focus: var(--color-action);
+  --color-menu-focus-text: var(--color-action-text);
+  --color-field-focus: var(--color-action);
+  --color-field-focus-bg: color-mix(
+    in srgb,
+    var(--color-field-focus) 6%,
+    var(--color-surface)
+  );
   --color-link: color-mix(in srgb, var(--ci-accent) 52%, black);
 
   --color-surface: var(--neutral-white);
@@ -106,6 +117,8 @@
   --color-primary-hover: #282828;
 }
 :root[data-mode="dark"] {
+  --color-menu-selected: #1f2d3f;
+  --color-menu-selected-text: var(--color-text);
   --color-primary-fill: color-mix(in srgb, var(--ci-accent) 60%, white);
   --color-primary-hover: color-mix(in srgb, var(--ci-accent) 45%, white);
   --color-primary-ink: #101820;
@@ -142,11 +155,19 @@
 }
 
 :root:is([data-theme="isu"], :not([data-theme])) {
+  --color-menu-current: var(--ci-accent);
+  --color-menu-focus: #006da6;
+  --color-menu-focus-text: var(--neutral-white);
   --color-primary-ink: var(--neutral-white);
   --color-primary-fill: color-mix(in srgb, var(--brand-isu-blue) 80%, black);
   --color-primary-hover: color-mix(in srgb, var(--brand-isu-blue) 72%, black);
 }
-:root[data-mode="dark"][data-theme="isu"] {
+:root:not([data-mode="dark"]):is([data-theme="isu"], :not([data-theme])) {
+  --color-field-focus: #0073af;
+  --color-field-focus-bg: #f1f9ff;
+}
+:root[data-mode="dark"]:is([data-theme="isu"], :not([data-theme])) {
+  --color-menu-focus: #007db8;
   --color-primary-fill: color-mix(in srgb, var(--brand-isu-blue) 85%, black);
 }
 

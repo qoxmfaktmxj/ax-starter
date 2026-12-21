@@ -1,6 +1,7 @@
 import { openSettings, closeSettings } from "./workspace-navigation";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { signInToEmployees } from "./login";
+import { expectBlueButton } from "./ledger-button";
 
 async function setDensity(page: Page, label: "보통" | "촘촘하게") {
   await openSettings(page);
@@ -101,11 +102,12 @@ for (const theme of ["isu-green", "isu"]) {
       expect(compact).toBeGreaterThanOrEqual(16);
       const search = page.getByRole("form", { name: "사원 검색" });
       const button = search.getByRole("button", { name: "조회", exact: true });
-      await expect(button).toHaveCSS(
-        "background-color",
-        theme === "isu" ? "rgb(0, 143, 212)" : "rgb(153, 202, 60)",
-      );
-      await expect(button).toHaveCSS("color", "rgb(0, 0, 0)");
+      const checkButton = async () => {
+        if (theme === "isu") return expectBlueButton(button);
+        await expect(button).toHaveCSS("background-color", "rgb(153, 202, 60)");
+        await expect(button).toHaveCSS("color", "rgb(0, 0, 0)");
+      };
+      await checkButton();
       await expect(search.getByLabel("사번", { exact: true })).toHaveCSS(
         "height",
         "32px",
@@ -122,10 +124,7 @@ for (const theme of ["isu-green", "isu"]) {
         `${theme}/${mode} 1440x900 보통 ${regular}행, 촘촘하게 ${compact}행`,
       );
       await button.hover();
-      await expect(button).toHaveCSS(
-        "background-color",
-        theme === "isu" ? "rgb(0, 143, 212)" : "rgb(153, 202, 60)",
-      );
+      await checkButton();
       await page.getByRole("gridcell", { name: "E002", exact: true }).click();
       await expect(page.locator(".detailCard")).toBeVisible();
       expect(await visibleRowCount(page, 28)).toBeGreaterThanOrEqual(16);
@@ -185,7 +184,9 @@ for (const theme of ["isu-green", "isu"]) {
         const add = page.getByRole("dialog", { name: "사원 추가" });
         await add.getByLabel("사번", { exact: true }).fill("QA-DENSITY");
         await add.getByLabel("이름", { exact: true }).fill("가상 월급 입력");
-        await add.getByRole("button", { name: "확인", exact: true }).click();
+        const confirm = add.getByRole("button", { name: "확인", exact: true });
+        if (theme === "isu") await expectBlueButton(confirm);
+        await confirm.click();
         const initialSalary = page
           .getByRole("row")
           .filter({ hasText: "QA-DENSITY" })

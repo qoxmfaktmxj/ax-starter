@@ -168,6 +168,7 @@
   "반려했습니다.": "Request rejected.",
   "승인했습니다.": "Request approved.",
   "결과를 확인하지 못했습니다. 같은 작업을 다시 시도하세요.": "Could not confirm the result. Retry the same action.",
+  "권한 확인": "Access check",
   "권한을 확인하고 있습니다.": "Checking access.",
   "사원관리": "Employees",
   "인사/조직": "HR and organization",

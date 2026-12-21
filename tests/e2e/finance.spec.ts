@@ -1,6 +1,7 @@
 import { randomInt } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { signInWithPassword } from "./login";
+import { expectBlueButton } from "./ledger-button";
 
 test("재무 담당자가 차대변 전표를 전기하고 원장/시산표에 반영한다", async ({
   page,
@@ -34,10 +35,9 @@ test("재무 담당자가 차대변 전표를 전기하고 원장/시산표에 �
       for (const control of [accountCode, category, save]) {
         await expect(control).toHaveCSS("height", "32px");
       }
-      await expect(save).toHaveCSS("background-color", "rgb(0, 143, 212)");
-      await expect(save).toHaveCSS("color", "rgb(0, 0, 0)");
+      await expectBlueButton(save);
       await save.hover();
-      await expect(save).toHaveCSS("background-color", "rgb(0, 143, 212)");
+      await expectBlueButton(save);
     }
     await save.click();
     await expect(page.getByText("계정과목을 저장했습니다.")).toBeVisible();

@@ -2,6 +2,7 @@ import { ConfirmDialogExample } from "@/packages/ui/ConfirmDialogExample";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { useState } from "react";
 import { EmployeeStatusBadge } from "@/packages/ui/workspace/EmployeeStatusBadge";
+import { AccessProgress } from "@/packages/ui/workspace/WorkspaceAccess";
 import { SaveButtonExample } from "./SaveButtonExample";
 import { TextFieldExample } from "./TextFieldExample";
 import "./catalog.css";
@@ -52,10 +53,24 @@ function ConfirmExample() {
   );
 }
 
+function AccessExample() {
+  const { t } = useLanguage();
+  return (
+    <section className="workReading" aria-labelledby="access-example-title">
+      <header className="specimenHeading">
+        <h2 id="access-example-title">{t("권한 확인")}</h2>
+        <code>AccessProgress</code>
+      </header>
+      <AccessProgress />
+    </section>
+  );
+}
+
 const examples = [
   { id: "save", label: "저장 버튼", preview: <SaveButtonExample /> },
   { id: "field", label: "입력 필드", preview: <TextFieldExample /> },
   { id: "confirm", label: "확인 대화상자", preview: <ConfirmExample /> },
+  { id: "access", label: "권한 확인", preview: <AccessExample /> },
   {
     id: "badge",
     label: "상태 배지",
@@ -68,8 +83,10 @@ export function ComponentCatalog() {
   const [selected, setSelected] = useState("save");
   return (
     <div className="componentCatalog">
-      <nav className="catalogIndex" aria-label={t("컴포넌트 목록")}>
-        <h2>{t("컴포넌트 목록")}</h2>
+      <nav
+        className="catalogIndex workspaceChoices"
+        aria-label={t("컴포넌트 목록")}
+      >
         {examples.map(({ id, label }) => (
           <button
             key={id}
