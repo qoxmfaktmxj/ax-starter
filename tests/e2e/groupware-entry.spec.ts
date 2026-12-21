@@ -27,6 +27,10 @@ test("상단 메뉴 미리보기, 고정, 해제와 키보드 탐색", async ({ 
   await expect(first).toBeHidden();
   await hr.press("ArrowDown");
   await expect(first).toBeFocused();
+  await expect(first).toHaveCSS("background-color", "rgb(0, 109, 166)");
+  await expect(first).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(first).toHaveCSS("outline-style", "none");
+  await expect(first).toHaveCSS("box-shadow", "none");
   await first.press("Escape");
   await expect(hr).toBeFocused();
   await expect(first).toBeHidden();
@@ -37,8 +41,18 @@ test("상단 메뉴 미리보기, 고정, 해제와 키보드 탐색", async ({ 
     "data-menu",
     "top",
   );
+  await hr.hover();
+  const current = page.locator(
+    '.workspaceNavigation a[aria-current="page"]:visible',
+  );
+  await expect(current).toHaveText("사원관리");
+  await expect(current).toHaveCSS("border-width", "0px");
+  await expect(current).toHaveCSS("background-color", "rgb(238, 241, 244)");
+  await expect(first).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "업무 메뉴" }).click();
+  await expect(current).toHaveCSS("border-width", "0px");
+  await expect(current).toHaveCSS("background-color", "rgb(238, 241, 244)");
   await expect(
     page
       .getByRole("dialog")

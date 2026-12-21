@@ -1,7 +1,8 @@
 "use client";
 
+import { useLeaveWarning } from "../leaveWorkspace";
 import { Dialog } from "@base-ui/react/dialog";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import ko from "zod/v4/locales/ko.js";
 import {
   employeeUpdate,
@@ -49,12 +50,7 @@ export function EmployeeEditor({
   const request = useRef<{ key: string; id: string } | null>(null);
   const dirty = Object.keys(values).length > 0;
 
-  useEffect(() => {
-    if (!original || !dirty) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [original, dirty]);
+  useLeaveWarning(() => !!original && (dirty || saving));
 
   function change(field: Field, value: string) {
     if (!original) return;

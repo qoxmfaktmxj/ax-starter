@@ -110,7 +110,7 @@ export default function ApprovalsPage() {
     url.searchParams.set("box", nextBox);
     if (next) url.searchParams.set("id", next);
     else url.searchParams.delete("id");
-    window.history.replaceState(null, "", url);
+    window.history.replaceState(window.history.state, "", url);
   }
   function changeBox(value: ApprovalBox) {
     setBox(value);
@@ -180,7 +180,7 @@ export default function ApprovalsPage() {
         unauthorized,
       );
       if (action === "copy") {
-        window.location.assign(
+        leaveWorkspace(
           (doc.kind === "education" ? "/my-requests" : "/purchasing") +
             "?draft=" +
             res.id,

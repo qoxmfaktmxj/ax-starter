@@ -6,6 +6,7 @@ import {
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { signInWithFixture, signInWithPassword } from "./login";
+import { expectBlueButton } from "./ledger-button";
 
 async function openMobileWork(page: Page) {
   await page.getByRole("radio", { name: "내 업무", exact: true }).check();
@@ -316,6 +317,7 @@ test("라이트 홈은 흰 바탕과 검정 글자를 쓰고 모바일에서도 
   await expect(hr).toHaveCSS("color", linkColor);
   await expect(hr).toHaveCSS("text-decoration-line", "underline");
   const modes = page.getByRole("group", { name: "홈 모드" });
+  await expectBlueButton(modes.getByRole("button", { pressed: true }));
   await expect(modes.getByRole("button", { pressed: true })).not.toHaveCSS(
     "box-shadow",
     /inset/,

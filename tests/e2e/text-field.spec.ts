@@ -52,15 +52,28 @@ for (const theme of ["isu-green", "isu"]) {
       ).toBeGreaterThanOrEqual(3);
       await normal.fill("E002");
       await expect(normal).toHaveValue("E002");
+      if (theme === "isu" && mode === "light") {
+        await expect(normal).toHaveCSS("border-color", "rgb(0, 115, 175)");
+        await expect(normal).toHaveCSS(
+          "background-color",
+          "rgb(241, 249, 255)",
+        );
+      }
       await normal.press("Tab");
       await expect(focused).toBeFocused();
-      await expect(focused).toHaveCSS("outline-style", "solid");
+      await expect(focused).toHaveCSS("outline-style", "none");
+      await expect(focused).toHaveCSS("box-shadow", /0px 0px 0px 3px/);
+      await expect(normal).toHaveCSS("box-shadow", "none");
       expect(
-        await focused.evaluate(textContrast, "outline" as const),
+        await focused.evaluate(textContrast, "border" as const),
       ).toBeGreaterThanOrEqual(3);
+      const focusBorder = await focused.evaluate(
+        (el) => getComputedStyle(el).borderColor,
+      );
       await focused.press("Tab");
       await expect(focused).not.toBeFocused();
       await expect(readonly).toBeFocused();
+      await expect(readonly).toHaveCSS("border-color", focusBorder);
       await expect(readonly).toHaveJSProperty("readOnly", true);
       await readonly.press("ControlOrMeta+a");
       expect(
@@ -71,6 +84,7 @@ for (const theme of ["isu-green", "isu"]) {
       await expect(disabled).toBeDisabled();
       await readonly.press("Tab");
       await expect(invalid).toBeFocused();
+      await expect(invalid).not.toHaveCSS("border-color", focusBorder);
       await expect(invalid).toHaveAttribute("aria-invalid", "true");
       await expect(invalid).toHaveAccessibleDescription(
         "사번을 20자 이내로 입력하세요.",

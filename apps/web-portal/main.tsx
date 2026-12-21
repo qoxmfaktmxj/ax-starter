@@ -1,6 +1,12 @@
 import { lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import {
+  createBrowserRouter,
+  RouterProvider,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router-dom";
 import {
   LanguageProvider,
   useLanguage,
@@ -9,6 +15,13 @@ import { languageCookie, readLanguage } from "@/packages/ui/i18n/language";
 import { appearanceCookie, readAppearance } from "@/packages/ui/appearance";
 import { BRAND_NAME } from "@/packages/core/brand";
 import "@/packages/ui/base.css";
+import {
+  PortalWorkspace,
+  WorkspaceRoute,
+  workspacePageKey,
+} from "./WorkspaceRoute";
+import { WorkspacePending } from "@/packages/ui/workspace/WorkspaceAccess";
+import { setWorkspaceNavigation } from "../web/app/leaveWorkspace";
 
 import { ChatSession } from "./chat/live";
 const routes = {
@@ -80,20 +93,63 @@ function preference(name: string) {
 
 function Portal() {
   const { t } = useLanguage();
+  const location = useLocation();
+  const { pathname } = location;
+  const standalone = pathname === "/login" || pathname === "/desktop-link";
+  const content = (
+    <Suspense
+      key={workspacePageKey(location)}
+      fallback={
+        standalone ? (
+          <main className="workspaceAuth">
+            <p role="status">{t("불러오는 중입니다.")}</p>
+          </main>
+        ) : (
+          <WorkspacePending />
+        )
+      }
+    >
+      <Routes>
+        {Object.entries(routes).map(([path, Page]) => (
+          <Route
+            key={path}
+            path={path}
+            element={
+              standalone || path === "/" || path === "/my-profile" ? (
+                <Page />
+              ) : (
+                <WorkspaceRoute>
+                  <Page />
+                </WorkspaceRoute>
+              )
+            }
+          />
+        ))}
+      </Routes>
+    </Suspense>
+  );
   return (
-    <BrowserRouter>
-      <ChatSession>
-        <Suspense fallback={<p role="status">{t("불러오는 중")}</p>}>
-          <Routes>
-            {Object.entries(routes).map(([path, Page]) => (
-              <Route key={path} path={path} element={<Page />} />
-            ))}
-          </Routes>
-        </Suspense>
-      </ChatSession>
-    </BrowserRouter>
+    <ChatSession>
+      {standalone ? content : <PortalWorkspace>{content}</PortalWorkspace>}
+    </ChatSession>
   );
 }
+
+const router = createBrowserRouter([{ path: "*", element: <Portal /> }]);
+setWorkspaceNavigation((href) => {
+  const url = new URL(href, location.href);
+  if (
+    url.origin !== location.origin ||
+    !Object.hasOwn(routes, url.pathname) ||
+    url.pathname === "/login" ||
+    url.pathname === "/desktop-link"
+  )
+    return false;
+  void router.navigate(url.pathname + url.search + url.hash, {
+    state: { approved: true },
+  });
+  return true;
+});
 
 const language = readLanguage(preference(languageCookie));
 const appearance = readAppearance(preference(appearanceCookie));
@@ -103,7 +159,7 @@ Object.assign(html.dataset, appearance, { agThemeMode: appearance.mode });
 document.title = BRAND_NAME + (language === "ko" ? " 그룹웨어" : " Groupware");
 createRoot(document.getElementById("root")!).render(
   <LanguageProvider initial={language}>
-    <Portal />
+    <RouterProvider router={router} />
   </LanguageProvider>,
 );
 

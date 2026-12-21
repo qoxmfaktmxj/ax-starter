@@ -1,0 +1,102 @@
+.workspacePending {
+  display: grid;
+  place-content: center;
+  min-height: calc(100dvh - 130px);
+  padding: var(--space-6);
+}
+.workspacePending .accessProgress svg {
+  stroke: var(--color-menu-current);
+}
+.workspaceAccess .workspaceIdentity {
+  background: var(--color-surface);
+}
+.workspaceShell.workspaceAccess[data-menu="top"] {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+@media (max-width: 1080px) {
+  .workspaceShell.workspaceAccess {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+.workspaceAccess .workspaceContent {
+  flex: 1;
+  align-self: stretch;
+  place-content: center;
+  padding: var(--space-6);
+  text-align: center;
+}
+.workspaceAccess:has(.accessProgress) .workspaceTopbar::after,
+.workspaceAccess .workspaceNavigation span::before,
+.workspaceAccess .workspaceNavigation span::after {
+  content: "";
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--color-text) 7%, var(--color-surface));
+}
+.workspaceAccess .workspaceTopbar::after {
+  margin-inline-start: auto;
+  width: 104px;
+  height: 10px;
+}
+.workspaceAccess .workspaceNavigation span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding-inline: 12px;
+}
+.workspaceAccess .workspaceNavigation span::before {
+  width: 16px;
+  height: 16px;
+}
+.workspaceAccess .workspaceNavigation span::after {
+  width: 76px;
+  height: 10px;
+}
+.workspaceAccess .workspaceNavigation span:nth-child(even)::after {
+  width: 54px;
+}
+.accessProgress {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  font-weight: 500;
+  color: var(--color-text);
+}
+.accessProgress svg {
+  fill: none;
+  stroke: var(--color-action);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.accessShield {
+  fill: var(--ci-accent);
+  fill-opacity: 0.06;
+  stroke-opacity: 0.24;
+}
+.accessTrace {
+  stroke-dasharray: 32 68;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .accessProgress {
+    animation: accessAppear 180ms 120ms ease-out backwards;
+  }
+  .accessTrace {
+    animation: accessSweep 1.6s linear infinite;
+  }
+}
+@keyframes accessAppear {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes accessSweep {
+  to {
+    stroke-dashoffset: -100;
+  }
+}

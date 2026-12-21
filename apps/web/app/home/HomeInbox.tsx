@@ -1,4 +1,5 @@
 "use client";
+import { Link } from "react-router-dom";
 import { useRef, useState } from "react";
 import type { MailDetail, MailPage } from "@/packages/contracts/mail";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
@@ -34,13 +35,13 @@ export function HomeInbox() {
     <section className="homeInbox" aria-labelledby="home-inbox">
       <header>
         <h2 id="home-inbox">{t("받은편지함")}</h2>
-        <a className="homeTextLink" href="/mail">
+        <Link className="homeTextLink" to="/mail">
           {t("받은편지함 열기")}
-        </a>
-        <a className="homePrimary" href="/mail?compose=1">
+        </Link>
+        <Link className="homePrimary" to="/mail?compose=1">
           <WorkspaceIcon name="edit" />
           {t("메일 쓰기")}
-        </a>
+        </Link>
       </header>
       {error && <p role="alert">{t(error)}</p>}
       {detail ? (

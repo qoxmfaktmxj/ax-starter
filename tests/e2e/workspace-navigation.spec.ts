@@ -11,6 +11,7 @@ test("PC에서 교육 접수 상세의 같은 메뉴로 홈을 거치지 않고 
   const menu = await workspaceMenu(page);
   const inbox = menu.getByRole("link", { name: "내 신청함", exact: true });
   await expect(inbox).toBeVisible();
+  const rail = await page.locator(".workspaceRail").elementHandle();
   await expect(inbox).toHaveAttribute("href", "/my-requests");
   const labels = await menu.getByRole("link").allTextContents();
   await inbox.click();
@@ -46,6 +47,7 @@ test("PC에서 교육 접수 상세의 같은 메뉴로 홈을 거치지 않고 
   await expect(
     menu.getByRole("link", { name: "메일", exact: true }),
   ).toHaveAttribute("aria-current", "page");
+  expect(await rail.evaluate((element) => element.isConnected)).toBe(true);
 });
 
 test("작은 화면에서 언어를 바꾸고 설정과 업무 메뉴를 차례로 닫으면 호출 위치로 돌아온다", async ({

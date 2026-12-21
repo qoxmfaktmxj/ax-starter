@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { DirtyDialog } from "@/packages/ui/DirtyDialog";
 import {
-  isLeavingWorkspace,
+  useLeaveWarning,
   leaveWorkspace,
   signOutWorkspace,
 } from "./leaveWorkspace";
@@ -21,16 +21,7 @@ export function useDiscardGuard(
   const [error, setError] = useState("");
   const pending = useRef<Transition | null>(null);
   const flight = useRef(false);
-  useEffect(() => {
-    if (!dirty) return;
-    function warn(event: BeforeUnloadEvent) {
-      if (isLeavingWorkspace()) return;
-      event.preventDefault();
-      event.returnValue = "";
-    }
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  useLeaveWarning(() => dirty || busy);
   async function run(action: Transition) {
     if (flight.current) return;
     flight.current = true;

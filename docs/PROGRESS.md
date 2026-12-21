@@ -2,6 +2,96 @@
 
 기준일: 2026-09-24. 상태: 계획의 로컬 가상 데이터 MVP P0 기능과 제한된 검증 완료. P1과 실제 운영 연결은 아래에 별도로 남긴다. 이 기록은 실행한 명령과 결과를 기준으로 한다.
 
+## 2026-12-21 main 포털 병합
+
+성공 기준은 origin/main의 보안 업데이트 99f61c4와 포털 변경 52e4733을 모두 보존하고 병합본의 빌드, 단위 테스트, 로그인과 메뉴 이동을 확인하는 것이다.
+
+- `git merge --ff-only origin/main`, `git merge --no-ff --no-commit 52e4733`로 main에 병합했다. 충돌이 없었고 기록을 추가하기 전 트리가 `git merge-tree --write-tree origin/main HEAD`로 미리 확인한 b11ca7c와 일치했다.
+- `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm build`, `pnpm storybook:build`, `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm architecture` 통과. `pnpm test` 25개 파일 206건이 통과했다.
+- 격리 Compose ax-main-ui-261221-a4d5에서 `pnpm exec playwright test password-login.spec.ts employee-layout.spec.ts portal-navigation.spec.ts home-access.spec.ts workspace-system.spec.ts:11` 16건이 통과했다. 전용 이름을 확인하고 `docker compose -p ax-main-ui-261221-a4d5 -f compose.yaml -f compose.override.yaml -f deploy/compose/portal-test.yaml --profile test down --volumes --remove-orphans`와 참조가 없는 전용 이미지의 `docker image rm`을 실행했다. 남은 전용 컨테이너, 네트워크, 볼륨, 이미지 0개를 확인했다. 병합본에서 API와 브라우저 전체, Windows, 설치형 PWA, P1은 다시 실행하지 않았다.
+
+## 2026-12-21 포털 UI 통합 검증
+
+성공 기준은 이번 변경에 대해 정적 검사, 포털과 Storybook 빌드, 단위, API, 웹과 클라이언트 회귀를 확인하고 현재 작업 브랜치의 변경만 원격에 반영하는 것이다. 기존 인수인계 파일과 다른 작업 트리는 제외한다.
+
+- `git fetch origin --prune` 후 작업 브랜치와 원격 추적 브랜치, origin/main의 시작 커밋은 모두 `2e3eee6`이다. `pnpm test --dir tests/unit`으로 현재 작업 트리 25개 파일 206건이 통과했다. `pnpm storybook:build`, Rust 도구 환경을 적용한 `pnpm check` 종료 0.
+- 별도 Compose `ax-push-rust-261221-b7a94`의 test-db를 127.0.0.1 임의 포트에 열고 해당 DATABASE_URL, SQLX_OFFLINE=true, RUST_TEST_THREADS=4로 `cargo test --workspace --locked --jobs 2 --no-fail-fast`를 실행해 102개 묶음 556건이 통과했다. 전용 이름을 확인하고 `docker compose -p ax-push-rust-261221-b7a94 -f compose.yaml -f output/portal-push-261221/rust-db.yaml --profile test down --volumes --remove-orphans`로 정리했다. [Rust 결과](../output/portal-push-261221/rust.log)
+- `./scripts/test-clients.ps1 -Stage All`의 `ax-check-web-da2b1a4917`에서 API 68개 파일 904건이 통과했다. 첫 Chromium 실행은 169건 통과, 1건 건너뜀, 사원관리 모바일 상세 이동 2건 실패로 종료했다. 앵커만 바뀔 때도 라우터의 이력 키가 바뀌어 본문이 다시 만들어졌다. 업무 본문과 미저장 확인이 같은 경로와 검색 조건을 기준으로 판단하도록 통일했다. 채팅은 방을 바꿔도 초안을 유지한다. [첫 실행](../output/portal-push-261221/all.log)
+- `pnpm build` 후 격리 Compose `ax-nav-recheck-261221-87`에서 `pnpm exec playwright test employee-layout.spec.ts portal-navigation.spec.ts home-access.spec.ts` 8건이 통과했다. 상세 이동 후 원래 목록, 검색 결과와 체크 상태가 유지되는 검사도 추가했다. 수정 빌드로 `pnpm e2e --output=/app/output/full-browser` 전체를 재실행해 171건 통과, 실패 0건이다. 별도 Next/Rust 전환 환경이 필요한 session-handoff.spec.ts 1건은 기본 설정대로 건너뛰었다. 전용 자원 이름을 확인한 뒤 `docker compose -p ax-nav-recheck-261221-87 -f compose.yaml -f compose.override.yaml -f deploy/compose/portal-test.yaml --profile test down --volumes --remove-orphans`와 참조가 없는 전용 이미지의 `docker image rm`을 실행했다. [최종 브라우저 결과](../output/portal-push-261221/browser-final.log)
+- `./scripts/test-clients.ps1 -Stage Devices`에서 Chrome 설치 정보 조회 실패가 두 번 발생했다. 설치 가능 여부를 검사한 로그인 페이지에서 설치 정보도 읽도록 시험을 맞추고 매니페스트 ID와 시작 URL이 모두 /인지 확인하는 검사를 추가했다. 제품 매니페스트는 유지했다. 최종 실행에서 WebView2 기기 코드 SSO, Windows 사원 저장과 알림, 모바일 터치, 오프라인과 재접속, 설치형 PWA 독립 창 390px의 사원 수정과 재조회가 통과했다. [클라이언트 결과](../output/portal-push-261221/devices-final.log)
+- `docker ps -a`, `docker network ls`, `docker volume ls`, `docker image ls`로 위 3개 프로젝트와 기기 검사 프로젝트 ax-check-devices-6d74b74f20, ax-check-devices-61adea04b2, ax-check-devices-ad984610d3의 전용 자원이 각각 0개임을 확인했다. 실제 모바일 기기와 운영 계정은 사용하지 않았다.
+- 두 수정 후 `pnpm test --dir tests/unit` 206건과 `pnpm check`가 다시 통과했다. API 경로 129개 누락 0건, 기존 컨벤션 기준선 49건, SQLx의 미사용 가능 쿼리 경고가 남아 있다. `git fetch origin`에서 origin/main의 별도 보안 업데이트 `99f61c4`를 확인했다. 이번 검증의 기준 커밋은 `2e3eee6`이다. [최종 코드 검사](../output/portal-push-261221/check-final.log)
+
+## 2026-12-21 B안 메뉴와 입력창 포커스 적용
+
+성공 기준은 메뉴와 컴포넌트 목록을 선택하면 테두리 없이 중립 배경과 굵은 글자로 표시하고, 키보드로 이동하면 배경과 글자의 명암을 반전하는 것이다. 입력, 선택, 여러 줄 입력에는 포커스 선과 옅은 배경, 3px 그림자를 적용한다. 오류, 읽기 전용, 비활성, 고대비, 표 편집 상태를 구별하고 브랜드 4종과 라이트/다크에서 검증한다.
+
+- 이수 블루 라이트는 B안의 메뉴 배경 #006DA6과 입력 선 #0073AF를 사용한다. 다크는 흰 글자와 선택 배경 모두 구별되도록 키보드 포커스 배경을 #007DB8로 조정했다. 그리드 내부 편집과 강제 색상 모드는 기존 포커스 표시를 유지한다.
+- `pnpm build`, Rust 도구 환경을 적용한 `pnpm check`, `pnpm storybook:build`가 통과했다. 기존 컨벤션 위반 49건을 유지했고 API 129개 경로의 누락은 0건이다. 기존 SQLx 미사용 가능 쿼리 경고는 남아 있다. `pnpm test --dir tests/unit`은 25개 파일 206건이 통과했다. 최종 테스트 수정 후 ESLint와 `pnpm typecheck`를 다시 통과했다.
+- `pnpm storybook --port 6017 --host 127.0.0.1 --exact-port`의 첫 화면 대기가 시간 초과된 뒤 `node output/focus-b-261221/sb-recheck.cjs`로 4개 브랜드와 라이트/다크 8조합이 통과했다. 포커스 글자 대비는 최저 4.54:1, 입력 선 대비는 최저 4.38:1이다. [측정값](../output/focus-b-261221/sb-recheck.log)
+- `node output/focus-b-261221/focus.cjs`와 `node output/focus-b-261221/show.cjs`에서 로컬 포털의 가상 권한을 사용해 메뉴, 컴포넌트, 입력, 선택, 320px, 강제 색상, 로그인과 대화상자 입력을 확인했다. [메뉴](../output/focus-b-261221/menu.png), [컴포넌트](../output/focus-b-261221/catalog.png), [입력](../output/focus-b-261221/input.png)
+- 격리 Compose `ax-focus-261221-87`의 `pnpm exec playwright test`로 감사, 그리드, 상단과 모바일 메뉴, 로그인, 입력, 업무 탐색, 컴포넌트 관련 20건 중 19건이 처음에 통과했다. 나머지 1건은 0px 테두리의 보이지 않는 색까지 비교했고, 재검사에서 색상 전환 중간값을 읽었다. 테두리 두께 0px를 확인하고 색상 전환 완료 후 비교하도록 수정해 `pnpm exec playwright test workspace-system.spec.ts:11 --repeat-each=2`가 두 번 모두 통과했다. [첫 검사](../output/focus-b-261221/e2e.log), [반복 검사](../output/focus-b-261221/focus-check.log)
+- 전용 자원을 확인하고 `docker compose -p ax-focus-261221-87 -f compose.yaml -f compose.override.yaml -f deploy/compose/portal-test.yaml --profile test down --volumes --remove-orphans`와 참조가 없는 전용 이미지의 `docker image rm`을 실행했다. 남은 전용 컨테이너, 네트워크, 볼륨, 이미지는 각각 0개다. 전체 E2E, P1, 실기기는 검사하지 않았다.
+
+## 2026-12-21 메뉴와 입력 포커스 시안 검토
+
+성공 기준은 현재 선택과 키보드 포커스가 겹치는 조건을 재현하고 외부 디자인 시스템의 사례와 비교할 수 있는 시안을 남기는 것이다. 제품 스타일은 변경하지 않는다.
+
+- `node output/focus-study-261221/probe.cjs`로 로컬 포털의 가상 계정 메뉴와 입력 필드를 확인했다. 선택 테두리 1px에 키보드 포커스의 검정 외곽선 2px와 3px 그림자가 겹친다.
+- [shadcn/ui](https://ui.shadcn.com/blocks/sidebar), [Atlassian](https://atlassian.design/components/focus-ring/examples), [W3C](https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance), [Adobe Spectrum](https://spectrum.adobe.com/web/rsp/components/button)을 참고해 라이트 모드 시안을 비교했다. `node output/focus-study-261221/create.cjs`로 B안에 남은 기본 외곽선을 제거하고 클릭, Tab, Shift+Tab, Enter와 320px, 768px, 1144px 가로 넘침을 검사했다. [비교 이미지](../output/focus-study-261221/focus.png), [직접 조작](../output/focus-study-261221/focus.html)
+
+## 2026-12-21 디자인 시스템 컴포넌트 목록
+
+성공 기준은 화면 템플릿과 컴포넌트 탭에서 제목과 메뉴의 색상, 위치, 크기를 유지하고 컴포넌트 목록에도 현재 업무 링크와 같은 1px 테두리를 적용하는 것이다. PC와 모바일의 강조 띠를 없애고 예시 조작, 키보드, 브랜드와 명암별 대비를 확인한다.
+
+- Rust 도구 환경을 적용한 `pnpm check` 종료 0. 컨벤션 기준선 49건 유지, API 129개 경로 누락 0건이다. 기존 SQLx 미사용 가능 쿼리 경고가 남아 있다.
+- `node output/catalog-menu-261221/before.cjs`로 컴포넌트 탭에서만 공통 업무 스타일이 꺼지고 선택 항목에 3px 안쪽 그림자가 나타나는 것을 확인했다. 두 탭의 업무 스타일을 통일하고 목록의 한쪽 띠와 둥근 외곽 상자를 제거했다. 권한 확인 예시도 다른 예시와 같은 제목과 컴포넌트 이름을 표시한다.
+- `pnpm build` 후 `node output/catalog-menu-261221/catalog.cjs`에서 4개 브랜드와 라이트/다크, 1440px와 320px의 예시 5개를 검사했다. 80개 조합에서 선택 항목과 업무 메뉴의 테두리, 글자색, 배경색, 굵기와 높이가 같았고 가로 넘침은 없었다. 두 탭의 제목 좌표도 일치했다. 로컬 포털에서 가상 권한 응답을 사용했다. [변경 전](../output/catalog-menu-261221/before.png), [라이트](../output/catalog-menu-261221/catalog-light.png), [다크](../output/catalog-menu-261221/catalog-dark.png), [320px](../output/catalog-menu-261221/mobile-light.png)
+- 격리 Compose `ax-catalog-261221-83`에서 `pnpm exec playwright test workspace-system.spec.ts text-field.spec.ts status-badge.spec.ts` 13건이 통과했다. `pnpm test --dir tests/unit` 25개 파일 206건이 통과했다. 좁은 화면 안내 문구의 줄바꿈 보정 후 CSS Prettier 검사와 빌드, 80개 조합 검사를 다시 실행했다. `Invoke-WebRequest http://127.0.0.1:3190/`으로 현재 빌드가 제공되는 것을 확인했다. [브라우저 검사](../output/catalog-menu-261221/e2e.log)
+- 전용 자원을 확인하고 `docker compose -p ax-catalog-261221-83 -f compose.yaml -f compose.override.yaml -f deploy/compose/portal-test.yaml --profile test down --volumes --remove-orphans`와 참조가 없는 전용 이미지의 `docker image rm`을 실행했다. 남은 전용 컨테이너, 네트워크, 볼륨, 이미지는 각각 0개다. 전체 E2E, P1과 실기기는 검사하지 않았다.
+
+## 2026-12-21 업무 메뉴 본문 전환
+
+성공 기준은 로그인한 포털에서 업무 메뉴와 홈을 이동할 때 문서를 다시 요청하지 않고 메뉴, 상단 바와 스크롤 위치를 유지하는 것이다. 본문은 경로마다 권한을 다시 확인하고 대기 중에는 이전 본문을 제거한다. 미저장 입력, 브라우저 이력, 새 탭, 로그인 만료와 접근 거부를 검증한다.
+
+- 업무 메뉴, ISU 홈, 홈 바로가기, 교육 신청과 결재 간 이동을 포털 라우터에 연결했다. 첫 진입에는 권한 확인 전 메뉴를 가린다. 내부 이동에는 이미 표시된 메뉴와 상단 바를 유지하고 새 업무 응답으로 교체한다. 로그인, 로그아웃, 새 탭은 문서 이동을 유지한다.
+- `pnpm build`, Rust 도구 환경을 적용한 `pnpm check` 종료 0. 소스 경계 274개, 컨벤션 2,551개 파일(기존 위반 49건), API 129개 경로 누락 0건이다. 기존 SQLx 미사용 가능 쿼리 경고가 남아 있다. `pnpm test --dir tests/unit` 25개 파일 206건이 통과했다. [검사 기록](../output/portal-nav-261221/check.log)
+- 격리 Compose `ax-nav-261221-78`에서 `pnpm exec playwright test`로 메뉴와 홈 6건, 사원/신청/메일/구매 편집 보호 17건, 홈/채팅/인사정보/업무 탐색 등 22건이 통과했다. 교육 상신과 결재 이동까지 연결한 뒤 재빌드해 연속 선택, 뒤로/앞으로 이동, 403, 모바일, 키보드와 기존 메뉴 회귀를 포함한 14건이 통과했다. 실행 간 중복이 있다. [편집 보호](../output/portal-nav-261221/guard.log), [업무 화면](../output/portal-nav-261221/pages.log), [최종 재검사](../output/portal-nav-261221/final.log)
+- `node /app/output/tour.cjs` 첫 실행이 초기 자리 표시를 읽어 실제 링크가 나타나도록 기다린 뒤 재검사했다. `node /app/output/roles.cjs`를 포함해 가상 계정 5개에서 서로 다른 메뉴 42개를 총 58회 열었다. 메뉴와 상단 바의 DOM 연결이 유지됐고 새 문서 요청과 페이지 오류는 0건이었다. `node /app/output/cold.cjs`에서 Ctrl 클릭 새 탭, 새로고침 시 권한 응답 전 메뉴 비노출, 401 로그인 복귀도 통과했다. [인사](../output/portal-nav-261221/tour.log), [재무, 생산, 구매, 판매](../output/portal-nav-261221/roles.log), [첫 진입](../output/portal-nav-261221/cold.log)
+- `pnpm storybook --port 6017 --host 127.0.0.1 --exact-port`와 `node output/portal-nav-261221/verify.cjs`로 본문전환 예시에서 4개 브랜드와 라이트/다크 8조합의 클릭, Enter, 메뉴와 상단 바 유지를 확인했다. 예시 추가 후 ESLint, `pnpm typecheck`, `pnpm storybook:build`가 성공했다. `Invoke-WebRequest http://127.0.0.1:3190/`에서 현재 빌드의 진입 파일이 제공되는 것을 확인했다.
+- 전용 자원을 확인하고 `docker compose -p ax-nav-261221-78 -f compose.yaml -f compose.override.yaml -f deploy/compose/portal-test.yaml --profile test down --volumes --remove-orphans`와 참조가 없는 전용 이미지의 `docker image rm`을 실행했다. 남은 전용 컨테이너, 네트워크, 볼륨, 이미지는 각각 0개다. 전체 E2E, P1, 실기기는 검사하지 않았다.
+
+## 2026-12-21 현재 업무 메뉴 테두리
+
+성공 기준은 현재 업무 링크에만 네 방향 1px 테두리를 표시하고 굵은 왼쪽 선을 없애는 것이다. 왼쪽, 상단 펼침, 모바일 메뉴에서 아이콘과 글자 정렬, 포커스와 호버 구분을 확인한다.
+
+- 공통 업무 메뉴에서 4px 왼쪽 선을 제거했다. 모든 업무 링크가 같은 공간을 쓰고 현재 페이지만 브랜드 색 테두리를 보인다. 이수 블루는 원색을 유지하고 나머지 브랜드는 배경과 구분되도록 명암별 행동색을 쓴다. 그리드 선택 행 표시는 유지했다.
+- `pnpm storybook --port 6017 --host 127.0.0.1 --exact-port`로 실행했다. `node output/menu-border-261221/verify.cjs`의 첫 로딩이 20초를 넘겨 대기 시간을 늘린 후 브랜드 4종, 라이트/다크의 왼쪽, 상단, 320px 메뉴 24조합이 통과했다. 선택 전후 아이콘과 글자 정렬, 호버와 포커스를 검사했다. 왼쪽 메뉴 테두리 대비는 최저 3.36:1이다. [측정 결과](../output/menu-border-261221/verify.log)
+- 격리 Compose `ax-menu-261221-69`에서 `pnpm exec playwright test groupware-entry.spec.ts:5 audit-layout.spec.ts:5 workspace-navigation.spec.ts` 6건이 통과했다. `node /app/output/menu.cjs`로 인사/조직 링크의 선택 전후 아이콘 x=24px, 글자 x=49px, 높이 44px가 같고 320px에서 메뉴가 넘치지 않음을 확인했다. [실제 메뉴](../output/menu-border-261221/portal.png), [브라우저 검사](../output/menu-border-261221/e2e.log)
+- 전용 자원 이름을 확인하고 `docker compose -p ax-menu-261221-69 -f compose.yaml -f compose.override.yaml -f deploy/compose/portal-test.yaml --profile test down --volumes --remove-orphans`와 참조가 없는 전용 이미지의 `docker image rm`을 실행했다. 남은 전용 컨테이너, 네트워크, 볼륨, 이미지는 각각 0개다.
+- `pnpm build`, `pnpm storybook:build`, Rust 도구 환경을 적용한 `pnpm check`가 성공했다. API 129개 경로 누락 0건이며 기존 SQLx 미사용 가능 쿼리 경고가 남아 있다. `pnpm test --dir tests/unit` 25개 파일 206건이 통과했다. 전체 E2E, P1, 실기기 검사는 실행하지 않았다.
+
+## 2026-12-21 ISU 홈 이동과 권한 확인
+
+성공 기준은 ISU 로고로 홈에 진입할 때 코드와 권한 응답을 기다리는 동안 같은 로고 위치와 메뉴 배치를 유지하는 것이다. 권한 확인 전에는 업무 데이터와 메뉴를 표시하지 않는다. 느린 성공, 거부, 모션 감소, 작은 화면과 메뉴 두 배치를 확인한다.
+
+- `pnpm storybook --port 6017 --host 127.0.0.1 --exact-port`와 `node output/home-access-261221/verify.cjs`로 브랜드 4종의 라이트/다크, 1280px/320px, 모션 허용/감소, 접근 거부를 확인했다. 블랙 다크에서도 방패를 구분하도록 명암별 공통 행동색을 적용했다. [왼쪽 메뉴](../output/home-access-261221/side-1280.png), [상단 메뉴](../output/home-access-261221/top-1280.png), [모바일](../output/home-access-261221/top-320.png)
+- `pnpm build`, `pnpm storybook:build`, Rust 도구 환경을 적용한 `pnpm check` 종료 0. API 129개 경로 누락 0건이다. `pnpm test --dir tests/unit`은 25개 파일 206건이 통과했다. 최종 수정분은 `pnpm exec prettier --check --end-of-line auto`, `pnpm exec eslint`, `pnpm typecheck`, `pnpm conventions`로 재검사했다. 기존 컨벤션 위반 49건은 그대로다.
+- 격리 Compose `ax-home-261221-57`에서 `pnpm exec playwright test home-access.spec.ts groupware-entry.spec.ts:5 home.spec.ts:34 home.spec.ts:290 workspace-system.spec.ts:11` 첫 실행은 상단 메뉴의 접힌 HR 그룹에서 사원관리 링크를 찾던 준비 단계 1건이 실패했다. 로그인 후 사원관리 경로에서 검사를 시작하도록 수정하고 다시 빌드해 7건이 통과했다. ISU 로고의 키보드 이동과 클릭, 지연 중 로고 좌표, 업무 링크 비노출, 403, 메뉴와 홈 모드 복원을 확인했다. [재검사](../output/home-access-261221/recheck.log)
+- `node output/home-access-261221/preview.cjs`의 스타일 경로를 보정해 빌드한 홈 코드 지연과 API 지연 단계의 마크업과 로고 좌표 일치, 403 전환을 확인했다. [애니메이션 미리보기](../output/home-access-261221/preview.html)는 로컬 로고와 글꼴을 사용하며 업무 요청을 보내지 않는다.
+- 전용 자원을 확인하고 `docker compose -p ax-home-261221-57 -f compose.yaml -f compose.override.yaml -f deploy/compose/portal-test.yaml --profile test down --volumes --remove-orphans`와 참조가 없는 전용 이미지의 `docker image rm`을 실행했다. 남은 컨테이너, 네트워크, 볼륨, 전용 이미지는 각각 0개다. 전체 E2E, P1과 실기기는 검사하지 않았다.
+
+## 2026-12-21 파란 업무 버튼 글자색
+
+성공 기준은 이수 블루의 주요 버튼, 조회, 선택 버튼에 흰 글자를 쓰고 라이트/다크에서 기본과 마우스 오버의 대비를 4.5:1 이상으로 유지하는 것이다. 표 머리글, 다른 브랜드, 비활성 색은 보존한다. 공통 UI와 업무 화면을 검사하고 저장소 검사, 단위 테스트, 빌드 결과를 기록한다.
+
+- `pnpm storybook --port 6017 --host 127.0.0.1 --exact-port`로 현재 작업 트리를 실행했다. `node output/blue-button-261221/before.cjs`로 장부의 파란 배경에 검정 글자를 재현했다. 원색에 흰 글자의 대비는 3.57:1이라 버튼에 기존 공통 파랑을 적용했다. [변경 전](../output/blue-button-261221/before-light.png), [변경 후](../output/blue-button-261221/after-light.png)
+- `node output/blue-button-261221/verify.cjs`에서 숨겨진 메뉴와 미리보기 밖의 표를 읽던 선택자를 수정한 뒤 브랜드 4종과 라이트/다크 8조합이 통과했다. 조회 버튼의 기본/마우스 오버/누름, Tab과 Enter, 320px 너비, 주요 버튼, 표 머리글과 진행 중/비활성 상태를 확인했다. 파란 버튼의 흰 글자 대비는 라이트 5.27:1, 다크 4.73:1이다. [측정값](../output/blue-button-261221/verify.log)
+- `pnpm build`, `pnpm storybook:build`가 성공했다. 로컬 `pnpm test`는 다른 작업 트리까지 152개 파일을 수집해 현재 브랜치에 없는 lock-inventory 스크립트를 찾는 테스트 9건이 실패했다. `pnpm test --dir tests/unit`과 격리 Compose의 `docker compose run --no-deps --rm test pnpm test`에서 현재 브랜치의 25개 파일 206건이 각각 통과했다.
+- `. ./output/migration-261203/tool-env.ps1; pnpm check` 종료 0. 경계 검사 271개 소스, 컨벤션 2,545개 파일(기존 위반 49건), API 129개 경로 누락 0건이다. Rust 의존성 중복 경고 35건과 SQLx의 미사용 가능 쿼리 경고가 있다. 추가 수정한 테스트에 `pnpm exec prettier --check --end-of-line auto`, `pnpm exec eslint`, `pnpm typecheck`를 실행해 통과했다. [검사 기록](../output/blue-button-261221/check.log)
+- 격리 Compose `ax-btn-261221-42`에서 `pnpm exec playwright test`로 외관, 밀도, 재무, 메일, 화면 템플릿, 감사, 홈 관련 19건 중 17건이 처음에 통과했다. 투명한 컨테이너 대신 머리글 배경을 그리는 행의 ::after를 검사하도록 수정했다. 외관 재검사와 결과 경로가 겹쳐 다크 밀도 검사에서 trace 파일이 유실됐다. `--output=/app/output/final-traces`로 분리하고 사원 추가 대화상자와 홈 선택 버튼 검사도 넣어 외관, 밀도, 홈 7건이 모두 통과했다. 대상 19건은 재검사 포함 모두 통과했고 전체 E2E, P1, 실기기 검사는 실행하지 않았다. [첫 검사](../output/blue-button-261221/e2e.log), [재검사](../output/blue-button-261221/final.log)
+- 전용 자원 이름을 확인하고 `docker compose -p ax-btn-261221-42 -f compose.yaml -f compose.override.yaml -f deploy/compose/portal-test.yaml --profile test down --volumes --remove-orphans`와 참조 컨테이너가 없는 전용 이미지의 `docker image rm`을 실행했다. 남은 전용 컨테이너, 네트워크, 볼륨, 이미지는 각각 0개다.
+
 ## 2026-12-17 웹 업무 화면 공통 밀도 확대
 
 성공 기준은 이수 블루 #008FD4와 검정 #000000, 웹 그리드 행 28px, 입력/콤보/버튼 32px를 공통 업무 화면에 적용하는 것이다. 기존 브랜드와 밀도 선택을 유지하고 달력, 조직도, 메일, 채팅은 업무별 배치와 조작을 유지한다. 대표 업무 화면에서 좁은 화면, 키보드 이동, 대비를 확인한다.

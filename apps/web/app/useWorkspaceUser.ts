@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import type {
   DataScope,
   FieldGrant,
@@ -22,7 +22,16 @@ export function scopeLabel(scope: DataScope) {
     CUSTOM: "지정 범위",
   }[scope];
 }
+export const WorkspaceUserContext = createContext<ReturnType<
+  typeof useWorkspaceSession
+> | null>(null);
 export function useWorkspaceUser() {
+  const session = useContext(WorkspaceUserContext);
+  if (!session) throw new Error("WorkspaceRoute is required");
+  return session;
+}
+
+export function useWorkspaceSession() {
   const [me, setMe] = useState<WorkspaceUser | null>(null);
   const [authError, setAuthError] = useState("");
   useEffect(() => {

@@ -6,20 +6,45 @@ import {
 import { expect, test } from "@playwright/test";
 import { signInToEmployees, signInWithPassword } from "./login";
 import { textContrast } from "./text-contrast";
+import { expectBlueButton } from "./ledger-button";
 
 test("the component catalog shows three save states in all four themes", async ({
   page,
 }) => {
   await signInWithPassword(page, "org-manager");
   await openWorkspacePage(page, "디자인 시스템");
+  await expectBlueButton(
+    page
+      .getByRole("form", { name: "예시 과정 검색" })
+      .getByRole("button", { name: "조회" }),
+  );
   const componentTab = page.getByRole("tab", { name: "컴포넌트" });
+  const currentMenu = page.locator(
+    '.workspaceNavigation a[aria-current="page"]',
+  );
+  const selection = (element: Element) => {
+    const style = getComputedStyle(element);
+    return [
+      style.borderWidth,
+      style.backgroundColor,
+      style.color,
+      style.borderRadius,
+      style.fontWeight,
+    ];
+  };
+  await expect(currentMenu).toHaveCSS("border-width", "0px");
+  await expect(currentMenu).toHaveCSS("background-color", "rgb(238, 241, 244)");
+  const templateMenu = await currentMenu.evaluate(selection);
   await page.getByRole("tab", { name: "화면 템플릿" }).focus();
   await page.keyboard.press("ArrowRight");
   await componentTab.press("Enter");
   const panel = page.getByRole("tabpanel", { name: "컴포넌트" });
   const index = panel.getByRole("navigation", { name: "컴포넌트 목록" });
   const fieldChoice = index.getByRole("button", { name: "입력 필드" });
+  expect(await currentMenu.evaluate(selection)).toEqual(templateMenu);
   await fieldChoice.focus();
+  await expect(fieldChoice).toHaveCSS("background-color", "rgb(0, 109, 166)");
+  await expect(fieldChoice).toHaveCSS("color", "rgb(255, 255, 255)");
   await page.keyboard.press("Enter");
   await expect(fieldChoice).toHaveAttribute("aria-pressed", "true");
   const field = panel
@@ -37,14 +62,18 @@ test("the component catalog shows three save states in all four themes", async (
   const ready = panel.getByRole("button", { name: "저장 1건" });
   const pending = panel.getByRole("button", { name: "저장 중" });
   const disabled = panel.getByRole("button", { name: "저장 0건" });
-  const colors = new Set<string>();
+  const activeChoice = index.getByRole("button", {
+    name: "저장 버튼",
+    pressed: true,
+  });
   let writes = 0;
   page.on("request", (request) => {
     if (request.method() === "POST" && request.url().includes("/api/"))
       writes++;
   });
-  for (const brand of ["이수 그린", "이수 블루"]) {
-    for (const mode of ["라이트", "다크"]) {
+  for (const mode of ["라이트", "다크"]) {
+    const colors = new Set<string>();
+    for (const brand of ["이수 그린", "이수 골드", "블랙", "이수 블루"]) {
       await openSettings(page);
       await page.getByRole("radio", { name: brand }).check();
       await page.getByRole("radio", { name: mode }).check();
@@ -53,10 +82,31 @@ test("the component catalog shows three save states in all four themes", async (
       await expect(pending).toBeDisabled();
       await expect(pending).toHaveAttribute("aria-busy", "true");
       await expect(disabled).toBeDisabled();
-      const activeChoice = index.getByRole("button", {
-        name: "저장 버튼",
-        pressed: true,
-      });
+      await activeChoice.hover();
+      await expect(activeChoice).toHaveCSS("border-width", "0px");
+      await expect(activeChoice).toHaveCSS("box-shadow", "none");
+      expect(await activeChoice.evaluate(selection)).toEqual(
+        await currentMenu.evaluate(selection),
+      );
+      const selected = await activeChoice.evaluate(selection);
+      await fieldChoice.press("Shift+Tab");
+      await expect(activeChoice).toBeFocused();
+      await expect(activeChoice).toHaveCSS("outline-style", "none");
+      await expect(activeChoice).toHaveCSS("box-shadow", "none");
+      await expect
+        .poll(() => activeChoice.evaluate((el) => el.getAnimations().length))
+        .toBe(0);
+      const focused = await activeChoice.evaluate(selection);
+      expect(focused[1]).not.toBe(selected[1]);
+      expect(await activeChoice.evaluate(textContrast)).toBeGreaterThanOrEqual(
+        4.5,
+      );
+      await currentMenu.focus();
+      await expect.poll(() => currentMenu.evaluate(selection)).toEqual(focused);
+      await expect
+        .poll(() => activeChoice.evaluate(selection))
+        .toEqual(selected);
+      if (brand === "이수 블루") await expectBlueButton(ready);
       expect(await activeChoice.evaluate(textContrast)).toBeGreaterThanOrEqual(
         4.5,
       );
@@ -67,9 +117,12 @@ test("the component catalog shows three save states in all four themes", async (
         await ready.evaluate((el) => getComputedStyle(el).backgroundColor),
       );
     }
+    expect(colors.size).toBe(4);
   }
-  expect(colors.size).toBe(4);
   await page.setViewportSize({ width: 320, height: 740 });
+  await expect(activeChoice).toHaveCSS("border-width", "0px");
+  await expect(activeChoice).toHaveCSS("background-color", "rgb(31, 45, 63)");
+  await expect(activeChoice).toHaveCSS("box-shadow", "none");
   await ready.press("Enter");
   await expect(pending).toHaveCount(2);
   await expect(panel.getByRole("status")).toHaveText(

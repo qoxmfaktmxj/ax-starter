@@ -14,7 +14,7 @@ import {
 import { DirtyDialog } from "@/packages/ui/DirtyDialog";
 import { ActionButton } from "@/packages/ui/workspace/Workspace";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
-import { isLeavingWorkspace, leaveWorkspace } from "./leaveWorkspace";
+import { useLeaveWarning, leaveWorkspace } from "./leaveWorkspace";
 
 type Action = () => void | Promise<void>;
 type Draft = {
@@ -82,17 +82,9 @@ export function NavigationGuard({
     };
   }, []);
   const active = () => [...drafts.current].map((ref) => ref.current);
-  useEffect(() => {
-    const warn = (event: BeforeUnloadEvent) => {
-      if (
-        !isLeavingWorkspace() &&
-        (expired !== null || active().some((d) => d.dirty || d.busy))
-      )
-        event.preventDefault();
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [expired]);
+  useLeaveWarning(
+    () => expired !== null || active().some((d) => d.dirty || d.busy),
+  );
   async function perform(action: Action) {
     if (flight.current) return;
     flight.current = true;

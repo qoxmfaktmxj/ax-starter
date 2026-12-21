@@ -1,8 +1,12 @@
 import { useLanguage } from "../i18n/LanguageProvider";
+import { readMenuLayout } from "../appearance";
 import { ChatUnread } from "./ChatUnread";
 import { Dialog } from "@base-ui/react/dialog";
 import {
   Children,
+  createContext,
+  useCallback,
+  useLayoutEffect,
   useContext,
   useEffect,
   useId,
@@ -59,7 +63,106 @@ function ScrollableMenu({
   );
 }
 
+type ShellSettings = {
+  layout?: MenuLayout;
+  ledger?: boolean;
+  menu: WorkspaceMenuItem[];
+  homeCurrent?: boolean;
+  currentLabel?: string;
+  onHome?: () => void;
+  onNavigate?: (href: string) => void;
+  scopeLabel: string;
+  search?: ReactNode;
+  onSignOut: () => void | Promise<void>;
+};
+type Registration = ShellSettings | "pending" | null;
+const RegisterShell = createContext<((value: Registration) => void) | null>(
+  null,
+);
+const InsideShell = createContext(false);
+
+// 포털은 공통 영역을 유지하고, 각 화면은 현재 권한과 이동 처리만 등록한다.
+export function WorkspaceHost({
+  children,
+  navigate,
+  signOut,
+  currentHref,
+}: {
+  children: ReactNode;
+  navigate: (href: string) => void;
+  signOut: () => Promise<void>;
+  currentHref: string;
+}) {
+  const [settings, setSettings] = useState<ShellSettings | "pending" | null>(
+    null,
+  );
+  const [previous, setPrevious] =
+    useState<
+      Pick<ShellSettings, "menu" | "scopeLabel" | "layout" | "ledger">
+    >();
+  const register = useCallback((value: Registration) => {
+    setSettings(value);
+    if (value && value !== "pending") {
+      const { menu, scopeLabel, layout, ledger } = value;
+      setPrevious({ menu, scopeLabel, layout, ledger });
+    }
+  }, []);
+  const config =
+    settings === "pending"
+      ? previous && {
+          ...previous,
+          menu: previous.menu.map((item) => ({
+            ...item,
+            active: item.href === currentHref,
+          })),
+          homeCurrent: currentHref === "/",
+        }
+      : settings;
+  return (
+    <RegisterShell.Provider value={register}>
+      <InsideShell.Provider value={!!config}>
+        <WorkspaceFrame
+          menu={[]}
+          scopeLabel=""
+          onSignOut={signOut}
+          onNavigate={navigate}
+          {...config}
+          enabled={!!config}
+        >
+          {children}
+        </WorkspaceFrame>
+      </InsideShell.Provider>
+    </RegisterShell.Provider>
+  );
+}
+
+export function usePendingShell() {
+  const register = useContext(RegisterShell);
+  useLayoutEffect(() => {
+    register?.("pending");
+    return () => register?.(null);
+  }, [register]);
+  return useContext(InsideShell);
+}
+
 export function WorkspaceShell({
+  children,
+  ...settings
+}: ShellSettings & { children: ReactNode }) {
+  const register = useContext(RegisterShell);
+  useLayoutEffect(() => {
+    register?.(settings);
+    return () => register?.(null);
+  });
+  return register ? (
+    children
+  ) : (
+    <WorkspaceFrame {...settings}>{children}</WorkspaceFrame>
+  );
+}
+
+function WorkspaceFrame({
+  enabled = true,
   layout: exampleLayout,
   ledger = true,
   menu,
@@ -71,30 +174,15 @@ export function WorkspaceShell({
   search,
   onSignOut,
   children,
-}: {
-  layout?: MenuLayout;
-  ledger?: boolean;
-  menu: WorkspaceMenuItem[];
-  homeCurrent?: boolean;
-  currentLabel?: string;
-  onHome?: () => void;
-  onNavigate?: (href: string) => void;
-  scopeLabel: string;
-  search?: ReactNode;
-  onSignOut: () => void | Promise<void>;
-  children: ReactNode;
-}) {
+}: ShellSettings & { enabled?: boolean; children: ReactNode }) {
   const { t } = useLanguage();
-  const [preferredLayout, setPreferredLayout] = useState<MenuLayout>("side");
+  const [preferredLayout, setPreferredLayout] =
+    useState<MenuLayout>(readMenuLayout);
   const layout = exampleLayout ?? preferredLayout;
   const [hoverGroup, setHoverGroup] = useState<string | null>(null);
   const [pinnedGroup, setPinnedGroup] = useState<string | null>(null);
   const visibleGroup = pinnedGroup ?? hoverGroup;
   const groupId = useId();
-  useEffect(() => {
-    if (document.cookie.split("; ").includes("ax-menu=top"))
-      setPreferredLayout("top");
-  }, []);
   function changeLayout(next: MenuLayout) {
     setPreferredLayout(next);
     document.cookie =
@@ -104,7 +192,7 @@ export function WorkspaceShell({
   }
   const unreadChat = useContext(ChatUnread);
   const contentId = useId();
-  const content = useRef<HTMLElement>(null);
+  const content = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLElement>(null);
   const menuPopup = useRef<HTMLDivElement>(null);
   const returnToTrigger = useRef(true);
@@ -311,115 +399,128 @@ export function WorkspaceShell({
 
   return (
     <div
-      className={ledger ? "workspaceShell workspaceLedger" : "workspaceShell"}
-      data-menu={layout}
+      className={
+        !enabled
+          ? undefined
+          : ledger
+            ? "workspaceShell workspaceLedger"
+            : "workspaceShell"
+      }
+      data-menu={enabled ? layout : undefined}
     >
-      <a
-        className="workspaceSkip"
-        href={`#${contentId}`}
-        onClick={(event) => {
-          const heading = content.current?.querySelector("h1");
-          if (!heading) return;
-          event.preventDefault();
-          heading.tabIndex = -1;
-          heading.focus();
-        }}
-      >
-        {t("본문 건너뛰기")}
-      </a>
-      <aside ref={rail} className="workspaceRail" aria-label={t("업무 메뉴")}>
-        <div className="workspaceIdentity">
-          <a
-            className="workspaceBrand"
-            href="/"
-            aria-label={t("홈")}
-            aria-current={homeCurrent ? "page" : undefined}
-            onClick={(event) => follow(event, "/")}
-          >
-            <img src="/isu-symbol.svg" width={50} height={27} alt="" />
-          </a>
-          <div className="workspaceMobileNav">
-            <Dialog.Root
-              open={menuOpen}
-              onOpenChange={(open) => {
-                if (open) returnToTrigger.current = true;
-                setMenuOpen(open);
-              }}
+      {enabled && (
+        <a
+          className="workspaceSkip"
+          href={`#${contentId}`}
+          onClick={(event) => {
+            const heading = content.current?.querySelector("h1");
+            if (!heading) return;
+            event.preventDefault();
+            heading.tabIndex = -1;
+            heading.focus();
+          }}
+        >
+          {t("본문 건너뛰기")}
+        </a>
+      )}
+      {enabled && (
+        <aside ref={rail} className="workspaceRail" aria-label={t("업무 메뉴")}>
+          <div className="workspaceIdentity">
+            <a
+              className="workspaceBrand"
+              href="/"
+              aria-label={t("홈")}
+              aria-current={homeCurrent ? "page" : undefined}
+              onClick={(event) => follow(event, "/")}
             >
-              <Dialog.Trigger className="workspaceMenuTrigger">
-                <WorkspaceIcon name="list" />
-                {t("업무 메뉴")}
-              </Dialog.Trigger>
-              <Dialog.Portal>
-                <Dialog.Backdrop className="workspaceMenuBackdrop" />
-                <Dialog.Popup
-                  ref={menuPopup}
-                  className="workspaceMenuPopup"
-                  initialFocus={() =>
-                    menuPopup.current?.querySelector<HTMLElement>(
-                      'a[aria-current="page"]',
-                    ) ??
-                    menuPopup.current?.querySelector<HTMLElement>("nav a") ??
-                    true
-                  }
-                  finalFocus={() => {
-                    if (window.matchMedia("(min-width: 1081px)").matches) {
-                      return (
-                        rail.current?.querySelector<HTMLElement>(
-                          '.workspaceDesktopNav a[aria-current="page"]',
-                        ) ??
-                        rail.current?.querySelector<HTMLElement>(
-                          ".workspaceBrand",
-                        )
-                      );
+              <img src="/isu-symbol.svg" width={50} height={27} alt="" />
+            </a>
+            <div className="workspaceMobileNav">
+              <Dialog.Root
+                open={menuOpen}
+                onOpenChange={(open) => {
+                  if (open) returnToTrigger.current = true;
+                  setMenuOpen(open);
+                }}
+              >
+                <Dialog.Trigger className="workspaceMenuTrigger">
+                  <WorkspaceIcon name="list" />
+                  {t("업무 메뉴")}
+                </Dialog.Trigger>
+                <Dialog.Portal>
+                  <Dialog.Backdrop className="workspaceMenuBackdrop" />
+                  <Dialog.Popup
+                    ref={menuPopup}
+                    className="workspaceMenuPopup"
+                    initialFocus={() =>
+                      menuPopup.current?.querySelector<HTMLElement>(
+                        'a[aria-current="page"]',
+                      ) ??
+                      menuPopup.current?.querySelector<HTMLElement>("nav a") ??
+                      true
                     }
-                    return returnToTrigger.current;
-                  }}
-                >
-                  <div className="workspaceMenuTitle">
-                    <Dialog.Title>{t("업무 메뉴")}</Dialog.Title>
-                    <Dialog.Close>{t("닫기")}</Dialog.Close>
-                  </div>
-                  <ScrollableMenu>{navigation()}</ScrollableMenu>
-                </Dialog.Popup>
-              </Dialog.Portal>
-            </Dialog.Root>
-            <strong>
-              {t(
-                currentLabel ??
-                  menu.find((item) => item.active)?.label ??
-                  "그룹웨어",
-              )}
-            </strong>
+                    finalFocus={() => {
+                      if (window.matchMedia("(min-width: 1081px)").matches) {
+                        return (
+                          rail.current?.querySelector<HTMLElement>(
+                            '.workspaceDesktopNav a[aria-current="page"]',
+                          ) ??
+                          rail.current?.querySelector<HTMLElement>(
+                            ".workspaceBrand",
+                          )
+                        );
+                      }
+                      return returnToTrigger.current;
+                    }}
+                  >
+                    <div className="workspaceMenuTitle">
+                      <Dialog.Title>{t("업무 메뉴")}</Dialog.Title>
+                      <Dialog.Close>{t("닫기")}</Dialog.Close>
+                    </div>
+                    <ScrollableMenu>{navigation()}</ScrollableMenu>
+                  </Dialog.Popup>
+                </Dialog.Portal>
+              </Dialog.Root>
+              <strong>
+                {t(
+                  currentLabel ??
+                    menu.find((item) => item.active)?.label ??
+                    "그룹웨어",
+                )}
+              </strong>
+            </div>
+            {layout === "top" && (
+              <div className="workspaceTopbar">{utility}</div>
+            )}
           </div>
-          {layout === "top" && <div className="workspaceTopbar">{utility}</div>}
-        </div>
-        {layout === "top" && search && (
-          <div className="workspaceTopbar workspaceSearchBar">{search}</div>
-        )}
-        <ScrollableMenu className="workspaceDesktopNav">
-          {navigation(layout === "top")}
-        </ScrollableMenu>
-      </aside>
-      {layout === "side" && (
+          {layout === "top" && search && (
+            <div className="workspaceTopbar workspaceSearchBar">{search}</div>
+          )}
+          <ScrollableMenu className="workspaceDesktopNav">
+            {navigation(layout === "top")}
+          </ScrollableMenu>
+        </aside>
+      )}
+      {enabled && layout === "side" && (
         <header className="workspaceTopbar">
           {search}
           {utility}
         </header>
       )}
-      <main
-        className="workspaceContent"
-        id={contentId}
+      <div
+        role={enabled ? "main" : undefined}
+        className={enabled ? "workspaceContent" : undefined}
+        id={enabled ? contentId : undefined}
         ref={content}
-        tabIndex={-1}
+        tabIndex={enabled ? -1 : undefined}
       >
-        {exitError && (
+        {enabled && exitError && (
           <p role="alert" className="workspaceExitError">
             {t("로그아웃하지 못했습니다. 다시 시도하세요.")}
           </p>
         )}
         {children}
-      </main>
+      </div>
     </div>
   );
 }

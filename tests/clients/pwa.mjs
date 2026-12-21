@@ -36,12 +36,16 @@ try {
     ).json();
     const cache = await caches.open("ax-workspace-offline-v1");
     return {
+      id: manifest.id,
+      startUrl: manifest.start_url,
       display: manifest.display,
       cache: (await cache.keys()).map((r) => new URL(r.url).pathname),
       overflow: document.documentElement.scrollWidth > innerWidth,
     };
   });
   assert.deepEqual(check, {
+    id: "/",
+    startUrl: "/",
     display: "standalone",
     cache: ["/pwa/offline.html"],
     overflow: false,
@@ -81,9 +85,11 @@ const ctx = await chromium.launchPersistentContext(profile, {
 });
 const cdp = await ctx.newCDPSession(ctx.pages()[0]);
 const app = { manifestId: origin + "/" };
+// 비로그인 상태의 홈은 로그인으로 이동하므로 설치 정보는 같은 매니페스트를 제공하는 로그인 화면에서 읽는다.
+const installUrl = origin + "/login";
 let installed = false;
 try {
-  await ctx.pages()[0].goto(origin + "/login");
+  await ctx.pages()[0].goto(installUrl);
   await ctx
     .pages()[0]
     .evaluate(() => navigator.serviceWorker.ready.then(() => true));
@@ -93,7 +99,7 @@ try {
   assert.deepEqual(installabilityErrors, []);
   await cdp.send("PWA.install", {
     ...app,
-    installUrlOrBundleUrl: origin + "/",
+    installUrlOrBundleUrl: installUrl,
   });
   installed = true;
   await cdp.send("PWA.changeAppUserSettings", {

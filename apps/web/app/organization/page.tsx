@@ -364,7 +364,7 @@ export default function OrganizationPage() {
       "section",
       next === "account" ? "accounts" : "managers",
     );
-    window.history.replaceState(null, "", url);
+    window.history.replaceState(window.history.state, "", url);
   }
   const targetRef = useRef<HTMLSelectElement>(null);
   const restoreTargetFocus = useRef(false);

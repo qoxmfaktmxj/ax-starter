@@ -1,4 +1,12 @@
 export const appearanceCookie = "ax-appearance";
+
+export function readMenuLayout() {
+  return typeof document !== "undefined" &&
+    document.cookie.split("; ").includes("ax-menu=top")
+    ? "top"
+    : "side";
+}
+
 export const brandLabels = {
   isu: "이수 블루",
   "isu-green": "이수 그린",

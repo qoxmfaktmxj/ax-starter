@@ -121,7 +121,7 @@ body:has(.workspaceShell) {
   overflow-wrap: anywhere;
 }
 .workspaceNavigation :is(a, button) {
-  border-inline-start: 2px solid transparent;
+  padding-inline: 12px;
 }
 .workspaceNavigation svg,
 .workspaceMenuTrigger svg {
@@ -133,11 +133,6 @@ body:has(.workspaceShell) {
 .workspaceNavigation button:enabled:hover,
 .workspaceMenuTitle button:hover {
   background: var(--color-surface-subtle);
-}
-.workspaceNavigation a[aria-current="page"] {
-  border-inline-start-color: currentColor;
-  border-radius: 0;
-  font-weight: 700;
 }
 .workspaceMenuTools {
   display: flex;
@@ -661,8 +656,10 @@ body:has(.workspaceShell) {
 }
 .workspaceShell[data-menu="top"] .workspaceDesktopNav :is(a, button) {
   width: auto;
-  border-inline-start: 0;
   background: transparent;
+}
+.workspaceShell[data-menu="top"] .workspaceDesktopNav button {
+  padding-inline: 10px;
 }
 .workspaceShell[data-menu="top"] .workspaceDesktopNav :is(a, button):hover {
   color: var(--color-link);
@@ -711,7 +708,6 @@ body:has(.workspaceShell) {
 }
 .workspaceNavigation
   .workspaceGroupTrigger:is([aria-expanded="true"], [data-current="true"]),
-.workspaceNavigation a[aria-current="page"],
 .workspaceShell button[data-action][aria-pressed="true"]:enabled {
   color: var(--color-link);
   background: var(--work-selection);
@@ -719,6 +715,41 @@ body:has(.workspaceShell) {
 }
 .workspaceNavigation .workspaceGroupTrigger[aria-pressed="true"] {
   font-weight: 700;
+}
+
+/* 현재 위치를 표시하는 배경과 키보드 포커스를 구분한다. */
+:root
+  :is(.workspaceShell, .workspaceMenuPopup)
+  :is(
+    .workspaceNavigation a[aria-current="page"],
+    .workspaceChoices button[aria-pressed="true"]
+  ) {
+  background: var(--color-menu-selected);
+  color: var(--color-menu-selected-text);
+  font-weight: 700;
+}
+@media (forced-colors: none) {
+  :root
+    :is(.workspaceShell, .workspaceMenuPopup)
+    :is(
+      .workspaceNavigation,
+      .workspaceChoices,
+      .workExamples,
+      .templateChoices
+    )
+    :is(a, button):focus-visible {
+    background: var(--color-menu-focus);
+    color: var(--color-menu-focus-text);
+    border-color: transparent;
+    outline: none;
+    box-shadow: none;
+  }
+}
+@media (forced-colors: active) {
+  .workspaceNavigation a[aria-current="page"],
+  .workspaceChoices button[aria-pressed="true"] {
+    text-decoration: underline;
+  }
 }
 .workspaceMenuBackdrop {
   position: fixed;

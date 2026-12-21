@@ -39,6 +39,9 @@ test("감사 기록에서 공통 메뉴로 이동하고 좁은 화면에서는 �
   await expect(page).toHaveURL("/audit");
   await expect(destinationsAndTools).toHaveText(homeLabels);
   await expect(audit).toHaveAttribute("aria-current", "page");
+  await expect(audit).toHaveCSS("border-width", "0px");
+  await expect(audit).toHaveCSS("background-color", "rgb(238, 241, 244)");
+  await expect(audit).toHaveCSS("font-weight", "700");
   await expect(
     page.getByText("감사 기록을 불러오지 못했습니다."),
   ).toBeVisible();
