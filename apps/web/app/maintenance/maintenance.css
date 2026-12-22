@@ -8,11 +8,3 @@
 .maintenanceFields legend {
   margin-bottom: var(--space-2);
 }
-
-.workspaceGridArea.maintenanceGrid {
-  height: 22rem;
-}
-
-.maintenanceEmpty {
-  padding: var(--space-2);
-}

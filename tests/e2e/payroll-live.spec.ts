@@ -1,3 +1,4 @@
+import { expectGridHeading } from "./grid-heading";
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import ExcelJS from "exceljs";
@@ -432,10 +433,7 @@ test("실서버 월 급여대장에서 두 사원의 급여를 확정하고 지�
     await expect(
       register.locator("summary").first().locator(".payrollRegisterAmount"),
     ).toHaveCount(3);
-    await expect(register.locator(".payrollRegisterHead")).toHaveCSS(
-      "background-color",
-      "rgb(0, 143, 212)",
-    );
+    await expectGridHeading(register.locator(".payrollRegisterHead"));
     for (const [, no] of people) {
       const details = register
         .locator("details")

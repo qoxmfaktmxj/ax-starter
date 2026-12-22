@@ -1,23 +1,16 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type FormEvent,
-} from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   hrBasisKinds,
   type HrBasisKind,
   type HrRegister,
   type HrRegisterCommand,
 } from "@/packages/contracts/hr-register";
-import { DataGrid, type GridColumn } from "@/packages/grid/DataGrid";
+import { column, Table } from "@/packages/grid/Table";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import {
   ActionButton,
-  GridPanel,
   SearchPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
@@ -26,6 +19,7 @@ import { AccountStatus, UserShell } from "../UserShell";
 import { leaveWorkspace } from "../leaveWorkspace";
 import { useDiscardGuard } from "../useDiscardGuard";
 import { useWorkspaceUser } from "../useWorkspaceUser";
+import "@/packages/ui/workspace/forms.css";
 import "./hr-register.css";
 
 const basisLabels = { GRADE: "직급", POSITION: "직책", REASON: "발령 사유" };
@@ -37,16 +31,16 @@ const appointmentStart = {
   positionId: "",
   reasonId: "",
 };
-const basisColumns: GridColumn[] = [
-  { field: "kind", label: "구분", kind: "text", editable: false },
-  { field: "code", label: "코드", kind: "text", editable: false },
-  { field: "name", label: "명칭", kind: "text", editable: false },
+const basisColumns = [
+  column("kind", "구분"),
+  column("code", "코드"),
+  column("name", "명칭"),
 ];
-const historyColumns: GridColumn[] = [
-  { field: "effectiveDate", label: "시행일", kind: "date", editable: false },
-  { field: "reason", label: "발령 사유", kind: "text", editable: false },
-  { field: "before", label: "변경 전", kind: "text", editable: false },
-  { field: "after", label: "변경 후", kind: "text", editable: false },
+const historyColumns = [
+  { ...column("effectiveDate", "시행일"), kind: "date" as const },
+  column("reason", "발령 사유"),
+  column("before", "변경 전"),
+  column("after", "변경 후"),
 ];
 
 type RegisterQuery = {
@@ -119,46 +113,32 @@ export default function HrRegisterPage() {
     launchRef,
     () => void leaveWorkspace("/login"),
   );
-  const revision = useRef(0);
-  const loadBasisRows = useCallback(
-    async (start: number, end: number) => {
-      const rows = data?.basis ?? [];
-      return {
-        total: rows.length,
-        rows: rows
-          .slice(start, end)
-          .map((item) => ({ ...item, kind: t(basisLabels[item.kind]) })),
-      };
-    },
+  const basisRows = useMemo(
+    () =>
+      (data?.basis ?? []).map((item) => ({
+        ...item,
+        kind: t(basisLabels[item.kind]),
+      })),
     [data, t],
   );
-  const loadHistoryRows = useCallback(
-    async (start: number, end: number) => {
-      const rows = data?.history ?? [];
-      const display = (assignment: (typeof rows)[number]["before"]) =>
-        [assignment.orgName, assignment.grade, assignment.position]
-          .filter(Boolean)
-          .join(" / ");
-      return {
-        total: rows.length,
-        rows: rows.slice(start, end).map((entry) => ({
-          ...entry,
-          before: display(entry.before),
-          after: display(entry.after),
-        })),
-      };
-    },
-    [data],
-  );
+  const historyRows = useMemo(() => {
+    const rows = data?.history ?? [];
+    const display = (assignment: (typeof rows)[number]["before"]) =>
+      [assignment.orgName, assignment.grade, assignment.position]
+        .filter(Boolean)
+        .join(" / ");
+    return rows.map((entry) => ({
+      ...entry,
+      before: display(entry.before),
+      after: display(entry.after),
+    }));
+  }, [data]);
 
   useEffect(() => {
     if (!allowed) return;
     const controller = new AbortController();
     readRegister(emptyQuery, controller.signal)
-      .then((result) => {
-        revision.current += 1;
-        setData(result);
-      })
+      .then(setData)
       .catch((reason) => {
         if (!controller.signal.aborted) setError(reason.message);
       });
@@ -170,7 +150,6 @@ export default function HrRegisterPage() {
     setError("");
     try {
       const result = await readRegister(next);
-      revision.current += 1;
       setData((previous) =>
         resetAppointment
           ? result
@@ -368,15 +347,11 @@ export default function HrRegisterPage() {
                     {t("기준 등록")}
                   </ActionButton>
                 </form>
-                <GridPanel title="등록된 인사 기준">
-                  <DataGrid
-                    mode="browse"
-                    label={t("등록된 인사 기준")}
-                    columns={basisColumns}
-                    loadRows={loadBasisRows}
-                    refreshRevision={revision.current}
-                  />
-                </GridPanel>
+                <Table
+                  title="등록된 인사 기준"
+                  columns={basisColumns}
+                  rows={basisRows}
+                />
               </>
             )}
             {data && section === "appointments" && (
@@ -541,41 +516,46 @@ export default function HrRegisterPage() {
                         {t("발령 확정")}
                       </ActionButton>
                     </form>
-                    <GridPanel title="발령 이력">
-                      <DataGrid
-                        mode="browse"
-                        label={t("발령 이력")}
-                        columns={historyColumns}
-                        loadRows={loadHistoryRows}
-                        refreshRevision={revision.current}
-                        pageSize={20}
-                      />
-                      <div className="hrRegisterActions">
-                        <ActionButton
-                          disabled={busy || query.historyPage === 1}
-                          onClick={() =>
-                            void load(
-                              { ...query, historyPage: query.historyPage - 1 },
-                              false,
-                            )
-                          }
-                        >
-                          {t("이전")}
-                        </ActionButton>
-                        <span>{query.historyPage}</span>
-                        <ActionButton
-                          disabled={busy || !data.hasNextHistoryPage}
-                          onClick={() =>
-                            void load(
-                              { ...query, historyPage: query.historyPage + 1 },
-                              false,
-                            )
-                          }
-                        >
-                          {t("다음")}
-                        </ActionButton>
-                      </div>
-                    </GridPanel>
+                    <Table
+                      title="발령 이력"
+                      columns={historyColumns}
+                      rows={historyRows}
+                      pageSize={20}
+                    >
+                      {(query.historyPage > 1 || data.hasNextHistoryPage) && (
+                        <div className="hrRegisterActions">
+                          <ActionButton
+                            disabled={busy || query.historyPage === 1}
+                            onClick={() =>
+                              void load(
+                                {
+                                  ...query,
+                                  historyPage: query.historyPage - 1,
+                                },
+                                false,
+                              )
+                            }
+                          >
+                            {t("이전")}
+                          </ActionButton>
+                          <span>{query.historyPage}</span>
+                          <ActionButton
+                            disabled={busy || !data.hasNextHistoryPage}
+                            onClick={() =>
+                              void load(
+                                {
+                                  ...query,
+                                  historyPage: query.historyPage + 1,
+                                },
+                                false,
+                              )
+                            }
+                          >
+                            {t("다음")}
+                          </ActionButton>
+                        </div>
+                      )}
+                    </Table>
                   </>
                 )}
               </>

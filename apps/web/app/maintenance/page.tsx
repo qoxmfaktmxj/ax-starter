@@ -1,17 +1,13 @@
 "use client";
 
-import { useCallback, useId, useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import type {
   MaintenanceAction,
   MaintenanceWorkspace,
   MaintenanceStatus,
 } from "@/packages/contracts/maintenance";
-import { DataGrid, type GridColumn } from "@/packages/grid/DataGrid";
-import {
-  ActionButton,
-  GridPanel,
-  TextField,
-} from "@/packages/ui/workspace/Workspace";
+import { column, Table } from "@/packages/grid/Table";
+import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { useRemote } from "@/packages/ui/request";
 import {
@@ -20,6 +16,7 @@ import {
   useGuardedNavigation,
 } from "../NavigationGuard";
 import { FetchState, PageShell, useMutation } from "../PageShell";
+import "@/packages/ui/workspace/forms.css";
 import "./maintenance.css";
 
 const endpoint = "/api/maintenance";
@@ -323,49 +320,8 @@ function Register({
   );
 }
 
-function columns(entries: Record<string, string>): GridColumn[] {
-  return Object.entries(entries).map(([field, label]) => ({
-    field,
-    label,
-    kind: "text",
-    editable: false,
-    sortable: false,
-  }));
-}
-function Table({
-  title,
-  fields,
-  rows,
-}: {
-  title: string;
-  fields: Record<string, string>;
-  rows: { id: string }[];
-}) {
-  const { t } = useLanguage();
-  const loadRows = useCallback(
-    async (start: number, end: number) => ({
-      rows: rows.slice(start, end),
-      total: rows.length,
-    }),
-    [rows],
-  );
-  return (
-    <GridPanel title={title}>
-      {rows.length ? (
-        <div className="workspaceGridArea maintenanceGrid">
-          <DataGrid
-            mode="browse"
-            label={title}
-            columns={columns(fields)}
-            loadRows={loadRows}
-            pageSize={10}
-          />
-        </div>
-      ) : (
-        <p className="maintenanceEmpty">{t("조회 결과가 없습니다.")}</p>
-      )}
-    </GridPanel>
-  );
+function columns(entries: Record<string, string>) {
+  return Object.entries(entries).map(([field, label]) => column(field, label));
 }
 
 function Result({ data, tab }: { data: MaintenanceWorkspace; tab: Tab }) {
@@ -384,14 +340,14 @@ function Result({ data, tab }: { data: MaintenanceWorkspace; tab: Tab }) {
     return (
       <Table
         title="예방보전 일정"
-        fields={{
+        columns={columns({
           code: "코드",
           equipment: "설비",
           title: "보전 작업명",
           dueDate: "다음 예정일",
           intervalDays: "반복 주기(일)",
           status: "상태",
-        }}
+        })}
         rows={data.plans.map((plan) => ({
           ...plan,
           equipment: equipment.get(plan.equipmentId),
@@ -405,7 +361,7 @@ function Result({ data, tab }: { data: MaintenanceWorkspace; tab: Tab }) {
       <>
         <Table
           title="작업 목록"
-          fields={{
+          columns={columns({
             code: "코드",
             sourceLabel: "접수 구분",
             equipment: "설비",
@@ -415,7 +371,7 @@ function Result({ data, tab }: { data: MaintenanceWorkspace; tab: Tab }) {
             dueDate: "예정일",
             requester: "요청자",
             description: "요청 내용",
-          }}
+          })}
           rows={tickets}
         />
       </>
@@ -430,12 +386,12 @@ function Result({ data, tab }: { data: MaintenanceWorkspace; tab: Tab }) {
     <>
       <Table
         title="설비 목록"
-        fields={{
+        columns={columns({
           code: "코드",
           name: "설비명",
           location: "설치 위치",
           assetCode: "고정자산",
-        }}
+        })}
         rows={data.equipment}
       />
       <section className="inboxPanel">
@@ -452,13 +408,13 @@ function Result({ data, tab }: { data: MaintenanceWorkspace; tab: Tab }) {
       {selected && (
         <Table
           title="설비 이력"
-          fields={{
+          columns={columns({
             ticket: "작업",
             event: "처리",
             note: "내용",
             minutes: "작업 시간(분)",
             timestamp: "처리 시각",
-          }}
+          })}
           rows={data.logs
             .filter((log) => filtered.has(log.ticketId))
             .map((log) => ({

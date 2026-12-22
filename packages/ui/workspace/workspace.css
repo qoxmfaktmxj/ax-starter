@@ -368,7 +368,6 @@ body:has(.workspaceShell) {
   min-height: 0;
   --ag-wrapper-border: 0;
   --ag-wrapper-border-radius: 0;
-  --ag-font-size: var(--font-size-base);
 }
 .gridStatus {
   display: inline-flex;

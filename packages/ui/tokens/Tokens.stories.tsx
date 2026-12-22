@@ -165,6 +165,8 @@ const pairs: [string, string, string][] = [
   ["주요 버튼 hover", "--color-primary-ink", "--color-primary-hover"],
   ["비활성 버튼과 입력", "--color-text-disabled", "--color-surface-disabled"],
   ["선택한 메뉴", "--color-link", "--work-selection"],
+  ["표 머리글", "--grid-heading-text", "--grid-heading-surface"],
+  ["표 선택 행", "--color-text", "--grid-selection"],
   ["오류 글자", "--color-danger", "--color-surface"],
   ["재직 배지", "--work-positive", "--work-positive-bg"],
   ["휴직 배지", "--work-pending", "--work-pending-bg"],

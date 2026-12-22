@@ -1,3 +1,4 @@
+import { expectGridHeading } from "./grid-heading";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { signInWithPassword } from "./login";
@@ -31,6 +32,12 @@ test("인사 담당자는 기준을 등록하고 좁은 화면에서 사원을 �
   await page.getByRole("textbox", { name: "명칭" }).fill("가상 직책");
   await page.getByRole("button", { name: "기준 등록" }).click();
   await expect(page.getByText("인사 기준을 등록했습니다.")).toBeVisible();
+
+  // 사원관리와 같은 표 영역과 머리글을 쓴다.
+  await expect(
+    page.locator(".workspaceGridArea").getByRole("grid"),
+  ).toBeVisible();
+  await expectGridHeading(page.getByRole("columnheader", { name: "구분" }));
 
   await page.getByRole("button", { name: "발령 관리" }).click();
   await page.getByRole("textbox", { name: "사번/성명" }).fill("ZZ-QA-NOTFOUND");

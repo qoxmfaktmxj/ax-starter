@@ -614,7 +614,7 @@ function Review({ plan }: { plan: ReorganizationDetail }) {
         ))}
       <GridPanel title="변경 전후 비교">
         {diff.length ? (
-          <div className="workspaceGridArea">
+          <div className="workspaceGridArea manufacturingGrid">
             <DataGrid
               key={plan.id + plan.rowVersion}
               mode="browse"

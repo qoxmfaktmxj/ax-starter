@@ -66,10 +66,10 @@ Next API 경로(`apps/web/app/api`)와 `packages/server`는 Rust 이관에서 �
 | 파일 | 내용 |
 | --- | --- |
 | [tokens/index.css](../packages/ui/tokens/index.css) | 원시 값. ISU CI 색, 중립색, 글자, 간격, 컨트롤 높이, 쌓임 순서, 그림자 |
-| [semantic.css](../packages/ui/semantic.css) | 역할 토큰. 브랜드 4종, 다크 모드, 비활성, 업무 상태 |
+| [semantic.css](../packages/ui/semantic.css) | 역할 토큰. 브랜드 4종, 다크 모드, 비활성, 업무 상태, 표 구역(`--grid-*`) |
 | [tokens/workspace.css](../packages/ui/tokens/workspace.css) | 업무 화면의 값. 셸이 있는 페이지와 `html[data-surface="workspace"]`에 적용 |
 | [density.css](../packages/ui/density.css) | 표 밀도 |
-| [grid.css](../packages/grid/grid.css) | 표 전용 토큰 |
+| [grid.css](../packages/grid/grid.css) | DataGrid 전용 모양. 토큰은 semantic.css에 둔다 |
 
 ## 공통 컴포넌트와 Storybook
 

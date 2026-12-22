@@ -4,20 +4,21 @@ import { DataGrid, type GridColumn } from "./DataGrid";
 import { useLanguage } from "../ui/i18n/LanguageProvider";
 import { GridPanel } from "../ui/workspace/Workspace";
 
-/** 이미 받은 행을 10행씩 보여주는 읽기 전용 표. 서버 페이징이나 편집이 필요하면 DataGrid를 직접 쓴다. */
+/** 이미 받은 행을 기본 10행씩 보여주는 읽기 전용 표. 서버 페이징이나 편집이 필요하면 DataGrid를 직접 쓴다. */
 export function Table({
   title,
   columns,
   rows,
+  pageSize = 10,
   children,
 }: {
   title: string;
   columns: GridColumn[];
   rows: { id: string }[];
+  pageSize?: number;
   children?: ReactNode;
 }) {
   const { t } = useLanguage();
-  const pageSize = 10;
   const loadRows = useCallback(
     async (start: number, end: number) => ({
       rows: rows.slice(start, end),

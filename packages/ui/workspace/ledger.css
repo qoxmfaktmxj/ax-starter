@@ -1,4 +1,4 @@
-/* 머리글은 CI 원색을 유지하고 파란 버튼은 흰 글자용 공통 행동색을 상속한다. */
+/* 브랜드 색은 버튼과 선택에만 쓴다. 표의 구역 색은 packages/grid/grid.css의 중립 토큰을 상속한다. */
 .workspaceLedger,
 html:has(.workspaceShell.workspaceLedger) .workspaceModalPopup {
   --ledger-ink: #000;
@@ -7,14 +7,7 @@ html:has(.workspaceShell.workspaceLedger) .workspaceModalPopup {
   --color-action-hover: var(--color-text);
   --color-action-active: var(--ci-accent);
   --color-action-text: var(--ledger-ink);
-  --grid-heading-surface: var(--ci-accent);
-  --grid-heading-hover: var(--ci-accent);
-  --grid-heading-text: var(--ledger-ink);
-  --grid-heading-divider: var(--ledger-ink);
-  --grid-rule: var(--color-border);
   --grid-cell-padding: 8px;
-  --grid-hover: var(--color-surface-subtle);
-  --grid-alternate: var(--color-surface-subtle);
   --work-selection: var(--color-surface-subtle);
   --color-link: var(--color-text);
   --radius-control: 3px;
@@ -33,9 +26,6 @@ html:has(.workspaceShell.workspaceLedger) .workspaceModalPopup {
 :root[data-density="compact"] .workspaceLedger {
   --grid-row-height: 28px;
   --grid-header-height: 32px;
-}
-.workspaceLedger .employeeGrid .ag-cell {
-  border-inline-end: 1px solid var(--grid-rule);
 }
 .workspaceLedger .gridMonogram {
   display: none;
@@ -96,12 +86,6 @@ html:has(.workspaceShell.workspaceLedger)
   border-color: var(--ci-accent);
   box-shadow: inset 0 0 0 1px currentColor;
 }
-.workspaceLedger .ag-header-cell:hover {
-  box-shadow: inset 0 -2px var(--grid-heading-text);
-}
-.workspaceLedger .ag-row[aria-selected="true"] .ag-cell[aria-colindex="1"] {
-  border-inline-start-color: var(--ci-accent);
-}
 .workspaceLedger
   :is(button[data-action="primary"], .employeeEditTrigger):enabled {
   border-color: var(--ci-accent);
@@ -130,9 +114,17 @@ html:has(.workspaceShell.workspaceLedger)
 .workspaceLedger .workspaceGridArea .ag-body-horizontal-scroll.ag-invisible {
   position: absolute;
 }
+/* 직접 만든 table도 DataGrid와 같은 구역 색, 글자 크기, 선을 쓴다. */
 .workspaceLedger .workspaceMain thead th {
   background: var(--grid-heading-surface);
   color: var(--grid-heading-text);
+  font-size: var(--grid-font-size);
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .workspaceLedger .workspaceMain tbody tr:hover {
+    background: var(--grid-hover);
+  }
 }
 
 @media (max-width: 660px) {
@@ -146,13 +138,26 @@ html:has(.workspaceShell.workspaceLedger)
     padding-block: 2px;
     padding-inline: var(--grid-cell-padding);
     border-block-end: 1px solid var(--grid-rule);
+  }
+  .workspaceLedger .workspaceMain table :is(th, td):where(:not(:last-child)) {
     border-inline-end: 1px solid var(--grid-rule);
   }
-  .workspaceLedger .workspaceMain thead th {
+  .workspaceLedger .workspaceMain table {
+    border: 1px solid var(--grid-rule);
+  }
+  /* 패널에 붙은 표는 패널의 테두리를 바깥선으로 쓴다. */
+  .workspaceLedger .workspaceTablePanel > * > table,
+  .workspaceLedger .auditTableScroll > table {
+    border-width: 1px 0 0;
+  }
+  .workspaceLedger .workspaceMain table thead th {
     height: var(--grid-header-height);
+    border-color: var(--grid-heading-divider);
+    border-block-end-color: var(--grid-heading-rule);
   }
   .workspaceLedger .workspaceMain tbody :is(th, td) {
     height: var(--grid-row-height);
+    font-size: var(--grid-font-size);
   }
 }
 

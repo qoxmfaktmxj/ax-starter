@@ -177,3 +177,60 @@
   /* 검정을 섞은 회색은 어두운 면에서 링크 대비 4.5:1에 못 미친다. */
   --color-action: #c4cbd1;
 }
+
+/* 표. DataGrid를 쓰지 않는 table도 같은 값을 쓰므로 packages/grid가 아니라 여기에 둔다. */
+:root {
+  /* 표의 구역은 브랜드 색이 아니라 중립면의 진하기와 선의 굵기로 나눈다: 머리글, 본문, 하단 순. */
+  --grid-heading-surface: color-mix(
+    in srgb,
+    var(--color-menu-selected-text) 10%,
+    var(--color-surface)
+  );
+  --grid-heading-hover: color-mix(
+    in srgb,
+    var(--color-menu-selected-text) 17%,
+    var(--color-surface)
+  );
+  --grid-heading-text: var(--color-text);
+  --grid-heading-divider: var(--color-border-strong);
+  --grid-heading-rule: color-mix(
+    in srgb,
+    var(--color-menu-selected-text) 62%,
+    var(--color-surface)
+  );
+  --grid-footer-surface: color-mix(
+    in srgb,
+    var(--color-menu-selected-text) 4%,
+    var(--color-surface)
+  );
+  --grid-font-size: var(--font-size-base);
+  --grid-body-muted: color-mix(
+    in srgb,
+    var(--color-text) 68%,
+    var(--color-surface)
+  );
+  --grid-rule: var(--color-border);
+  --grid-alternate: var(--color-surface);
+  --grid-hover: color-mix(
+    in srgb,
+    var(--color-menu-selected-text) 5%,
+    var(--color-surface)
+  );
+  --grid-selection: color-mix(
+    in srgb,
+    var(--color-action) 12%,
+    var(--color-surface)
+  );
+  --grid-selection-line: var(--color-action);
+  --grid-identity-fill: color-mix(
+    in srgb,
+    var(--color-action) 8%,
+    var(--color-surface)
+  );
+  --grid-identity-text: color-mix(
+    in srgb,
+    var(--color-action) 54%,
+    var(--color-text)
+  );
+  --grid-status-radius: 12px;
+}

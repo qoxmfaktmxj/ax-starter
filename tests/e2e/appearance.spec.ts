@@ -21,7 +21,12 @@ test("appearance choices update the grid without losing selection and survive na
   await settings.click();
   const dialog = page.getByRole("dialog", { name: "화면 설정" });
   const surfaces = new Set<string>();
+  const headers = new Set<string>();
   const query = page.locator('#employee-query button[type="submit"]');
+  // 전환 중간색이 아니라 적용된 색을 비교한다.
+  await page.addStyleTag({
+    content: "*, *::before, *::after { transition-property: none !important }",
+  });
   for (const [brand, mode, brandColor] of [
     ["이수 골드", "라이트", "rgb(180, 152, 90)"],
     ["블랙", "라이트", "rgb(0, 0, 0)"],
@@ -46,7 +51,8 @@ test("appearance choices update the grid without losing selection and survive na
         ).backgroundColor,
       };
     });
-    expect(colors.header).toBe(brandColor);
+    expect(colors.header).not.toBe(brandColor);
+    headers.add(colors.header);
     if (brand === "이수 블루") {
       await expectBlueButton(query);
     } else {
@@ -68,6 +74,8 @@ test("appearance choices update the grid without losing selection and survive na
       ).toBeGreaterThanOrEqual(4.5);
     }
   }
+  // 표 머리글은 브랜드가 아니라 명암에 따라서만 바뀐다.
+  expect(headers.size).toBe(2);
   expect(surfaces.size).toBe(2);
   await page.keyboard.press("Escape");
   await expect(settings).toBeFocused();

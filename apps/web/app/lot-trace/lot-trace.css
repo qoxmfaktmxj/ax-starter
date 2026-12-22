@@ -61,3 +61,8 @@
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }
 }
+
+/* 필터와 표 머리글이 맞닿지 않게 한다. */
+.lotWorkspace .workspaceTablePanel > .lotFilters {
+  padding-bottom: var(--space-3);
+}

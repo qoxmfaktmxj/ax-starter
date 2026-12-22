@@ -363,10 +363,6 @@
   padding: 7px 12px;
   column-gap: 12px;
 }
-.employeeListHeader h2 {
-  font-size: 18px;
-  line-height: 1.3;
-}
 .employeeListHeader .resultCount {
   background: none;
   color: var(--grid-body-muted);

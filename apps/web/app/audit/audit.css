@@ -28,18 +28,12 @@
 }
 
 .auditTable th {
-  height: var(--grid-header-height);
-  background: var(--color-surface-subtle);
-  color: var(--color-text-on-subtle);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
   white-space: nowrap;
 }
 
 .auditTable td {
   height: var(--grid-row-height);
   color: var(--color-text);
-  font-size: var(--font-size-sm);
 }
 
 .auditTable tbody td:not(:nth-child(4)) {

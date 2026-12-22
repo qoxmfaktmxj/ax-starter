@@ -1,3 +1,4 @@
+import { expectGridHeading } from "./grid-heading";
 import { openSettings } from "./workspace-navigation";
 import { expect, test } from "@playwright/test";
 import { signInWithPassword } from "./login";
@@ -53,8 +54,7 @@ test("감사 기록에서 공통 메뉴로 이동하고 좁은 화면에서는 �
     table.getByRole("cell", { name: "employee.batch" }),
   ).toBeVisible();
   const header = table.getByRole("columnheader", { name: "작업" });
-  await expect(header).toHaveCSS("background-color", "rgb(0, 143, 212)");
-  await expect(header).toHaveCSS("color", "rgb(0, 0, 0)");
+  await expectGridHeading(header);
   await expect(table.locator("thead tr")).toHaveCSS("height", "32px");
   await expect(table.locator("tbody tr")).toHaveCSS("height", "28px");
   await openSettings(page);

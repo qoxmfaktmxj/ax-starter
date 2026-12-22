@@ -1,5 +1,6 @@
 .assetWorkspace {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   min-width: 0;
 }
@@ -37,6 +38,11 @@
   text-align: start;
   border-bottom: 1px solid var(--color-border);
   padding: 8px 12px;
+}
+/* 취득가액, 장부가액, 상각 회차 */
+.assetTable :is(th, td):nth-child(n + 4):nth-child(-n + 6) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
 }
 .assetLink {
   color: var(--color-link);

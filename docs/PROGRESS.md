@@ -2,6 +2,18 @@
 
 기준일: 2026-09-24. 상태: 계획의 로컬 가상 데이터 MVP P0 기능과 제한된 검증 완료. P1과 실제 운영 연결은 아래에 별도로 남긴다. 이 기록은 실행한 명령과 결과를 기준으로 한다.
 
+## 2026-12-22 표 디자인 통일
+
+성공 기준은 DataGrid와 일반 table의 머리글, 본문, 하단, 선택 행이 모든 업무 화면에서 같은 토큰을 쓰고, 표의 구역이 브랜드 색 없이 구분되며, 기존 화면 동작이 유지되는 것이다.
+
+- 수정 전 29개 화면을 측정했다. 머리글 글자 10.5, 13, 14px과 본문 12.25, 14px가 섞여 있었고, 줄무늬와 마우스를 올린 행, 선택 행의 색이 같았다. 인사 기준 화면은 공통 표를 쓰지 않아 테두리가 겹치고 페이지 이동이 없었다.
+- 머리글은 중립면과 진한 아래 선, 하단은 더 옅은 중립면, 열은 세로선으로 나눈다. 브랜드 강조색은 선택 행의 배경과 왼쪽 선에만 쓴다. 토큰은 `packages/ui/semantic.css`로 모았고 기준은 [DESIGN.md](../DESIGN.md)의 표 구역 기준에 적었다. Carbon, Ant Design, AG Grid, SAP Horizon, Atlassian의 표 지침을 참고했다.
+- 인사 기준/발령과 설비보전은 공통 `Table`을 쓴다. 재무, 고정자산, 감사, 급여, 사원관리의 화면별 표 재정의를 지웠다. 고정자산의 390px 넘침과 로트 추적의 검색 조건과 머리글이 맞닿던 간격을 고쳤다.
+- Rust 도구 환경의 `pnpm check`와 `pnpm storybook:build`가 통과했다. `npx vitest run tests/unit --exclude '.claude/**'`는 18개 파일 134건이 통과했다. 제외 옵션 없이 실행한 `pnpm test`는 145개 파일 1,081건 중 9건이 실패했다. 실패한 파일은 모두 `.claude/worktrees`에 남은 예전 사본의 lock-inventory.test.ts이고, 이 저장소의 18개 파일에서는 실패가 없다.
+- `pwsh -File output/grid-261222/regress.ps1`의 독립 스택 4개에서 `pnpm exec playwright test` 173건 중 171건 통과, 1건 건너뜀, 1건 실패였다. 실패한 appearance.spec.ts는 라이트에서 다크로 바뀌는 중간색을 머리글 색으로 읽었다. 시험에서 전환을 끄고 `appearance.spec.ts --repeat-each=3` 6건이 통과했다. 회귀 뒤에 바꾼 로트 추적 간격은 `lot-trace` 1건으로 다시 확인했다. [브라우저 1](../output/grid-261222/e2e-1.log), [브라우저 2](../output/grid-261222/e2e-2.log), [브라우저 3](../output/grid-261222/e2e-3.log), [브라우저 4](../output/grid-261222/e2e-4.log), [재검사](../output/grid-261222/appearance.log)
+- 이수 블루 라이트/다크, 골드 라이트(기본 밀도), 그린 다크, 블랙 다크와 390px 화면을 캡처했다. [사원관리](../output/grid-261222/shots/after/employees-isu.light.compact.png), [인사 기준](../output/grid-261222/shots/after/hr-register-isu.light.compact.png), [다크](../output/grid-261222/shots/looks/finance-isu.dark.compact.png)
+- 전용 컨테이너, 네트워크, 볼륨, 이미지는 0개다. 휴가, 급여, 조직 기준관리처럼 시험 데이터가 없는 화면의 표는 눈으로 확인하지 못했다. `pnpm test:api`, Rust 단위 시험, Devices 단계, P1, 실기기는 실행하지 않았다.
+
 ## 2026-12-22 보안 점검과 수정
 
 성공 기준은 인증, 업무 권한, 브라우저와 데스크톱, 배포 설정을 점검해 확인된 문제를 고치고, 로그인과 퇴직, 설정 규칙은 수정 전에 실패하는 시험으로, 프록시는 실제 Caddy로 확인하는 것이다.

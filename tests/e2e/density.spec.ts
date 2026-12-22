@@ -1,3 +1,4 @@
+import { expectGridHeading } from "./grid-heading";
 import { openSettings, closeSettings } from "./workspace-navigation";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { signInToEmployees } from "./login";
@@ -116,10 +117,7 @@ for (const theme of ["isu-green", "isu"]) {
         "height",
         "32px",
       );
-      await expect(page.getByRole("columnheader", { name: "월급" })).toHaveCSS(
-        "color",
-        "rgb(0, 0, 0)",
-      );
+      await expectGridHeading(page.getByRole("columnheader", { name: "월급" }));
       console.log(
         `${theme}/${mode} 1440x900 보통 ${regular}행, 촘촘하게 ${compact}행`,
       );
