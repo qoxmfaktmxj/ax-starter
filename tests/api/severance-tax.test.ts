@@ -13,7 +13,7 @@ import {
   severanceReused,
   type User,
 } from "./fixtures/retirement";
-import { documentNumber } from "../../packages/core/document-number";
+import { documentNumber } from "./document-number";
 
 const f = new RetireFixture("APISVT");
 const settled = randomUUID(),

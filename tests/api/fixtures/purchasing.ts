@@ -7,7 +7,7 @@ import {
   purchaseSave,
 } from "../../../packages/contracts/purchasing";
 import { submitCommand } from "../../../packages/contracts/approvals";
-import { documentNumber } from "../../../packages/core/document-number";
+import { documentNumber } from "../document-number";
 import { api, type Client, db } from "../harness";
 import {
   checkedApproval,

@@ -10,7 +10,7 @@ use serde_json::{Value, json};
 fn contribution_months_caps_and_precision_match_ts() {
     let data: Value = serde_json::from_str(include_str!("fixtures/social-insurance.json")).unwrap();
     let estimates = data["estimates"].as_array().unwrap();
-    assert_eq!(estimates.len(), 53);
+    assert_eq!(estimates.len(), 79);
     for case in estimates {
         let input = SocialInsuranceEstimateInput::deserialize(&case["input"]).unwrap();
         let result = calculate_social_insurance_estimate(&input).unwrap();

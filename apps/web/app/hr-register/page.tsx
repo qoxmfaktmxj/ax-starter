@@ -20,13 +20,12 @@ import {
   GridPanel,
   SearchPanel,
   TextField,
-  WorkspaceShell,
 } from "@/packages/ui/workspace/Workspace";
 import { clientUuid } from "../clientUuid";
-import { availableShortcuts, groupwareMenu } from "../home/navigation";
+import { AccountStatus, UserShell } from "../UserShell";
 import { leaveWorkspace } from "../leaveWorkspace";
 import { useDiscardGuard } from "../useDiscardGuard";
-import { scopeLabel, useWorkspaceUser } from "../useWorkspaceUser";
+import { useWorkspaceUser } from "../useWorkspaceUser";
 import "./hr-register.css";
 
 const basisLabels = { GRADE: "직급", POSITION: "직책", REASON: "발령 사유" };
@@ -257,25 +256,16 @@ export default function HrRegisterPage() {
   }
 
   const busy = loading || saving || guard.leaving;
-  if (!me)
-    return (
-      <p role={authError ? "alert" : "status"}>
-        {t(authError || "업무 계정을 확인하고 있습니다.")}
-      </p>
-    );
+  if (!me) return <AccountStatus error={authError} />;
 
   return (
-    <WorkspaceShell
-      scopeLabel={scopeLabel(me.dataScope)}
-      onHome={() => guard.navigate("/")}
+    <UserShell
+      me={me}
+      currentHref="/hr-register"
       onSignOut={guard.signOut}
       onNavigate={(href) => {
         if (href !== "/hr-register") guard.navigate(href);
       }}
-      menu={groupwareMenu(
-        availableShortcuts(me.permissions, me),
-        "/hr-register",
-      )}
     >
       <section className="workspaceMain hrRegister">
         <header className="workspaceHeader">
@@ -594,6 +584,6 @@ export default function HrRegisterPage() {
         )}
       </section>
       {guard.dialog}
-    </WorkspaceShell>
+    </UserShell>
   );
 }

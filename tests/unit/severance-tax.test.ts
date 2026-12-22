@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import vectors from "../../crates/rules/tests/fixtures/severance-tax.json";
 import {
   basicIncomeTax,
   calculateSeveranceTax,
@@ -277,5 +278,11 @@ describe("퇴직소득세 산정", () => {
         ],
       }).issues.map(({ code }) => code),
     ).toEqual(["SERVICE_EXCLUSION"]);
+  });
+});
+
+describe("서버 계산과의 일치", () => {
+  it.each(vectors.cases)("Rust 벡터와 같은 결과를 낸다: %#", (row) => {
+    expect(calculateSeveranceTax(row.input)).toEqual(row.result);
   });
 });

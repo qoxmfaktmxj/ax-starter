@@ -8,7 +8,7 @@ import {
   withholdingRate,
 } from "../../packages/contracts/payroll-tax-profiles";
 import { withholdingQuery } from "../../packages/contracts/payroll-withholding";
-import { documentNumber } from "../../packages/core/document-number";
+import { documentNumber } from "./document-number";
 import { api, type Client, db, expectUpstream, RawBody } from "./harness";
 import {
   seedKnownSalaryProfiles,

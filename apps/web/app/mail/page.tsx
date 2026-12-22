@@ -5,14 +5,10 @@ import {
 } from "@/packages/ui/i18n/LanguageProvider";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { availableShortcuts, groupwareMenu } from "../home/navigation";
+import { UserShell } from "../UserShell";
 import { useDiscardGuard } from "../useDiscardGuard";
 import { leaveWorkspace } from "../leaveWorkspace";
-import {
-  ActionButton,
-  TextField,
-  WorkspaceShell,
-} from "@/packages/ui/workspace/Workspace";
+import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
 import { WorkspaceIcon } from "@/packages/ui/workspace/WorkspaceIcon";
 import type {
   Delivery,
@@ -200,12 +196,12 @@ export default function Mail() {
       </main>
     );
   return (
-    <WorkspaceShell
-      scopeLabel="내 메일함"
+    <UserShell
+      me={me}
+      currentHref="/mail"
+      scope="내 메일함"
       onNavigate={guard.navigate}
-      onHome={() => guard.navigate("/")}
       onSignOut={guard.signOut}
-      menu={groupwareMenu(availableShortcuts(me.permissions, me), "/mail")}
     >
       <section className="workspaceMain mailWorkspace">
         <header className="workspaceHeader">
@@ -410,6 +406,6 @@ export default function Mail() {
         </div>
         {guard.dialog}
       </section>
-    </WorkspaceShell>
+    </UserShell>
   );
 }

@@ -29,7 +29,7 @@
 | `apps/web` | 업무 화면 컴포넌트(`app/<경로>/page.tsx`)와 정적 파일. Next 앱은 Task 10.4에서 지웠고 포털이 이 화면을 지연 로딩한다. |
 | `apps/desktop` | Tauri 2 Windows 셸. 포털을 WebView2로 열고 SSO, 알림, 창 복원을 담당 |
 | `packages/contracts` | 화면과 서버가 공유하는 업무 계약(Zod) |
-| `packages/core` | 순수 계산과 권한 규칙(세금, 연차, 근무제 등) |
+| `packages/core` | 화면이 쓰는 권한 정책, 날짜 계산, 퇴직소득세 미리보기. 서버 계산 규칙은 `crates/rules`에 있다. |
 | `packages/ui`, `packages/grid` | 공통 업무 UI와 토큰, 자체 DataGrid(AG Grid Community 어댑터) |
 | `packages/api-client` | Rust 서버 OpenAPI에서 생성한 클라이언트 |
 | `crates/server` | `ax-server`(serve, migrate, seed, openapi). /api 전체 라우터와 OpenAPI 명세 |
@@ -51,10 +51,10 @@
 
 | 규칙 | 위치 |
 | --- | --- |
-| 문서 번호 접두어와 자릿수(`documentNumber`) | [packages/core/document-number.ts](packages/core/document-number.ts) |
+| 문서 번호 접두어와 자릿수(`document_number`) | [crates/kernel/src/rules.rs](crates/kernel/src/rules.rs) |
 | 업무 시간대, 날짜, UTC 오프셋(`businessTimeZone`, `businessDate`) | [packages/core/time-zone.ts](packages/core/time-zone.ts) |
-| 검색어 LIKE 패턴 이스케이프(`likeContains`) | [packages/core/search.ts](packages/core/search.ts) |
-| 스프레드시트 수식 주입 방지(`spreadsheetText`) | [packages/core/spreadsheet.ts](packages/core/spreadsheet.ts) |
+| 검색어 LIKE 패턴 이스케이프(`like_contains`) | [crates/kernel/src/rules.rs](crates/kernel/src/rules.rs) |
+| 스프레드시트 수식 주입 방지(`spreadsheet_text`) | [crates/kernel/src/rules.rs](crates/kernel/src/rules.rs) |
 | 업무 오류 422/409/404/403(`invalid`, `conflict`, `not_found`, `forbidden`) | [crates/kernel/src/error.rs](crates/kernel/src/error.rs) |
 | 실행 프로필과 공개 주소(`is_fixture`, `APP_ORIGIN`) | [crates/kernel/src/config.rs](crates/kernel/src/config.rs) |
 

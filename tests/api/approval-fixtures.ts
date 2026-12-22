@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { expect } from "vitest";
 import { submitCommand } from "../../packages/contracts/approvals";
-import { documentNumber } from "../../packages/core/document-number";
+import { documentNumber } from "./document-number";
 import { api, type Client, db, expectUpstream } from "./harness";
 
 export const applicantId = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";

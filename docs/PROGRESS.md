@@ -2,6 +2,17 @@
 
 기준일: 2026-09-24. 상태: 계획의 로컬 가상 데이터 MVP P0 기능과 제한된 검증 완료. P1과 실제 운영 연결은 아래에 별도로 남긴다. 이 기록은 실행한 명령과 결과를 기준으로 한다.
 
+## 2026-12-22 TS 규칙 정리와 화면 셸 통일
+
+성공 기준은 Rust로 옮긴 뒤 화면이 쓰지 않는 TS 업무 규칙을 지우면서 검사 사례를 잃지 않고, 업무 화면의 메뉴와 조회 범위 조립을 한 곳으로 모으면서 이동 보호, 권한 안내, 문구를 유지하는 것이다.
+
+- `packages/core`에서 서버 전용 규칙 13개와 벡터 생성기 4개를 지웠다. 단위 시험 7개 파일은 Rust 시험과 중복되어 지웠고 계약 검사는 남겼다. `document-number.ts`는 API 시험만 쓰므로 `tests/api`로 옮겼다. 지우기 전에 TS 단위 시험의 입력을 Rust 벡터와 대조해 빠진 42건(연차 15, 사회보험 26, 퇴직금 1)을 벡터에 추가했다. 벡터는 이제 고정값이다.
+- 화면이 쓰는 `severance-tax.ts`는 유지하고 Rust 벡터 15건과 계산이 일치하는지 단위 시험으로 확인한다. 공휴일 연도 목록도 Rust 벡터의 연도와 대조한다.
+- 업무 화면 13개와 `PageShell`이 [UserShell](../apps/web/app/UserShell.tsx)로 메뉴와 조회 범위를 채운다. 이탈 보호와 본문은 화면별 구현을 유지했다. 홈, 디자인 시스템, 채팅은 대상이 아니다. 화면 간 import 위반이 12건 줄어 컨벤션 기준선을 49건에서 37건으로 낮췄다.
+- `pnpm typecheck`, `pnpm lint`, `pnpm architecture`(소스 260개), `pnpm format:check`, `pnpm api:check`(129개 경로 누락 0건), `pnpm build`가 통과했다. Rust 도구 환경에서 `pnpm check:rust`와 `cargo test -p ax-rules --locked`가 통과했다. 기존 SQLx 미사용 가능 쿼리 경고는 남아 있다. `npx vitest run tests/unit --exclude '.claude/**'`는 18개 파일 134건이 통과했다.
+- `pwsh -File output/refactor-261222/regress.ps1`로 `test-clients.ps1` Web 단계와 같은 Compose 구성을 독립 스택 3개로 나눠 실행했다. `pnpm test:api` 68개 파일 904건, `pnpm exec playwright test --shard=1/2` 89건, `--shard=2/2` 82건이 통과했다. 실패 0건, 기본 설정대로 session-handoff.spec.ts 1건을 건너뛰었다. [API](../output/refactor-261222/api.log), [브라우저 1](../output/refactor-261222/e2e-1.log), [브라우저 2](../output/refactor-261222/e2e-2.log)
+- 전용 프로젝트 `ax-shell-{api,e1,e2}-261222-db753e`의 컨테이너, 네트워크, 볼륨, 이미지는 각각 0개다. Devices 단계(Windows, PWA), P1, 실기기는 검사하지 않았다.
+
 ## 2026-12-21 포털 UI 통합 검증
 
 성공 기준은 이번 변경에 대해 정적 검사, 포털과 Storybook 빌드, 단위, API, 웹과 클라이언트 회귀를 확인하고 현재 작업 브랜치의 변경만 원격에 반영하는 것이다. 기존 인수인계 파일과 다른 작업 트리는 제외한다.

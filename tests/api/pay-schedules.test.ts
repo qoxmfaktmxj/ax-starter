@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { z } from "zod";
 import {
@@ -7,13 +8,24 @@ import {
   scheduleMonth,
 } from "../../packages/contracts/pay-schedule";
 import { withholdingQuery } from "../../packages/contracts/payroll-withholding";
-import { socialInsuranceEstimateInput } from "../../packages/contracts/social-insurance";
-import { calculateSocialInsuranceEstimate } from "../../packages/core/social-insurance";
+import {
+  socialInsuranceEstimateInput,
+  type SocialInsuranceEstimateInput,
+} from "../../packages/contracts/social-insurance";
+import insuranceVectors from "../../crates/rules/tests/fixtures/social-insurance.json";
 import { shiftDay } from "../../packages/core/day-work";
 import { api, type Client, db, expectUpstream, RawBody } from "./harness";
 import { denied, invalid, missing, payrollUser } from "./fixtures/payroll";
 
 const schedules = "/api/payroll/schedules";
+// 기대값은 Rust 규칙 시험과 같은 벡터에서 찾는다.
+const estimateOf = (input: SocialInsuranceEstimateInput) => {
+  const found = insuranceVectors.estimates.find((row) =>
+    isDeepStrictEqual(row.input, input),
+  );
+  if (!found) throw new Error("벡터에 없는 입력: " + JSON.stringify(input));
+  return found.output;
+};
 const withholding = "/api/payroll/withholding";
 const insurance = "/api/payroll/insurance-estimate";
 const hrId = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
@@ -463,7 +475,7 @@ it("사회보험은 각 보험의 기준액, 제외 여부, 요율과 상하한 
           : base.pensionMonthlyIncome,
     });
     const result = await request(hr, insurance, input);
-    expect(result).toEqual(calculateSocialInsuranceEstimate(input));
+    expect(result).toEqual(estimateOf(input));
     if (month === "2026-10")
       expect(result).toMatchObject({ longTermCare: "23620" });
     if (month === "2026-11")
@@ -481,5 +493,5 @@ it("사회보험은 각 보험의 기준액, 제외 여부, 요율과 상하한 
   };
   await expect(
     request(hr, insurance, { ...excluded, extra: true }),
-  ).resolves.toEqual(calculateSocialInsuranceEstimate(excluded));
+  ).resolves.toEqual(estimateOf(excluded));
 });

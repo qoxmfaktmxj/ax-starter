@@ -5,10 +5,7 @@ import {
 } from "@/packages/ui/i18n/LanguageProvider";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  ActionButton,
-  WorkspaceShell,
-} from "@/packages/ui/workspace/Workspace";
+import { ActionButton } from "@/packages/ui/workspace/Workspace";
 import {
   statusNames,
   type ApprovalBox,
@@ -21,8 +18,8 @@ import type {
   PurchaseApprovalDetail,
 } from "@/packages/contracts/purchasing";
 import type { EducationApprovalDetail } from "@/packages/contracts/education-requests";
-import { scopeLabel, useWorkspaceUser } from "../useWorkspaceUser";
-import { availableShortcuts, groupwareMenu } from "../home/navigation";
+import { UserShell } from "../UserShell";
+import { useWorkspaceUser } from "../useWorkspaceUser";
 import { useDiscardGuard } from "../useDiscardGuard";
 import { leaveWorkspace } from "../leaveWorkspace";
 import { postJson, RequestFailure, useRemote } from "@/packages/ui/request";
@@ -244,15 +241,11 @@ export default function ApprovalsPage() {
     );
   const doc = detail.data;
   return (
-    <WorkspaceShell
-      scopeLabel={scopeLabel(me.dataScope)}
-      onHome={() => guard.navigate("/")}
+    <UserShell
+      me={me}
+      currentHref={"/approvals?box=" + (box === "mine" ? "mine" : "pending")}
       onSignOut={guard.signOut}
       onNavigate={guard.navigate}
-      menu={groupwareMenu(
-        availableShortcuts(me.permissions, me),
-        "/approvals?box=" + (box === "mine" ? "mine" : "pending"),
-      )}
     >
       <section className="workspaceMain inboxWorkspace">
         <header className="workspaceHeader">
@@ -595,6 +588,6 @@ export default function ApprovalsPage() {
         )}
         {guard.dialog}
       </section>
-    </WorkspaceShell>
+    </UserShell>
   );
 }

@@ -10,7 +10,6 @@ import {
 } from "../../packages/contracts/leave-accrual-workspace";
 import { businessDate } from "../../packages/core/time-zone";
 import { shiftDay } from "../../packages/core/day-work";
-import { deriveLeaveAccrualWindow } from "../../packages/core/leave-accrual";
 import { api, type Client, db, RawBody } from "./harness";
 import {
   assertLeaveKeysFree,
@@ -56,7 +55,17 @@ const year = Number(validFrom.slice(0, 4));
 const hire = new Date(grantDate);
 hire.setUTCMonth(hire.getUTCMonth() - 1);
 const hireDate = hire.toISOString().slice(0, 10);
-const window = deriveLeaveAccrualWindow(hireDate, "FIRST_YEAR_MONTHLY", 1)!;
+// 첫 월차: 입사일부터 한 달을 평가하고 입사 1년이 되는 날의 전날까지 쓴다.
+const periodEnd = shiftDay(validFrom, -1);
+const window = {
+  periodStart: hireDate,
+  periodEnd,
+  validThrough: shiftDay(
+    Number(hireDate.slice(0, 4)) + 1 + hireDate.slice(4),
+    -1,
+  ),
+  assessmentMonths: [{ periodStart: hireDate, periodEnd }],
+};
 
 const selectionQuery = (id: string, policyId: string) =>
   new URLSearchParams({

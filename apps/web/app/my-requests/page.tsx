@@ -16,16 +16,15 @@ import {
   ActionButton,
   SearchPanel,
   TextField,
-  WorkspaceShell,
 } from "@/packages/ui/workspace/Workspace";
-import { availableShortcuts, groupwareMenu } from "../home/navigation";
+import { UserShell } from "../UserShell";
 import {
   useLeaveWarning,
   leaveWorkspace,
   signOutWorkspace,
 } from "../leaveWorkspace";
 import { clientUuid } from "../clientUuid";
-import { scopeLabel, useWorkspaceUser } from "../useWorkspaceUser";
+import { useWorkspaceUser } from "../useWorkspaceUser";
 import { EducationDraftForm } from "./EducationDraftForm";
 import "@/packages/ui/workspace/panels.css";
 
@@ -434,14 +433,10 @@ export default function MyRequestsPage() {
     ? `${applicant.name} (${applicant.employeeNo})`
     : (inbox?.applicant.account ?? "");
   return (
-    <WorkspaceShell
-      scopeLabel={scopeLabel(me.dataScope)}
-      onHome={() => navigate("/")}
+    <UserShell
+      me={me}
+      currentHref="/my-requests"
       onSignOut={() => navigate("logout")}
-      menu={groupwareMenu(
-        availableShortcuts(me.permissions, me),
-        "/my-requests",
-      )}
       onNavigate={(href) => navigate(href === "/my-requests" ? "list" : href)}
     >
       <section
@@ -704,6 +699,6 @@ export default function MyRequestsPage() {
           if (intent) void save(intent);
         }}
       />
-    </WorkspaceShell>
+    </UserShell>
   );
 }

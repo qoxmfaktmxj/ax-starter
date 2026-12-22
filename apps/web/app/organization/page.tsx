@@ -7,16 +7,13 @@ import type {
   OrganizationOverview,
   OrganizationManagement,
 } from "@/packages/contracts/organization";
-import {
-  WorkspaceShell,
-  ActionButton,
-} from "@/packages/ui/workspace/Workspace";
-import { availableShortcuts, groupwareMenu } from "../home/navigation";
+import { ActionButton } from "@/packages/ui/workspace/Workspace";
+import { UserShell } from "../UserShell";
 import { leaveWorkspace } from "../leaveWorkspace";
 import { useDiscardGuard } from "../useDiscardGuard";
 
 import { clientUuid } from "../clientUuid";
-import { useWorkspaceUser, scopeLabel } from "../useWorkspaceUser";
+import { useWorkspaceUser } from "../useWorkspaceUser";
 import "./organization.css";
 
 type BindingKind = "account" | "manager";
@@ -455,9 +452,9 @@ export default function OrganizationPage() {
     </p>
   );
   return (
-    <WorkspaceShell
-      scopeLabel={scopeLabel(me.dataScope)}
-      onHome={() => guard.navigate("/")}
+    <UserShell
+      me={me}
+      currentHref="/organization"
       onSignOut={guard.signOut}
       onNavigate={(href) => {
         if (href === "/organization")
@@ -467,10 +464,6 @@ export default function OrganizationPage() {
           });
         else guard.navigate(href);
       }}
-      menu={groupwareMenu(
-        availableShortcuts(me.permissions, me),
-        "/organization",
-      )}
     >
       <section className="workspaceMain orgWorkspace">
         <header className="workspaceHeader">
@@ -549,6 +542,6 @@ export default function OrganizationPage() {
         )}
         {guard.dialog}
       </section>
-    </WorkspaceShell>
+    </UserShell>
   );
 }

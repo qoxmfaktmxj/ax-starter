@@ -2438,6 +2438,1202 @@
      }
     }
    }
+  },
+  {
+   "input": {
+    "month": "2025-06",
+    "pensionMonthlyIncome": "170123",
+    "healthMonthlyRemuneration": null,
+    "employmentMonthlyRemuneration": null
+   },
+   "output": {
+    "month": "2025-06",
+    "nationalPension": "17550",
+    "healthInsurance": "0",
+    "longTermCare": "0",
+    "employmentInsurance": "0",
+    "total": "17550",
+    "basis": {
+     "pensionStandardMonthlyIncome": "390000",
+     "healthMonthlyRemuneration": null,
+     "employmentMonthlyRemuneration": null
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.5",
+      "rateFrom": "2025-01",
+      "limitsFrom": "2024-07",
+      "minimumMonthlyIncome": "390000",
+      "maximumMonthlyIncome": "6170000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.545",
+      "effectiveFrom": "2025-01",
+      "minimumTotalPremium": "19780",
+      "maximumTotalPremium": "9008340"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9182",
+      "effectiveFrom": "2025-01",
+      "ratioNumerator": "9182",
+      "ratioDenominator": "70900"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "month": "2025-06",
+    "pensionMonthlyIncome": "1000000000",
+    "healthMonthlyRemuneration": null,
+    "employmentMonthlyRemuneration": null
+   },
+   "output": {
+    "month": "2025-06",
+    "nationalPension": "277650",
+    "healthInsurance": "0",
+    "longTermCare": "0",
+    "employmentInsurance": "0",
+    "total": "277650",
+    "basis": {
+     "pensionStandardMonthlyIncome": "6170000",
+     "healthMonthlyRemuneration": null,
+     "employmentMonthlyRemuneration": null
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.5",
+      "rateFrom": "2025-01",
+      "limitsFrom": "2024-07",
+      "minimumMonthlyIncome": "390000",
+      "maximumMonthlyIncome": "6170000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.545",
+      "effectiveFrom": "2025-01",
+      "minimumTotalPremium": "19780",
+      "maximumTotalPremium": "9008340"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9182",
+      "effectiveFrom": "2025-01",
+      "ratioNumerator": "9182",
+      "ratioDenominator": "70900"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "month": "2025-07",
+    "pensionMonthlyIncome": "170123",
+    "healthMonthlyRemuneration": null,
+    "employmentMonthlyRemuneration": null
+   },
+   "output": {
+    "month": "2025-07",
+    "nationalPension": "18000",
+    "healthInsurance": "0",
+    "longTermCare": "0",
+    "employmentInsurance": "0",
+    "total": "18000",
+    "basis": {
+     "pensionStandardMonthlyIncome": "400000",
+     "healthMonthlyRemuneration": null,
+     "employmentMonthlyRemuneration": null
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.5",
+      "rateFrom": "2025-01",
+      "limitsFrom": "2025-07",
+      "minimumMonthlyIncome": "400000",
+      "maximumMonthlyIncome": "6370000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.545",
+      "effectiveFrom": "2025-01",
+      "minimumTotalPremium": "19780",
+      "maximumTotalPremium": "9008340"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9182",
+      "effectiveFrom": "2025-01",
+      "ratioNumerator": "9182",
+      "ratioDenominator": "70900"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "month": "2025-07",
+    "pensionMonthlyIncome": "1000000000",
+    "healthMonthlyRemuneration": null,
+    "employmentMonthlyRemuneration": null
+   },
+   "output": {
+    "month": "2025-07",
+    "nationalPension": "286650",
+    "healthInsurance": "0",
+    "longTermCare": "0",
+    "employmentInsurance": "0",
+    "total": "286650",
+    "basis": {
+     "pensionStandardMonthlyIncome": "6370000",
+     "healthMonthlyRemuneration": null,
+     "employmentMonthlyRemuneration": null
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.5",
+      "rateFrom": "2025-01",
+      "limitsFrom": "2025-07",
+      "minimumMonthlyIncome": "400000",
+      "maximumMonthlyIncome": "6370000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.545",
+      "effectiveFrom": "2025-01",
+      "minimumTotalPremium": "19780",
+      "maximumTotalPremium": "9008340"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9182",
+      "effectiveFrom": "2025-01",
+      "ratioNumerator": "9182",
+      "ratioDenominator": "70900"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "month": "2026-06",
+    "pensionMonthlyIncome": "170123",
+    "healthMonthlyRemuneration": null,
+    "employmentMonthlyRemuneration": null
+   },
+   "output": {
+    "month": "2026-06",
+    "nationalPension": "19000",
+    "healthInsurance": "0",
+    "longTermCare": "0",
+    "employmentInsurance": "0",
+    "total": "19000",
+    "basis": {
+     "pensionStandardMonthlyIncome": "400000",
+     "healthMonthlyRemuneration": null,
+     "employmentMonthlyRemuneration": null
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.75",
+      "rateFrom": "2026-01",
+      "limitsFrom": "2025-07",
+      "minimumMonthlyIncome": "400000",
+      "maximumMonthlyIncome": "6370000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.595",
+      "effectiveFrom": "2026-01",
+      "minimumTotalPremium": "20160",
+      "maximumTotalPremium": "9183480"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9448",
+      "effectiveFrom": "2026-01",
+      "ratioNumerator": "9448",
+      "ratioDenominator": "71900"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "month": "2026-06",
+    "pensionMonthlyIncome": "1000000000",
+    "healthMonthlyRemuneration": null,
+    "employmentMonthlyRemuneration": null
+   },
+   "output": {
+    "month": "2026-06",
+    "nationalPension": "302570",
+    "healthInsurance": "0",
+    "longTermCare": "0",
+    "employmentInsurance": "0",
+    "total": "302570",
+    "basis": {
+     "pensionStandardMonthlyIncome": "6370000",
+     "healthMonthlyRemuneration": null,
+     "employmentMonthlyRemuneration": null
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.75",
+      "rateFrom": "2026-01",
+      "limitsFrom": "2025-07",
+      "minimumMonthlyIncome": "400000",
+      "maximumMonthlyIncome": "6370000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.595",
+      "effectiveFrom": "2026-01",
+      "minimumTotalPremium": "20160",
+      "maximumTotalPremium": "9183480"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9448",
+      "effectiveFrom": "2026-01",
+      "ratioNumerator": "9448",
+      "ratioDenominator": "71900"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "month": "2026-07",
+    "pensionMonthlyIncome": "170123",
+    "healthMonthlyRemuneration": null,
+    "employmentMonthlyRemuneration": null
+   },
+   "output": {
+    "month": "2026-07",
+    "nationalPension": "19470",
+    "healthInsurance": "0",
+    "longTermCare": "0",
+    "employmentInsurance": "0",
+    "total": "19470",
+    "basis": {
+     "pensionStandardMonthlyIncome": "410000",
+     "healthMonthlyRemuneration": null,
+     "employmentMonthlyRemuneration": null
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.75",
+      "rateFrom": "2026-01",
+      "limitsFrom": "2026-07",
+      "minimumMonthlyIncome": "410000",
+      "maximumMonthlyIncome": "6590000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.595",
+      "effectiveFrom": "2026-01",
+      "minimumTotalPremium": "20160",
+      "maximumTotalPremium": "9183480"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9448",
+      "effectiveFrom": "2026-01",
+      "ratioNumerator": "9448",
+      "ratioDenominator": "71900"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "month": "2026-07",
+    "pensionMonthlyIncome": "1000000000",
+    "healthMonthlyRemuneration": null,
+    "employmentMonthlyRemuneration": null
+   },
+   "output": {
+    "month": "2026-07",
+    "nationalPension": "313020",
+    "healthInsurance": "0",
+    "longTermCare": "0",
+    "employmentInsurance": "0",
+    "total": "313020",
+    "basis": {
+     "pensionStandardMonthlyIncome": "6590000",
+     "healthMonthlyRemuneration": null,
+     "employmentMonthlyRemuneration": null
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.75",
+      "rateFrom": "2026-01",
+      "limitsFrom": "2026-07",
+      "minimumMonthlyIncome": "410000",
+      "maximumMonthlyIncome": "6590000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.595",
+      "effectiveFrom": "2026-01",
+      "minimumTotalPremium": "20160",
+      "maximumTotalPremium": "9183480"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9448",
+      "effectiveFrom": "2026-01",
+      "ratioNumerator": "9448",
+      "ratioDenominator": "71900"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "month": "2025-12",
+    "pensionMonthlyIncome": null,
+    "healthMonthlyRemuneration": "100000",
+    "employmentMonthlyRemuneration": null
+   },
+   "output": {
+    "month": "2025-12",
+    "nationalPension": "0",
+    "healthInsurance": "9890",
+    "longTermCare": "1280",
+    "employmentInsurance": "0",
+    "total": "11170",
+    "basis": {
+     "pensionStandardMonthlyIncome": null,
+     "healthMonthlyRemuneration": "100000",
+     "employmentMonthlyRemuneration": null
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.5",
+      "rateFrom": "2025-01",
+      "limitsFrom": "2025-07",
+      "minimumMonthlyIncome": "400000",
+      "maximumMonthlyIncome": "6370000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.545",
+      "effectiveFrom": "2025-01",
+      "minimumTotalPremium": "19780",
+      "maximumTotalPremium": "9008340"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9182",
+      "effectiveFrom": "2025-01",
+      "ratioNumerator": "9182",
+      "ratioDenominator": "70900"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "month": "2025-12",
+    "pensionMonthlyIncome": null,
+    "healthMonthlyRemuneration": "1000000000",
+    "employmentMonthlyRemuneration": null
+   },
+   "output": {
+    "month": "2025-12",
+    "nationalPension": "0",
+    "healthInsurance": "4504170",
+    "longTermCare": "583310",
+    "employmentInsurance": "0",
+    "total": "5087480",
+    "basis": {
+     "pensionStandardMonthlyIncome": null,
+     "healthMonthlyRemuneration": "1000000000",
+     "employmentMonthlyRemuneration": null
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.5",
+      "rateFrom": "2025-01",
+      "limitsFrom": "2025-07",
+      "minimumMonthlyIncome": "400000",
+      "maximumMonthlyIncome": "6370000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.545",
+      "effectiveFrom": "2025-01",
+      "minimumTotalPremium": "19780",
+      "maximumTotalPremium": "9008340"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9182",
+      "effectiveFrom": "2025-01",
+      "ratioNumerator": "9182",
+      "ratioDenominator": "70900"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "month": "2026-01",
+    "pensionMonthlyIncome": null,
+    "healthMonthlyRemuneration": "100000",
+    "employmentMonthlyRemuneration": null
+   },
+   "output": {
+    "month": "2026-01",
+    "nationalPension": "0",
+    "healthInsurance": "10080",
+    "longTermCare": "1320",
+    "employmentInsurance": "0",
+    "total": "11400",
+    "basis": {
+     "pensionStandardMonthlyIncome": null,
+     "healthMonthlyRemuneration": "100000",
+     "employmentMonthlyRemuneration": null
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.75",
+      "rateFrom": "2026-01",
+      "limitsFrom": "2025-07",
+      "minimumMonthlyIncome": "400000",
+      "maximumMonthlyIncome": "6370000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.595",
+      "effectiveFrom": "2026-01",
+      "minimumTotalPremium": "20160",
+      "maximumTotalPremium": "9183480"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9448",
+      "effectiveFrom": "2026-01",
+      "ratioNumerator": "9448",
+      "ratioDenominator": "71900"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "month": "2026-01",
+    "pensionMonthlyIncome": null,
+    "healthMonthlyRemuneration": "1000000000",
+    "employmentMonthlyRemuneration": null
+   },
+   "output": {
+    "month": "2026-01",
+    "nationalPension": "0",
+    "healthInsurance": "4591740",
+    "longTermCare": "603370",
+    "employmentInsurance": "0",
+    "total": "5195110",
+    "basis": {
+     "pensionStandardMonthlyIncome": null,
+     "healthMonthlyRemuneration": "1000000000",
+     "employmentMonthlyRemuneration": null
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.75",
+      "rateFrom": "2026-01",
+      "limitsFrom": "2025-07",
+      "minimumMonthlyIncome": "400000",
+      "maximumMonthlyIncome": "6370000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.595",
+      "effectiveFrom": "2026-01",
+      "minimumTotalPremium": "20160",
+      "maximumTotalPremium": "9183480"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9448",
+      "effectiveFrom": "2026-01",
+      "ratioNumerator": "9448",
+      "ratioDenominator": "71900"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "month": "2026-11",
+    "pensionMonthlyIncome": null,
+    "healthMonthlyRemuneration": "100000",
+    "employmentMonthlyRemuneration": null
+   },
+   "output": {
+    "month": "2026-11",
+    "nationalPension": "0",
+    "healthInsurance": "10080",
+    "longTermCare": "1320",
+    "employmentInsurance": "0",
+    "total": "11400",
+    "basis": {
+     "pensionStandardMonthlyIncome": null,
+     "healthMonthlyRemuneration": "100000",
+     "employmentMonthlyRemuneration": null
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.75",
+      "rateFrom": "2026-01",
+      "limitsFrom": "2026-07",
+      "minimumMonthlyIncome": "410000",
+      "maximumMonthlyIncome": "6590000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.595",
+      "effectiveFrom": "2026-01",
+      "minimumTotalPremium": "20160",
+      "maximumTotalPremium": "9183480"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9448",
+      "effectiveFrom": "2026-11",
+      "ratioNumerator": "1314",
+      "ratioDenominator": "10000"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "month": "2026-11",
+    "pensionMonthlyIncome": null,
+    "healthMonthlyRemuneration": "1000000000",
+    "employmentMonthlyRemuneration": null
+   },
+   "output": {
+    "month": "2026-11",
+    "nationalPension": "0",
+    "healthInsurance": "4591740",
+    "longTermCare": "603350",
+    "employmentInsurance": "0",
+    "total": "5195090",
+    "basis": {
+     "pensionStandardMonthlyIncome": null,
+     "healthMonthlyRemuneration": "1000000000",
+     "employmentMonthlyRemuneration": null
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.75",
+      "rateFrom": "2026-01",
+      "limitsFrom": "2026-07",
+      "minimumMonthlyIncome": "410000",
+      "maximumMonthlyIncome": "6590000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.595",
+      "effectiveFrom": "2026-01",
+      "minimumTotalPremium": "20160",
+      "maximumTotalPremium": "9183480"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9448",
+      "effectiveFrom": "2026-11",
+      "ratioNumerator": "1314",
+      "ratioDenominator": "10000"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "month": "2026-10",
+    "pensionMonthlyIncome": "2000000",
+    "healthMonthlyRemuneration": "5000000",
+    "employmentMonthlyRemuneration": "2000000"
+   },
+   "output": {
+    "month": "2026-10",
+    "nationalPension": "95000",
+    "healthInsurance": "179750",
+    "longTermCare": "23620",
+    "employmentInsurance": "18000",
+    "total": "316370",
+    "basis": {
+     "pensionStandardMonthlyIncome": "2000000",
+     "healthMonthlyRemuneration": "5000000",
+     "employmentMonthlyRemuneration": "2000000"
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.75",
+      "rateFrom": "2026-01",
+      "limitsFrom": "2026-07",
+      "minimumMonthlyIncome": "410000",
+      "maximumMonthlyIncome": "6590000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.595",
+      "effectiveFrom": "2026-01",
+      "minimumTotalPremium": "20160",
+      "maximumTotalPremium": "9183480"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9448",
+      "effectiveFrom": "2026-01",
+      "ratioNumerator": "9448",
+      "ratioDenominator": "71900"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "month": "2026-11",
+    "pensionMonthlyIncome": "2000000",
+    "healthMonthlyRemuneration": "5000000",
+    "employmentMonthlyRemuneration": "2000000"
+   },
+   "output": {
+    "month": "2026-11",
+    "nationalPension": "95000",
+    "healthInsurance": "179750",
+    "longTermCare": "23610",
+    "employmentInsurance": "18000",
+    "total": "316360",
+    "basis": {
+     "pensionStandardMonthlyIncome": "2000000",
+     "healthMonthlyRemuneration": "5000000",
+     "employmentMonthlyRemuneration": "2000000"
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.75",
+      "rateFrom": "2026-01",
+      "limitsFrom": "2026-07",
+      "minimumMonthlyIncome": "410000",
+      "maximumMonthlyIncome": "6590000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.595",
+      "effectiveFrom": "2026-01",
+      "minimumTotalPremium": "20160",
+      "maximumTotalPremium": "9183480"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9448",
+      "effectiveFrom": "2026-11",
+      "ratioNumerator": "1314",
+      "ratioDenominator": "10000"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "month": "2026-12",
+    "pensionMonthlyIncome": null,
+    "healthMonthlyRemuneration": null,
+    "employmentMonthlyRemuneration": "0"
+   },
+   "output": {
+    "month": "2026-12",
+    "nationalPension": "0",
+    "healthInsurance": "0",
+    "longTermCare": "0",
+    "employmentInsurance": "0",
+    "total": "0",
+    "basis": {
+     "pensionStandardMonthlyIncome": null,
+     "healthMonthlyRemuneration": null,
+     "employmentMonthlyRemuneration": "0"
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.75",
+      "rateFrom": "2026-01",
+      "limitsFrom": "2026-07",
+      "minimumMonthlyIncome": "410000",
+      "maximumMonthlyIncome": "6590000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.595",
+      "effectiveFrom": "2026-01",
+      "minimumTotalPremium": "20160",
+      "maximumTotalPremium": "9183480"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9448",
+      "effectiveFrom": "2026-11",
+      "ratioNumerator": "1314",
+      "ratioDenominator": "10000"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "month": "2025-01",
+    "pensionMonthlyIncome": "3001999",
+    "healthMonthlyRemuneration": "5000000",
+    "employmentMonthlyRemuneration": "1235100"
+   },
+   "output": {
+    "month": "2025-01",
+    "nationalPension": "135040",
+    "healthInsurance": "177250",
+    "longTermCare": "22950",
+    "employmentInsurance": "11110",
+    "total": "346350",
+    "basis": {
+     "pensionStandardMonthlyIncome": "3001000",
+     "healthMonthlyRemuneration": "5000000",
+     "employmentMonthlyRemuneration": "1235100"
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.5",
+      "rateFrom": "2025-01",
+      "limitsFrom": "2024-07",
+      "minimumMonthlyIncome": "390000",
+      "maximumMonthlyIncome": "6170000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.545",
+      "effectiveFrom": "2025-01",
+      "minimumTotalPremium": "19780",
+      "maximumTotalPremium": "9008340"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9182",
+      "effectiveFrom": "2025-01",
+      "ratioNumerator": "9182",
+      "ratioDenominator": "70900"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "month": "2025-06",
+    "pensionMonthlyIncome": "170123",
+    "healthMonthlyRemuneration": "5000000",
+    "employmentMonthlyRemuneration": "1235100"
+   },
+   "output": {
+    "month": "2025-06",
+    "nationalPension": "17550",
+    "healthInsurance": "177250",
+    "longTermCare": "22950",
+    "employmentInsurance": "11110",
+    "total": "228860",
+    "basis": {
+     "pensionStandardMonthlyIncome": "390000",
+     "healthMonthlyRemuneration": "5000000",
+     "employmentMonthlyRemuneration": "1235100"
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.5",
+      "rateFrom": "2025-01",
+      "limitsFrom": "2024-07",
+      "minimumMonthlyIncome": "390000",
+      "maximumMonthlyIncome": "6170000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.545",
+      "effectiveFrom": "2025-01",
+      "minimumTotalPremium": "19780",
+      "maximumTotalPremium": "9008340"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9182",
+      "effectiveFrom": "2025-01",
+      "ratioNumerator": "9182",
+      "ratioDenominator": "70900"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "month": "2025-07",
+    "pensionMonthlyIncome": "1000000000",
+    "healthMonthlyRemuneration": "5000000",
+    "employmentMonthlyRemuneration": "1235100"
+   },
+   "output": {
+    "month": "2025-07",
+    "nationalPension": "286650",
+    "healthInsurance": "177250",
+    "longTermCare": "22950",
+    "employmentInsurance": "11110",
+    "total": "497960",
+    "basis": {
+     "pensionStandardMonthlyIncome": "6370000",
+     "healthMonthlyRemuneration": "5000000",
+     "employmentMonthlyRemuneration": "1235100"
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.5",
+      "rateFrom": "2025-01",
+      "limitsFrom": "2025-07",
+      "minimumMonthlyIncome": "400000",
+      "maximumMonthlyIncome": "6370000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.545",
+      "effectiveFrom": "2025-01",
+      "minimumTotalPremium": "19780",
+      "maximumTotalPremium": "9008340"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9182",
+      "effectiveFrom": "2025-01",
+      "ratioNumerator": "9182",
+      "ratioDenominator": "70900"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "month": "2026-01",
+    "pensionMonthlyIncome": "3001999",
+    "healthMonthlyRemuneration": "5000000",
+    "employmentMonthlyRemuneration": "1235100"
+   },
+   "output": {
+    "month": "2026-01",
+    "nationalPension": "142540",
+    "healthInsurance": "179750",
+    "longTermCare": "23620",
+    "employmentInsurance": "11110",
+    "total": "357020",
+    "basis": {
+     "pensionStandardMonthlyIncome": "3001000",
+     "healthMonthlyRemuneration": "5000000",
+     "employmentMonthlyRemuneration": "1235100"
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.75",
+      "rateFrom": "2026-01",
+      "limitsFrom": "2025-07",
+      "minimumMonthlyIncome": "400000",
+      "maximumMonthlyIncome": "6370000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.595",
+      "effectiveFrom": "2026-01",
+      "minimumTotalPremium": "20160",
+      "maximumTotalPremium": "9183480"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9448",
+      "effectiveFrom": "2026-01",
+      "ratioNumerator": "9448",
+      "ratioDenominator": "71900"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "month": "2026-06",
+    "pensionMonthlyIncome": "170123",
+    "healthMonthlyRemuneration": "5000000",
+    "employmentMonthlyRemuneration": "1235100"
+   },
+   "output": {
+    "month": "2026-06",
+    "nationalPension": "19000",
+    "healthInsurance": "179750",
+    "longTermCare": "23620",
+    "employmentInsurance": "11110",
+    "total": "233480",
+    "basis": {
+     "pensionStandardMonthlyIncome": "400000",
+     "healthMonthlyRemuneration": "5000000",
+     "employmentMonthlyRemuneration": "1235100"
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.75",
+      "rateFrom": "2026-01",
+      "limitsFrom": "2025-07",
+      "minimumMonthlyIncome": "400000",
+      "maximumMonthlyIncome": "6370000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.595",
+      "effectiveFrom": "2026-01",
+      "minimumTotalPremium": "20160",
+      "maximumTotalPremium": "9183480"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9448",
+      "effectiveFrom": "2026-01",
+      "ratioNumerator": "9448",
+      "ratioDenominator": "71900"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "month": "2026-07",
+    "pensionMonthlyIncome": "1000000000",
+    "healthMonthlyRemuneration": "5000000",
+    "employmentMonthlyRemuneration": "1235100"
+   },
+   "output": {
+    "month": "2026-07",
+    "nationalPension": "313020",
+    "healthInsurance": "179750",
+    "longTermCare": "23620",
+    "employmentInsurance": "11110",
+    "total": "527500",
+    "basis": {
+     "pensionStandardMonthlyIncome": "6590000",
+     "healthMonthlyRemuneration": "5000000",
+     "employmentMonthlyRemuneration": "1235100"
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.75",
+      "rateFrom": "2026-01",
+      "limitsFrom": "2026-07",
+      "minimumMonthlyIncome": "410000",
+      "maximumMonthlyIncome": "6590000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.595",
+      "effectiveFrom": "2026-01",
+      "minimumTotalPremium": "20160",
+      "maximumTotalPremium": "9183480"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9448",
+      "effectiveFrom": "2026-01",
+      "ratioNumerator": "9448",
+      "ratioDenominator": "71900"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "month": "2026-10",
+    "pensionMonthlyIncome": "3001999",
+    "healthMonthlyRemuneration": "5000000",
+    "employmentMonthlyRemuneration": "1235100"
+   },
+   "output": {
+    "month": "2026-10",
+    "nationalPension": "142540",
+    "healthInsurance": "179750",
+    "longTermCare": "23620",
+    "employmentInsurance": "11110",
+    "total": "357020",
+    "basis": {
+     "pensionStandardMonthlyIncome": "3001000",
+     "healthMonthlyRemuneration": "5000000",
+     "employmentMonthlyRemuneration": "1235100"
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.75",
+      "rateFrom": "2026-01",
+      "limitsFrom": "2026-07",
+      "minimumMonthlyIncome": "410000",
+      "maximumMonthlyIncome": "6590000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.595",
+      "effectiveFrom": "2026-01",
+      "minimumTotalPremium": "20160",
+      "maximumTotalPremium": "9183480"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9448",
+      "effectiveFrom": "2026-01",
+      "ratioNumerator": "9448",
+      "ratioDenominator": "71900"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "month": "2026-11",
+    "pensionMonthlyIncome": "3001999",
+    "healthMonthlyRemuneration": "5000000",
+    "employmentMonthlyRemuneration": "1235100"
+   },
+   "output": {
+    "month": "2026-11",
+    "nationalPension": "142540",
+    "healthInsurance": "179750",
+    "longTermCare": "23610",
+    "employmentInsurance": "11110",
+    "total": "357010",
+    "basis": {
+     "pensionStandardMonthlyIncome": "3001000",
+     "healthMonthlyRemuneration": "5000000",
+     "employmentMonthlyRemuneration": "1235100"
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.75",
+      "rateFrom": "2026-01",
+      "limitsFrom": "2026-07",
+      "minimumMonthlyIncome": "410000",
+      "maximumMonthlyIncome": "6590000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.595",
+      "effectiveFrom": "2026-01",
+      "minimumTotalPremium": "20160",
+      "maximumTotalPremium": "9183480"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9448",
+      "effectiveFrom": "2026-11",
+      "ratioNumerator": "1314",
+      "ratioDenominator": "10000"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "month": "2026-12",
+    "pensionMonthlyIncome": "3001999",
+    "healthMonthlyRemuneration": "5000000",
+    "employmentMonthlyRemuneration": "1235100"
+   },
+   "output": {
+    "month": "2026-12",
+    "nationalPension": "142540",
+    "healthInsurance": "179750",
+    "longTermCare": "23610",
+    "employmentInsurance": "11110",
+    "total": "357010",
+    "basis": {
+     "pensionStandardMonthlyIncome": "3001000",
+     "healthMonthlyRemuneration": "5000000",
+     "employmentMonthlyRemuneration": "1235100"
+    },
+    "rates": {
+     "nationalPension": {
+      "employeePercent": "4.75",
+      "rateFrom": "2026-01",
+      "limitsFrom": "2026-07",
+      "minimumMonthlyIncome": "410000",
+      "maximumMonthlyIncome": "6590000"
+     },
+     "healthInsurance": {
+      "employeePercent": "3.595",
+      "effectiveFrom": "2026-01",
+      "minimumTotalPremium": "20160",
+      "maximumTotalPremium": "9183480"
+     },
+     "longTermCare": {
+      "incomePercent": "0.9448",
+      "effectiveFrom": "2026-11",
+      "ratioNumerator": "1314",
+      "ratioDenominator": "10000"
+     },
+     "employmentInsurance": {
+      "employeePercent": "0.9",
+      "effectiveFrom": "2025-01"
+     }
+    }
+   }
   }
  ],
  "supported": [

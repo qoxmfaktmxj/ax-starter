@@ -3,11 +3,11 @@
 import { useState, type FormEvent } from "react";
 import type { TeamAttendance } from "@/packages/contracts/attendance";
 import type {
+  WorkRegimePlanDay,
   WorkRegimeReview,
   WorkRegimeTotals,
   WorkRegimeWorkspace,
 } from "@/packages/contracts/work-regimes";
-import { workRegimePlanMinutes } from "@/packages/core/work-regimes";
 import { businessTimeZone } from "@/packages/core/time-zone";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import {
@@ -28,6 +28,17 @@ import "@/packages/ui/workspace/forms.css";
 import "./work-regimes.css";
 
 const endpoint = "/api/attendance/regimes";
+const clockMinutes = (time: string) =>
+  Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+function planMinutes(day: WorkRegimePlanDay) {
+  return (
+    clockMinutes(day.end) -
+    clockMinutes(day.start) -
+    (day.breakStart && day.breakEnd
+      ? clockMinutes(day.breakEnd) - clockMinutes(day.breakStart)
+      : 0)
+  );
+}
 const reviewLabels: Record<WorkRegimeReview["status"], string> = {
   PROVISIONAL: "집계 중",
   REVIEW_REQUIRED: "예외 확인 필요",
@@ -483,7 +494,7 @@ function Review({
         rows={days.map((date) => {
           const fact = facts.get(date);
           const work = plan.get(date);
-          const planned = work ? workRegimePlanMinutes(work) : 0;
+          const planned = work ? planMinutes(work) : 0;
           const start = fact?.first ? time.format(new Date(fact.first)) : "-";
           const end = fact?.last ? time.format(new Date(fact.last)) : "-";
           return {

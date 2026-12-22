@@ -2,7 +2,7 @@
 
 판매 청구(SI)마다 전자세금계산서 형식의 기록을 로컬 원장에 보관한다. 국세청 전송, ASP 연동, 전자서명은 구현하지 않는다. `국세청 전송 완료`는 담당자가 외부에서 확인한 결과를 상태로 기록할 뿐이며, 승인번호는 담당자가 직접 입력한 경우에만 저장하고 그 밖에는 빈 값으로 둔다.
 
-화면은 `/sales-tax-invoices`(메뉴 `매출 세금계산서`), API는 `GET/POST /api/sales/tax-invoices`, 업무 규칙은 [Service](../../packages/server/sales/tax-invoices.ts)와 [계산 규칙](../../packages/core/sales-tax-invoice.ts)에 있다.
+화면은 `/sales-tax-invoices`(메뉴 `매출 세금계산서`), API는 `GET/POST /api/sales/tax-invoices`, 업무 규칙은 [Service](../../packages/server/sales/tax-invoices.ts)와 [계산 규칙](../../crates/rules/src/sales_tax_invoice.rs)에 있다.
 
 ## 근거
 

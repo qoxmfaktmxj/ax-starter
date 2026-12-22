@@ -11,17 +11,13 @@ import {
   GridPanel,
   SearchPanel,
   TextField,
-  WorkspaceShell,
 } from "@/packages/ui/workspace/Workspace";
 import { clientUuid } from "../clientUuid";
-import {
-  availableShortcuts,
-  canSeeSeverance,
-  groupwareMenu,
-} from "../home/navigation";
+import { canSeeSeverance } from "../home/navigation";
+import { AccountStatus, UserShell } from "../UserShell";
 import { leaveWorkspace } from "../leaveWorkspace";
 import { useDiscardGuard } from "../useDiscardGuard";
-import { scopeLabel, useWorkspaceUser } from "../useWorkspaceUser";
+import { useWorkspaceUser } from "../useWorkspaceUser";
 import "./retirement.css";
 
 type WithoutRequest<T> = T extends RetirementCommand
@@ -200,24 +196,15 @@ export default function RetirementPage() {
     void save(command, event.currentTarget);
   }
 
-  if (!me)
-    return (
-      <p role={authError ? "alert" : "status"}>
-        {t(authError || "업무 계정을 확인하고 있습니다.")}
-      </p>
-    );
+  if (!me) return <AccountStatus error={authError} />;
   return (
-    <WorkspaceShell
-      scopeLabel={scopeLabel(me.dataScope)}
-      onHome={() => guard.navigate("/")}
+    <UserShell
+      me={me}
+      currentHref="/retirement"
       onSignOut={guard.signOut}
       onNavigate={(href) => {
         if (href !== "/retirement") guard.navigate(href);
       }}
-      menu={groupwareMenu(
-        availableShortcuts(me.permissions, me),
-        "/retirement",
-      )}
     >
       <section className="workspaceMain retirementWorkspace">
         <header className="workspaceHeader">
@@ -519,6 +506,6 @@ export default function RetirementPage() {
         )}
       </section>
       {guard.dialog}
-    </WorkspaceShell>
+    </UserShell>
   );
 }

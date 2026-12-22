@@ -19,13 +19,10 @@ import { useEmployeeBatchEdit } from "./useEmployeeBatchEdit";
 import { useEmployeeDraft } from "./useEmployeeDraft";
 import { useEmployeeSave } from "./useEmployeeSave";
 import { DirtyDialog } from "@/packages/ui/DirtyDialog";
-import { groupwareMenu, availableShortcuts } from "../home/navigation";
+import { UserShell } from "../UserShell";
 import { leaveWorkspace } from "../leaveWorkspace";
-import {
-  WorkspaceShell,
-  ActionButton,
-} from "@/packages/ui/workspace/Workspace";
-import { useWorkspaceUser, scopeLabel } from "../useWorkspaceUser";
+import { ActionButton } from "@/packages/ui/workspace/Workspace";
+import { useWorkspaceUser } from "../useWorkspaceUser";
 
 export default function EmployeesPage() {
   const { t } = useLanguage();
@@ -174,14 +171,13 @@ export default function EmployeesPage() {
   const canExport = me.permissions.includes("emp.export");
 
   return (
-    <WorkspaceShell
-      menu={groupwareMenu(availableShortcuts(me.permissions, me), "/employees")}
+    <UserShell
+      me={me}
+      currentHref="/employees"
       onNavigate={(href) =>
         void requestAction(href === "/employees" ? "browse" : { href })
       }
-      onHome={() => void requestAction({ href: "/" })}
       onSignOut={() => void requestAction("logout")}
-      scopeLabel={scopeLabel(me.dataScope)}
     >
       <section className="workspaceMain employeeWorkspace">
         <header className="workspaceHeader">
@@ -264,6 +260,6 @@ export default function EmployeesPage() {
         </div>
       </section>
       <DirtyDialog count={draft.changes.length} {...saving.leaveDialog} />
-    </WorkspaceShell>
+    </UserShell>
   );
 }

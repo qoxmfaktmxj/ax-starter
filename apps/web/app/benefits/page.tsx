@@ -10,13 +10,9 @@ import type {
   BenefitsWorkspace,
 } from "@/packages/contracts/benefits";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
-import {
-  ActionButton,
-  GridPanel,
-  WorkspaceShell,
-} from "@/packages/ui/workspace/Workspace";
+import { ActionButton, GridPanel } from "@/packages/ui/workspace/Workspace";
 import { useRemote } from "@/packages/ui/request";
-import { availableShortcuts, groupwareMenu } from "../home/navigation";
+import { UserShell } from "../UserShell";
 import { leaveWorkspace, signOutWorkspace } from "../leaveWorkspace";
 import {
   NavigationGuard,
@@ -24,7 +20,7 @@ import {
   useGuardedNavigation,
 } from "../NavigationGuard";
 import { FetchState } from "../PageShell";
-import { scopeLabel, useWorkspaceUser } from "../useWorkspaceUser";
+import { useWorkspaceUser } from "../useWorkspaceUser";
 import {
   ApplyForm,
   DecisionForm,
@@ -403,15 +399,11 @@ export default function Page() {
   return (
     <NavigationGuard>
       {(request, lastField, notice, onUncertainExpired) => (
-        <WorkspaceShell
-          scopeLabel={scopeLabel(me.dataScope)}
-          onHome={() => request(() => leaveWorkspace("/"))}
+        <UserShell
+          me={me}
+          currentHref="/benefits"
           onNavigate={(href) => request(() => leaveWorkspace(href))}
           onSignOut={() => request(() => signOutWorkspace(onUncertainExpired))}
-          menu={groupwareMenu(
-            availableShortcuts(me.permissions, me),
-            "/benefits",
-          )}
         >
           <section
             className="workspaceMain inboxWorkspace"
@@ -426,7 +418,7 @@ export default function Page() {
             {notice}
             <Benefits self={self} />
           </section>
-        </WorkspaceShell>
+        </UserShell>
       )}
     </NavigationGuard>
   );

@@ -12,13 +12,12 @@ import {
   GridPanel,
   SearchPanel,
   TextField,
-  WorkspaceShell,
 } from "@/packages/ui/workspace/Workspace";
 import { clientUuid } from "../clientUuid";
-import { availableShortcuts, groupwareMenu } from "../home/navigation";
+import { AccountStatus, UserShell } from "../UserShell";
 import { leaveWorkspace } from "../leaveWorkspace";
 import { useDiscardGuard } from "../useDiscardGuard";
-import { scopeLabel, useWorkspaceUser } from "../useWorkspaceUser";
+import { useWorkspaceUser } from "../useWorkspaceUser";
 import "./leave.css";
 
 type View = "self" | "manage";
@@ -276,12 +275,7 @@ export default function LeavePage() {
     void change(command, event.currentTarget);
   }
 
-  if (!me)
-    return (
-      <p role={authError ? "alert" : "status"}>
-        {t(authError || "업무 계정을 확인하고 있습니다.")}
-      </p>
-    );
+  if (!me) return <AccountStatus error={authError} />;
   const manage = criteria.view === "manage";
   const carryOptions =
     data?.carryOptions.filter(
@@ -294,14 +288,13 @@ export default function LeavePage() {
   const policyLabel = (id: string) =>
     data?.policies.find((policy) => policy.id === id)?.name ?? "";
   return (
-    <WorkspaceShell
-      scopeLabel={scopeLabel(me.dataScope)}
-      onHome={() => guard.navigate("/")}
+    <UserShell
+      me={me}
+      currentHref="/leave"
       onSignOut={guard.signOut}
       onNavigate={(href) => {
         if (href !== "/leave") guard.navigate(href);
       }}
-      menu={groupwareMenu(availableShortcuts(me.permissions, me), "/leave")}
     >
       <section className="workspaceMain leaveWorkspace">
         <header className="workspaceHeader">
@@ -818,6 +811,6 @@ export default function LeavePage() {
         )}
       </section>
       {guard.dialog}
-    </WorkspaceShell>
+    </UserShell>
   );
 }

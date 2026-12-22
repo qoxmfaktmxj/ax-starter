@@ -6,11 +6,10 @@ import {
   ActionButton,
   GridPanel,
   GridLayout,
-  WorkspaceShell,
 } from "@/packages/ui/workspace/Workspace";
+import { UserShell } from "../UserShell";
 import { signOutWorkspace } from "../leaveWorkspace";
-import { availableShortcuts, groupwareMenu } from "../home/navigation";
-import { scopeLabel, useWorkspaceUser } from "../useWorkspaceUser";
+import { useWorkspaceUser } from "../useWorkspaceUser";
 import "./audit.css";
 
 interface AuditEvent {
@@ -72,19 +71,10 @@ export default function AuditPage() {
   }, [canRead, loadAudit]);
 
   return (
-    <WorkspaceShell
-      menu={
-        me
-          ? groupwareMenu(availableShortcuts(me.permissions, me), "/audit")
-          : []
-      }
-      scopeLabel={
-        me
-          ? scopeLabel(me.dataScope)
-          : authError
-            ? "제한"
-            : "권한을 확인하고 있습니다."
-      }
+    <UserShell
+      me={me}
+      currentHref="/audit"
+      scope={me || authError ? undefined : "권한을 확인하고 있습니다."}
       onSignOut={signOutWorkspace}
     >
       <section className="workspaceMain">
@@ -182,6 +172,6 @@ export default function AuditPage() {
           </GridPanel>
         </GridLayout>
       </section>
-    </WorkspaceShell>
+    </UserShell>
   );
 }

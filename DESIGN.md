@@ -74,7 +74,7 @@ ui:
 
 ### 웹 고밀도 장부
 
-공통 업무 화면은 [WorkspaceShell](packages/ui/workspace/Workspace.tsx)에서 [고밀도 장부](packages/ui/workspace/ledger.css) 토큰을 상속한다. PageShell로 조립한 업무와 WorkspaceShell을 직접 쓰는 업무가 같은 기준을 공유한다. 사용자에게 저장된 브랜드와 밀도를 적용하며 설정이 없으면 이수 블루, 라이트, 촘촘하게를 쓴다.
+공통 업무 화면은 [WorkspaceShell](packages/ui/workspace/Workspace.tsx)에서 [고밀도 장부](packages/ui/workspace/ledger.css) 토큰을 상속한다. 업무 화면은 [PageShell](apps/web/app/PageShell.tsx)로 조립한다. 이탈 보호나 본문 배치가 다른 화면은 [UserShell](apps/web/app/UserShell.tsx)을 쓴다. 두 셸 모두 로그인한 사용자의 메뉴와 조회 범위를 채우고 같은 기준을 공유한다. 사용자에게 저장된 브랜드와 밀도를 적용하며 설정이 없으면 이수 블루, 라이트, 촘촘하게를 쓴다.
 
 - 이수 블루의 표 머리글은 원색 #008FD4에 검정 글자를 쓴다. 주요 버튼, 조회 버튼, 선택된 버튼은 흰 글자와 공통 배경색(`--color-primary-fill`)을 쓴다. 라이트에서는 이수 블루에 검정을 20%, 다크에서는 15% 섞어 글자 대비를 4.5:1 이상으로 유지한다. 그린과 골드는 원색에 검정 글자, 블랙은 원색에 흰 글자를 쓴다. 마우스를 올리면 색을 유지하고 안쪽 테두리를 표시한다.
 - 선택 행은 체크와 시작선, 포커스는 셀 안쪽의 선, 검증 오류는 문구로 구별한다.

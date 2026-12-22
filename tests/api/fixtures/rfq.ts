@@ -12,7 +12,7 @@ import {
   type PurchaseReturnWorkspace,
 } from "../../../packages/contracts/purchase-return";
 import { businessDate } from "../../../packages/core/time-zone";
-import { documentNumber } from "../../../packages/core/document-number";
+import { documentNumber } from "../document-number";
 import { api, db, type Client } from "../harness";
 import { request } from "../approval-fixtures";
 import { timeRequest } from "../time-fixtures";

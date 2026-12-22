@@ -1,11 +1,9 @@
 "use client";
 
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
-import { WorkspaceShell } from "@/packages/ui/workspace/Workspace";
 import { EmployeeStatusBadge } from "@/packages/ui/workspace/EmployeeStatusBadge";
-import { availableShortcuts, groupwareMenu } from "../home/navigation";
+import { UserShell } from "../UserShell";
 import { signOutWorkspace } from "../leaveWorkspace";
-import { scopeLabel } from "../useWorkspaceUser";
 import type { MyProfile } from "@/packages/contracts/my-profile";
 import { AttendancePanel } from "./AttendancePanel";
 import "./profile.css";
@@ -14,17 +12,10 @@ export function ProfileView({ data }: { data: MyProfile | null }) {
   const { t } = useLanguage();
   const profile = data?.profile;
   return (
-    <WorkspaceShell
-      menu={
-        data
-          ? groupwareMenu(
-              availableShortcuts(data.permissions, data),
-              "/my-profile",
-            )
-          : []
-      }
+    <UserShell
+      me={data}
+      currentHref="/my-profile"
       currentLabel="내 인사정보"
-      scopeLabel={data ? scopeLabel(data.dataScope) : "제한"}
       onSignOut={signOutWorkspace}
     >
       <section className="workspaceMain">
@@ -76,6 +67,6 @@ export function ProfileView({ data }: { data: MyProfile | null }) {
           </section>
         )}
       </section>
-    </WorkspaceShell>
+    </UserShell>
   );
 }

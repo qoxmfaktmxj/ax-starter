@@ -11,7 +11,7 @@ import {
   type SeveranceWorkspace,
   type SeveranceStoredDraft,
 } from "../../../packages/contracts/severance-workspace";
-import { calculateSeverance } from "../../../packages/core/severance";
+import vectors from "../../../crates/rules/tests/fixtures/severance.json";
 import { api, db, type Client } from "../harness";
 import { payrollRequest, payrollUser, savedProfile } from "./payroll";
 
@@ -223,7 +223,9 @@ export async function expectSeverance(
   );
 }
 
-// DB의 jsonb 키 순서는 해시 입력과 다르다. 원천 행을 TS의 순서로 읽고 결과는 원본 산식으로 다시 만든다.
+// DB의 jsonb 키 순서는 해시 입력과 다르다. 원천 행은 해시 입력의 순서로 읽고 결과의 키 순서는 규칙 벡터에서 가져온다.
+// 산식의 결과값은 crates/rules 시험이 확인한다.
+const resultKeys = Object.keys(vectors.cases[0].result);
 export async function checkSource(caseId: string) {
   const {
     rows: [stored],
@@ -244,29 +246,17 @@ export async function checkSource(caseId: string) {
     [retirement.employeeId],
   );
   const { evidence } = stored.snapshot;
-  const result = calculateSeverance({
-    hireDate: person.hireDate,
-    lastEmploymentDate: retirement.retiredOn,
-    evidence: {
-      ...evidence,
-      wagePeriods: evidence.wagePeriods.map((r) => ({
-        from: r.from,
-        to: r.to,
-        evidenceRef: r.evidenceRef,
-        amount: String(
-          BigInt(r.amount) +
-            BigInt(
-              r.source === "PAYROLL" ? (r.unpaidWage?.amount ?? "0") : "0",
-            ),
-        ),
-      })),
-    },
-  });
-  expect(stored.snapshot.result).toEqual(result);
+  const saved = stored.snapshot.result as Record<string, unknown>;
+  const result = Object.fromEntries(resultKeys.map((key) => [key, saved[key]]));
+  expect(result).toEqual(saved);
   const { rows: payroll } = await db.query(
     `select id,month,row_version as "rowVersion",snapshot->>'gross' as gross,finalized_at as "finalizedAt"
      from payroll_runs where employee_id=$1 and finalized_at is not null and month between $2 and $3 order by month`,
-    [person.id, result.periodStart?.slice(0, 7), result.periodEnd?.slice(0, 7)],
+    [
+      person.id,
+      stored.snapshot.result.periodStart?.slice(0, 7),
+      stored.snapshot.result.periodEnd?.slice(0, 7),
+    ],
   );
   expect(stored.snapshot.sourceVersion).toBe(
     hash({

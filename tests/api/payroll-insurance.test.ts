@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { beforeAll, expect, it } from "vitest";
-import { documentNumber } from "../../packages/core/document-number";
+import { documentNumber } from "./document-number";
 import { db, expectUpstream } from "./harness";
 import { seedKnownSalaryProfiles } from "./fixtures/payroll";
 import {

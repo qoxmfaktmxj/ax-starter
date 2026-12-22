@@ -5,7 +5,7 @@ import {
   financeAccountTypes,
   financeMoney,
 } from "../../../packages/contracts/finance";
-import { documentNumber } from "../../../packages/core/document-number";
+import { documentNumber } from "../document-number";
 import { api, type Client, db } from "../harness";
 import { timeRequest } from "../time-fixtures";
 import { expectCommand } from "./finance";

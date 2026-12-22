@@ -3,12 +3,9 @@ import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 
 import { useRef, useState, type ReactNode } from "react";
 import type { Permission } from "@/packages/core/authz";
-import {
-  WorkspaceShell,
-  ActionButton,
-} from "@/packages/ui/workspace/Workspace";
-import { scopeLabel, useWorkspaceUser } from "./useWorkspaceUser";
-import { availableShortcuts, groupwareMenu } from "./home/navigation";
+import { ActionButton } from "@/packages/ui/workspace/Workspace";
+import { UserShell } from "./UserShell";
+import { useWorkspaceUser } from "./useWorkspaceUser";
 import { leaveWorkspace, signOutWorkspace } from "./leaveWorkspace";
 import { NavigationGuard, useSessionExpiry } from "./NavigationGuard";
 import { clientUuid } from "./clientUuid";
@@ -43,15 +40,11 @@ export function PageShell({
   return (
     <NavigationGuard>
       {(request, lastField, notice, onUncertainExpired) => (
-        <WorkspaceShell
-          scopeLabel={scopeLabel(me.dataScope)}
-          onHome={() => request(() => leaveWorkspace("/"))}
+        <UserShell
+          me={me}
+          currentHref={currentHref}
           onNavigate={(href) => request(() => leaveWorkspace(href))}
           onSignOut={() => request(() => signOutWorkspace(onUncertainExpired))}
-          menu={groupwareMenu(
-            availableShortcuts(me.permissions, me),
-            currentHref,
-          )}
         >
           <section
             className="workspaceMain inboxWorkspace purchaseWorkspace"
@@ -65,7 +58,7 @@ export function PageShell({
             {notice}
             {children}
           </section>
-        </WorkspaceShell>
+        </UserShell>
       )}
     </NavigationGuard>
   );

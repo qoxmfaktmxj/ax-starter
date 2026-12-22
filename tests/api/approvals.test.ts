@@ -5,7 +5,7 @@ import {
   decisionCommand,
   withdrawCommand,
 } from "../../packages/contracts/approvals";
-import { documentNumber } from "../../packages/core/document-number";
+import { documentNumber } from "./document-number";
 import { api, type Client, db, RawBody } from "./harness";
 import {
   applicantId,

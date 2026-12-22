@@ -11,7 +11,7 @@ import { basename, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { Pool } from "pg";
 import { expect } from "vitest";
-import { documentNumber } from "../../packages/core/document-number";
+import { documentNumber } from "./document-number";
 import upstreams from "./upstreams.json";
 
 const ORIGIN = "http://portal:8080";

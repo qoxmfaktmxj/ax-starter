@@ -2723,6 +2723,79 @@
     "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
    },
    "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":null,\"totalServiceDays\":455,\"serviceExcludedDays\":null,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"INVALID_EVIDENCE\",\"message\":\"퇴직금의 입력 금액과 증빙 형식을 확인하세요.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
+  },
+  {
+   "input": {
+    "hireDate": "2025-04-01",
+    "lastEmploymentDate": "2026-03-31",
+    "evidence": {
+     "plan": "STATUTORY",
+     "continuityConfirmed": true,
+     "serviceEvidenceRef": "HR-SERVICE-1",
+     "scheduledMinutes4Weeks": 9600,
+     "stableWorkingHours": true,
+     "wagePeriods": [
+      {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "amount": "9000000",
+       "evidenceRef": "PAY-WAGE-1"
+      }
+     ],
+     "excludedPeriods": [],
+     "bonus": {
+      "amount": "0",
+      "evidenceRef": "PAY-BONUS-ZERO"
+     },
+     "annualLeaveAllowance": {
+      "amount": "0",
+      "evidenceRef": "PAY-LEAVE-ZERO"
+     },
+     "ordinaryDailyWage": {
+      "amount": "90000",
+      "evidenceRef": "PAY-ORDINARY-1"
+     },
+     "serviceExclusions": [
+      {
+       "from": "2026-03-03",
+       "to": "2026-03-30",
+       "reason": "BELOW_15_HOURS",
+       "basis": "RETIREMENT_BENEFIT_ACT_ARTICLE_4",
+       "evidenceRef": "HR-4-WEEK-HOURS",
+       "scheduledMinutes4Weeks": 3599,
+       "protectedPeriodExcluded": false
+      }
+     ]
+    }
+   },
+   "result": {
+    "status": "REVIEW_REQUIRED",
+    "serviceDays": null,
+    "totalServiceDays": 365,
+    "serviceExcludedDays": null,
+    "eventDate": "2026-04-01",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "baseDays": 90,
+    "excludedDays": null,
+    "averageDays": null,
+    "ordinaryPeriodWages": null,
+    "excludedWages": null,
+    "bonusIncluded": null,
+    "annualLeaveAllowanceIncluded": null,
+    "averageDailyWage": null,
+    "ordinaryDailyWage": null,
+    "basis": null,
+    "grossWon": null,
+    "issues": [
+     {
+      "code": "SERVICE_EXCLUSION_HOURS_WINDOW",
+      "message": "초단시간 제외기간은 산정 사유일을 기준으로 역산한 4주 전체여야 합니다."
+     }
+    ],
+    "ruleVersion": "KR-STATUTORY-SEVERANCE-2026-12-v2"
+   },
+   "serialized": "{\"status\":\"REVIEW_REQUIRED\",\"serviceDays\":null,\"totalServiceDays\":365,\"serviceExcludedDays\":null,\"eventDate\":\"2026-04-01\",\"periodStart\":\"2026-01-01\",\"periodEnd\":\"2026-03-31\",\"baseDays\":90,\"excludedDays\":null,\"averageDays\":null,\"ordinaryPeriodWages\":null,\"excludedWages\":null,\"bonusIncluded\":null,\"annualLeaveAllowanceIncluded\":null,\"averageDailyWage\":null,\"ordinaryDailyWage\":null,\"basis\":null,\"grossWon\":null,\"issues\":[{\"code\":\"SERVICE_EXCLUSION_HOURS_WINDOW\",\"message\":\"초단시간 제외기간은 산정 사유일을 기준으로 역산한 4주 전체여야 합니다.\"}],\"ruleVersion\":\"KR-STATUTORY-SEVERANCE-2026-12-v2\"}"
   }
  ],
  "windows": [

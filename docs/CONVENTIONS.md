@@ -34,7 +34,7 @@ Next API 경로(`apps/web/app/api`)와 `packages/server`는 Rust 이관에서 �
 | 세션과 메뉴를 모르는 UI | `packages/ui` | `workspace/Workspace.tsx`(셸, 버튼, 입력, 패널), `workspace/SelectField.tsx`, `workspace/CheckboxField.tsx`, `workspace/Notice.tsx`, `ConfirmDialog.tsx`, `DirtyDialog.tsx`, `request.ts` |
 | 표 | `packages/grid` | `DataGrid.tsx`(서버 페이징, 편집), `Table.tsx`(받은 행을 보여주는 읽기 전용 표) |
 | 여러 화면이 쓰는 CSS | `packages/ui/workspace` | `panels.css`(패널, 목록 행, 행동 줄, 알림), `page.css`(PageShell 본문), `forms.css`(입력 묶음, 폼) |
-| 로그인한 사용자, 메뉴, 화면 이동을 아는 코드 | `apps/web/app` 루트 파일 | `PageShell.tsx`(권한 확인, 메뉴, 저장 요청), `NavigationGuard.tsx`(저장하지 않은 입력 보호), `useWorkspaceUser.ts`, `leaveWorkspace.ts` |
+| 로그인한 사용자, 메뉴, 화면 이동을 아는 코드 | `apps/web/app` 루트 파일 | `PageShell.tsx`(권한 확인, 저장 요청), `UserShell.tsx`(메뉴, 조회 범위), `NavigationGuard.tsx`(저장하지 않은 입력 보호), `useWorkspaceUser.ts`, `leaveWorkspace.ts` |
 
 `packages/ui`는 `apps`와 `packages/grid`를 가져올 수 없다(`scripts/check-boundaries.ts`). 한 업무 영역의 두세 화면만 쓰는 폼은 아직 정한 자리가 없다. 기준선에 남아 있는 28건이 그 경우다.
 

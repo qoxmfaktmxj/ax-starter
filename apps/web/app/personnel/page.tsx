@@ -21,13 +21,12 @@ import {
   GridPanel,
   SearchPanel,
   TextField,
-  WorkspaceShell,
 } from "@/packages/ui/workspace/Workspace";
 import { clientUuid } from "../clientUuid";
-import { availableShortcuts, groupwareMenu } from "../home/navigation";
+import { AccountStatus, UserShell } from "../UserShell";
 import { leaveWorkspace } from "../leaveWorkspace";
 import { useDiscardGuard } from "../useDiscardGuard";
-import { scopeLabel, useWorkspaceUser } from "../useWorkspaceUser";
+import { useWorkspaceUser } from "../useWorkspaceUser";
 import "./personnel.css";
 
 const category: Record<PersonnelKind, string> = {
@@ -307,21 +306,15 @@ export default function PersonnelPage() {
     );
   }
 
-  if (!me)
-    return (
-      <p role={authError ? "alert" : "status"}>
-        {t(authError || "업무 계정을 확인하고 있습니다.")}
-      </p>
-    );
+  if (!me) return <AccountStatus error={authError} />;
   return (
-    <WorkspaceShell
-      scopeLabel={scopeLabel(me.dataScope)}
-      onHome={() => guard.navigate("/")}
+    <UserShell
+      me={me}
+      currentHref="/personnel"
       onSignOut={guard.signOut}
       onNavigate={(href) => {
         if (href !== "/personnel") guard.navigate(href);
       }}
-      menu={groupwareMenu(availableShortcuts(me.permissions, me), "/personnel")}
     >
       <section className="workspaceMain personnelWorkspace">
         <header className="workspaceHeader">
@@ -656,6 +649,6 @@ export default function PersonnelPage() {
         )}
       </section>
       {guard.dialog}
-    </WorkspaceShell>
+    </UserShell>
   );
 }

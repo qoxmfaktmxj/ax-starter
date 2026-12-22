@@ -11,7 +11,7 @@ import {
   type NationalHolidayResult,
 } from "../../packages/contracts/national-holidays";
 import { workCalendarKinds } from "../../packages/contracts/day-work";
-import { nationalHolidayDataset } from "../../packages/core/national-holidays";
+import vectors from "../../crates/rules/tests/fixtures/national-holidays.json";
 import {
   api,
   type ApiResponse,
@@ -36,7 +36,7 @@ const USERS = {
   staff: "api-nhol-staff",
 };
 const OPERATION = "attendance.calendar.national";
-const version = nationalHolidayDataset.version;
+const version = vectors.dataset.version;
 const NO_GRANT = "이 작업을 수행할 권한이 없습니다.";
 const MISSING = "관리할 조직을 찾을 수 없습니다.";
 const NO_DATA = "해당 연도의 국가 공휴일 데이터가 없습니다.";

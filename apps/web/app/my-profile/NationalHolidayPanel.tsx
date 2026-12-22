@@ -10,7 +10,7 @@ import {
   type NationalHolidayResult,
   type NationalHolidayStatus,
 } from "@/packages/contracts/national-holidays";
-import { nationalHolidayDataset } from "@/packages/core/national-holidays";
+import { nationalHolidayYears } from "@/packages/core/national-holidays";
 import {
   formatMessage,
   useLanguage,
@@ -22,7 +22,6 @@ import { calendarLabels } from "./WorkCalendarPanel";
 import "./national-holidays.css";
 
 const url = "/api/attendance/calendar/national-holidays";
-const years = Object.keys(nationalHolidayDataset.years).map(Number);
 const statusLabels: Record<NationalHolidayStatus, string> = {
   ADD: "추가",
   EXISTS: "이미 있음",
@@ -53,7 +52,9 @@ export function NationalHolidayPanel({
 }) {
   const { t } = useLanguage();
   const [year, setYear] = useState(
-    years.includes(initialYear) ? initialYear : years[0],
+    nationalHolidayYears.includes(initialYear)
+      ? initialYear
+      : nationalHolidayYears[0],
   );
   const [orgId, setOrgId] = useState(initialOrgId ?? "");
   const [state, setState] = useState({ busy: false, error: "", notice: "" });
@@ -129,7 +130,7 @@ export function NationalHolidayPanel({
               setState({ busy: false, error: "", notice: "" });
             }}
           >
-            {years.map((value) => (
+            {nationalHolidayYears.map((value) => (
               <option key={value} value={value}>
                 {value}
               </option>

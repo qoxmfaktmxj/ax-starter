@@ -1,6 +1,6 @@
 # 국가 공휴일 일괄 반영
 
-기준일: 2026-12-11. 데이터셋 버전 `KR-2026.12.11`. 코드는 [packages/core/national-holidays.ts](../../packages/core/national-holidays.ts)에 있다. 실행 중에 외부 API를 호출하지 않으며 API 키도 쓰지 않는다.
+기준일: 2026-12-11. 데이터셋 버전 `KR-2026.12.11`. 코드는 [crates/rules/src/national_holidays.rs](../../crates/rules/src/national_holidays.rs)에 있다. 실행 중에 외부 API를 호출하지 않으며 API 키도 쓰지 않는다.
 
 ## 동작
 

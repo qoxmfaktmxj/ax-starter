@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect } from "vitest";
 import { z } from "zod";
-import { documentNumber } from "../../../packages/core/document-number";
+import { documentNumber } from "../document-number";
 import { api, db, type Client } from "../harness";
 import { timeRequest } from "../time-fixtures";
 import { request } from "./finance";

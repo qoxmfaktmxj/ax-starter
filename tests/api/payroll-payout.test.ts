@@ -11,10 +11,8 @@ import {
   type PayrollPayoutRow,
   type PayrollSnapshot,
 } from "../../packages/contracts/payroll";
-import { spreadsheetText } from "../../packages/core/spreadsheet";
-import { payrollJournalLines } from "../../packages/core/payroll-tax";
 import { monthEnd } from "../../packages/core/day-work";
-import { documentNumber } from "../../packages/core/document-number";
+import { documentNumber } from "./document-number";
 import {
   api,
   db,
@@ -29,6 +27,29 @@ import {
   payrollRequest,
 } from "./fixtures/payroll";
 import { accountId } from "./fixtures/finance";
+
+// 수식 시작 문자 앞에는 작은따옴표가 붙어야 한다.
+const spreadsheetText = (value: string) =>
+  /^[=+\-@\t\r]/.test(value) ? "'" + value : value;
+// 계정별 차대 잔액. 계정이 없는 이전 확정본은 기본 계정을 쓴다.
+function journalLines(amounts: PayrollSnapshot["amounts"], net: string) {
+  const balances = new Map<string, bigint>([["2200", -BigInt(net)]]);
+  for (const { kind, amount, accountCode } of amounts) {
+    const earning = kind === "earning";
+    const code = accountCode ?? (earning ? "5100" : "2300");
+    balances.set(
+      code,
+      (balances.get(code) ?? 0n) + (earning ? BigInt(amount) : -BigInt(amount)),
+    );
+  }
+  return [...balances]
+    .filter(([, balance]) => balance !== 0n)
+    .map(([code, balance]) => ({
+      code,
+      debit: String(balance > 0n ? balance : 0n),
+      credit: String(balance < 0n ? -balance : 0n),
+    }));
+}
 
 const root = "/api/payroll/payout";
 const month = "2025-11",
@@ -193,7 +214,7 @@ async function expectedReport(month: string) {
         code === "2200" ? n + BigInt(credit) - BigInt(debit) : n,
       0n,
     );
-    const lines = payrollJournalLines(amounts, net);
+    const lines = journalLines(amounts, net);
     const matched =
       s.posting_date === monthEnd(month + "-01") &&
       BigInt(gross) === BigInt(deductions) + BigInt(net) &&
