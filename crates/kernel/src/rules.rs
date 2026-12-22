@@ -77,7 +77,9 @@ pub fn like_contains(input: &str) -> String {
 pub fn spreadsheet_text(value: Option<&str>) -> String {
     match value {
         None => String::new(),
-        Some(text) if text.starts_with(['=', '+', '-', '@', '\t', '\r']) => format!("'{text}"),
+        Some(text) if text.starts_with(['=', '+', '-', '@', '\t', '\r', '\n']) => {
+            format!("'{text}")
+        }
         Some(text) => text.to_owned(),
     }
 }

@@ -277,9 +277,8 @@ it("필수 점검과 본인 보호, 책임자 재지정 및 퇴직에 따른 연
   ).toEqual({ id: caseId });
   for (const user of [member, alt])
     await expect(timeRequest(user.client, detailPath)).rejects.toMatchObject({
-      status: 403,
-      code: "FORBIDDEN",
-      message: "활성화된 업무 계정이 아닙니다",
+      status: 401,
+      code: "UNAUTHENTICATED",
     });
   const accounts = await db.query(
     "select id,active,authz_version,row_version from app_users where employee_id=$1 order by id",

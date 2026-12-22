@@ -36,7 +36,7 @@ fn like_contains_escapes_wildcards() {
 
 #[test]
 fn spreadsheet_text_quotes_formula_starts() {
-    for value in ["=1+1", "+82", "-3", "@SUM(A1)", "\tx", "\rx"] {
+    for value in ["=1+1", "+82", "-3", "@SUM(A1)", "\tx", "\rx", "\nx"] {
         assert_eq!(spreadsheet_text(Some(value)), format!("'{value}"));
     }
 }

@@ -83,6 +83,8 @@ pub(super) async fn sign_in(ctx: &Ctx) -> Outcome {
     .await
     .map_err(|error| db_failed(&error))?;
     let Some(Some(stored)) = stored else {
+        // SSO 전용 계정이 응답 시간으로 드러나지 않게 한다.
+        burn_hash(password).await;
         return Err(invalid_credentials());
     };
     if !verify_password(password, &stored).await? {

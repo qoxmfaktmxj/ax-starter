@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM session s USING account a, \"user\" u, app_users au\n         WHERE a.user_id = s.user_id AND u.id = s.user_id\n           AND au.employee_id = $1 AND au.id = ANY($2::uuid[])\n           AND CASE WHEN au.issuer = $3\n                 THEN a.provider_id = 'credential' AND u.username = au.subject\n                 ELSE a.provider_id = 'local-oidc' AND a.account_id = au.subject END",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f4a09e134f864c0cb7fd1a0387ed56e733656ba97721a18b30d7f0cc0494ad31"
+}

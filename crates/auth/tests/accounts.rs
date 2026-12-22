@@ -151,3 +151,48 @@ async fn link_employee_sets_the_employee_and_bumps_versions(pool: PgPool) {
     tx.commit().await.unwrap();
     assert_eq!(read().await, (None, 3, 3));
 }
+
+// 퇴직 처리 뒤 계정을 다시 활성화해도 퇴직 전 세션으로는 접속하지 못해야 한다.
+#[sqlx::test]
+async fn deactivation_removes_only_the_linked_accounts_sessions(pool: PgPool) {
+    setup(&pool).await;
+    sqlx::raw_sql(
+        r#"INSERT INTO organizations (id, code, name) VALUES ('a0000000-0000-4000-8000-00000000000a', 'ORG', '조직');
+         INSERT INTO employees (id, employee_no, name, org_id, hire_date)
+         VALUES ('e0000000-0000-4000-8000-000000000001', 'E-1', '사원', 'a0000000-0000-4000-8000-00000000000a', '2026-01-02');
+         UPDATE app_users SET employee_id = 'e0000000-0000-4000-8000-000000000001' WHERE subject = 'member';
+         INSERT INTO app_users (id, issuer, subject, role_code, data_scope, employee_id)
+         VALUES ('d0000000-0000-4000-8000-000000000002', 'http://oidc.invalid/default', 'sso-sub', 'EMPLOYEE', 'SELF', 'e0000000-0000-4000-8000-000000000001'),
+                ('d0000000-0000-4000-8000-000000000003', 'local-password', 'other', 'EMPLOYEE', 'SELF', NULL);
+         INSERT INTO "user" (id, name, email, username, created_at, updated_at)
+         VALUES ('member', 'member', 'member@example.invalid', 'member', now(), now()),
+                ('sso', 'sso', 'sso@example.invalid', NULL, now(), now()),
+                ('other', 'other', 'other@example.invalid', 'other', now(), now());
+         INSERT INTO account (id, account_id, provider_id, user_id, updated_at)
+         VALUES ('member', 'member', 'credential', 'member', now()),
+                ('sso', 'sso-sub', 'local-oidc', 'sso', now()),
+                ('other', 'other', 'credential', 'other', now());
+         INSERT INTO session (id, token, user_id, expires_at, created_at, updated_at)
+         SELECT id, id, id, now() + interval '1 day', now(), now() FROM "user";"#,
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let mut tx = ax_kernel::db::begin(&pool).await.unwrap();
+    ax_auth::accounts::deactivate_employee_accounts(
+        &mut tx,
+        "e0000000-0000-4000-8000-000000000001".parse().unwrap(),
+        &[
+            MEMBER.parse().unwrap(),
+            "d0000000-0000-4000-8000-000000000002".parse().unwrap(),
+        ],
+    )
+    .await
+    .unwrap();
+    tx.commit().await.unwrap();
+    let left: Vec<String> = sqlx::query_scalar("SELECT user_id FROM session ORDER BY user_id")
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    assert_eq!(left, ["other"]);
+}

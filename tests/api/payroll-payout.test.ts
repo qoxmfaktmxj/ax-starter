@@ -30,7 +30,7 @@ import { accountId } from "./fixtures/finance";
 
 // 수식 시작 문자 앞에는 작은따옴표가 붙어야 한다.
 const spreadsheetText = (value: string) =>
-  /^[=+\-@\t\r]/.test(value) ? "'" + value : value;
+  /^[=+\-@\t\r\n]/.test(value) ? "'" + value : value;
 // 계정별 차대 잔액. 계정이 없는 이전 확정본은 기본 계정을 쓴다.
 function journalLines(amounts: PayrollSnapshot["amounts"], net: string) {
   const balances = new Map<string, bigint>([["2200", -BigInt(net)]]);

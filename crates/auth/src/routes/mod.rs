@@ -1079,6 +1079,22 @@ pub(crate) fn sign_in_reply(ctx: &Ctx, row: &SessionRow, user: &UserRow, remembe
     }
 }
 
+/// scrypt 한 번이 메모리 32MB를 쓴다. 로그인 전 요청이 몰려도 서버 메모리가 고갈되지 않게 동시 실행을 제한한다.
+const HASH_SLOTS: usize = 4;
+static HASH_PERMITS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(HASH_SLOTS);
+
+async fn hash_task<T: Send + 'static>(
+    work: impl FnOnce() -> T + Send + 'static,
+) -> Result<T, tokio::task::JoinError> {
+    let permit = HASH_PERMITS.acquire().await;
+    // 요청이 취소돼도 계산이 끝날 때까지 자리를 차지하도록 작업이 permit을 갖는다.
+    tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        work()
+    })
+    .await
+}
+
 /// `password.verify`. 저장값이 `salt:key` 형식이 아니면 TS처럼 처리하지 못한 오류(빈 500)다.
 pub(crate) async fn verify_password(password: &str, stored: &str) -> Result<bool, Reply> {
     let mut parts = stored.split(':');
@@ -1088,7 +1104,7 @@ pub(crate) async fn verify_password(password: &str, stored: &str) -> Result<bool
         return Err(Reply::empty(StatusCode::INTERNAL_SERVER_ERROR));
     }
     let (password, stored) = (password.to_owned(), stored.to_owned());
-    tokio::task::spawn_blocking(move || crate::password::verify(&password, &stored))
+    hash_task(move || crate::password::verify(&password, &stored))
         .await
         .map_err(|_| Reply::empty(StatusCode::INTERNAL_SERVER_ERROR))
 }
@@ -1096,7 +1112,7 @@ pub(crate) async fn verify_password(password: &str, stored: &str) -> Result<bool
 /// 사용자가 없을 때도 같은 시간을 쓰도록 해시를 한 번 계산한다(`password.hash`).
 pub(crate) async fn burn_hash(password: &str) {
     let password = password.to_owned();
-    if tokio::task::spawn_blocking(move || crate::password::hash(&password))
+    if hash_task(move || crate::password::hash(&password))
         .await
         .is_err()
     {
@@ -1114,4 +1130,36 @@ pub(crate) fn password_not_too_long(password: &str) -> Result<(), Reply> {
         ));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod hash_task_tests {
+    #![allow(clippy::unwrap_used)]
+
+    use std::sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    };
+
+    use super::{HASH_SLOTS, hash_task};
+
+    #[tokio::test]
+    async fn limits_concurrent_password_hashes() {
+        let running = Arc::new(AtomicUsize::new(0));
+        let peak = Arc::new(AtomicUsize::new(0));
+        let tasks: Vec<_> = (0..HASH_SLOTS * 4)
+            .map(|_| {
+                let (running, peak) = (running.clone(), peak.clone());
+                tokio::spawn(hash_task(move || {
+                    peak.fetch_max(running.fetch_add(1, Ordering::SeqCst) + 1, Ordering::SeqCst);
+                    std::thread::sleep(std::time::Duration::from_millis(20));
+                    running.fetch_sub(1, Ordering::SeqCst);
+                }))
+            })
+            .collect();
+        for task in tasks {
+            task.await.unwrap().unwrap();
+        }
+        assert_eq!(peak.load(Ordering::SeqCst), HASH_SLOTS);
+    }
 }

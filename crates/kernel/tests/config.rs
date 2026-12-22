@@ -107,6 +107,29 @@ fn rejects_unsafe_non_fixture_settings_without_echoing_values() {
     }
 }
 
+// 사설망 HTTPS 시연은 local 프로필이지만 다른 기기가 접속하므로 저장소에 공개된 서명 비밀값을 받지 않는다.
+#[test]
+fn https_origin_requires_a_private_signing_secret_even_in_fixture_profiles() {
+    let signing_key = uuid::Uuid::new_v4().simple().to_string();
+    let load_with = |secret: Option<&str>| {
+        let mut vars = vec![
+            ("APP_PROFILE", "local"),
+            DB,
+            ("APP_ORIGIN", "https://ax.example.test"),
+        ];
+        vars.extend(secret.map(|value| ("BETTER_AUTH_SECRET", value)));
+        load(&vars)
+    };
+    assert!(load_with(Some(&signing_key)).unwrap().is_fixture());
+    for secret in [
+        None,
+        Some("short"),
+        Some("local-only-change-before-any-nonlocal-use-0123456789"),
+    ] {
+        assert!(load_with(secret).is_err(), "{secret:?}");
+    }
+}
+
 #[test]
 fn database_url_is_required() {
     assert!(load(&[("APP_PROFILE", "local")]).is_err());

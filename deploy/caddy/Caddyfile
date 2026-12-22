@@ -1,6 +1,10 @@
 {
 	admin off
 	auto_https off
+	# 앞단 프록시가 보낸 X-Forwarded-For만 믿는다. 기본은 앞단이 없는 구성이다.
+	servers {
+		trusted_proxies static {$AX_TRUSTED_PROXIES:127.0.0.1/32}
+	}
 }
 
 :8080 {
@@ -31,11 +35,6 @@
 	handle /api/internal/* {
 		respond 404
 	}
-	handle /openapi.json {
-		reverse_proxy api:8081 {
-			header_down X-AX-Upstream rust
-		}
-	}
 	@pwa path /sw.js /manifest.webmanifest /pwa/*
 	handle @pwa {
 		header Cache-Control "no-cache"
@@ -53,7 +52,10 @@
 	# Task 10.1부터 /api/* 전체를 ax-server가 처리한다. /api/internal/*은 위 handle이 먼저 404로 막는다.
 	# 경로 기준표는 tests/api/route-baseline.json이고 scripts/route-coverage.mjs가 누락을 검사한다.
 	handle /api/* {
+		header Content-Security-Policy "default-src 'none'; base-uri 'none'; frame-ancestors 'none'"
 		reverse_proxy api:8081 {
+			# 서버는 값이 하나일 때만 접속 IP로 쓴다. 로그인 횟수 제한과 세션 기록이 이 값을 쓴다.
+			header_up X-Forwarded-For {client_ip}
 			header_down Cache-Control "private, no-store"
 			header_down X-AX-Upstream rust
 		}

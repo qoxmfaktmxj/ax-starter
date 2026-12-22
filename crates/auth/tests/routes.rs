@@ -499,6 +499,36 @@ async fn username_login_rejections(pool: PgPool) {
     assert_eq!(broken.text, "");
 }
 
+// 비밀번호가 없는 SSO 전용 계정도 없는 아이디와 같은 해시 시간을 써야 응답 시간으로 구별되지 않는다.
+#[sqlx::test]
+async fn username_login_hashes_for_accounts_without_a_password(pool: PgPool) {
+    setup(&pool).await;
+    sqlx::query("UPDATE \"user\" SET username = 'sso-owner' WHERE id = 'sso-owner'")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let app = app(pool);
+    // 함께 도는 시험의 부하를 걸러 내려고 세 번 잰 값의 최솟값을 비교한다.
+    let mut fastest = [std::time::Duration::MAX; 2];
+    for (index, username) in ["no-such-user", "sso-owner"].repeat(3).iter().enumerate() {
+        let body = json!({ "username": username, "password": PASSWORD }).to_string();
+        let started = std::time::Instant::now();
+        let res = send(
+            &app,
+            "10.9.0.1",
+            "POST",
+            "/api/auth/sign-in/username",
+            Some(&body),
+            &[],
+        )
+        .await;
+        fastest[index % 2] = fastest[index % 2].min(started.elapsed());
+        assert_eq!(res.status, StatusCode::UNAUTHORIZED);
+        assert_eq!(res.json()["code"], "INVALID_USERNAME_OR_PASSWORD");
+    }
+    assert!(fastest[1] * 3 > fastest[0], "{fastest:?}");
+}
+
 #[sqlx::test]
 async fn email_login_and_signup_rejection(pool: PgPool) {
     setup(&pool).await;

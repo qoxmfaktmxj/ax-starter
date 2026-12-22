@@ -91,6 +91,9 @@ impl Config {
             if matches!(oidc_client_secret.trim(), "" | LOCAL_OIDC_CLIENT_SECRET) {
                 bail!("OIDC_CLIENT_SECRET must not be empty or use the local default");
             }
+        }
+        // 사설망 HTTPS 시연은 local 프로필을 쓰지만 다른 기기가 접속한다.
+        if !fixture || app_origin.starts_with("https://") {
             let secret = signing_secret.trim();
             if secret.chars().count() < 32
                 || secret == BETTER_AUTH_DEFAULT_SECRET

@@ -24,6 +24,9 @@ services:
         aliases: ["${AX_PORTAL_HOST}", "${AX_IDP_HOST}"]
     depends_on: [portal, oidc]
   portal:
+    # 공개 포트가 없어 gateway만 접속한다. gateway가 전달한 실제 접속 IP를 쓴다.
+    environment:
+      AX_TRUSTED_PROXIES: private_ranges
     ports: !override []
   oidc:
     ports: !override []

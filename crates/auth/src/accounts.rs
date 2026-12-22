@@ -11,6 +11,8 @@ use sqlx::PgPool;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
+use crate::context::PASSWORD_ISSUER;
+
 // 홈 화면 방식(TS `packages/contracts/home.ts` `HomeMode`). OpenAPI 계약에 설명이 들어가지 않도록
 // 문서 주석을 쓰지 않는다.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -103,7 +105,7 @@ pub async fn link_employee(
     Ok(())
 }
 
-/// 퇴직 처리에서 사원과 연결 계정을 잠근 다음 해당 시점의 계정만 비활성화한다.
+/// 퇴직 처리에서 사원과 연결 계정을 잠근 다음 해당 시점의 계정만 비활성화하고 로그인 세션을 지운다.
 pub async fn deactivate_employee_accounts(
     tx: &mut Tx,
     employee_id: Uuid,
@@ -114,6 +116,21 @@ pub async fn deactivate_employee_accounts(
          WHERE employee_id=$1 AND id=ANY($2::uuid[])",
         employee_id,
         accounts
+    )
+    .execute(&mut **tx)
+    .await
+    .map_err(|error| db_error(&error))?;
+    // 계정을 다시 활성화해도 퇴직 전 세션이 살아나지 않게 한다. 연결 규칙은 context.rs의 lookup과 같다.
+    sqlx::query!(
+        r#"DELETE FROM session s USING account a, "user" u, app_users au
+         WHERE a.user_id = s.user_id AND u.id = s.user_id
+           AND au.employee_id = $1 AND au.id = ANY($2::uuid[])
+           AND CASE WHEN au.issuer = $3
+                 THEN a.provider_id = 'credential' AND u.username = au.subject
+                 ELSE a.provider_id = 'local-oidc' AND a.account_id = au.subject END"#,
+        employee_id,
+        accounts,
+        PASSWORD_ISSUER
     )
     .execute(&mut **tx)
     .await
