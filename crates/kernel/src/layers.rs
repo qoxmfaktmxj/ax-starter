@@ -14,7 +14,7 @@ use axum::{
     Router,
     body::{Body, Bytes, HttpBody},
     error_handling::HandleErrorLayer,
-    extract::{DefaultBodyLimit, FromRequest, Request},
+    extract::{DefaultBodyLimit, FromRequest, MatchedPath, Request},
     http::{HeaderMap, HeaderName, HeaderValue, StatusCode, header},
     middleware::{self, Next},
     response::{IntoResponse, Response},
@@ -116,6 +116,11 @@ async fn with_request_id(mut request: Request, next: Next) -> Response {
 }
 
 fn request_span(request: &Request) -> Span {
+    // 질의 문자열과 경로 매개변수의 인증 코드, 식별자를 로그에 남기지 않는다.
+    let route = request
+        .extensions()
+        .get::<MatchedPath>()
+        .map_or("unmatched", MatchedPath::as_str);
     let id = request
         .headers()
         .get(X_REQUEST_ID)
@@ -124,7 +129,7 @@ fn request_span(request: &Request) -> Span {
     tracing::info_span!(
         "request",
         method = %request.method(),
-        uri = %request.uri(),
+        uri = %route,
         version = ?request.version(),
         request_id = %id,
     )

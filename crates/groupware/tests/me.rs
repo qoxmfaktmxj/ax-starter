@@ -23,7 +23,7 @@ use tower::ServiceExt as _;
 use uuid::Uuid;
 
 const SECRET: &str = "groupware-me-test-secret-0123456789abcdef";
-const ISSUER: &str = "http://oidc.invalid/default";
+const ISSUER: &str = "https://oidc.invalid/default";
 
 #[derive(Clone, FromRef)]
 struct State {
@@ -55,6 +55,7 @@ fn config(profile: &str, file_root: &Path) -> Config {
     let file_root = file_root.to_str().unwrap().to_owned();
     Config::from_lookup(|key| match key {
         "APP_PROFILE" => Some(profile.to_owned()),
+        "APP_ORIGIN" if profile == "production" => Some("https://portal.invalid".to_owned()),
         "APP_ORIGIN" => Some("http://portal:8080".to_owned()),
         "DATABASE_URL" => Some("postgres://unused".to_owned()),
         "BETTER_AUTH_SECRET" => Some(SECRET.to_owned()),

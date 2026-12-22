@@ -12,6 +12,15 @@
 - `pnpm typecheck`, `pnpm lint`, `pnpm architecture`(소스 260개), `pnpm format:check`, `pnpm api:check`(129개 경로 누락 0건), `pnpm build`가 통과했다. Rust 도구 환경에서 `pnpm check:rust`와 `cargo test -p ax-rules --locked`가 통과했다. 기존 SQLx 미사용 가능 쿼리 경고는 남아 있다. `npx vitest run tests/unit --exclude '.claude/**'`는 18개 파일 134건이 통과했다.
 - `pwsh -File output/refactor-261222/regress.ps1`로 `test-clients.ps1` Web 단계와 같은 Compose 구성을 독립 스택 3개로 나눠 실행했다. `pnpm test:api` 68개 파일 904건, `pnpm exec playwright test --shard=1/2` 89건, `--shard=2/2` 82건이 통과했다. 실패 0건, 기본 설정대로 session-handoff.spec.ts 1건을 건너뛰었다. [API](../output/refactor-261222/api.log), [브라우저 1](../output/refactor-261222/e2e-1.log), [브라우저 2](../output/refactor-261222/e2e-2.log)
 - 전용 프로젝트 `ax-shell-{api,e1,e2}-261222-db753e`의 컨테이너, 네트워크, 볼륨, 이미지는 각각 0개다. Devices 단계(Windows, PWA), P1, 실기기는 검사하지 않았다.
+- origin/main의 보안 업데이트를 합친 뒤 `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm build`, Rust 도구 환경의 `pnpm check`, 단위 134건, `pnpm check:security`가 통과했다. `pwsh -File output/merge-261222/regress.ps1`로 독립 스택 4개에서 `pnpm test:api --shard=1/2` 220건, `--shard=2/2` 684건, `pnpm exec playwright test --shard=1/2` 89건, `--shard=2/2` 83건이 통과했다. 실패 0건, 건너뜀 1건이며 전용 자원은 모두 0개다. [API 1](../output/merge-261222/api-1.log), [API 2](../output/merge-261222/api-2.log), [브라우저 1](../output/merge-261222/e2e-1.log), [브라우저 2](../output/merge-261222/e2e-2.log)
+
+## 2026-12-21 main 포털 병합
+
+성공 기준은 origin/main의 보안 업데이트 99f61c4와 포털 변경 52e4733을 모두 보존하고 병합본의 빌드, 단위 테스트, 로그인과 메뉴 이동을 확인하는 것이다.
+
+- `git merge --ff-only origin/main`, `git merge --no-ff --no-commit 52e4733`로 main에 병합했다. 충돌이 없었고 기록을 추가하기 전 트리가 `git merge-tree --write-tree origin/main HEAD`로 미리 확인한 b11ca7c와 일치했다.
+- `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm build`, `pnpm storybook:build`, `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm architecture` 통과. `pnpm test` 25개 파일 206건이 통과했다.
+- 격리 Compose ax-main-ui-261221-a4d5에서 `pnpm exec playwright test password-login.spec.ts employee-layout.spec.ts portal-navigation.spec.ts home-access.spec.ts workspace-system.spec.ts:11` 16건이 통과했다. 전용 이름을 확인하고 `docker compose -p ax-main-ui-261221-a4d5 -f compose.yaml -f compose.override.yaml -f deploy/compose/portal-test.yaml --profile test down --volumes --remove-orphans`와 참조가 없는 전용 이미지의 `docker image rm`을 실행했다. 남은 전용 컨테이너, 네트워크, 볼륨, 이미지 0개를 확인했다. 병합본에서 API와 브라우저 전체, Windows, 설치형 PWA, P1은 다시 실행하지 않았다.
 
 ## 2026-12-21 포털 UI 통합 검증
 
@@ -2300,3 +2309,17 @@ DataGrid가 범위와 클립보드 이벤트를 처리하고 사원 화면이 �
 - 최종 검토(읽기 전용 검토 2건): Task 9.1부터 10.5까지(fcade07..af57032)와 초기 근태 이관 범위(2442de5..d802e0a). 두 범위 모두 권한, 행 범위, 멱등성, 감사, 시간대, 잠금에서 차단 결함이 없었다. 낮은 위험 3건 중 2건을 고쳤다(0ab7238): deploy/compose/private-https.yaml의 worker, seed, migrate 공유 환경이 Rust가 읽지 않는 NODE_EXTRA_CA_CERTS를 넣던 것을 AX_EXTRA_CA_FILE로 바꿨고(사설망 config 검사 통과), Next 소스가 없어 ENOENT로 끝나던 scripts/route-baseline.mjs는 기준표가 고정임을 알리고 종료 1로 끝낸다. 나머지 1건(local api가 migrate 완료에 의존하지 않음)은 Task 9.1 전부터 있던 구성이고 `pnpm start`가 migrate를 먼저 실행하므로 남겼다.
 - 첫 병합 회귀(ax-check-web-674f165b29, output/phase10/all-merge.log)에서 `pnpm test:api` 904건은 모두 통과했지만 tests/api/exports.test.ts의 afterAll 정리가 export_job_items 외래 키 위반으로 실패했다. 정리 중 Worker가 스냅샷 행을 더하는 경쟁이라 작업 행을 FOR UPDATE로 먼저 잠근 트랜잭션에서 지우도록 고쳤다(0aac216). 자원 0개 확인.
 - 다시 실행한 `./scripts/test-clients.ps1 -Stage All`(tool-env 적용) 종료 0(output/phase10/all-merge2.log): Web ax-check-web-0cc02bc174에서 `pnpm test:api` 68개 파일 904건, `pnpm e2e` Chromium 165건 통과(1건 건너뜀, main의 화면 시험 포함), Devices ax-check-devices-6f8a2f124c에서 WebView2 기기 코드 SSO, Windows 실창, Windows 알림, 모바일 터치, 설치형 PWA 390px가 통과했다. 두 프로젝트의 컨테이너, volume, network, 이미지 0개를 확인했다.
+
+## 2026-12-21 보안 사전 점검
+
+- 성공 기준은 현재 main의 웹, Rust 서버와 별도 Windows 앱 잠금 파일에서 탐지된 보안 공지와 철회 버전을 처리하고, 비밀값 검사와 보안 관련 회귀 검사 결과를 확인하는 것이다. 기존 기능과 검사 실패 기준은 유지한다.
+- 기준 커밋은 `origin/main`의 `2e3eee6`이다. 이전 MVP 계획의 Next 서버는 Rust/Axum으로 이관되어 현재 포털, 서버, Worker, 별도 데스크톱 앱을 기준으로 검사했다. 다른 작업 폴더의 미커밋 화면 변경은 포함하지 않았다.
+- `pnpm audit`에서 [Vite](https://github.com/advisories/GHSA-p4f5-76q4-ffq7) 1건과 [glob](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g) 1건을 확인했다. Vite 8.3.7, archiver-utils의 glob 14.0.6으로 바꾸고 시험에서만 쓰는 ExcelJS를 개발 의존성으로 옮겼다. `cargo deny --manifest-path apps/desktop/Cargo.toml check advisories`에서 [RUSTSEC-2026-0649](https://rustsec.org/advisories/RUSTSEC-2026-0649.html), [0650](https://rustsec.org/advisories/RUSTSEC-2026-0650.html), [0659](https://rustsec.org/advisories/RUSTSEC-2026-0659.html)와 철회 버전 5건을 확인했다. 데스크톱 serde_json 1.0.157과 철회된 의존성의 수정 버전을 반영했다.
+- `pnpm check:security`, `pnpm audit --prod`, `cargo check --manifest-path apps/desktop/Cargo.toml --locked -j 3` 통과. 루트 deny.toml의 기존 RUSTSEC-2023-0071 예외는 유지했다. 데스크톱에는 이 예외에 해당하는 패키지가 없다는 경고가 나왔다.
+- `git archive`로 만든 추적 파일 전체에 Gitleaks 8.30.1 `dir --redact`를 실행했다. 최초 7건, 중간 9건, 설정 시험의 고정 키 2개를 동적으로 생성하도록 바꾼 뒤 7건으로 종료 1이다. 기존 테스트 Compose 설정 2건, 인증 벡터 3건, 교육과 구매 검토 토큰 벡터 2건으로 확인했다. 예외 규칙을 추가하지 않았다. .env 변형과 키 파일을 Git 및 Docker 빌드 대상에서 제외했다.
+- `cargo test --offline --locked -p ax-kernel --test config`에서 새 기준 2건이 실패한 뒤 local/test 밖의 HTTPS 출처, OIDC 발급자, 비밀값 검증을 추가했다. `cargo test --locked -p ax-kernel --test config` 8건 통과. `cargo test --locked -p ax-kernel --test request_span`에서 경로 형식 검사 실패를 확인하고 요청 추적에는 매칭된 경로 형식과 요청 ID를 남기도록 바꿨다.
+- `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm test` 25개 파일 206건, `pnpm build`, `node scripts/caddy-order.mjs` 통과. 격리 포털의 로그인 200, 비인증 내 정보 401, 서비스 워커 200, 내부 경로 404에 보안 헤더가 적용됐고 `pnpm exec playwright test password-login.spec.ts -g "보안 헤더"` 1건 통과.
+- 별도 Compose 프로젝트 `ax-security-2e3eee6-9c02`의 격리 DB에 `cargo run --locked -p ax-server -- migrate`를 실행했다. 첫 `cargo test --workspace --locked --no-fail-fast`에서 CRLF에 따라 줄바꿈 비교가 실패한 lock_keys와 DB 연결 시간 초과가 발생한 exports가 실패했다. 임시 작업 폴더에서 batch.rs를 Git 원본 LF로 읽게 하고 `cargo test --workspace --locked --no-fail-fast -- --test-threads=4`를 실행해 557건 통과했다. 해당 파일은 원복했고 테스트 기준을 바꾸지 않았다.
+- `pnpm check` 통과, API 경로 129개 누락 0건. 최종 `cargo test --locked -p ax-kernel --test config --test request_span` 9건과 `cargo fmt --all --check` 통과. 전용 DB의 자원명을 확인하고 `docker compose -p ax-security-2e3eee6-9c02`에 검사 구성과 `--profile test down --volumes --remove-orphans`를 지정했다. 남은 전용 컨테이너, 네트워크, 볼륨, 이미지 0건.
+- `./scripts/test-clients.ps1 -Stage Web` 종료 0. ax-check-web-8fd1982a89에서 API 68개 파일 904건, Chromium 166건 통과, 전환 전후 단계를 지정해야 하는 session-handoff 1건은 건너뛰었다. 웹 검사 이미지를 만든 뒤 추가한 요청 추적 변경은 Rust 회귀와 `pnpm check`로 검증했다. 웹 검사 프로젝트의 컨테이너, 네트워크, 볼륨, 전용 이미지 0건을 확인했다.
+- Sparrow, Fortify 본검사와 Windows 실창, 설치형 PWA 검사, P1 전체는 실행하지 않았다. 이번 결과는 저장소 사전 점검 범위이며 상용 분석의 무결점 판정이나 실제 운영 환경의 안전을 보증하지 않는다.

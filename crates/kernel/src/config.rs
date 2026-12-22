@@ -1,6 +1,7 @@
 use std::path::PathBuf;
 
 use anyhow::{Context, bail};
+use url::Url;
 
 const LOCAL_APP_ORIGIN: &str = "http://host.docker.internal:3000";
 const LOCAL_OIDC_ISSUER: &str = "http://host.docker.internal:8090/default";
@@ -55,6 +56,11 @@ impl Config {
             None if fixture => LOCAL_OIDC_CLIENT_SECRET.to_owned(),
             None => bail!("OIDC_CLIENT_SECRET is required outside local and test profiles"),
         };
+        let oidc_issuer = match get("OIDC_ISSUER") {
+            Some(issuer) => issuer,
+            None if fixture => LOCAL_OIDC_ISSUER.to_owned(),
+            None => bail!("OIDC_ISSUER is required outside local and test profiles"),
+        };
         let auth_secrets = get("BETTER_AUTH_SECRETS");
         let auth_secret = get("BETTER_AUTH_SECRET").or_else(|| get("AUTH_SECRET"));
         if !fixture && auth_secrets.is_none() && auth_secret.is_none() {
@@ -68,10 +74,36 @@ impl Config {
                 .clone()
                 .unwrap_or_else(|| BETTER_AUTH_DEFAULT_SECRET.to_owned()),
         };
+        if !fixture {
+            let origin = Url::parse(&app_origin).context("Invalid APP_ORIGIN")?;
+            if origin.scheme() != "https" || origin.origin().ascii_serialization() != app_origin {
+                bail!("APP_ORIGIN must be a canonical HTTPS origin");
+            }
+            let issuer = Url::parse(&oidc_issuer).context("Invalid OIDC_ISSUER")?;
+            if !oidc_issuer.starts_with("https://")
+                || !issuer.username().is_empty()
+                || issuer.password().is_some()
+                || issuer.query().is_some()
+                || issuer.fragment().is_some()
+            {
+                bail!("OIDC_ISSUER must be an HTTPS URL without credentials, query or fragment");
+            }
+            if matches!(oidc_client_secret.trim(), "" | LOCAL_OIDC_CLIENT_SECRET) {
+                bail!("OIDC_CLIENT_SECRET must not be empty or use the local default");
+            }
+            let secret = signing_secret.trim();
+            if secret.chars().count() < 32
+                || secret == BETTER_AUTH_DEFAULT_SECRET
+                || secret.starts_with("local-only-change-before-")
+                || secret.starts_with("isolated-test-secret-")
+            {
+                bail!("Session signing secret must be at least 32 characters and not a fixture");
+            }
+        }
         Ok(Self {
             database_url: get("DATABASE_URL").context("DATABASE_URL is required")?,
             bind_address: get("BIND_ADDRESS").unwrap_or_else(|| "127.0.0.1:3391".to_owned()),
-            oidc_issuer: get("OIDC_ISSUER").unwrap_or_else(|| LOCAL_OIDC_ISSUER.to_owned()),
+            oidc_issuer,
             oidc_client_id: get("OIDC_CLIENT_ID").unwrap_or_else(|| "ax-starter".to_owned()),
             extra_ca_file: get("AX_EXTRA_CA_FILE").map(PathBuf::from),
             file_root: std::path::absolute(get("FILE_ROOT").as_deref().unwrap_or("/data/files"))

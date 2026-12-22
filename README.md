@@ -110,6 +110,7 @@ docker compose -p ax-platform-pilot -f compose.yaml -f compose.override.yaml --p
 
 ```powershell
 pnpm check                               # 포맷, 린트, 타입, 아키텍처 경계
+pnpm check:security                      # pnpm과 Rust 서버, Windows 앱 의존성 보안 공지
 pnpm exec vitest run tests/unit          # 단위 테스트 (= pnpm test)
 pnpm build                               # 포털 빌드
 ./scripts/test-clients.ps1 -Stage Web    # 격리 Compose에서 HTTP API 시험 + Chromium e2e
@@ -120,6 +121,7 @@ pnpm build                               # 포털 빌드
 - `test-clients.ps1`은 단계마다 `ax-check-<단계>-<임의값>` Compose 프로젝트(test 프로필)를 만들고, 끝나면 그 프로젝트의 컨테이너, 네트워크, volume과 전용 이미지 태그만 정리한다.
 - Devices 단계는 `cargo`(Windows x64 MSVC Rust)로 `apps/desktop`을 빌드하고 Chrome으로 Windows/PWA 검사를 실행한다. 실행하는 셸의 PATH에 `cargo`, MSVC, Windows SDK가 잡혀 있어야 한다(없으면 `cargo`를 찾지 못해 이 단계만 실패한다). 기본 포트 3194/8194는 `AX_TEST_PORT`, `AX_TEST_IDP_PORT`로 바꾼다. 사내 CA가 필요하면 `AX_BUILD_CA_FILE`을 지정한다.
 - `pnpm api:check`는 Rust OpenAPI와 생성 클라이언트의 차이, `tests/api/route-baseline.json`의 경로 누락을 검사하며 `cargo`가 필요하다.
+- `pnpm check:security`는 레지스트리와 RustSec 공지에 접근할 수 있는 환경에서 실행한다. 개발 의존성도 포함하며 Rust는 루트와 별도 `apps/desktop/Cargo.lock`을 검사한다. 기존 서버 예외 1건의 적용 근거는 [deny.toml](deny.toml)에 있다.
 - Rust 시험은 `cargo test --workspace`로 실행한다. SQLx 시험은 `DATABASE_URL`에 지정한 PostgreSQL에 시험별 DB를 만들므로 로컬 업무 DB가 아닌 격리 DB를 지정한다.
 - 일회성 Docker 검사 규칙([AGENTS.md](AGENTS.md) 8항): 고유한 `-p` 이름을 쓰고, 끝나면 전용 자원인지 확인한 뒤 `docker compose -p <이름> --profile test down --volumes --remove-orphans`로 정리한다. `ax-platform-pilot`/`ax-starter`의 local volume, 다른 작업의 컨테이너, 공유 이미지는 보존하고 `docker system prune`은 쓰지 않는다.
 
@@ -168,7 +170,8 @@ PWA는 같은 포털 URL을 쓴다. Android USB 개발 기기는 `adb reverse tc
 - 구매/영업: 공급사 환급 미수 회수, 교환품 재입고, 매입 세금계산서, 외화, 매출 세금계산서의 국세청 전송/ASP 연동.
 - 생산: 로트별 원가(현재 창고 이동평균), 재작업 가공비/간접비 배부, 재작업 공정 라우팅, 부분 재검사.
 - 공휴일: 2025년 이전과 2028년 이후 데이터셋 없음, 임시공휴일 미반영.
-- 운영 배포 전 확인: local/test가 아닌 프로필은 `APP_ORIGIN`, `OIDC_CLIENT_SECRET`, `BETTER_AUTH_SECRET`이 없으면 기동하지 않는다. 메일 발송은 수신 도메인을 제한하지 않는다(사내 정책이 정해지면 추가). `pnpm audit` 결과는 Task 10.4 의존성 삭제 뒤 다시 확인한다.
+- local/test 외 프로필에서는 `APP_ORIGIN`에 경로나 끝 슬래시가 없는 HTTPS 출처를, `OIDC_ISSUER`에 인증 정보, 쿼리, 프래그먼트가 없는 HTTPS 발급자 URL을 지정한다. `OIDC_CLIENT_SECRET`에는 실제 클라이언트 비밀값을 사용한다. 세션 서명 키는 `BETTER_AUTH_SECRETS`의 첫 항목, `BETTER_AUTH_SECRET`, `AUTH_SECRET` 순으로 선택한다. 양끝 공백을 제외하고 32자 이상의 무작위 키를 별도로 발급한다. 누락되거나 로컬 기본값인 설정으로는 기동할 수 없다.
+- 메일 발송은 수신 도메인을 제한하지 않는다(사내 정책이 정해지면 추가).
 - 운영: 실제 IdP/NAS/S3/악성코드 검사기, 외부 AI, 코드 서명, 테넌트 격리는 연결하지 않았다. [제품 기준](PRODUCT.md), [아키텍처](ARCHITECTURE.md)
 
 ## 부가 도구

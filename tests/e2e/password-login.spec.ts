@@ -3,6 +3,27 @@ import { signInToEmployees, signInWithPassword } from "./login";
 
 const INVALID = "아이디 또는 비밀번호가 올바르지 않습니다.";
 
+test("로그인과 인증 오류 응답에 포털 보안 헤더를 적용한다", async ({
+  request,
+}) => {
+  const login = await request.get("/login");
+  const me = await request.get("/api/me");
+  expect(login.status()).toBe(200);
+  expect(me.status()).toBe(401);
+  for (const response of [login, me]) {
+    expect(response.headers()).toMatchObject({
+      "cache-control": "private, no-store",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "permissions-policy": "geolocation=(), microphone=(), camera=()",
+    });
+  }
+  expect(login.headers()["content-security-policy"]).toContain(
+    "form-action 'self'",
+  );
+});
+
 test("hr-admin signs in with a password and sees 24 employees with salary", async ({
   page,
 }) => {

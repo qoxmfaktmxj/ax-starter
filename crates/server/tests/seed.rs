@@ -169,8 +169,9 @@ async fn refuses_outside_fixture_profile_and_weak_password(pool: PgPool) {
         "APP_PROFILE" => Some("production".to_owned()),
         "DATABASE_URL" => Some("postgres://unused".to_owned()),
         "APP_ORIGIN" => Some("https://example.invalid".to_owned()),
+        "OIDC_ISSUER" => Some("https://oidc.invalid/default".to_owned()),
         "OIDC_CLIENT_SECRET" => Some("x".to_owned()),
-        "BETTER_AUTH_SECRET" => Some("x".to_owned()),
+        "BETTER_AUTH_SECRET" => Some("x".repeat(32)),
         _ => None,
     })
     .unwrap();

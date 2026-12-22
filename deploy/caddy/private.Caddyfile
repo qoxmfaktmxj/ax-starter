@@ -8,6 +8,7 @@
 # 사설망 HTTPS 응답 전체에 붙이는 보안 헤더.
 (secure_headers) {
 	header {
+		defer
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		Referrer-Policy "strict-origin-when-cross-origin"
 		X-Content-Type-Options "nosniff"

@@ -40,7 +40,7 @@ async fn panic_log_carries_the_request_id_in_span_and_event() {
         .finish();
     let _guard = tracing::subscriber::set_default(subscriber);
     let app = layers::standard(Router::new().route(
-        "/panic",
+        "/panic/{id}",
         get(|| async {
             if true {
                 panic!("test panic");
@@ -49,7 +49,11 @@ async fn panic_log_carries_the_request_id_in_span_and_event() {
         }),
     ));
     let response = app
-        .oneshot(Request::get("/panic").body(Body::empty()).unwrap())
+        .oneshot(
+            Request::get("/panic/private-id?code=private-code&state=private-state")
+                .body(Body::empty())
+                .unwrap(),
+        )
         .await
         .unwrap();
     assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
@@ -60,6 +64,8 @@ async fn panic_log_carries_the_request_id_in_span_and_event() {
         .find(|line| line.contains("request_panicked"))
         .expect("패닉 로그가 필요합니다");
     assert!(panicked.contains(&format!("request_id={id}")), "{panicked}");
+    assert!(panicked.contains("uri=/panic/{id}"));
+    assert!(!logs.contains("private-"));
     assert!(
         panicked.contains(&format!("correlation_id={id}")),
         "{panicked}"
