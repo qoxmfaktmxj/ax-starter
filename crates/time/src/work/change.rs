@@ -335,6 +335,13 @@ impl Change {
         Ok(true)
     }
 
+    // 교대는 출근일에 귀속되지만 퇴직일은 실제 타각 날짜로 확인한다.
+    fn after_retirement(&self, day: &str, entries: &[ExtraPunch]) -> bool {
+        self.target.retired_on.as_deref().is_some_and(|last| {
+            day > last || (day == last && entries.iter().any(|e| e.day_offset == Some(1)))
+        })
+    }
+
     async fn request(
         &self,
         tx: &mut Tx,
@@ -370,7 +377,7 @@ impl Change {
         }
         if day > iso_date(business_date(self.now)).as_str()
             || day < target.hire_date.as_str()
-            || target.retired_on.as_deref().is_some_and(|end| day > end)
+            || self.after_retirement(day, entries)
         {
             return Err(ApiProblem::invalid("정정 가능한 근무일을 선택하세요."));
         }
@@ -424,7 +431,7 @@ impl Change {
         }
         ensure_shift_unlocked(tx, target, &fix.day).await?;
         if approve {
-            if target.retired_on.as_ref().is_some_and(|end| &fix.day > end) {
+            if self.after_retirement(&fix.day, &fix.entries) {
                 return Err(ApiProblem::invalid(
                     "퇴직일 이후 타각 정정을 승인할 수 없습니다.",
                 ));

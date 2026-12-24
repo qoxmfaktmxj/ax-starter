@@ -66,6 +66,7 @@ struct Existing {
 struct JobRecord {
     id: Uuid,
     status: String,
+    retrying: bool,
     format: String,
     snapshot_ms: Option<i64>,
     error_code: Option<String>,
@@ -78,7 +79,6 @@ struct Artifact {
     object_key: String,
     content_type: String,
     size: i64,
-    available: bool,
 }
 
 async fn find<'e>(
@@ -229,19 +229,25 @@ pub(super) async fn get(pool: &PgPool, actor: &Actor, raw_id: &str) -> Result<Jo
         .snapshot_ms
         .map(|ms| js_iso_string(ms).ok_or_else(ApiProblem::internal))
         .transpose()?;
+    // Worker가 재시도할 작업은 조회 화면에서 최종 실패로 처리하지 않는다.
+    let (status, error_code) = if job.retrying {
+        ("PENDING".to_owned(), None)
+    } else {
+        (job.status, job.error_code)
+    };
     Ok(Job {
         id: job.id,
-        status: job.status,
+        status,
         format: job.format,
         snapshot_at,
-        error_code: job.error_code,
+        error_code,
     })
 }
 
-/// `subject_ids` jsonb(`string[] | null`). 문자열 배열이 아니면 TS가 질의에서 실패하는 자리라 500이다.
+/// 0건 출력은 빈 배열이다. 대상이 유실된 작업은 행 범위를 확인할 수 없다.
 fn subject_ids(value: Option<Value>) -> Result<Vec<String>, ApiProblem> {
     match value {
-        None | Some(Value::Null) => Ok(Vec::new()),
+        None | Some(Value::Null) => Err(ApiProblem::forbidden("출력물을 다시 생성하세요")),
         Some(Value::Array(items)) => items
             .into_iter()
             .map(|item| match item {
@@ -284,12 +290,16 @@ pub(super) async fn authorize_download(
             ));
         }
     }
-    let artifact = sqlx::query_file_as!(Artifact, "src/exports/sql/artifact.sql", artifact_id)
-        .fetch_optional(pool)
-        .await
-        .map_err(|error| db_error(&error))?
-        .filter(|artifact| artifact.available)
-        .ok_or_else(|| ApiProblem::forbidden("출력물을 다시 생성하세요"))?;
+    let artifact = sqlx::query_file_as!(
+        Artifact,
+        "src/exports/sql/artifact.sql",
+        artifact_id,
+        job.id
+    )
+    .fetch_optional(pool)
+    .await
+    .map_err(|error| db_error(&error))?
+    .ok_or_else(|| ApiProblem::forbidden("출력물을 다시 생성하세요"))?;
     Ok(Download {
         object_key: artifact.object_key,
         content_type: artifact.content_type,

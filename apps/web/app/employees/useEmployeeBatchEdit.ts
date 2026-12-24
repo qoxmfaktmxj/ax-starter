@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { employeeUpdate } from "@/packages/contracts/employees";
+import { businessDate } from "@/packages/core/time-zone";
 import type {
   EmployeeQuery,
   EmployeeRow,
@@ -65,10 +66,17 @@ export function useEmployeeBatchEdit({
     name: string;
   } | null>(null);
   const [deleteQuestion, setDeleteQuestion] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState("");
 
   const loadBatch = useCallback(
     async (signal: AbortSignal) => {
       setLoading(true);
+      setLoadError("");
+      setBaseRows([]);
+      dispatchDraft({ type: "reset", rows: [] });
+      setSelectedIds([]);
+      setCount(0);
+      setCountCapped(false);
       try {
         const { status, data } = await jsonPost<{
           rows: EmployeeRow[];
@@ -88,10 +96,10 @@ export function useEmployeeBatchEdit({
         dispatchDraft({ type: "reset", rows: editableRows });
         setError("");
         setRowErrors([]);
-        setSelectedIds([]);
         requestRef.current = null;
       } catch (cause) {
-        setError(
+        if (signal.aborted) return;
+        setLoadError(
           cause instanceof Error
             ? cause.message
             : "편집할 행을 불러오지 못했습니다",
@@ -237,7 +245,7 @@ export function useEmployeeBatchEdit({
       orgId: org.orgId,
       orgName: org.orgName,
       position: "",
-      hireDate: new Date().toISOString().slice(0, 10),
+      hireDate: businessDate(),
       status: "ACTIVE",
       email: "",
       ...(me?.fields.salary?.read ? { monthlySalary: null } : {}),
@@ -277,6 +285,7 @@ export function useEmployeeBatchEdit({
   }
 
   return {
+    loadError,
     editCell,
     applyCells,
     restoreDraft,

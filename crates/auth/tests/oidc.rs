@@ -87,7 +87,7 @@ impl Idp {
     }
 
     /// 다음 토큰 응답에 실을 id_token(현재 서명 키, `owner-sub`).
-    fn issue(&self, nonce: &str) {
+    fn issue(&self, nonce: &str, include_email: bool) {
         let (kid, seed) = self.keys.lock().unwrap()[0].clone();
         let now = SystemTime::now();
         let claims = CoreIdTokenClaims::new(
@@ -95,8 +95,9 @@ impl Idp {
             vec![Audience::new(CLIENT_ID.to_owned())],
             (now + StdDuration::from_secs(300)).into(),
             now.into(),
-            StandardClaims::new(SubjectIdentifier::new("owner-sub".to_owned()))
-                .set_email(Some(EndUserEmail::new("owner@example.invalid".to_owned()))),
+            StandardClaims::new(SubjectIdentifier::new("owner-sub".to_owned())).set_email(
+                include_email.then(|| EndUserEmail::new("owner@example.invalid".to_owned())),
+            ),
             EmptyAdditionalClaims {},
         )
         .set_nonce(Some(Nonce::new(nonce.to_owned())));
@@ -155,6 +156,7 @@ fn idp_router(idp: Arc<Idp>) -> Router {
                     "issuer": issuer,
                     "authorization_endpoint": format!("{issuer}/authorize"),
                     "token_endpoint": format!("{issuer}/token"),
+                    "userinfo_endpoint": format!("{issuer}/userinfo"),
                     "jwks_uri": format!("{issuer}/jwks"),
                     "response_types_supported": ["code"],
                     "subject_types_supported": ["public"],
@@ -170,14 +172,23 @@ fn idp_router(idp: Arc<Idp>) -> Router {
             }),
         )
         .route(
+            "/userinfo",
+            get(|| async { Json(json!({ "sub": "different-sub" })) }),
+        )
+        .route(
             "/token",
-            post(move || async move {
-                Json(json!({
+            post(move |body: String| async move {
+                let mut response = json!({
                     "access_token": "oidc-test-access",
                     "token_type": "Bearer",
                     "expires_in": 3600,
-                    "id_token": token.id_token.lock().unwrap().clone(),
-                }))
+                });
+                if !url::form_urlencoded::parse(body.as_bytes())
+                    .any(|(key, value)| key == "code" && value == "missing-id-token")
+                {
+                    response["id_token"] = json!(token.id_token.lock().unwrap().clone());
+                }
+                Json(response)
             }),
         )
 }
@@ -413,30 +424,58 @@ async fn empty_error_callback_url_falls_back_to_default(pool: PgPool) {
     );
 }
 
+#[sqlx::test]
+async fn missing_id_token_cannot_be_replaced_by_userinfo(pool: PgPool) {
+    let app = setup(&pool).await;
+    let body = json!({ "provider": "local-oidc", "callbackURL": "/desktop-link" });
+    let (state, cookie, _) = start(&app, &pool, "10.4.0.1", body).await;
+    let path = format!("/api/auth/callback/local-oidc?state={state}&code=missing-id-token");
+    let res = send(&app, "10.4.0.2", "GET", &path, None, Some(&cookie)).await;
+    assert_eq!(res.status, StatusCode::FOUND);
+    assert_eq!(
+        res.location.as_deref(),
+        Some(&*format!("{DEFAULT_ERROR}?error=unable_to_get_user_info"))
+    );
+    let rows: i64 = sqlx::query_scalar("SELECT count(*) FROM session")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(rows, 0);
+}
+
 /// 서명 키가 바뀌면 JWKS를 다시 받아 재시작 없이 로그인된다. 다시 받기는 30초에 한 번이다.
 #[sqlx::test]
 async fn rotated_signing_key_is_refetched_with_cooldown(pool: PgPool) {
     let app = setup(&pool).await;
     let idp = idp();
-    login(&app, &pool, 1, "/desktop-link").await;
+    // email이 없고 UserInfo의 sub가 달라도 서명된 ID 토큰의 계정으로 로그인한다.
+    login(&app, &pool, 1, false, "/desktop-link").await;
+    let owner: String = sqlx::query_scalar("SELECT user_id FROM session")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(owner, "sso-owner");
     let fetches = idp.jwks_fetches.load(Ordering::SeqCst);
 
     idp.rotate("key-2");
-    login(&app, &pool, 2, "/desktop-link").await;
+    login(&app, &pool, 2, true, "/desktop-link").await;
     assert_eq!(idp.jwks_fetches.load(Ordering::SeqCst), fetches + 1);
 
     // 곧바로 한 번 더 바뀌면 cooldown 동안 다시 받지 않고 실패한다(jose도 같다).
     idp.rotate("key-3");
     let failed = format!("{DEFAULT_ERROR}?error=unable_to_get_user_info");
-    login(&app, &pool, 3, &failed).await;
+    login(&app, &pool, 3, true, &failed).await;
     assert_eq!(idp.jwks_fetches.load(Ordering::SeqCst), fetches + 1);
 }
 
 /// 로그인 한 번(현재 서명 키로 만든 id_token)을 하고 콜백의 Location을 확인한다.
-async fn login(app: &Router, pool: &PgPool, n: u8, expect: &str) {
+async fn login(app: &Router, pool: &PgPool, n: u8, include_email: bool, expect: &str) {
     let body = json!({ "provider": "local-oidc", "callbackURL": "/desktop-link" });
     let (state, cookie, stored) = start(app, pool, &format!("10.3.0.{n}"), body).await;
-    idp().issue(parse(&stored)["idTokenNonce"].as_str().unwrap());
+    idp().issue(
+        parse(&stored)["idTokenNonce"].as_str().unwrap(),
+        include_email,
+    );
     let path = format!("/api/auth/callback/local-oidc?state={state}&code=c");
     let res = send(
         app,

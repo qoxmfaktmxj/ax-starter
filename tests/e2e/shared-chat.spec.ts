@@ -1,6 +1,112 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { signInWithPassword } from "./login";
 import { randomUUID } from "node:crypto";
+
+async function openChat(page: Page) {
+  await signInWithPassword(page, "hr-admin");
+  const rooms = ["첫 번째 방", "두 번째 방"].map((title) => ({
+    id: randomUUID(),
+    title,
+    unread: 0,
+    notificationMode: "all",
+    notificationVersion: 1,
+  }));
+  const people = [
+    {
+      id: randomUUID(),
+      name: "가상 사원",
+      employeeNo: "E002",
+      mentionable: true,
+    },
+  ];
+  await page.route("**/api/chat?view=rooms", (route) =>
+    route.fulfill({ json: { rooms, employeeId: randomUUID() } }),
+  );
+  await page.route("**/api/chat?view=room&*", (route) => {
+    const id = new URL(route.request().url()).searchParams.get("roomId");
+    const room = rooms.find((r) => r.id === id);
+    return route.fulfill({
+      json: { ...room, people, messages: [], hasOlder: false },
+    });
+  });
+  await page.goto("/chat?room=" + rooms[0].id);
+  await expect(page.getByRole("heading", { name: "첫 번째 방" })).toBeVisible();
+}
+
+test("다른 방에 남은 답장도 로그아웃을 취소하면 보존한다", async ({ page }) => {
+  await openChat(page);
+  const message = page.getByRole("textbox", { name: "메시지", exact: true });
+  await message.fill("작성 중인 답장");
+  await page.getByRole("button", { name: "두 번째 방" }).click();
+  await expect(page.getByRole("heading", { name: "두 번째 방" })).toBeVisible();
+  await page.getByRole("button", { name: "로그아웃" }).click();
+  await page.getByRole("button", { name: "계속 편집" }).click();
+  await expect(message).toBeFocused();
+  await page.getByRole("button", { name: "첫 번째 방" }).click();
+  await expect(message).toHaveValue("작성 중인 답장");
+  await page.getByRole("button", { name: "로그아웃" }).click();
+  await page.getByRole("button", { name: "버리고 이동" }).click();
+  await expect(page).toHaveURL("/login");
+});
+
+test("초대 중 뒤로 가면 이전 방에 초대 양식이 남지 않는다", async ({
+  page,
+}) => {
+  await openChat(page);
+  await page.getByRole("button", { name: "두 번째 방" }).click();
+  await expect(page.getByRole("heading", { name: "두 번째 방" })).toBeVisible();
+  await page.getByRole("button", { name: "직원 초대" }).click();
+  await page.getByLabel("대화 공개 범위").selectOption("all");
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "첫 번째 방" })).toBeVisible();
+  await expect(page.getByLabel("대화 공개 범위")).toHaveCount(0);
+});
+
+test("메시지 전송 중 세션이 만료되면 로그인 전까지 원문을 유지한다", async ({
+  page,
+}) => {
+  await openChat(page);
+  await page.route("**/api/chat", (route) =>
+    route.fulfill({ status: 401, json: { message: "로그인이 필요합니다" } }),
+  );
+  const message = page.getByRole("textbox", { name: "메시지", exact: true });
+  const dialog = page.getByRole("dialog", { name: /세션이 만료되었습니다/ });
+  await message.fill("아직 보내지 못한 답장");
+  await message.press("Control+Enter");
+  await dialog.getByRole("button", { name: "계속 편집" }).click();
+  await expect(message).toBeFocused();
+  await expect(message).toHaveValue("아직 보내지 못한 답장");
+  await message.press("Control+Enter");
+  await dialog.getByRole("button", { name: "입력 버리고 로그인" }).click();
+  await expect(page).toHaveURL("/login");
+});
+
+test("전송 중에는 멘션을 바꾸지 못하고 실패하면 원문을 유지한다", async ({
+  page,
+}) => {
+  await openChat(page);
+  let release!: () => void;
+  const hold = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/chat", async (route) => {
+    await hold;
+    await route.fulfill({ status: 503, json: { message: "전송 실패" } });
+  });
+  const message = page.getByRole("textbox", { name: "메시지", exact: true });
+  const mention = page.getByRole("button", { name: /E002/ });
+  await message.fill("@E002");
+  await expect(mention).toBeEnabled();
+  try {
+    await message.press("Control+Enter");
+    await expect(message).toBeDisabled();
+    await expect(mention).toBeDisabled();
+  } finally {
+    release();
+  }
+  await expect(mention).toBeEnabled();
+  await expect(message).toHaveValue("@E002");
+});
 
 test("웹에서 만든 방을 모바일에서 열어 멘션을 수신하고 읽음과 알림 설정을 동기화한다", async ({
   browser,

@@ -340,15 +340,20 @@ pub(super) async fn decide(ctx: &Ctx, approve: bool) -> Outcome {
         ));
     }
     let status = if approve { "approved" } else { "denied" };
-    sqlx::query!(
-        "UPDATE device_code SET status = $2, user_id = $3 WHERE id = $1",
+    let decision = sqlx::query!(
+        "UPDATE device_code SET status = $2
+         WHERE id = $1 AND user_id = $3 AND status = 'pending' AND expires_at >= $4",
         record.id,
         status,
-        session.user_id
+        session.user_id,
+        DbTime(now()) as _
     )
     .execute(&ctx.pool)
     .await
     .map_err(|error| db_failed(&error))?;
+    if decision.rows_affected() == 0 {
+        return Err(invalid_request("Device code already processed"));
+    }
     Ok(Reply::raw_json(
         StatusCode::OK,
         r#"{"success":true}"#.to_owned(),

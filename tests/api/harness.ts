@@ -12,6 +12,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { Pool } from "pg";
 import { expect } from "vitest";
 import { documentNumber } from "./document-number";
+import { serializeRecord } from "./record-auth";
 import upstreams from "./upstreams.json";
 
 const ORIGIN = "http://portal:8080";
@@ -616,7 +617,7 @@ export class Client {
       body = await recordSubcontract(body, method === "POST");
     appendFileSync(
       recordFile(),
-      JSON.stringify({
+      serializeRecord({
         method,
         path,
         requestHeaders,

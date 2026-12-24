@@ -792,17 +792,6 @@ async fn apply(
         } => {
             let row = load(tx, org, target).await?;
             allocate(tx, &row, &target.quantity).await?;
-            // TS처럼 원문 품목 ID 문자열로 중복과 재작업 품목을 판정한다.
-            let item_text = row.item_id.to_string();
-            let mut seen = std::collections::HashSet::new();
-            if components
-                .iter()
-                .any(|c| c.item_id == item_text || !seen.insert(c.item_id.as_str()))
-            {
-                return Err(invalid(
-                    "추가 자재는 재작업 품목과 다른 품목을 한 번씩 입력하세요.",
-                ));
-            }
             let mut lines = vec![StockLine {
                 item_id: row.item_id,
                 warehouse_id: row.quarantine_warehouse_id,
@@ -813,6 +802,12 @@ async fn apply(
                     .iter()
                     .map(|c| parse_id(&c.item_id))
                     .collect::<Result<Vec<_>, _>>()?;
+                let mut seen = std::collections::HashSet::from([row.item_id]);
+                if ids.iter().any(|id| !seen.insert(*id)) {
+                    return Err(invalid(
+                        "추가 자재는 재작업 품목과 다른 품목을 한 번씩 입력하세요.",
+                    ));
+                }
                 let known = sqlx::query_scalar!(
                     r#"SELECT count(*) AS "count!" FROM manufacturing_items WHERE org_id=$1 AND id=ANY($2)"#,
                     org,
@@ -844,7 +839,11 @@ async fn apply(
                 quantity: target.quantity.clone(),
             });
             let submitted = lot_allocations.clone().unwrap_or_default();
-            if submitted.iter().any(|line| line.item_id == item_text) {
+            let item_text = row.item_id.to_string();
+            if submitted
+                .iter()
+                .any(|line| line.item_id.eq_ignore_ascii_case(&item_text))
+            {
                 return Err(invalid("재작업 품목의 로트는 부적합 로트로 배부됩니다."));
             }
             let mut allocations = submitted;

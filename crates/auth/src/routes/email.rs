@@ -105,7 +105,7 @@ pub(super) async fn sign_in(ctx: &Ctx) -> Outcome {
 }
 
 pub(super) async fn sign_up(ctx: &Ctx) -> Outcome {
-    username_hooks(ctx).await?;
+    validate_signup_username(ctx)?;
     check_body(ctx, SIGN_UP, false)?;
     form_csrf(ctx)?;
     Err(Reply::code(
@@ -115,8 +115,8 @@ pub(super) async fn sign_up(ctx: &Ctx) -> Outcome {
     ))
 }
 
-/// username 플러그인의 `/sign-up/email` before 훅. displayUsername만 있고 유효하면 username으로 쓴다.
-async fn username_hooks(ctx: &Ctx) -> Result<(), Reply> {
+/// 가입이 닫혀 있으므로 입력 형식만 확인하고 계정 존재 여부는 조회하지 않는다.
+fn validate_signup_username(ctx: &Ctx) -> Result<(), Reply> {
     let Some(body) = ctx.body.as_ref() else {
         return Err(Reply::empty(StatusCode::INTERNAL_SERVER_ERROR));
     };
@@ -124,33 +124,10 @@ async fn username_hooks(ctx: &Ctx) -> Result<(), Reply> {
         // `ctx.body.displayUsername`가 TypeError를 던진다.
         return Err(Reply::empty(StatusCode::INTERNAL_SERVER_ERROR));
     }
-    let mut username = body.get("username").cloned();
-    if username.is_none()
-        && let Some(display) = body.get("displayUsername").and_then(Value::as_str)
-        && username_error(display).is_none()
+    if let Some(username) = body.get("username").and_then(Value::as_str)
+        && let Some((code, message)) = username_error(username)
     {
-        username = Some(Value::String(display.to_owned()));
-    }
-    let Some(Value::String(username)) = username else {
-        return Ok(());
-    };
-    if let Some((code, message)) = username_error(&username) {
         return Err(Reply::code(StatusCode::BAD_REQUEST, code, message));
-    }
-    let lower = username.to_lowercase();
-    let taken = sqlx::query_scalar!(
-        r#"SELECT EXISTS (SELECT 1 FROM "user" WHERE username = $1) AS "taken!""#,
-        lower
-    )
-    .fetch_one(&ctx.pool)
-    .await
-    .map_err(|error| db_failed(&error))?;
-    if taken {
-        return Err(Reply::code(
-            StatusCode::BAD_REQUEST,
-            "USERNAME_IS_ALREADY_TAKEN",
-            "Username is already taken. Please try another.",
-        ));
     }
     Ok(())
 }

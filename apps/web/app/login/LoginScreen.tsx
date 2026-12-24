@@ -40,7 +40,11 @@ export default function LoginScreen({
       );
       if (!result.ok) {
         setPasswordError(
-          result.status === 429 ? TOO_MANY_ATTEMPTS : INVALID_CREDENTIALS,
+          result.status === 429
+            ? TOO_MANY_ATTEMPTS
+            : result.status >= 500
+              ? UNREACHABLE
+              : INVALID_CREDENTIALS,
         );
         setPending(null);
         return;

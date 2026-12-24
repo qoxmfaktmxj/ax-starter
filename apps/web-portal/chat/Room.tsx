@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { ActionButton } from "@/packages/ui/workspace/Workspace";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { requestJson, RequestFailure } from "@/packages/ui/request";
@@ -25,6 +25,7 @@ function merge(a: Message[], b: Message[]) {
 }
 export function RoomView({
   id,
+  input,
   summary,
   draft,
   onDraft,
@@ -33,6 +34,7 @@ export function RoomView({
   busy,
 }: {
   id: string;
+  input: RefObject<HTMLTextAreaElement | null>;
   summary?: Summary;
   draft: string;
   onDraft: (s: string) => void;
@@ -49,8 +51,7 @@ export function RoomView({
     [older, setOlder] = useState(false),
     [reload, setReload] = useState(0);
   const [people, setPeople] = useState(false);
-  const input = useRef<HTMLTextAreaElement>(null),
-    log = useRef<HTMLDivElement>(null),
+  const log = useRef<HTMLDivElement>(null),
     atEnd = useRef(true);
   const latest = useRef(0),
     marked = useRef(0);
@@ -336,7 +337,7 @@ export function RoomView({
             <ul className="chatPeople" aria-label={t("멘션 후보")}>
               {choices.map((p) => (
                 <li key={p.id}>
-                  <ActionButton onClick={() => pick(p)}>
+                  <ActionButton disabled={busy} onClick={() => pick(p)}>
                     {p.name} ({p.employeeNo})
                   </ActionButton>
                 </li>

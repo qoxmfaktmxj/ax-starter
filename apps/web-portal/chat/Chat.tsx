@@ -1,4 +1,3 @@
-import { useLeaveWarning } from "../../web/app/leaveWorkspace";
 import { useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -10,7 +9,7 @@ import { ConfirmDialog } from "@/packages/ui/ConfirmDialog";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { useWorkspaceUser, scopeLabel } from "../../web/app/useWorkspaceUser";
 import { availableShortcuts, groupwareMenu } from "../../web/app/navigation";
-import { signOutWorkspace } from "../../web/app/leaveWorkspace";
+import { useDiscardGuard } from "../../web/app/useDiscardGuard";
 import { clientUuid } from "../../web/app/clientUuid";
 import { useRemote, RequestFailure } from "@/packages/ui/request";
 import {
@@ -31,10 +30,14 @@ export default function Chat() {
   const { rooms, error: networkError, reload } = useChat();
   const [params, setParams] = useSearchParams();
   const id = params.get("room");
-  const [form, setForm] = useState<"create" | "invite" | null>(null),
-    [title, setTitle] = useState(""),
+  const [activeForm, setForm] = useState<
+    "create" | { roomId: string; exclude: string[] } | null
+  >(null);
+  // 뒤로/앞으로 이동해도 초대 대상은 양식을 연 방으로 고정한다.
+  const form =
+    activeForm === "create" || activeForm?.roomId === id ? activeForm : null;
+  const [title, setTitle] = useState(""),
     [selected, setSelected] = useState<Person[]>([]),
-    [exclude, setExclude] = useState<string[]>([]),
     [history, setHistory] = useState<"all" | "sinceInvite">("sinceInvite");
   const [drafts, setDrafts] = useState<Record<string, string>>({}),
     [error, setError] = useState(""),
@@ -47,9 +50,14 @@ export default function Chat() {
   );
   const attempt = useRef(new Map<string, string>()),
     locked = useRef(false);
-  useLeaveWarning(() => busy || Object.values(drafts).some((v) => !!v.trim()));
+  const messageInput = useRef<HTMLTextAreaElement>(null);
+  const guard = useDiscardGuard(
+    Object.values(drafts).some((v) => !!v.trim()),
+    busy,
+    messageInput,
+  );
   async function submit(cmd: OmitCommand) {
-    if (locked.current) return;
+    if (locked.current || guard.leaving) return;
     locked.current = true;
     setBusy(true);
     setError("");
@@ -57,7 +65,7 @@ export default function Chat() {
     const requestId = attempt.current.get(key) ?? clientUuid();
     attempt.current.set(key, requestId);
     try {
-      const result = await command({ ...cmd, requestId });
+      const result = await command({ ...cmd, requestId }, guard.unauthorized);
       attempt.current.delete(key);
       return result;
     } catch (e) {
@@ -77,22 +85,29 @@ export default function Chat() {
     setForm(null);
     setError("");
   }
-  function start(kind: "create" | "invite", room?: Conversation) {
-    setForm(kind);
+  function start(room?: Conversation) {
+    setForm(
+      room
+        ? { roomId: room.id, exclude: room.people.map((p) => p.id) }
+        : "create",
+    );
     setTitle("");
     setSelected([]);
     setHistory("sinceInvite");
-    setExclude(room?.people.map((p) => p.id) ?? []);
     setError("");
   }
   async function save() {
+    if (!form) return;
     const employeeIds = selected.map((p) => p.id);
     const result =
       form === "create"
         ? await submit({ action: "create", employeeIds, title })
-        : id
-          ? await submit({ action: "invite", employeeIds, roomId: id, history })
-          : undefined;
+        : await submit({
+            action: "invite",
+            employeeIds,
+            roomId: form.roomId,
+            history,
+          });
     if (result?.roomId) {
       openRoom(result.roomId);
       reload();
@@ -134,7 +149,8 @@ export default function Chat() {
       currentLabel="채팅"
       scopeLabel={scopeLabel(me.dataScope)}
       menu={groupwareMenu(availableShortcuts(me.permissions, me), "/chat")}
-      onSignOut={signOutWorkspace}
+      onNavigate={guard.navigate}
+      onSignOut={guard.signOut}
     >
       <section className="workspaceMain chatWorkspace">
         <header className="workspaceHeader">
@@ -144,6 +160,7 @@ export default function Chat() {
           <p role="alert">{t("이 업무에 접근할 권한이 없습니다.")}</p>
         ) : (
           <>
+            {guard.error && <p role="alert">{t(guard.error)}</p>}
             {error && <p role="alert">{t(error)}</p>}
             {networkError && (
               <p role="status">
@@ -154,7 +171,7 @@ export default function Chat() {
             <div className="chatLayout" data-room={!!id || !!form}>
               <aside className="chatRooms">
                 <h2>{t("대화방")}</h2>
-                <ActionButton primary onClick={() => start("create")}>
+                <ActionButton primary onClick={() => start()}>
                   {t("새 대화방")}
                 </ActionButton>
                 <ul>
@@ -237,9 +254,9 @@ export default function Chat() {
                     <PeoplePicker
                       selected={selected}
                       onChange={setSelected}
-                      exclude={exclude}
+                      exclude={form === "create" ? [] : form.exclude}
                     />
-                    {form === "invite" && (
+                    {form !== "create" && (
                       <label className="workField">
                         {t("대화 공개 범위")}{" "}
                         <select
@@ -274,10 +291,11 @@ export default function Chat() {
                   <RoomView
                     key={id}
                     id={id}
+                    input={messageInput}
                     summary={rooms.find((r) => r.id === id)}
-                    busy={busy}
+                    busy={busy || guard.leaving}
                     submit={submit}
-                    onInvite={(r) => start("invite", r)}
+                    onInvite={start}
                     draft={drafts[id] ?? ""}
                     onDraft={(value) =>
                       setDrafts((d) => ({ ...d, [id]: value }))
@@ -290,6 +308,7 @@ export default function Chat() {
             </div>
           </>
         )}
+        {guard.dialog}
       </section>
     </WorkspaceShell>
   );

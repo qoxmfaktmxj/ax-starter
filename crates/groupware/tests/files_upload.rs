@@ -17,7 +17,7 @@ use axum::{
     Router,
     body::Body,
     extract::FromRef,
-    http::{Request, header},
+    http::{Request, StatusCode, header},
 };
 use serde_json::Value;
 use sqlx::PgPool;
@@ -155,6 +155,51 @@ async fn rows(pool: &PgPool) -> i64 {
         .fetch_one(pool)
         .await
         .unwrap()
+}
+
+#[sqlx::test]
+async fn download_checks_fixture_profile_again(pool: PgPool) {
+    let cookie = setup(&pool).await;
+    let root = FileRoot::new();
+    let upload_app = Router::from(ax_groupware::upload_router()).with_state(State {
+        db: pool.clone(),
+        config: Arc::new(config(&root.0)),
+    });
+    let response = upload_app.oneshot(upload(&cookie)).await.unwrap();
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let id: Uuid = sqlx::query_scalar("SELECT id FROM file_objects WHERE scan_status = 'WAIVED'")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    let download = |profile: &str| {
+        let mut cfg = config(&root.0);
+        cfg.profile = profile.to_owned();
+        let app = Router::from(ax_groupware::router()).with_state(State {
+            db: pool.clone(),
+            config: Arc::new(cfg),
+        });
+        let request = Request::get(format!("/api/files/{id}/content"))
+            .header(header::COOKIE, &cookie)
+            .body(Body::empty())
+            .unwrap();
+        app.oneshot(request)
+    };
+    for profile in ["local", "test"] {
+        assert_eq!(download(profile).await.unwrap().status(), StatusCode::OK);
+    }
+    assert_eq!(
+        download("production").await.unwrap().status(),
+        StatusCode::FORBIDDEN
+    );
+    sqlx::query("UPDATE file_objects SET scan_status = 'CLEAN' WHERE id = $1")
+        .bind(id)
+        .execute(&pool)
+        .await
+        .unwrap();
+    assert_eq!(
+        download("production").await.unwrap().status(),
+        StatusCode::OK
+    );
 }
 
 /// insert가 진행 중일 때(1초 걸리는 트리거) 요청이 끊겨도 저장된 객체에는 첨부 행이 생긴다.

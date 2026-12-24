@@ -2,6 +2,12 @@
 // 기록은 tests/api/harness.ts가 output/api-record/<next|rust>/<모듈>.jsonl에 남긴다.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import {
+  authFormats,
+  authQuery,
+  authBodyKind,
+  serializeRecord,
+} from "../tests/api/record-auth.ts";
 
 const module = process.argv[2];
 if (!module) {
@@ -11,23 +17,6 @@ if (!module) {
 const root = process.env.AX_RECORD_ROOT ?? "output/api-record";
 const failures = [];
 
-// 매번 새로 발급되는 인증 값은 /api/auth/ 경로에서만 바꾼다. 형식을 검사하고,
-// 응답에서 발급된 값이 뒤 요청에서 그대로 쓰였는지를 번호로 남긴다.
-const authFormats = {
-  device_code: /^[A-Za-z0-9]{32,}$/,
-  user_code: /^[A-Za-z0-9-]{6,16}$/,
-  state: /^[A-Za-z0-9_-]{16,}$/,
-  nonce: /^[A-Za-z0-9_-]{16,}$/,
-  code_challenge: /^[A-Za-z0-9_-]{43}$/,
-  // IdP가 발급한 인가 코드. 응답에 없으므로 양쪽 모두 unissued로 바뀐다.
-  code: /^[A-Za-z0-9_-]{16,}$/,
-};
-// 최상위 본문 키와 그 값의 종류. approve/deny 요청은 user_code를 userCode로 보낸다.
-const bodyKinds = {
-  device_code: "device_code",
-  user_code: "user_code",
-  userCode: "user_code",
-};
 // 세션 토큰이 들어 있는 응답 본문 위치.
 const sessionTokenPath = {
   "/api/auth/sign-in/username": ["token"],
@@ -43,10 +32,6 @@ const uuid = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 const isoTime =
   /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})/g;
 const inboxKey = /^[1-9]\d{0,19}:[1-9]\d{0,9}$/;
-const authQuery = new RegExp(
-  `([?&](?:${Object.keys(authFormats).join("|")})=)([^&#\\s"]+)`,
-  "g",
-);
 const comparedHeaders = [
   "set-cookie",
   "content-type",
@@ -59,7 +44,13 @@ function load(side) {
   return text
     .split("\n")
     .filter(Boolean)
-    .map((line) => JSON.parse(line));
+    .map((line) => {
+      const record = JSON.parse(line);
+      // 마스킹 도입 전 기록도 같은 형태로 맞추고 오류 문구에 원문을 남기지 않는다.
+      return record.path.startsWith("/api/auth/")
+        ? JSON.parse(serializeRecord(record))
+        : record;
+    });
 }
 
 // 한 쪽 기록 전체가 하나의 흐름이다. issued는 응답에서 발급된 값의 번호를 모은다.
@@ -111,8 +102,10 @@ function normalizeSide(records, side) {
     const walkKey = (key, value, path, mode, top) => {
       if (typeof value === "string") {
         if (key === "correlationId") return "<correlationId>";
-        if (inAuth && top && Object.hasOwn(bodyKinds, key))
-          return auth(bodyKinds[key], value, mode, path);
+        if (inAuth && top) {
+          const kind = authBodyKind(key, rec.path, mode === "use");
+          if (kind) return auth(kind, value, mode, path);
+        }
       }
       return walk(value, path, mode, false);
     };
@@ -152,17 +145,15 @@ function normalizeSide(records, side) {
       ?.slice(0, -1)
       .reduce((v, k) => (v && typeof v === "object" ? v[k] : undefined), body);
     const tokenKey = tokenPath?.at(-1);
-    if (
-      holder &&
-      typeof holder === "object" &&
-      typeof holder[tokenKey] === "string"
-    ) {
+    if (holder && typeof holder === "object") {
       // 세션 토큰은 그 실행의 DB session.token과 같은지 확인한 뒤 바꾼다.
-      if (rec.sessionTokenInDb !== true)
-        failures.push(
-          `${where(tokenPath.join("."))}: DB session.token과 다르다`,
-        );
-      holder[tokenKey] = "<session-token>";
+      if (typeof holder[tokenKey] === "string") {
+        if (rec.sessionTokenInDb !== true)
+          failures.push(
+            `${where(tokenPath.join("."))}: DB session.token과 다르다`,
+          );
+        holder[tokenKey] = "<session-token>";
+      }
       if (tokenPath.length > 1 && "id" in holder) {
         if (!sessionId.test(String(holder.id)))
           failures.push(`${where("session.id")}: 형식이 다르다`);

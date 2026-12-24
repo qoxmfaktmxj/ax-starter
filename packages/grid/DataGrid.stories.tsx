@@ -110,6 +110,7 @@ export const 조회실패: Story = {
 
 function BatchEdit({ withError = false }: { withError?: boolean }) {
   const [draft, setDraft] = useState(rows.slice(0, 12));
+  const [selected, setSelected] = useState<string[]>([]);
   const apply = (
     changes: (Omit<GridCellChange, "value"> & { value: unknown })[],
   ) =>
@@ -124,30 +125,40 @@ function BatchEdit({ withError = false }: { withError?: boolean }) {
       ),
     );
   return (
-    <DataGrid
-      mode="batch-edit"
-      label="사원 일괄편집"
-      columns={columns}
-      rows={draft}
-      cellErrors={
-        withError
-          ? [
-              {
-                rowId: "2",
-                field: "hiredOn",
-                message: "입사일 형식이 맞지 않습니다.",
-              },
-            ]
-          : undefined
-      }
-      onCellChange={(rowId, field, value) => apply([{ rowId, field, value }])}
-      onCellsChange={apply}
-      onUndo={() => {}}
-      onRedo={() => {}}
-    />
+    <div
+      style={{
+        display: "grid",
+        height: "100%",
+        gridTemplateRows: "auto minmax(0, 1fr)",
+      }}
+    >
+      <div role="status">선택 {selected.length}건</div>
+      <DataGrid
+        mode="batch-edit"
+        onSelectedIdsChange={setSelected}
+        label="사원 일괄편집"
+        columns={columns}
+        rows={draft}
+        cellErrors={
+          withError
+            ? [
+                {
+                  rowId: "2",
+                  field: "hiredOn",
+                  message: "입사일 형식이 맞지 않습니다.",
+                },
+              ]
+            : undefined
+        }
+        onCellChange={(rowId, field, value) => apply([{ rowId, field, value }])}
+        onCellsChange={apply}
+        onUndo={() => {}}
+        onRedo={() => {}}
+      />
+    </div>
   );
 }
 
-/** 셀을 고치고 붙여넣기와 채우기를 확인한다. 저장 요청은 보내지 않는다. */
+/** 데이터 셀에서 붙여넣기와 채우기를 확인한다. 행 선택 칸에서는 이전 셀이 바뀌지 않는다. */
 export const 일괄편집: Story = { render: () => <BatchEdit /> };
 export const 셀오류: Story = { render: () => <BatchEdit withError /> };

@@ -7,7 +7,7 @@ use serde::Serialize;
 use serde_json::Value;
 use url::Url;
 
-use super::{Ctx, Field, Outcome, Reply, Ty, check_body, oidc, social::set_param};
+use super::{Ctx, Field, Outcome, Reply, Ty, check_body, db_failed, oidc, social::set_param};
 
 const FIELDS: &[Field] = &[
     Field("callbackURL", Ty::Str, true),
@@ -39,12 +39,10 @@ pub(super) async fn handle(ctx: &Ctx) -> Outcome {
             Ok(found) => user_id = found,
             Err(error) => tracing::error!(%error, "sign-out session lookup failed"),
         }
-        if let Err(error) = sqlx::query!("DELETE FROM session WHERE token = $1", token)
+        sqlx::query!("DELETE FROM session WHERE token = $1", token)
             .execute(&ctx.pool)
             .await
-        {
-            tracing::error!(%error, "sign-out session delete failed");
-        }
+            .map_err(|error| db_failed(&error))?;
     }
     let mut jar = Vec::new();
     ctx.delete_session_cookies(&mut jar);

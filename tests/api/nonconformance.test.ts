@@ -462,15 +462,25 @@ it("격리, 특채, 재작업, 재검사 불합격과 재격리 흐름", async (
     code: "RW-A",
     components: [] as object[],
   };
-  await expect(
-    send({
-      ...rework,
-      components: [{ itemId: f.product, warehouseId: source, quantity: "1" }],
-    }),
-  ).rejects.toMatchObject({
-    status: 400,
-    message: "추가 자재는 재작업 품목과 다른 품목을 한 번씩 입력하세요.",
-  });
+  for (const ids of [
+    [f.product],
+    [f.product.toUpperCase()],
+    [raw, raw.toUpperCase()],
+  ]) {
+    await expect(
+      send({
+        ...rework,
+        components: ids.map((itemId) => ({
+          itemId,
+          warehouseId: source,
+          quantity: "1",
+        })),
+      }),
+    ).rejects.toMatchObject({
+      status: 400,
+      message: "추가 자재는 재작업 품목과 다른 품목을 한 번씩 입력하세요.",
+    });
+  }
   await expect(
     send({
       ...rework,
@@ -598,29 +608,31 @@ it("LOT 추적 품목은 생산 LOT을 격리하고 재작업 LOT을 만들어 �
     message: "검사한 생산 실적의 완제품 로트를 선택하세요.",
   });
   const held = saved.parse(await send({ ...create, lotId: lot.id }));
-  await expect(
-    send({
-      action: "rework",
-      nonconformanceId: held.id,
-      rowVersion: 1,
-      quantity: "2",
-      reason: "LOT 재작업",
-      code: "RW-B",
-      components: [],
-      lotAllocations: [
-        {
-          itemId: f.product,
-          warehouseId: quarantine,
-          direction: "OUT",
-          quantity: "1",
-          lotId: lot.id,
-        },
-      ],
-    }),
-  ).rejects.toMatchObject({
-    status: 400,
-    message: "재작업 품목의 로트는 부적합 로트로 배부됩니다.",
-  });
+  for (const itemId of [f.product, f.product.toUpperCase()]) {
+    await expect(
+      send({
+        action: "rework",
+        nonconformanceId: held.id,
+        rowVersion: 1,
+        quantity: "2",
+        reason: "LOT 재작업",
+        code: "RW-B",
+        components: [],
+        lotAllocations: [
+          {
+            itemId,
+            warehouseId: quarantine,
+            direction: "OUT",
+            quantity: "1",
+            lotId: lot.id,
+          },
+        ],
+      }),
+    ).rejects.toMatchObject({
+      status: 400,
+      message: "재작업 품목의 로트는 부적합 로트로 배부됩니다.",
+    });
+  }
   const reworked = saved.parse(
     await send({
       action: "rework",

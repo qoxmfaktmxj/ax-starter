@@ -43,6 +43,7 @@ export function EmployeeToolbar({
             !me.permissions.includes("emp.create") ||
             busy ||
             loading ||
+            !draft.baseRows.length ||
             draftRows.length >= 100
           }
         >

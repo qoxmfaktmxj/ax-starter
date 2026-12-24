@@ -1384,6 +1384,13 @@ describe("일괄 저장", () => {
         ],
       },
       { requestId: id, changes: [del(id), del(id, 2)] },
+      {
+        requestId: id,
+        changes: [
+          del("e0000000-0000-4000-8000-000000000001"),
+          del("E0000000-0000-4000-8000-000000000001"),
+        ],
+      },
       { requestId: "x", x: 1, changes: [del(id), del(id, 2), del(id, 3)] },
       {
         requestId: id,

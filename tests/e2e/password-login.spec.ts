@@ -3,6 +3,22 @@ import { signInToEmployees, signInWithPassword } from "./login";
 
 const INVALID = "아이디 또는 비밀번호가 올바르지 않습니다.";
 
+test("로그인 서버 장애는 비밀번호 오류와 구분하고 재시도를 허용한다", async ({
+  page,
+}) => {
+  await page.route("**/api/auth/sign-in/username", (route) =>
+    route.fulfill({ status: 503, body: "Service Unavailable" }),
+  );
+  await signInWithPassword(page, "hr-admin");
+  await expect(page.getByRole("alert")).toHaveText(
+    "로그인 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+  );
+  await expect(page.getByLabel("비밀번호")).toHaveAccessibleDescription("");
+  await expect(
+    page.getByRole("button", { name: "로그인", exact: true }),
+  ).toBeEnabled();
+});
+
 test("로그인과 인증 오류 응답에 포털 보안 헤더를 적용한다", async ({
   request,
 }) => {

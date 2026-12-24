@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { serializeRecord } from "../api/record-auth";
 
 type Rec = Record<string, unknown>;
 const roots: string[] = [];
@@ -54,6 +55,92 @@ const D1 = "A".repeat(40);
 const D2 = "B".repeat(40);
 
 describe("api-diff", () => {
+  it("인증 값은 파일에 남기지 않고 쿠키 속성과 세션 검증 결과는 남긴다", () => {
+    const row = {
+      path: "/api/auth/callback/local-oidc?state=secretStateValue&code=secretCodeValue",
+      requestHeaders: { Authorization: "Bearer secretBearer" },
+      requestBody: { username: "tester", password: "secretPassword" },
+      headers: { "set-cookie": ["s=secretCookie; Path=/; HttpOnly"] },
+      body: {
+        session: { token: "secretSession" },
+        access_token: "secretToken",
+        url: "/logout?id_token_hint=secretIdToken",
+      },
+      sessionTokenInDb: false,
+    };
+    const line = serializeRecord(row);
+    expect(line).not.toContain("secret");
+    expect(JSON.parse(line)).toMatchObject({
+      requestBody: { username: "tester" },
+      headers: { "set-cookie": ["s=<cookie>; Path=/; HttpOnly"] },
+      sessionTokenInDb: false,
+    });
+    expect(row.body.session.token).toBe("secretSession");
+    const login = rec({
+      path: "/api/auth/sign-in/username",
+      requestBody: row.requestBody,
+    });
+    expect(run([login], [JSON.parse(serializeRecord(login))]).status).toBe(0);
+  });
+
+  it("기기 코드 원문 없이도 발급 형식과 재사용 여부를 비교한다", () => {
+    const masked = (row: Rec) => JSON.parse(serializeRecord(row));
+    const original = device(D1, "ABCD2345");
+    const records = device(D2, "WXYZ6789").map(masked);
+    expect(JSON.stringify(records)).not.toContain(D2);
+    expect(JSON.stringify(records)).not.toContain("WXYZ6789");
+    expect(run(original, records).status).toBe(0);
+    records[1] = masked(rec({ path: "/api/auth/device?user_code=OTHER234" }));
+    expect(run(original, records).status).toBe(1);
+    const invalid = device("short", "WXYZ6789").map(masked);
+    expect(run(original, invalid).stderr).toMatch(/device_code 형식/);
+  });
+
+  it("OIDC 콜백 본문만 가리고 state 재사용과 오류 응답 코드는 비교한다", () => {
+    const state = "secretStateValue";
+    const start = rec({
+      path: "/api/auth/sign-in/social",
+      body: { url: "/authorize?state=" + state },
+    });
+    const callback = rec({
+      method: "POST",
+      path: "/api/auth/callback/local-oidc",
+      requestBody: { code: "secretAuthorizationCode", state },
+      body: { code: "INVALID_CALLBACK" },
+    });
+    const line = serializeRecord(callback);
+    expect(line).not.toContain("secret");
+    const masked = JSON.parse(line);
+    expect(masked.body.code).toBe("INVALID_CALLBACK");
+    const original = [start, callback];
+    const saved = [JSON.parse(serializeRecord(start)), masked];
+    expect(run(original, saved).status).toBe(0);
+    masked.requestBody.state = "OTHER_STATE_VALUE";
+    expect(run(original, saved).stderr).toMatch(/requestBody\.state/);
+  });
+
+  it("소셜 로그인에서 중첩된 idToken 인증 값만 가린다", () => {
+    const line = serializeRecord({
+      method: "POST",
+      path: "/api/auth/sign-in/social",
+      requestBody: {
+        provider: "local-oidc",
+        idToken: {
+          token: "secretId",
+          accessToken: "secretAccess",
+          refreshToken: "secretRefresh",
+          nonce: "secretNonce",
+          expiresAt: 1200,
+        },
+      },
+    });
+    expect(line).not.toContain("secret");
+    expect(JSON.parse(line).requestBody).toMatchObject({
+      provider: "local-oidc",
+      idToken: { expiresAt: 1200 },
+    });
+  });
+
   it("정규화 대상만 다르면 통과한다", () => {
     const login = (token: string, id: string, at: string, cookie: string) =>
       rec({
@@ -211,6 +298,15 @@ describe("api-diff", () => {
     });
   const S1 = "a".repeat(32);
   const S2 = "b".repeat(32);
+
+  it("토큰을 주지 않는 세션도 id 형식과 사용자 정보를 비교한다", () => {
+    const cookieSession = (id: string, userId = "u1") =>
+      rec({ path: "/api/auth/get-session", body: { session: { id, userId } } });
+    const base = [cookieSession(S1)];
+    expect(run(base, [cookieSession(S2)]).status).toBe(0);
+    expect(run(base, [cookieSession("short")]).stderr).toMatch(/session\.id/);
+    expect(run(base, [cookieSession(S2, "u2")]).status).toBe(1);
+  });
 
   it("인증 응답의 세션 토큰, 세션 id, IdP code, 만료 초는 정규화한다", () => {
     const email = (token: string) =>

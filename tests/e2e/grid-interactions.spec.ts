@@ -71,6 +71,28 @@ async function copy(cell: Locator): Promise<string> {
   });
 }
 
+test("일괄편집 그리드에는 스크린 리더가 읽을 이름이 있다", async ({ page }) => {
+  await openBatch(page);
+  await expect(page.getByRole("grid", { name: "사원 목록" })).toBeVisible();
+});
+
+test("행 선택 칸에서 복사하거나 붙여넣어도 이전 셀을 사용하지 않는다", async ({
+  page,
+}) => {
+  await openBatch(page);
+  const name = employeeCell(page, "E001", "가상사원01");
+  await name.click();
+  expect(await copy(name)).toBe("가상사원01");
+  const selection = page
+    .getByRole("row")
+    .filter({ hasText: "E002" })
+    .getByRole("gridcell")
+    .filter({ has: page.getByRole("checkbox") });
+  await paste(selection, "다른 사원");
+  expect(await copy(selection)).toBe("");
+  await expect(name).toBeVisible();
+});
+
 test("clipboard paste is one unsaved action with undo and redo", async ({
   page,
 }) => {

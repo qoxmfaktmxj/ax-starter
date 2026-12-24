@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { EmployeeQuery } from "@/packages/contracts/employees";
-import { requestJson } from "@/packages/ui/request";
+import { requestJson, RequestFailure } from "@/packages/ui/request";
 import type { OutputFormat } from "@/packages/ui/workspace/ExportActions";
 import { clientUuid } from "../clientUuid";
-import { jsonPost, keepEmployeeInput } from "./employee-http";
+import { jsonPost } from "./employee-http";
 
 export type ExportInfo = {
   jobId: string;
@@ -14,12 +14,9 @@ export type ExportInfo = {
   errorCode?: string | null;
 };
 
-export function useEmployeeExport(
-  query: EmployeeQuery,
-  selectedIds: string[],
-  setError: (text: string) => void,
-) {
+export function useEmployeeExport(query: EmployeeQuery, selectedIds: string[]) {
   const [exportJob, setExportJob] = useState<ExportInfo | null>(null);
+  const [exportError, setExportError] = useState("");
   const [exportPending, setExportPending] = useState<{
     format: OutputFormat;
     selected: boolean;
@@ -32,10 +29,7 @@ export function useEmployeeExport(
     exportJob?.status === "RUNNING";
 
   useEffect(() => {
-    if (
-      !exportJob ||
-      ["SUCCEEDED", "FAILED", "DENIED"].includes(exportJob.status)
-    )
+    if (!exportJob || !["PENDING", "RUNNING"].includes(exportJob.status))
       return;
     const { jobId, format } = exportJob;
     const controller = new AbortController();
@@ -45,12 +39,25 @@ export function useEmployeeExport(
         const data = await requestJson<ExportInfo>(
           `/api/exports/${jobId}`,
           { signal },
-          keepEmployeeInput,
+          // 401도 아래에서 처리한다. 로그인으로 이동하면 편집 중인 입력을 잃는다.
+          () => {},
         );
-        if (!signal.aborted) setExportJob({ ...data, jobId, format });
-      } catch {
         if (signal.aborted) return;
-        setError("출력 작업 상태를 확인하지 못했습니다. 다시 확인 중입니다.");
+        setExportError("");
+        setExportJob({ ...data, jobId, format });
+      } catch (cause) {
+        if (signal.aborted) return;
+        if (
+          cause instanceof RequestFailure &&
+          [401, 403, 404].includes(cause.status)
+        ) {
+          setExportJob(null);
+          setExportError(cause.message);
+          return;
+        }
+        setExportError(
+          "출력 작업 상태를 확인하지 못했습니다. 다시 확인 중입니다.",
+        );
         timer = setTimeout(poll, 2000);
       }
     }
@@ -59,18 +66,13 @@ export function useEmployeeExport(
       controller.abort();
       clearTimeout(timer);
     };
-  }, [exportJob, setError]);
+  }, [exportJob]);
 
   async function exportData(format: OutputFormat, selected = false) {
-    if (
-      exportLock.current ||
-      exportJob?.status === "PENDING" ||
-      exportJob?.status === "RUNNING"
-    )
-      return;
+    if (exportLock.current || exportBusy) return;
     exportLock.current = true;
     setExportPending({ format, selected });
-    setError("");
+    setExportError("");
     try {
       if (selected && selectedIds.some((id) => id.startsWith("new-")))
         throw new Error("저장된 사원만 선택 출력할 수 있습니다");
@@ -87,9 +89,14 @@ export function useEmployeeExport(
       if (status !== 202)
         throw new Error(data.message ?? "출력 요청이 거부됐습니다");
       lastRequest.current = { payload: "", id: "" };
-      setExportJob({ jobId: data.jobId, status: data.status, format });
+      // 재접수한 작업의 FAILED는 Worker 재시도 대기일 수 있어 상태 조회로 확정한다.
+      setExportJob({
+        jobId: data.jobId,
+        status: data.status === "FAILED" ? "PENDING" : data.status,
+        format,
+      });
     } catch (cause) {
-      setError(
+      setExportError(
         cause instanceof Error ? cause.message : "출력 요청에 실패했습니다",
       );
     } finally {
@@ -98,5 +105,12 @@ export function useEmployeeExport(
     }
   }
 
-  return { exportJob, setExportJob, exportPending, exportBusy, exportData };
+  return {
+    exportJob,
+    setExportJob,
+    exportPending,
+    exportBusy,
+    exportError,
+    exportData,
+  };
 }

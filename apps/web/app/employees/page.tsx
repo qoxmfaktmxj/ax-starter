@@ -54,8 +54,14 @@ export default function EmployeesPage() {
     uploadFile,
     deleteFile,
   } = useEmployeeDetail(detailId, refresh, setNotice, setError);
-  const { exportJob, setExportJob, exportPending, exportBusy, exportData } =
-    useEmployeeExport(query, selectedIds, setError);
+  const {
+    exportJob,
+    setExportJob,
+    exportPending,
+    exportBusy,
+    exportError,
+    exportData,
+  } = useEmployeeExport(query, selectedIds);
 
   const columns = useMemo(() => employeeColumns(me, mode), [me, mode]);
   const draft = useEmployeeDraft(me);
@@ -218,6 +224,7 @@ export default function EmployeesPage() {
             selectedIds={selectedIds}
             setSelectedIds={setSelectedIds}
             currentEmployee={currentDetail?.employee}
+            exportError={exportError}
             exportPending={exportPending}
             exportBusy={exportBusy}
             exportData={exportData}

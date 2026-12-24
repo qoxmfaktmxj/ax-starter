@@ -970,12 +970,13 @@ impl UserRow {
     }
 }
 
-/// `parseSessionOutput` 결과(`desktopAuthorized`는 내보내지 않는다).
+/// 기기 세션 토큰은 Bearer로도 쓸 수 있어 세션 조회에 포함하지 않는다.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct SessionOut<'a> {
     expires_at: String,
-    token: &'a str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    token: Option<&'a str>,
     created_at: String,
     updated_at: String,
     ip_address: Option<&'a str>,
@@ -987,7 +988,7 @@ pub(crate) struct SessionOut<'a> {
 pub(crate) fn session_output(row: &SessionRow) -> SessionOut<'_> {
     SessionOut {
         expires_at: iso(row.expires_at),
-        token: &row.token,
+        token: (!row.desktop_authorized).then_some(row.token.as_str()),
         created_at: iso(row.created_at),
         updated_at: iso(row.updated_at),
         ip_address: row.ip_address.as_deref(),

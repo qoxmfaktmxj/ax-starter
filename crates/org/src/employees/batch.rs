@@ -10,7 +10,7 @@
 //! (`tests/api/employees.test.ts`가 Next 기준선에서 잰 값).
 
 use std::{
-    collections::{BTreeMap, BTreeSet, HashSet},
+    collections::{BTreeMap, HashSet},
     str::FromStr,
 };
 
@@ -23,7 +23,7 @@ use ax_kernel::{
     db::{Tx, db_error},
     lock,
     money::Money,
-    validate::{Fields, expect_object, is_email, received},
+    validate::{Fields, expect_object, is_email, parse_id, received},
     write::{self, RowLock},
 };
 use axum::http::StatusCode;
@@ -384,7 +384,7 @@ fn changes(f: &mut Fields<'_>, value: Option<&Value>) -> Option<Vec<BatchChange>
     out
 }
 
-/// superRefine: 같은 행(`new:<clientRowId>`, `row:<rowId>` 원문)을 두 번 바꾸면 뒤 원소마다 실패다.
+/// 신규 행은 clientRowId 원문, 기존 행은 UUID 대소문자를 무시하고 중복을 판정한다.
 /// 중단 오류가 없을 때만 부르므로 원소는 모두 kind가 맞는 객체이고 키 값은 문자열이다.
 fn duplicates(f: &mut Fields<'_>, items: &[Value]) {
     let mut seen = HashSet::new();
@@ -393,7 +393,7 @@ fn duplicates(f: &mut Fields<'_>, items: &[Value]) {
         let key = if item.get("kind").and_then(Value::as_str) == Some("insert") {
             format!("new:{}", text("clientRowId"))
         } else {
-            format!("row:{}", text("rowId"))
+            format!("row:{}", text("rowId").to_ascii_lowercase())
         };
         if !seen.insert(key) {
             f.fail_path(
@@ -597,21 +597,16 @@ async fn locked(
         });
     }
 
-    // 수정, 삭제 대상은 원문 rowId를 중복 없이 문자열 순서로 잠근다(service.ts:271-294).
-    let ids: BTreeSet<&str> = request
-        .changes
-        .iter()
-        .filter_map(|change| match change {
-            BatchChange::Update { row_id, .. } | BatchChange::Delete { row_id, .. } => {
-                Some(row_id.as_str())
-            }
-            BatchChange::Insert { .. } => None,
-        })
-        .collect();
+    // 같은 사원들을 항상 UUID 순서로 잠근다. 요청과 해시에는 원문 rowId를 유지한다.
+    let mut ids = BTreeMap::new();
+    for change in &request.changes {
+        if let BatchChange::Update { row_id, .. } | BatchChange::Delete { row_id, .. } = change {
+            ids.insert(parse_id(row_id)?, row_id.as_str());
+        }
+    }
     let mut targets = BTreeMap::new();
-    for raw in ids {
+    for (id, raw) in ids {
         let (org, employee) = scope_filter(actor).binds()?;
-        let id = Uuid::parse_str(raw).map_err(|_| ApiProblem::internal())?;
         let row = sqlx::query_file_as!(
             Target,
             "src/employees/sql/batch/target.sql",
@@ -969,6 +964,27 @@ mod tests {
             }
         }
         assert_eq!(passed, 3);
+    }
+
+    #[test]
+    fn duplicate_employee_ids_ignore_case_without_changing_hash_input() {
+        let id = "E0000000-0000-4000-8000-000000000001";
+        let mut body = json!({
+            "requestId": "D0000000-0000-4000-8000-000000000001",
+            "changes": [{"kind":"update","rowId":id,"rowVersion":1,"values":{"name":"김"}}]
+        });
+        assert_eq!(
+            BatchSaveRequest::parse(&body).unwrap().hash_input(),
+            body["changes"]
+        );
+        body["changes"].as_array_mut().unwrap().push(json!({
+            "kind":"delete","rowId":id.to_ascii_lowercase(),"rowVersion":1
+        }));
+        let problem = BatchSaveRequest::parse(&body).unwrap_err();
+        assert_eq!(
+            problem.issues.unwrap()[0],
+            json!({"path":["changes", 1], "message":"같은 행을 두 번 변경할 수 없습니다"})
+        );
     }
 
     #[test]

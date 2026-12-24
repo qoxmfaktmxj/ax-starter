@@ -212,6 +212,11 @@ export function DataGrid<TRow extends { id: string }>(
     state?: GridState;
   }>({ language });
   const [gridApi, setGridApi] = useState<GridApi<TRow> | null>(null);
+  const gridLabel = t(props.label ?? "사원 목록");
+  useLayoutEffect(() => {
+    if (gridApi && !gridApi.isDestroyed())
+      gridApi.setGridAriaProperty("label", gridLabel);
+  }, [gridApi, gridLabel]);
   useLayoutEffect(() => {
     if (gridLocale.language === language || !gridApi || gridApi.isDestroyed())
       return;
@@ -522,11 +527,18 @@ export function DataGrid<TRow extends { id: string }>(
     );
   }
 
+  function dataColumnIndex(id: string | null | undefined) {
+    return displayedColumns().findIndex((column) => column.getColId() === id);
+  }
+
   function clipboardRange(event: ClipboardEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement;
     if (target.closest("input,textarea,select,[contenteditable=true]"))
       return null;
-    return target.closest(".ag-cell") ? selection.current : null;
+    const cell = target.closest(".ag-cell");
+    return cell && dataColumnIndex(cell.getAttribute("col-id")) >= 0
+      ? selection.current
+      : null;
   }
 
   function onCopy(event: ClipboardEvent<HTMLDivElement>) {
@@ -595,16 +607,14 @@ export function DataGrid<TRow extends { id: string }>(
       event.node.rowPinned
     )
       return;
+    const column = dataColumnIndex(event.column.getColId());
+    if (column < 0) return setRange(null);
     if (
       (mouse.target as HTMLElement).closest(
         "input,button,select,textarea,[contenteditable=true]",
       )
     )
       return;
-    const column = displayedColumns().findIndex(
-      (item) => item.getColId() === event.column.getColId(),
-    );
-    if (column < 0) return;
     const point = { row: event.rowIndex, column };
     const old = selection.current;
     if (props.mode === "batch-edit" && old && !props.loading) {
@@ -645,9 +655,7 @@ export function DataGrid<TRow extends { id: string }>(
       event.rowIndex == null
     )
       return;
-    const column = displayedColumns().findIndex(
-      (item) => item.getColId() === event.column.getColId(),
-    );
+    const column = dataColumnIndex(event.column.getColId());
     if (column < 0) return;
     const seed = fillSeed.current;
     if (seed) {
@@ -677,14 +685,10 @@ export function DataGrid<TRow extends { id: string }>(
       typeof event.column === "string"
         ? event.column
         : event.column?.getColId();
-    const column = displayedColumns().findIndex(
-      (item) => item.getColId() === columnId,
-    );
-    if (column >= 0)
-      setRange({
-        start: { row: event.rowIndex, column },
-        end: { row: event.rowIndex, column },
-      });
+    const column = dataColumnIndex(columnId);
+    if (column < 0) return setRange(null);
+    const point = { row: event.rowIndex, column };
+    setRange({ start: point, end: point });
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -898,7 +902,6 @@ export function DataGrid<TRow extends { id: string }>(
     <div
       ref={gridRoot}
       className="employeeGrid"
-      aria-label={t(props.label ?? "사원 목록")}
       onFocusCapture={({ target }) => {
         const cell = target.closest('[role="gridcell"]');
         if (!cell || target === cell) return;

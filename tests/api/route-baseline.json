@@ -76,7 +76,7 @@
   },
   {
     "path": "/api/auth/callback/local-oidc",
-    "methods": ["GET"],
+    "methods": ["GET", "POST"],
     "kind": "auth"
   },
   {
@@ -161,7 +161,7 @@
   },
   {
     "path": "/api/chat",
-    "methods": ["GET"],
+    "methods": ["GET", "POST", "PUT"],
     "kind": "api"
   },
   {

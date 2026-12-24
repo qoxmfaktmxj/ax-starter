@@ -36,7 +36,9 @@ export function Pages({
       >
         {t("이전")}
       </ActionButton>
-      <span>{formatMessage(t("{0}쪽"), [page])}</span>
+      <span className="workspacePageNumber">
+        {formatMessage(t("{0}쪽"), [page])}
+      </span>
       <ActionButton
         disabled={busy || !hasNext}
         onClick={() => change(page + 1)}

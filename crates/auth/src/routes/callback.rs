@@ -241,7 +241,7 @@ async fn finish(
         return Err(fail("nonce_binding_missing", None));
     };
     let redirect_uri = format!("{}/callback/{}", ctx.base_url(), oidc::PROVIDER_ID);
-    let (tokens, claims) = match provider
+    let (tokens, profile) = match provider
         .exchange(code, &data.code_verifier, &redirect_uri, nonce)
         .await
     {
@@ -249,13 +249,9 @@ async fn finish(
         Err(ExchangeError::Exchange) => return Err(fail("invalid_code", None)),
         Err(ExchangeError::UserInfo) => return Err(fail("unable_to_get_user_info", None)),
     };
-    let profile = match claims {
-        Some(profile) => Some(profile),
-        None => provider.user_info(&tokens.access_token).await,
-    };
-    let Some(profile) = profile.filter(|p| !p.sub.is_empty()) else {
+    if profile.sub.is_empty() {
         return Err(fail("unable_to_get_user_info", None));
-    };
+    }
     if data.callback_url.is_empty() {
         return Err(fail("no_callback_url", None));
     }

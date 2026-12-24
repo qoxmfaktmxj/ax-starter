@@ -23,7 +23,6 @@ use openidconnect::{
     reqwest,
 };
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 use tokio::sync::OnceCell;
 
 pub(super) const PROVIDER_ID: &str = "local-oidc";
@@ -72,12 +71,12 @@ pub(super) struct Provider {
 pub(super) struct Tokens {
     pub access_token: String,
     pub refresh_token: Option<String>,
-    pub id_token: Option<String>,
+    pub id_token: String,
     pub expires_in: Option<Duration>,
     pub scopes: Vec<String>,
 }
 
-/// 사용자 정보(Better Auth `fetchUserInfo`): id_token에 sub와 email이 있으면 그 값, 없으면 userinfo.
+/// 검증한 ID 토큰의 사용자 정보. 이메일 제공 여부는 계정 식별에 영향을 주지 않는다.
 pub(super) struct Profile {
     pub sub: String,
     pub picture: Option<String>,
@@ -157,15 +156,14 @@ impl Provider {
             .to_owned()
     }
 
-    /// 인가 코드를 토큰으로 바꾸고, id_token이 있으면 검증한다. 교환 실패는 `Err(Exchange)`,
-    /// id_token 검증 실패는 `Err(UserInfo)`다.
+    /// 인가 코드를 토큰으로 바꾼다. ID 토큰 누락과 검증 실패는 `Err(UserInfo)`다.
     pub async fn exchange(
         &self,
         code: &str,
         verifier: &str,
         redirect_uri: &str,
         nonce: &str,
-    ) -> Result<(Tokens, Option<Profile>), ExchangeError> {
+    ) -> Result<(Tokens, Profile), ExchangeError> {
         let redirect =
             RedirectUrl::new(redirect_uri.to_owned()).map_err(|_| ExchangeError::Exchange)?;
         let client = CoreClient::from_provider_metadata(
@@ -185,18 +183,16 @@ impl Provider {
                 tracing::warn!(%error, "oidc token exchange failed");
                 ExchangeError::Exchange
             })?;
+        let id_token = response.id_token().ok_or(ExchangeError::UserInfo)?;
         let tokens = Tokens {
             access_token: response.access_token().secret().clone(),
             refresh_token: response.refresh_token().map(|t| t.secret().clone()),
-            id_token: response.id_token().map(ToString::to_string),
+            id_token: id_token.to_string(),
             expires_in: response.expires_in(),
             scopes: response
                 .scopes()
                 .map(|scopes| scopes.iter().map(|s| s.as_str().to_owned()).collect())
                 .unwrap_or_default(),
-        };
-        let Some(id_token) = response.id_token() else {
-            return Ok((tokens, None));
         };
         let nonce = Nonce::new(nonce.to_owned());
         let jwks = self
@@ -229,7 +225,7 @@ impl Provider {
         id_token: &CoreIdToken,
         nonce: &Nonce,
         jwks: CoreJsonWebKeySet,
-    ) -> Result<Option<Profile>, ClaimsVerificationError> {
+    ) -> Result<Profile, ClaimsVerificationError> {
         let verifier = CoreIdTokenVerifier::new_confidential_client(
             ClientId::new(self.client_id.clone()),
             ClientSecret::new(self.client_secret.clone()),
@@ -242,14 +238,13 @@ impl Provider {
                 .clone(),
         );
         let claims = id_token.claims(&verifier, nonce)?;
-        // fetchUserInfo: id_token에 sub와 email이 모두 있을 때만 그 claim을 쓴다.
-        Ok(claims.email().map(|_| Profile {
+        Ok(Profile {
             sub: claims.subject().as_str().to_owned(),
             picture: claims
                 .picture()
                 .and_then(|p| p.get(None))
                 .map(|p| p.as_str().to_owned()),
-        }))
+        })
     }
 
     /// JWKS를 다시 받는다. 마지막으로 다시 받은 뒤 `JWKS_COOLDOWN`이 지나지 않았으면 받지 않는다.
@@ -270,29 +265,6 @@ impl Provider {
             .ok()?;
         *self.jwks.write().unwrap_or_else(PoisonError::into_inner) = jwks.clone();
         Some(jwks)
-    }
-
-    /// userinfo 엔드포인트(Bearer access token).
-    pub async fn user_info(&self, access_token: &str) -> Option<Profile> {
-        let endpoint = self.metadata.userinfo_endpoint()?.url().clone();
-        let response = self
-            .http
-            .get(endpoint)
-            .bearer_auth(access_token)
-            .send()
-            .await
-            .ok()?;
-        if !response.status().is_success() {
-            return None;
-        }
-        let body: Value = serde_json::from_slice(&response.bytes().await.ok()?).ok()?;
-        Some(Profile {
-            sub: body.get("sub").and_then(Value::as_str)?.to_owned(),
-            picture: body
-                .get("picture")
-                .and_then(Value::as_str)
-                .map(str::to_owned),
-        })
     }
 }
 

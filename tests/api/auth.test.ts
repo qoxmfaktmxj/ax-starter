@@ -643,6 +643,7 @@ describe("기기 연결", () => {
     );
     expect(bearer.status).toBe(200);
     expect(bearer.body).toMatchObject({ session: { userId: rows[0].user_id } });
+    expect(bearer.body).not.toHaveProperty("session.token");
   });
 
   it("거절 후 access_denied, 만료 후 expired_token, 같은 출처 쿠키 교환은 {authorized:true}와 쿠키다", async () => {
@@ -722,6 +723,9 @@ describe("기기 연결", () => {
     const token = decodeURIComponent(
       app.jar.get("better-auth.session_token") ?? "",
     ).split(".")[0];
+    const session = await call(app, "GET", "/api/auth/get-session");
+    expect(session.body).toHaveProperty("session.userId");
+    expect(session.body).not.toHaveProperty("session.token");
     const { rows } = await db.query(
       `select desktop_authorized from session where token = $1`,
       [token],

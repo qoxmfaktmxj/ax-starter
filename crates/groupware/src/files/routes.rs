@@ -116,7 +116,7 @@ pub(super) async fn download(
     headers: HeaderMap,
 ) -> Result<Response, ApiProblem> {
     let actor = context::resolve(&pool, &headers, &config).await?;
-    let file = service::authorize_download(&pool, &actor, &id).await?;
+    let file = service::authorize_download(&pool, &config, &actor, &id).await?;
     let mut event = AuditEvent::new(&actor, "file.download", AuditOutcome::Started);
     event.subject_ids = vec![file.owner_id.to_string()];
     let disposition = format!(

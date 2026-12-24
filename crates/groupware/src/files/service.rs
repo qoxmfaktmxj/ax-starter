@@ -262,7 +262,7 @@ async fn employee_file(
     raw_id: &str,
 ) -> Result<FileRecord, ApiProblem> {
     let id = path_uuid(raw_id)?;
-    let file = sqlx::query_file_as!(FileRecord, "src/files/sql/file.sql", id)
+    let file = sqlx::query_file_as!(FileRecord, "src/files/sql/file.sql", id, FIXTURE_HASH)
         .fetch_optional(pool)
         .await
         .map_err(|error| db_error(&error))?
@@ -283,12 +283,14 @@ struct FileRecord {
     state: String,
     row_version: i32,
     deleted: bool,
-    permitted_scan: bool,
+    clean: bool,
+    fixture_waiver: bool,
 }
 
 /// service.ts:120 `authorizeFileDownload`.
 pub(super) async fn authorize_download(
     pool: &PgPool,
+    config: &Config,
     actor: &Actor,
     raw_id: &str,
 ) -> Result<Download, ApiProblem> {
@@ -296,7 +298,8 @@ pub(super) async fn authorize_download(
         return Err(ApiProblem::forbidden("다운로드 권한이 없습니다"));
     }
     let file = employee_file(pool, actor, raw_id).await?;
-    if file.state != "AVAILABLE" || !file.permitted_scan || file.deleted {
+    let permitted = file.clean || (config.is_fixture() && file.fixture_waiver);
+    if file.state != "AVAILABLE" || !permitted || file.deleted {
         return Err(ApiProblem::forbidden("다운로드할 수 없는 파일입니다"));
     }
     Ok(Download {

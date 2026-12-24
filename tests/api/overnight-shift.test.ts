@@ -420,3 +420,62 @@ it("익일 휴게와 겹친 승인 휴가는 한 번만 인정하고 휴가 이�
     }),
   ).rejects.toMatchObject({ status: 409 });
 });
+
+it("퇴직 전 신청한 정정도 퇴직일 다음 날 0시부터 막고 당일 타각은 승인한다", async () => {
+  const { manager, staff } = clients;
+  const day = "2026-02-02";
+  await changeWork(manager, {
+    type: "assign",
+    id: randomUUID(),
+    employeeNo: no,
+    plan: {
+      from: day,
+      to: day,
+      weekdays: [1],
+      start: "22:00",
+      end: "06:00",
+      endDayOffset: 1,
+      breakStart: null,
+      breakEnd: null,
+    },
+  });
+  for (const dayOffset of [1, 0]) {
+    const id = randomUUID();
+    await changeWork(staff, {
+      type: "request",
+      id,
+      day,
+      reason: "마지막 근무 타각 누락",
+      entries: [
+        { kind: "IN", time: "22:00" },
+        { kind: "OUT", time: dayOffset ? "00:00" : "23:59", dayOffset },
+      ],
+    });
+    const decide = { type: "decide", employeeNo: no, id, approve: true };
+    await db.query(
+      "update employees set status='RETIRED', retired_on=$2 where id=$1",
+      [worker, day],
+    );
+    try {
+      if (dayOffset) {
+        await expect(changeWork(manager, decide)).rejects.toMatchObject({
+          status: 422,
+          message: "퇴직일 이후 타각 정정을 승인할 수 없습니다.",
+        });
+        await changeWork(manager, { ...decide, approve: false });
+      } else {
+        await changeWork(manager, decide);
+      }
+      const punches = await db.query(
+        "select at from attendance_punches where correction_id=$1 order by at",
+        [id],
+      );
+      expect(punches.rows).toHaveLength(dayOffset ? 0 : 2);
+    } finally {
+      await db.query(
+        "update employees set status='ACTIVE', retired_on=null where id=$1",
+        [worker],
+      );
+    }
+  }
+});

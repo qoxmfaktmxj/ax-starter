@@ -2,6 +2,23 @@
 
 기준일: 2026-09-24. 상태: 계획의 로컬 가상 데이터 MVP P0 기능과 제한된 검증 완료. P1과 실제 운영 연결은 아래에 별도로 남긴다. 이 기록은 실행한 명령과 결과를 기준으로 한다.
 
+## 2026-12-24 추가 교차 점검
+
+성공 기준은 기존 정리 작업을 유지하고, 독립 검토와 코드 대조에서 확인한 인증/파일 정책, 중복 저장, API 검사, 화면 상태 문제를 회귀 시험으로 검증하는 것이다. 현재 Rust 서버와 포털 기준으로 보안 검사, 빌드, 단위/통합 시험, 브라우저 검사를 다시 실행한다.
+
+- `origin/main`의 `22a854b`와 진행 중이던 리팩터링, 잔여 파일 정리를 별도 작업 트리에서 대조했다. 최초 MVP 계획의 Next 기반 명령 대신 현재 Rust, Vite, Caddy 구성을 사용했다. 로그인 정적 화면 시험은 유지하고 사용하지 않는 3D 장면과 이관 전용 도구, 메일 시험의 MailParser 의존성을 정리한 상태에서 검증했다.
+- 인증은 [OIDC 규격](https://openid.net/specs/openid-connect-core-1_0.html#UserInfoResponse)에 맞춰 검증한 ID 토큰의 계정만 사용한다. 가입 차단 시 계정 유무를 조회하지 않고, 기기 연결은 대기 중인 요청만 한 번 결정한다. 기기 세션 조회에서 원문 토큰을 제외하고 세션 삭제에 실패하면 로그아웃 실패로 응답한다.
+- 첨부 다운로드는 현재 프로필과 시험용 면제 근거를 재검사한다. 출력물 다운로드는 대상 목록, 소유 작업, 검사 상태와 삭제 여부를 확인한다. 재시도 대기 중인 출력은 조회에서 대기로 표시한다. 사원 일괄 저장, 재작업 자재는 UUID 대소문자를 달리한 중복을 차단하고 야간 근무 정정은 실제 퇴직일 이후 타각을 거부한다.
+- API 비교 기록에서 인증 정보를 저장 전에 가리고 발급값 일치, 세션 DB 대조는 유지했다. `node scripts/route-coverage.mjs`가 기준표에 없던 채팅 POST/PUT, OIDC 콜백 POST를 검출했다. 기준표 반영 후 129개 경로 누락 0건이다.
+- 사원 재조회 오류 시 이전 편집 대상이 남지 않는다. 입사일은 서울 날짜로 정하고, 출력 상태 조회 401/403/404에서 반복을 멈춘다. 일시 장애에서 회복하면 해당 안내만 지운다. 그리드에 이름을 지정하고 행 선택 칸에서 이전 셀 복사/붙여넣기를 차단했다. 채팅은 방 전환 시 초대 대상을 보존하고 로그아웃과 전송 중 세션 만료에 초안을 보호한다. 로그인 서버 장애와 비밀번호 오류를 구분한다.
+- 수정 전 사본에서 `cargo test`의 인증과 첨부 회귀 시험, `pnpm test:api`의 관련 사례 5건, `pnpm exec playwright test`의 관련 사례 10건이 실패했다. SQLx 오프라인 캐시 갱신 중 병렬 예비 컴파일이 실패해 `cargo sqlx prepare --workspace -- --all-targets`를 완료한 후 다시 검증했다. Windows에서도 잠금 키 시험의 여러 줄 비교를 재현하도록 Rust 파일 줄바꿈을 LF로 고정했다.
+- 격리 DB에서 `cargo test --workspace --locked --no-fail-fast` [567건](../output/review-261224-1716/rust.log), `pnpm test` [116건](../output/review-261224-1716/test-final.log) 통과. [pnpm check](../output/review-261224-1716/check-end.log), [pnpm check:security](../output/review-261224-1716/security.log), [pnpm build](../output/review-261224-1716/build-final.log), [pnpm storybook:build](../output/review-261224-1716/storybook-end.log) 모두 종료 코드 0. 새 보안 예외는 추가하지 않았다.
+- `pnpm storybook --host 127.0.0.1 --port 6187`에서 [32개 조합](../output/review-261224-1716/story/checks.json)을 확인했다. 브랜드 4종, 라이트/다크, 390/1440px에서 그리드 이름, 선택과 해제, 이전/다음 키보드 이동, 페이지 경계, 정렬과 넘침을 검사했다. [일괄편집](../output/review-261224-1716/story/grid-isu-dark-390.png), [쪽 이동](../output/review-261224-1716/story/pages-isu-green-light-390.png)
+- 격리 스택에서 `pnpm exec playwright test`를 3개로 나눠 [66건](../output/review-261224-1716/e1.log), [63건](../output/review-261224-1716/e2.log), [64건](../output/review-261224-1716/e3.log) 총 193건 통과. 조직 담당자가 Worker의 Excel 파일을 내려받아 선택 사원 한 명과 급여 열 제외를 확인했다.
+- `pnpm test:api`도 별도 3개 스택에서 [127건](../output/review-261224-1716/a1.log), [174건](../output/review-261224-1716/a2.log), [605건](../output/review-261224-1716/a3.log) 총 68개 파일 906건 통과. [수정 전 실패 목록](../output/review-261224-1716/before.log)의 사례도 통과했다. 인증 기록 101건에서 확인한 비밀번호, 토큰과 세션 쿠키 원문은 0건이었다.
+- 이번 검증에 사용한 `ax-rv*` 중 `261224-1716` 전용 프로젝트를 확인하고 `docker compose -p <이름> --profile test down --volumes --remove-orphans`와 참조가 없는 전용 이미지 제거 후 컨테이너, 볼륨, 네트워크, 이미지가 0개임을 확인했다.
+- 운영 IdP/NAS, 실기기, P1 전체와 침투 시험은 실행하지 않았다.
+
 ## 2026-12-24 전체 코드 점검과 리팩토링
 
 성공 기준은 Rust 서버, 화면, 시험, 문서를 전부 점검해 확인한 결함은 수정 전에 실패하는 시험으로 고치고, 중복 정리는 변경 전후의 API 응답과 화면 캡처가 같음을 확인하는 것이다.

@@ -61,7 +61,7 @@ export function useChat() {
   if (!context) throw Error("채팅 세션이 필요합니다.");
   return context;
 }
-export async function command(input: ChatCommand) {
+export async function command(input: ChatCommand, onUnauthorized?: () => void) {
   return requestJson<{ roomId?: string; seq?: number; version?: number }>(
     "/api/chat",
     {
@@ -69,6 +69,7 @@ export async function command(input: ChatCommand) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(input),
     },
+    onUnauthorized,
   );
 }
 export function roomInView(id: string) {

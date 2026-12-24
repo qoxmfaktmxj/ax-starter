@@ -613,10 +613,8 @@ async fn email_login_and_signup_rejection(pool: PgPool) {
         &[],
     )
     .await;
-    assert_eq!(
-        taken.text,
-        r#"{"message":"Username is already taken. Please try another.","code":"USERNAME_IS_ALREADY_TAKEN"}"#
-    );
+    assert_eq!(taken.status, signup.status);
+    assert_eq!(taken.text, signup.text);
     let users: i64 =
         sqlx::query_scalar("SELECT count(*) FROM \"user\" WHERE email = 'new@example.invalid'")
             .fetch_one(&pool)
@@ -769,6 +767,46 @@ async fn get_session_shapes_cleanup_and_refresh(pool: PgPool) {
         bearer.text,
         r#"{"message":"유효한 데스크톱 세션이 필요합니다."}"#
     );
+}
+
+#[sqlx::test]
+async fn sign_out_does_not_report_success_when_delete_fails(pool: PgPool) {
+    setup(&pool).await;
+    let app = app(pool.clone());
+    let cookie = session_for(
+        &pool,
+        "pw-user",
+        "tok-out-failure",
+        OffsetDateTime::now_utc() + Duration::days(7),
+    )
+    .await;
+    sqlx::raw_sql(
+        "CREATE FUNCTION reject_logout() RETURNS trigger LANGUAGE plpgsql AS
+           $$ BEGIN RAISE EXCEPTION 'session delete failed'; END $$;
+         CREATE TRIGGER reject_logout BEFORE DELETE ON session
+           FOR EACH ROW EXECUTE FUNCTION reject_logout();",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let res = send(
+        &app,
+        "10.0.7.2",
+        "POST",
+        "/api/auth/sign-out",
+        Some("{}"),
+        &[("cookie", &cookie)],
+    )
+    .await;
+    assert_eq!(res.status, StatusCode::INTERNAL_SERVER_ERROR);
+    assert!(res.cookies.is_empty());
+    assert!(res.text.is_empty());
+    let rows: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM session WHERE token = 'tok-out-failure'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(rows, 1);
 }
 
 #[sqlx::test]
@@ -1167,6 +1205,69 @@ async fn device_flow_follows_project_hooks(pool: PgPool) {
     )
     .await;
     assert_eq!(bearer.json()["session"]["userId"], "sso-owner");
+    assert!(bearer.json()["session"].get("token").is_none());
+}
+
+#[sqlx::test]
+async fn only_one_device_decision_succeeds(pool: PgPool) {
+    setup(&pool).await;
+    let app = app(pool.clone());
+    let ip = "10.0.10.2";
+    let owner = session_for(
+        &pool,
+        "sso-owner",
+        "tok-owner",
+        OffsetDateTime::now_utc() + Duration::days(7),
+    )
+    .await;
+    let headers = [("cookie", owner.as_str()), ("x-ax-desktop-review", "1")];
+    let (_, user_code) = device_code(&app, ip).await;
+    let claim = send(
+        &app,
+        ip,
+        "GET",
+        &format!("/api/auth/device?user_code={user_code}"),
+        None,
+        &headers,
+    )
+    .await;
+    assert_eq!(claim.status, StatusCode::OK);
+    let body = json!({"userCode": user_code}).to_string();
+    let (approve, deny) = tokio::join!(
+        send(
+            &app,
+            ip,
+            "POST",
+            "/api/auth/device/approve",
+            Some(&body),
+            &headers
+        ),
+        send(
+            &app,
+            ip,
+            "POST",
+            "/api/auth/device/deny",
+            Some(&body),
+            &headers
+        ),
+    );
+    let (winner, loser, expected) = if approve.status == StatusCode::OK {
+        (approve, deny, "approved")
+    } else {
+        (deny, approve, "denied")
+    };
+    assert_eq!(winner.status, StatusCode::OK);
+    assert_eq!(loser.status, StatusCode::BAD_REQUEST);
+    assert_eq!(
+        loser.json()["error_description"],
+        "Device code already processed"
+    );
+    let status: String = sqlx::query_scalar("SELECT status FROM device_code WHERE user_code = $1")
+        .bind(user_code)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(status, expected);
 }
 
 #[sqlx::test]
@@ -1269,6 +1370,17 @@ async fn device_deny_expiry_and_cookie_exchange(pool: PgPool) {
     assert_eq!(exchanged.text, r#"{"authorized":true}"#);
     let cookie = exchanged.cookie("better-auth.session_token").unwrap();
     assert!(cookie.ends_with("; Max-Age=604800; Path=/; HttpOnly; SameSite=Lax"));
+    let session = send(
+        &app,
+        ip,
+        "GET",
+        "/api/auth/get-session",
+        None,
+        &[("cookie", cookie.split(';').next().unwrap())],
+    )
+    .await;
+    assert_eq!(session.json()["session"]["userId"], "sso-owner");
+    assert!(session.json()["session"].get("token").is_none());
     let token = cookie::verify(
         &exchanged.cookie_value("better-auth.session_token"),
         &[secret()],

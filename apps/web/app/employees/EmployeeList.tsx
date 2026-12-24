@@ -18,6 +18,7 @@ import {
   ExportActions,
   type OutputFormat,
 } from "@/packages/ui/workspace/ExportActions";
+import { Notice } from "@/packages/ui/workspace/Notice";
 import {
   ActionButton,
   GridLayout,
@@ -46,6 +47,7 @@ export function EmployeeList({
   selectedIds,
   setSelectedIds,
   currentEmployee,
+  exportError,
   exportPending,
   exportBusy,
   exportData,
@@ -73,6 +75,7 @@ export function EmployeeList({
   selectedIds: string[];
   setSelectedIds: (ids: string[]) => void;
   currentEmployee: EmployeeRow | null | undefined;
+  exportError: string;
   exportPending: { format: OutputFormat; selected: boolean } | null;
   exportBusy: boolean;
   exportData: (format: OutputFormat) => Promise<void>;
@@ -94,6 +97,7 @@ export function EmployeeList({
   const { t } = useLanguage();
   const [editing, setEditing] = useState(false);
   const { draftRows, rowErrors, cellErrors } = draft;
+  const loadError = mode === "batch-edit" && edit.loadError;
   const {
     busy,
     conflicts,
@@ -119,12 +123,14 @@ export function EmployeeList({
             tabIndex={-1}
           >
             <h2>{t("사원 목록")}</h2>
-            <span className="resultCount">
-              {t("전체")}{" "}
-              {countCapped
-                ? t("10,000건 이상")
-                : formatMessage(t("{0}건"), [count])}
-            </span>
+            {!loadError && (
+              <span className="resultCount">
+                {t("전체")}{" "}
+                {countCapped
+                  ? t("10,000건 이상")
+                  : formatMessage(t("{0}건"), [count])}
+              </span>
+            )}
             {selectedIds.length > 0 && (
               <span className="employeeSelection">
                 {t("선택")} {selectedIds.length}
@@ -177,7 +183,7 @@ export function EmployeeList({
               editing={editing}
             />
           )}
-          {mode === "batch-edit" && (
+          {mode === "batch-edit" && !loadError && (
             <p className="workspaceGridGuide">
               {t(
                 "셀을 드래그해 범위를 선택하세요. Ctrl+C로 복사하고 Ctrl+V로 붙여넣습니다. 선택 끝의 점을 드래그하면 자동으로 채웁니다.",
@@ -202,6 +208,8 @@ export function EmployeeList({
                 onSelectedIdsChange={setSelectedIds}
                 loading={loading}
               />
+            ) : loadError ? (
+              <Notice tone="error">{t(loadError)}</Notice>
             ) : (
               <DataGrid
                 mode="batch-edit"
@@ -232,6 +240,7 @@ export function EmployeeList({
                 {t(error)}
               </p>
             )}
+            {exportError && <Notice tone="error">{t(exportError)}</Notice>}
             {conflicts.map((item) => (
               <p key={item.rowId}>
                 {t("충돌 행")}{" "}
@@ -256,13 +265,16 @@ export function EmployeeList({
                 {t(notice)}
               </p>
             )}
-            {mode === "batch-edit" && !draftRows.length && !loading && (
-              <p>
-                {t(
-                  "조회 조건에 맞는 사원이 없습니다. 조회 조건을 바꿔 주세요.",
-                )}
-              </p>
-            )}
+            {mode === "batch-edit" &&
+              !draftRows.length &&
+              !loading &&
+              !loadError && (
+                <p>
+                  {t(
+                    "조회 조건에 맞는 사원이 없습니다. 조회 조건을 바꿔 주세요.",
+                  )}
+                </p>
+              )}
           </div>
         </GridPanel>
       </GridLayout>

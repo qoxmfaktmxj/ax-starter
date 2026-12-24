@@ -456,6 +456,38 @@ describe("exports", () => {
       "FORBIDDEN",
       "출력물을 다시 생성하세요",
     );
+    const missing = await finished(accounts.manager, {});
+    const mismatched = await insertJob(accounts.manager, {
+      body: selected(),
+      status: "SUCCEEDED",
+      subjectIds: [EMP],
+      artifactId: stale.artifactId,
+    });
+    const invalid = await finished(accounts.manager, { subjectIds: [EMP] });
+    await db.query(
+      `update file_objects set scan_status = 'WAIVED', waiver_by = 'system:local-fixture-policy',
+         waiver_reason = 'LOCAL_SYNTHETIC_FIXTURE', waiver_expires_at = now() + interval '1 day'
+       where id = $1`,
+      [invalid.artifactId],
+    );
+    for (const id of [missing.jobId, mismatched, invalid.jobId]) {
+      expectProblem(
+        await content(accounts.manager.client, id),
+        403,
+        "FORBIDDEN",
+        "출력물을 다시 생성하세요",
+      );
+    }
+    await db.query(
+      "update file_objects set scan_status = 'CLEAN', deleted_at = now() where id = $1",
+      [invalid.artifactId],
+    );
+    expectProblem(
+      await content(accounts.manager.client, invalid.jobId),
+      403,
+      "FORBIDDEN",
+      "출력물을 다시 생성하세요",
+    );
     const { rows } = await db.query(
       "select count(*)::int as n from audit_events where actor_id = any($1::uuid[]) and action = 'export.download'",
       [[accounts.admin.actorId, accounts.manager.actorId]],
@@ -485,6 +517,7 @@ describe("exports", () => {
         status: "FAILED",
         attempts: 1,
         nextRunAt: later,
+        errorCode: "GENERATION_FAILED",
       });
       const last = await insertJob(owner, {
         body: selected(),
@@ -503,9 +536,18 @@ describe("exports", () => {
         status: 202,
         body: { jobId: retryId, status: "FAILED" },
       });
+      // 접수 응답은 저장 상태를 유지하고 진행 조회는 자동 재시도가 끝날 때까지 계속한다.
+      const pending = job.parse((await status(owner.client, retryId)).body);
+      expect(pending).toMatchObject({
+        status: "PENDING",
+        errorCode: null,
+      });
       await db.query("update export_jobs set attempts = 4 where id = $1", [
         last,
       ]);
+      expect(job.parse((await status(owner.client, last)).body).status).toBe(
+        "FAILED",
+      );
       const res = await post(owner.client, selected());
       expect(res.status).toBe(202);
       expect(accepted.parse(res.body).status).toBe("PENDING");

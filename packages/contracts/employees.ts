@@ -80,7 +80,7 @@ export const batchSaveRequest = z
       const key =
         change.kind === "insert"
           ? `new:${change.clientRowId}`
-          : `row:${change.rowId}`;
+          : `row:${change.rowId.toLowerCase()}`;
       if (keys.has(key))
         ctx.addIssue({
           code: "custom",
