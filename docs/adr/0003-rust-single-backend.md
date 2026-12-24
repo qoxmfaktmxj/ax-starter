@@ -9,6 +9,6 @@
 - 인증: Better Auth 1.7.7의 서명 쿠키 이름과 형식, 비밀번호 해시(scrypt, `salt:key`), 세션, OIDC state, 기기 코드 표. 기존 세션과 계정은 다시 로그인하거나 비밀번호를 바꾸지 않고 이어 쓴다.
 - 마이그레이션: Drizzle 저널(`db/migrations/meta/_journal.json`, `drizzle.__drizzle_migrations`)과 SQL 원문 해시. 이미 적용한 마이그레이션은 다시 실행하지 않는다.
 - 출력: `export_switch.owner`와 `scripts/export-reconcile.mjs --takeover`로 남은 Node 작업을 Rust로 넘긴다. 빈 DB는 마이그레이션 0039에서 바로 rust다.
-- API: 경로와 메서드는 `tests/api/route-baseline.json` 129개를 기준으로 하고 `pnpm api:check`가 누락을 검사한다. 응답 형식은 Zod 벡터와 HTTP 시험(`tests/api`)으로 확인한다.
+- API: 경로와 메서드는 `tests/api/route-baseline.json` 134개를 기준으로 하고 `pnpm api:check`가 누락을 검사한다. 응답 형식은 Zod 벡터와 HTTP 시험(`tests/api`)으로 확인한다.
 
 결과: 서버 언어와 배포 이미지가 하나가 되고, 권한과 멱등성, 감사 규칙을 `ax-kernel` 한 곳에서 판정한다. Next로 되돌리는 경로는 남기지 않는다. 되돌려야 하면 Task 10.4 이전 커밋을 배포하고, 그 사이에 추가된 마이그레이션의 호환을 먼저 확인한다. 외부 공개 사이트가 필요하면 별도 프론트엔드로 두고 같은 API를 쓴다.

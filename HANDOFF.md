@@ -120,6 +120,7 @@ pnpm test:platforms
 | hr-admin | HR 기준, 조직, 급여, 휴가, 복리후생, 교육, 평가, 채용과 퇴직 |
 | finance-manager, finance-closer | 회계/고정자산. 회계 월 검토자와 확정자를 분리한다. |
 | production-manager | 재고, 생산/MES, 품질, 외주가공, 설비보전 |
+| production-operator | 작업 현장 단말 |
 | sales-manager | CRM, 견적/수주/납품/청구, 프로젝트 원가 |
 | purchase-user | 본인 휴가/급여/복리후생/교육/평가 등 직원 셀프서비스 |
 

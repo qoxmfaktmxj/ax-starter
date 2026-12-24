@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT w.id,w.source_id FROM mes_operations p JOIN manufacturing_orders w ON w.id=p.order_id\n         WHERE p.job_card_id=$1 AND w.org_id=$2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "source_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "3f872cd577694268dd8916f9f00b84bf80983ee0ce528d5602955c20f987b646"
+}

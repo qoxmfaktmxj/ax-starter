@@ -57,15 +57,15 @@ async fn seeds_same_rows_as_ts(pool: PgPool) {
         ("approval_policy_steps", 4),
         ("purchase_items", 2),
         ("purchase_suppliers", 2),
-        ("app_users", 18),
-        (r#""user""#, 11),
-        ("account", 11),
+        ("app_users", 19),
+        (r#""user""#, 12),
+        ("account", 12),
         ("finance_accounts", 15),
     ] {
         assert_eq!(count(&pool, table).await, expected, "{table}");
     }
     let rows = credentials(&pool).await;
-    assert_eq!(rows.len(), 11);
+    assert_eq!(rows.len(), 12);
     for (id, hash, _) in rows {
         assert!(password::verify(PASSWORD, &hash.unwrap()), "{id}");
     }
@@ -126,7 +126,7 @@ async fn reseed_keeps_rows_and_passwords_valid(pool: PgPool) {
     assert_eq!(count(&pool, "app_users").await, before);
     assert_eq!(count(&pool, "payroll_profiles").await, 24);
     assert_eq!(count(&pool, "approval_policy_versions").await, 2);
-    assert_eq!(credentials(&pool).await.len(), 11);
+    assert_eq!(credentials(&pool).await.len(), 12);
     for (id, hash, _) in credentials(&pool).await {
         assert!(password::verify(PASSWORD, &hash.unwrap()), "{id}");
     }
@@ -145,7 +145,7 @@ async fn business_leaves_existing_accounts_untouched(pool: PgPool) {
         .unwrap();
     assert_eq!(credentials(&pool).await, before);
     assert_eq!(count(&pool, "finance_accounts").await, 15);
-    assert_eq!(count(&pool, "app_users").await, 18);
+    assert_eq!(count(&pool, "app_users").await, 19);
 }
 
 #[sqlx::test]

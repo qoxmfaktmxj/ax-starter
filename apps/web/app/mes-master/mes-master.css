@@ -1,0 +1,9 @@
+/* 공정마다의 입력 묶음을 선으로 나눈다. */
+.purchaseWorkspace .mesStep {
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+}
+.mesMaster .mesStep legend {
+  float: inline-start;
+  width: 100%;
+}

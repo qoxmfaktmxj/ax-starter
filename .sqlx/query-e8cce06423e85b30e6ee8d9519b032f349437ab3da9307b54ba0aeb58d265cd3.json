@@ -1,0 +1,97 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- 연결한 설비의 지금 상태와 기간 안에 보고한 수량. 수량에 곱한 표준 시간으로 성능을 구한다.\nSELECT\n  q.id,\n  q.code,\n  q.name,\n  l.work_center_id,\n  coalesce(now.state, 'IDLE') AS \"state!\",\n  now.at AS \"since?: MesTime\",\n  now.order_code AS \"order_code?\",\n  now.operation AS \"operation?\",\n  now.reason AS \"reason?\",\n  trim_scale(coalesce(made.good, 0))::text AS \"good!\",\n  trim_scale(coalesce(made.scrap, 0))::text AS \"scrap!\",\n  coalesce(made.standard, 0)::float8 AS \"standard!\",\n  (made.good / nullif(made.good + made.scrap, 0))::float8 AS \"quality?\"\nFROM mes_equipment l\nJOIN maintenance_equipment q ON q.id = l.equipment_id\nLEFT JOIN LATERAL (\n  SELECT p.state, e.at, w.code AS order_code, c.name AS operation, r.name AS reason\n  FROM mes_operations p\n  JOIN manufacturing_job_cards c ON c.id = p.job_card_id\n  JOIN manufacturing_orders w ON w.id = p.order_id\n  CROSS JOIN LATERAL (\n    SELECT m.at, m.reason_id\n    FROM mes_events m\n    WHERE m.operation_id = p.job_card_id AND m.kind IN ('START', 'STOP', 'RESUME', 'COMPLETE')\n    ORDER BY m.at DESC, m.sequence DESC\n    LIMIT 1\n  ) e\n  LEFT JOIN mes_reasons r ON r.id = e.reason_id\n  WHERE p.equipment_id = q.id AND p.state IN ('RUNNING', 'STOPPED')\n  ORDER BY p.state, e.at DESC\n  LIMIT 1\n) now ON true\nLEFT JOIN LATERAL (\n  SELECT sum(e.good) AS good, sum(e.scrap) AS scrap, sum(p.cycle_seconds * (e.good + e.scrap)) AS standard\n  FROM mes_live_events e\n  JOIN mes_operations p ON p.job_card_id = e.operation_id\n  WHERE e.equipment_id = q.id AND e.kind = 'REPORT'\n    AND e.at >= $2::date::timestamp AT TIME ZONE $4 AND e.at < ($3::date + 1)::timestamp AT TIME ZONE $4\n) made ON true\nWHERE q.org_id = $1\nORDER BY q.code\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "work_center_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "state!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "since?: MesTime",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 6,
+        "name": "order_code?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "operation?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "reason?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "good!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "scrap!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "standard!",
+        "type_info": "Float8"
+      },
+      {
+        "ordinal": 12,
+        "name": "quality?",
+        "type_info": "Float8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "e8cce06423e85b30e6ee8d9519b032f349437ab3da9307b54ba0aeb58d265cd3"
+}

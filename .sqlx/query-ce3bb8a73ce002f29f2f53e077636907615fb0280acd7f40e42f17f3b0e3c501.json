@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- 설비별 가동/계획 시간과 정지 사유별 시간. 구간은 multirange로 합치고 뺀다.\nWITH span AS (\n  SELECT tstzmultirange(tstzrange(\n    $2::date::timestamp AT TIME ZONE $5,\n    greatest($2::date::timestamp AT TIME ZONE $5, least(($3::date + 1)::timestamp AT TIME ZONE $5, $4::timestamptz))\n  )) AS r\n),\nshifts AS (\n  -- 전날 시작해 자정을 넘긴 근무조까지 하루씩 편다. 휴일은 빼고 대체 근무일은 넣는다.\n  SELECT\n    (d.day + s.starts_at) AT TIME ZONE $5 AS starts,\n    (d.day + s.ends_at + (s.ends_at <= s.starts_at)::int * interval '1 day') AT TIME ZONE $5 AS ends,\n    (d.day + s.break_starts_at + (s.break_starts_at < s.starts_at)::int * interval '1 day') AT TIME ZONE $5 AS pauses,\n    (d.day + s.break_ends_at + (s.break_ends_at <= s.starts_at)::int * interval '1 day') AT TIME ZONE $5 AS resumes\n  FROM mes_shifts s\n  CROSS JOIN LATERAL (\n    SELECT $2::date - 1 + n AS day FROM generate_series(0, $3::date - $2::date + 1) n\n  ) d\n  LEFT JOIN work_calendar_days k ON k.org_id = s.org_id AND k.date = d.day\n  WHERE s.org_id = $1 AND s.active\n    AND coalesce(k.kind = 'WORKDAY', extract(isodow FROM d.day)::int = ANY(s.weekdays))\n),\nwindows AS (\n  -- 사용 중인 근무조가 하나도 없으면 NULL이다. 휴일뿐인 기간은 빈 구간이다.\n  SELECT CASE WHEN EXISTS (SELECT 1 FROM mes_shifts WHERE org_id = $1 AND active) THEN\n    coalesce(range_agg(\n      tstzmultirange(tstzrange(starts, ends))\n      - CASE WHEN pauses IS NULL THEN '{}' ELSE tstzmultirange(tstzrange(pauses, resumes)) END\n    ), '{}')\n  END AS r\n  FROM shifts\n),\nmarks AS (\n  -- 시작, 정지, 재개, 완료는 같은 작업의 다음 기록까지 이어진다.\n  SELECT e.equipment_id, e.kind, e.reason_id, tstzrange(e.at, greatest(e.at,\n    lead(e.at, 1, $4) OVER (PARTITION BY e.operation_id ORDER BY e.at, e.sequence))) AS r\n  FROM mes_events e\n  JOIN manufacturing_job_cards c ON c.id = e.operation_id\n  JOIN manufacturing_orders w ON w.id = c.order_id\n  WHERE w.org_id = $1 AND e.kind IN ('START', 'STOP', 'RESUME', 'COMPLETE')\n    AND (c.completed_at IS NULL OR c.completed_at >= $2::date::timestamp AT TIME ZONE $5)\n),\nmachines AS (\n  SELECT\n    m.equipment_id,\n    coalesce(range_agg(m.r) FILTER (WHERE m.kind IN ('START', 'RESUME')), '{}') * span.r AS runs,\n    coalesce(range_agg(m.r) FILTER (WHERE m.kind = 'STOP' AND x.loss = 'PLANNED'), '{}') AS pauses\n  FROM marks m\n  LEFT JOIN mes_reasons x ON x.id = m.reason_id\n  CROSS JOIN span\n  GROUP BY m.equipment_id, span.r\n),\nstops AS (\n  -- 근무 시간 안에서 다른 작업도 돌지 않은 시간만 센다. 근무조가 없으면 자르지 않는다.\n  SELECT\n    m.reason_id,\n    count(*) AS count,\n    range_agg(m.r) * span.r * coalesce(windows.r, span.r) - machines.runs AS r\n  FROM marks m\n  JOIN machines ON machines.equipment_id IS NOT DISTINCT FROM m.equipment_id\n  CROSS JOIN span\n  CROSS JOIN windows\n  WHERE m.kind = 'STOP' AND m.r && span.r\n  GROUP BY m.equipment_id, m.reason_id, span.r, windows.r, machines.runs\n)\nSELECT\n  coalesce((\n    SELECT jsonb_agg(jsonb_build_object(\n      'id', l.equipment_id,\n      'run', (SELECT coalesce(extract(epoch FROM sum(upper(x) - lower(x))), 0)::bigint FROM unnest(m.runs) x),\n      'planned', CASE WHEN windows.r IS NOT NULL THEN (\n        SELECT coalesce(extract(epoch FROM sum(upper(x) - lower(x))), 0)::bigint\n        FROM unnest(windows.r * span.r - coalesce(m.pauses, '{}') + coalesce(m.runs, '{}')) x\n      ) END\n    ))\n    FROM mes_equipment l\n    JOIN maintenance_equipment q ON q.id = l.equipment_id AND q.org_id = $1\n    LEFT JOIN machines m ON m.equipment_id = l.equipment_id\n    CROSS JOIN span\n    CROSS JOIN windows\n  ), '[]') AS \"machines!: Json<Vec<Machine>>\",\n  coalesce((\n    SELECT jsonb_agg(to_jsonb(t) ORDER BY t.seconds DESC, t.name)\n    FROM (\n      SELECT x.id, x.name, x.loss, sum(s.count)::bigint AS count, sum((\n        SELECT coalesce(extract(epoch FROM sum(upper(u) - lower(u))), 0) FROM unnest(s.r) u\n      ))::bigint AS seconds\n      FROM stops s\n      JOIN mes_reasons x ON x.id = s.reason_id\n      GROUP BY x.id\n    ) t\n  ), '[]') AS \"stops!: Json<Vec<MesStop>>\"\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "machines!: Json<Vec<Machine>>",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 1,
+        "name": "stops!: Json<Vec<MesStop>>",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "ce3bb8a73ce002f29f2f53e077636907615fb0280acd7f40e42f17f3b0e3c501"
+}

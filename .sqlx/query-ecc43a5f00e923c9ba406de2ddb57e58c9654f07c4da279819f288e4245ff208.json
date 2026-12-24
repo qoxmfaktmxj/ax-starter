@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE mes_operations SET state=$2,equipment_id=$3 WHERE job_card_id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ecc43a5f00e923c9ba406de2ddb57e58c9654f07c4da279819f288e4245ff208"
+}

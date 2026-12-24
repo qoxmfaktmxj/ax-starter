@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT prefix,period,digits,shelf_life_days FROM mes_lot_rules WHERE item_id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "prefix",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "period",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "digits",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 3,
+        "name": "shelf_life_days",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "a650b2b8fa1484698243f9aa3eee82226d4030b4f53968465dd0d87c2256757d"
+}

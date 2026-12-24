@@ -16,7 +16,7 @@
 | 재무/자산 | 계정과목, 복식 전표, 원장/시산표/재무제표, 회계 월 마감, 은행 대사, 고정자산 상각/처분, 이동평균 재고평가 | `/finance`, `/assets`, `/inventory-valuation` | [월 마감](docs/FINANCE_PERIOD_CLOSE.md), [은행 대사](docs/FINANCE_BANK_RECONCILIATION.md), [재고평가](docs/FINANCE_INVENTORY_VALUATION.md) |
 | 구매 | 구매요청, 공급사별 분할 발주, 부분 입고와 입고 장부(Rust API), 공급사 견적 비교, 구매 반품 | `/purchasing`, `/purchase-orders`, `/purchase-receipts`, `/purchase-rfqs`, `/purchase-returns` | [견적과 반품](docs/purchasing/RFQ_RETURNS.md) |
 | 영업/프로젝트 | 거래처, 견적/수주/부분 납품/청구, 반품과 크레딧, 매출 세금계산서 원장, 프로젝트 원가 | `/sales`, `/sales-tax-invoices`, `/projects` | [세금계산서](docs/sales/TAX_INVOICE.md) |
-| 재고/생산/MES | 품목/창고/BOM, 작업지시와 실적, 품질 검사, 로트 추적, 부적합 격리/재작업/폐기, 외주가공, 설비보전 | `/manufacturing`, `/lot-trace`, `/nonconformance`, `/subcontract`, `/maintenance` | [부적합](docs/manufacturing/NONCONFORMANCE.md) |
+| 재고/생산/MES | 품목/창고/BOM, 작업지시와 실적, 공정별 작업표준과 현장 배포, 단말 실적/로트 투입/정지 기록, 설비 효율(OEE), 품질 검사, 로트 추적, 부적합 격리/재작업/폐기, 외주가공, 설비보전 | `/manufacturing`, `/mes-terminal`, `/mes`, `/mes-master`, `/lot-trace`, `/nonconformance`, `/subcontract`, `/maintenance` | [MES](docs/manufacturing/MES.md), [부적합](docs/manufacturing/NONCONFORMANCE.md) |
 | 소통/관리 | SMTP/IMAP 메일, 직원 채팅(초대, 읽음, 멘션, 방별 알림), 감사 기록, 디자인 시스템 예시 | `/mail`, `/chat`, `/audit`, `/design-system` | [디자인 시스템](DESIGN.md) |
 
 계열사별 ERP 적용 후보는 [ISU ERP 범위](docs/ISU_ERP_SCOPE.md)에 있다.
@@ -91,6 +91,7 @@ pnpm start
 | `purchase-buyer` | PURCHASER(조직) | 발주, 입고, 견적 비교, 구매 반품 |
 | `finance-manager`, `finance-closer` | FINANCE_MANAGER(전체) | 회계/고정자산. 월 마감의 검토자와 확정자를 나눠 확인 |
 | `production-manager` | PRODUCTION_MANAGER(조직) | 재고, 생산/MES, 품질, 외주가공, 설비보전 |
+| `production-operator` | PRODUCTION_OPERATOR(조직) | 작업 현장 단말만 사용 |
 | `sales-manager` | SALES_MANAGER(조직) | CRM, 견적/수주/납품/청구, 프로젝트 원가 |
 | `inactive-user` | 비활성 | 인증 경로와 무관하게 업무 접근 거부 확인 |
 
@@ -154,11 +155,11 @@ PWA는 같은 포털 URL을 쓴다. Android USB 개발 기기는 `adb reverse tc
 | [docs/HR_ERP_COVERAGE.md](docs/HR_ERP_COVERAGE.md) | 업무별 구현 범위와 확장할 범위 |
 | [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md), [docs/RECOVERY.md](docs/RECOVERY.md) | 의존성 기록, 복구 절차 |
 
-## 현재 상태 (2026-12-21 기준)
+## 현재 상태 (2026-12-24 기준)
 
 - 백엔드는 Rust `ax-server`, `ax-worker` 하나다(Next, TS 서버, Node Worker는 Task 10.4에서 삭제, [ADR 0003](docs/adr/0003-rust-single-backend.md)).
-- 마이그레이션은 `0000`부터 `0039_export_owner_rust`까지 40개다([마지막 SQL](db/migrations/0039_export_owner_rust.sql)). 최근 반영: 공급사 견적 비교와 구매 반품(0037), 출력 작업 임대와 소유권(0038), 빈 DB 출력 소유자 rust(0039).
-- 마지막 전체 회귀(2026-12-21, Task 10.5): `scripts/test-clients.ps1`에서 HTTP API 시험 68개 파일 904건, Chromium 162건(1건 건너뜀), Windows 실창과 설치형 PWA 390px 단계 통과([기록](docs/PROGRESS.md)). `pnpm check`, 단위 22개 파일 178건, `cargo test --workspace` 556건 통과.
+- 마이그레이션은 `0000`부터 `0040_mes`까지 41개다([마지막 SQL](db/migrations/0040_mes.sql)). 최근 반영: 출력 작업 임대와 소유권(0038), 빈 DB 출력 소유자 rust(0039), MES 기준정보와 현장 기록(0040).
+- 마지막 전체 회귀(2026-12-24, MES): 독립 스택에서 HTTP API 시험 69개 파일 917건, Chromium 197건 통과([기록](docs/PROGRESS.md)). `pnpm check`, `pnpm check:security`, 단위 17개 파일 116건, `cargo test --workspace` 573건 통과. Windows 실창과 설치형 PWA 390px 단계는 2026-12-21(Task 10.5)에 마지막으로 통과했다.
 - 실제 화면 캡처: [교대 작업](docs/screenshots/overnight/README.md), [퇴직소득세/세금계산서/조직개편/부적합](docs/screenshots/wave8/README.md).
 
 알려진 남은 항목:
@@ -168,7 +169,7 @@ PWA는 같은 포털 URL을 쓴다. Android USB 개발 기기는 `adb reverse tc
 - 급여/퇴직: 2023년 이전 퇴직 등 특례의 퇴직소득세 자동 계산, 실제 이체와 원천징수 신고, 상여/일용 등 예외, 연말정산.
 - 조직: 부서 탭 직접 수정의 과거 시점 복원, 신설 부서의 법인 소속 자동 배정, 다른 화면 부서 목록의 폐지 부서 구분.
 - 구매/영업: 공급사 환급 미수 회수, 교환품 재입고, 매입 세금계산서, 외화, 매출 세금계산서의 국세청 전송/ASP 연동.
-- 생산: 로트별 원가(현재 창고 이동평균), 재작업 가공비/간접비 배부, 재작업 공정 라우팅, 부분 재검사.
+- 생산: 로트별 원가(현재 창고 이동평균), 재작업 가공비/간접비 배부, 재작업 공정 라우팅, 부분 재검사. MES는 일정 계획(APS), 설비 신호 자동 수집, 공정 중첩 진행과 부분 입고.
 - 공휴일: 2025년 이전과 2028년 이후 데이터셋 없음, 임시공휴일 미반영.
 - local/test 외 프로필에서는 `APP_ORIGIN`에 경로나 끝 슬래시가 없는 HTTPS 출처를, `OIDC_ISSUER`에 인증 정보, 쿼리, 프래그먼트가 없는 HTTPS 발급자 URL을 지정한다. `OIDC_CLIENT_SECRET`에는 실제 클라이언트 비밀값을 사용한다. 세션 서명 키는 `BETTER_AUTH_SECRETS`의 첫 항목, `BETTER_AUTH_SECRET`, `AUTH_SECRET` 순으로 선택한다. 양끝 공백을 제외하고 32자 이상의 무작위 키를 별도로 발급한다. 누락되거나 로컬 기본값인 설정으로는 기동할 수 없다.
 - 메일 발송은 수신 도메인을 제한하지 않는다(사내 정책이 정해지면 추가).

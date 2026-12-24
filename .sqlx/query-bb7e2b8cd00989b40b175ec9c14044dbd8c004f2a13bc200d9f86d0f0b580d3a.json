@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO mes_orders(order_id,item_id,lot_code,due_on,shelf_life_days,released_by,released_at)\n         VALUES ($1,$2,$3,$4::text::date,$5,$6,$7)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Int4",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bb7e2b8cd00989b40b175ec9c14044dbd8c004f2a13bc200d9f86d0f0b580d3a"
+}

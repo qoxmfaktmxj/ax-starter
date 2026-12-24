@@ -60,7 +60,7 @@ fn actor(role: &str) -> Actor {
 #[test]
 fn role_policies_match_ts() {
     let vectors = vectors();
-    assert_eq!(vectors.roles.len(), 11, "역할 10개와 정책 없는 역할 1개");
+    assert_eq!(vectors.roles.len(), 12, "역할 11개와 정책 없는 역할 1개");
     for expected in vectors.roles {
         let actual = policy::for_role(&expected.role);
         assert_eq!(
@@ -135,7 +135,7 @@ fn attendance_self_derives_six_permissions_and_chat_for_chat_roles() {
 #[test]
 fn employee_projection_matches_ts() {
     let vectors = vectors();
-    assert_eq!(vectors.projections.len(), 44);
+    assert_eq!(vectors.projections.len(), 48);
     for case in vectors.projections {
         let actor = actor(&case.role);
         assert_eq!(

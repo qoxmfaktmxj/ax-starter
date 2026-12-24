@@ -16,13 +16,14 @@ const out = fileURLToPath(
   new URL("../crates/auth/tests/fixtures/policy-vectors.json", import.meta.url),
 );
 
-// 시드와 화면에서 쓰는 역할 10개와, 정책이 없는 역할 1개.
+// 시드와 화면에서 쓰는 역할 11개와, 정책이 없는 역할 1개.
 const roles = [
   "PLATFORM_ADMIN",
   "HR_ADMIN",
   "ORG_MANAGER",
   "FINANCE_MANAGER",
   "PRODUCTION_MANAGER",
+  "PRODUCTION_OPERATOR",
   "SALES_MANAGER",
   "PURCHASER",
   "PURCHASE_REQUESTER",

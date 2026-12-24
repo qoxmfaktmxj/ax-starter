@@ -2,6 +2,21 @@
 
 기준일: 2026-09-24. 상태: 계획의 로컬 가상 데이터 MVP P0 기능과 제한된 검증 완료. P1과 실제 운영 연결은 아래에 별도로 남긴다. 이 기록은 실행한 명령과 결과를 기준으로 한다.
 
+## 2026-12-24 MES 기준정보와 현장 실행
+
+성공 기준은 작업지시를 배포해 현장 단말에서 시작부터 완료까지 기록하고 입고하는 흐름이 [구현 기준서](superpowers/specs/2026-12-24-mes.md)의 AC01부터 AC12까지를 만족하고, 기존 재고/생산, 로트 추적, 설비보전의 동작이 유지되는 것이다. 사용 방법은 [MES](manufacturing/MES.md)에 있다.
+
+- 기준정보를 먼저 두는 방식이 지금도 맞는지 공개 MES 8종, ISA-95, UNS/MQTT 구성과 대조했다. 모두 품목, 공정, 설비 식별자를 전제로 한다. 전사 MDM은 따로 만들지 않고 실행이 읽는 공정, 작업표준, 설비 연결, 불량/정지 사유, 근무조, 로트 채번만 추가했다. 품목, BOM, 라우팅, 설비는 기존 원장을 쓴다. 참고한 프로젝트의 코드는 가져오지 않았다.
+- 배포할 때 작업표준을 복사하므로 기준정보를 고쳐도 배포한 작업은 바뀌지 않는다. 현장 기록은 덧붙이기만 하고 DB 트리거가 수정과 삭제를 막는다. 입고는 기존 재고 전기와 로트 계보를 쓰고, 고장 사유로 정지하면 설비보전에 접수한다.
+- 마이그레이션 `0040_mes`, 서버 모듈 [crates/ops/src/mes](../crates/ops/src/mes/mod.rs), API 5개 경로, 화면 `/mes-master`, `/mes`, `/mes-terminal`을 추가했다. 새 역할 `PRODUCTION_OPERATOR`는 작업 현장 화면만 연다. 권한 벡터, 시드, 경로 기준표도 함께 고쳤다.
+- [API 시험](../tests/api/mes.test.ts) 11건은 배포부터 입고까지의 수량과 로트 연결, 두 로트로 나눈 투입, 권한과 조직 범위, 멱등성과 버전 충돌, 동시 시작, 기록 취소, 전량 불량 마감, 설비 효율 계산을 확인한다. [브라우저 시험](../tests/e2e/mes.spec.ts) 4건은 키보드와 바코드 입력만으로 진행하는 흐름, 좁은 화면과 라이트/다크, 다른 단말의 변경과 세션 만료, 목록 찾기를 확인한다.
+- 서버, 인수 기준, 화면을 나눠 독립 검토했다. 화면에서 네 가지를 고쳤다. 다른 단말이 작업을 시작해 목록 순서가 바뀌면 열어 둔 입력 창이 닫혔고, 세션이 끝나면 적던 값이 남지 않았고, 더 필요한 자재가 없어도 투입 수량에 0이 들어 있었고, 정지 시간이 모두 0분이면 막대 폭을 계산하지 못했다. 열린 작업지시가 한 쪽을 넘으면 찾기 어려워 `목록에서 찾기`를 추가했다.
+- 작업지시 5,010건, 현장 기록 92,244건을 넣은 일회용 DB에서 `node output/mes-261224/volume/measure.mjs`로 조회를 8번씩 쟀다. 단말 조회는 약 15ms, 30일 설비 효율은 약 60ms여서 인덱스를 더 만들지 않았다.
+- 브랜드 4종, 라이트/다크, 320/390/1100/1440px, 한국어와 영어로 캡처해 가로 넘침과 콘솔 오류가 없음을 확인했다. [작업 현장](../output/mes-261224/shots/terminal-job-1440-light-isu-ko.png), [390px 다크](../output/mes-261224/shots/terminal-job-390-dark-isu-ko.png), [생산 현황](../output/mes-261224/shots/mes-progress-1440-light-isu-ko.png), [설비 효율](../output/mes-261224/shots/mes-performance-1440-light-isu-ko.png), [작업표준](../output/mes-261224/shots/master-standard-1440-light-isu-ko.png)
+- Rust 도구 환경에서 [pnpm check](../output/mes-261224/checks/check.log), [pnpm check:security](../output/mes-261224/checks/security.log), [pnpm storybook:build](../output/mes-261224/checks/storybook.log), 포털 빌드가 종료 코드 0이다. 단위 시험 [116건](../output/mes-261224/checks/unit.log), 일회용 DB의 Rust 시험 573건이 통과했다.
+- `pwsh -File output/mes-261224/regress.ps1 run`의 독립 스택에서 `pnpm test:api` 69개 파일 917건([127](../output/mes-261224/regress/api-1.log), [174](../output/mes-261224/regress/api-2.log), [616](../output/mes-261224/regress/api-3.log)), `pnpm exec playwright test` 197건([66](../output/mes-261224/regress/e2e-1.log), [66](../output/mes-261224/regress/e2e-2.log), [65](../output/mes-261224/regress/e2e-3.log))이 통과했다. 브라우저 시험은 아래 재무회계 화면을 고친 뒤 `run -only e2e`로 다시 실행한 결과다.
+- 전용 컨테이너, 네트워크, 볼륨, 이미지는 0개다. 실제 바코드 입력기와 현장 태블릿, Devices 단계, P1은 실행하지 않았다. 시드에는 MES 기준정보가 없어 새 DB에서는 안내 문서의 순서대로 등록한다.
+
 ## 2026-12-24 가로 넘침 검사와 재무회계 좁은 화면
 
 성공 기준은 좁은 화면 시험이 실제로 넘친 화면에서 실패하고, 드러난 넘침을 고친 뒤 다른 화면의 배치가 그대로인 것이다.

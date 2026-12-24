@@ -1,0 +1,81 @@
+.mesFilters {
+  padding-block: var(--space-2);
+}
+.mesDetailHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+}
+.mesDetailHead h2 {
+  font-size: var(--font-size-lg);
+  overflow-wrap: anywhere;
+}
+.lotWorkspace .workspaceTablePanel h3 {
+  padding-block: var(--space-3) var(--space-2);
+}
+/* 좁은 화면에서는 페이지가 아니라 표 안에서 옆으로 움직인다. */
+.mesTable {
+  overflow-x: auto;
+}
+.mesTable table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  text-align: start;
+}
+.mesTable :is(th, td) {
+  padding: var(--space-1) var(--grid-cell-padding);
+  border-block-end: 1px solid var(--grid-rule);
+  text-align: start;
+}
+.mesTable th {
+  white-space: nowrap;
+}
+.mesTable td[data-number] {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.mesTable:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: -2px;
+}
+.mesBar {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+      var(--grid-heading-rule),
+      var(--grid-heading-rule)
+    )
+    no-repeat 0 0 / var(--bar) 100% var(--grid-heading-surface);
+}
+.mesTable .mesBar {
+  min-width: 6rem;
+  margin-block-start: 2px;
+}
+.lotWorkspace .mesRanking {
+  list-style: none;
+  display: grid;
+  gap: var(--space-3);
+  padding-block-start: var(--space-3);
+}
+.mesRanking li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+}
+.mesRanking span:nth-child(2) {
+  font-variant-numeric: tabular-nums;
+}
+.mesRanking .mesBar {
+  grid-column: 1 / -1;
+}
+@media (forced-colors: active) {
+  .mesBar {
+    forced-color-adjust: none;
+  }
+}

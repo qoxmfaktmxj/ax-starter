@@ -1,0 +1,196 @@
+/* 현장 단말. 장갑을 끼고 누르므로 이 화면에서는 컨트롤을 키운다. */
+.mesTerminal {
+  --control-regular: 44px;
+  --control-large: 72px;
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.mesTerminal .mesStation {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  align-items: start;
+}
+.mesTerminal .mesScan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  grid-column: span 2;
+}
+/* 오류 문구가 생겨도 버튼은 입력칸 옆에 있다. 레이블 한 줄만큼 내린다. */
+.mesTerminal .mesScan > button {
+  margin-top: calc(1lh + var(--space-1));
+}
+.mesTerminalColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+.mesTerminal .mesJobs {
+  padding: 0;
+}
+.mesTerminal .mesJobs .inboxRows {
+  padding: 0;
+  max-height: 75dvh;
+}
+.mesTerminal .mesJobs .inboxRows button {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3);
+  min-height: var(--control-large);
+}
+.mesTerminal .mesJobs strong {
+  font-size: var(--font-size-lg);
+}
+.mesJobCount {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.mesJobHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.mesTerminal .mesJobHead h2 {
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.mesTerminal .mesState {
+  font-size: var(--font-size-base);
+}
+.mesCounts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+.mesCounts dd {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.mesCounts dd small {
+  font-size: var(--font-size-base);
+  font-weight: 400;
+}
+.mesActions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: var(--space-3);
+}
+.mesTerminal .mesActions button[data-action] {
+  flex-wrap: wrap;
+  font-size: 1.125rem;
+}
+.mesActions small {
+  flex-basis: 100%;
+  font-weight: 400;
+}
+.mesTerminal .mesMaterials {
+  list-style: none;
+  padding: 0;
+  display: grid;
+}
+.mesMaterials li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 8rem;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: 60px;
+  padding-block: var(--space-2);
+  border-block-start: 1px solid var(--color-border);
+}
+.mesTerminal .mesMaterials button[data-action] {
+  min-height: 48px;
+}
+.mesInstruction {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* 대화상자는 화면 밖에 그려지므로 크기를 따로 키운다. */
+html:has(.workspaceShell .mesTerminal) .workspaceModalPopup:has(.mesDialog) {
+  --control-regular: 48px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+html:has(.workspaceShell .mesTerminal)
+  .workspaceModalPopup:has(.mesDialog)
+  button[data-action][data-size] {
+  min-width: 7rem;
+  font-size: var(--font-size-lg);
+}
+.mesDialog {
+  display: grid;
+  gap: var(--space-3);
+}
+.mesChoices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.mesChoices legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+}
+.mesChoices label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.mesChoices label:has(:checked) {
+  background: var(--work-selection);
+  border-color: var(--color-text);
+  font-weight: 600;
+}
+.mesChoices input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-action);
+}
+@media (min-width: 901px) {
+  .mesTerminal .mesJobBack {
+    display: none;
+  }
+}
+/* 좁은 화면은 목록과 작업 하나를 번갈아 보여 준다. */
+@media (max-width: 900px) {
+  .mesTerminalColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mesTerminal[data-view="job"] .mesJobs,
+  .mesTerminal[data-view="list"] .mesJob {
+    display: none;
+  }
+  .mesTerminal .mesJobs .inboxRows {
+    max-height: none;
+  }
+}
+@media (max-width: 660px) {
+  .mesTerminal .mesStation {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mesCounts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mesMaterials li {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mesMaterials button {
+    grid-column: 1 / -1;
+  }
+}

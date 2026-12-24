@@ -1,0 +1,65 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT w.id,w.code,i.id AS item_id,i.code AS item_code,i.name AS item_name,i.unit,\n                  trim_scale(w.quantity)::text AS \"quantity!\",\n                  CASE WHEN c.id IS NULL THEN '공정 라우팅이 없는 작업지시입니다.'\n                       WHEN s.routing_id IS NULL THEN '라우팅에 작업표준을 등록하세요.' END AS problem\n           FROM manufacturing_orders w JOIN manufacturing_boms b ON b.id=w.bom_id\n           JOIN manufacturing_items i ON i.id=b.product_id\n           LEFT JOIN manufacturing_job_cards c ON c.order_id=w.id AND c.ordinal=1\n           LEFT JOIN mes_work_standards s ON s.routing_id=c.routing_id\n           WHERE w.org_id=$1 AND ($2::uuid IS NULL OR w.id=$2) AND w.completed=0\n             AND NOT EXISTS(SELECT 1 FROM mes_orders m WHERE m.order_id=w.id)\n             AND NOT EXISTS(SELECT 1 FROM manufacturing_job_cards k WHERE k.order_id=w.id AND k.started_at IS NOT NULL)\n           ORDER BY w.code",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "item_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "item_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "item_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "unit",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "quantity!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "problem",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "f073c2f481a6e0c4d52aaa231e3527b02bc3fbe48aa1bb91a147575bc5c5f042"
+}

@@ -6773,6 +6773,561 @@
         "security": [{ "webSession": [] }, { "desktopSession": [] }]
       }
     },
+    "/api/mes/masters": {
+      "get": {
+        "tags": ["mes"],
+        "operationId": "mesMasters",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MesMasters" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["mes"],
+        "operationId": "mesMasterSave",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MesCommand_MesMasterAction"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MesResult" }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/mes/orders": {
+      "get": {
+        "tags": ["mes"],
+        "operationId": "mesOrders",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MesOrders" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["mes"],
+        "operationId": "mesOrderExecute",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MesCommand_MesOrderAction"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MesResult" }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/mes/orders/{id}": {
+      "get": {
+        "tags": ["mes"],
+        "operationId": "mesOrderEvents",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/MesEvent" }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/mes/performance": {
+      "get": {
+        "tags": ["mes"],
+        "operationId": "mesPerformance",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "description": "오늘을 포함한 일수. 기본 1",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 31,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MesPerformance" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
+    "/api/mes/terminal": {
+      "get": {
+        "tags": ["mes"],
+        "operationId": "mesTerminal",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "workCenterId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MesTerminal" }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      },
+      "post": {
+        "tags": ["mes"],
+        "operationId": "mesWorkExecute",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MesCommand_MesWork" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MesResult" }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiProblem" }
+              }
+            }
+          }
+        },
+        "security": [{ "webSession": [] }, { "desktopSession": [] }]
+      }
+    },
     "/api/my-profile": {
       "get": {
         "tags": ["home"],
@@ -17184,13 +17739,19 @@
           "targetId",
           "quantity",
           "completed",
-          "rowVersion"
+          "rowVersion",
+          "mes"
         ],
         "properties": {
           "bomId": { "type": "string", "format": "uuid" },
           "code": { "type": "string" },
           "completed": { "type": "string" },
           "id": { "type": "string", "format": "uuid" },
+          "mes": {
+            "type": ["string", "null"],
+            "description": "MES에 배포한 작업지시만 값이 있다. 작업카드와 생산 실적은 현장 기록이 대신한다.",
+            "pattern": "^(RELEASED|CLOSED)$"
+          },
           "orgId": { "type": "string", "format": "uuid" },
           "planId": { "type": ["string", "null"], "format": "uuid" },
           "quantity": { "type": "string" },
@@ -17409,6 +17970,1203 @@
             "items": { "$ref": "#/components/schemas/Permission" }
           }
         }
+      },
+      "MesCandidate": {
+        "type": "object",
+        "required": ["id", "code", "item", "quantity", "problem"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "item": { "$ref": "#/components/schemas/MesItem" },
+          "problem": {
+            "type": ["string", "null"],
+            "description": "배포할 수 없는 이유."
+          },
+          "quantity": { "type": "string" }
+        }
+      },
+      "MesCommand_MesMasterAction": {
+        "allOf": [
+          {
+            "oneOf": [
+              {
+                "allOf": [
+                  { "$ref": "#/components/schemas/MesProcessInput" },
+                  {
+                    "type": "object",
+                    "required": ["action"],
+                    "properties": {
+                      "action": { "type": "string", "enum": ["process"] }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  { "$ref": "#/components/schemas/MesShiftInput" },
+                  {
+                    "type": "object",
+                    "required": ["action"],
+                    "properties": {
+                      "action": { "type": "string", "enum": ["shift"] }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  { "$ref": "#/components/schemas/MesReasonInput" },
+                  {
+                    "type": "object",
+                    "required": ["action"],
+                    "properties": {
+                      "action": { "type": "string", "enum": ["reason"] }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  { "$ref": "#/components/schemas/MesEquipmentInput" },
+                  {
+                    "type": "object",
+                    "required": ["action"],
+                    "properties": {
+                      "action": { "type": "string", "enum": ["equipment"] }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  { "$ref": "#/components/schemas/MesLotRuleInput" },
+                  {
+                    "type": "object",
+                    "required": ["action"],
+                    "properties": {
+                      "action": { "type": "string", "enum": ["lotRule"] }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  { "$ref": "#/components/schemas/MesStandardInput" },
+                  {
+                    "type": "object",
+                    "required": ["action"],
+                    "properties": {
+                      "action": { "type": "string", "enum": ["standard"] }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "required": ["orgId", "requestId"],
+            "properties": {
+              "orgId": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" }
+            }
+          }
+        ]
+      },
+      "MesCommand_MesOrderAction": {
+        "allOf": [
+          {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": ["orderId", "action"],
+                "properties": {
+                  "action": { "type": "string", "enum": ["release"] },
+                  "dueOn": { "type": "string", "format": "date" },
+                  "orderId": { "type": "string", "format": "uuid" }
+                }
+              },
+              {
+                "type": "object",
+                "required": ["orderId", "rowVersion", "action"],
+                "properties": {
+                  "action": { "type": "string", "enum": ["withdraw"] },
+                  "orderId": { "type": "string", "format": "uuid" },
+                  "rowVersion": { "type": "integer", "format": "int64" }
+                }
+              },
+              {
+                "type": "object",
+                "required": ["eventId", "rowVersion", "note", "action"],
+                "properties": {
+                  "action": { "type": "string", "enum": ["void"] },
+                  "eventId": { "type": "string", "format": "uuid" },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "minLength": 1
+                  },
+                  "rowVersion": { "type": "integer", "format": "int64" }
+                }
+              },
+              {
+                "type": "object",
+                "required": ["orderId", "rowVersion", "action"],
+                "properties": {
+                  "action": { "type": "string", "enum": ["receive"] },
+                  "orderId": { "type": "string", "format": "uuid" },
+                  "rowVersion": { "type": "integer", "format": "int64" }
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "required": ["orgId", "requestId"],
+            "properties": {
+              "orgId": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" }
+            }
+          }
+        ]
+      },
+      "MesCommand_MesWork": {
+        "allOf": [
+          {
+            "allOf": [
+              { "$ref": "#/components/schemas/MesWorkAction" },
+              {
+                "type": "object",
+                "required": ["operationId", "rowVersion"],
+                "properties": {
+                  "operationId": { "type": "string", "format": "uuid" },
+                  "rowVersion": { "type": "integer", "format": "int64" },
+                  "worker": {
+                    "type": "string",
+                    "description": "사번. 비우면 로그인한 계정으로만 기록한다.",
+                    "maxLength": 20
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "required": ["orgId", "requestId"],
+            "properties": {
+              "orgId": { "type": "string", "format": "uuid" },
+              "requestId": { "type": "string", "format": "uuid" }
+            }
+          }
+        ]
+      },
+      "MesDefect": {
+        "type": "object",
+        "required": ["id", "name", "count", "quantity"],
+        "properties": {
+          "count": { "type": "integer", "format": "int64" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "quantity": { "type": "string" }
+        }
+      },
+      "MesEdit": {
+        "type": "object",
+        "description": "수정할 행. 새로 등록할 때는 없다.",
+        "required": ["id", "rowVersion"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int64", "minimum": 1 }
+        }
+      },
+      "MesEquipment": {
+        "type": "object",
+        "required": ["id", "code", "name", "workCenterId"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "workCenterId": { "type": ["string", "null"], "format": "uuid" }
+        }
+      },
+      "MesEquipmentInput": {
+        "type": "object",
+        "required": ["equipmentId"],
+        "properties": {
+          "equipmentId": { "type": "string", "format": "uuid" },
+          "workCenterId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "MesEquipmentPerformance": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "workCenterId",
+          "state",
+          "since",
+          "orderCode",
+          "operation",
+          "reason",
+          "plannedSeconds",
+          "runSeconds",
+          "good",
+          "scrap",
+          "availability",
+          "performance",
+          "quality",
+          "oee"
+        ],
+        "properties": {
+          "availability": {
+            "type": ["number", "null"],
+            "format": "double",
+            "description": "네 비율은 분모가 없거나 0이면 비운다."
+          },
+          "code": { "type": "string" },
+          "good": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "oee": { "type": ["number", "null"], "format": "double" },
+          "operation": { "type": ["string", "null"] },
+          "orderCode": { "type": ["string", "null"] },
+          "performance": { "type": ["number", "null"], "format": "double" },
+          "plannedSeconds": {
+            "type": ["integer", "null"],
+            "format": "int32",
+            "description": "근무조가 없으면 비운다."
+          },
+          "quality": { "type": ["number", "null"], "format": "double" },
+          "reason": { "type": ["string", "null"] },
+          "runSeconds": { "type": "integer", "format": "int32" },
+          "scrap": { "type": "string" },
+          "since": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/MesTime" }
+            ]
+          },
+          "state": { "type": "string", "pattern": "^(RUNNING|STOPPED|IDLE)$" },
+          "workCenterId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "MesEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "operationId",
+          "kind",
+          "at",
+          "equipment",
+          "worker",
+          "reason",
+          "good",
+          "scrap",
+          "lot",
+          "quantity",
+          "note",
+          "voided"
+        ],
+        "properties": {
+          "at": { "$ref": "#/components/schemas/MesTime" },
+          "equipment": { "type": ["string", "null"] },
+          "good": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "kind": {
+            "type": "string",
+            "pattern": "^(START|FEED|REPORT|STOP|RESUME|COMPLETE)$"
+          },
+          "lot": { "type": ["string", "null"] },
+          "note": { "type": "string" },
+          "operationId": { "type": "string", "format": "uuid" },
+          "quantity": { "type": "string" },
+          "reason": { "type": ["string", "null"] },
+          "scrap": { "type": "string" },
+          "voided": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/MesVoid" }
+            ]
+          },
+          "worker": {
+            "type": ["string", "null"],
+            "description": "사번을 적지 않았으면 로그인한 계정의 사원. 연결된 사원이 없으면 비운다."
+          }
+        }
+      },
+      "MesItem": {
+        "type": "object",
+        "required": ["id", "code", "name", "unit"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "unit": { "type": "string" }
+        }
+      },
+      "MesLotRule": {
+        "type": "object",
+        "required": [
+          "prefix",
+          "period",
+          "digits",
+          "shelfLifeDays",
+          "rowVersion"
+        ],
+        "properties": {
+          "digits": { "type": "integer", "format": "int32" },
+          "period": { "type": "string", "pattern": "^(DAY|MONTH|YEAR)$" },
+          "prefix": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "shelfLifeDays": { "type": ["integer", "null"], "format": "int32" }
+        }
+      },
+      "MesLotRuleInput": {
+        "type": "object",
+        "required": ["itemId", "prefix", "period", "digits"],
+        "properties": {
+          "digits": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 6,
+            "minimum": 2
+          },
+          "itemId": { "type": "string", "format": "uuid" },
+          "period": { "type": "string", "pattern": "^(DAY|MONTH|YEAR)$" },
+          "prefix": { "type": "string", "maxLength": 20, "minLength": 1 },
+          "rowVersion": { "type": "integer", "format": "int64" },
+          "shelfLifeDays": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 36500,
+            "minimum": 1
+          }
+        }
+      },
+      "MesMaster": {
+        "type": "object",
+        "required": ["id", "code", "name"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "MesMasterAction": {
+        "oneOf": [
+          {
+            "allOf": [
+              { "$ref": "#/components/schemas/MesProcessInput" },
+              {
+                "type": "object",
+                "required": ["action"],
+                "properties": {
+                  "action": { "type": "string", "enum": ["process"] }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              { "$ref": "#/components/schemas/MesShiftInput" },
+              {
+                "type": "object",
+                "required": ["action"],
+                "properties": {
+                  "action": { "type": "string", "enum": ["shift"] }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              { "$ref": "#/components/schemas/MesReasonInput" },
+              {
+                "type": "object",
+                "required": ["action"],
+                "properties": {
+                  "action": { "type": "string", "enum": ["reason"] }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              { "$ref": "#/components/schemas/MesEquipmentInput" },
+              {
+                "type": "object",
+                "required": ["action"],
+                "properties": {
+                  "action": { "type": "string", "enum": ["equipment"] }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              { "$ref": "#/components/schemas/MesLotRuleInput" },
+              {
+                "type": "object",
+                "required": ["action"],
+                "properties": {
+                  "action": { "type": "string", "enum": ["lotRule"] }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              { "$ref": "#/components/schemas/MesStandardInput" },
+              {
+                "type": "object",
+                "required": ["action"],
+                "properties": {
+                  "action": { "type": "string", "enum": ["standard"] }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "MesMasterHead": {
+        "type": "object",
+        "required": ["code", "name", "active"],
+        "properties": {
+          "active": { "type": "boolean" },
+          "code": { "type": "string", "maxLength": 40, "minLength": 1 },
+          "edit": { "$ref": "#/components/schemas/MesEdit" },
+          "name": { "type": "string", "maxLength": 120, "minLength": 1 }
+        }
+      },
+      "MesMasterItem": {
+        "type": "object",
+        "required": ["id", "code", "name", "lotRule"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "lotRule": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/MesLotRule" }
+            ]
+          },
+          "name": { "type": "string" }
+        }
+      },
+      "MesMasters": {
+        "allOf": [
+          { "$ref": "#/components/schemas/MesScope" },
+          {
+            "type": "object",
+            "required": [
+              "processes",
+              "shifts",
+              "reasons",
+              "equipment",
+              "items",
+              "workCenters",
+              "routings"
+            ],
+            "properties": {
+              "equipment": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/MesEquipment" }
+              },
+              "items": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/MesMasterItem" }
+              },
+              "processes": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/MesProcess" }
+              },
+              "reasons": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/MesReason" }
+              },
+              "routings": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/MesRouting" }
+              },
+              "shifts": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/MesShift" }
+              },
+              "workCenters": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/MesMaster" }
+              }
+            }
+          }
+        ]
+      },
+      "MesMaterial": {
+        "type": "object",
+        "required": [
+          "itemId",
+          "code",
+          "name",
+          "unit",
+          "quantity",
+          "tracked",
+          "fed"
+        ],
+        "properties": {
+          "code": { "type": "string" },
+          "fed": { "type": "string" },
+          "itemId": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "quantity": {
+            "type": "string",
+            "description": "완제품 한 단위에 드는 양."
+          },
+          "tracked": {
+            "type": "boolean",
+            "description": "로트 추적 자재는 투입한 로트로, 나머지는 처리 수량으로 차감한다."
+          },
+          "unit": { "type": "string" }
+        }
+      },
+      "MesOperation": {
+        "allOf": [
+          { "$ref": "#/components/schemas/MesTimes" },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "ordinal",
+              "name",
+              "workCenterId",
+              "state",
+              "ready",
+              "equipmentId",
+              "input",
+              "good",
+              "scrap",
+              "since",
+              "reason",
+              "startedAt",
+              "completedAt",
+              "materials"
+            ],
+            "properties": {
+              "completedAt": {
+                "oneOf": [
+                  { "type": "null" },
+                  { "$ref": "#/components/schemas/MesTime" }
+                ]
+              },
+              "equipmentId": { "type": ["string", "null"], "format": "uuid" },
+              "good": { "type": "string" },
+              "id": { "type": "string", "format": "uuid" },
+              "input": {
+                "type": ["string", "null"],
+                "description": "앞 공정이 끝나기 전에는 알 수 없다."
+              },
+              "materials": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/MesMaterial" }
+              },
+              "name": { "type": "string" },
+              "ordinal": { "type": "integer", "format": "int32" },
+              "ready": {
+                "type": "boolean",
+                "description": "앞 공정이 끝났고 투입할 양품이 있다."
+              },
+              "reason": {
+                "type": ["string", "null"],
+                "description": "정지 사유."
+              },
+              "scrap": { "type": "string" },
+              "since": {
+                "oneOf": [
+                  { "type": "null" },
+                  {
+                    "$ref": "#/components/schemas/MesTime",
+                    "description": "현재 상태가 시작된 시각."
+                  }
+                ]
+              },
+              "startedAt": {
+                "oneOf": [
+                  { "type": "null" },
+                  { "$ref": "#/components/schemas/MesTime" }
+                ]
+              },
+              "state": {
+                "type": "string",
+                "pattern": "^(WAITING|RUNNING|STOPPED|DONE)$"
+              },
+              "workCenterId": { "type": "string", "format": "uuid" }
+            }
+          }
+        ]
+      },
+      "MesOrder": {
+        "allOf": [
+          { "$ref": "#/components/schemas/MesOrderHead" },
+          {
+            "type": "object",
+            "required": ["operations"],
+            "properties": {
+              "operations": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/MesOperation" }
+              }
+            }
+          }
+        ]
+      },
+      "MesOrderAction": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["orderId", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["release"] },
+              "dueOn": { "type": "string", "format": "date" },
+              "orderId": { "type": "string", "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["orderId", "rowVersion", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["withdraw"] },
+              "orderId": { "type": "string", "format": "uuid" },
+              "rowVersion": { "type": "integer", "format": "int64" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["eventId", "rowVersion", "note", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["void"] },
+              "eventId": { "type": "string", "format": "uuid" },
+              "note": { "type": "string", "maxLength": 500, "minLength": 1 },
+              "rowVersion": { "type": "integer", "format": "int64" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["orderId", "rowVersion", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["receive"] },
+              "orderId": { "type": "string", "format": "uuid" },
+              "rowVersion": { "type": "integer", "format": "int64" }
+            }
+          }
+        ]
+      },
+      "MesOrderHead": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "item",
+          "quantity",
+          "lotCode",
+          "dueOn",
+          "state",
+          "rowVersion",
+          "releasedAt",
+          "closedAt"
+        ],
+        "properties": {
+          "closedAt": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/MesTime" }
+            ]
+          },
+          "code": { "type": "string" },
+          "dueOn": { "type": ["string", "null"], "format": "date" },
+          "id": { "type": "string", "format": "uuid" },
+          "item": { "$ref": "#/components/schemas/MesItem" },
+          "lotCode": { "type": "string" },
+          "quantity": { "type": "string" },
+          "releasedAt": { "$ref": "#/components/schemas/MesTime" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "state": {
+            "type": "string",
+            "description": "READY는 더 진행할 공정이 없어 입고를 기다린다는 뜻이다.",
+            "pattern": "^(WAITING|RUNNING|READY|CLOSED)$"
+          }
+        }
+      },
+      "MesOrders": {
+        "allOf": [
+          { "$ref": "#/components/schemas/MesScope" },
+          {
+            "type": "object",
+            "required": ["workCenters", "equipment", "candidates", "orders"],
+            "properties": {
+              "candidates": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/MesCandidate" }
+              },
+              "equipment": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/MesMaster" }
+              },
+              "orders": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/MesOrder" }
+              },
+              "workCenters": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/MesMaster" }
+              }
+            }
+          }
+        ]
+      },
+      "MesOrganization": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "MesPerformance": {
+        "type": "object",
+        "required": ["from", "to", "equipment", "stops", "defects"],
+        "properties": {
+          "defects": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/MesDefect" }
+          },
+          "equipment": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/MesEquipmentPerformance" }
+          },
+          "from": { "type": "string", "format": "date" },
+          "stops": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/MesStop" }
+          },
+          "to": { "type": "string", "format": "date" }
+        }
+      },
+      "MesProcess": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "active",
+          "rowVersion",
+          "setupMinutes",
+          "cycleSeconds",
+          "instruction"
+        ],
+        "properties": {
+          "active": { "type": "boolean" },
+          "code": { "type": "string" },
+          "cycleSeconds": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "instruction": { "type": "string" },
+          "name": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "setupMinutes": { "type": "integer", "format": "int32" }
+        }
+      },
+      "MesProcessInput": {
+        "allOf": [
+          { "$ref": "#/components/schemas/MesMasterHead" },
+          { "$ref": "#/components/schemas/MesTimes" }
+        ]
+      },
+      "MesReason": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "active",
+          "rowVersion",
+          "kind",
+          "loss"
+        ],
+        "properties": {
+          "active": { "type": "boolean" },
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "kind": { "type": "string", "pattern": "^(DEFECT|STOP)$" },
+          "loss": {
+            "type": ["string", "null"],
+            "pattern": "^(PLANNED|BREAKDOWN|SETUP|WAIT)$"
+          },
+          "name": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" }
+        }
+      },
+      "MesReasonInput": {
+        "allOf": [
+          { "$ref": "#/components/schemas/MesMasterHead" },
+          {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {
+              "kind": { "type": "string", "pattern": "^(DEFECT|STOP)$" },
+              "loss": {
+                "type": "string",
+                "pattern": "^(PLANNED|BREAKDOWN|SETUP|WAIT)$"
+              }
+            }
+          }
+        ]
+      },
+      "MesResult": {
+        "type": "object",
+        "required": ["id"],
+        "properties": { "id": { "type": "string", "format": "uuid" } }
+      },
+      "MesRouting": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "productId",
+          "operations",
+          "materials",
+          "standard"
+        ],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "materials": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ManufacturingMaterial" }
+          },
+          "operations": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ManufacturingOperation" }
+          },
+          "productId": { "type": "string", "format": "uuid" },
+          "standard": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/components/schemas/MesStandard" }
+            ]
+          }
+        }
+      },
+      "MesScope": {
+        "type": "object",
+        "description": "볼 수 있는 조직과 이번 조회의 조직.",
+        "required": ["orgId", "organizations"],
+        "properties": {
+          "orgId": { "type": ["string", "null"], "format": "uuid" },
+          "organizations": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/MesOrganization" }
+          }
+        }
+      },
+      "MesShift": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "active",
+          "rowVersion",
+          "startsAt",
+          "endsAt",
+          "breakStartsAt",
+          "breakEndsAt",
+          "weekdays"
+        ],
+        "properties": {
+          "active": { "type": "boolean" },
+          "breakEndsAt": { "type": ["string", "null"] },
+          "breakStartsAt": { "type": ["string", "null"] },
+          "code": { "type": "string" },
+          "endsAt": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "startsAt": { "type": "string" },
+          "weekdays": {
+            "type": "array",
+            "items": { "type": "integer", "format": "int32" }
+          }
+        }
+      },
+      "MesShiftInput": {
+        "allOf": [
+          { "$ref": "#/components/schemas/MesMasterHead" },
+          {
+            "type": "object",
+            "required": ["startsAt", "endsAt", "weekdays"],
+            "properties": {
+              "breakEndsAt": { "type": "string" },
+              "breakStartsAt": { "type": "string" },
+              "endsAt": { "type": "string" },
+              "startsAt": { "type": "string" },
+              "weekdays": {
+                "type": "array",
+                "items": { "type": "integer", "format": "int32" },
+                "maxItems": 7,
+                "minItems": 1
+              }
+            }
+          }
+        ]
+      },
+      "MesStandard": {
+        "type": "object",
+        "required": ["steps", "rowVersion"],
+        "properties": {
+          "rowVersion": { "type": "integer", "format": "int32" },
+          "steps": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/MesStep" }
+          }
+        }
+      },
+      "MesStandardInput": {
+        "type": "object",
+        "required": ["routingId", "steps"],
+        "properties": {
+          "routingId": { "type": "string", "format": "uuid" },
+          "rowVersion": { "type": "integer", "format": "int64" },
+          "steps": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/MesStep" },
+            "maxItems": 30,
+            "minItems": 1
+          }
+        }
+      },
+      "MesStation": {
+        "type": "object",
+        "required": ["id", "code", "name", "operationId"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "operationId": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "description": "이 설비에서 지금 가동 중인 작업."
+          }
+        }
+      },
+      "MesStep": {
+        "allOf": [
+          { "$ref": "#/components/schemas/MesTimes" },
+          {
+            "type": "object",
+            "required": ["processId", "materialIds"],
+            "properties": {
+              "materialIds": {
+                "type": "array",
+                "items": { "type": "string", "format": "uuid" },
+                "maxItems": 50
+              },
+              "processId": { "type": "string", "format": "uuid" }
+            }
+          }
+        ],
+        "description": "라우팅 공정 하나의 표준. `mes_work_standards.steps`에 이 모양으로 저장한다."
+      },
+      "MesStop": {
+        "type": "object",
+        "required": ["id", "name", "loss", "count", "seconds"],
+        "properties": {
+          "count": { "type": "integer", "format": "int64" },
+          "id": { "type": "string", "format": "uuid" },
+          "loss": {
+            "type": "string",
+            "pattern": "^(PLANNED|BREAKDOWN|SETUP|WAIT)$"
+          },
+          "name": { "type": "string" },
+          "seconds": { "type": "integer", "format": "int64" }
+        }
+      },
+      "MesTask": {
+        "allOf": [
+          { "$ref": "#/components/schemas/MesOperation" },
+          {
+            "type": "object",
+            "required": ["order", "count"],
+            "properties": {
+              "count": {
+                "type": "integer",
+                "description": "작업지시의 전체 공정 수.",
+                "minimum": 0
+              },
+              "order": { "$ref": "#/components/schemas/MesOrderHead" }
+            }
+          }
+        ]
+      },
+      "MesTerminal": {
+        "allOf": [
+          { "$ref": "#/components/schemas/MesScope" },
+          {
+            "type": "object",
+            "required": [
+              "workCenterId",
+              "workCenters",
+              "equipment",
+              "reasons",
+              "operations"
+            ],
+            "properties": {
+              "equipment": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/MesStation" }
+              },
+              "operations": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/MesTask" }
+              },
+              "reasons": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/MesTerminalReason" }
+              },
+              "workCenterId": { "type": ["string", "null"], "format": "uuid" },
+              "workCenters": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/MesMaster" }
+              }
+            }
+          }
+        ]
+      },
+      "MesTerminalReason": {
+        "type": "object",
+        "required": ["id", "code", "name", "kind"],
+        "properties": {
+          "code": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "kind": { "type": "string", "pattern": "^(DEFECT|STOP)$" },
+          "name": { "type": "string" }
+        }
+      },
+      "MesTime": {
+        "type": "string",
+        "format": "date-time",
+        "description": "응답 시각. 다른 API와 같은 UTC 밀리초 문자열로 나간다."
+      },
+      "MesTimes": {
+        "type": "object",
+        "required": ["setupMinutes", "cycleSeconds", "instruction"],
+        "properties": {
+          "cycleSeconds": {
+            "type": "string",
+            "pattern": "^\\d{1,12}(\\.\\d{1,6})?$"
+          },
+          "instruction": { "type": "string", "maxLength": 1000 },
+          "setupMinutes": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 1440,
+            "minimum": 0
+          }
+        }
+      },
+      "MesVoid": {
+        "type": "object",
+        "required": ["at", "note"],
+        "properties": {
+          "at": { "$ref": "#/components/schemas/MesTime" },
+          "note": { "type": "string" }
+        }
+      },
+      "MesWork": {
+        "allOf": [
+          { "$ref": "#/components/schemas/MesWorkAction" },
+          {
+            "type": "object",
+            "required": ["operationId", "rowVersion"],
+            "properties": {
+              "operationId": { "type": "string", "format": "uuid" },
+              "rowVersion": { "type": "integer", "format": "int64" },
+              "worker": {
+                "type": "string",
+                "description": "사번. 비우면 로그인한 계정으로만 기록한다.",
+                "maxLength": 20
+              }
+            }
+          }
+        ]
+      },
+      "MesWorkAction": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["start"] },
+              "equipmentId": { "type": "string", "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["resume"] },
+              "equipmentId": { "type": "string", "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["itemId", "lotCode", "quantity", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["feed"] },
+              "itemId": { "type": "string", "format": "uuid" },
+              "lotCode": { "type": "string", "maxLength": 60, "minLength": 1 },
+              "quantity": {
+                "type": "string",
+                "pattern": "^\\d{1,12}(\\.\\d{1,6})?$"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["good", "scrap", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["report"] },
+              "good": {
+                "type": "string",
+                "pattern": "^\\d{1,12}(\\.\\d{1,6})?$"
+              },
+              "reasonId": { "type": "string", "format": "uuid" },
+              "scrap": {
+                "type": "string",
+                "pattern": "^\\d{1,12}(\\.\\d{1,6})?$"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["reasonId", "note", "action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["stop"] },
+              "minutesAgo": {
+                "type": "integer",
+                "format": "int32",
+                "maximum": 20160,
+                "minimum": 0
+              },
+              "note": { "type": "string", "maxLength": 500 },
+              "reasonId": { "type": "string", "format": "uuid" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["action"],
+            "properties": {
+              "action": { "type": "string", "enum": ["complete"] }
+            }
+          }
+        ]
       },
       "MyAttendance": {
         "type": "object",
@@ -19297,6 +21055,7 @@
           "finance.manage",
           "sales.manage",
           "manufacturing.manage",
+          "mes.execute",
           "assets.manage",
           "leave.self",
           "leave.manage",

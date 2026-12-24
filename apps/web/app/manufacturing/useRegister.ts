@@ -70,8 +70,13 @@ export function useRegister({
       label: row.code + " / " + row.name,
     }));
   const boms = data.boms.map((row) => ({ id: row.id, label: row.code }));
+  // MES에 배포한 작업지시는 작업 현장과 생산 현황에서 처리한다.
+  const inMes = new Set(
+    data.orders.filter((order) => order.mes).map((order) => order.id),
+  );
   const openOrders = data.orders.filter(
     (order) =>
+      !inMes.has(order.id) &&
       order.completed !== order.quantity &&
       !data.jobCards.some(
         (card) => card.orderId === order.id && !card.completedAt,
@@ -79,6 +84,7 @@ export function useRegister({
   );
   const readyCards = data.jobCards.filter(
     (card) =>
+      !inMes.has(card.orderId) &&
       !card.completedAt &&
       !data.jobCards.some(
         (other) =>

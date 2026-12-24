@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.id,i.code,i.name,r.prefix AS \"prefix?\",r.period AS \"period?\",r.digits AS \"digits?\",\n                  r.shelf_life_days,r.row_version AS \"row_version?\"\n           FROM manufacturing_items i LEFT JOIN mes_lot_rules r ON r.item_id=i.id WHERE i.org_id=$1 ORDER BY i.code",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "prefix?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "period?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "digits?",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 6,
+        "name": "shelf_life_days",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "row_version?",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "1b5bdd76e05b0b71344a23549898d25902add99fd64a8b53aee113b296250080"
+}

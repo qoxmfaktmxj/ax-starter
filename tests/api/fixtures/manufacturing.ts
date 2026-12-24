@@ -98,6 +98,7 @@ const snapshot = z.strictObject({
       quantity,
       completed: quantity,
       rowVersion: z.int(),
+      mes: z.enum(["RELEASED", "CLOSED"]).nullable(),
     }),
   ),
   balances: z.array(leg),

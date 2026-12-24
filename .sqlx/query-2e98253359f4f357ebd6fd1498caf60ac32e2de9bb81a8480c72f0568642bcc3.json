@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO mes_processes AS p(id,org_id,code,name,active,setup_minutes,cycle_seconds,instruction)\n             VALUES (coalesce($1,gen_random_uuid()),$2,$3,$4,$5,$6,$7::text::numeric,$8)\n             ON CONFLICT (id) DO UPDATE SET code=excluded.code,name=excluded.name,active=excluded.active,\n               setup_minutes=excluded.setup_minutes,cycle_seconds=excluded.cycle_seconds,\n               instruction=excluded.instruction,row_version=p.row_version+1\n             WHERE p.org_id=excluded.org_id AND p.row_version=$9::bigint RETURNING id,row_version",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "row_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Bool",
+        "Int4",
+        "Text",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "2e98253359f4f357ebd6fd1498caf60ac32e2de9bb81a8480c72f0568642bcc3"
+}

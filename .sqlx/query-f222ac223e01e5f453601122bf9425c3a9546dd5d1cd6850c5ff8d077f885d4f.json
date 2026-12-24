@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH ticket AS (\n           INSERT INTO maintenance_tickets(org_id,code,equipment_id,source,requester,title,description)\n           VALUES ($1,$2,$3,'INTERNAL','작업 현장',$4,$5) RETURNING id\n         ) INSERT INTO maintenance_logs(ticket_id,actor_id,event) SELECT id,$6,'request' FROM ticket",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f222ac223e01e5f453601122bf9425c3a9546dd5d1cd6850c5ff8d077f885d4f"
+}

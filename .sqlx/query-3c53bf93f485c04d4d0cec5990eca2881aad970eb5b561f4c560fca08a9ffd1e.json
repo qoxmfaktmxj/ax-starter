@@ -1,0 +1,100 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.id,e.operation_id,e.kind,e.at AS \"at: MesTime\",q.name AS \"equipment?\",\n                  COALESCE(u.name,s.name) AS \"worker?\",\n                  r.name AS \"reason?\",trim_scale(e.good)::text AS \"good!\",trim_scale(e.scrap)::text AS \"scrap!\",\n                  l.code AS \"lot?\",trim_scale(e.quantity)::text AS \"quantity!\",e.note,\n                  v.at AS \"voided_at?: MesTime\",v.note AS \"voided_note?\"\n           FROM mes_events e JOIN mes_operations p ON p.job_card_id=e.operation_id\n           LEFT JOIN maintenance_equipment q ON q.id=e.equipment_id LEFT JOIN employees u ON u.id=e.worker_id\n           JOIN app_users a ON a.id=e.actor_id LEFT JOIN employees s ON s.id=a.employee_id\n           LEFT JOIN mes_reasons r ON r.id=e.reason_id LEFT JOIN inventory_lots l ON l.id=e.lot_id\n           LEFT JOIN mes_events v ON v.voids_id=e.id\n           WHERE p.order_id=$1 AND e.kind<>'VOID' ORDER BY e.at DESC,e.sequence DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "operation_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "at: MesTime",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 4,
+        "name": "equipment?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "worker?",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "reason?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "good!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "scrap!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "lot?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "quantity!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "voided_at?: MesTime",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 13,
+        "name": "voided_note?",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      null,
+      null,
+      false,
+      null,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "3c53bf93f485c04d4d0cec5990eca2881aad970eb5b561f4c560fca08a9ffd1e"
+}

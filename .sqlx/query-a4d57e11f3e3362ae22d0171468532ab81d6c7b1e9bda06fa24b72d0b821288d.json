@@ -1,0 +1,89 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.order_id,w.code,m.item_id,i.code AS item_code,i.name AS item_name,i.unit,\n                  trim_scale(w.quantity)::text AS \"quantity!\",m.lot_code,m.due_on::text AS due_on,m.row_version,\n                  m.released_at AS \"released_at: MesTime\",m.closed_at AS \"closed_at: MesTime\"\n           FROM mes_orders m JOIN manufacturing_orders w ON w.id=m.order_id JOIN manufacturing_items i ON i.id=m.item_id\n           WHERE w.org_id=$1 AND (m.closed_at IS NULL OR ($2 AND m.order_id IN (\n             SELECT c.order_id FROM mes_orders c JOIN manufacturing_orders o ON o.id=c.order_id\n             WHERE o.org_id=$1 AND c.closed_at IS NOT NULL ORDER BY c.closed_at DESC LIMIT 50)))\n           ORDER BY m.closed_at DESC NULLS FIRST,m.due_on NULLS LAST,m.released_at,w.code",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "order_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "item_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "item_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "item_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "unit",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "quantity!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "lot_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "due_on",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 10,
+        "name": "released_at: MesTime",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 11,
+        "name": "closed_at: MesTime",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      null,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "a4d57e11f3e3362ae22d0171468532ab81d6c7b1e9bda06fa24b72d0b821288d"
+}

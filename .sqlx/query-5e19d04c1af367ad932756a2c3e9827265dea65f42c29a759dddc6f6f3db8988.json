@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(max(substr(code,length($2)+1)::bigint),0)+1 AS \"next!\"\n           FROM (SELECT lot_code AS code FROM mes_orders WHERE item_id=$1\n                 UNION ALL SELECT code FROM inventory_lots WHERE item_id=$1) used\n           WHERE starts_with(code,$2) AND substr(code,length($2)+1)~'^[0-9]{1,9}$'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "next!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "5e19d04c1af367ad932756a2c3e9827265dea65f42c29a759dddc6f6f3db8988"
+}

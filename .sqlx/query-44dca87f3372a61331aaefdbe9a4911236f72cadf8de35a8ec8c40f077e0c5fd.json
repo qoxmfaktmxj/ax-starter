@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH reopened AS (UPDATE mes_operations SET state='STOPPED' WHERE job_card_id=$1 AND state='DONE' RETURNING job_card_id)\n             UPDATE manufacturing_job_cards SET completed_at=NULL WHERE id IN (SELECT job_card_id FROM reopened)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "44dca87f3372a61331aaefdbe9a4911236f72cadf8de35a8ec8c40f077e0c5fd"
+}

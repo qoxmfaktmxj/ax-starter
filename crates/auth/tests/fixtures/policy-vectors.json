@@ -49,6 +49,7 @@
         "sales.manage",
         "projects.manage",
         "manufacturing.manage",
+        "mes.execute",
         "maintenance.manage",
         "subcontract.manage",
         "purchase.order.create",
@@ -184,8 +185,16 @@
       "role": "PRODUCTION_MANAGER",
       "permissions": [
         "manufacturing.manage",
+        "mes.execute",
         "maintenance.manage",
         "subcontract.manage"
+      ],
+      "fieldGrants": {}
+    },
+    {
+      "role": "PRODUCTION_OPERATOR",
+      "permissions": [
+        "mes.execute"
       ],
       "fieldGrants": {}
     },
@@ -859,6 +868,126 @@
     },
     {
       "role": "PRODUCTION_MANAGER",
+      "forExport": true,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "email": "",
+        "monthlySalary": null,
+        "rowVersion": 1
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "rowVersion": 1
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "PRODUCTION_OPERATOR",
+      "forExport": false,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00",
+        "rowVersion": 3
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "rowVersion": 3
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "PRODUCTION_OPERATOR",
+      "forExport": false,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "email": "",
+        "monthlySalary": null,
+        "rowVersion": 1
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "employeeNo": "E-0002",
+        "name": "퇴직 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "",
+        "hireDate": "2020-03-01",
+        "status": "RETIRED",
+        "retiredOn": "2026-06-30",
+        "rowVersion": 1
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "PRODUCTION_OPERATOR",
+      "forExport": true,
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "email": "employee@example.invalid",
+        "monthlySalary": "3000000.00",
+        "rowVersion": 3
+      },
+      "output": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "employeeNo": "E-0001",
+        "name": "가상 사원",
+        "orgId": "11111111-1111-4111-8111-111111111111",
+        "orgName": "가상 조직",
+        "position": "사원",
+        "hireDate": "2026-01-02",
+        "status": "ACTIVE",
+        "rowVersion": 3
+      },
+      "auditSalaryRead": false
+    },
+    {
+      "role": "PRODUCTION_OPERATOR",
       "forExport": true,
       "input": {
         "id": "00000000-0000-4000-8000-000000000002",

@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.row_version,m.closed_at FROM mes_orders m JOIN manufacturing_orders w ON w.id=m.order_id\n         WHERE m.order_id=$1 AND w.org_id=$2 FOR UPDATE OF m",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "closed_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "7292c4c8f8069359a846cf7845329a5214701d18838bc1085b09e1145bc033cb"
+}

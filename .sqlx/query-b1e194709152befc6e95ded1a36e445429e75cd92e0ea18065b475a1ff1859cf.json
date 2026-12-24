@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO mes_reasons AS r(id,org_id,code,name,active,kind,loss)\n             VALUES (coalesce($1,gen_random_uuid()),$2,$3,$4,$5,$6,$7)\n             ON CONFLICT (id) DO UPDATE SET code=excluded.code,name=excluded.name,active=excluded.active,\n               loss=excluded.loss,row_version=r.row_version+1\n             WHERE r.org_id=excluded.org_id AND r.kind=excluded.kind AND r.row_version=$8::bigint\n             RETURNING id,row_version",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "row_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Bool",
+        "Text",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "b1e194709152befc6e95ded1a36e445429e75cd92e0ea18065b475a1ff1859cf"
+}

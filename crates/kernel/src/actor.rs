@@ -69,6 +69,8 @@ pub enum Permission {
     SalesManage,
     #[serde(rename = "manufacturing.manage")]
     ManufacturingManage,
+    #[serde(rename = "mes.execute")]
+    MesExecute,
     #[serde(rename = "assets.manage")]
     AssetsManage,
     #[serde(rename = "leave.self")]

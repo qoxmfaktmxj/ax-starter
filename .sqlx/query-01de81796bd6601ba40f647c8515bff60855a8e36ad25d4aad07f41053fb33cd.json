@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.order_id FROM mes_orders m JOIN manufacturing_orders w ON w.id=m.order_id\n         WHERE m.order_id=$1 AND w.org_id=ANY($2)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "order_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "01de81796bd6601ba40f647c8515bff60855a8e36ad25d4aad07f41053fb33cd"
+}

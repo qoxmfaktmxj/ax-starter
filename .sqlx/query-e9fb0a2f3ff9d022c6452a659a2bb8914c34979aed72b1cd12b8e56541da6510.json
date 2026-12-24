@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE mes_orders SET closed_at=$2,row_version=row_version+1 WHERE order_id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e9fb0a2f3ff9d022c6452a659a2bb8914c34979aed72b1cd12b8e56541da6510"
+}

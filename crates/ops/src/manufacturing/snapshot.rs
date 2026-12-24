@@ -96,6 +96,9 @@ struct ManufacturingOrder {
     quantity: String,
     completed: String,
     row_version: i32,
+    /// MES에 배포한 작업지시만 값이 있다. 작업카드와 생산 실적은 현장 기록이 대신한다.
+    #[schema(required, pattern = "^(RELEASED|CLOSED)$")]
+    mes: Option<String>,
 }
 
 #[derive(Serialize, ToSchema)]
@@ -428,9 +431,11 @@ pub(super) async fn snapshot(
         .map_err(|e| db_error(&e))?;
         view.orders = sqlx::query_as!(
             ManufacturingOrder,
-            r#"SELECT id,org_id,code,plan_id,bom_id,source_id,target_id,
-                      quantity::text AS "quantity!",completed::text AS "completed!",row_version
-               FROM manufacturing_orders WHERE org_id=$1 ORDER BY code"#,
+            r#"SELECT o.id,o.org_id,o.code,o.plan_id,o.bom_id,o.source_id,o.target_id,
+                      o.quantity::text AS "quantity!",o.completed::text AS "completed!",o.row_version,
+                      CASE WHEN m.closed_at IS NOT NULL THEN 'CLOSED' WHEN m.order_id IS NOT NULL THEN 'RELEASED' END AS mes
+               FROM manufacturing_orders o LEFT JOIN mes_orders m ON m.order_id=o.id
+               WHERE o.org_id=$1 ORDER BY o.code"#,
             org
         )
         .fetch_all(&mut *tx)

@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.item_id AS \"item_id!\",e.lot_id AS \"lot_id!\",trim_scale(sum(e.quantity))::text AS \"quantity!\"\n           FROM mes_live_events e JOIN mes_operations p ON p.job_card_id=e.operation_id\n           WHERE p.order_id=$1 AND e.kind='FEED' GROUP BY e.item_id,e.lot_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "lot_id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "quantity!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      null
+    ]
+  },
+  "hash": "91d3c827b8f42f139198dce474b6e9777b239d0a045b39f4150d33774b889b8f"
+}

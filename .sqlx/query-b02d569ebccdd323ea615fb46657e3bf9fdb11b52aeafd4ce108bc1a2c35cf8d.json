@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM mes_orders WHERE order_id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b02d569ebccdd323ea615fb46657e3bf9fdb11b52aeafd4ce108bc1a2c35cf8d"
+}

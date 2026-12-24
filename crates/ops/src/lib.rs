@@ -2,6 +2,7 @@
 
 mod maintenance;
 pub mod manufacturing;
+mod mes;
 mod projects;
 mod scope;
 mod subcontract;
@@ -23,5 +24,6 @@ where
     projects::router()
         .merge(maintenance::router())
         .merge(manufacturing::router())
+        .merge(mes::router())
         .merge(subcontract::router())
 }

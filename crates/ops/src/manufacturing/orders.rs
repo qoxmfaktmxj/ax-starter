@@ -194,6 +194,23 @@ pub(super) async fn create_order(
     Ok(id)
 }
 
+/// MES에 배포한 작업지시는 현장 기록으로만 진행하고 입고한다.
+async fn require_unreleased(tx: &mut Tx, order: Uuid) -> Result<(), ApiProblem> {
+    let released = sqlx::query_scalar!(
+        r#"SELECT EXISTS(SELECT 1 FROM mes_orders WHERE order_id=$1) AS "released!""#,
+        order
+    )
+    .fetch_one(&mut **tx)
+    .await
+    .map_err(|e| db_error(&e))?;
+    if released {
+        return Err(conflict(
+            "MES에 배포한 작업지시입니다. 작업 현장과 생산 현황에서 처리하세요.",
+        ));
+    }
+    Ok(())
+}
+
 pub(super) async fn card(
     tx: &mut Tx,
     org: Uuid,
@@ -210,6 +227,7 @@ pub(super) async fn card(
     .await
     .map_err(|e| db_error(&e))?
     .ok_or_else(|| invalid("이 조직에 등록된 작업카드를 선택하세요."))?;
+    require_unreleased(tx, card.order_id).await?;
     if transition == "START" {
         if card.started_at.is_some() {
             return Err(conflict("이미 시작한 작업카드입니다."));
@@ -269,6 +287,7 @@ pub(super) async fn production(
     .await
     .map_err(|e| db_error(&e))?
     .ok_or_else(|| invalid("이 조직에 등록된 작업지시를 선택하세요."))?;
+    require_unreleased(tx, order_id).await?;
     version::check(order.row_version, expected)
         .map_err(|_| conflict("작업지시가 갱신되었습니다. 다시 조회하세요."))?;
     let pending = sqlx::query_scalar!(

@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO mes_lot_rules AS r(item_id,prefix,period,digits,shelf_life_days)\n             VALUES ($1,$2,$3,$4,$5)\n             ON CONFLICT (item_id) DO UPDATE SET prefix=excluded.prefix,period=excluded.period,\n               digits=excluded.digits,shelf_life_days=excluded.shelf_life_days,row_version=r.row_version+1\n             WHERE r.row_version=$6::bigint RETURNING item_id AS id,row_version",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "row_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Int4",
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "7c9e47a07cf3b6d568cc41e7336d280ffc0fe0acba9f5d3a5af885fdab2c4f1a"
+}

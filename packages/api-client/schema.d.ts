@@ -1108,6 +1108,86 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/mes/masters": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["mesMasters"];
+    put?: never;
+    post: operations["mesMasterSave"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/mes/orders": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["mesOrders"];
+    put?: never;
+    post: operations["mesOrderExecute"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/mes/orders/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["mesOrderEvents"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/mes/performance": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["mesPerformance"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/mes/terminal": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["mesTerminal"];
+    put?: never;
+    post: operations["mesWorkExecute"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/my-profile": {
     parameters: {
       query?: never;
@@ -4720,6 +4800,8 @@ export interface components {
       completed: string;
       /** Format: uuid */
       id: string;
+      /** @description MES에 배포한 작업지시만 값이 있다. 작업카드와 생산 실적은 현장 기록이 대신한다. */
+      mes: string | null;
       /** Format: uuid */
       orgId: string;
       /** Format: uuid */
@@ -4822,6 +4904,565 @@ export interface components {
       };
       permissions: components["schemas"]["Permission"][];
     };
+    MesCandidate: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      item: components["schemas"]["MesItem"];
+      /** @description 배포할 수 없는 이유. */
+      problem: string | null;
+      quantity: string;
+    };
+    MesCommand_MesMasterAction: (
+      | (components["schemas"]["MesProcessInput"] & {
+          /** @enum {string} */
+          action: "process";
+        })
+      | (components["schemas"]["MesShiftInput"] & {
+          /** @enum {string} */
+          action: "shift";
+        })
+      | (components["schemas"]["MesReasonInput"] & {
+          /** @enum {string} */
+          action: "reason";
+        })
+      | (components["schemas"]["MesEquipmentInput"] & {
+          /** @enum {string} */
+          action: "equipment";
+        })
+      | (components["schemas"]["MesLotRuleInput"] & {
+          /** @enum {string} */
+          action: "lotRule";
+        })
+      | (components["schemas"]["MesStandardInput"] & {
+          /** @enum {string} */
+          action: "standard";
+        })
+    ) & {
+      /** Format: uuid */
+      orgId: string;
+      /** Format: uuid */
+      requestId: string;
+    };
+    MesCommand_MesOrderAction: (
+      | {
+          /** @enum {string} */
+          action: "release";
+          /** Format: date */
+          dueOn?: string;
+          /** Format: uuid */
+          orderId: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "withdraw";
+          /** Format: uuid */
+          orderId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        }
+      | {
+          /** @enum {string} */
+          action: "void";
+          /** Format: uuid */
+          eventId: string;
+          note: string;
+          /** Format: int64 */
+          rowVersion: number;
+        }
+      | {
+          /** @enum {string} */
+          action: "receive";
+          /** Format: uuid */
+          orderId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        }
+    ) & {
+      /** Format: uuid */
+      orgId: string;
+      /** Format: uuid */
+      requestId: string;
+    };
+    MesCommand_MesWork: (components["schemas"]["MesWorkAction"] & {
+      /** Format: uuid */
+      operationId: string;
+      /** Format: int64 */
+      rowVersion: number;
+      /** @description 사번. 비우면 로그인한 계정으로만 기록한다. */
+      worker?: string;
+    }) & {
+      /** Format: uuid */
+      orgId: string;
+      /** Format: uuid */
+      requestId: string;
+    };
+    MesDefect: {
+      /** Format: int64 */
+      count: number;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      quantity: string;
+    };
+    /** @description 수정할 행. 새로 등록할 때는 없다. */
+    MesEdit: {
+      /** Format: uuid */
+      id: string;
+      /** Format: int64 */
+      rowVersion: number;
+    };
+    MesEquipment: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      /** Format: uuid */
+      workCenterId: string | null;
+    };
+    MesEquipmentInput: {
+      /** Format: uuid */
+      equipmentId: string;
+      /** Format: uuid */
+      workCenterId?: string;
+    };
+    MesEquipmentPerformance: {
+      /**
+       * Format: double
+       * @description 네 비율은 분모가 없거나 0이면 비운다.
+       */
+      availability: number | null;
+      code: string;
+      good: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      /** Format: double */
+      oee: number | null;
+      operation: string | null;
+      orderCode: string | null;
+      /** Format: double */
+      performance: number | null;
+      /**
+       * Format: int32
+       * @description 근무조가 없으면 비운다.
+       */
+      plannedSeconds: number | null;
+      /** Format: double */
+      quality: number | null;
+      reason: string | null;
+      /** Format: int32 */
+      runSeconds: number;
+      scrap: string;
+      since: null | components["schemas"]["MesTime"];
+      state: string;
+      /** Format: uuid */
+      workCenterId: string;
+    };
+    MesEvent: {
+      at: components["schemas"]["MesTime"];
+      equipment: string | null;
+      good: string;
+      /** Format: uuid */
+      id: string;
+      kind: string;
+      lot: string | null;
+      note: string;
+      /** Format: uuid */
+      operationId: string;
+      quantity: string;
+      reason: string | null;
+      scrap: string;
+      voided: null | components["schemas"]["MesVoid"];
+      /** @description 사번을 적지 않았으면 로그인한 계정의 사원. 연결된 사원이 없으면 비운다. */
+      worker: string | null;
+    };
+    MesItem: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      unit: string;
+    };
+    MesLotRule: {
+      /** Format: int32 */
+      digits: number;
+      period: string;
+      prefix: string;
+      /** Format: int32 */
+      rowVersion: number;
+      /** Format: int32 */
+      shelfLifeDays: number | null;
+    };
+    MesLotRuleInput: {
+      /** Format: int32 */
+      digits: number;
+      /** Format: uuid */
+      itemId: string;
+      period: string;
+      prefix: string;
+      /** Format: int64 */
+      rowVersion?: number;
+      /** Format: int32 */
+      shelfLifeDays?: number;
+    };
+    MesMaster: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    MesMasterAction:
+      | (components["schemas"]["MesProcessInput"] & {
+          /** @enum {string} */
+          action: "process";
+        })
+      | (components["schemas"]["MesShiftInput"] & {
+          /** @enum {string} */
+          action: "shift";
+        })
+      | (components["schemas"]["MesReasonInput"] & {
+          /** @enum {string} */
+          action: "reason";
+        })
+      | (components["schemas"]["MesEquipmentInput"] & {
+          /** @enum {string} */
+          action: "equipment";
+        })
+      | (components["schemas"]["MesLotRuleInput"] & {
+          /** @enum {string} */
+          action: "lotRule";
+        })
+      | (components["schemas"]["MesStandardInput"] & {
+          /** @enum {string} */
+          action: "standard";
+        });
+    MesMasterHead: {
+      active: boolean;
+      code: string;
+      edit?: components["schemas"]["MesEdit"];
+      name: string;
+    };
+    MesMasterItem: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      lotRule: null | components["schemas"]["MesLotRule"];
+      name: string;
+    };
+    MesMasters: components["schemas"]["MesScope"] & {
+      equipment: components["schemas"]["MesEquipment"][];
+      items: components["schemas"]["MesMasterItem"][];
+      processes: components["schemas"]["MesProcess"][];
+      reasons: components["schemas"]["MesReason"][];
+      routings: components["schemas"]["MesRouting"][];
+      shifts: components["schemas"]["MesShift"][];
+      workCenters: components["schemas"]["MesMaster"][];
+    };
+    MesMaterial: {
+      code: string;
+      fed: string;
+      /** Format: uuid */
+      itemId: string;
+      name: string;
+      /** @description 완제품 한 단위에 드는 양. */
+      quantity: string;
+      /** @description 로트 추적 자재는 투입한 로트로, 나머지는 처리 수량으로 차감한다. */
+      tracked: boolean;
+      unit: string;
+    };
+    MesOperation: components["schemas"]["MesTimes"] & {
+      completedAt: null | components["schemas"]["MesTime"];
+      /** Format: uuid */
+      equipmentId: string | null;
+      good: string;
+      /** Format: uuid */
+      id: string;
+      /** @description 앞 공정이 끝나기 전에는 알 수 없다. */
+      input: string | null;
+      materials: components["schemas"]["MesMaterial"][];
+      name: string;
+      /** Format: int32 */
+      ordinal: number;
+      /** @description 앞 공정이 끝났고 투입할 양품이 있다. */
+      ready: boolean;
+      /** @description 정지 사유. */
+      reason: string | null;
+      scrap: string;
+      since: null | components["schemas"]["MesTime"];
+      startedAt: null | components["schemas"]["MesTime"];
+      state: string;
+      /** Format: uuid */
+      workCenterId: string;
+    };
+    MesOrder: components["schemas"]["MesOrderHead"] & {
+      operations: components["schemas"]["MesOperation"][];
+    };
+    MesOrderAction:
+      | {
+          /** @enum {string} */
+          action: "release";
+          /** Format: date */
+          dueOn?: string;
+          /** Format: uuid */
+          orderId: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "withdraw";
+          /** Format: uuid */
+          orderId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        }
+      | {
+          /** @enum {string} */
+          action: "void";
+          /** Format: uuid */
+          eventId: string;
+          note: string;
+          /** Format: int64 */
+          rowVersion: number;
+        }
+      | {
+          /** @enum {string} */
+          action: "receive";
+          /** Format: uuid */
+          orderId: string;
+          /** Format: int64 */
+          rowVersion: number;
+        };
+    MesOrderHead: {
+      closedAt: null | components["schemas"]["MesTime"];
+      code: string;
+      /** Format: date */
+      dueOn: string | null;
+      /** Format: uuid */
+      id: string;
+      item: components["schemas"]["MesItem"];
+      lotCode: string;
+      quantity: string;
+      releasedAt: components["schemas"]["MesTime"];
+      /** Format: int32 */
+      rowVersion: number;
+      /** @description READY는 더 진행할 공정이 없어 입고를 기다린다는 뜻이다. */
+      state: string;
+    };
+    MesOrders: components["schemas"]["MesScope"] & {
+      candidates: components["schemas"]["MesCandidate"][];
+      equipment: components["schemas"]["MesMaster"][];
+      orders: components["schemas"]["MesOrder"][];
+      workCenters: components["schemas"]["MesMaster"][];
+    };
+    MesOrganization: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    MesPerformance: {
+      defects: components["schemas"]["MesDefect"][];
+      equipment: components["schemas"]["MesEquipmentPerformance"][];
+      /** Format: date */
+      from: string;
+      stops: components["schemas"]["MesStop"][];
+      /** Format: date */
+      to: string;
+    };
+    MesProcess: {
+      active: boolean;
+      code: string;
+      cycleSeconds: string;
+      /** Format: uuid */
+      id: string;
+      instruction: string;
+      name: string;
+      /** Format: int32 */
+      rowVersion: number;
+      /** Format: int32 */
+      setupMinutes: number;
+    };
+    MesProcessInput: components["schemas"]["MesMasterHead"] &
+      components["schemas"]["MesTimes"];
+    MesReason: {
+      active: boolean;
+      code: string;
+      /** Format: uuid */
+      id: string;
+      kind: string;
+      loss: string | null;
+      name: string;
+      /** Format: int32 */
+      rowVersion: number;
+    };
+    MesReasonInput: components["schemas"]["MesMasterHead"] & {
+      kind: string;
+      loss?: string;
+    };
+    MesResult: {
+      /** Format: uuid */
+      id: string;
+    };
+    MesRouting: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      materials: components["schemas"]["ManufacturingMaterial"][];
+      operations: components["schemas"]["ManufacturingOperation"][];
+      /** Format: uuid */
+      productId: string;
+      standard: null | components["schemas"]["MesStandard"];
+    };
+    /** @description 볼 수 있는 조직과 이번 조회의 조직. */
+    MesScope: {
+      /** Format: uuid */
+      orgId: string | null;
+      organizations: components["schemas"]["MesOrganization"][];
+    };
+    MesShift: {
+      active: boolean;
+      breakEndsAt: string | null;
+      breakStartsAt: string | null;
+      code: string;
+      endsAt: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      /** Format: int32 */
+      rowVersion: number;
+      startsAt: string;
+      weekdays: number[];
+    };
+    MesShiftInput: components["schemas"]["MesMasterHead"] & {
+      breakEndsAt?: string;
+      breakStartsAt?: string;
+      endsAt: string;
+      startsAt: string;
+      weekdays: number[];
+    };
+    MesStandard: {
+      /** Format: int32 */
+      rowVersion: number;
+      steps: components["schemas"]["MesStep"][];
+    };
+    MesStandardInput: {
+      /** Format: uuid */
+      routingId: string;
+      /** Format: int64 */
+      rowVersion?: number;
+      steps: components["schemas"]["MesStep"][];
+    };
+    MesStation: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      name: string;
+      /**
+       * Format: uuid
+       * @description 이 설비에서 지금 가동 중인 작업.
+       */
+      operationId: string | null;
+    };
+    /** @description 라우팅 공정 하나의 표준. `mes_work_standards.steps`에 이 모양으로 저장한다. */
+    MesStep: components["schemas"]["MesTimes"] & {
+      materialIds: string[];
+      /** Format: uuid */
+      processId: string;
+    };
+    MesStop: {
+      /** Format: int64 */
+      count: number;
+      /** Format: uuid */
+      id: string;
+      loss: string;
+      name: string;
+      /** Format: int64 */
+      seconds: number;
+    };
+    MesTask: components["schemas"]["MesOperation"] & {
+      /** @description 작업지시의 전체 공정 수. */
+      count: number;
+      order: components["schemas"]["MesOrderHead"];
+    };
+    MesTerminal: components["schemas"]["MesScope"] & {
+      equipment: components["schemas"]["MesStation"][];
+      operations: components["schemas"]["MesTask"][];
+      reasons: components["schemas"]["MesTerminalReason"][];
+      /** Format: uuid */
+      workCenterId: string | null;
+      workCenters: components["schemas"]["MesMaster"][];
+    };
+    MesTerminalReason: {
+      code: string;
+      /** Format: uuid */
+      id: string;
+      kind: string;
+      name: string;
+    };
+    /**
+     * Format: date-time
+     * @description 응답 시각. 다른 API와 같은 UTC 밀리초 문자열로 나간다.
+     */
+    MesTime: string;
+    MesTimes: {
+      cycleSeconds: string;
+      instruction: string;
+      /** Format: int32 */
+      setupMinutes: number;
+    };
+    MesVoid: {
+      at: components["schemas"]["MesTime"];
+      note: string;
+    };
+    MesWork: components["schemas"]["MesWorkAction"] & {
+      /** Format: uuid */
+      operationId: string;
+      /** Format: int64 */
+      rowVersion: number;
+      /** @description 사번. 비우면 로그인한 계정으로만 기록한다. */
+      worker?: string;
+    };
+    MesWorkAction:
+      | {
+          /** @enum {string} */
+          action: "start";
+          /** Format: uuid */
+          equipmentId?: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "resume";
+          /** Format: uuid */
+          equipmentId?: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "feed";
+          /** Format: uuid */
+          itemId: string;
+          lotCode: string;
+          quantity: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "report";
+          good: string;
+          /** Format: uuid */
+          reasonId?: string;
+          scrap: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "stop";
+          /** Format: int32 */
+          minutesAgo?: number;
+          note: string;
+          /** Format: uuid */
+          reasonId: string;
+        }
+      | {
+          /** @enum {string} */
+          action: "complete";
+        };
     MyAttendance: {
       /** Format: date-time */
       asOf: string;
@@ -5763,6 +6404,7 @@ export interface components {
       | "finance.manage"
       | "sales.manage"
       | "manufacturing.manage"
+      | "mes.execute"
       | "assets.manage"
       | "leave.self"
       | "leave.manage"
@@ -14413,6 +15055,519 @@ export interface operations {
         };
       };
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  mesMasters: {
+    parameters: {
+      query?: {
+        orgId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MesMasters"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  mesMasterSave: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MesCommand_MesMasterAction"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MesResult"];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  mesOrders: {
+    parameters: {
+      query?: {
+        orgId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MesOrders"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  mesOrderExecute: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MesCommand_MesOrderAction"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MesResult"];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  mesOrderEvents: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MesEvent"][];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  mesPerformance: {
+    parameters: {
+      query?: {
+        orgId?: string;
+        /** @description 오늘을 포함한 일수. 기본 1 */
+        days?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MesPerformance"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  mesTerminal: {
+    parameters: {
+      query?: {
+        orgId?: string;
+        workCenterId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MesTerminal"];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+    };
+  };
+  mesWorkExecute: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MesCommand_MesWork"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MesResult"];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiProblem"];
+        };
+      };
+      422: {
         headers: {
           [name: string]: unknown;
         };

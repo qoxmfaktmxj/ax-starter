@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT w.source_id,w.target_id,m.item_id,m.lot_code,m.shelf_life_days,\n                  EXISTS(SELECT 1 FROM inventory_lot_tracking t WHERE t.org_id=w.org_id AND t.item_id=m.item_id) AS \"tracked!\"\n           FROM mes_orders m JOIN manufacturing_orders w ON w.id=m.order_id WHERE m.order_id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "source_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "target_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "item_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "lot_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "shelf_life_days",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "tracked!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "bb0a7af8987f6fc3421404e4a1666bd20de33c02d8f17df4b29c304029d7f58c"
+}

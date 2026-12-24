@@ -32,6 +32,7 @@ export type Permission =
   | "finance.manage"
   | "sales.manage"
   | "manufacturing.manage"
+  | "mes.execute"
   | "assets.manage"
   | "leave.self"
   | "leave.manage"
@@ -168,6 +169,7 @@ function basePolicy(roleCode: string): {
         "sales.manage",
         "projects.manage",
         "manufacturing.manage",
+        "mes.execute",
         "maintenance.manage",
         "subcontract.manage",
         "purchase.order.create",
@@ -183,11 +185,14 @@ function basePolicy(roleCode: string): {
     return {
       permissions: new Set([
         "manufacturing.manage",
+        "mes.execute",
         "maintenance.manage",
         "subcontract.manage",
       ]),
       fieldGrants: {},
     };
+  if (roleCode === "PRODUCTION_OPERATOR")
+    return { permissions: new Set(["mes.execute"]), fieldGrants: {} };
   if (roleCode === "SALES_MANAGER")
     return {
       permissions: new Set(["sales.manage", "projects.manage"]),

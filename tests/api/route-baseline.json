@@ -415,6 +415,31 @@
     "kind": "api"
   },
   {
+    "path": "/api/mes/masters",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/mes/orders",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/mes/orders/{id}",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/mes/performance",
+    "methods": ["GET"],
+    "kind": "api"
+  },
+  {
+    "path": "/api/mes/terminal",
+    "methods": ["GET", "POST"],
+    "kind": "api"
+  },
+  {
     "path": "/api/my-profile",
     "methods": ["GET"],
     "kind": "api"

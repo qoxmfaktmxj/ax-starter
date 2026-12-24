@@ -36,9 +36,12 @@ pub async fn create_lot(
     if lot.manufactured_on.as_str() > today {
         return Err(lot_invalid("제조일을 미래로 입력할 수 없습니다."));
     }
+    // 배포한 작업지시가 예약한 번호는 그 작업지시의 입고만 쓴다.
     sqlx::query_scalar!(
         "INSERT INTO inventory_lots (org_id,item_id,code,manufactured_on,expires_on)
-         VALUES ($1,$2,$3,$4::text::date,$5::text::date) ON CONFLICT DO NOTHING RETURNING id",
+         SELECT $1::uuid,$2::uuid,$3::text,$4::text::date,$5::text::date
+         WHERE NOT EXISTS(SELECT 1 FROM mes_orders WHERE item_id=$2 AND lot_code=$3 AND closed_at IS NULL)
+         ON CONFLICT DO NOTHING RETURNING id",
         org_id,
         item_id,
         lot.code,
@@ -145,7 +148,7 @@ async fn lot_id(
     item: Uuid,
     allocation: &LotAllocation,
     today: &str,
-    kind: &str,
+    entry: &StockEntryRef,
 ) -> Result<Uuid, ApiProblem> {
     if let Some(new) = &allocation.new_lot {
         return create_lot(tx, org, item, new, today).await;
@@ -165,15 +168,29 @@ async fn lot_id(
     if allocation.direction == "OUT"
         && row.expires_on.as_deref().is_some_and(|d| d < today)
         && matches!(
-            kind,
+            entry.kind.as_str(),
             "SALES_ISSUE" | "PRODUCTION" | "SUBCONTRACT_SEND" | "SUBCONTRACT_RECEIPT"
         )
+        && !fed(tx, entry.id, id).await?
     {
         return Err(lot_invalid(
             "유효기한이 지난 로트를 납품하거나 생산에 사용할 수 없습니다.",
         ));
     }
     Ok(id)
+}
+
+/// MES 작업은 투입할 때 유효기한을 확인했다. 입고를 늦게 전기해도 그 판정을 따른다.
+async fn fed(tx: &mut Tx, entry: Uuid, lot: Uuid) -> Result<bool, ApiProblem> {
+    sqlx::query_scalar!(
+        r#"SELECT EXISTS(SELECT 1 FROM stock_entries s JOIN mes_operations p ON p.order_id=s.order_id
+             JOIN mes_live_events e ON e.operation_id=p.job_card_id WHERE s.id=$1 AND e.lot_id=$2) AS "fed!""#,
+        entry,
+        lot
+    )
+    .fetch_one(&mut **tx)
+    .await
+    .map_err(|e| db_error(&e))
 }
 
 type Allocation = (Uuid, i128);
@@ -221,7 +238,7 @@ async fn allocations(
             .ok_or_else(|| {
                 lot_invalid("전표의 추적 품목, 창고, 입출고 구분과 일치하는 로트만 입력하세요.")
             })?;
-        let id = lot_id(tx, org, leg.item_id, row, &today, &entry.kind).await?;
+        let id = lot_id(tx, org, leg.item_id, row, &today, entry).await?;
         let rows = allocations.entry(leg.id).or_default();
         if rows.iter().any(|(existing, _)| *existing == id) {
             return Err(lot_invalid(

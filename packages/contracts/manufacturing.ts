@@ -177,6 +177,8 @@ export type WorkOrder = {
   quantity: string;
   completed: string;
   rowVersion: number;
+  // MES에 배포한 작업지시만 값이 있다. 작업카드와 생산 실적은 현장 기록이 대신한다.
+  mes: "RELEASED" | "CLOSED" | null;
 };
 export type ManufacturingRouting = {
   id: string;

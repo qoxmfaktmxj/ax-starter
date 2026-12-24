@@ -1,0 +1,58 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id,r.code,b.product_id,r.operations AS \"operations: Json<Vec<Operation>>\",\n                  b.materials AS \"materials: Json<Vec<Material>>\",s.steps AS \"steps?: Json<Vec<Step>>\",\n                  s.row_version AS \"row_version?\"\n           FROM manufacturing_routings r JOIN manufacturing_boms b ON b.id=r.bom_id\n           LEFT JOIN mes_work_standards s ON s.routing_id=r.id WHERE r.org_id=$1 ORDER BY r.code",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "product_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "operations: Json<Vec<Operation>>",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 4,
+        "name": "materials: Json<Vec<Material>>",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 5,
+        "name": "steps?: Json<Vec<Step>>",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 6,
+        "name": "row_version?",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "8503ba82e9ca23dfc4ef155361935e648b81ac38ed68d995fdab9bffe6e7a4c9"
+}

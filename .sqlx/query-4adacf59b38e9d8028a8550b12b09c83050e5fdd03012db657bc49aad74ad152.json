@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO mes_operations(job_card_id,order_id,process_id,setup_minutes,cycle_seconds,instruction,material_ids)\n         SELECT c.id,c.order_id,(s.step->>'processId')::uuid,(s.step->>'setupMinutes')::int,\n           (s.step->>'cycleSeconds')::numeric,s.step->>'instruction',\n           ARRAY(SELECT jsonb_array_elements_text(s.step->'materialIds')::uuid)\n         FROM manufacturing_job_cards c JOIN mes_work_standards w ON w.routing_id=c.routing_id\n         CROSS JOIN LATERAL jsonb_array_elements(w.steps) WITH ORDINALITY AS s(step,ordinal)\n         WHERE c.order_id=$1 AND s.ordinal=c.ordinal",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4adacf59b38e9d8028a8550b12b09c83050e5fdd03012db657bc49aad74ad152"
+}

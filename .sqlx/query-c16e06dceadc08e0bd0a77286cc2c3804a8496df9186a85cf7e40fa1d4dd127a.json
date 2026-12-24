@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO mes_shifts AS s(id,org_id,code,name,active,starts_at,ends_at,break_starts_at,break_ends_at,weekdays)\n             VALUES (coalesce($1,gen_random_uuid()),$2,$3,$4,$5,$6::text::time,$7::text::time,$8::text::time,$9::text::time,$10)\n             ON CONFLICT (id) DO UPDATE SET code=excluded.code,name=excluded.name,active=excluded.active,\n               starts_at=excluded.starts_at,ends_at=excluded.ends_at,break_starts_at=excluded.break_starts_at,\n               break_ends_at=excluded.break_ends_at,weekdays=excluded.weekdays,row_version=s.row_version+1\n             WHERE s.org_id=excluded.org_id AND s.row_version=$11::bigint RETURNING id,row_version",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "row_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Bool",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Int4Array",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "c16e06dceadc08e0bd0a77286cc2c3804a8496df9186a85cf7e40fa1d4dd127a"
+}

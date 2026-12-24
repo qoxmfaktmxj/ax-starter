@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- 공정마다 배정된 BOM 자재와 지금까지 투입한 수량.\nSELECT\n  p.job_card_id AS operation_id,\n  i.id AS item_id,\n  i.code,\n  i.name,\n  i.unit,\n  trim_scale(m.quantity::numeric)::text AS \"quantity!\",\n  EXISTS (\n    SELECT 1 FROM inventory_lot_tracking t WHERE t.org_id = w.org_id AND t.item_id = i.id\n  ) AS \"tracked!\",\n  trim_scale(coalesce((\n    SELECT sum(e.quantity) FROM mes_live_events e WHERE e.operation_id = p.job_card_id AND e.item_id = i.id\n  ), 0))::text AS \"fed!\"\nFROM mes_operations p\nJOIN manufacturing_orders w ON w.id = p.order_id\nJOIN manufacturing_boms b ON b.id = w.bom_id\nCROSS JOIN LATERAL jsonb_to_recordset(b.materials) AS m(\"itemId\" uuid, quantity text)\nJOIN manufacturing_items i ON i.id = m.\"itemId\"\nWHERE p.order_id = ANY($1) AND i.id = ANY(p.material_ids)\nORDER BY i.code\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "operation_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "item_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "unit",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "quantity!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "tracked!",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 7,
+        "name": "fed!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "e2b563a59bcad8d0d2c157a43b9b1c6b546a3a5d5d3730ab18fc015019c899a9"
+}

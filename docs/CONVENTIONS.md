@@ -33,7 +33,7 @@
 | 표 | `packages/grid` | `DataGrid.tsx`(서버 페이징, 편집), `Table.tsx`(받은 행을 보여주는 읽기 전용 표) |
 | 여러 화면이 쓰는 CSS | `packages/ui/workspace` | `panels.css`(패널, 목록 행, 행동 줄, 알림), `page.css`(PageShell 본문), `forms.css`(입력 묶음, 폼) |
 | 로그인한 사용자, 메뉴, 화면 이동을 아는 코드 | `apps/web/app` 루트 파일 | `PageShell.tsx`(권한 확인, 저장 요청, 작성 중 입력), `UserShell.tsx`(메뉴, 조회 범위), `navigation.ts`(메뉴 목록), `NavigationGuard.tsx`(저장하지 않은 입력 보호), `useWorkspaceUser.ts`, `leaveWorkspace.ts` |
-| 한 업무 영역의 두세 화면이 같이 쓰는 폼 | `apps/web/app` 루트 파일. CSS는 `forms.css` | `LotFields.tsx`(로트 배부), `InspectionFields.tsx`(검사 측정값) |
+| 한 업무 영역의 두세 화면이 같이 쓰는 폼과 상태 | `apps/web/app` 루트 파일. CSS는 `forms.css` | `LotFields.tsx`(로트 배부), `InspectionFields.tsx`(검사 측정값), `MesStatus.tsx`(MES 상태와 수량 표시), `PickList.tsx`(한 행을 고르는 목록), `useLive.ts`(주기적으로 다시 읽기) |
 
 `packages/ui`는 `apps`와 `packages/grid`를 가져올 수 없다(`scripts/check-boundaries.ts`).
 

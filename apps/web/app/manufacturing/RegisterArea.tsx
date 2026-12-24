@@ -155,11 +155,15 @@ export function RegisterArea({
             quantity: amount(row.quantity),
             completed: amount(row.completed),
             status: t(
-              row.completed === row.quantity
-                ? "완료"
-                : Number(row.completed) > 0
-                  ? "생산 중"
-                  : "대기",
+              row.mes === "CLOSED"
+                ? "MES 마감"
+                : row.mes
+                  ? "MES 진행"
+                  : row.completed === row.quantity
+                    ? "완료"
+                    : Number(row.completed) > 0
+                      ? "생산 중"
+                      : "대기",
             ),
           }))}
         />

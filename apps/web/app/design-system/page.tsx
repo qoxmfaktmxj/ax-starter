@@ -166,6 +166,7 @@ const permissionNames: Record<Permission, string> = {
   "finance.manage": "재무회계 관리",
   "sales.manage": "영업과 판매 관리",
   "manufacturing.manage": "재고와 생산 관리",
+  "mes.execute": "작업 현장 실행",
   "assets.manage": "고정자산 관리",
   "leave.self": "내 휴가",
   "leave.manage": "휴가 관리",

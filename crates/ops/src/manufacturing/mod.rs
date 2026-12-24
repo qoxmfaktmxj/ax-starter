@@ -29,6 +29,7 @@ pub use dto::{
 pub use orders::{NewWorkOrder, create_work_order};
 pub use quality::{InspectionFinding, evaluate_checks};
 pub(crate) use routes::router;
+pub(crate) use service::require_item;
 pub use service::{ManufacturingAccess, manufacturing_scope};
 pub use stock::{
     EntryDetails, PurchaseReturnLine, ReturnStockLine, SalesIssueLine, StockLine, SubcontractMove,

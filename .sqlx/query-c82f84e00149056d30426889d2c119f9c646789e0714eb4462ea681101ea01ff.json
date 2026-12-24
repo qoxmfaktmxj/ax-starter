@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO inventory_lots (org_id,item_id,code,manufactured_on,expires_on)\n         SELECT $1::uuid,$2::uuid,$3::text,$4::text::date,$5::text::date\n         WHERE NOT EXISTS(SELECT 1 FROM mes_orders WHERE item_id=$2 AND lot_code=$3 AND closed_at IS NULL)\n         ON CONFLICT DO NOTHING RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "c82f84e00149056d30426889d2c119f9c646789e0714eb4462ea681101ea01ff"
+}

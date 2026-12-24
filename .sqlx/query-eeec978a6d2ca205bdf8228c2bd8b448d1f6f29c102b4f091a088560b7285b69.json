@@ -1,0 +1,43 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id,r.name,count(*) AS \"count!\",trim_scale(sum(e.scrap))::text AS \"quantity!\"\n           FROM mes_live_events e JOIN mes_reasons r ON r.id=e.reason_id\n           WHERE r.org_id=$1 AND e.scrap>0 AND e.at>=$2::date::timestamp AT TIME ZONE $4\n             AND e.at<($3::date+1)::timestamp AT TIME ZONE $4\n           GROUP BY r.id ORDER BY sum(e.scrap) DESC,r.name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "count!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 3,
+        "name": "quantity!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "eeec978a6d2ca205bdf8228c2bd8b448d1f6f29c102b4f091a088560b7285b69"
+}

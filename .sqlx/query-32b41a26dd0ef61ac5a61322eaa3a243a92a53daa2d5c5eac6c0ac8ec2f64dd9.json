@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE mes_orders SET entry_id=$2 WHERE order_id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "32b41a26dd0ef61ac5a61322eaa3a243a92a53daa2d5c5eac6c0ac8ec2f64dd9"
+}

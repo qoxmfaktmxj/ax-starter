@@ -7,7 +7,7 @@ use uuid::{Uuid, uuid};
 use super::{PASSWORD_ISSUER, PasswordUser};
 use ax_auth::password;
 
-const ACCOUNTS: [PasswordUser; 4] = [
+const ACCOUNTS: [PasswordUser; 5] = [
     PasswordUser {
         username: "finance-manager",
         app_user_id: uuid!("b39fe2e5-d523-4a11-95e0-d748e089de01"),
@@ -34,6 +34,13 @@ const ACCOUNTS: [PasswordUser; 4] = [
         app_user_id: uuid!("b39fe2e5-d523-4a11-95e0-d748e089de04"),
         role_code: "FINANCE_MANAGER",
         data_scope: "ALL",
+        active: 1,
+    },
+    PasswordUser {
+        username: "production-operator",
+        app_user_id: uuid!("b39fe2e5-d523-4a11-95e0-d748e089de05"),
+        role_code: "PRODUCTION_OPERATOR",
+        data_scope: "ORG",
         active: 1,
     },
 ];

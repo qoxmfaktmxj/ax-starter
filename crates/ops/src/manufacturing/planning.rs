@@ -423,7 +423,8 @@ async fn calculate(
         r#"SELECT o.source_id,o.target_id,o.quantity::text AS "quantity!",o.completed::text AS "completed!",
                   b.product_id,b.materials AS "materials: Json<Vec<BomMaterial>>"
            FROM manufacturing_orders o JOIN manufacturing_boms b ON o.bom_id=b.id
-           WHERE o.org_id=$1 AND o.completed<o.quantity"#,
+           WHERE o.org_id=$1 AND o.completed<o.quantity
+             AND NOT EXISTS(SELECT 1 FROM mes_orders m WHERE m.order_id=o.id AND m.closed_at IS NOT NULL)"#,
         org
     )
     .fetch_all(&mut **tx)

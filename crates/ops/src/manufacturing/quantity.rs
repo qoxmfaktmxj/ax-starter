@@ -66,6 +66,14 @@ pub(super) fn consumption(material: &str, units: &str) -> Result<String, ApiProb
     Ok(decimal(-(product / SCALE)))
 }
 
+/// 이미 확정한 처리 수량에 든 자재. 수량을 되물을 수 없으므로 여섯 자리 아래는 반올림한다.
+pub(crate) fn consumed(material: &str, units: i128) -> Result<i128, ApiProblem> {
+    let product = scaled(material)?
+        .checked_mul(units)
+        .ok_or_else(bad_quantity)?;
+    Ok((product + SCALE / 2) / SCALE)
+}
+
 #[cfg(test)]
 mod tests {
     #![allow(clippy::unwrap_used)]
@@ -79,6 +87,9 @@ mod tests {
         assert_eq!(consumption("0000.000010", "0.100000").unwrap(), "-0.000001");
         let e = consumption("999999999999.999999", "999999999999.999999").unwrap_err();
         assert_eq!(e.code, "INVALID_MANUFACTURING_INPUT");
+        // 0.333333 x 98.5 = 32.8333005
+        let used = consumed("0.333333", scaled("98.5").unwrap()).unwrap();
+        assert_eq!(decimal(used), "32.833301");
         assert_eq!(
             decimal(scaled("999999999999999999999999.123456").unwrap()),
             "999999999999999999999999.123456"

@@ -101,7 +101,7 @@ pub(super) async fn execute(
     .await
 }
 
-pub(super) async fn require_item(tx: &mut Tx, org: Uuid, item: Uuid) -> Result<(), ApiProblem> {
+pub(crate) async fn require_item(tx: &mut Tx, org: Uuid, item: Uuid) -> Result<(), ApiProblem> {
     sqlx::query_scalar!(
         "SELECT id FROM manufacturing_items WHERE id=$1 AND org_id=$2",
         item,

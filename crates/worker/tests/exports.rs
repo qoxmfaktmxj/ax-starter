@@ -1192,12 +1192,12 @@ async fn migration_on_existing_db_with_pgboss_fixes_terminal_rows(pool: PgPool) 
         }
         rows.push(id);
     }
-    // 0038과 0039. 0039는 export_switch만 바꾸고 기존 행의 owner는 그대로 둔다.
+    // 0038부터 0040까지. 0039는 export_switch만 바꾸고 기존 행의 owner는 그대로 둔다.
     assert_eq!(
         run_migrations(&pool, Path::new(REPO_MIGRATIONS))
             .await
             .unwrap(),
-        2
+        3
     );
     let mut attempts = Vec::new();
     for id in &rows {

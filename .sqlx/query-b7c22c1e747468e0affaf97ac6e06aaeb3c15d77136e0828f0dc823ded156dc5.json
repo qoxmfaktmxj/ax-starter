@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.operations AS \"operations: Json<Vec<Operation>>\",b.materials AS \"materials: Json<Vec<Material>>\"\n           FROM manufacturing_routings r JOIN manufacturing_boms b ON b.id=r.bom_id WHERE r.id=$1 AND r.org_id=$2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "operations: Json<Vec<Operation>>",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 1,
+        "name": "materials: Json<Vec<Material>>",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "b7c22c1e747468e0affaf97ac6e06aaeb3c15d77136e0828f0dc823ded156dc5"
+}

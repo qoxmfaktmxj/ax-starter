@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO mes_equipment(equipment_id,work_center_id) VALUES ($1,$2)\n             ON CONFLICT (equipment_id) DO UPDATE SET work_center_id=excluded.work_center_id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6790bf9024e7e2ddd5c51890e3d93ee3f86bcecde567ae8c832a48a78645d3c3"
+}

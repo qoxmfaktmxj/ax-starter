@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.order_id,e.operation_id,e.kind FROM mes_events e JOIN mes_operations p ON p.job_card_id=e.operation_id\n         JOIN manufacturing_orders w ON w.id=p.order_id WHERE e.id=$1 AND w.org_id=$2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "order_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "operation_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "kind",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "2be0b88ac6439b4e12fc9f43dd148672c0713969c909e47fc9b71ae537e77090"
+}

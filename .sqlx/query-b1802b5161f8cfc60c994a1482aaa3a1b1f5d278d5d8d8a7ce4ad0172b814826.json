@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO mes_work_standards AS s(routing_id,steps) VALUES ($1,$2)\n             ON CONFLICT (routing_id) DO UPDATE SET steps=excluded.steps,row_version=s.row_version+1\n             WHERE s.row_version=$3::bigint RETURNING routing_id AS id,row_version",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "row_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "b1802b5161f8cfc60c994a1482aaa3a1b1f5d278d5d8d8a7ce4ad0172b814826"
+}

@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS(SELECT 1 FROM mes_events WHERE voids_id=$1) AS \"voided!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "voided!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "ecca054fe9f0a803df3c257f7d63556dd96f7c31e5841ce1bf41c5be6aabb22d"
+}

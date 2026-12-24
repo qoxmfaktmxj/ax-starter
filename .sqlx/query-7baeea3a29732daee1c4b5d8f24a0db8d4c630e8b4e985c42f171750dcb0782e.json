@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.id,l.expires_on::text AS expires_on,trim_scale(\n             coalesce((SELECT sum(o.quantity) FROM inventory_lot_openings o WHERE o.lot_id=l.id AND o.warehouse_id=$3),0)\n             +coalesce((SELECT sum(m.quantity) FROM inventory_lot_movements m JOIN stock_movements s ON s.id=m.movement_id\n                WHERE m.lot_id=l.id AND s.warehouse_id=$3),0)\n             -coalesce((SELECT sum(e.quantity) FROM mes_live_events e JOIN mes_operations p ON p.job_card_id=e.operation_id\n                JOIN mes_orders r ON r.order_id=p.order_id JOIN manufacturing_orders w ON w.id=r.order_id\n                WHERE e.lot_id=l.id AND w.source_id=$3 AND r.closed_at IS NULL),0))::text AS \"left!\"\n           FROM inventory_lots l WHERE l.item_id=$1 AND l.code=$2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "expires_on",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "left!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "7baeea3a29732daee1c4b5d8f24a0db8d4c630e8b4e985c42f171750dcb0782e"
+}
