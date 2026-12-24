@@ -63,6 +63,6 @@ test("인사 담당자는 기준을 등록하고 좁은 화면에서 사원을 �
       .getByRole("option", { name: "가상 직책 (" + code + ")" }),
   ).toBeAttached();
   expect(
-    await page.evaluate(() => document.documentElement.scrollWidth),
+    await page.evaluate(() => document.body.scrollWidth),
   ).toBeLessThanOrEqual(390);
 });

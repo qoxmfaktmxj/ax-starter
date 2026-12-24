@@ -62,6 +62,8 @@
 
 폭 기준의 뜻: 660px 이하는 한 손 화면(입력을 한 열로), 900px 이하는 표를 한 열로, 1080px 이하는 메뉴를 버튼으로 접는다. 컴포넌트 자신의 폭에 따라 바뀌는 배치는 `@container`를 쓰며 값에 제한이 없다.
 
+브라우저 시험에서 가로 넘침은 `document.body.scrollWidth`로 잰다. 업무 셸이 `html`과 `body`를 `overflow-x: clip`으로 자르므로 `document.documentElement.scrollWidth`는 내용이 넘쳐도 창 폭과 같다.
+
 토큰 파일과 범위:
 
 | 파일 | 내용 |

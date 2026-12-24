@@ -85,7 +85,7 @@ test("HR 배정 및 수료 근거를 360px 사원 계정에서 본인 이력으�
     ).toBeVisible();
     await expect(mine.getByRole("listitem")).toHaveCount(1);
     expect(
-      await employee.evaluate(() => document.documentElement.scrollWidth),
+      await employee.evaluate(() => document.body.scrollWidth),
     ).toBeLessThanOrEqual(360);
   } finally {
     await employeeContext.close();

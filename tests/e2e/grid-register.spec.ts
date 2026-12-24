@@ -37,9 +37,7 @@ test("조회 표는 넓을 때 이름을 고정하고 긴 금액과 편집 열�
   });
   await expect(name).not.toHaveClass(/ag-cell-last-left-pinned/);
   expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
+    await page.evaluate(() => document.body.scrollWidth <= innerWidth),
   ).toBe(true);
   await page.getByRole("button", { name: "일괄편집", exact: true }).click();
   await expect(

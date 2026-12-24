@@ -50,8 +50,6 @@ test("조직별 지급 기준을 등록하고 월말과 휴일 보정 결과를 
     "해당 귀속월에 적용되는 지급 기준이 없습니다.",
   );
   expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
+    await page.evaluate(() => document.body.scrollWidth <= innerWidth),
   ).toBe(true);
 });

@@ -184,9 +184,7 @@ test("사회보험 예상, 월 고지, 추가공제와 반환을 실제 급여 �
     ).toBeVisible();
     await estimate.getByLabel("건강보험 보수월액(원)").fill("3100000");
     await expect(forecast).toHaveCount(0);
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
-    ).toBe(390);
+    expect(await page.evaluate(() => document.body.scrollWidth)).toBe(390);
 
     await button("급여 처리").click();
     await page.getByLabel("귀속월", { exact: true }).fill(month);
@@ -361,9 +359,7 @@ test("사회보험 예상, 월 고지, 추가공제와 반환을 실제 급여 �
     await expect(
       worker.getByRole("button", { name: "사회보험 예상액" }),
     ).toHaveCount(0);
-    expect(
-      await worker.evaluate(() => document.documentElement.scrollWidth),
-    ).toBe(390);
+    expect(await worker.evaluate(() => document.body.scrollWidth)).toBe(390);
   } finally {
     await workerContext.close();
   }

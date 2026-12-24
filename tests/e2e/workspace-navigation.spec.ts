@@ -105,9 +105,7 @@ test("작은 화면에서 언어를 바꾸고 설정과 업무 메뉴를 차례�
     menu.getByRole("link", { name: "Goods receipt register", exact: true }),
   ).toHaveAttribute("aria-current", "page");
   expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
+    await page.evaluate(() => document.body.scrollWidth <= innerWidth),
   ).toBe(true);
 });
 
@@ -150,9 +148,7 @@ test("높이가 낮은 PC에서 두 메뉴 배치의 마지막 도구와 업무 
       }),
     ).toBeFocused();
     expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
+      await page.evaluate(() => document.body.scrollWidth <= innerWidth),
     ).toBe(true);
   }
 });

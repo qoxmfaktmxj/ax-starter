@@ -47,7 +47,7 @@ test("창과 메뉴 배치가 바뀌어도 목록과 상세는 같은 높이이�
             const root = document.documentElement,
               content = document.querySelector(".workspaceContent")!;
             return (
-              root.scrollWidth <= innerWidth &&
+              document.body.scrollWidth <= innerWidth &&
               root.scrollHeight <= innerHeight + 1 &&
               content.scrollHeight <= content.clientHeight + 1
             );

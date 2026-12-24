@@ -107,9 +107,7 @@ test("관리자는 사원 연결과 책임자를 지정하고 담당자는 본�
             page.getByRole("combobox", { name: "지정할 책임자" }),
           ).toBeVisible();
           expect(
-            await page.evaluate(
-              () => document.documentElement.scrollWidth <= innerWidth,
-            ),
+            await page.evaluate(() => document.body.scrollWidth <= innerWidth),
           ).toBe(true);
         }
     }

@@ -50,9 +50,7 @@ for (const menu of ["side", "top"]) {
       await page.setViewportSize({ width: 320, height: 740 });
       await expect(status).toBeInViewport({ ratio: 1 });
       expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
+        await page.evaluate(() => document.body.scrollWidth <= innerWidth),
       ).toBe(true);
     } finally {
       release();

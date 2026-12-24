@@ -141,7 +141,7 @@ test("390px에서 청구 세금계산서를 작성, 발행하고 대사 상태�
       .toBe("MATCHED");
     expect(
       await sales.evaluate(
-        () => document.documentElement.scrollWidth <= window.innerWidth,
+        () => document.body.scrollWidth <= window.innerWidth,
       ),
     ).toBe(true);
 

@@ -105,7 +105,13 @@ test("재무 담당자가 차대변 전표를 전기하고 원장/시산표에 �
     page.getByRole("region", { name: "재무상태표 (원)" }),
   ).toBeVisible();
   expect(
-    await page.evaluate(() => document.documentElement.scrollWidth),
+    await page.evaluate(() => document.body.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+  // 열이 많은 표는 화면을 넓히지 않고 표 안에서 옆으로 민다.
+  await page.getByRole("button", { name: "원장/시산표", exact: true }).click();
+  await expect(trial.getByRole("row").nth(1)).toBeVisible();
+  expect(
+    await page.evaluate(() => document.body.scrollWidth),
   ).toBeLessThanOrEqual(390);
 });
 

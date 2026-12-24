@@ -89,7 +89,5 @@ test("배정받은 평가를 제출하고 본인의 확정 결과를 조회한�
   await expect(
     page.getByRole("button", { name: "평가 확정", exact: true }),
   ).toHaveCount(0);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
-    390,
-  );
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(390);
 });

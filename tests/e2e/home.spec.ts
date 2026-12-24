@@ -84,9 +84,7 @@ test("로그인한 계정의 마지막 홈을 새 브라우저에서도 복원�
     await expect(menu.getByRole("link", { name: "감사 기록" })).toHaveCount(0);
     await page.keyboard.press("Escape");
     expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
+      await page.evaluate(() => document.body.scrollWidth <= innerWidth),
     ).toBe(true);
     await page
       .getByRole("region", { name: "업무 바로가기" })
@@ -268,9 +266,7 @@ test("최근 수정한 초안을 홈에서 한 번 눌러 과정과 사유를 �
   }
   await page.setViewportSize({ width: 320, height: 740 });
   expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
+    await page.evaluate(() => document.body.scrollWidth <= innerWidth),
   ).toBe(true);
   await openMobileWork(page);
   const resume = page.getByRole("link", { name: "이어서 작성", exact: true });
@@ -333,8 +329,6 @@ test("라이트 홈은 흰 바탕과 검정 글자를 쓰고 모바일에서도 
     "solid",
   );
   expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth - innerWidth,
-    ),
+    await page.evaluate(() => document.body.scrollWidth - innerWidth),
   ).toBe(0);
 });

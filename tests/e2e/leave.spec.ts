@@ -23,7 +23,7 @@ test("휴가 신청과 승인 화면을 좁은 화면에서 전환한다", async
       .getByRole("option", { name: /\(E001\)/ }),
   ).toBeAttached();
   expect(
-    await page.evaluate(() => document.documentElement.scrollWidth),
+    await page.evaluate(() => document.body.scrollWidth),
   ).toBeLessThanOrEqual(390);
 });
 
@@ -92,7 +92,7 @@ test("좁은 화면에서 전년도 휴가를 이월하고 본인이 이월 잔�
     page.getByRole("heading", { name: "휴가 이월 내역", exact: true }),
   ).toBeVisible();
   expect(
-    await page.evaluate(() => document.documentElement.scrollWidth),
+    await page.evaluate(() => document.body.scrollWidth),
   ).toBeLessThanOrEqual(390);
 
   const employeeContext = await browser.newContext({
@@ -119,7 +119,7 @@ test("좁은 화면에서 전년도 휴가를 이월하고 본인이 이월 잔�
       employee.getByRole("heading", { name: "휴가 이월 내역", exact: true }),
     ).toBeVisible();
     expect(
-      await employee.evaluate(() => document.documentElement.scrollWidth),
+      await employee.evaluate(() => document.body.scrollWidth),
     ).toBeLessThanOrEqual(390);
   } finally {
     await employeeContext.close();

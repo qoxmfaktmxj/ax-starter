@@ -206,7 +206,7 @@ test("390px에서 원납품 LOT를 실물 반품하고 재무 계정에서 크�
         ?.remainingLines,
     ).toEqual([]);
     expect(
-      await sales.evaluate(() => document.documentElement.scrollWidth),
+      await sales.evaluate(() => document.body.scrollWidth),
     ).toBeLessThanOrEqual(390);
 
     await finance.goto("/finance");
@@ -292,7 +292,7 @@ test("390px에서 원납품 LOT를 실물 반품하고 재무 계정에서 크�
       -500n,
     );
     expect(
-      await finance.evaluate(() => document.documentElement.scrollWidth),
+      await finance.evaluate(() => document.body.scrollWidth),
     ).toBeLessThanOrEqual(390);
   } finally {
     await salesContext.close();

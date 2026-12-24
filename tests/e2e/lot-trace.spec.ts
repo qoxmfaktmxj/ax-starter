@@ -367,7 +367,7 @@ test("개시 잔량, 생산, 외주, 납품의 로트를 연결하고 작은 화
     await choose(firstDelivery.number);
     await expect(sales.getByText("기처리량 3 EA / 잔량 0 EA")).toBeVisible();
     expect(
-      await sales.evaluate(() => document.documentElement.scrollWidth),
+      await sales.evaluate(() => document.body.scrollWidth),
     ).toBeLessThanOrEqual(390);
   } finally {
     await salesContext.close();
@@ -553,7 +553,7 @@ test("개시 잔량, 생산, 외주, 납품의 로트를 연결하고 작은 화
       /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/,
     );
   expect(
-    await page.evaluate(() => document.documentElement.scrollWidth),
+    await page.evaluate(() => document.body.scrollWidth),
   ).toBeLessThanOrEqual(390);
 
   const afterDelivery = await manufacturing<{ id: string }>({

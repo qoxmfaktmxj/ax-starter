@@ -49,8 +49,6 @@ test("법인 기준에서 등록한 법인을 부서에 배정하고 시작일 �
     page.getByRole("button", { name: new RegExp("검사부서 " + code) }),
   ).toContainText(name);
   expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
+    await page.evaluate(() => document.body.scrollWidth <= innerWidth),
   ).toBe(true);
 });

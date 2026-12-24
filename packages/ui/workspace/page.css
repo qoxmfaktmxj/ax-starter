@@ -1,6 +1,8 @@
 /* PageShell 본문(.purchaseWorkspace)의 배치와 그 안의 입력 기본값. 접두사는 처음 쓴 화면(구매)의 이름이 남은 것이다. */
 .purchaseWorkspace {
   display: grid;
+  /* 열을 지정하지 않으면 안쪽 표의 최소 폭만큼 화면 밖으로 늘어난다. */
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--space-4);
   width: 100%;

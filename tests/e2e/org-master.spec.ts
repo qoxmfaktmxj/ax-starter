@@ -37,6 +37,6 @@ test("좁은 화면에서 부서를 만들고 조직도의 상위 부서 관계�
     edit.getByRole("option", { name: new RegExp(prefix + "-B") }),
   ).toHaveCount(0);
   expect(
-    await page.evaluate(() => document.documentElement.scrollWidth),
+    await page.evaluate(() => document.body.scrollWidth),
   ).toBeLessThanOrEqual(390);
 });

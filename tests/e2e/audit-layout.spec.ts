@@ -72,9 +72,7 @@ test("감사 기록에서 공통 메뉴로 이동하고 좁은 화면에서는 �
     }),
   ).toBeGreaterThan(0);
   expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
+    await page.evaluate(() => document.body.scrollWidth <= innerWidth),
   ).toBe(true);
   await page.getByRole("link", { name: "홈", exact: true }).click();
   await expect(page).toHaveURL("/");

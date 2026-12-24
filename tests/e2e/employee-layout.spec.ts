@@ -92,9 +92,7 @@ for (const brand of ["이수 그린", "이수 블루"]) {
     await expect(page.getByText("전체 1건")).toBeVisible();
     await expect(first.getByRole("checkbox")).toBeChecked();
     expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
+      await page.evaluate(() => document.body.scrollWidth <= innerWidth),
     ).toBe(true);
   });
 }

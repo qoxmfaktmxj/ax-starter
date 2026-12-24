@@ -124,9 +124,7 @@ test("그룹웨어에서 외부 주소로 보내고 독립 사서함의 답장�
     await page.setViewportSize({ width: 390, height: 844 });
     await page.screenshot({ path: "output/groupware/mail-mobile.png" });
     expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
+      await page.evaluate(() => document.body.scrollWidth <= innerWidth),
     ).toBe(true);
     await page.getByRole("button", { name: "답장", exact: true }).click();
     await expect(page.getByLabel("받는 사람")).toHaveValue(partner);

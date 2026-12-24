@@ -126,9 +126,7 @@ test("좁은 화면에서 급여를 계산하고 검토한 후 본인 명세서�
   await expect(
     page.getByRole("button", { name: "급여 확정", exact: true }),
   ).toHaveCount(0);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
-    390,
-  );
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(390);
 });
 
 test("좁은 월 급여대장에서 귀속월과 조직을 읽고 마감 조건을 선택한다", async ({
@@ -155,7 +153,7 @@ test("좁은 월 급여대장에서 귀속월과 조직을 읽고 마감 조건�
     await expect(closed).toBeChecked();
     await closed.uncheck();
     expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
+      await page.evaluate(() => document.body.scrollWidth),
     ).toBeLessThanOrEqual(width);
   }
 });

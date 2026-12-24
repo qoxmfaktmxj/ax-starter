@@ -137,9 +137,7 @@ test("구매요청 2단계 승인 후 공급사 A와 B로 행별 분할 발주�
       /미입고 [35]/,
     );
     expect(
-      await buyer.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
+      await buyer.evaluate(() => document.body.scrollWidth <= innerWidth),
     ).toBe(true);
     await buyer.screenshot({
       path: test.info().outputPath("orders-mobile.png"),

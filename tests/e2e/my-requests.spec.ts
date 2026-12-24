@@ -140,7 +140,7 @@ test("교육 초안을 새 브라우저 로그인에서 이어 쓰고 네 테마
             );
             expect(
               await page.evaluate(
-                () => document.documentElement.scrollWidth <= innerWidth,
+                () => document.body.scrollWidth <= innerWidth,
               ),
             ).toBe(true);
             await detail

@@ -196,9 +196,7 @@ test("웹에서 만든 방을 모바일에서 열어 멘션을 수신하고 읽�
     await member.getByRole("button", { name: "보내기", exact: true }).click();
     await expect(owner.getByRole("log")).toContainText("작성 중인 답장");
     expect(
-      await member.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
+      await member.evaluate(() => document.body.scrollWidth <= innerWidth),
     ).toBeTruthy();
     await member.reload();
     await expect(member.getByRole("log")).toContainText("작성 중인 답장");

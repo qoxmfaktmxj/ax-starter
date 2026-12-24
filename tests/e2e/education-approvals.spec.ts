@@ -118,7 +118,7 @@ test("세 계정으로 교육 신청 상신, 조직 책임자 승인, 교육 담
         ).toContainText(receipt);
         expect(
           await reviewer.evaluate(
-            () => document.documentElement.scrollWidth <= innerWidth,
+            () => document.body.scrollWidth <= innerWidth,
           ),
         ).toBe(true);
       }
@@ -141,9 +141,7 @@ test("세 계정으로 교육 신청 상신, 조직 책임자 승인, 교육 담
       "APPROVED",
     ]);
     expect(
-      await applicant.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
+      await applicant.evaluate(() => document.body.scrollWidth <= innerWidth),
     ).toBe(true);
   } finally {
     await Promise.all(sessions.map((c) => c.close()));

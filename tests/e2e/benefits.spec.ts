@@ -46,9 +46,7 @@ test("월별 복리후생의 심사 중 금액과 남은 한도를 모바일에�
       "40,000",
     );
     expect(
-      await employee.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
+      await employee.evaluate(() => document.body.scrollWidth <= innerWidth),
     ).toBe(true);
   } finally {
     await employeeContext.close();
@@ -146,7 +144,7 @@ test("좁은 화면에서 신청을 회수하고 다시 신청한 건을 조직 
       selfDetail.getByRole("button", { name: "신청 회수" }),
     ).toHaveCount(0);
     expect(
-      await employee.evaluate(() => document.documentElement.scrollWidth),
+      await employee.evaluate(() => document.body.scrollWidth),
     ).toBeLessThanOrEqual(360);
   } finally {
     await context.close();

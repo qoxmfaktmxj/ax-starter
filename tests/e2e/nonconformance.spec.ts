@@ -190,6 +190,6 @@ test("부적합 판정 수량을 격리하고 특채 사용으로 해제한 뒤 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(detail).toBeVisible();
   expect(
-    await page.evaluate(() => document.documentElement.scrollWidth),
+    await page.evaluate(() => document.body.scrollWidth),
   ).toBeLessThanOrEqual(390);
 });

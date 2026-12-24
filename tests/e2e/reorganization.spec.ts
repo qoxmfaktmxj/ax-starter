@@ -12,7 +12,7 @@ test("조직개편안을 검토해 예약하고 기준일 조직도에서 전후
   const code = "RG-" + randomUUID().slice(0, 8).toUpperCase();
   const name = "가상 신설부서 " + code;
   const noScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+    page.evaluate(() => document.body.scrollWidth <= innerWidth);
 
   await page.getByRole("button", { name: "조직개편안", exact: true }).click();
   await page.getByLabel("개편안 제목").fill("가상 개편 " + code);

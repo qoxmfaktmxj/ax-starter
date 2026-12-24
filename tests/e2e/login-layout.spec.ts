@@ -38,7 +38,7 @@ for (const viewport of [
     await page.setViewportSize(viewport);
     await page.goto("/login");
     const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
+      () => document.body.scrollWidth - window.innerWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
   });

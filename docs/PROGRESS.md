@@ -2,6 +2,24 @@
 
 기준일: 2026-09-24. 상태: 계획의 로컬 가상 데이터 MVP P0 기능과 제한된 검증 완료. P1과 실제 운영 연결은 아래에 별도로 남긴다. 이 기록은 실행한 명령과 결과를 기준으로 한다.
 
+## 2026-12-24 가로 넘침 검사와 재무회계 좁은 화면
+
+성공 기준은 좁은 화면 시험이 실제로 넘친 화면에서 실패하고, 드러난 넘침을 고친 뒤 다른 화면의 배치가 그대로인 것이다.
+
+- 기존 브라우저 시험 31개 파일 43곳은 `document.documentElement.scrollWidth`로 넘침을 쟀다. 업무 셸이 `html`과 `body`를 `overflow-x: clip`으로 자르므로 이 값은 늘 창 폭이다. 390px 화면에 2000px 요소를 넣어도 390이 나왔다. `document.body.scrollWidth`로 바꾸고 [코딩 컨벤션](CONVENTIONS.md)에 적었다.
+- 바꾼 시험이 재무회계의 매출 크레딧에서 [실패했다](../output/mes-261224/regress/second/e2e-3.log). 390px에서 표가 본문을 784px까지 밀어내고, 잘린 부분은 옆으로 밀어 볼 수 없었다. 원장/시산표 보기도 같았다. 매출 크레딧 보기에서는 뒤쪽 메뉴 버튼도 화면 밖에 있었다. [수정 전](../output/mes-261224/shots/finance-credit-390-before.png), [수정 후](../output/mes-261224/shots/finance-credit-390-after.png)
+- 원인은 화면 본문의 공통 배치인 `page.css`의 `.purchaseWorkspace`가 열 폭을 정하지 않은 것이다. 열을 `minmax(0, 1fr)`로 정했다. `finance.spec.ts`에 원장/시산표를 더해 [수정 전 실패](../output/mes-261224/checks/finance-red.log)와 [수정 후 통과](../output/mes-261224/checks/finance-green.log)를 확인했다.
+- 역할 5개로 업무 화면의 보기와 폭(1440/1100/390/320px) 조합 436개에서 이 규칙을 켜고 끈 배치를 비교했다. 달라진 것은 위 두 보기의 390/320px뿐이다. 나머지 차이는 표의 가로 스크롤 막대가 나타나는 시점이며, 규칙을 바꾸지 않은 대조 실행에서도 나왔다. [비교](../output/mes-261224/checks/column-compare.log), [대조](../output/mes-261224/checks/column-control.log)
+
+## 2026-12-24 인계 작업 재검증
+
+성공 기준은 `f64564d`와 `c31a7e9`를 이어받아 변경을 독립 검토하고, 새 환경에서 전체 회귀를 다시 통과하는 것이다. 확인한 결함이 있으면 재현 시험과 함께 고친다.
+
+- 서버와 화면 변경을 나눠 독립 검토하고 지적 16건을 코드와 대조했다. 고칠 결함은 없었다.
+- 아래 `전체 코드 점검과 리팩토링`에 남겨 뒀다고 적은 `scripts/route-baseline.mjs`, `session-handoff.spec.ts`, 로그인 장면 자산, `receipt-reader` 서비스, 쓰지 않는 Rust 의존성은 `f64564d`에서 정리했다. 권고가 걸렸던 `mailparser`도 빠져 `pnpm check:security`가 통과한다.
+- `pwsh -File output/takeover-261224/regress.ps1 run`의 독립 스택 6개에서 `pnpm test:api` 68개 파일 906건([127](../output/takeover-261224/api-1.log), [174](../output/takeover-261224/api-2.log), [605](../output/takeover-261224/api-3.log)), `pnpm exec playwright test` 193건([66](../output/takeover-261224/e2e-1.log), [63](../output/takeover-261224/e2e-2.log), [64](../output/takeover-261224/e2e-3.log))이 통과했다. Rust 시험 567건, 단위 시험 116건, `pnpm check`의 각 항목과 `pnpm storybook:build`도 통과했다.
+- 전용 컨테이너, 네트워크, 볼륨은 0개다. Devices 단계, P1, 실기기는 실행하지 않았다.
+
 ## 2026-12-24 추가 교차 점검
 
 성공 기준은 기존 정리 작업을 유지하고, 독립 검토와 코드 대조에서 확인한 인증/파일 정책, 중복 저장, API 검사, 화면 상태 문제를 회귀 시험으로 검증하는 것이다. 현재 Rust 서버와 포털 기준으로 보안 검사, 빌드, 단위/통합 시험, 브라우저 검사를 다시 실행한다.

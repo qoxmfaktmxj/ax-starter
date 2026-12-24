@@ -82,9 +82,7 @@ for (const width of [1440, 320]) {
           page.getByText(draft.replace("\n", " "), { exact: true }),
         ).toBeVisible();
         expect(
-          await page.evaluate(
-            () => document.documentElement.scrollWidth <= innerWidth,
-          ),
+          await page.evaluate(() => document.body.scrollWidth <= innerWidth),
         ).toBe(true);
         await revise.press("Enter");
         await expect(
@@ -99,9 +97,7 @@ for (const width of [1440, 320]) {
         await picker.getByRole("button", { name: "취소" }).click();
         await expect(reason).toHaveValue(draft);
         expect(
-          await page.evaluate(
-            () => document.documentElement.scrollWidth <= innerWidth,
-          ),
+          await page.evaluate(() => document.body.scrollWidth <= innerWidth),
         ).toBe(true);
         await pickCourse(page, "ED-004", true);
         const amended = draft + "\n실습 과정으로 변경합니다.";
