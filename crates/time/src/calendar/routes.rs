@@ -4,7 +4,7 @@
 use std::sync::Arc;
 
 use ax_auth::context;
-use ax_kernel::{ApiProblem, Config, http};
+use ax_kernel::{ApiProblem, Config};
 use axum::{
     Json,
     extract::{RawQuery, Request, State},
@@ -56,11 +56,7 @@ pub(super) async fn save_calendar(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<Json<Value>, ApiProblem> {
-    let headers = request.headers();
-    http::assert_same_origin(headers, &config)?;
-    http::assert_json(headers)?;
-    let actor = context::resolve(&pool, headers, &config).await?;
-    let body = http::read_json_or_null(request).await?;
+    let (actor, body) = context::command_body(&pool, &config, request).await?;
     let input = WorkCalendarCommand::parse(&body)?;
     service::save(&pool, &actor, input).await.map(Json)
 }
@@ -101,11 +97,7 @@ pub(super) async fn apply_national_holidays(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<Json<Value>, ApiProblem> {
-    let headers = request.headers();
-    http::assert_same_origin(headers, &config)?;
-    http::assert_json(headers)?;
-    let actor = context::resolve(&pool, headers, &config).await?;
-    let body = http::read_json_or_null(request).await?;
+    let (actor, body) = context::command_body(&pool, &config, request).await?;
     let input = NationalHolidayCommand::parse(&body)?;
     national_holidays::apply(&pool, &actor, input)
         .await

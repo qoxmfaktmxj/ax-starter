@@ -4,14 +4,10 @@ use super::{
     dto::{PayrollBenefit, PayrollFigures, PayrollItem, PayrollLine},
     input::PayrollAmount,
 };
-use ax_kernel::ApiProblem;
+use ax_kernel::{ApiProblem, money::won};
 use ax_rules::payroll_tax::whole_won;
 use axum::http::StatusCode;
 use std::collections::HashSet;
-
-pub(super) fn won(value: &str) -> Result<i128, ApiProblem> {
-    value.parse().map_err(|_| ApiProblem::internal())
-}
 
 pub fn calculate_amounts(
     salary: Option<&str>,

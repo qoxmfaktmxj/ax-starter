@@ -75,8 +75,6 @@ export type ExecutionContext = {
   correlationId: string;
 };
 
-export type TransactionalContext<T> = ExecutionContext & { tx: T };
-
 const adminPermissions: Permission[] = [
   "personnel.manage",
   "personnel.discipline",
@@ -233,22 +231,6 @@ function basePolicy(roleCode: string): {
 
 export function can(ctx: ExecutionContext, permission: Permission): boolean {
   return ctx.permissions.has(permission);
-}
-
-export function inScope(
-  ctx: ExecutionContext,
-  row: { id: string; orgId: string },
-): boolean {
-  if (ctx.dataScope === "ALL") return true;
-  if (ctx.dataScope === "ORG")
-    return Boolean(
-      ctx.principal.kind === "user" && ctx.principal.orgId === row.orgId,
-    );
-  if (ctx.dataScope === "SELF")
-    return Boolean(
-      ctx.principal.kind === "user" && ctx.principal.employeeId === row.id,
-    );
-  return false;
 }
 
 export function canReadField(

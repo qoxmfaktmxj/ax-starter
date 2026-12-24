@@ -25,13 +25,13 @@ use ax_kernel::{
     db::{Tx, begin},
     lock::sha256_key,
     rules::like_contains,
-    time::BUSINESS_TIME_ZONE,
+    time::{BUSINESS_TIME_ZONE, js_iso_string, unix_ms},
 };
 use ax_org::employees::{ScopeFilter, scope_filter};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use sqlx::{Connection, PgConnection, PgPool};
-use time::{OffsetDateTime, format_description::well_known::Rfc3339};
+use time::OffsetDateTime;
 use tokio::{io::AsyncReadExt, sync::Mutex};
 use uuid::Uuid;
 
@@ -214,17 +214,6 @@ fn object_key(now: OffsetDateTime, id: Uuid) -> String {
     format!("{}/{:02}/{id}", now.year(), u8::from(now.month()))
 }
 
-/// TS `Date.toISOString()`: UTC, 밀리초 3자리(버림), `Z`.
-fn iso_string(at: OffsetDateTime) -> anyhow::Result<String> {
-    let at = at.to_offset(time::UtcOffset::UTC);
-    let text = at.format(&Rfc3339)?;
-    // Rfc3339는 소수부 자릿수가 값마다 다르므로 초까지만 쓰고 밀리초 3자리를 붙인다.
-    let seconds = text
-        .get(..19)
-        .ok_or_else(|| anyhow!("unexpected timestamp format"))?;
-    Ok(format!("{seconds}.{:03}Z", at.millisecond()))
-}
-
 /// 처리 실패의 분류.
 #[derive(Debug)]
 enum JobError {
@@ -304,6 +293,20 @@ struct Account {
     role_code: String,
     data_scope: String,
     authz_version: i32,
+}
+
+/// 요청 계정을 잠그고 요청 때와 같은 권한 버전으로 살아 있는지 확인한다.
+async fn lock_account(tx: &mut Tx, claim: &Claim) -> Result<Account, JobError> {
+    sqlx::query_as!(
+        Account,
+        "SELECT id, employee_id, org_id, active, role_code, data_scope, authz_version
+             FROM app_users WHERE id = $1 FOR UPDATE",
+        claim.actor_id
+    )
+    .fetch_optional(&mut **tx)
+    .await?
+    .filter(|row| row.active != 0 && row.authz_version == claim.authz_version)
+    .ok_or(JobError::Denied)
 }
 
 /// TS `contextFromRow`: 비활성이거나 범위가 ALL, ORG, SELF가 아니면 403이다.
@@ -657,20 +660,7 @@ impl Exporter {
             Some(Some(_)) => return Ok(()),
             Some(None) => {}
         }
-        let account = sqlx::query_as!(
-            Account,
-            "SELECT id, employee_id, org_id, active, role_code, data_scope, authz_version
-             FROM app_users WHERE id = $1 FOR UPDATE",
-            claim.actor_id
-        )
-        .fetch_optional(&mut *tx)
-        .await?;
-        if !account
-            .as_ref()
-            .is_some_and(|row| row.active != 0 && row.authz_version == claim.authz_version)
-        {
-            return Err(JobError::Denied);
-        }
+        lock_account(&mut tx, claim).await?;
         let (org, employee) = scope_binds(actor)?;
         let filters = parse_filters(&claim.request)?;
         let mut ordinal: i32 = 0;
@@ -831,7 +821,8 @@ impl Exporter {
                 salary: can_read_field(actor, Field::Salary, true),
             },
         };
-        let snapshot_at = iso_string(snapshot_at).map_err(JobError::Fatal)?;
+        let snapshot_at = js_iso_string(unix_ms(snapshot_at))
+            .ok_or_else(|| JobError::Fatal(anyhow!("unexpected timestamp")))?;
         let job = RenderJob {
             format,
             rows: &rows,
@@ -918,21 +909,7 @@ impl Exporter {
     async fn complete(&self, claim: &Claim, subject_ids: &[Uuid]) -> Result<(), JobError> {
         let mut tx = begin(&self.pool).await?;
         lock_job(&mut tx, claim).await?;
-        let account = sqlx::query_as!(
-            Account,
-            "SELECT id, employee_id, org_id, active, role_code, data_scope, authz_version
-             FROM app_users WHERE id = $1 FOR UPDATE",
-            claim.actor_id
-        )
-        .fetch_optional(&mut *tx)
-        .await?;
-        if !account
-            .as_ref()
-            .is_some_and(|row| row.active != 0 && row.authz_version == claim.authz_version)
-        {
-            return Err(JobError::Denied);
-        }
-        let actor = actor_from(account)?;
+        let actor = actor_from(Some(lock_account(&mut tx, claim).await?))?;
         if !can(&actor, Permission::EmpExport) {
             return Err(JobError::Denied);
         }
@@ -1145,14 +1122,6 @@ mod tests {
             assert_eq!(retry_delay(attempt, 0.0).as_secs_f64(), low);
             assert!(retry_delay(attempt, 0.999_999).as_secs_f64() < low * 2.0);
         }
-    }
-
-    #[test]
-    fn iso_string_matches_to_iso_string() {
-        let at = time::macros::datetime!(2027-01-31 23:59:58.123456 +09:00);
-        assert_eq!(iso_string(at).unwrap(), "2027-01-31T14:59:58.123Z");
-        let whole = time::macros::datetime!(2027-02-01 00:00:00 UTC);
-        assert_eq!(iso_string(whole).unwrap(), "2027-02-01T00:00:00.000Z");
     }
 
     #[test]

@@ -13,25 +13,6 @@ pub(super) fn parse(input: &str) -> Option<i64> {
     (ms.abs() <= MAX_TIME).then_some(ms)
 }
 
-/// JS `Date.prototype.toISOString`. 연이 0..=9999가 아니면 부호와 6자리 연도다.
-pub(crate) fn iso_string(ms: i64) -> String {
-    let days = ms.div_euclid(DAY_MS);
-    let rest = ms.rem_euclid(DAY_MS);
-    let (y, m, d) = civil(days);
-    let year = if (0..=9999).contains(&y) {
-        format!("{y:04}")
-    } else {
-        format!("{}{:06}", if y < 0 { '-' } else { '+' }, y.abs())
-    };
-    format!(
-        "{year}-{m:02}-{d:02}T{:02}:{:02}:{:02}.{:03}Z",
-        rest / 3_600_000,
-        rest / 60_000 % 60,
-        rest / 1000 % 60,
-        rest % 1000
-    )
-}
-
 // 연월일(일은 달 길이를 넘어도 된다. JS MakeDay처럼 다음 달로 넘긴다)의 1970-01-01부터 날짜 수.
 fn days(y: i64, m: i64, d: i64) -> i64 {
     let y = if m <= 2 { y - 1 } else { y };
@@ -41,18 +22,6 @@ fn days(y: i64, m: i64, d: i64) -> i64 {
     let doy = (153 * mp + 2) / 5;
     let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
     era * 146_097 + doe - 719_468 + d - 1
-}
-
-fn civil(z: i64) -> (i64, i64, i64) {
-    let z = z + 719_468;
-    let era = z.div_euclid(146_097);
-    let doe = z - era * 146_097;
-    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let d = doy - (153 * mp + 2) / 5 + 1;
-    let m = if mp < 10 { mp + 3 } else { mp - 9 };
-    (yoe + era * 400 + i64::from(m <= 2), m, d)
 }
 
 struct Time {
@@ -315,7 +284,7 @@ mod tests {
     #[test]
     fn matches_js_date() {
         for (input, expected) in CASES {
-            let got = parse(input).map(iso_string);
+            let got = parse(input).and_then(ax_kernel::time::js_iso_string);
             assert_eq!(got.as_deref(), *expected, "{input:?}");
         }
     }

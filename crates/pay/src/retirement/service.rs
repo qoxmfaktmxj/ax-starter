@@ -8,7 +8,7 @@ use ax_kernel::{
     audit::{self, AuditEvent, AuditOutcome},
     command,
     db::{self, Tx, db_error},
-    time::{business_date, iso_date, js_iso_string, server_time},
+    time::{business_date, iso_date, server_time, timestamp},
     validate::parse_id,
     version,
     write::{self, RowLock},
@@ -351,10 +351,7 @@ async fn apply(tx: &mut Tx, actor: &Actor, cmd: &Command) -> Result<Change, ApiP
                 })?;
             item.checked_by = checked.then_some(actor.actor_id);
             item.checked_at = if *checked {
-                Some(
-                    js_iso_string(unix_ms(server_time(tx).await?))
-                        .ok_or_else(ApiProblem::internal)?,
-                )
+                Some(timestamp(server_time(tx).await?)?)
             } else {
                 None
             };

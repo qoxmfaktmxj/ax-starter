@@ -12,6 +12,7 @@ use ax_kernel::{
     actor::{Actor, Permission},
     command,
     db::{Tx, db_error},
+    money::won,
     rules::{DocumentKind, document_number},
     time::iso_date,
     validate::parse_id,
@@ -37,10 +38,6 @@ fn missing() -> ApiProblem {
 
 fn version_conflict(message: &str) -> ApiProblem {
     ApiProblem::conflict(message, "VERSION_CONFLICT")
-}
-
-fn won(text: &str) -> Result<i128, ApiProblem> {
-    text.parse().map_err(|_| ApiProblem::internal())
 }
 
 const PAGE: i64 = 30;

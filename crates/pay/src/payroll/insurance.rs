@@ -1,6 +1,5 @@
 //! 사회보험 고지는 사원, 귀속월, 보험 종류별 새 버전으로 추가한다.
 use super::{
-    amounts::won,
     dto::PayrollInsuranceNotice,
     input::{PayrollInsuranceAdjustment, SaveInsuranceNotice},
     service::Staff,
@@ -8,6 +7,7 @@ use super::{
 use ax_kernel::{
     ApiProblem,
     db::{Tx, db_error},
+    money::won,
     time::iso_date,
     version,
 };

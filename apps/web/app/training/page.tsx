@@ -22,7 +22,7 @@ import {
 } from "../NavigationGuard";
 import { FetchState, PageShell, useMutation } from "../PageShell";
 import { useWorkspaceUser } from "../useWorkspaceUser";
-import "../benefits/benefits.css";
+import "@/packages/ui/workspace/forms.css";
 import { RequiredTraining } from "./RequiredTraining";
 
 type Mode = "applications" | "courses" | "offerings" | "requirements";

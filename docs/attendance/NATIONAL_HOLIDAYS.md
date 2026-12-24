@@ -91,5 +91,5 @@ S5에 따르면 관공서 공휴일은 일요일 52일과 그 밖의 공휴일 2
 
 ## 검증
 
-- 단위 테스트 [tests/unit/national-holidays.test.ts](../../tests/unit/national-holidays.test.ts)는 2025년 공식 대체공휴일(3/3, 5/6, 10/8) 재현을 확인한다. 2026/2027 데이터셋의 대체공휴일이 규칙으로 계산한 날짜와 같은지, 연도별 항목 수(22, 24)도 확인한다. 미리보기 분류도 함께 검사한다.
-- 통합 테스트 [tests/integration/national-holidays.test.ts](../../tests/integration/national-holidays.test.ts)는 권한(403/404), 지원하지 않는 연도(422), 미리보기 분류와 반영 결과를 확인한다. 동시 반영, 요청 ID 재사용, 재반영 0건, 수동 수정 후 출처, 감사 기록도 검사한다.
+- 규칙 시험 [crates/rules/tests/national_holidays.rs](../../crates/rules/tests/national_holidays.rs)는 2025년 공식 대체공휴일(3/3, 5/6, 10/8) 재현을 확인한다. 2026/2027 데이터셋의 대체공휴일이 규칙으로 계산한 날짜와 같은지, 연도별 항목 수(22, 24)도 확인한다. 미리보기 분류도 함께 검사한다.
+- API 시험 [tests/api/national-holidays.test.ts](../../tests/api/national-holidays.test.ts)는 권한(403/404), 지원하지 않는 연도(422), 미리보기 분류와 반영 결과를 확인한다. 동시 반영, 요청 ID 재사용, 재반영 0건, 수동 수정 후 출처, 감사 기록도 검사한다.

@@ -36,7 +36,7 @@
 
 ERPNext는 일반 입고 제출 중에 원장 갱신을 호출한다. 반면 재고 가치 재계산은 별도 장시간 큐에 문서별 작업 ID와 중복 억제 옵션을 지정하며, 스케줄러에서도 재계산 작업을 찾는다. 같은 제품 안에서도 즉시 일치해야 할 수량과 나중에 다시 계산할 수 있는 작업의 처리 방식이 다르다. [입고 처리](https://github.com/frappe/erpnext/blob/42ddfad856d05b90797c8d76a65235ce241317cf/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L370) / [재계산 큐](https://github.com/frappe/erpnext/blob/42ddfad856d05b90797c8d76a65235ce241317cf/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L1123) / [스케줄러](https://github.com/frappe/erpnext/blob/42ddfad856d05b90797c8d76a65235ce241317cf/erpnext/hooks.py#L510) / [Frappe 백그라운드 작업](https://docs.frappe.io/framework/user/en/api/background_jobs)
 
-AX Starter의 교육 초안 저장은 이미 DB 트랜잭션 안에서 권한, 요청 ID, 버전, 감사 이벤트를 다룬다. 출력은 대기 중인 작업을 찾아 pg-boss에 전달하는 경로가 있다. 구매를 추가할 때에는 다음처럼 나누는 것이 적합하다. [교육 신청 서비스](../packages/server/education-requests/service.ts) / [워커 큐](../packages/server/jobs/queue.ts)
+AX Starter의 교육 초안 저장은 이미 DB 트랜잭션 안에서 권한, 요청 ID, 버전, 감사 이벤트를 다룬다. 출력은 Worker가 `export_jobs`에서 대기 중인 작업을 임대로 선점한다. 구매를 추가할 때에는 다음처럼 나누는 것이 적합하다. [교육 신청 서비스](../crates/approval/src/education/service.rs) / [출력 Worker](../crates/worker/src/exports.rs)
 
 - **웹/업무 서비스**는 상신 시 결재선과 제출 당시 문서 버전을 저장한다. 입고 확정 시에는 원발주 행의 잔량 검사, 입고 행과 재고 증감 기록을 한 트랜잭션에서 처리한다. 중복 요청과 동시 입고에서도 수량이 한 번만 반영돼야 한다.
 - **워커**는 메일 알림, Excel/PDF, 외부 ERP 전송, 집계 재계산을 처리한다. 외부 시스템에 전표를 보내야 하면 확정 거래와 전송 대기 기록을 같은 DB 트랜잭션에 남기고, 워커가 동일 전송 키로 재시도한다. 업무 확정과 외부 시스템 반영 여부를 화면에서 구별한다.

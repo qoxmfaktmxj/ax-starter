@@ -20,13 +20,10 @@ import {
 import { useRemote } from "@/packages/ui/request";
 import { column, Table } from "@/packages/grid/Table";
 import { SelectField } from "@/packages/ui/workspace/SelectField";
-import { LotFields, lotQuantity, movementFields } from "../lot-trace/LotFields";
-import {
-  useDraftGuard,
-  useSessionExpiry,
-  useGuardedNavigation,
-} from "../NavigationGuard";
-import { FetchState, PageShell, useMutation } from "../PageShell";
+import { InspectionFields } from "../InspectionFields";
+import { LotFields, lotQuantity, movementFields } from "../LotFields";
+import { useSessionExpiry, useGuardedNavigation } from "../NavigationGuard";
+import { FetchState, PageShell, useDraft, useMutation } from "../PageShell";
 import "@/packages/ui/workspace/forms.css";
 import "./nonconformance.css";
 
@@ -66,19 +63,6 @@ const dispositionColumns = [
   column("date", "처리 시각"),
 ];
 type Option = { id: string; label: string };
-
-function useDraft() {
-  const mutation = useMutation();
-  const [draft, setDraft] = useState("");
-  useDraftGuard({
-    dirty: Boolean(draft),
-    busy: mutation.busy,
-    recovery: draft,
-  });
-  const capture = (form: HTMLFormElement) =>
-    setDraft(JSON.stringify(Object.fromEntries(new FormData(form))));
-  return { mutation, capture, clear: () => setDraft("") };
-}
 
 function SubmitRow({
   mutation,
@@ -398,35 +382,9 @@ function DispositionForm({
             </>
           )}
         </div>
-        {action === "reinspect" &&
-          standard?.checks.map((check) => (
-            <div className="manufacturingFields" key={standard.id + check.code}>
-              {check.kind === "MEASURED" ? (
-                <TextField
-                  label={check.name}
-                  hint={t("허용 범위") + " " + check.min + " ~ " + check.max}
-                  name={"value" + check.code}
-                  inputMode="decimal"
-                  required
-                  pattern="-?[0-9]{1,12}(\.[0-9]{1,6})?"
-                />
-              ) : (
-                <SelectField
-                  label={check.name}
-                  name={"value" + check.code}
-                  options={[
-                    { id: "PASS", label: t("합격") },
-                    { id: "FAIL", label: t("부적합") },
-                  ]}
-                />
-              )}
-              <TextField
-                label={check.name + " / " + t("부적합 내용")}
-                name={"note" + check.code}
-                maxLength={500}
-              />
-            </div>
-          ))}
+        {action === "reinspect" && standard && (
+          <InspectionFields standard={standard} />
+        )}
         {action === "rework" && (
           <div className="manufacturingForm">
             <h3>{t("추가 투입 자재")}</h3>
@@ -574,7 +532,7 @@ function Detail({
     <>
       <GridPanel title={t("부적합 상세") + " / " + record.code}>
         <div className="nonconformanceBody">
-          <dl className="manufacturingFields nonconformanceFacts">
+          <dl className="manufacturingFields rfqFacts">
             {facts.map(([label, value]) => (
               <div key={label}>
                 <dt>{t(label)}</dt>

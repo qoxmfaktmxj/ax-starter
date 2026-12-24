@@ -181,6 +181,21 @@ fn quote_line<'a>(h: &mut Fields<'a>, _obj: &'a Map<String, Value>) -> Option<Qu
     })
 }
 
+/// 한 문서에 같은 품목이 두 번 나오면 `lines` 오류다.
+fn unique_items(f: &mut Fields<'_>, obj: &Map<String, Value>) {
+    let Some(Value::Array(lines)) = obj.get("lines") else {
+        return;
+    };
+    let mut seen = HashSet::new();
+    if lines.iter().any(|line| {
+        line.get("itemId")
+            .and_then(Value::as_str)
+            .is_some_and(|id| !seen.insert(id))
+    }) {
+        f.fail("lines", "Invalid input");
+    }
+}
+
 /// `z.strictObject({ itemId, quantity })`
 fn fulfill_line<'a>(h: &mut Fields<'a>, _obj: &'a Map<String, Value>) -> Option<FulfillLine> {
     let item_id = h.uuid("itemId");
@@ -345,17 +360,7 @@ impl SalesCommand {
             Some("quotation") => {
                 let source_id = f.uuid("sourceId");
                 let lines = list(&mut f, "lines", 1, 20, quote_line);
-                // dup by itemId
-                if let Some(Value::Array(raw_lines)) = obj.get("lines") {
-                    let mut seen = HashSet::<&str>::new();
-                    if raw_lines.iter().any(|r| {
-                        r.get("itemId")
-                            .and_then(Value::as_str)
-                            .is_some_and(|id| !seen.insert(id))
-                    }) {
-                        f.fail("lines", "Invalid input");
-                    }
-                }
+                unique_items(&mut f, obj);
                 f.finish(|| {
                     Some(SalesAction::Quotation {
                         source_id: source_id?,
@@ -380,17 +385,7 @@ impl SalesCommand {
                 let lines = optional(obj.contains_key("lines"), || {
                     list(&mut f, "lines", 1, 20, fulfill_line)
                 });
-                // dup by itemId on lines
-                if let Some(Value::Array(raw_lines)) = obj.get("lines") {
-                    let mut seen = HashSet::<&str>::new();
-                    if raw_lines.iter().any(|r| {
-                        r.get("itemId")
-                            .and_then(Value::as_str)
-                            .is_some_and(|id| !seen.insert(id))
-                    }) {
-                        f.fail("lines", "Invalid input");
-                    }
-                }
+                unique_items(&mut f, obj);
                 f.finish(|| {
                     Some(SalesAction::Delivery {
                         source_id: source_id?,
@@ -405,17 +400,7 @@ impl SalesCommand {
                 let lines = optional(obj.contains_key("lines"), || {
                     list(&mut f, "lines", 1, 20, fulfill_line)
                 });
-                // dup by itemId on lines
-                if let Some(Value::Array(raw_lines)) = obj.get("lines") {
-                    let mut seen = HashSet::<&str>::new();
-                    if raw_lines.iter().any(|r| {
-                        r.get("itemId")
-                            .and_then(Value::as_str)
-                            .is_some_and(|id| !seen.insert(id))
-                    }) {
-                        f.fail("lines", "Invalid input");
-                    }
-                }
+                unique_items(&mut f, obj);
                 f.finish(|| {
                     Some(SalesAction::Invoice {
                         source_id: source_id?,

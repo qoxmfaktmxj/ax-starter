@@ -1,6 +1,6 @@
 # 퇴직소득세와 퇴직금 지급 전표
 
-2026-12-11 기준. 확정한 일반 퇴직금 세전액으로 퇴직소득세와 퇴직소득분 지방소득세를 계산하고, 현금 지급과 IRP 이전(과세이연)을 나눠 지급 전표를 기록한다. 실제 이체, 원천징수 신고, 지급명세서 제출은 하지 않는다. 산식은 `KR-RETIREMENT-INCOME-TAX-2023-v1`이며 [순수 계산](../../packages/core/severance-tax.ts)과 [지급 확정 서비스](../../packages/server/retirement/severance-settlement.ts)가 같은 함수를 사용한다.
+2026-12-11 기준. 확정한 일반 퇴직금 세전액으로 퇴직소득세와 퇴직소득분 지방소득세를 계산하고, 현금 지급과 IRP 이전(과세이연)을 나눠 지급 전표를 기록한다. 실제 이체, 원천징수 신고, 지급명세서 제출은 하지 않는다. 산식은 `KR-RETIREMENT-INCOME-TAX-2023-v1`이며 [순수 계산](../../crates/rules/src/severance_tax.rs)과 [지급 확정 서비스](../../crates/pay/src/severance/settlement.rs)가 같은 함수를 사용한다.
 
 ## 1. 적용 범위
 

@@ -8,23 +8,13 @@ use ax_kernel::time::DbTime;
 use axum::http::{HeaderMap, header};
 use sqlx::PgPool;
 
+use crate::headers::header_text;
+
 const SCHEME: &[u8] = b"bearer ";
 
 /// `Authorization: Bearer <token>`의 토큰(JS `trim()` 적용). Bearer가 아니면 None이다.
 pub(crate) fn token(headers: &HeaderMap) -> Option<String> {
-    // Headers.get처럼 같은 이름의 값은 ", "로 잇고, Node처럼 바이트를 latin1로 읽는다.
-    let mut values = headers.get_all(header::AUTHORIZATION).iter().peekable();
-    values.peek()?;
-    let joined = values
-        .map(|value| {
-            value
-                .as_bytes()
-                .iter()
-                .map(|&b| char::from(b))
-                .collect::<String>()
-        })
-        .collect::<Vec<_>>()
-        .join(", ");
+    let joined = header_text(headers, header::AUTHORIZATION, ", ")?;
     let prefix = joined.as_bytes().get(..SCHEME.len())?;
     if !prefix.eq_ignore_ascii_case(SCHEME) {
         return None;

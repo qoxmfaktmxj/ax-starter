@@ -55,10 +55,7 @@ pub(super) async fn save(
     State(salaries): State<Arc<dyn PayrollSalaryPort>>,
     request: Request,
 ) -> Result<(StatusCode, Json<Value>), ApiProblem> {
-    let headers = request.headers();
-    http::assert_same_origin(headers, &config)?;
-    http::assert_json(headers)?;
-    let actor = context::resolve(&pool, headers, &config).await?;
+    let actor = context::command_actor(&pool, &config, request.headers()).await?;
     let input = match http::read_json(request)
         .await
         .and_then(|body| BatchSaveRequest::parse(&body))
@@ -84,10 +81,7 @@ pub(super) async fn query(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<Json<EmployeePage>, ApiProblem> {
-    let headers = request.headers();
-    http::assert_same_origin(headers, &config)?;
-    http::assert_json(headers)?;
-    let actor = context::resolve(&pool, headers, &config).await?;
+    let actor = context::command_actor(&pool, &config, request.headers()).await?;
     let body = http::read_json(request).await?;
     let input = EmployeeQuery::parse(&body)?;
     query_employees(&pool, &actor, input, false).await.map(Json)

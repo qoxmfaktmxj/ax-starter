@@ -115,10 +115,7 @@ async fn change(
     request: Request,
     deciding: bool,
 ) -> Result<Json<Value>, ApiProblem> {
-    let headers = request.headers();
-    http::assert_same_origin(headers, config)?;
-    http::assert_json(headers)?;
-    let actor = context::resolve(pool, headers, config).await?;
+    let actor = context::command_actor(pool, config, request.headers()).await?;
     if !is_uuid(id) {
         return Err(not_found());
     }

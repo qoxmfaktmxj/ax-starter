@@ -76,10 +76,19 @@ test("서로 다른 재무 계정이 월 마감을 검토/확정하고 원장 �
     await expect(
       evidence.getByRole("row").filter({ hasText: "1010" }),
     ).toContainText("235");
-    closer.once("dialog", (dialog) => dialog.accept());
-    await closer
-      .getByRole("button", { name: "마감 확정", exact: true })
-      .click();
+    const close = closer.getByRole("button", {
+      name: "마감 확정",
+      exact: true,
+    });
+    const question = closer.getByRole("dialog", {
+      name: month + " 회계기간의 마감을 확정할까요?",
+    });
+    await close.click();
+    await question.getByRole("button", { name: "취소", exact: true }).click();
+    await expect(question).toHaveCount(0);
+    await expect(close).toBeFocused();
+    await close.click();
+    await question.getByRole("button", { name: "확인", exact: true }).click();
     await expect(
       closer.getByText("회계기간 마감을 확정했습니다.", { exact: true }),
     ).toBeVisible();

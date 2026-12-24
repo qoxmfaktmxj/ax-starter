@@ -48,6 +48,26 @@ fn search_params_follow_url_search_params() {
 }
 
 #[test]
+fn uuid_param_uses_first_value_and_root_uuid_error() {
+    use ax_kernel::http::uuid_param;
+    let id = "A0000000-0000-4000-8000-000000000001";
+    assert_eq!(uuid_param(None, "orgId").unwrap(), None);
+    let query = format!("orgId={id}&orgId=wrong");
+    assert_eq!(
+        uuid_param(Some(&query), "orgId").unwrap().as_deref(),
+        Some(id)
+    );
+    for query in [format!("orgId=wrong&orgId={id}"), "orgId=".to_owned()] {
+        let problem = uuid_param(Some(&query), "orgId").unwrap_err();
+        assert_eq!(problem.status, StatusCode::UNPROCESSABLE_ENTITY);
+        assert_eq!(
+            *problem.issues.unwrap(),
+            [serde_json::json!({"path":[],"message":"Invalid UUID"})]
+        );
+    }
+}
+
+#[test]
 fn origin_must_match_exactly() {
     let config = config();
     assert!(assert_same_origin(&origin("http://portal:8080"), &config).is_ok());

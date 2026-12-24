@@ -49,11 +49,7 @@ async fn save(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<Json<Value>, ApiProblem> {
-    let headers = request.headers();
-    http::assert_same_origin(headers, &config)?;
-    http::assert_json(headers)?;
-    let actor = context::resolve(&pool, headers, &config).await?;
-    let raw = http::read_json_or_null(request).await?;
+    let (actor, raw) = context::command_body(&pool, &config, request).await?;
     service::save(&pool, &actor, &raw).await.map(Json)
 }
 
@@ -104,10 +100,7 @@ async fn submit_request(
     Path(id): Path<String>,
     request: Request,
 ) -> Result<Json<Value>, ApiProblem> {
-    let headers = request.headers();
-    http::assert_same_origin(headers, &config)?;
-    http::assert_json(headers)?;
-    let actor = context::resolve(&pool, headers, &config).await?;
+    let actor = context::command_actor(&pool, &config, request.headers()).await?;
     if !is_uuid(&id) {
         return Err(not_found());
     }

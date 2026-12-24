@@ -11,7 +11,7 @@ use ax_kernel::{
     ApiProblem, Config,
     actor::{Actor, DataScope, Permission},
     db::{Tx, db_error},
-    time::{business_date, iso_date, js_iso_string},
+    time::{business_date, iso_date, timestamp},
     validate::is_iso_date,
     write::{self, RowLock},
 };
@@ -176,7 +176,7 @@ fn dto(row: &Row) -> Result<Punch, ApiProblem> {
     Ok(Punch {
         id: row.request_id.to_string(),
         kind: PunchKind::parse(&row.kind).ok_or_else(ApiProblem::internal)?,
-        at: js_iso_string(unix_ms(row.at)).ok_or_else(ApiProblem::internal)?,
+        at: timestamp(row.at)?,
         corrected: row.correction_id.map(|_| true),
     })
 }

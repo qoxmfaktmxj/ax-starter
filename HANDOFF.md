@@ -99,9 +99,9 @@ pnpm test:platforms
 | 작업 | 시작점 |
 | --- | --- |
 | 로그인, 홈과 시스템 진입점 | [로그인](apps/web/app/login/LoginScreen.tsx), [그룹웨어 홈](apps/web/app/home/WorkspaceHome.tsx) |
-| 교육과 구매 | [결재 서비스](packages/server/approvals/service.ts), [구매 서비스](packages/server/purchasing/service.ts) |
-| 메일 계약과 연결 | [계약](packages/contracts/mail.ts), [서버 계정 설정](packages/server/mail/account.ts), [발송](packages/server/mail/service.ts), [수신](packages/server/mail/imap.ts), [화면](apps/web/app/mail/page.tsx) |
-| 검증 재현 | [그룹웨어 브라우저 테스트](tests/e2e/groupware-mail.spec.ts), [메일 DB 통합 테스트](tests/integration/mail.test.ts), [전체 검사 명령](README.md#테스트와-검증), [실행 결과](docs/PROGRESS.md#2026-11-28-그룹웨어-메인-hr과-erp-진입-smtpimap-메일) |
+| 교육과 구매 | [결재 서비스](crates/approval/src/approvals), [구매 서비스](crates/purchasing/src/service.rs) |
+| 메일 계약과 연결 | [계약](packages/contracts/mail.ts), [서버 계정 설정](crates/groupware/src/mail/account.rs), [발송](crates/groupware/src/mail/smtp.rs), [수신](crates/groupware/src/mail/imap.rs), [화면](apps/web/app/mail/page.tsx) |
+| 검증 재현 | [그룹웨어 브라우저 테스트](tests/e2e/groupware-mail.spec.ts), [메일 API 시험](tests/api/mail.test.ts), [전체 검사 명령](README.md#테스트와-검증), [실행 결과](docs/PROGRESS.md#2026-11-28-그룹웨어-메인-hr과-erp-진입-smtpimap-메일) |
 
 ## 1차 인계 당시 검증 결과
 
@@ -113,7 +113,7 @@ pnpm test:platforms
 
 ## HR, ERP 전용 가상 계정
 
-로컬/테스트 프로필에서 기본 데이터가 있는 DB에 `pnpm migrate` 후 `pnpm seed:business`를 실행하면 ERP 전용 가상 계정과 원화 계정과목을 추가한다. 기존 직원 계정/비밀번호는 이 명령으로 갱신하지 않는다. 새 DB에서는 기존 `pnpm seed`에 포함된다. 전용 계정은 환경의 LOCAL_FIXTURE_PASSWORD로 로그인한다.
+기본 데이터가 있는 DB에는 seed 컨테이너에서 `seed --business`를 실행해 ERP 전용 가상 계정과 원화 계정과목을 추가한다([명령](README.md#기존-db-갱신)). 기존 직원 계정/비밀번호는 이 명령으로 갱신하지 않는다. 새 DB에서는 `pnpm start`가 함께 만든다. 전용 계정은 환경의 LOCAL_FIXTURE_PASSWORD로 로그인한다.
 
 | 계정 | 업무 |
 | --- | --- |

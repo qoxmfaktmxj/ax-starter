@@ -20,17 +20,14 @@ import {
   TextField,
 } from "@/packages/ui/workspace/Workspace";
 import { useRemote } from "@/packages/ui/request";
-import {
-  LotFields,
-  movementFields,
-  type LotOptions,
-} from "../lot-trace/LotFields";
+import { LotFields, movementFields, type LotOptions } from "../LotFields";
 import {
   useDraftGuard,
   useSessionExpiry,
   useGuardedNavigation,
 } from "../NavigationGuard";
 import { FetchState, PageShell, useMutation } from "../PageShell";
+import { Pages } from "@/packages/ui/workspace/Pages";
 
 const url = "/api/subcontract";
 const labels = {
@@ -462,23 +459,12 @@ function Desk() {
           ) : (
             <p role="status">{t("등록된 외주 발주가 없습니다.")}</p>
           )}
-          {(page > 1 || data.hasNext) && (
-            <nav className="inboxActions" aria-label={t("발주 페이지")}>
-              <ActionButton
-                disabled={page <= 1}
-                onClick={() => pageTo(page - 1)}
-              >
-                {t("이전")}
-              </ActionButton>
-              <span>{page}</span>
-              <ActionButton
-                disabled={!data.hasNext}
-                onClick={() => pageTo(page + 1)}
-              >
-                {t("다음")}
-              </ActionButton>
-            </nav>
-          )}
+          <Pages
+            page={page}
+            hasNext={data.hasNext}
+            change={pageTo}
+            label="발주 페이지"
+          />
           {order && <Details order={order} open={open} />}
         </>
       )}

@@ -68,11 +68,7 @@ async fn assign(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<Json<Value>, ApiProblem> {
-    let headers = request.headers();
-    http::assert_same_origin(headers, &config)?;
-    http::assert_json(headers)?;
-    let actor = context::resolve(&pool, headers, &config).await?;
-    let body = http::read_json_or_null(request).await?;
+    let (actor, body) = context::command_body(&pool, &config, request).await?;
     service::assign(&pool, &actor, AssignCommand::parse(&body)?)
         .await
         .map(Json)
@@ -90,11 +86,7 @@ async fn close(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<Json<Value>, ApiProblem> {
-    let headers = request.headers();
-    http::assert_same_origin(headers, &config)?;
-    http::assert_json(headers)?;
-    let actor = context::resolve(&pool, headers, &config).await?;
-    let body = http::read_json_or_null(request).await?;
+    let (actor, body) = context::command_body(&pool, &config, request).await?;
     service::close(&pool, &actor, CloseCommand::parse(&body)?)
         .await
         .map(Json)

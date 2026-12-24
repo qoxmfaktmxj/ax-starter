@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import type { LeaveOverview, LeaveStatus } from "@/packages/contracts/leave";
+import { leaveAccrualLabels } from "@/packages/contracts/leave-accrual";
 import type { LeaveAccrualWorkspace } from "@/packages/contracts/leave-accrual-workspace";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
@@ -10,11 +11,7 @@ import { leaveWorkspace } from "../leaveWorkspace";
 import { column, Table } from "@/packages/grid/Table";
 import { useSessionExpiry, useGuardedNavigation } from "../NavigationGuard";
 import { FetchState, PageShell, useMutation } from "../PageShell";
-import {
-  accrualKinds,
-  AccrualResult,
-  AttendanceEvidence,
-} from "./AccrualResult";
+import { AccrualResult, AttendanceEvidence } from "./AccrualResult";
 import { accrualEndpoint, ReviewForm, type Selection } from "./ReviewForm";
 import { StaffPicker } from "./StaffPicker";
 import "@/packages/ui/workspace/forms.css";
@@ -75,7 +72,7 @@ function Ledger({ ledger }: { ledger: LeaveAccrualWorkspace["ledger"] }) {
         ]}
         rows={ledger.map((row) => ({
           ...row,
-          kindLabel: t(accrualKinds[row.kind]),
+          kindLabel: t(leaveAccrualLabels[row.kind]),
           days: row.days ?? "-",
         }))}
       />
@@ -315,11 +312,13 @@ function Desk() {
                           setKind(event.target.value as typeof kind)
                         }
                       >
-                        {Object.entries(accrualKinds).map(([key, label]) => (
-                          <option value={key} key={key}>
-                            {t(label)}
-                          </option>
-                        ))}
+                        {Object.entries(leaveAccrualLabels).map(
+                          ([key, label]) => (
+                            <option value={key} key={key}>
+                              {t(label)}
+                            </option>
+                          ),
+                        )}
                       </select>
                     </label>
                     <TextField

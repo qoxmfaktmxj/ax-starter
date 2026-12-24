@@ -6,22 +6,20 @@ use std::sync::Arc;
 use ax_auth::context;
 use ax_kernel::{
     ApiProblem, Config,
-    audit::{self, AuditEvent, AuditOutcome},
+    audit::{AuditEvent, AuditOutcome},
     http,
     layers::BoundedMultipart,
 };
 use axum::{
     Json,
-    body::{Body, Bytes},
     extract::{FromRequest, Path, Request, State},
-    http::{HeaderMap, HeaderValue, StatusCode, header},
-    response::{IntoResponse, Response},
+    http::{HeaderMap, StatusCode},
+    response::Response,
 };
 use sqlx::PgPool;
-use tokio::io::AsyncReadExt;
 
 use super::service::{self, Deleted, FileRows, Uploaded};
-use crate::storage::FsStorage;
+use crate::download::{self, Attachment};
 
 // `GET /api/employees/{id}/files`: 인증 뒤 `listEmployeeFiles`.
 // OpenAPI 계약에 설명이 들어가지 않도록 핸들러에는 문서 주석을 쓰지 않는다.
@@ -119,50 +117,24 @@ pub(super) async fn download(
 ) -> Result<Response, ApiProblem> {
     let actor = context::resolve(&pool, &headers, &config).await?;
     let file = service::authorize_download(&pool, &actor, &id).await?;
-    let opened = FsStorage::new(config.file_root.clone())
-        .get(&file.object_key)
-        .await
-        .map_err(|error| {
-            tracing::error!(%error, "file storage failed");
-            ApiProblem::internal()
-        })?;
     let mut event = AuditEvent::new(&actor, "file.download", AuditOutcome::Started);
     event.subject_ids = vec![file.owner_id.to_string()];
-    // 감사가 실패하면 `opened`가 여기서 닫힌다(TS `body.destroy()`).
-    audit::write_failure(&pool, event).await?;
-    let stream = futures_util::stream::try_unfold(opened, |mut opened| async move {
-        let mut buffer = vec![0; 64 * 1024];
-        let read = opened.read(&mut buffer).await?;
-        if read == 0 {
-            return Ok::<_, std::io::Error>(None);
-        }
-        buffer.truncate(read);
-        Ok(Some((Bytes::from(buffer), opened)))
-    });
-    let content_type =
-        HeaderValue::from_str(&file.content_type).map_err(|_| ApiProblem::internal())?;
-    let disposition = HeaderValue::from_str(&format!(
+    let disposition = format!(
         "attachment; filename=\"download\"; filename*=UTF-8''{}",
         encode_uri_component(&file.original_name)
-    ))
-    .map_err(|_| ApiProblem::internal())?;
-    Ok((
-        [
-            (header::CONTENT_TYPE, content_type),
-            (header::CONTENT_LENGTH, HeaderValue::from(file.size)),
-            (header::CONTENT_DISPOSITION, disposition),
-            (
-                header::X_CONTENT_TYPE_OPTIONS,
-                HeaderValue::from_static("nosniff"),
-            ),
-            (
-                header::CACHE_CONTROL,
-                HeaderValue::from_static("private, no-store"),
-            ),
-        ],
-        Body::from_stream(stream),
+    );
+    download::respond(
+        &pool,
+        &config,
+        event,
+        Attachment {
+            object_key: &file.object_key,
+            content_type: &file.content_type,
+            size: file.size,
+            disposition: &disposition,
+        },
     )
-        .into_response())
+    .await
 }
 
 #[cfg(test)]

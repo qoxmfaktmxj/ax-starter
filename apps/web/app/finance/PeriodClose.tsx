@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { financeMonth, type FinancePeriod } from "@/packages/contracts/finance";
+import { ConfirmDialog } from "@/packages/ui/ConfirmDialog";
 import {
   formatMessage,
   useLanguage,
@@ -32,6 +33,7 @@ export function PeriodClose({
   const [month, setMonth] = useState(() => today().slice(0, 7));
   const [query, setQuery] = useState(month);
   const [notice, setNotice] = useState("");
+  const [confirming, setConfirming] = useState(false);
   const unauthorized = useSessionExpiry();
   const { busy, error, run, send, setError } = useMutation();
   const remote = useRemote<FinancePeriod>(
@@ -52,13 +54,8 @@ export function PeriodClose({
   }
 
   async function close() {
+    setConfirming(false);
     if (!period?.rowVersion || !period.canClose) return;
-    if (
-      !window.confirm(
-        formatMessage(t("{0} 회계기간의 마감을 확정할까요?"), [period.month]),
-      )
-    )
-      return;
     setNotice("");
     const saved = await run(() =>
       send(api + "/periods/close", {
@@ -141,7 +138,7 @@ export function PeriodClose({
                   <ActionButton
                     primary
                     disabled={busy || !period.canClose}
-                    onClick={() => void close()}
+                    onClick={() => setConfirming(true)}
                   >
                     {t("마감 확정")}
                   </ActionButton>
@@ -188,6 +185,14 @@ export function PeriodClose({
               </tr>
             </Table>
           </GridPanel>
+          <ConfirmDialog
+            open={confirming}
+            title={formatMessage(t("{0} 회계기간의 마감을 확정할까요?"), [
+              period.month,
+            ])}
+            onConfirm={() => void close()}
+            onCancel={() => setConfirming(false)}
+          />
         </>
       ) : (
         <FetchState {...remote} />

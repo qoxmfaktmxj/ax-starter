@@ -16,15 +16,10 @@ import {
 } from "@/packages/ui/workspace/Workspace";
 import { useRemote } from "@/packages/ui/request";
 import { column, Table } from "@/packages/grid/Table";
-import {
-  useDraftGuard,
-  useSessionExpiry,
-  useGuardedNavigation,
-} from "../NavigationGuard";
-import { FetchState, PageShell, useMutation } from "../PageShell";
+import { useSessionExpiry, useGuardedNavigation } from "../NavigationGuard";
+import { FetchState, PageShell, useDraft } from "../PageShell";
+import { Pages } from "@/packages/ui/workspace/Pages";
 import "@/packages/ui/workspace/forms.css";
-import "../lot-trace/lot-trace.css";
-import "../purchase-rfqs/purchase-rfqs.css";
 
 const endpoint = "/api/purchase-returns";
 type Receipt = PurchaseReturnWorkspace["rows"][number];
@@ -64,13 +59,7 @@ function ReturnForm({
   saved: (message: string) => void;
 }) {
   const { t } = useLanguage();
-  const mutation = useMutation();
-  const [draft, setDraft] = useState("");
-  useDraftGuard({
-    dirty: Boolean(draft),
-    busy: mutation.busy,
-    recovery: draft,
-  });
+  const { mutation, capture, clear } = useDraft();
   if (!receipt.posted)
     return (
       <p role="status">{t("재고에 반영한 구매 입고만 반품할 수 있습니다.")}</p>
@@ -96,7 +85,7 @@ function ReturnForm({
         reason: values.reason,
         ...(receipt.lots.length && { lotAllocations }),
       });
-      setDraft("");
+      clear();
       saved(
         formatMessage(
           t(
@@ -113,11 +102,7 @@ function ReturnForm({
     <form
       className="manufacturingForm"
       onSubmit={submit}
-      onInput={(event) =>
-        setDraft(
-          JSON.stringify(Object.fromEntries(new FormData(event.currentTarget))),
-        )
-      }
+      onInput={(event) => capture(event.currentTarget)}
     >
       <fieldset disabled={mutation.busy}>
         <legend>{t("반품 등록")}</legend>
@@ -258,33 +243,16 @@ function Content() {
           ) : (
             <p className="manufacturingEmpty">{t("입고 내역이 없습니다.")}</p>
           )}
-          {(page > 1 || data.hasNext) && (
-            <div className="inboxActions">
-              <ActionButton
-                disabled={page <= 1}
-                onClick={() =>
-                  navigate(() => {
-                    setPage(page - 1);
-                    setSelectedId("");
-                  })
-                }
-              >
-                {t("이전")}
-              </ActionButton>
-              <span>{formatMessage(t("{0}쪽"), [page])}</span>
-              <ActionButton
-                disabled={!data.hasNext}
-                onClick={() =>
-                  navigate(() => {
-                    setPage(page + 1);
-                    setSelectedId("");
-                  })
-                }
-              >
-                {t("다음")}
-              </ActionButton>
-            </div>
-          )}
+          <Pages
+            page={page}
+            hasNext={data.hasNext}
+            change={(next) =>
+              navigate(() => {
+                setPage(next);
+                setSelectedId("");
+              })
+            }
+          />
         </GridPanel>
         <GridPanel title="구매 반품">
           {receipt ? (

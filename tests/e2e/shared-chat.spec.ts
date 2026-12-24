@@ -102,3 +102,33 @@ test("웹에서 만든 방을 모바일에서 열어 멘션을 수신하고 읽�
     await mobile.close();
   }
 });
+
+test("대화 보관 기간은 확인 창에서 확인해야 바뀐다", async ({ page }) => {
+  await signInWithPassword(page, "hr-admin");
+  await page.goto("/chat");
+  await page.getByRole("button", { name: "채팅 보관 설정" }).click();
+  const days = page.getByLabel("대화 보관 기간");
+  await expect(days).toHaveValue("0");
+  let saves = 0;
+  page.on("request", (request) => {
+    if (request.method() === "POST" && request.url().endsWith("/api/chat"))
+      saves++;
+  });
+  const dialog = page.getByRole("dialog", {
+    name: "30일 이전 대화가 삭제됩니다. 보관 기간을 변경할까요?",
+  });
+  await days.selectOption("30");
+  await dialog.getByRole("button", { name: "취소" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(days).toHaveValue("0");
+  expect(saves).toBe(0);
+  await days.selectOption("30");
+  await dialog.getByRole("button", { name: "확인" }).click();
+  await expect(days).toHaveValue("30");
+  expect(saves).toBe(1);
+  // 무기한으로 되돌릴 때는 지우는 대화가 없어 묻지 않는다.
+  await days.selectOption("0");
+  await expect(days).toHaveValue("0");
+  await expect(days).toBeEnabled();
+  expect(saves).toBe(2);
+});

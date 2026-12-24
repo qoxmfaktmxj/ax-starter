@@ -40,7 +40,7 @@
 		header Cache-Control "no-cache"
 		file_server
 	}
-	@public path /fonts/* /images/* /login-scene/* /isu-symbol.svg
+	@public path /fonts/* /images/* /isu-symbol.svg
 	handle @public {
 		header Cache-Control "public, max-age=3600, must-revalidate"
 		file_server

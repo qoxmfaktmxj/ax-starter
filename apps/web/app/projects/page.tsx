@@ -26,6 +26,7 @@ import {
   useGuardedNavigation,
 } from "../NavigationGuard";
 import { FetchState, PageShell, useMutation } from "../PageShell";
+import { Pages } from "@/packages/ui/workspace/Pages";
 import "./projects.css";
 
 const url = "/api/projects";
@@ -407,29 +408,15 @@ function ProjectDesk() {
       ) : (
         <p role="status">{t("등록된 프로젝트가 없습니다.")}</p>
       )}
-      {(data.hasNext || page > 1) && (
-        <nav aria-label={t("프로젝트 페이지")} className="inboxActions">
-          <ActionButton
-            disabled={page < 2}
-            onClick={() => {
-              setSelected("");
-              setPage(page - 1);
-            }}
-          >
-            {t("이전")}
-          </ActionButton>
-          <span>{page}</span>
-          <ActionButton
-            disabled={!data.hasNext}
-            onClick={() => {
-              setSelected("");
-              setPage(page + 1);
-            }}
-          >
-            {t("다음")}
-          </ActionButton>
-        </nav>
-      )}
+      <Pages
+        page={page}
+        hasNext={data.hasNext}
+        change={(next) => {
+          setSelected("");
+          setPage(next);
+        }}
+        label="프로젝트 페이지"
+      />
       {selected &&
         (result ? (
           <ProjectDetail detail={result} edit={setEditor} />

@@ -15,6 +15,7 @@ import { ActionButton } from "@/packages/ui/workspace/Workspace";
 import type { OrderSource } from "@/packages/contracts/purchasing";
 import { useRemote, RequestFailure } from "@/packages/ui/request";
 import { PageShell, FetchState, useMutation } from "../PageShell";
+import { Pages } from "@/packages/ui/workspace/Pages";
 type Catalog = {
   rows: { id: string; receipt: string; title: string; organization: string }[];
   hasNext: boolean;
@@ -378,23 +379,11 @@ function Orders() {
         ) : (
           <p>{t("담당 범위의 승인된 요청이 없습니다.")}</p>
         )}
-        {(page > 1 || remote.data.hasNext) && (
-          <div className="inboxActions">
-            <ActionButton
-              disabled={page <= 1}
-              onClick={() => switchTo("", page - 1)}
-            >
-              {t("이전")}
-            </ActionButton>
-            <span>{formatMessage(t("{0}쪽"), [page])}</span>
-            <ActionButton
-              disabled={!remote.data.hasNext}
-              onClick={() => switchTo("", page + 1)}
-            >
-              {t("다음")}
-            </ActionButton>
-          </div>
-        )}
+        <Pages
+          page={page}
+          hasNext={remote.data.hasNext}
+          change={(next) => switchTo("", next)}
+        />
       </section>
       {id && (
         <Allocate

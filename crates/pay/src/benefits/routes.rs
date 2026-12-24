@@ -49,10 +49,7 @@ async fn post_body(
     request: Request,
     id: Option<&str>,
 ) -> Result<(Actor, Value), ApiProblem> {
-    let headers = request.headers();
-    http::assert_same_origin(headers, config)?;
-    http::assert_json(headers)?;
-    let actor = context::resolve(pool, headers, config).await?;
+    let actor = context::command_actor(pool, config, request.headers()).await?;
     if id.is_some_and(|id| !is_uuid(id)) {
         return Err(ApiProblem::not_found("신청서를 찾을 수 없습니다."));
     }

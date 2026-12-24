@@ -6,6 +6,7 @@ import type {
   PayrollPayoutRow,
 } from "@/packages/contracts/payroll";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
+import { Pages } from "@/packages/ui/workspace/Pages";
 import { ActionButton } from "@/packages/ui/workspace/Workspace";
 import { useRemote } from "@/packages/ui/request";
 import { useSessionExpiry } from "../NavigationGuard";
@@ -178,22 +179,12 @@ export function Payout({
           ) : (
             <p role="status">{t("확정된 급여가 없습니다.")}</p>
           )}
-          {(page > 1 || report.hasNext) && (
-            <div className="inboxActions">
-              <ActionButton
-                disabled={page === 1 || mutation.busy}
-                onClick={() => setPage(page - 1)}
-              >
-                {t("이전")}
-              </ActionButton>
-              <ActionButton
-                disabled={!report.hasNext || mutation.busy}
-                onClick={() => setPage(page + 1)}
-              >
-                {t("다음")}
-              </ActionButton>
-            </div>
-          )}
+          <Pages
+            page={page}
+            hasNext={report.hasNext}
+            busy={mutation.busy}
+            change={setPage}
+          />
         </>
       )}
     </section>

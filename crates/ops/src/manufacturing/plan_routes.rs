@@ -36,19 +36,6 @@ where
         .routes(routes!(read_nonconformances, execute_nonconformance))
 }
 
-async fn body(
-    pool: &PgPool,
-    config: &Config,
-    request: Request,
-) -> Result<(ax_kernel::actor::Actor, Value), ApiProblem> {
-    let headers = request.headers();
-    http::assert_same_origin(headers, config)?;
-    http::assert_json(headers)?;
-    let actor = context::resolve(pool, headers, config).await?;
-    let body = http::read_json_or_null(request).await?;
-    Ok((actor, body))
-}
-
 #[utoipa::path(get, path = "/api/manufacturing/plans", tag = "manufacturing", operation_id = "manufacturingPlans",
     security(("webSession" = []), ("desktopSession" = [])),
     params(("orgId" = String, Query, format = Uuid)),
@@ -84,7 +71,7 @@ async fn execute_plan(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<Json<Value>, ApiProblem> {
-    let (actor, body) = body(&pool, &config, request).await?;
+    let (actor, body) = context::command_body(&pool, &config, request).await?;
     planning::execute(&pool, &actor, PlanningCommand::parse(&body)?)
         .await
         .map(Json)
@@ -125,7 +112,7 @@ async fn open_lot(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<Json<Value>, ApiProblem> {
-    let (actor, body) = body(&pool, &config, request).await?;
+    let (actor, body) = context::command_body(&pool, &config, request).await?;
     lot::open(&pool, &actor, LotCommand::parse(&body)?)
         .await
         .map(Json)
@@ -165,7 +152,7 @@ async fn read_nonconformances(
     RawQuery(query): RawQuery,
 ) -> Result<Json<NonconformanceWorkspace>, ApiProblem> {
     let actor = context::resolve(&pool, &headers, &config).await?;
-    let org = super::nc_dto::org_query(query.as_deref())?;
+    let org = http::uuid_param(query.as_deref(), "orgId")?;
     nonconformance::read(&pool, &actor, org).await.map(Json)
 }
 
@@ -193,7 +180,7 @@ async fn execute_nonconformance(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<Json<Value>, ApiProblem> {
-    let (actor, body) = body(&pool, &config, request).await?;
+    let (actor, body) = context::command_body(&pool, &config, request).await?;
     nonconformance::execute(&pool, &actor, NonconformanceCommand::parse(&body)?)
         .await
         .map(Json)

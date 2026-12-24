@@ -550,18 +550,8 @@ async fn transaction(
     let mut tx = ax_kernel::db::begin(pool)
         .await
         .map_err(|error| db_error(&error))?;
-    match locked(&mut tx, actor, salaries, request, hash).await {
-        Ok(outcome) => {
-            tx.commit().await.map_err(|error| db_error(&error))?;
-            Ok(outcome)
-        }
-        Err(problem) => {
-            if let Err(error) = tx.rollback().await {
-                tracing::error!(%error, "rollback failed");
-            }
-            Err(problem)
-        }
-    }
+    let result = locked(&mut tx, actor, salaries, request, hash).await;
+    ax_kernel::db::finish(tx, result).await
 }
 
 /// service.ts:230-431.

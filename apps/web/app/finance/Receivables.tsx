@@ -23,12 +23,13 @@ import {
 } from "@/packages/ui/workspace/Workspace";
 import { useRemote } from "@/packages/ui/request";
 import { FetchState, useMutation } from "../PageShell";
+import { Pages } from "@/packages/ui/workspace/Pages";
 import {
   useDraftGuard,
   useSessionExpiry,
   useGuardedNavigation,
 } from "../NavigationGuard";
-import { amount, api, Pages, Table, today } from "./controls";
+import { amount, api, Table, today } from "./controls";
 
 export function PurchaseInvoices({ accounts }: { accounts: FinanceAccount[] }) {
   const { t } = useLanguage();

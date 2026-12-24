@@ -1,17 +1,3 @@
-.rfqFacts {
-  margin: 0;
-}
-
-.rfqFacts dt {
-  font-size: 13px;
-  color: var(--color-text-muted);
-}
-
-.rfqFacts dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
 .purchaseWorkspace .rfqSuppliers {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));

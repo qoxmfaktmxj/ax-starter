@@ -15,9 +15,7 @@ use uuid::Uuid;
 use super::{
     dto::{PayrollRegister, PayrollView},
     input::PayrollCommand,
-    read, register,
-    routes::post_body,
-    write,
+    read, register, write,
 };
 
 pub(super) fn router<S>() -> OpenApiRouter<S>
@@ -84,7 +82,7 @@ async fn post(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<Json<Value>, ApiProblem> {
-    let (actor, body) = post_body(&pool, &config, request).await?;
+    let (actor, body) = context::command_body(&pool, &config, request).await?;
     write::change(&pool, &actor, PayrollCommand::parse(&body)?)
         .await
         .map(Json)

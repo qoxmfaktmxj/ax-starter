@@ -22,11 +22,6 @@ pub mod valuation;
 pub use authorize::authorize;
 pub use routes::router;
 
-use ax_kernel::ApiProblem;
+use ax_kernel::money::won;
 
 const PAGE_SIZE: i64 = 50;
-
-// 원장 행은 numeric(16,0)이며 합계도 정수로 유지한다.
-fn won(text: &str) -> Result<i128, ApiProblem> {
-    text.parse().map_err(|_| ApiProblem::internal())
-}

@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use ax_auth::context;
-use ax_kernel::{ApiProblem, Config, http};
+use ax_kernel::{ApiProblem, Config};
 use axum::{
     Json,
     extract::{FromRef, RawQuery, Request, State},
@@ -48,11 +48,7 @@ pub(crate) async fn change(
     request: Request,
     op: Operation,
 ) -> Result<Json<Value>, ApiProblem> {
-    let headers = request.headers();
-    http::assert_same_origin(headers, config)?;
-    http::assert_json(headers)?;
-    let actor = context::resolve(pool, headers, config).await?;
-    let body = http::read_json_or_null(request).await?;
+    let (actor, body) = context::command_body(pool, config, request).await?;
     authorize::change(pool, &actor, op, &body).await.map(Json)
 }
 

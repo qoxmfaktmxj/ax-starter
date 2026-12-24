@@ -6,7 +6,7 @@ use sqlx::{
 };
 use tracing::Instrument as _;
 
-use crate::Config;
+use crate::{ApiProblem, Config};
 
 pub type Tx = sqlx::Transaction<'static, sqlx::Postgres>;
 
@@ -37,8 +37,24 @@ pub async fn begin(pool: &PgPool) -> Result<Tx, sqlx::Error> {
         .map_err(|_| sqlx::Error::WorkerCrashed)?
 }
 
+/// 성공이면 커밋하고 오류면 롤백한다. 원래 오류를 돌려주려고 롤백 실패는 로그만 남긴다(연결은 풀이 버린다).
+pub async fn finish<T>(tx: Tx, result: Result<T, ApiProblem>) -> Result<T, ApiProblem> {
+    match result {
+        Ok(value) => {
+            tx.commit().await.map_err(|error| db_error(&error))?;
+            Ok(value)
+        }
+        Err(problem) => {
+            if let Err(error) = tx.rollback().await {
+                tracing::error!(%error, "rollback failed");
+            }
+            Err(problem)
+        }
+    }
+}
+
 /// DB 오류는 원인을 로그에만 남기고 500으로 바꾼다.
-pub fn db_error(error: &sqlx::Error) -> crate::ApiProblem {
+pub fn db_error(error: &sqlx::Error) -> ApiProblem {
     tracing::error!(%error, "database query failed");
-    crate::ApiProblem::internal()
+    ApiProblem::internal()
 }

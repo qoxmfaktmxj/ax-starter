@@ -1,16 +1,12 @@
 "use client";
 
-import type {
-  LeaveAccrualInput,
-  LeaveAccrualResult,
+import {
+  leaveAccrualLabels,
+  type LeaveAccrualInput,
+  type LeaveAccrualResult,
 } from "@/packages/contracts/leave-accrual";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { Table, column } from "@/packages/grid/Table";
-
-export const accrualKinds: Record<LeaveAccrualInput["kind"], string> = {
-  FIRST_YEAR_MONTHLY: "첫해 월 개근 연차",
-  ANNUAL: "연 단위 연차",
-};
 
 const results: Record<LeaveAccrualResult["status"], string> = {
   ELIGIBLE: "발생 대상",
@@ -29,7 +25,7 @@ export function AccrualResult({ result }: { result: LeaveAccrualResult }) {
     <section className="inboxPanel" aria-label={t("연차 발생 미리보기")}>
       <h2>{t("연차 발생 미리보기")}</h2>
       <p>
-        {t(results[result.status])} / {t(accrualKinds[result.kind])}
+        {t(results[result.status])} / {t(leaveAccrualLabels[result.kind])}
       </p>
       <dl className="accrualTotals">
         <div>

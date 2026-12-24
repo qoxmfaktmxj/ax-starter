@@ -25,18 +25,17 @@
 | 파일은 400줄(빈 줄과 주석 제외)을 넘기지 않는다. | 조회, 열 정의, 저장 명령, 화면 조립을 한 파일에 두지 않는다. | ESLint `max-lines` |
 | UI는 repository와 서버 구현을 가져오지 않는다. | AGENTS.md 3항. | `scripts/check-boundaries.ts` |
 
-Next API 경로(`apps/web/app/api`)와 `packages/server`는 Rust 이관에서 지워지므로 위 규칙을 걸지 않는다.
-
 ### 공유 코드의 위치
 
 | 성격 | 위치 | 지금 있는 것 |
 | --- | --- | --- |
-| 세션과 메뉴를 모르는 UI | `packages/ui` | `workspace/Workspace.tsx`(셸, 버튼, 입력, 패널), `workspace/SelectField.tsx`, `workspace/CheckboxField.tsx`, `workspace/Notice.tsx`, `ConfirmDialog.tsx`, `DirtyDialog.tsx`, `request.ts` |
+| 세션과 메뉴를 모르는 UI | `packages/ui` | `workspace/Workspace.tsx`(셸, 버튼, 입력, 패널), `workspace/SelectField.tsx`, `workspace/CheckboxField.tsx`, `workspace/Notice.tsx`, `workspace/Pages.tsx`(이전/다음), `ConfirmDialog.tsx`, `DirtyDialog.tsx`, `request.ts` |
 | 표 | `packages/grid` | `DataGrid.tsx`(서버 페이징, 편집), `Table.tsx`(받은 행을 보여주는 읽기 전용 표) |
 | 여러 화면이 쓰는 CSS | `packages/ui/workspace` | `panels.css`(패널, 목록 행, 행동 줄, 알림), `page.css`(PageShell 본문), `forms.css`(입력 묶음, 폼) |
-| 로그인한 사용자, 메뉴, 화면 이동을 아는 코드 | `apps/web/app` 루트 파일 | `PageShell.tsx`(권한 확인, 저장 요청), `UserShell.tsx`(메뉴, 조회 범위), `NavigationGuard.tsx`(저장하지 않은 입력 보호), `useWorkspaceUser.ts`, `leaveWorkspace.ts` |
+| 로그인한 사용자, 메뉴, 화면 이동을 아는 코드 | `apps/web/app` 루트 파일 | `PageShell.tsx`(권한 확인, 저장 요청, 작성 중 입력), `UserShell.tsx`(메뉴, 조회 범위), `navigation.ts`(메뉴 목록), `NavigationGuard.tsx`(저장하지 않은 입력 보호), `useWorkspaceUser.ts`, `leaveWorkspace.ts` |
+| 한 업무 영역의 두세 화면이 같이 쓰는 폼 | `apps/web/app` 루트 파일. CSS는 `forms.css` | `LotFields.tsx`(로트 배부), `InspectionFields.tsx`(검사 측정값) |
 
-`packages/ui`는 `apps`와 `packages/grid`를 가져올 수 없다(`scripts/check-boundaries.ts`). 한 업무 영역의 두세 화면만 쓰는 폼은 아직 정한 자리가 없다. 기준선에 남아 있는 28건이 그 경우다.
+`packages/ui`는 `apps`와 `packages/grid`를 가져올 수 없다(`scripts/check-boundaries.ts`).
 
 ### 화면 파일을 나누는 기준
 
@@ -58,6 +57,8 @@ Next API 경로(`apps/web/app/api`)와 `packages/server`는 Rust 이관에서 �
 | 화면 CSS는 다른 화면 CSS를 가져오지 않는다. | 위와 같다. | 컨벤션 검사 `cross-screen-import` |
 
 화면 CSS에 `.화면 label`, `.화면 input`처럼 요소 이름으로 거는 기본값을 새로 쓰지 않는다. 공통 입력 컴포넌트를 쓰고 배치는 감싸는 요소의 class로 정한다. 이미 있는 기본값은 `:where(:not([data-ui]))`를 붙여 새 공통 컴포넌트(`data-ui` 속성)를 건드리지 않게 한다. `page.css`, `panels.css`, `workspace.css`에는 붙여 두었다.
+
+빌드가 화면별로 CSS를 나누므로 `forms.css`, `panels.css`, `page.css`와 화면 CSS가 실리는 순서는 화면마다 다르다. 공용 규칙을 덮어쓸 때는 순서에 기대지 말고 `.benefitForm.benefitDecision`처럼 선택자 구체성을 높인다.
 
 폭 기준의 뜻: 660px 이하는 한 손 화면(입력을 한 열로), 900px 이하는 표를 한 열로, 1080px 이하는 메뉴를 버튼으로 접는다. 컴포넌트 자신의 폭에 따라 바뀌는 배치는 `@container`를 쓰며 값에 제한이 없다.
 
@@ -91,5 +92,5 @@ Next API 경로(`apps/web/app/api`)와 `packages/server`는 Rust 이관에서 �
 검사를 붙일 수 있을 때 위 표로 올린다.
 
 - 글자 크기와 간격은 토큰만 쓴다. 지금은 리터럴이 많아 기준선이 규칙보다 커진다. 화면을 옮기면서 줄인 뒤 검사를 켠다.
-- Rust 규칙(의존성 버전은 `[workspace.dependencies]`, 업무 crate의 SQL은 `.sql` 파일, JS 동작을 흉내 내는 함수는 `ax-kernel`, 역할 이름은 상수). Rust 이관 브랜치가 main에 합쳐진 뒤 넣는다.
-- `pnpm check`에 단위 테스트를 넣는다. 이관 브랜치가 같은 줄을 바꿨으므로 합친 뒤 넣는다.
+- Rust 규칙(의존성 버전은 `[workspace.dependencies]`, 업무 crate의 SQL은 `.sql` 파일, JS 동작을 흉내 내는 함수는 `ax-kernel`, 역할 이름은 상수).
+- `pnpm check`에 단위 테스트를 넣는다.

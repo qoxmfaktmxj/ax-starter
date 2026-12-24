@@ -74,6 +74,6 @@
 
 - 공통 셸 적용 뒤 화면별 밀도와 조작 상태의 전수 확인.
 - TextField와 SelectField가 담는 곳의 CSS 대신 자기 모양을 갖게 하기. PageShell 화면 26개를 눈으로 확인해야 한다.
-- `home/navigation` 이동은 Rust Phase 10.2 뒤. Codex checkout의 `vitest.config.ts` exclude와 `.gitignore` 수정은 Task 5.2 뒤.
+- Codex checkout의 `vitest.config.ts` exclude와 `.gitignore` 수정은 Task 5.2 뒤.
 - 로고 SVG 색(`#008FD5`)과 CI 색(`#008FD4`)의 차이.
 - main checkout의 `docs/HANDOFF-rust-unification-codex.md` 13절에 있는 결정 5개.

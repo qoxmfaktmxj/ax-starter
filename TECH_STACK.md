@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Windows | Tauri 2.13.0, WebView2, NSIS | 공통 웹 화면과 시스템 브라우저 SSO, WinRT 알림, 사용자 단위 설치 |
 | 모바일 | 반응형 React, Web App Manifest, Service Worker | 결재/채팅, 앱 설치, 오프라인 안내 |
-| 포털 | React 19.3.0, TypeScript 6.0.2, Vite 8.3.3, React Router DOM 7.18.6 | 경로별 지연 로딩. 기존 React 화면, 상태 처리, 언어와 테마를 재사용한다. |
+| 포털 | React 19.3.0, TypeScript 6.0.2, Vite 8.3.7, React Router DOM 7.18.6 | 경로별 지연 로딩. 기존 React 화면, 상태 처리, 언어와 테마를 재사용한다. |
 | 공통 업무 UI | Base UI 1.8.0, AG Grid Community 36.2.0, 자체 DataGrid, Zod 4.6.6 | 이미 검증한 업무 밀도, 키보드, 편집/충돌 동작을 유지한다. |
 | Rust 서버 | Axum 0.8.9, Tokio 1.54.1, SQLx 0.8.6, Utoipa 5.5.0, Reqwest 0.12.28, Serde, scrypt 0.11.0, lettre 0.11.26, async-imap 0.12.0, mail-parser 1.0.5, tokio-tungstenite 0.29.0 | `/api` 전체, Better Auth 형식 호환 인증, SMTP/IMAP 메일, 채팅 WebSocket. 단일 백엔드로 정한 근거는 [ADR 0003](docs/adr/0003-rust-single-backend.md) |
 | Rust Worker | rust_xlsxwriter 0.106.0, Debian bookworm Chromium(헤드리스 인쇄), poppler-utils | 출력물 XLSX/PDF와 주기 작업. 이미지는 `crates/server/Dockerfile` 하나로 api와 함께 만든다. |

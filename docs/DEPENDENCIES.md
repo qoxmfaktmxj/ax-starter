@@ -2,11 +2,9 @@
 
 기준일: 2026-09-24. 정확한 선택은 `package.json`, `pnpm-lock.yaml`, `Dockerfile`, `compose.yaml`에 고정했다. 이 문서는 현재 설치 결과와 로컬 실행 판단을 기록한다. 2026-12-20 Task 10.4에서 Next, Better Auth, Drizzle, pg-boss, pino, three를 지웠고 아래 표는 그 뒤의 npm 의존성이다. 서버와 Worker의 Rust 의존성은 [기술 스택](../TECH_STACK.md)과 Cargo.lock에 있다.
 
-Windows 채팅 알림은 Cargo.lock의 Microsoft windows 0.61.3, windows-core 0.61.2와 winreg 0.56.0을 사용한다. 사용자별 앱 등록과 알림 센터 활성화를 지원하며 별도 푸시 서비스를 요구하지 않는다.
+Windows 채팅 알림은 `apps/desktop/Cargo.lock`의 Microsoft windows 0.61.3, windows-core 0.61.2와 winreg 0.56.0을 사용한다. 사용자별 앱 등록과 알림 센터 활성화를 지원하며 별도 푸시 서비스를 요구하지 않는다.
 
-Windows 그룹웨어에서 사용하는 `gpui-component-assets` 0.5.1은 `gpui-component` 0.5.1의 체크 표시 등 표준 아이콘을 실행 파일에 포함한다. 패키지 manifest에서 Apache-2.0을 확인했다. [Windows 의존성](../apps/approval-desktop/Cargo.toml)
-
-채팅 게이트웨이 `/api/chat/live`는 ax-server(`ax-groupware::chat`)가 axum `ws`(`tokio-tungstenite`/`tungstenite` 0.29, MIT/Apache-2.0)로 처리하고, Caddy가 `/api/*` 전체를 api로 보낸다. Node Worker의 `ws` 게이트웨이(`ax-chat-events:3011`)는 Task 10.4에서 apps/worker와 함께 지웠고, `ws` 8.23.1(MIT)은 채팅 e2e 시험(tests/e2e/chat-live.spec.ts)에만 남는다. Windows 클라이언트는 `async-tungstenite` 0.35.0(MIT)을 사용한다.
+채팅 게이트웨이 `/api/chat/live`는 ax-server(`ax-groupware::chat`)가 axum `ws`(`tokio-tungstenite`/`tungstenite` 0.29, MIT/Apache-2.0)로 처리하고, Caddy가 `/api/*` 전체를 api로 보낸다. Node Worker의 `ws` 게이트웨이(`ax-chat-events:3011`)는 Task 10.4에서 apps/worker와 함께 지웠고, `ws` 8.23.1(MIT)은 채팅 e2e 시험(tests/e2e/chat-live.spec.ts)에만 남는다.
 
 | 구성                         | 채택                                                         | 확인 내용                                                                                                                           |
 | ---------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
@@ -40,4 +38,4 @@ Windows 그룹웨어에서 사용하는 `gpui-component-assets` 0.5.1은 `gpui-c
 
 ## 그룹웨어 메일
 
-서버(`ax-groupware`)는 SMTP 제출에 lettre, IMAP 조회에 async-imap, MIME 본문 해석에 mail-parser를 사용한다. Nodemailer, ImapFlow, MailParser는 메일 시험(tests/api/mail.test.ts, tests/e2e/groupware-mail.spec.ts)의 개발 의존성으로만 남는다. 실제 메일 서버 주소와 자격은 서버에만 둔다. 로컬 및 격리 검사는 GreenMail 2.1.15를 사용한다. 앱 라이브러리 버전은 package.json, 검사 이미지 digest는 compose.yaml에 고정했다. [SMTP](https://nodemailer.com/smtp), [IMAP](https://imapflow.com/docs/api/imapflow-client/), [MIME](https://nodemailer.com/extras/mailparser), [검사 서버](https://greenmail-mail-test.github.io/greenmail/)
+서버(`ax-groupware`)는 SMTP 제출에 lettre, IMAP 조회에 async-imap, MIME 본문 해석에 mail-parser를 사용한다. Nodemailer와 ImapFlow는 메일 시험(tests/api/mail.test.ts, tests/e2e/groupware-mail.spec.ts)의 개발 의존성으로만 남는다. 실제 메일 서버 주소와 자격은 서버에만 둔다. 로컬 및 격리 검사는 GreenMail 2.1.15를 사용한다. 앱 라이브러리 버전은 package.json, 검사 이미지 digest는 compose.yaml에 고정했다. [SMTP](https://nodemailer.com/smtp), [IMAP](https://imapflow.com/docs/api/imapflow-client/), [검사 서버](https://greenmail-mail-test.github.io/greenmail/)

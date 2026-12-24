@@ -5,6 +5,7 @@
 use ::time::{
     Date, OffsetDateTime, format_description::well_known::Rfc3339, macros::format_description,
 };
+pub use ax_kernel::time::unix_ms;
 use ax_kernel::time::{self, BUSINESS_UTC_OFFSET, iso_date, js_iso_string};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -73,11 +74,6 @@ const DAY_MS: i64 = 86_400_000;
 /// `YYYY-MM-DD` 날짜. 형식이 다르면 `None`이다.
 pub fn parse_date(day: &str) -> Option<Date> {
     Date::parse(day, format_description!("[year]-[month]-[day]")).ok()
-}
-
-/// 시각의 Unix 밀리초(JS `Date#getTime`).
-pub fn unix_ms(at: OffsetDateTime) -> i64 {
-    i64::try_from(at.unix_timestamp_nanos().div_euclid(1_000_000)).unwrap_or_default()
 }
 
 /// Unix 밀리초의 시각. 범위 밖이면 Unix 기준 시각이다.

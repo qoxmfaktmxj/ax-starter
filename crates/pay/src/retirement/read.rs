@@ -3,11 +3,10 @@ use ax_kernel::{
     actor::Actor,
     db::{self, Tx, db_error},
     rules::like_contains,
-    time::{db_today, js_iso_string},
+    time::{db_today, timestamp},
     validate::parse_id,
     write::RowLock,
 };
-use ax_rules::attendance::unix_ms;
 use serde::Serialize;
 use sqlx::{PgPool, types::Json};
 use time::OffsetDateTime;
@@ -87,10 +86,7 @@ impl SummaryRow {
             date: self.date,
             status: self.status,
             row_version: self.row_version,
-            confirmed_at: self
-                .confirmed_at
-                .map(|t| js_iso_string(unix_ms(t)).ok_or_else(ApiProblem::internal))
-                .transpose()?,
+            confirmed_at: self.confirmed_at.map(timestamp).transpose()?,
         })
     }
 }

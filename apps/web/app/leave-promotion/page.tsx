@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState, type FormEvent } from "react";
+import { leaveAccrualLabels } from "@/packages/contracts/leave-accrual";
 import type {
   LeavePromotionAction,
   LeavePromotionLot,
@@ -20,7 +21,6 @@ import {
   TextField,
 } from "@/packages/ui/workspace/Workspace";
 import { useRemote } from "@/packages/ui/request";
-import { accrualKinds } from "../leave-accrual/AccrualResult";
 import { column } from "@/packages/grid/Table";
 import { SelectField } from "@/packages/ui/workspace/SelectField";
 import { useSessionExpiry, useGuardedNavigation } from "../NavigationGuard";
@@ -464,7 +464,7 @@ function Desk() {
       (data?.lots ?? []).map((lot) => ({
         id: lot.entitlementId,
         employee: lot.employee.employeeNo + " / " + lot.employee.name,
-        kind: t(accrualKinds[lot.kind]),
+        kind: t(leaveAccrualLabels[lot.kind]),
         validThrough: lot.validThrough,
         remaining: lot.remainingMinutes,
         next: t(actions[lot.nextAction]),

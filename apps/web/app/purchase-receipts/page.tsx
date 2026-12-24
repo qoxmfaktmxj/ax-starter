@@ -6,6 +6,7 @@ import { ActionButton } from "@/packages/ui/workspace/Workspace";
 import { platformApi } from "@/packages/api-client/client";
 import { RequestFailure, useRemote } from "@/packages/ui/request";
 import { PageShell, FetchState } from "../PageShell";
+import { Pages } from "@/packages/ui/workspace/Pages";
 function Register() {
   const { t, dateFormat } = useLanguage();
   const [page, setPage] = useState(1);
@@ -52,20 +53,7 @@ function Register() {
       ) : (
         <p>{t("입고 내역이 없습니다.")}</p>
       )}
-      {(page > 1 || register.data.hasNext) && (
-        <div className="inboxActions">
-          <ActionButton disabled={page === 1} onClick={() => setPage(page - 1)}>
-            {t("이전")}
-          </ActionButton>
-          <span>{page}</span>
-          <ActionButton
-            disabled={!register.data.hasNext}
-            onClick={() => setPage(page + 1)}
-          >
-            {t("다음")}
-          </ActionButton>
-        </div>
-      )}
+      <Pages page={page} hasNext={register.data.hasNext} change={setPage} />
     </section>
   );
 }

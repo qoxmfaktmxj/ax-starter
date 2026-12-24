@@ -13,6 +13,7 @@ import {
   SearchPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
+import { postJson, requestJson } from "@/packages/ui/request";
 import { clientUuid } from "../clientUuid";
 import { AccountStatus, UserShell } from "../UserShell";
 import { leaveWorkspace } from "../leaveWorkspace";
@@ -45,15 +46,9 @@ async function overview(
   if (criteria.year) params.set("year", String(criteria.year));
   if (criteria.employee) params.set("employee", criteria.employee);
   if (criteria.employeeId) params.set("employeeId", criteria.employeeId);
-  const result = await fetch("/api/leave?" + params, {
-    cache: "no-store",
-    signal,
-  });
-  if (!result.ok)
-    throw new Error(
-      (await result.json()).message ?? "휴가를 조회하지 못했습니다.",
-    );
-  return result.json();
+  return requestJson<LeaveOverview>("/api/leave?" + params, { signal }, () =>
+    leaveWorkspace("/login"),
+  );
 }
 
 // 익일 퇴근 근무에서 자정 이후 시각을 고를 때 쓴다. 서버가 근무표로 다시 판정한다.
@@ -111,12 +106,7 @@ export default function LeavePage() {
   const [notice, setNotice] = useState("");
   const lastRequest = useRef<{ payload: string; id: string } | null>(null);
   const focus = useRef<HTMLDivElement>(null);
-  const guard = useDiscardGuard(
-    dirty,
-    pending || saving,
-    focus,
-    () => void leaveWorkspace("/login"),
-  );
+  const guard = useDiscardGuard(dirty, pending || saving, focus);
   const authorized = me?.permissions.some(
     (permission) =>
       permission === "leave.self" || permission === "leave.manage",
@@ -184,15 +174,11 @@ export default function LeavePage() {
     if (lastRequest.current?.payload !== payload)
       lastRequest.current = { payload, id: clientUuid() };
     try {
-      const result = await fetch("/api/leave", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...command, requestId: lastRequest.current.id }),
-      });
-      if (!result.ok)
-        throw new Error(
-          (await result.json()).message ?? "휴가를 처리하지 못했습니다.",
-        );
+      await postJson(
+        "/api/leave",
+        { ...command, requestId: lastRequest.current.id },
+        guard.unauthorized,
+      );
       lastRequest.current = null;
       if (form) {
         form.reset();

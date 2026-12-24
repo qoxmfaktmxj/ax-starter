@@ -6,12 +6,10 @@ import {
   TextField,
   WorkspaceShell,
 } from "@/packages/ui/workspace/Workspace";
+import { ConfirmDialog } from "@/packages/ui/ConfirmDialog";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { useWorkspaceUser, scopeLabel } from "../../web/app/useWorkspaceUser";
-import {
-  availableShortcuts,
-  groupwareMenu,
-} from "../../web/app/home/navigation";
+import { availableShortcuts, groupwareMenu } from "../../web/app/navigation";
 import { signOutWorkspace } from "../../web/app/leaveWorkspace";
 import { clientUuid } from "../../web/app/clientUuid";
 import { useRemote, RequestFailure } from "@/packages/ui/request";
@@ -41,7 +39,8 @@ export default function Chat() {
   const [drafts, setDrafts] = useState<Record<string, string>>({}),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
-    [policy, setPolicy] = useState(false);
+    [policy, setPolicy] = useState(false),
+    [confirming, setConfirming] = useState(false);
   const canManage = !!me?.permissions.includes("chat.retention.manage");
   const settings = useRemote<{ version: number; days: 0 | 30 }>(
     canManage && policy ? chatUrl("retention") : null,
@@ -98,6 +97,18 @@ export default function Chat() {
       openRoom(result.roomId);
       reload();
     }
+  }
+  async function saveRetention(days: 0 | 30) {
+    setConfirming(false);
+    if (
+      settings.data &&
+      (await submit({
+        action: "retention",
+        version: settings.data.version,
+        days,
+      }))
+    )
+      settings.reload();
   }
   async function enableAlerts() {
     try {
@@ -181,27 +192,11 @@ export default function Chat() {
                   <label className="workField">
                     {t("대화 보관 기간")}{" "}
                     <select
-                      value={settings.data.days}
+                      value={confirming ? 30 : settings.data.days}
                       disabled={busy}
-                      onChange={async (e) => {
-                        if (
-                          e.target.value === "30" &&
-                          !window.confirm(
-                            t(
-                              "30일 이전 대화가 삭제됩니다. 보관 기간을 변경할까요?",
-                            ),
-                          )
-                        )
-                          return;
-                        if (
-                          settings.data &&
-                          (await submit({
-                            action: "retention",
-                            version: settings.data.version,
-                            days: Number(e.target.value) as 0 | 30,
-                          }))
-                        )
-                          settings.reload();
+                      onChange={(e) => {
+                        if (e.target.value === "30") setConfirming(true);
+                        else void saveRetention(0);
                       }}
                     >
                       <option value={0}>{t("무기한")}</option>
@@ -209,6 +204,12 @@ export default function Chat() {
                     </select>
                   </label>
                 )}
+                <ConfirmDialog
+                  open={confirming}
+                  title="30일 이전 대화가 삭제됩니다. 보관 기간을 변경할까요?"
+                  onConfirm={() => void saveRetention(30)}
+                  onCancel={() => setConfirming(false)}
+                />
                 {policy && settings.error && (
                   <p role="alert">{t(settings.error)}</p>
                 )}

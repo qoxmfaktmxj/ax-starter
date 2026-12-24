@@ -2,27 +2,28 @@
 use ax_auth::policy::permissions_for_role;
 use ax_kernel::{
     ApiProblem,
-    actor::{Actor, DataScope, Permission},
+    actor::{Actor, Permission},
     command,
     db::{self, Tx, db_error},
     rules::{DocumentKind, document_number},
-    time::js_iso_string,
+    time::timestamp,
     validate::parse_id,
     write,
 };
-use ax_rules::attendance::unix_ms;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sqlx::{PgPool, types::Json};
 use std::collections::HashMap;
-use time::OffsetDateTime;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::dto::{ScAction, SubcontractCommand, SubcontractQuery};
-use crate::manufacturing::{
-    StockLine, SubcontractMove, post_subcontract_stock,
-    quantity::{decimal, scaled},
+use crate::{
+    manufacturing::{
+        StockLine, SubcontractMove, post_subcontract_stock,
+        quantity::{decimal, scaled},
+    },
+    scope::Access,
 };
 
 const SCALE: i128 = 1_000_000;
@@ -35,37 +36,14 @@ fn version_conflict(message: &str) -> ApiProblem {
     ApiProblem::conflict(message, "VERSION_CONFLICT")
 }
 
-struct Access {
-    all: bool,
-    org_id: Option<Uuid>,
-}
-
-/// service.ts:35-50. `session`은 요청 시점 Actor, `current`는 재조회한 현재 계정이다.
+/// service.ts:35-50.
 fn scope(session: &Actor, current: &Actor) -> Result<Access, ApiProblem> {
-    write::require_grant(session, current, Permission::SubcontractManage)?;
-    if session.data_scope == DataScope::All && current.data_scope == DataScope::All {
-        return Ok(Access {
-            all: true,
-            org_id: current.org_id,
-        });
-    }
-    if session.data_scope == DataScope::Org
-        && current.data_scope == DataScope::Org
-        && current.org_id.is_some()
-        && session.org_id == current.org_id
-    {
-        return Ok(Access {
-            all: false,
-            org_id: current.org_id,
-        });
-    }
-    Err(ApiProblem::forbidden(
+    Access::of(
+        session,
+        current,
+        Permission::SubcontractManage,
         "외주를 처리할 조직 권한이 필요합니다.",
-    ))
-}
-
-fn timestamp(value: OffsetDateTime) -> Result<String, ApiProblem> {
-    js_iso_string(unix_ms(value)).ok_or_else(ApiProblem::internal)
+    )
 }
 
 /// 10^-12 단위 수량을 Decimal toFixed()처럼 뒤 0 없이 쓴다.
@@ -208,11 +186,10 @@ pub(super) async fn read(
     let actor = write::approval_actor(&mut tx, session, permissions_for_role).await?;
     let access = scope(session, &actor)?;
     let query = SubcontractQuery::parse(raw)?;
-    // TS는 원문 조직 ID를 문자열로 비교한다.
-    let own = access.org_id.map(|id| id.to_string());
-    if !access.all
-        && let Some(requested) = &query.org_id
-        && Some(requested) != own.as_ref()
+    if query
+        .org_id
+        .as_deref()
+        .is_some_and(|requested| access.foreign(requested))
     {
         return Err(missing());
     }
@@ -228,7 +205,7 @@ pub(super) async fn read(
     let selected = query
         .org_id
         .clone()
-        .or(own)
+        .or_else(|| access.org_id.map(|id| id.to_string()))
         .or_else(|| organizations.first().map(|o| o.id.to_string()));
     let Some(selected) = selected else {
         tx.commit().await.map_err(|e| db_error(&e))?;
@@ -409,10 +386,7 @@ pub(super) async fn execute(
                 Ok(access) => access,
                 Err(e) => return (tx, Err(e)),
             };
-            // TS는 원문 조직 ID를 문자열로 비교한다.
-            if !access.all
-                && access.org_id.map(|id| id.to_string()).as_deref() != Some(input.org_id.as_str())
-            {
+            if access.foreign(&input.org_id) {
                 return (tx, Err(missing()));
             }
             let org = match parse_id(&input.org_id) {

@@ -1,12 +1,9 @@
-.lotAllocationFields,
-.lotRequirement,
 .lotOpeningForm {
   display: grid;
   gap: var(--space-3);
   min-inline-size: 0;
 }
 
-.lotAllocationRow,
 .lotOpeningRow {
   display: grid;
   gap: var(--space-2);
@@ -14,42 +11,19 @@
   align-items: end;
 }
 
-.lotAllocationRow > *,
 .lotOpeningRow > * {
   min-inline-size: 0;
 }
 
-.lotRequirement legend {
-  font-weight: 600;
-}
-
-.lotWorkspace,
 .lotFilters {
   display: grid;
   min-inline-size: 0;
   gap: var(--space-3);
-}
-
-.lotFilters {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
 }
 
 .lotLinks li {
   overflow-wrap: anywhere;
-}
-
-/* 패널 제목과 같은 안쪽 여백에 표 밖의 필터, 양식, 안내 문구를 맞춘다.
-   표 영역과 패널 안에 다시 들어간 표 패널은 테두리에 붙인 채로 둔다. */
-.lotWorkspace
-  .workspaceTablePanel
-  > :not(.workPanelTitle, .workspaceGridArea, .workspaceTablePanel) {
-  padding-inline: var(--space-4);
-}
-
-.lotWorkspace
-  .workspaceTablePanel
-  > :last-child:not(.workPanelTitle, .workspaceGridArea, .workspaceTablePanel) {
-  padding-bottom: var(--space-4);
 }
 
 /* 로트 마스터의 품목 코드와 이름이 1440px에서 잘리지 않도록 목록 패널을 넓힌다. */

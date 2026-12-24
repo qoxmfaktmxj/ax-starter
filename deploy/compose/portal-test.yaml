@@ -35,10 +35,3 @@ services:
       test-oidc: { condition: service_started }
       test-init-files: { condition: service_completed_successfully }
       test-setup-e2e: { condition: service_completed_successfully }
-  receipt-reader:
-    profiles: !override [test]
-    environment:
-      PGHOST: test-db
-      PGDATABASE: ax_e2e
-    depends_on: !override
-      test-setup-e2e: { condition: service_completed_successfully }

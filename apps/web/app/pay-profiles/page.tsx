@@ -6,6 +6,7 @@ import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { formatDecimal } from "@/packages/ui/formatDecimal";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
 import { useRemote } from "@/packages/ui/request";
+import { Pages } from "@/packages/ui/workspace/Pages";
 import { SelectField } from "@/packages/ui/workspace/SelectField";
 import { column, Table } from "@/packages/grid/Table";
 import {
@@ -368,26 +369,12 @@ function Profiles({ canWrite }: { canWrite: boolean }) {
                 : "-",
             }))}
           />
-          {(page > 1 || data.hasNextPage) && (
-            <nav
-              className="inboxActions"
-              aria-label={t("급여 기준 이력 페이지")}
-            >
-              <ActionButton
-                disabled={page <= 1}
-                onClick={() => navigate(() => setPage(page - 1))}
-              >
-                {t("이전")}
-              </ActionButton>
-              <span>{page}</span>
-              <ActionButton
-                disabled={!data.hasNextPage}
-                onClick={() => navigate(() => setPage(page + 1))}
-              >
-                {t("다음")}
-              </ActionButton>
-            </nav>
-          )}
+          <Pages
+            label="급여 기준 이력 페이지"
+            page={page}
+            hasNext={data.hasNextPage}
+            change={(next) => navigate(() => setPage(next))}
+          />
           {writeAllowed && (
             <EditProfile
               key={"edit/" + employeeId}

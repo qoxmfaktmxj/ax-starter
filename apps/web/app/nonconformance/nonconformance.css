@@ -1,17 +1,3 @@
-.nonconformanceFacts {
-  margin: 0;
-}
-
-.nonconformanceFacts dt {
-  font-size: 13px;
-  color: var(--color-text-muted);
-}
-
-.nonconformanceFacts dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
 /* 패널 제목과 같은 안쪽 여백에 내용을 맞춘다. */
 .nonconformanceBody {
   display: grid;

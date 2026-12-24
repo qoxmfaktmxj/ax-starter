@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use ax_auth::context;
-use ax_kernel::{ApiProblem, Config, http};
+use ax_kernel::{ApiProblem, Config};
 use axum::{
     Json,
     extract::{RawQuery, Request, State},
@@ -50,11 +50,7 @@ pub(super) async fn send(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<Json<MailRow>, ApiProblem> {
-    let headers = request.headers().clone();
-    http::assert_same_origin(&headers, &config)?;
-    http::assert_json(&headers)?;
-    let actor = context::resolve(&pool, &headers, &config).await?;
-    let body = http::read_json_or_null(request).await?;
+    let (actor, body) = context::command_body(&pool, &config, request).await?;
     service::send(&pool, &config, &actor, &body).await.map(Json)
 }
 
@@ -72,11 +68,7 @@ pub(super) async fn open(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<impl IntoResponse, ApiProblem> {
-    let headers = request.headers().clone();
-    http::assert_same_origin(&headers, &config)?;
-    http::assert_json(&headers)?;
-    let actor = context::resolve(&pool, &headers, &config).await?;
-    let body = http::read_json_or_null(request).await?;
+    let (actor, body) = context::command_body(&pool, &config, request).await?;
     let input = OpenRequest::parse(&body)?;
     let detail = service::read(&pool, &config, &actor, input).await?;
     Ok(([(header::CACHE_CONTROL, "private, no-store")], Json(detail)))

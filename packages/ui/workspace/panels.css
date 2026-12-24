@@ -90,7 +90,8 @@
   box-shadow: inset 3px 0 var(--color-action);
   background: var(--work-selection);
 }
-.inboxRows button:focus-visible {
+/* page.css의 버튼 초점과 실리는 순서가 화면마다 다르다. ul을 붙여 순서와 관계없이 이긴다. */
+ul.inboxRows button:focus-visible {
   outline-offset: -3px;
 }
 .inboxEmpty,

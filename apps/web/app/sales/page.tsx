@@ -21,18 +21,16 @@ import {
 } from "@/packages/ui/workspace/Workspace";
 import { useRemote } from "@/packages/ui/request";
 import { clientUuid } from "../clientUuid";
-import {
-  LotFields,
-  movementFields,
-  type LotOptions,
-} from "../lot-trace/LotFields";
+import { LotFields, movementFields, type LotOptions } from "../LotFields";
 import { FetchState, PageShell, useMutation } from "../PageShell";
+import { Pages } from "@/packages/ui/workspace/Pages";
 import {
   useDraftGuard,
   useSessionExpiry,
   useGuardedNavigation,
 } from "../NavigationGuard";
 import { SalesReturns } from "./Returns";
+import "@/packages/ui/workspace/forms.css";
 import "./sales.css";
 
 const url = "/api/sales";
@@ -791,23 +789,12 @@ function SalesDesk() {
               </ActionButton>
             </div>
           )}
-          {(page > 1 || data.hasNext) && (
-            <nav className="inboxActions" aria-label={t("문서 페이지")}>
-              <ActionButton
-                disabled={page <= 1}
-                onClick={() => changePage(page - 1)}
-              >
-                {t("이전")}
-              </ActionButton>
-              <span>{page}</span>
-              <ActionButton
-                disabled={!data.hasNext}
-                onClick={() => changePage(page + 1)}
-              >
-                {t("다음")}
-              </ActionButton>
-            </nav>
-          )}
+          <Pages
+            page={page}
+            hasNext={data.hasNext}
+            change={changePage}
+            label="문서 페이지"
+          />
         </>
       )}
     </>

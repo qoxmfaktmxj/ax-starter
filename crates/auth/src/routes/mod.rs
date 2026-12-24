@@ -49,6 +49,7 @@ use utoipa_axum::router::OpenApiRouter;
 use crate::{
     bearer,
     cookie::{self, Attrs, SetCookie},
+    headers::header_text,
     ip,
     rate_limit::{self, RateKey},
     session::{self, SessionRow},
@@ -144,7 +145,7 @@ pub(crate) struct Ctx {
 
 impl Ctx {
     pub fn header(&self, name: &str) -> Option<String> {
-        header_text(&self.headers, name)
+        header_text(&self.headers, name, ", ")
     }
 
     pub fn has_header(&self, name: &str) -> bool {
@@ -511,24 +512,6 @@ fn client_ip(headers: &HeaderMap, peer: Option<IpAddr>) -> Option<IpAddr> {
     ip::client_ip(&emulated)
 }
 
-/// `Headers.get`: 같은 이름은 ", "로 잇고 바이트는 latin1로 읽는다.
-pub(crate) fn header_text(headers: &HeaderMap, name: &str) -> Option<String> {
-    let mut values = headers.get_all(name).iter().peekable();
-    values.peek()?;
-    Some(
-        values
-            .map(|value| {
-                value
-                    .as_bytes()
-                    .iter()
-                    .map(|&b| char::from(b))
-                    .collect::<String>()
-            })
-            .collect::<Vec<_>>()
-            .join(", "),
-    )
-}
-
 /// `url.searchParams.forEach`로 만든 better-call query 객체.
 fn parse_query(raw: &str) -> Map<String, Value> {
     let mut query = Map::new();
@@ -553,7 +536,7 @@ static JSON_CONTENT_TYPE: LazyLock<Option<Regex>> =
 
 /// better-call `getBody`.
 fn parse_body(headers: &HeaderMap, raw: &[u8], allowed: &[&str]) -> Result<Value, Reply> {
-    let content_type = header_text(headers, "content-type").unwrap_or_default();
+    let content_type = header_text(headers, "content-type", ", ").unwrap_or_default();
     let normalized = content_type.to_lowercase();
     let base = normalized.split(';').next().unwrap_or_default().trim();
     if !allowed.iter().any(|a| base == *a || base.contains(a)) {

@@ -10,7 +10,7 @@ use std::{
 };
 
 use async_imap::{Client, Session, imap_proto::Address, types::Fetch, types::Flag};
-use ax_kernel::ApiProblem;
+use ax_kernel::{ApiProblem, time::js_iso_string};
 use axum::http::StatusCode;
 use futures_util::StreamExt;
 use mail_parser::{HeaderForm, HeaderName, MessageParser};
@@ -32,7 +32,6 @@ use super::{
     account::{self, MailAccount},
     dto::{MailDetail, MailPage, MailRow, inbox_key, is_js_space},
 };
-use crate::audit::js_date;
 
 /// imapflow `connectionTimeout`, `greetingTimeout`.
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(8);
@@ -278,7 +277,7 @@ fn row(fetch: &Fetch, validity: u32) -> MailRow {
         id: format!("{validity}:{}", fetch.uid.unwrap_or_default()),
         address,
         subject,
-        date: js_date::iso_string(date),
+        date: js_iso_string(date).unwrap_or_default(),
         unread: Some(!fetch.flags().any(|flag| flag == Flag::Seen)),
         state: None,
     }
@@ -317,6 +316,8 @@ pub(super) async fn inbox(account: &MailAccount, page: i64) -> Result<MailPage, 
             } else {
                 Vec::new()
             };
+            // 요청하지 않은 FETCH(다른 세션의 플래그 변경 등)에는 제목이 없다. 목록 행이 되지 않게 뺀다.
+            messages.retain(|fetch| fetch.uid.is_some() && fetch.envelope().is_some());
             messages.sort_by_key(|fetch| std::cmp::Reverse(fetch.message));
             let rows = if messages.is_empty() {
                 Vec::new()
@@ -510,6 +511,10 @@ mod tests {
                         other.len(),
                         wanted.len()
                     )
+                } else if command.contains("(UID ENVELOPE") {
+                    format!(
+                        "* 3 FETCH (FLAGS (\\Seen))\r\n* 4 FETCH (UID 11 FLAGS (\\Seen))\r\n* 5 FETCH (UID 12 FLAGS () INTERNALDATE \"14-Dec-2026 10:00:00 +0000\" {envelope})\r\n"
+                    )
                 } else if command.contains("STORE") {
                     "* 5 FETCH (UID 12 FLAGS (\\Seen))\r\n".to_owned()
                 } else {
@@ -524,16 +529,13 @@ mod tests {
         port
     }
 
-    /// UID FETCH 응답 중 요청한 UID의 것만 쓴다(다른 메일의 FETCH를 고르지 않는다).
-    #[tokio::test]
-    async fn open_uses_only_the_requested_uid() {
-        let port = scripted_imap().await;
+    async fn scripted_account() -> MailAccount {
         let endpoint = crate::mail::account::Endpoint {
             host: "127.0.0.1".to_owned(),
-            port,
+            port: scripted_imap().await,
             secure: false,
         };
-        let account = MailAccount {
+        MailAccount {
             address: "hr-admin@ax.example.test".to_owned(),
             user: "hr-admin@ax.example.test".to_owned(),
             pass: "test-only".to_owned(),
@@ -541,7 +543,21 @@ mod tests {
             smtp: endpoint.clone(),
             imap: endpoint,
             extra_ca: None,
-        };
+        }
+    }
+
+    /// 다른 세션이 읽음 표시를 바꾸면 목록 응답에 제목 없는 FETCH가 섞인다. 빈 행으로 보이지 않아야 한다.
+    #[tokio::test]
+    async fn inbox_ignores_unsolicited_flag_updates() {
+        let page = inbox(&scripted_account().await, 1).await.unwrap();
+        let ids: Vec<_> = page.rows.iter().map(|row| row.id.as_str()).collect();
+        assert_eq!(ids, ["77:12"]);
+    }
+
+    /// UID FETCH 응답 중 요청한 UID의 것만 쓴다(다른 메일의 FETCH를 고르지 않는다).
+    #[tokio::test]
+    async fn open_uses_only_the_requested_uid() {
+        let account = scripted_account().await;
         let detail = open(&account, "77:12").await.unwrap();
         assert_eq!(detail.row.id, "77:12");
         assert_eq!(detail.row.subject, "hello");

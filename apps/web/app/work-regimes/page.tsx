@@ -2,11 +2,12 @@
 
 import { useState, type FormEvent } from "react";
 import type { TeamAttendance } from "@/packages/contracts/attendance";
-import type {
-  WorkRegimePlanDay,
-  WorkRegimeReview,
-  WorkRegimeTotals,
-  WorkRegimeWorkspace,
+import {
+  workRegimeLabels,
+  type WorkRegimePlanDay,
+  type WorkRegimeReview,
+  type WorkRegimeTotals,
+  type WorkRegimeWorkspace,
 } from "@/packages/contracts/work-regimes";
 import { businessTimeZone } from "@/packages/core/time-zone";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
@@ -16,6 +17,7 @@ import {
   TextField,
 } from "@/packages/ui/workspace/Workspace";
 import { useRemote } from "@/packages/ui/request";
+import { Pages } from "@/packages/ui/workspace/Pages";
 import { column, Table } from "@/packages/grid/Table";
 import {
   useDraftGuard,
@@ -23,7 +25,7 @@ import {
   useGuardedNavigation,
 } from "../NavigationGuard";
 import { FetchState, PageShell, useMutation } from "../PageShell";
-import { AssignmentForm, assignmentLabels } from "./AssignmentForm";
+import { AssignmentForm } from "./AssignmentForm";
 import "@/packages/ui/workspace/forms.css";
 import "./work-regimes.css";
 
@@ -99,23 +101,12 @@ function EmployeePicker({
               ))}
             </select>
           </label>
-          {(page > 1 || roster.data.hasNext) && (
-            <nav className="inboxActions" aria-label={t("소속 사원 페이지")}>
-              <ActionButton
-                disabled={page <= 1}
-                onClick={() => setPage(page - 1)}
-              >
-                {t("이전")}
-              </ActionButton>
-              <span>{page}</span>
-              <ActionButton
-                disabled={!roster.data.hasNext}
-                onClick={() => setPage(page + 1)}
-              >
-                {t("다음")}
-              </ActionButton>
-            </nav>
-          )}
+          <Pages
+            label="소속 사원 페이지"
+            page={page}
+            hasNext={roster.data.hasNext}
+            change={setPage}
+          />
         </div>
       ) : (
         <FetchState {...roster} />
@@ -231,7 +222,7 @@ function Review({
       <section className="inboxPanel" aria-label={t("기간 정산")}>
         <h2>{t("기간 정산")}</h2>
         <p>
-          {t(assignmentLabels[review.kind])} / {review.from} ~ {review.to}
+          {t(workRegimeLabels[review.kind])} / {review.from} ~ {review.to}
         </p>
         {(review.from !== review.effectiveFrom ||
           review.to !== review.effectiveTo) && (
@@ -442,7 +433,7 @@ function Review({
         (sum, row) => sum + row.referenceMinutes,
         0,
       ) !== review.referenceMinutes && (
-        <p className="benefitHint">
+        <p>
           {t(
             "검토 기준은 각 구간의 일수로 계산해 분 미만을 버립니다. 월별 표시값의 합과 전체 기간 값에 차이가 날 수 있습니다.",
           )}
@@ -646,7 +637,7 @@ function Desk() {
                           setNotice("");
                         }}
                       >
-                        {t(assignmentLabels[assignment.kind])} /{" "}
+                        {t(workRegimeLabels[assignment.kind])} /{" "}
                         {assignment.from} ~ {assignment.to}
                       </ActionButton>
                     </li>

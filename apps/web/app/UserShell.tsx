@@ -2,7 +2,7 @@
 import type { ComponentProps } from "react";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { WorkspaceShell } from "@/packages/ui/workspace/Workspace";
-import { availableShortcuts, groupwareMenu } from "./home/navigation";
+import { availableShortcuts, groupwareMenu } from "./navigation";
 import { scopeLabel, type WorkspaceUser } from "./useWorkspaceUser";
 
 // 로그인한 사용자의 권한으로 메뉴와 조회 범위를 채운 업무 셸.

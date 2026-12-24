@@ -3,7 +3,7 @@
 import type { ManufacturingSnapshot } from "@/packages/contracts/manufacturing";
 import { Table } from "@/packages/grid/Table";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
-import { ActionButton } from "@/packages/ui/workspace/Workspace";
+import { Pages } from "@/packages/ui/workspace/Pages";
 import type { RegisterTab } from "./actions";
 import {
   amount,
@@ -234,23 +234,12 @@ export function RegisterArea({
           timestamp: dateFormat.format(new Date(row.createdAt)),
         }))}
       >
-        {(page > 1 || data.hasNext) && (
-          <div className="inboxActions manufacturingPages">
-            <ActionButton
-              disabled={page === 1}
-              onClick={() => setPage(page - 1)}
-            >
-              {t("이전")}
-            </ActionButton>
-            <span>{page}</span>
-            <ActionButton
-              disabled={!data.hasNext}
-              onClick={() => setPage(page + 1)}
-            >
-              {t("다음")}
-            </ActionButton>
-          </div>
-        )}
+        <Pages
+          page={page}
+          hasNext={data.hasNext}
+          change={setPage}
+          className="manufacturingPages"
+        />
       </Table>
     </>
   );

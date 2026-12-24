@@ -3,6 +3,7 @@
 mod maintenance;
 pub mod manufacturing;
 mod projects;
+mod scope;
 mod subcontract;
 
 use std::sync::Arc;

@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import {
   workRegimeAssignment,
+  workRegimeLabels,
   type WorkRegimeAssignment,
 } from "@/packages/contracts/work-regimes";
 import { shiftDay } from "@/packages/core/day-work";
@@ -11,13 +12,6 @@ import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
 import { useDraftGuard, useGuardedNavigation } from "../NavigationGuard";
 import { useMutation } from "../PageShell";
 
-export const assignmentLabels: Record<WorkRegimeAssignment["kind"], string> = {
-  SELECTIVE_STANDARD: "선택근로",
-  SELECTIVE_RND: "연구개발 선택근로",
-  FLEXIBLE_2_WEEK: "2주 이내 탄력근로",
-  FLEXIBLE_3_MONTH: "3개월 이내 탄력근로",
-  FLEXIBLE_6_MONTH: "3개월 초과 탄력근로",
-};
 const weekdays = ["월", "화", "수", "목", "금", "토", "일"];
 const assignmentUrl = "/api/attendance/regimes";
 type DayPlan = WorkRegimeAssignment["days"][number];
@@ -187,7 +181,7 @@ export function AssignmentForm({
                   setKind(event.target.value as WorkRegimeAssignment["kind"])
                 }
               >
-                {Object.entries(assignmentLabels).map(([key, value]) => (
+                {Object.entries(workRegimeLabels).map(([key, value]) => (
                   <option key={key} value={key}>
                     {t(value)}
                   </option>

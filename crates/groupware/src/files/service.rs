@@ -7,7 +7,6 @@ use ax_kernel::{
     audit::{self, AuditEvent, AuditOutcome},
     db::db_error,
     layers::{self, UploadField},
-    validate::pg_uuid,
 };
 use ax_org::employees::{get_employee, path_id};
 use axum::http::StatusCode;
@@ -16,7 +15,10 @@ use sqlx::PgPool;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::storage::{FsStorage, new_object_key};
+use crate::{
+    download::path_uuid,
+    storage::{FsStorage, new_object_key},
+};
 
 /// service.ts:12-13 fixture 프로필에서만 검사를 면제하는 시험 파일(`tests/fixtures/local-allowed.png`)의 sha256.
 const FIXTURE_HASH: &str = "d56519cbd3a1f830e3174bf4a0b5ce369f3ef5c389cd3e09b4b367ac5e3dd243";
@@ -75,14 +77,6 @@ pub enum ScanVerdict {
     Clean,
     Failed,
     Infected,
-}
-
-/// 경로의 첨부 id. 파일 조회에서 형식 오류가 난다.
-fn file_id(raw: &str) -> Result<Uuid, ApiProblem> {
-    pg_uuid(raw).ok_or_else(|| {
-        tracing::error!("invalid input syntax for type uuid");
-        ApiProblem::internal()
-    })
 }
 
 fn storage_error(error: &std::io::Error) -> ApiProblem {
@@ -267,7 +261,7 @@ async fn employee_file(
     actor: &Actor,
     raw_id: &str,
 ) -> Result<FileRecord, ApiProblem> {
-    let id = file_id(raw_id)?;
+    let id = path_uuid(raw_id)?;
     let file = sqlx::query_file_as!(FileRecord, "src/files/sql/file.sql", id)
         .fetch_optional(pool)
         .await

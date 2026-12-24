@@ -10,9 +10,9 @@ import {
   useLanguage,
 } from "@/packages/ui/i18n/LanguageProvider";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
-import { clientUuid } from "../clientUuid";
+import { clientUuid } from "./clientUuid";
 import { SelectField } from "@/packages/ui/workspace/SelectField";
-import "./lot-trace.css";
+import "@/packages/ui/workspace/forms.css";
 
 export type { LotOptions };
 type Requirement = {

@@ -39,6 +39,16 @@ pub fn js_iso_string(ms: i64) -> Option<String> {
     ))
 }
 
+/// 시각의 Unix 밀리초(JS `Date#getTime`).
+pub fn unix_ms(at: OffsetDateTime) -> i64 {
+    i64::try_from(at.unix_timestamp_nanos().div_euclid(1_000_000)).unwrap_or_default()
+}
+
+/// 응답에 쓰는 시각 문자열([`js_iso_string`]). 나타낼 수 없는 시각이면 500이다.
+pub fn timestamp(at: OffsetDateTime) -> Result<String, crate::ApiProblem> {
+    js_iso_string(unix_ms(at)).ok_or_else(crate::ApiProblem::internal)
+}
+
 /// 1970-01-01부터 날짜 수의 그레고리력 연월일(H. Hinnant `civil_from_days`).
 fn civil(z: i64) -> (i64, i64, i64) {
     let z = z + 719_468;

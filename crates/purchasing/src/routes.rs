@@ -44,10 +44,7 @@ pub(crate) async fn post_body(
     request: Request,
     id: Option<&str>,
 ) -> Result<(Actor, Value), ApiProblem> {
-    let headers = request.headers();
-    http::assert_same_origin(headers, config)?;
-    http::assert_json(headers)?;
-    let actor = context::resolve(pool, headers, config).await?;
+    let actor = context::command_actor(pool, config, request.headers()).await?;
     if id.is_some_and(|v| !is_uuid(v)) {
         return Err(service::not_found());
     }

@@ -15,7 +15,7 @@
 - Windows 배포 대상은 Tauri x64와 사용자 단위 NSIS 설치 프로그램이다. 기본 브라우저에서 기기를 승인하고 WebView2는 HttpOnly 세션을 받는다. WinRT가 방 제목과 보낸 사람만 표시하고 알림 활성화 시 기존 창을 해당 방으로 복원한다.
 - PWA는 같은 업무 URL과 로컬 아이콘을 사용한다. Service Worker는 공개 오프라인 안내만 캐싱한다. 업무 조회/승인/메시지 전송에는 서버 연결이 필요하다. 앱을 종료한 상태의 모바일 푸시는 별도 기능이다.
 - GPUI 앱과 비교 벤치 코드를 개발 트리에서 제거했다. 신규 기능의 성능은 업무 응답, 입력/스크롤, 메모리, 장시간 실행의 절대값으로 관리한다.
-- 일반 포털 진입점은 Caddy다. 브라우저에 제공하는 업무 화면은 React/Vite, 현재 업무 API는 Next Route Handler와 기존 서비스, 입고 장부 조회는 Axum/SQLx가 담당한다. DB/Worker와 권한 정책은 단위별로 이관한다.
+- 일반 포털 진입점은 Caddy다. 브라우저에 제공하는 업무 화면은 React/Vite, 업무 API와 Worker는 Rust(Axum/SQLx)가 담당한다. 이관은 2026-12-20에 끝났다([결정 기록](docs/adr/0003-rust-single-backend.md)).
 
 ## 다음 기능의 진행 순서
 

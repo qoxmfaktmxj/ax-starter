@@ -1,9 +1,7 @@
 use ax_kernel::{
     ApiProblem,
-    http::search_param,
-    validate::{
-        Fields, expect_object, is_uuid, js_number, js_trim, not_object, validation_problem,
-    },
+    http::uuid_param,
+    validate::{Fields, expect_object, js_number, js_trim, not_object},
 };
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -12,11 +10,7 @@ use utoipa::ToSchema;
 use crate::dto::page_number;
 
 pub(super) fn selection(raw: Option<&str>) -> Result<(Option<String>, i64), ApiProblem> {
-    let org = search_param(raw, "orgId");
-    if org.as_deref().is_some_and(|s| !is_uuid(s)) {
-        return Err(validation_problem([(vec![], "Invalid UUID".to_owned())]));
-    }
-    Ok((org, page_number(raw)?))
+    Ok((uuid_param(raw, "orgId")?, page_number(raw)?))
 }
 
 #[derive(Debug, Serialize, ToSchema)]

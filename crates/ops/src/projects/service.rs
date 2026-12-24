@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 
 use ax_kernel::{
     ApiProblem,
-    actor::{Actor, DataScope, Permission},
+    actor::{Actor, Permission},
     command,
     db::{Tx, db_error},
     time::app_today,
@@ -17,6 +17,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::dto::{Action, ProjectCommand, ProjectQuery, TaskStatus};
+use crate::scope::Access;
 
 /// service.ts:26.
 fn missing() -> ApiProblem {
@@ -40,41 +41,14 @@ fn id(value: &str) -> Result<Uuid, ApiProblem> {
     Uuid::parse_str(value).map_err(|_| missing())
 }
 
-/// service.ts:30-51 `scope`의 결과.
-struct Access {
-    all: bool,
-    org_id: Option<Uuid>,
-}
-
-impl Access {
-    /// TS `!access.all && orgId !== access.orgId`. 조직 ID는 문자열로 비교한다(대문자는 다른 조직).
-    fn foreign(&self, org_id: &str) -> bool {
-        !self.all && self.org_id.map(|id| id.to_string()).as_deref() != Some(org_id)
-    }
-}
-
-/// service.ts:30-51. `session`은 요청 시점 Actor, `current`는 재조회한 현재 계정이다.
+/// service.ts:30-51.
 fn scope(session: &Actor, current: &Actor) -> Result<Access, ApiProblem> {
-    write::require_grant(session, current, Permission::ProjectsManage)?;
-    if session.data_scope == DataScope::All && current.data_scope == DataScope::All {
-        return Ok(Access {
-            all: true,
-            org_id: current.org_id,
-        });
-    }
-    if session.data_scope == DataScope::Org
-        && current.data_scope == DataScope::Org
-        && current.org_id.is_some()
-        && session.org_id == current.org_id
-    {
-        return Ok(Access {
-            all: false,
-            org_id: current.org_id,
-        });
-    }
-    Err(ApiProblem::forbidden(
+    Access::of(
+        session,
+        current,
+        Permission::ProjectsManage,
         "프로젝트를 처리할 조직 권한이 필요합니다.",
-    ))
+    )
 }
 
 // ---------- 조회 ----------

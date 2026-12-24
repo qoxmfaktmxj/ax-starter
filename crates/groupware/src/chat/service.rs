@@ -15,7 +15,7 @@ use ax_kernel::{
     actor::{Actor, Permission},
     audit::{self, AuditEvent, AuditOutcome},
     command,
-    db::{Tx, db_error},
+    db::{Tx, db_error, finish},
     write::{self, RowLock},
 };
 use axum::http::StatusCode;
@@ -87,22 +87,6 @@ async fn begin(pool: &PgPool) -> Result<Tx, ApiProblem> {
     ax_kernel::db::begin(pool)
         .await
         .map_err(|error| db_error(&error))
-}
-
-/// 성공이면 커밋, 오류면 롤백(실패는 로그만)한다.
-async fn finish<T>(tx: Tx, result: Result<T, ApiProblem>) -> Result<T, ApiProblem> {
-    match result {
-        Ok(value) => {
-            tx.commit().await.map_err(|error| db_error(&error))?;
-            Ok(value)
-        }
-        Err(problem) => {
-            if let Err(error) = tx.rollback().await {
-                tracing::error!(%error, "rollback failed");
-            }
-            Err(problem)
-        }
-    }
 }
 
 /// TS `chatIdentity(ctx)`: 조회 경로의 계정 확인(WebSocket 연결과 heartbeat).

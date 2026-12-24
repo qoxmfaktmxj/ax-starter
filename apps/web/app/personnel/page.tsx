@@ -22,6 +22,7 @@ import {
   SearchPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
+import { postJson, requestJson } from "@/packages/ui/request";
 import { clientUuid } from "../clientUuid";
 import { AccountStatus, UserShell } from "../UserShell";
 import { leaveWorkspace } from "../leaveWorkspace";
@@ -136,15 +137,11 @@ async function overview(
     page: String(query.page),
   });
   if (query.employeeId) params.set("employeeId", query.employeeId);
-  const response = await fetch("/api/personnel?" + params, {
-    cache: "no-store",
-    signal,
-  });
-  if (!response.ok)
-    throw new Error(
-      (await response.json()).message ?? "인사기록을 조회하지 못했습니다.",
-    );
-  return response.json();
+  return requestJson<PersonnelOverview>(
+    "/api/personnel?" + params,
+    { signal },
+    () => leaveWorkspace("/login"),
+  );
 }
 
 function fieldValue(details: PersonnelDetails, name: string) {
@@ -171,12 +168,7 @@ export default function PersonnelPage() {
   const [dirty, setDirty] = useState(false);
   const focus = useRef<HTMLDivElement>(null);
   const request = useRef<{ payload: string; id: string } | null>(null);
-  const guard = useDiscardGuard(
-    dirty,
-    saving || loading,
-    focus,
-    () => void leaveWorkspace("/login"),
-  );
+  const guard = useDiscardGuard(dirty, saving || loading, focus);
   const busy = loading || saving || guard.leaving;
 
   useEffect(() => {
@@ -232,15 +224,11 @@ export default function PersonnelPage() {
     if (request.current?.payload !== payload)
       request.current = { payload, id: clientUuid() };
     try {
-      const response = await fetch("/api/personnel", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...command, requestId: request.current.id }),
-      });
-      if (!response.ok)
-        throw new Error(
-          (await response.json()).message ?? "인사기록을 저장하지 못했습니다.",
-        );
+      await postJson(
+        "/api/personnel",
+        { ...command, requestId: request.current.id },
+        guard.unauthorized,
+      );
       request.current = null;
       form?.reset();
       setDirty(false);

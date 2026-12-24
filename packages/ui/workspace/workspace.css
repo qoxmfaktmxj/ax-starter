@@ -981,6 +981,7 @@ body:has(.workspaceShell) {
 }
 .workMenuChoice select,
 .workDialogFields select,
+.workSettings select,
 :where(.workspaceShell.workspaceLedger) .workField select,
 .workField input {
   height: var(--control-regular, 36px);
@@ -990,6 +991,11 @@ body:has(.workspaceShell) {
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
+}
+.workMenuChoice select,
+.workDialogFields select,
+:where(.workspaceShell.workspaceLedger) .workField select,
+.workField input {
   min-width: 0;
 }
 .workField input[aria-invalid="true"] {
@@ -1248,15 +1254,6 @@ button[data-action]:enabled:active {
   gap: 6px;
   font-size: 14px;
   font-weight: 550;
-}
-.workSettings select {
-  height: var(--control-regular, 36px);
-  border: 1px solid var(--color-control-border);
-  border-radius: var(--radius-control);
-  padding: 6px 10px;
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
 }
 
 /* 검색과 도구 모음이 차지한 공간을 제외하고 결과 영역이 창에 맞춰 줄어든다. */

@@ -5,10 +5,9 @@ use ax_kernel::{
     actor::Actor,
     command,
     db::{Tx, db_error},
-    time::js_iso_string,
+    time::timestamp,
     version,
 };
-use ax_rules::attendance::unix_ms;
 use axum::http::StatusCode;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -179,10 +178,6 @@ async fn evidence(tx: &mut Tx, month: &str) -> Result<Snapshot, ApiProblem> {
             accounts,
         },
     })
-}
-
-fn timestamp(at: OffsetDateTime) -> Result<String, ApiProblem> {
-    js_iso_string(unix_ms(at)).ok_or_else(ApiProblem::internal)
 }
 
 pub(crate) async fn read(

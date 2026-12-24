@@ -5,7 +5,7 @@ use super::{
 };
 use ax_kernel::{
     ApiProblem,
-    http::{search_param, search_params},
+    http::{search_params, uuid_param},
     validate::{Fields, expect_object, is_uuid, nested, validation_problem},
 };
 use serde::{Deserialize, Serialize};
@@ -84,12 +84,7 @@ impl LotCommand {
 pub(super) fn workspace_query(
     query: Option<&str>,
 ) -> Result<(Option<String>, Option<String>), ApiProblem> {
-    let read = |key: &str| match search_param(query, key) {
-        Some(value) if is_uuid(&value) => Ok(Some(value)),
-        Some(_) => Err(validation_problem([(vec![], "Invalid UUID".to_owned())])),
-        None => Ok(None),
-    };
-    Ok((read("orgId")?, read("lotId")?))
+    Ok((uuid_param(query, "orgId")?, uuid_param(query, "lotId")?))
 }
 
 #[derive(Debug, Clone)]

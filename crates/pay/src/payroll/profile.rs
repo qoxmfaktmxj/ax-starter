@@ -4,11 +4,11 @@ use ax_kernel::{
     actor::Actor,
     audit::{self, AuditEvent, AuditOutcome},
     db::{Tx, db_error},
-    time::{iso_date, js_iso_string},
+    time::iso_date,
     validate::{Fields, is_iso_date},
 };
 use serde::Serialize;
-use time::{Date, OffsetDateTime};
+use time::Date;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -22,11 +22,6 @@ pub(crate) fn work_date(f: &mut Fields<'_>, key: &str) -> Option<String> {
         f.fail(key, "Invalid input");
     }
     Some(value.to_owned())
-}
-
-pub(crate) fn instant(at: OffsetDateTime) -> Result<String, ApiProblem> {
-    js_iso_string(at.unix_timestamp_nanos().div_euclid(1_000_000) as i64)
-        .ok_or_else(ApiProblem::internal)
 }
 
 pub(crate) struct Employee {

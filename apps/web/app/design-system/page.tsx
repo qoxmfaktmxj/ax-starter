@@ -12,7 +12,7 @@ import {
   EducationRequestExample,
 } from "./WorkflowExamples";
 import { signOutWorkspace } from "../leaveWorkspace";
-import { availableShortcuts, groupwareMenu } from "../home/navigation";
+import { availableShortcuts, groupwareMenu } from "../navigation";
 import {
   DataGrid,
   type GridColumn,

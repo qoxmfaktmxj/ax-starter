@@ -15,7 +15,7 @@ use utoipa_axum::{router::OpenApiRouter, routes};
 use uuid::Uuid;
 
 use super::{
-    dto::{MaintenanceCommand, selection},
+    dto::MaintenanceCommand,
     read::{self, MaintenanceWorkspace},
     service,
 };
@@ -41,7 +41,7 @@ async fn workspace(
     RawQuery(query): RawQuery,
 ) -> Result<Json<MaintenanceWorkspace>, ApiProblem> {
     let actor = context::resolve(&pool, &headers, &config).await?;
-    let org = selection(query.as_deref())?;
+    let org = http::uuid_param(query.as_deref(), "orgId")?;
     read::workspace(&pool, &actor, org.as_deref())
         .await
         .map(Json)
@@ -64,11 +64,7 @@ async fn execute(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<Json<Value>, ApiProblem> {
-    let headers = request.headers();
-    http::assert_same_origin(headers, &config)?;
-    http::assert_json(headers)?;
-    let actor = context::resolve(&pool, headers, &config).await?;
-    let body = http::read_json_or_null(request).await?;
+    let (actor, body) = context::command_body(&pool, &config, request).await?;
     service::execute(&pool, &actor, MaintenanceCommand::parse(&body)?)
         .await
         .map(Json)

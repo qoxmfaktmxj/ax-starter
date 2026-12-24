@@ -154,18 +154,8 @@ pub(super) async fn send(
     let mut tx = ax_kernel::db::begin(pool)
         .await
         .map_err(|error| db_error(&error))?;
-    let reserved = match reserve(&mut tx, actor, &account, &data).await {
-        Ok(reserved) => {
-            tx.commit().await.map_err(|error| db_error(&error))?;
-            reserved
-        }
-        Err(problem) => {
-            if let Err(error) = tx.rollback().await {
-                tracing::error!(%error, "rollback failed");
-            }
-            return Err(problem);
-        }
-    };
+    let reserved = reserve(&mut tx, actor, &account, &data).await;
+    let reserved = ax_kernel::db::finish(tx, reserved).await?;
     let record = match reserved {
         Reserved::Previous(previous) => return Ok(sent_row(previous)),
         Reserved::Fresh(record) => record,

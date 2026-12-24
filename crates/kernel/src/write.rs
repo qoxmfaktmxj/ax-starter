@@ -14,7 +14,7 @@ use crate::{
     ApiProblem,
     actor::{Actor, DataScope, Permission},
     audit::{self, AuditEvent, AuditOutcome},
-    db::{Tx, db_error},
+    db::{Tx, db_error, finish},
     lock,
 };
 
@@ -217,22 +217,10 @@ where
         .map_err(|error| db_error(&error))?;
     let current = match authorize(&mut tx, actor, policy, required).await {
         Ok(current) => current,
-        Err(problem) => {
-            rollback(tx).await;
-            return Err(problem);
-        }
+        Err(problem) => return finish(tx, Err(problem)).await,
     };
     let (tx, result) = f(tx, current).await;
-    match result {
-        Ok(value) => {
-            tx.commit().await.map_err(|error| db_error(&error))?;
-            Ok(value)
-        }
-        Err(problem) => {
-            rollback(tx).await;
-            Err(problem)
-        }
-    }
+    finish(tx, result).await
 }
 
 async fn authorize(
@@ -248,11 +236,4 @@ async fn authorize(
         require_grant(actor, &current, *permission)?;
     }
     Ok(current)
-}
-
-/// 원래 오류를 돌려주려고 롤백 실패는 로그만 남긴다(연결은 풀이 버린다).
-async fn rollback(tx: Tx) {
-    if let Err(error) = tx.rollback().await {
-        tracing::error!(%error, "rollback failed");
-    }
 }

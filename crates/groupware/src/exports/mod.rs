@@ -12,23 +12,21 @@ use std::sync::Arc;
 use ax_auth::context;
 use ax_kernel::{
     ApiProblem, Config,
-    audit::{self, AuditEvent, AuditOutcome},
+    audit::{AuditEvent, AuditOutcome},
     http,
 };
 use axum::{
     Json,
-    body::{Body, Bytes},
     extract::{FromRef, Path, Request, State},
-    http::{HeaderMap, HeaderValue, StatusCode, header},
-    response::{IntoResponse, Response},
+    http::{HeaderMap, StatusCode},
+    response::Response,
 };
 use dto::{ExportRequest, ExportRequestBody};
 use service::{Accepted, Job};
 use sqlx::PgPool;
-use tokio::io::AsyncReadExt;
 use utoipa_axum::{router::OpenApiRouter, routes};
 
-use crate::storage::FsStorage;
+use crate::download::{self, Attachment};
 
 pub(crate) fn router<S>() -> OpenApiRouter<S>
 where
@@ -56,10 +54,7 @@ async fn request_export(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<(StatusCode, Json<Accepted>), ApiProblem> {
-    let headers = request.headers();
-    http::assert_same_origin(headers, &config)?;
-    http::assert_json(headers)?;
-    let actor = context::resolve(&pool, headers, &config).await?;
+    let actor = context::command_actor(&pool, &config, request.headers()).await?;
     let body = ExportRequest::parse(&http::read_json(request).await?)?;
     let accepted = service::request(&pool, &actor, body).await?;
     Ok((StatusCode::ACCEPTED, Json(accepted)))
@@ -98,52 +93,24 @@ async fn export_content(
 ) -> Result<Response, ApiProblem> {
     let actor = context::resolve(&pool, &headers, &config).await?;
     let file = service::authorize_download(&pool, &actor, &id).await?;
-    let opened = FsStorage::new(config.file_root.clone())
-        .get(&file.object_key)
-        .await
-        .map_err(|error| {
-            tracing::error!(%error, "file storage failed");
-            ApiProblem::internal()
-        })?;
     let mut event = AuditEvent::new(&actor, "export.download", AuditOutcome::Started);
     event.subject_ids = file.subject_ids;
-    // 감사가 실패하면 `opened`가 여기서 닫힌다(TS `body.destroy()`).
-    audit::write_failure(&pool, event).await?;
-    let stream = futures_util::stream::try_unfold(opened, |mut opened| async move {
-        let mut buffer = vec![0; 64 * 1024];
-        let read = opened.read(&mut buffer).await?;
-        if read == 0 {
-            return Ok::<_, std::io::Error>(None);
-        }
-        buffer.truncate(read);
-        Ok(Some((Bytes::from(buffer), opened)))
-    });
     let extension = if file.content_type == "application/pdf" {
         "pdf"
     } else {
         "xlsx"
     };
-    let content_type =
-        HeaderValue::from_str(&file.content_type).map_err(|_| ApiProblem::internal())?;
-    let disposition = HeaderValue::from_str(&format!(
-        "attachment; filename=\"employee-list.{extension}\""
-    ))
-    .map_err(|_| ApiProblem::internal())?;
-    Ok((
-        [
-            (header::CONTENT_TYPE, content_type),
-            (header::CONTENT_LENGTH, HeaderValue::from(file.size)),
-            (header::CONTENT_DISPOSITION, disposition),
-            (
-                header::X_CONTENT_TYPE_OPTIONS,
-                HeaderValue::from_static("nosniff"),
-            ),
-            (
-                header::CACHE_CONTROL,
-                HeaderValue::from_static("private, no-store"),
-            ),
-        ],
-        Body::from_stream(stream),
+    let disposition = format!("attachment; filename=\"employee-list.{extension}\"");
+    download::respond(
+        &pool,
+        &config,
+        event,
+        Attachment {
+            object_key: &file.object_key,
+            content_type: &file.content_type,
+            size: file.size,
+            disposition: &disposition,
+        },
     )
-        .into_response())
+    .await
 }

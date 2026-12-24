@@ -6,7 +6,6 @@ use ax_auth::context;
 use ax_kernel::{
     ApiProblem, Config,
     audit::{self, AuditEvent, AuditOutcome},
-    http,
 };
 use axum::{
     Json,
@@ -54,11 +53,7 @@ pub(super) async fn change(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<Json<Value>, ApiProblem> {
-    let headers = request.headers();
-    http::assert_same_origin(headers, &config)?;
-    http::assert_json(headers)?;
-    let actor = context::resolve(&pool, headers, &config).await?;
-    let body = http::read_json_or_null(request).await?;
+    let (actor, body) = context::command_body(&pool, &config, request).await?;
     let input = match OrganizationUpdate::parse(&body) {
         Ok(input) => input,
         Err(problem) => {

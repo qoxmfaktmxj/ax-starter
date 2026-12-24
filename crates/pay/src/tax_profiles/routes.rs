@@ -6,7 +6,7 @@ use super::{
 };
 use crate::payroll::profile::PayrollProfileResult;
 use ax_auth::context;
-use ax_kernel::{ApiProblem, Config, http};
+use ax_kernel::{ApiProblem, Config};
 use axum::{
     Json,
     extract::{FromRef, RawQuery, Request, State},
@@ -53,11 +53,7 @@ async fn post(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<Json<Value>, ApiProblem> {
-    let headers = request.headers();
-    http::assert_same_origin(headers, &config)?;
-    http::assert_json(headers)?;
-    let actor = context::resolve(&pool, headers, &config).await?;
-    let raw = http::read_json_or_null(request).await?;
+    let (actor, raw) = context::command_body(&pool, &config, request).await?;
     let cmd = PayrollTaxProfileCommand::parse(&raw)?;
     service::change(&pool, &actor, cmd).await.map(Json)
 }

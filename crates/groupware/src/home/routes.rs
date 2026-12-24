@@ -8,7 +8,7 @@ use ax_auth::{
     context,
 };
 use ax_kernel::{
-    ApiProblem, Config, http,
+    ApiProblem, Config,
     validate::{Fields, expect_object},
 };
 use ax_org::organization::{self, OrganizationSelf, OverviewView};
@@ -105,11 +105,7 @@ pub(super) async fn update_mode(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<Json<ModeBody>, ApiProblem> {
-    let headers = request.headers();
-    http::assert_same_origin(headers, &config)?;
-    http::assert_json(headers)?;
-    let actor = context::resolve(&pool, headers, &config).await?;
-    let body = http::read_json_or_null(request).await?;
+    let (actor, body) = context::command_body(&pool, &config, request).await?;
     let mode = accounts::set_home_mode(&pool, &actor, parse_mode(&body)?).await?;
     Ok(Json(ModeBody { mode }))
 }

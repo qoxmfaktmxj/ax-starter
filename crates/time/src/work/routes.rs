@@ -62,11 +62,7 @@ async fn post(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<Json<WorkResult>, ApiProblem> {
-    let headers = request.headers();
-    http::assert_same_origin(headers, &config)?;
-    http::assert_json(headers)?;
-    let actor = context::resolve(&pool, headers, &config).await?;
-    let body = http::read_json_or_null(request).await?;
+    let (actor, body) = context::command_body(&pool, &config, request).await?;
     let cmd = WorkCommand::parse(&body)?;
     change::change(&pool, &actor, cmd).await?;
     Ok(Json(WorkResult { ok: true }))

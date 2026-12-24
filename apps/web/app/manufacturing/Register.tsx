@@ -5,7 +5,7 @@ import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { CheckboxField } from "@/packages/ui/workspace/CheckboxField";
 import { SelectField } from "@/packages/ui/workspace/SelectField";
 import { ActionButton, TextField } from "@/packages/ui/workspace/Workspace";
-import { LotFields, movementFields } from "../lot-trace/LotFields";
+import { LotFields } from "../LotFields";
 import { FetchState } from "../PageShell";
 import { labels, type Action } from "./actions";
 import { InventoryFields } from "./InventoryFields";
@@ -24,7 +24,7 @@ export function Register({
   onSaved: () => void;
 }) {
   const { t } = useLanguage();
-  const form = useRegister({ action, data, onSaved, movementFields });
+  const form = useRegister({ action, data, onSaved });
   const {
     mutation,
     submit,

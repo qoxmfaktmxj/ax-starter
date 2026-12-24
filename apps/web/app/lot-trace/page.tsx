@@ -23,8 +23,9 @@ import {
   useGuardedNavigation,
 } from "../NavigationGuard";
 import { FetchState, PageShell, useMutation } from "../PageShell";
-import { lotQuantity } from "./LotFields";
+import { lotQuantity } from "../LotFields";
 import "@/packages/ui/workspace/forms.css";
+import "./lot-trace.css";
 
 const api = "/api/manufacturing/lots";
 type Master = { id: string; code: string; name: string };

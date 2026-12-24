@@ -1,18 +1,18 @@
 "use client";
 import { Link } from "react-router-dom";
-import { useLanguage } from "../../../../packages/ui/i18n/LanguageProvider";
+import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 
 import { useRef, useState } from "react";
-import type { EducationDraftSummary } from "../../../../packages/contracts/education-requests";
-import type { HomeMode } from "../../../../packages/contracts/home";
-import type { OrganizationOverview } from "../../../../packages/contracts/organization";
-import type { DataScope, Permission } from "../../../../packages/core/authz";
+import type { EducationDraftSummary } from "@/packages/contracts/education-requests";
+import type { HomeMode } from "@/packages/contracts/home";
+import type { OrganizationOverview } from "@/packages/contracts/organization";
+import type { DataScope, Permission } from "@/packages/core/authz";
 import {
   ActionButton,
   WorkspaceShell,
-} from "../../../../packages/ui/workspace/Workspace";
-import { WorkspaceIcon } from "../../../../packages/ui/workspace/WorkspaceIcon";
-import { availableShortcuts, groupwareMenu } from "./navigation";
+} from "@/packages/ui/workspace/Workspace";
+import { WorkspaceIcon } from "@/packages/ui/workspace/WorkspaceIcon";
+import { availableShortcuts, groupwareMenu } from "../navigation";
 import { signOutWorkspace } from "../leaveWorkspace";
 import { scopeLabel } from "../useWorkspaceUser";
 import { HomeInbox } from "./HomeInbox";

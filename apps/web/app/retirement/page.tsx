@@ -12,8 +12,9 @@ import {
   SearchPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
+import { postJson, requestJson } from "@/packages/ui/request";
 import { clientUuid } from "../clientUuid";
-import { canSeeSeverance } from "../home/navigation";
+import { canSeeSeverance } from "../navigation";
 import { AccountStatus, UserShell } from "../UserShell";
 import { leaveWorkspace } from "../leaveWorkspace";
 import { useDiscardGuard } from "../useDiscardGuard";
@@ -41,15 +42,11 @@ async function overview(
     page: String(query.page),
   });
   if (query.caseId) params.set("caseId", query.caseId);
-  const response = await fetch("/api/retirement?" + params, {
-    cache: "no-store",
-    signal,
-  });
-  if (!response.ok)
-    throw new Error(
-      (await response.json()).message ?? "퇴직 내역을 조회하지 못했습니다.",
-    );
-  return response.json();
+  return requestJson<RetirementOverview>(
+    "/api/retirement?" + params,
+    { signal },
+    () => leaveWorkspace("/login"),
+  );
 }
 
 export default function RetirementPage() {
@@ -71,12 +68,7 @@ export default function RetirementPage() {
   );
   const lastRequest = useRef<{ payload: string; id: string } | null>(null);
   const returnFocus = useRef<HTMLDivElement>(null);
-  const guard = useDiscardGuard(
-    dirty,
-    saving || loading,
-    returnFocus,
-    () => void leaveWorkspace("/login"),
-  );
+  const guard = useDiscardGuard(dirty, saving || loading, returnFocus);
   const selected = data?.selected;
   const busy = loading || saving || guard.leaving;
 
@@ -133,16 +125,11 @@ export default function RetirementPage() {
     if (lastRequest.current?.payload !== payload)
       lastRequest.current = { payload, id: clientUuid() };
     try {
-      const response = await fetch("/api/retirement", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...command, requestId: lastRequest.current.id }),
-      });
-      if (!response.ok)
-        throw new Error(
-          (await response.json()).message ?? "퇴직 내역을 저장하지 못했습니다.",
-        );
-      const result = (await response.json()) as { id: string };
+      const result = await postJson<{ id: string }>(
+        "/api/retirement",
+        { ...command, requestId: lastRequest.current.id },
+        guard.unauthorized,
+      );
       lastRequest.current = null;
       if (form) {
         form.reset();

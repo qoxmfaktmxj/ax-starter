@@ -8,22 +8,12 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 use axum::http::HeaderMap;
 
+use crate::headers::header_text;
+
 /// 요청의 클라이언트 IP. IPv4 매핑 주소는 IPv4로, IPv6는 /64 네트워크 주소로 줄인다
 /// (Better Auth `normalizeIP`, 기본 `ipv6Subnet` 64).
 pub fn client_ip(headers: &HeaderMap) -> Option<IpAddr> {
-    let mut values = headers.get_all("x-forwarded-for").iter().peekable();
-    values.peek()?;
-    // Headers.get처럼 같은 이름의 값은 ", "로 잇는다. Node처럼 바이트를 latin1로 읽는다.
-    let joined = values
-        .map(|value| {
-            value
-                .as_bytes()
-                .iter()
-                .map(|&b| char::from(b))
-                .collect::<String>()
-        })
-        .collect::<Vec<_>>()
-        .join(", ");
+    let joined = header_text(headers, "x-forwarded-for", ", ")?;
     let mut forwarded = joined.split(',').map(str::trim).filter(|ip| !ip.is_empty());
     let (Some(text), None) = (forwarded.next(), forwarded.next()) else {
         return None;

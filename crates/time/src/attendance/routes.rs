@@ -50,11 +50,7 @@ pub(super) async fn punch(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<Json<Punch>, ApiProblem> {
-    let headers = request.headers();
-    http::assert_same_origin(headers, &config)?;
-    http::assert_json(headers)?;
-    let actor = context::resolve(&pool, headers, &config).await?;
-    let body = http::read_json_or_null(request).await?;
+    let (actor, body) = context::command_body(&pool, &config, request).await?;
     let input = PunchCommand::parse(&body)?;
     punch::record(&pool, &actor, input).await.map(Json)
 }

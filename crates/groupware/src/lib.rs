@@ -2,6 +2,7 @@
 
 mod audit;
 pub mod chat;
+mod download;
 mod exports;
 pub mod files;
 mod home;

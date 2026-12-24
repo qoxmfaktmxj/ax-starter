@@ -6,6 +6,7 @@ import { ActionButton, GridPanel } from "@/packages/ui/workspace/Workspace";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 import { useRemote } from "@/packages/ui/request";
 import { PageShell, FetchState, useMutation } from "../PageShell";
+import { Pages } from "@/packages/ui/workspace/Pages";
 import {
   useDraftGuard,
   useSessionExpiry,
@@ -61,7 +62,7 @@ function Assets() {
     ),
     mut = useMutation(),
     navigate = useGuardedNavigation();
-  useDraftGuard({ dirty, busy: mut.busy, uncertain: dirty && mut.busy });
+  useDraftGuard({ dirty, busy: mut.busy });
   function change(next: typeof tab) {
     if (next === tab) return;
     navigate(() => {
@@ -184,23 +185,11 @@ function Assets() {
             ) : (
               <p className="workEmpty">{t("등록된 고정자산이 없습니다.")}</p>
             )}
-            {(page > 1 || data.hasNext) && (
-              <div className="inboxActions">
-                <ActionButton
-                  disabled={page <= 1}
-                  onClick={() => navigate(() => setPage(page - 1))}
-                >
-                  {t("이전")}
-                </ActionButton>
-                <span>{page}</span>
-                <ActionButton
-                  disabled={!data.hasNext}
-                  onClick={() => navigate(() => setPage(page + 1))}
-                >
-                  {t("다음")}
-                </ActionButton>
-              </div>
-            )}
+            <Pages
+              page={page}
+              hasNext={data.hasNext}
+              change={(next) => navigate(() => setPage(next))}
+            />
           </GridPanel>
           {asset && (
             <GridPanel title="감가상각 이력">

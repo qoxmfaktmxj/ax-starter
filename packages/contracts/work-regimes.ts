@@ -23,6 +23,13 @@ export const workRegimeKinds = [
 ] as const;
 export const workRegimeKind = z.enum(workRegimeKinds);
 export type WorkRegimeKind = (typeof workRegimeKinds)[number];
+export const workRegimeLabels: Record<WorkRegimeKind, string> = {
+  SELECTIVE_STANDARD: "선택근로",
+  SELECTIVE_RND: "연구개발 선택근로",
+  FLEXIBLE_2_WEEK: "2주 이내 탄력근로",
+  FLEXIBLE_3_MONTH: "3개월 이내 탄력근로",
+  FLEXIBLE_6_MONTH: "3개월 초과 탄력근로",
+};
 
 export const workRegimePlanDay = z.strictObject({
   date: workDate,

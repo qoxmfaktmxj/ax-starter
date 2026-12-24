@@ -18,6 +18,7 @@ import {
   useGuardedNavigation,
 } from "../NavigationGuard";
 import { FetchState, PageShell, useMutation } from "../PageShell";
+import { Pages } from "@/packages/ui/workspace/Pages";
 import "@/packages/ui/workspace/forms.css";
 import "./valuation.css";
 
@@ -444,22 +445,13 @@ function Valuation() {
       {data.orgId && (
         <>
           <Reports data={data} />
-          {data.active && (page > 1 || data.hasNext) && (
-            <nav className="inboxActions" aria-label={t("평가 이력 페이지")}>
-              <ActionButton
-                disabled={page <= 1}
-                onClick={() => setPage(page - 1)}
-              >
-                {t("이전")}
-              </ActionButton>
-              <span>{page}</span>
-              <ActionButton
-                disabled={!data.hasNext}
-                onClick={() => setPage(page + 1)}
-              >
-                {t("다음")}
-              </ActionButton>
-            </nav>
+          {data.active && (
+            <Pages
+              page={page}
+              hasNext={data.hasNext}
+              change={setPage}
+              label="평가 이력 페이지"
+            />
           )}
           {!data.active && data.canOpen && (
             <Opening

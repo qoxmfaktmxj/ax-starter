@@ -7,7 +7,11 @@ import { ActionButton } from "@/packages/ui/workspace/Workspace";
 import { UserShell } from "./UserShell";
 import { useWorkspaceUser } from "./useWorkspaceUser";
 import { leaveWorkspace, signOutWorkspace } from "./leaveWorkspace";
-import { NavigationGuard, useSessionExpiry } from "./NavigationGuard";
+import {
+  NavigationGuard,
+  useDraftGuard,
+  useSessionExpiry,
+} from "./NavigationGuard";
 import { clientUuid } from "./clientUuid";
 import { postJson } from "@/packages/ui/request";
 import "@/packages/ui/workspace/panels.css";
@@ -119,4 +123,17 @@ export function useMutation() {
     return result;
   }
   return { run, send, busy, error, setError };
+}
+/** 저장하지 않은 폼 값. 이동 전 확인과 세션 만료 때 복사할 내용으로 쓴다. */
+export function useDraft() {
+  const mutation = useMutation();
+  const [draft, setDraft] = useState("");
+  useDraftGuard({
+    dirty: Boolean(draft),
+    busy: mutation.busy,
+    recovery: draft,
+  });
+  const capture = (form: HTMLFormElement) =>
+    setDraft(JSON.stringify(Object.fromEntries(new FormData(form))));
+  return { mutation, capture, clear: () => setDraft("") };
 }

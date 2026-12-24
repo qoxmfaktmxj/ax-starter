@@ -293,7 +293,7 @@ fn material(f: &mut Fields<'_>, _: &Map<String, Value>) -> Option<Material> {
     })
 }
 
-fn reading(f: &mut Fields<'_>, _: &Map<String, Value>) -> Option<InspectionReading> {
+pub(super) fn reading(f: &mut Fields<'_>, _: &Map<String, Value>) -> Option<InspectionReading> {
     let code = f.trimmed("code", 1, 40);
     let value = f.trimmed("value", 1, 30);
     let note = f.trimmed("note", 0, 500);

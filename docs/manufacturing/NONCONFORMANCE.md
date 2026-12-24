@@ -1,10 +1,10 @@
 # MES 부적합 격리와 재작업
 
-부적합 판정을 받은 생산 실적의 일부 또는 전체 수량을 격리 창고로 옮기고 재작업, 폐기, 특채 사용 중 하나로 처리한다. 화면은 ERP 메뉴의 [부적합 관리](../../apps/web/app/nonconformance/page.tsx), 서버 규칙은 [부적합 서비스](../../packages/server/manufacturing/nonconformance.ts)에 있다. 계약은 [nonconformance.ts](../../packages/contracts/nonconformance.ts)다.
+부적합 판정을 받은 생산 실적의 일부 또는 전체 수량을 격리 창고로 옮기고 재작업, 폐기, 특채 사용 중 하나로 처리한다. 화면은 ERP 메뉴의 [부적합 관리](../../apps/web/app/nonconformance/page.tsx), 서버 규칙은 [부적합 서비스](../../crates/ops/src/manufacturing/nonconformance.rs)에 있다. 계약은 [nonconformance.ts](../../packages/contracts/nonconformance.ts)다.
 
 ## 격리
 
-- 기준정보에서 창고를 등록할 때 `부적합 격리 창고`를 선택한다. 격리 창고는 일반 입출고/이동, 작업지시와 생산계획의 창고, 판매 납품과 외주 지급의 창고로 선택할 수 없다. 서버의 공통 창고 검사(`requireWarehouses`)가 거절하므로 가용 재고, BOM 부족량 계산, 납품 로트 선택에서 자동으로 빠진다.
+- 기준정보에서 창고를 등록할 때 `부적합 격리 창고`를 선택한다. 격리 창고는 일반 입출고/이동, 작업지시와 생산계획의 창고, 판매 납품과 외주 지급의 창고로 선택할 수 없다. 서버의 공통 창고 검사(`require_warehouses`)가 거절하므로 가용 재고, BOM 부족량 계산, 납품 로트 선택에서 자동으로 빠진다.
 - 부적합 등록은 부적합 판정을 받은 생산 검사, 현재 보관 창고, 격리 창고, 수량, 사유를 받는다. 로트 추적 품목은 해당 생산 실적의 완제품 로트를 지정한다. 같은 검사(로트)의 누적 격리 수량은 생산 수량을 넘을 수 없다.
 - 격리는 `QUARANTINE` 재고 전표로 기록한다. 같은 조직 안의 창고 이동이므로 재고자산 총액과 로트는 바뀌지 않고 전표도 만들지 않는다. 평가 조직에서는 원 창고의 이동평균 단가로 격리 창고에 금액이 옮겨진다.
 
@@ -28,7 +28,7 @@
 
 ## 수치 예
 
-통합 검사 `tests/integration/manufacturing-nonconformance.test.ts`의 평가 조직 사례다.
+[API 시험](../../tests/api/nonconformance.test.ts)의 평가 조직 사례다.
 
 1. 소재 10개를 개당 100원, 보조자재 5개를 개당 30원에 입고하고 완제품 10개(로트 L1)를 생산한다. 완제품 창고 10개/1,000원.
 2. 외관 부적합 판정 후 3개를 격리한다. 완제품 창고 7개/700원, 격리 창고 3개/300원. 전표 없음.

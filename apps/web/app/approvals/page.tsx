@@ -1,10 +1,8 @@
 "use client";
-import {
-  formatMessage,
-  useLanguage,
-} from "@/packages/ui/i18n/LanguageProvider";
+import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
 
 import { useEffect, useRef, useState } from "react";
+import { Pages } from "@/packages/ui/workspace/Pages";
 import { ActionButton } from "@/packages/ui/workspace/Workspace";
 import {
   statusNames,
@@ -346,43 +344,23 @@ export default function ApprovalsPage() {
                       ))}
                     </ul>
                   )}
-                  {(page > 1 || list.data.hasNext) && (
-                    <div className="inboxActions inboxEmpty">
-                      <ActionButton
-                        disabled={busy || page === 1}
-                        onClick={() =>
-                          guard.request(() => {
-                            select("");
-                            setPage(page - 1);
-                            requestAnimationFrame(() =>
-                              document
-                                .getElementById("approval-list-title")
-                                ?.focus(),
-                            );
-                          })
-                        }
-                      >
-                        {t("이전")}
-                      </ActionButton>
-                      <span>{formatMessage(t("{0}쪽"), [page])}</span>
-                      <ActionButton
-                        disabled={busy || !list.data.hasNext}
-                        onClick={() =>
-                          guard.request(() => {
-                            select("");
-                            setPage(page + 1);
-                            requestAnimationFrame(() =>
-                              document
-                                .getElementById("approval-list-title")
-                                ?.focus(),
-                            );
-                          })
-                        }
-                      >
-                        {t("다음")}
-                      </ActionButton>
-                    </div>
-                  )}
+                  <Pages
+                    className="inboxEmpty"
+                    page={page}
+                    hasNext={list.data.hasNext}
+                    busy={busy}
+                    change={(next) =>
+                      guard.request(() => {
+                        select("");
+                        setPage(next);
+                        requestAnimationFrame(() =>
+                          document
+                            .getElementById("approval-list-title")
+                            ?.focus(),
+                        );
+                      })
+                    }
+                  />
                 </>
               )}
             </section>

@@ -55,6 +55,16 @@ fn js_iso_string_matches_date_to_iso_string() {
 }
 
 #[test]
+fn timestamp_is_utc_with_truncated_milliseconds() {
+    use ax_kernel::time::timestamp;
+    use time::macros::datetime;
+    let at = datetime!(2027-01-31 23:59:58.123456 +09:00);
+    assert_eq!(timestamp(at).unwrap(), "2027-01-31T14:59:58.123Z");
+    let whole = datetime!(2027-02-01 00:00:00 UTC);
+    assert_eq!(timestamp(whole).unwrap(), "2027-02-01T00:00:00.000Z");
+}
+
+#[test]
 fn iso_date_is_four_digit_year_date_text() {
     use ax_kernel::time::iso_date;
     assert_eq!(iso_date(date!(2026 - 02 - 03)), "2026-02-03");

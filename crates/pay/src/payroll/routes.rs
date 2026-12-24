@@ -4,7 +4,7 @@ use super::{
     withholding::{self, WithholdingQuery, WithholdingQuote},
 };
 use ax_auth::context;
-use ax_kernel::{ApiProblem, Config, actor::Actor, http};
+use ax_kernel::{ApiProblem, Config};
 use ax_rules::social_insurance::{SocialInsuranceEstimate, SocialInsuranceEstimateInput};
 use axum::{
     Json,
@@ -48,18 +48,6 @@ async fn schedules(
         .map(Json)
 }
 
-pub(super) async fn post_body(
-    pool: &PgPool,
-    config: &Config,
-    request: Request,
-) -> Result<(Actor, Value), ApiProblem> {
-    let headers = request.headers();
-    http::assert_same_origin(headers, config)?;
-    http::assert_json(headers)?;
-    let actor = context::resolve(pool, headers, config).await?;
-    Ok((actor, http::read_json_or_null(request).await?))
-}
-
 #[derive(serde::Serialize, ToSchema)]
 struct PayScheduleResult {
     id: uuid::Uuid,
@@ -76,7 +64,7 @@ async fn change_schedule(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<Json<Value>, ApiProblem> {
-    let (actor, body) = post_body(&pool, &config, request).await?;
+    let (actor, body) = context::command_body(&pool, &config, request).await?;
     pay_schedule::change(&pool, &actor, &body).await.map(Json)
 }
 
@@ -90,7 +78,7 @@ async fn withholding_quote(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<Json<WithholdingQuote>, ApiProblem> {
-    let (actor, body) = post_body(&pool, &config, request).await?;
+    let (actor, body) = context::command_body(&pool, &config, request).await?;
     withholding::read(&pool, &actor, &body).await.map(Json)
 }
 
@@ -104,7 +92,7 @@ async fn estimate_insurance(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<Json<SocialInsuranceEstimate>, ApiProblem> {
-    let (actor, body) = post_body(&pool, &config, request).await?;
+    let (actor, body) = context::command_body(&pool, &config, request).await?;
     insurance_estimate::read(&pool, &actor, &body)
         .await
         .map(Json)

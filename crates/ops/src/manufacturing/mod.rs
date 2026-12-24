@@ -36,10 +36,8 @@ pub use stock::{
     post_subcontract_stock, require_warehouses,
 };
 
-use ax_kernel::{ApiProblem, time::js_iso_string};
-use ax_rules::attendance::unix_ms;
+use ax_kernel::{ApiProblem, time::timestamp};
 use axum::http::StatusCode;
-use time::OffsetDateTime;
 
 fn forbidden() -> ApiProblem {
     ApiProblem::forbidden("이 조직의 제조 업무를 이용할 수 없습니다.")
@@ -53,7 +51,4 @@ fn invalid(message: &str) -> ApiProblem {
 }
 fn conflict(message: &str) -> ApiProblem {
     ApiProblem::conflict(message, "MANUFACTURING_CONFLICT")
-}
-fn timestamp(value: OffsetDateTime) -> Result<String, ApiProblem> {
-    js_iso_string(unix_ms(value)).ok_or_else(ApiProblem::internal)
 }

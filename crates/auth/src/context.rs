@@ -3,10 +3,14 @@
 use ax_kernel::{
     ApiProblem, Config,
     actor::{Actor, DataScope},
-    layers,
+    http, layers,
 };
-use axum::http::{HeaderMap, StatusCode, header};
+use axum::{
+    extract::Request,
+    http::{HeaderMap, StatusCode, header},
+};
 use serde::Serialize;
+use serde_json::Value;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -34,6 +38,27 @@ pub async fn resolve(
             problem.correlation_id = correlation_id;
             problem
         })
+}
+
+/// JSON 쓰기 요청의 공통 확인. 출처(403), JSON 형식(422), 세션과 업무 계정(401/403) 순서다.
+pub async fn command_actor(
+    pool: &PgPool,
+    cfg: &Config,
+    headers: &HeaderMap,
+) -> Result<Actor, ApiProblem> {
+    http::assert_same_origin(headers, cfg)?;
+    http::assert_json(headers)?;
+    resolve(pool, headers, cfg).await
+}
+
+/// [`command_actor`]로 확인한 뒤 본문을 읽는다. JSON이 아닌 본문은 null이고 업무 검사가 422로 거절한다.
+pub async fn command_body(
+    pool: &PgPool,
+    cfg: &Config,
+    request: Request,
+) -> Result<(Actor, Value), ApiProblem> {
+    let actor = command_actor(pool, cfg, request.headers()).await?;
+    Ok((actor, http::read_json_or_null(request).await?))
 }
 
 /// 공통 계층이 넣은 `x-request-id`. 계층 밖에서 부르면 새 값을 만든다.

@@ -522,18 +522,15 @@ export function DataGrid<TRow extends { id: string }>(
     );
   }
 
+  function clipboardRange(event: ClipboardEvent<HTMLDivElement>) {
+    const target = event.target as HTMLElement;
+    if (target.closest("input,textarea,select,[contenteditable=true]"))
+      return null;
+    return target.closest(".ag-cell") ? selection.current : null;
+  }
+
   function onCopy(event: ClipboardEvent<HTMLDivElement>) {
-    if (
-      (event.target as HTMLElement).closest(
-        "input,textarea,select,[contenteditable=true]",
-      )
-    )
-      return;
-    if (
-      !(event.target as HTMLElement).closest(".ag-cell") ||
-      !selection.current
-    )
-      return;
+    if (!clipboardRange(event)) return;
     try {
       const text = serializeGridClipboard(selectedTable());
       event.preventDefault();
@@ -549,23 +546,14 @@ export function DataGrid<TRow extends { id: string }>(
   }
 
   function onPaste(event: ClipboardEvent<HTMLDivElement>) {
-    if (
-      (event.target as HTMLElement).closest(
-        "input,textarea,select,[contenteditable=true]",
-      )
-    )
-      return;
-    if (
-      !(event.target as HTMLElement).closest(".ag-cell") ||
-      !selection.current
-    )
-      return;
+    const range = clipboardRange(event);
+    if (!range) return;
     event.preventDefault();
     try {
       const table = parseGridClipboard(
         event.clipboardData.getData("text/plain"),
       );
-      const { top, bottom, left, right } = rangeBounds(selection.current);
+      const { top, bottom, left, right } = rangeBounds(range);
       const height = bottom - top + 1;
       const width = right - left + 1;
       const scalar = table.length === 1 && table[0].length === 1;

@@ -28,7 +28,7 @@ Windows 알림 명령은 빌드에 지정한 포털 출처와 main 창에만 허
 
 ## 요청 경로
 
-1. 화면이 생성된 OpenAPI 타입 클라이언트나 `fetch`로 `/api/*`를 호출한다.
+1. 화면이 `packages/ui/request`의 공통 요청 함수나 생성된 OpenAPI 타입 클라이언트로 `/api/*`를 호출한다.
 2. Caddy가 `/api/internal/*`을 404로 막고 나머지 `/api/*`를 `ax-server`(api:8081)로 보낸다. 경로 기준표는 `tests/api/route-baseline.json`이고 `pnpm api:check`가 누락을 검사한다.
 3. `ax-auth`가 서명 쿠키 또는 기기 Bearer로 세션을 확인한다. `ax-kernel`이 현재 계정 상태, 권한, 행 범위, 필드 권한을 DB에서 다시 판정한다.
 4. 쓰기는 요청 ID 멱등성, rowVersion 충돌 검사, 업무 행 변경, 성공 감사를 한 트랜잭션에서 확정한다.

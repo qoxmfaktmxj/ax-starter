@@ -26,9 +26,9 @@ import {
   useSessionExpiry,
   useGuardedNavigation,
 } from "../NavigationGuard";
-import { FetchState, PageShell, useMutation } from "../PageShell";
+import { FetchState, PageShell, useDraft, useMutation } from "../PageShell";
+import { Pages } from "@/packages/ui/workspace/Pages";
 import "@/packages/ui/workspace/forms.css";
-import "../lot-trace/lot-trace.css";
 import "./purchase-rfqs.css";
 
 const endpoint = "/api/purchase-rfqs";
@@ -51,19 +51,6 @@ const quoteColumns = [
   column("validUntil", "유효기한"),
   column("mark", "비교 결과"),
 ];
-
-function useDraft() {
-  const mutation = useMutation();
-  const [draft, setDraft] = useState("");
-  useDraftGuard({
-    dirty: Boolean(draft),
-    busy: mutation.busy,
-    recovery: draft,
-  });
-  const capture = (form: HTMLFormElement) =>
-    setDraft(JSON.stringify(Object.fromEntries(new FormData(form))));
-  return { mutation, capture, clear: () => setDraft("") };
-}
 
 function Feedback({ mutation }: { mutation: ReturnType<typeof useMutation> }) {
   const { t } = useLanguage();
@@ -181,7 +168,6 @@ function QuoteForm({
         })),
       });
       clear();
-      event.currentTarget?.reset();
       saved("공급사 견적을 저장했습니다.");
     });
   }
@@ -532,33 +518,16 @@ function Content() {
               {t("등록된 견적 요청이 없습니다.")}
             </p>
           )}
-          {(page > 1 || data.hasNext) && (
-            <div className="inboxActions">
-              <ActionButton
-                disabled={page <= 1}
-                onClick={() =>
-                  navigate(() => {
-                    setPage(page - 1);
-                    setSelectedId("");
-                  })
-                }
-              >
-                {t("이전")}
-              </ActionButton>
-              <span>{formatMessage(t("{0}쪽"), [page])}</span>
-              <ActionButton
-                disabled={!data.hasNext}
-                onClick={() =>
-                  navigate(() => {
-                    setPage(page + 1);
-                    setSelectedId("");
-                  })
-                }
-              >
-                {t("다음")}
-              </ActionButton>
-            </div>
-          )}
+          <Pages
+            page={page}
+            hasNext={data.hasNext}
+            change={(next) =>
+              navigate(() => {
+                setPage(next);
+                setSelectedId("");
+              })
+            }
+          />
         </GridPanel>
         <GridPanel title="견적 요청 등록">
           <CreateForm

@@ -4,12 +4,9 @@ use std::collections::{BTreeMap, btree_map::Entry};
 use ax_kernel::{
     ApiProblem,
     db::{Tx, db_error},
-    time::js_iso_string,
+    time::timestamp,
 };
-use ax_rules::{
-    attendance::{parse_date, unix_ms},
-    leave_accrual::Window,
-};
+use ax_rules::{attendance::parse_date, leave_accrual::Window};
 use serde::{Deserialize, Serialize};
 use time::Date;
 use utoipa::ToSchema;
@@ -118,7 +115,7 @@ pub(super) async fn manual_credits(
             policy_id: row.policy_id,
             policy_year: row.year,
             policy_code: row.code,
-            granted_at: js_iso_string(unix_ms(row.granted_at)).ok_or_else(ApiProblem::internal)?,
+            granted_at: timestamp(row.granted_at)?,
             unmatched_minutes,
             legacy_available: unmatched_minutes - historical - legacy_pending,
             legacy_pending,

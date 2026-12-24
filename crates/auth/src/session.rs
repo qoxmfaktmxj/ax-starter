@@ -14,6 +14,7 @@ use time::{Duration, OffsetDateTime};
 use crate::{
     bearer,
     cookie::{self, Attrs, SetCookie},
+    headers::header_text,
     ip,
 };
 
@@ -285,20 +286,9 @@ pub(crate) fn db_error(error: &sqlx::Error) -> ApiProblem {
     ApiProblem::internal()
 }
 
-/// 같은 이름의 Cookie 헤더는 Node처럼 "; "로 잇고 바이트를 latin1로 읽는다.
+/// 같은 이름의 Cookie 헤더는 Node처럼 "; "로 잇는다. 없으면 빈 문자열이다.
 pub(crate) fn cookie_header(headers: &HeaderMap) -> String {
-    headers
-        .get_all(header::COOKIE)
-        .iter()
-        .map(|value| {
-            value
-                .as_bytes()
-                .iter()
-                .map(|&b| char::from(b))
-                .collect::<String>()
-        })
-        .collect::<Vec<_>>()
-        .join("; ")
+    header_text(headers, header::COOKIE, "; ").unwrap_or_default()
 }
 
 /// Better Auth `createCookieGetter`: baseURL이 https면 `__Secure-` 접두사와 Secure를 쓴다.

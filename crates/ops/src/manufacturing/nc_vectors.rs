@@ -1,8 +1,8 @@
 //! 부적합 계약을 TS와 대조한다. 해시 입력은 `scripts/command-vectors.mjs`, 검증 오류는
 //! `scripts/nonconformance-zod-vectors.ts`가 채집한다.
 #![allow(clippy::unwrap_used)]
-use super::nc_dto::{NonconformanceCommand, org_query};
-use ax_kernel::{ApiProblem, command};
+use super::nc_dto::NonconformanceCommand;
+use ax_kernel::{ApiProblem, command, http::uuid_param};
 use serde_json::Value;
 
 #[test]
@@ -67,7 +67,7 @@ fn nonconformance_validation_matches_zod() {
     }
     for case in fixture["queries"].as_array().unwrap() {
         let query = case["query"].as_str().filter(|s| !s.is_empty());
-        let r = org_query(query).map(|_| None);
+        let r = uuid_param(query, "orgId").map(|_| None);
         failures.extend(compare(&case["query"], case, r));
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));

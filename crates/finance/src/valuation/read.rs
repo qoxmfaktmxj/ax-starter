@@ -2,9 +2,8 @@ use ax_kernel::{
     ApiProblem,
     actor::Actor,
     db::{Tx, db_error},
-    time::{app_today, js_iso_string},
+    time::{app_today, timestamp},
 };
-use ax_rules::attendance::unix_ms;
 use serde::Serialize;
 use sqlx::PgPool;
 use utoipa::ToSchema;
@@ -213,7 +212,7 @@ async fn movements(
             amount: r.amount,
             reference: r.reference,
             input_unit_cost: r.input_unit_cost,
-            created_at: js_iso_string(unix_ms(r.created_at)).ok_or_else(ApiProblem::internal)?,
+            created_at: timestamp(r.created_at)?,
             journal_id: r.journal_id,
         });
     }
@@ -265,8 +264,7 @@ pub(super) async fn read(
     if let Some(org) = org_id {
         if let Some(settings) = valuation_settings(&mut tx, org).await? {
             view.active = true;
-            view.opened_at =
-                Some(js_iso_string(unix_ms(settings.opened_at)).ok_or_else(ApiProblem::internal)?);
+            view.opened_at = Some(timestamp(settings.opened_at)?);
             view.opening_journal_id = settings.opening_journal_id;
             view.reference = Some(settings.reference);
             view.total_amount = sqlx::query_scalar!(

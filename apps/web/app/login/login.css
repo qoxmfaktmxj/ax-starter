@@ -142,24 +142,16 @@
 
 @media (max-width: 767px) {
   .loginPage {
-    padding: 32px clamp(20px, 6vw, 32px);
+    padding: 24px clamp(20px, 6vw, 32px);
     align-items: center;
   }
   .loginLayout {
     width: min(100%, 376px);
     grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
+    gap: 20px;
   }
   .loginArtwork > img {
     width: min(100%, 220px);
-  }
-}
-@media (max-width: 767px) {
-  .loginPage {
-    padding-block: 24px;
-  }
-  .loginLayout {
-    gap: 20px;
   }
   .loginExhibit {
     margin-top: 16px;

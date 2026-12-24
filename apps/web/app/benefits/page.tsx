@@ -29,6 +29,7 @@ import {
   WithdrawButton,
 } from "./Forms";
 import "@/packages/ui/workspace/panels.css";
+import "@/packages/ui/workspace/forms.css";
 import "./benefits.css";
 
 type Tab = "self" | "inbox" | "policies";

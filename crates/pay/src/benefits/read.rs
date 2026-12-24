@@ -4,12 +4,11 @@ use ax_kernel::{
     actor::Actor,
     db::{self, Tx, db_error},
     http::search_param,
-    time::{db_today, js_iso_string},
+    time::{db_today, timestamp},
     validate::js_number,
 };
 use sqlx::PgPool;
 use std::collections::HashMap;
-use time::OffsetDateTime;
 use uuid::Uuid;
 
 #[derive(Default)]
@@ -111,11 +110,6 @@ fn page(query: Option<&str>, name: &str) -> i64 {
     }
 }
 
-fn instant(at: OffsetDateTime) -> Result<String, ApiProblem> {
-    let ms = at.unix_timestamp_nanos().div_euclid(1_000_000) as i64;
-    js_iso_string(ms).ok_or_else(ApiProblem::internal)
-}
-
 async fn requests(
     tx: &mut Tx,
     actor: &Identity,
@@ -157,7 +151,7 @@ async fn requests(
     let mut items = Vec::with_capacity(rows.len());
     for r in rows {
         let withdrawn_at = if r.status == "WITHDRAWN" {
-            r.decided_at.map(instant).transpose()?
+            r.decided_at.map(timestamp).transpose()?
         } else {
             None
         };
@@ -177,7 +171,7 @@ async fn requests(
             payroll_month: r.payroll_month,
             reason: r.reason,
             row_version: r.row_version,
-            submitted_at: instant(r.submitted_at)?,
+            submitted_at: timestamp(r.submitted_at)?,
             withdrawn_at,
         });
     }

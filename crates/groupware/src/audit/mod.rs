@@ -1,6 +1,6 @@
 //! 감사 조회. TS `apps/web/app/api/audit/route.ts`, `packages/server/audit/service.ts`.
 
-pub(crate) mod js_date;
+mod js_date;
 mod routes;
 mod service;
 

@@ -1,10 +1,7 @@
 //! 지급 귀속 조직의 확정분만 사용한다. 합계와 버전은 페이지를 나누기 전에 계산한다.
 use super::{PayoutOrganization, PayrollPayout, PayrollPayoutRow, PayrollPayoutTotals, report};
 use crate::{
-    payroll::{
-        RegisterOrg, access::require_manager, amounts::won, input, profile::instant,
-        register::register_target,
-    },
+    payroll::{RegisterOrg, access::require_manager, input, register::register_target},
     policy,
 };
 use ax_auth::policy::{Field, FieldGrant, for_role};
@@ -19,8 +16,8 @@ use ax_kernel::{
     command,
     db::{self, Tx, db_error},
     http::search_params,
-    money::Money,
-    time::iso_date,
+    money::{Money, won},
+    time::{iso_date, timestamp},
     validate::{Fields, js_number_value},
     write,
 };
@@ -129,9 +126,9 @@ impl Record {
         Ok(json!([
             self.id,
             self.row_version,
-            instant(self.finalized_at)?,
+            timestamp(self.finalized_at)?,
             self.journal_version,
-            self.posted_at.map(instant).transpose()?,
+            self.posted_at.map(timestamp).transpose()?,
             entries
         ]))
     }

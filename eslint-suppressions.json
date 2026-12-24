@@ -1,15 +1,5 @@
 {
-  "apps/web-portal/chat/Chat.tsx": {
-    "no-alert": {
-      "count": 1
-    }
-  },
   "apps/web/app/approvals/page.tsx": {
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "apps/web/app/assets/page.tsx": {
     "max-lines": {
       "count": 1
     }
@@ -49,11 +39,6 @@
       "count": 1
     }
   },
-  "apps/web/app/finance/PeriodClose.tsx": {
-    "no-alert": {
-      "count": 1
-    }
-  },
   "apps/web/app/finance/Receivables.tsx": {
     "max-lines": {
       "count": 1
@@ -67,22 +52,11 @@
   "apps/web/app/home/WorkspaceHome.tsx": {
     "no-restricted-globals": {
       "count": 1
-    },
-    "no-restricted-imports": {
-      "count": 7
-    }
-  },
-  "apps/web/app/home/navigation.ts": {
-    "max-lines": {
-      "count": 1
     }
   },
   "apps/web/app/hr-register/page.tsx": {
     "max-lines": {
       "count": 1
-    },
-    "no-restricted-globals": {
-      "count": 2
     }
   },
   "apps/web/app/inventory-valuation/page.tsx": {
@@ -108,9 +82,6 @@
   "apps/web/app/leave/page.tsx": {
     "max-lines": {
       "count": 1
-    },
-    "no-restricted-globals": {
-      "count": 2
     }
   },
   "apps/web/app/leaveWorkspace.ts": {
@@ -120,16 +91,6 @@
   },
   "apps/web/app/login/DeviceSignIn.tsx": {
     "no-restricted-globals": {
-      "count": 1
-    }
-  },
-  "apps/web/app/login/LoginScreen.tsx": {
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
-  "apps/web/app/login/login-season.ts": {
-    "no-restricted-imports": {
       "count": 1
     }
   },
@@ -159,6 +120,11 @@
     },
     "no-restricted-globals": {
       "count": 2
+    }
+  },
+  "apps/web/app/navigation.ts": {
+    "max-lines": {
+      "count": 1
     }
   },
   "apps/web/app/nonconformance/page.tsx": {
@@ -197,9 +163,6 @@
   "apps/web/app/personnel/page.tsx": {
     "max-lines": {
       "count": 1
-    },
-    "no-restricted-globals": {
-      "count": 2
     }
   },
   "apps/web/app/projects/page.tsx": {
@@ -220,17 +183,11 @@
   "apps/web/app/recruiting/page.tsx": {
     "max-lines": {
       "count": 1
-    },
-    "no-restricted-globals": {
-      "count": 2
     }
   },
   "apps/web/app/retirement/page.tsx": {
     "max-lines": {
       "count": 1
-    },
-    "no-restricted-globals": {
-      "count": 2
     }
   },
   "apps/web/app/sales-tax-invoices/page.tsx": {

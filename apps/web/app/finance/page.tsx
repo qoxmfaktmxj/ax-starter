@@ -25,6 +25,7 @@ import {
   TextField,
 } from "@/packages/ui/workspace/Workspace";
 import { FetchState, PageShell, useMutation } from "../PageShell";
+import { Pages } from "@/packages/ui/workspace/Pages";
 import {
   useDraftGuard,
   useSessionExpiry,
@@ -32,7 +33,7 @@ import {
 } from "../NavigationGuard";
 import { useRemote } from "@/packages/ui/request";
 import { clientUuid } from "../clientUuid";
-import { amount, api, Pages, Table, today } from "./controls";
+import { amount, api, Table, today } from "./controls";
 import { PurchaseInvoices, Receivables } from "./Receivables";
 import { FinancialStatements } from "./FinancialStatements";
 import { PeriodClose } from "./PeriodClose";

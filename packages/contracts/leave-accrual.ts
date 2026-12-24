@@ -3,6 +3,10 @@ import { workDate } from "./day-work";
 
 export const leaveAccrualKinds = ["FIRST_YEAR_MONTHLY", "ANNUAL"] as const;
 export type LeaveAccrualKind = (typeof leaveAccrualKinds)[number];
+export const leaveAccrualLabels: Record<LeaveAccrualKind, string> = {
+  FIRST_YEAR_MONTHLY: "첫해 월 개근 연차",
+  ANNUAL: "연 단위 연차",
+};
 
 export const leaveAccrualDeemedKinds = [
   "WORK_INJURY",

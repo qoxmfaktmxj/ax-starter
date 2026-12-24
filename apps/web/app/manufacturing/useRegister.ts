@@ -2,12 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import Decimal from "decimal.js";
-import type {
-  LotAllocation,
-  LotOptions,
-} from "@/packages/contracts/inventory-lot";
+import type { LotOptions } from "@/packages/contracts/inventory-lot";
 import type { ManufacturingSnapshot } from "@/packages/contracts/manufacturing";
 import { useRemote } from "@/packages/ui/request";
+import { movementFields } from "../LotFields";
 import { useDraftGuard, useSessionExpiry } from "../NavigationGuard";
 import { useMutation } from "../PageShell";
 import { endpoint, type Action } from "./actions";
@@ -18,16 +16,10 @@ export function useRegister({
   action,
   data,
   onSaved,
-  movementFields,
 }: {
   action: Action;
   data: ManufacturingSnapshot;
   onSaved: () => void;
-  /** lot-trace의 폼 읽기. 화면 간 import를 Register 한 곳에 두려고 인자로 받는다. */
-  movementFields: (form: HTMLFormElement) => {
-    values: Record<string, FormDataEntryValue>;
-    lotAllocations?: LotAllocation[];
-  };
 }) {
   const mutation = useMutation();
   const [kind, setKind] = useState("RECEIPT");

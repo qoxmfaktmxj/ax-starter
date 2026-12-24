@@ -14,6 +14,7 @@ import {
   SearchPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
+import { postJson, requestJson } from "@/packages/ui/request";
 import { clientUuid } from "../clientUuid";
 import { AccountStatus, UserShell } from "../UserShell";
 import { leaveWorkspace } from "../leaveWorkspace";
@@ -67,15 +68,9 @@ async function readRegister(query: RegisterQuery, signal?: AbortSignal) {
     historyPage: String(query.historyPage),
   });
   if (query.employeeId) params.set("employeeId", query.employeeId);
-  const response = await fetch("/api/hr-register?" + params, {
-    signal,
-    cache: "no-store",
-  });
-  if (!response.ok)
-    throw new Error(
-      (await response.json()).message ?? "인사 정보를 조회하지 못했습니다.",
-    );
-  return (await response.json()) as HrRegister;
+  return requestJson<HrRegister>("/api/hr-register?" + params, { signal }, () =>
+    leaveWorkspace("/login"),
+  );
 }
 
 export default function HrRegisterPage() {
@@ -107,12 +102,7 @@ export default function HrRegisterPage() {
         appointment.effectiveDate !== data?.effectiveDate) ||
       (appointment.orgId && appointment.orgId !== selected?.assignment.orgId),
     );
-  const guard = useDiscardGuard(
-    dirty,
-    loading || saving,
-    launchRef,
-    () => void leaveWorkspace("/login"),
-  );
+  const guard = useDiscardGuard(dirty, loading || saving, launchRef);
   const basisRows = useMemo(
     () =>
       (data?.basis ?? []).map((item) => ({
@@ -199,15 +189,11 @@ export default function HrRegisterPage() {
     if (requestRef.current?.payload !== payload)
       requestRef.current = { payload, id: clientUuid() };
     try {
-      const response = await fetch("/api/hr-register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...command, requestId: requestRef.current.id }),
-      });
-      if (!response.ok)
-        throw new Error(
-          (await response.json()).message ?? "인사 정보를 저장하지 못했습니다.",
-        );
+      await postJson(
+        "/api/hr-register",
+        { ...command, requestId: requestRef.current.id },
+        guard.unauthorized,
+      );
       requestRef.current = null;
       if (command.action === "createBasis") setBasis(basisStart);
       setNotice(

@@ -1,8 +1,8 @@
 "use client";
 
 import type { PayrollRegimeBasis } from "@/packages/contracts/payroll";
+import { workRegimeLabels } from "@/packages/contracts/work-regimes";
 import { useLanguage } from "@/packages/ui/i18n/LanguageProvider";
-import { assignmentLabels } from "../work-regimes/AssignmentForm";
 
 export function RegimeBasis({ periods }: { periods?: PayrollRegimeBasis[] }) {
   const { t } = useLanguage();
@@ -19,7 +19,7 @@ export function RegimeBasis({ periods }: { periods?: PayrollRegimeBasis[] }) {
         {periods.map((period) => (
           <li key={period.assignmentId}>
             <strong>
-              {t(assignmentLabels[period.kind])} / {period.from} ~ {period.to}
+              {t(workRegimeLabels[period.kind])} / {period.from} ~ {period.to}
             </strong>
             <dl className="payrollFacts">
               {period.standardDayMinutes && (

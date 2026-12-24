@@ -5,9 +5,8 @@ use std::collections::BTreeMap;
 use ax_kernel::{
     ApiProblem,
     db::{Tx, db_error},
-    time::{iso_date, js_iso_string},
+    time::{iso_date, timestamp},
 };
-use ax_rules::attendance::unix_ms;
 use serde::{Deserialize, Serialize};
 use sqlx::types::Json;
 use time::Date;
@@ -222,7 +221,7 @@ pub async fn read_statutory_ledger(
                     0
                 },
                 expired: if today > r.valid_through { balance } else { 0 },
-                posted_at: js_iso_string(unix_ms(r.posted_at)).ok_or_else(ApiProblem::internal)?,
+                posted_at: timestamp(r.posted_at)?,
                 rule_version: snapshot.result.rule_version,
                 requests,
             })

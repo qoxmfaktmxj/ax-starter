@@ -4,6 +4,7 @@ use ax_kernel::{
     ApiProblem,
     actor::{Actor, DataScope, Permission},
     db::db_error,
+    time::js_iso_string,
 };
 use serde::Serialize;
 use serde_json::Value;
@@ -48,7 +49,7 @@ fn bound(value: Option<&str>) -> Result<Option<String>, ApiProblem> {
     match value {
         None | Some("") => Ok(None),
         Some(text) => js_date::parse(text)
-            .map(js_date::iso_string)
+            .and_then(js_iso_string)
             .map(Some)
             .ok_or_else(ApiProblem::internal),
     }

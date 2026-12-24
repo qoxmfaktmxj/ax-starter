@@ -407,6 +407,7 @@ function Desk() {
                 })
               }
             />
+            {/* 쪽 번호는 위 문구가 알려 주므로 Pages 대신 버튼만 둔다. */}
             {(data.page > 1 || data.hasNext) && (
               <nav className="inboxActions" aria-label={t("퇴직대상 페이지")}>
                 <ActionButton

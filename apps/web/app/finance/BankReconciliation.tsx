@@ -25,7 +25,8 @@ import {
   useGuardedNavigation,
 } from "../NavigationGuard";
 import { FetchState, useMutation } from "../PageShell";
-import { amount, api, Pages, Table, today } from "./controls";
+import { Pages } from "@/packages/ui/workspace/Pages";
+import { amount, api, Table, today } from "./controls";
 
 const bankApi = api + "/bank";
 const directionLabels = { DEPOSIT: "입금", WITHDRAWAL: "출금" } as const;

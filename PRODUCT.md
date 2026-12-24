@@ -10,7 +10,7 @@
 
 ## Stack
 
-React + TypeScript + Vite/CSS에서 업무 화면을 구현하고 Tauri와 모바일 PWA가 이를 공유한다. 업무별로 웹, Windows 실창, 모바일 순서로 검증한다. 서버는 PostgreSQL과 기존 업무 서비스를 유지하면서 입고 조회부터 Rust/Axum/SQLx로 이관한다. [현재 아키텍처](ARCHITECTURE.md), [개발 순서](MIGRATION_PLAN.md)
+React + TypeScript + Vite/CSS에서 업무 화면을 구현하고 Tauri와 모바일 PWA가 이를 공유한다. 업무별로 웹, Windows 실창, 모바일 순서로 검증한다. 서버와 Worker는 Rust/Axum/SQLx 단일 백엔드이며 PostgreSQL을 쓴다. [현재 아키텍처](ARCHITECTURE.md), [개발 순서](MIGRATION_PLAN.md)
 
 ## Users
 
@@ -42,14 +42,14 @@ React + TypeScript + Vite/CSS에서 업무 화면을 구현하고 Tauri와 모�
 | 유지할 결정 | 적용 방식 |
 | --- | --- |
 | 업무 Service에서 인가 | 화면, Route, Worker, 향후 AI Tool이 같은 정책을 호출한다 |
-| 실행 문맥과 트랜잭션 분리 | 서버가 ExecutionContext를 만들고 원자적 변경에만 TransactionalContext를 사용한다 |
+| 실행 문맥과 트랜잭션 분리 | 서버가 요청마다 Actor를 만들고 원자적 변경에만 트랜잭션(Tx)을 함께 넘긴다 |
 | 기능/행/필드 권한 | 필드 read/write/export를 분리한다. 화면 숨김만으로 보호하지 않는다 |
 | 데이터 일관성 | 수정 가능한 업무 테이블에 row_version, numeric은 문자열 decimal, 버전/시행일이 있는 끝수 정책 |
 | 파일 교체 가능성 | FileStorage와 fs 기본 구현, backend 식별자와 불변 키, 검사 상태. 최소 S3 어댑터는 후속 |
 | Grid 교체 가능성 | 자체 DataGrid 계약만 화면에 노출, browse와 batch-edit를 분리 |
 | 출력물 교체 가능성 | 버전 있는 데이터/서식과 ReportRenderer, 대표 사원명부 PDF 하나 |
 | 외부 AI | 기본 off. 외부 계정 없이 오늘 흐름을 검증한다. 실제 AI 기능 완료를 주장하지 않는다 |
-| 고객 설정 | 서버 런타임 설정. 고객별 값은 NEXT_PUBLIC_*에 넣지 않는다 |
+| 고객 설정 | 서버 런타임 설정. 고객별 값은 포털 빌드에 넣지 않는다 |
 | 폐쇄망 고려 | 외부 폰트/CDN/텔레메트리 전송을 기본 비활성화한다 |
 | 코드 출처 | landing-minseok91과 vibe-hr은 사용자 소유다. 코드, 이미지, 3D 장면, 로고를 가져와 쓸 수 있고 가져온 출처는 기록한다. AG Grid Enterprise 혼입 여부만 B4로 확인한다 |
 

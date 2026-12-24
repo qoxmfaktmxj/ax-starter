@@ -1,10 +1,9 @@
 //! `packages/contracts/nonconformance.ts` nonconformanceCommand와 같은 판정과 오류.
 //! 해시 입력의 키 순서는 Zod 결과처럼 각 객체 스키마의 선언 순서를 따른다.
-use super::dto::{InspectionReading, LotAllocation, allocation, list, quantity};
+use super::dto::{InspectionReading, LotAllocation, allocation, list, quantity, reading};
 use ax_kernel::{
     ApiProblem,
-    http::search_param,
-    validate::{Fields, expect_object, is_uuid, validation_problem},
+    validate::{Fields, expect_object, validation_problem},
 };
 use serde::Serialize;
 use serde_json::{Map, Value, json};
@@ -122,17 +121,6 @@ fn component(f: &mut Fields<'_>, _: &Map<String, Value>) -> Option<ReworkCompone
         item_id: item_id?,
         warehouse_id: warehouse_id?,
         quantity: quantity?,
-    })
-}
-
-fn reading(f: &mut Fields<'_>, _: &Map<String, Value>) -> Option<InspectionReading> {
-    let code = f.trimmed("code", 1, 40);
-    let value = f.trimmed("value", 1, 30);
-    let note = f.trimmed("note", 0, 500);
-    Some(InspectionReading {
-        code: code?,
-        value: value?,
-        note: note?,
     })
 }
 
@@ -326,14 +314,5 @@ impl NonconformanceCommand {
             }
         }
         Value::Object(out)
-    }
-}
-
-/// `z.uuid().nullable().parse(searchParams.get("orgId"))`.
-pub(super) fn org_query(query: Option<&str>) -> Result<Option<String>, ApiProblem> {
-    match search_param(query, "orgId") {
-        None => Ok(None),
-        Some(raw) if is_uuid(&raw) => Ok(Some(raw)),
-        Some(_) => Err(validation_problem([(vec![], "Invalid UUID".to_owned())])),
     }
 }

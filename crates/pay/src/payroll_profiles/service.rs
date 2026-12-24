@@ -3,7 +3,7 @@ use super::dto::*;
 use crate::{
     payroll::{
         access::{manager_access, scoped_org},
-        profile::{PayrollProfileResult, audit_read, employee_missing, instant, scoped_employee},
+        profile::{PayrollProfileResult, audit_read, employee_missing, scoped_employee},
     },
     policy,
 };
@@ -14,7 +14,7 @@ use ax_kernel::{
     command,
     db::{self, Tx, db_error},
     rules::like_contains,
-    time::{db_today, iso_date},
+    time::{db_today, iso_date, timestamp},
     validate::parse_id,
     version,
     write::{self, RowLock},
@@ -106,8 +106,8 @@ async fn profiles(
                 source: row.source,
                 cancellation_reason: row.cancellation_reason,
                 can_cancel,
-                created_at: instant(row.created_at)?,
-                cancelled_at: row.cancelled_at.map(instant).transpose()?,
+                created_at: timestamp(row.created_at)?,
+                cancelled_at: row.cancelled_at.map(timestamp).transpose()?,
             })
         })
         .collect()

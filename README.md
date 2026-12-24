@@ -44,7 +44,7 @@
 
 - `packages/contracts`에는 DB, Next, AG Grid 타입을 넣지 않는다.
 - `packages/core`는 서버 구현을 import하지 않는다.
-- UI는 repository를 직접 호출하지 않고 `/api`(생성 클라이언트 또는 `fetch`)를 거친다.
+- UI는 repository를 직접 호출하지 않고 `/api`(`packages/ui/request` 또는 생성 클라이언트)를 거친다.
 - AG Grid Enterprise는 의존성에 넣지 않는다.
 
 공용 규칙은 한 곳에 두고 가져다 쓴다. 같은 규칙을 모듈마다 다시 만들지 않는다.

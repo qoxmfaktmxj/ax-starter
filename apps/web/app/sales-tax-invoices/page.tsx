@@ -19,8 +19,10 @@ import {
 } from "@/packages/ui/workspace/Workspace";
 import { useRemote } from "@/packages/ui/request";
 import { FetchState, PageShell, useMutation } from "../PageShell";
+import { Pages } from "@/packages/ui/workspace/Pages";
 import { useDraftGuard, useSessionExpiry } from "../NavigationGuard";
-import "../sales/sales.css";
+import "@/packages/ui/workspace/forms.css";
+import "./sales-tax-invoices.css";
 
 const url = "/api/sales/tax-invoices";
 const statusLabel: Record<TaxInvoiceStatus, string> = {
@@ -432,23 +434,12 @@ function TaxInvoiceDesk() {
               )}
             </p>
           )}
-          {(page > 1 || data.hasNext) && (
-            <nav className="inboxActions" aria-label={t("청구 페이지")}>
-              <ActionButton
-                disabled={page <= 1}
-                onClick={() => reset(() => setPage(page - 1))}
-              >
-                {t("이전")}
-              </ActionButton>
-              <span>{page}</span>
-              <ActionButton
-                disabled={!data.hasNext}
-                onClick={() => reset(() => setPage(page + 1))}
-              >
-                {t("다음")}
-              </ActionButton>
-            </nav>
-          )}
+          <Pages
+            page={page}
+            hasNext={data.hasNext}
+            change={(next) => reset(() => setPage(next))}
+            label="청구 페이지"
+          />
         </GridPanel>
         <GridPanel title="세금계산서">
           {!invoice ? (

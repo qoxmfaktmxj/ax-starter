@@ -13,7 +13,7 @@ use ax_kernel::{
     audit::{self, AuditEvent, AuditOutcome},
     command,
     db::{Tx, db_error},
-    money::Money,
+    money::{Money, won},
     rules::{DocumentKind, document_number},
     time::business_date,
     validate::parse_id,
@@ -30,10 +30,6 @@ use time::Date;
 use uuid::Uuid;
 
 const OP: &str = "purchase.return.create";
-
-fn won(text: &str) -> Result<i128, ApiProblem> {
-    text.parse().map_err(|_| ApiProblem::internal())
-}
 
 pub(super) async fn post(
     pool: &PgPool,

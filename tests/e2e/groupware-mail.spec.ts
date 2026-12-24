@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { text } from "node:stream/consumers";
 import { expect, test } from "@playwright/test";
 import { ImapFlow } from "imapflow";
-import { simpleParser } from "mailparser";
 import nodemailer from "nodemailer";
 import { signInWithPassword } from "./login";
 import { expectBlueButton } from "./ledger-button";
@@ -92,18 +92,18 @@ test("그룹웨어에서 외부 주소로 보내고 독립 사서함의 답장�
     async function readSubject(title: string) {
       const ids = await client.search({ subject: title }, { uid: true });
       if (!ids || !ids.length) return null;
-      const msg = await client.fetchOne(
-        ids[ids.length - 1],
-        { source: true },
-        { uid: true },
-      );
-      return msg && msg.source ? simpleParser(msg.source) : null;
+      const uid = ids[ids.length - 1];
+      const msg = await client.fetchOne(uid, { envelope: true }, { uid: true });
+      // 본문이 하나인 text/plain 메일이라 1번이 본문이다. 전송 부호화는 ImapFlow가 푼다.
+      const { content } = await client.download(uid, "1", { uid: true });
+      if (!msg || !content) return null;
+      return { ...msg.envelope, text: (await text(content)).trim() };
     }
     await expect
-      .poll(async () => (await readSubject(subject))?.text?.trim())
+      .poll(async () => (await readSubject(subject))?.text)
       .toBe("다음 주 납품 일정을 확인해 주세요.");
     const first = await readSubject(subject);
-    expect(first?.from?.value[0].address).toBe(admin);
+    expect(first?.from?.[0].address).toBe(admin);
     await transport.sendMail({
       from: partner,
       to: admin,
@@ -133,9 +133,7 @@ test("그룹웨어에서 외부 주소로 보내고 독립 사서함의 답장�
     await page.getByLabel("본문").fill("일정 확인했습니다.");
     await page.getByRole("button", { name: "보내기", exact: true }).click();
     await expect
-      .poll(async () =>
-        (await readSubject("Re: 회신 " + subject))?.text?.trim(),
-      )
+      .poll(async () => (await readSubject("Re: 회신 " + subject))?.text)
       .toBe("일정 확인했습니다.");
   } finally {
     transport.close();

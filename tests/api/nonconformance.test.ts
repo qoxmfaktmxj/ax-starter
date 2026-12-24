@@ -5,11 +5,18 @@ import {
   nonconformanceCommand,
   type NonconformanceWorkspace,
 } from "../../packages/contracts/nonconformance";
+import { businessDate } from "../../packages/core/time-zone";
 import { api, db } from "./harness";
 import { timeRequest } from "./time-fixtures";
 import { executeManufacturing } from "./fixtures/manufacturing";
 import { payrollUser } from "./fixtures/payroll";
 import type { FactoryUser } from "./fixtures/manufacturing";
+import { ledgerRows } from "./fixtures/finance-flow";
+import {
+  clearValuation,
+  openInventoryValuation,
+  valuationAccounts,
+} from "./fixtures/valuation";
 
 // 부적합 격리와 처리 API(GET/POST /api/manufacturing/nonconformances) 검증.
 // 고유 UUID 조직에서 생산, 부적합 검사, 격리, 재작업, 재검사, 폐기, 특채를 실행한다.
@@ -17,6 +24,8 @@ import type { FactoryUser } from "./fixtures/manufacturing";
 const NC = "/api/manufacturing/nonconformances";
 const org = randomUUID();
 const other = randomUUID();
+const valued = randomUUID();
+const orgs = [org, valued];
 const employee = randomUUID();
 let manager: FactoryUser;
 let outsider: FactoryUser;
@@ -143,7 +152,7 @@ beforeAll(async () => {
   const occupied = await db.query(
     `select 'org' from organizations where id=any($1) or code in ('NCA82A','NCA82B')
      union all select 'emp' from employees where id=$2`,
-    [[org, other], employee],
+    [[...orgs, other], employee],
   );
   expect(occupied.rows, "부적합 시험 키 충돌").toEqual([]);
   await db.query(
@@ -199,56 +208,76 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  const entries = "select id from stock_entries where org_id=$1";
-  await db.query("delete from manufacturing_dispositions where org_id=$1", [
-    org,
-  ]);
-  await db.query("delete from manufacturing_nonconformances where org_id=$1", [
-    org,
-  ]);
+  const entries = "select id from stock_entries where org_id=any($1)";
+  await db.query(
+    "delete from manufacturing_dispositions where org_id=any($1)",
+    [orgs],
+  );
+  await db.query(
+    "delete from manufacturing_nonconformances where org_id=any($1)",
+    [orgs],
+  );
   await db.query(
     `delete from manufacturing_inspections where entry_id in (${entries})`,
-    [org],
+    [orgs],
   );
-  const lots = "select id from inventory_lots where org_id=$1";
+  const lots = "select id from inventory_lots where org_id=any($1)";
   await db.query(
     `delete from inventory_lot_links where source_lot_id in (${lots})`,
-    [org],
+    [orgs],
   );
   await db.query(
     `delete from inventory_lot_movements where lot_id in (${lots})`,
-    [org],
+    [orgs],
   );
   await db.query(
     `delete from inventory_lot_openings where lot_id in (${lots})`,
-    [org],
+    [orgs],
   );
-  await db.query("delete from inventory_lots where org_id=$1", [org]);
-  await db.query("delete from inventory_lot_tracking where org_id=$1", [org]);
+  await db.query("delete from inventory_lots where org_id=any($1)", [orgs]);
+  await db.query("delete from inventory_lot_tracking where org_id=any($1)", [
+    orgs,
+  ]);
+  await clearValuation(valued);
   await db.query(`delete from stock_movements where entry_id in (${entries})`, [
-    org,
+    orgs,
   ]);
-  await db.query("delete from stock_entries where org_id=$1", [org]);
   await db.query(
-    "delete from manufacturing_job_cards where order_id in (select id from manufacturing_orders where org_id=$1)",
-    [org],
+    `delete from finance_ledger_entries where journal_id in (${entries})`,
+    [orgs],
   );
-  await db.query("delete from manufacturing_orders where org_id=$1", [org]);
+  await db.query(`delete from finance_journals where id in (${entries})`, [
+    orgs,
+  ]);
+  await db.query("delete from finance_accounts where code like '99820%'");
+  await db.query("delete from stock_entries where org_id=any($1)", [orgs]);
   await db.query(
-    "delete from manufacturing_quality_standards where org_id=$1",
-    [org],
+    "delete from manufacturing_job_cards where order_id in (select id from manufacturing_orders where org_id=any($1))",
+    [orgs],
   );
-  await db.query("delete from manufacturing_boms where org_id=$1", [org]);
-  await db.query("delete from manufacturing_items where org_id=$1", [org]);
-  await db.query("delete from manufacturing_warehouses where org_id=$1", [org]);
-  await db.query("delete from command_results where actor_id=any($1)", [
-    [manager.actorId, outsider.actorId],
+  await db.query("delete from manufacturing_orders where org_id=any($1)", [
+    orgs,
   ]);
-  await db.query("delete from app_users where id=any($1)", [
-    [manager.actorId, outsider.actorId],
+  await db.query(
+    "delete from manufacturing_quality_standards where org_id=any($1)",
+    [orgs],
+  );
+  await db.query("delete from manufacturing_boms where org_id=any($1)", [orgs]);
+  await db.query("delete from manufacturing_items where org_id=any($1)", [
+    orgs,
   ]);
+  await db.query("delete from manufacturing_warehouses where org_id=any($1)", [
+    orgs,
+  ]);
+  await db.query(
+    "delete from command_results where actor_id in (select id from app_users where org_id=any($1))",
+    [orgs],
+  );
+  await db.query("delete from app_users where org_id=any($1)", [orgs]);
   await db.query("delete from employees where id=$1", [employee]);
-  await db.query("delete from organizations where id=any($1)", [[org, other]]);
+  await db.query("delete from organizations where id=any($1)", [
+    [...orgs, other],
+  ]);
   await api.cleanup();
 });
 
@@ -648,4 +677,221 @@ it("LOT 추적 품목은 생산 LOT을 격리하고 재작업 LOT을 만들어 �
       ],
     },
   );
+});
+
+// docs/manufacturing/NONCONFORMANCE.md의 수치 예다.
+it("평가 조직은 격리, 폐기, 재작업, 재검사 금액을 재고와 전표에 한 번씩 반영한다", async () => {
+  await db.query(
+    "insert into organizations(id,code,name) values($1,'NCA82V','부적합 평가 조직')",
+    [valued],
+  );
+  const { client } = await payrollUser(
+    "api-nc82-maker",
+    "PRODUCTION_MANAGER",
+    "ORG",
+    valued,
+  );
+  const finance = await payrollUser(
+    "api-nc82-finance",
+    "FINANCE_MANAGER",
+    "ALL",
+    valued,
+  );
+  const request = (body: object) => ({
+    ...body,
+    orgId: valued,
+    requestId: randomUUID(),
+  });
+  const run = (body: object) => executeManufacturing(client, request(body));
+  const nc = (body: object) => timeRequest(client, NC, request(body));
+  const accounts = await valuationAccounts("99820");
+  const loss = (
+    await db.query(
+      "insert into finance_accounts(code,name,type) values('998205','부적합 손실','EXPENSE') returning id",
+    )
+  ).rows[0].id as string;
+  await openInventoryValuation(
+    finance.client,
+    request({
+      ...accounts,
+      action: "open",
+      reference: "부적합 시험 개시",
+      balances: [],
+    }),
+  );
+  const item = async (code: string) =>
+    (await run({ action: "item", code, name: code, unit: "EA" })).id;
+  const warehouse = async (code: string, isolated?: boolean) =>
+    (await run({ action: "warehouse", code, name: code, quarantine: isolated }))
+      .id;
+  const material = await item("NV-RAW");
+  const patch = await item("NV-PATCH");
+  const product = await item("NV-FG");
+  const stock = await warehouse("NV-S");
+  const finished = await warehouse("NV-T");
+  const hold = await warehouse("NV-Q", true);
+  await timeRequest(
+    client,
+    "/api/manufacturing/lots",
+    request({
+      action: "open",
+      itemId: product,
+      reference: "완제품 로트 개시",
+      balances: [],
+    }),
+  );
+  for (const [itemId, quantity, unitCost] of [
+    [material, "10", "100"],
+    [patch, "5", "30"],
+  ])
+    await run({
+      action: "movement",
+      kind: "RECEIPT",
+      itemId,
+      targetId: stock,
+      quantity,
+      valuation: { unitCost, reference: "검사 입고" },
+    });
+  const bom = await run({
+    action: "bom",
+    code: "NV-BOM",
+    productId: product,
+    materials: [{ itemId: material, quantity: "1" }],
+  });
+  const order = await run({
+    action: "workOrder",
+    code: "NV-WO",
+    bomId: bom.id,
+    sourceId: stock,
+    targetId: finished,
+    quantity: "10",
+  });
+  const production = await run({
+    action: "production",
+    orderId: order.id,
+    quantity: "10",
+    rowVersion: 1,
+    lotAllocations: [
+      {
+        itemId: product,
+        warehouseId: finished,
+        direction: "IN",
+        quantity: "10",
+        newLot: { code: "L1", manufacturedOn: "2026-01-01" },
+      },
+    ],
+  });
+  const standard = await run({
+    action: "qualityStandard",
+    code: "NV-QC",
+    itemId: product,
+    checks: [{ code: "V", name: "외관", kind: "VISUAL" }],
+  });
+  const inspection = await run({
+    action: "inspection",
+    entryId: production.id,
+    standardId: standard.id,
+    readings: [{ code: "V", value: "FAIL", note: "표면 긁힘" }],
+  });
+  const view = async () =>
+    (await timeRequest(
+      client,
+      NC + "?orgId=" + valued,
+    )) as NonconformanceWorkspace;
+  const value = async (itemId: string, warehouseId: string) => {
+    const { rows } = await db.query(
+      "select quantity::text,amount::text from inventory_valuation_balances where item_id=$1 and warehouse_id=$2",
+      [itemId, warehouseId],
+    );
+    return rows.map((row) => [row.quantity, row.amount]);
+  };
+  const opened = await view();
+  expect(opened.valuationActive).toBe(true);
+  expect(opened.lossAccounts.map((row) => row.id)).toContain(loss);
+  const create = {
+    action: "create",
+    code: "NV-1",
+    inspectionId: inspection.id,
+    lotId: opened.lots.find((row) => row.code === "L1")!.id,
+    warehouseId: finished,
+    quarantineWarehouseId: hold,
+    quantity: "3",
+    reason: "표면 긁힘 3개",
+  };
+  const held = saved.parse(await nc(create));
+  expect(await value(product, finished)).toEqual([["7.000000", "700"]]);
+  expect(await value(product, hold)).toEqual([["3.000000", "300"]]);
+  expect(await ledgerRows(held.entryId)).toEqual([]);
+
+  const scrap = {
+    action: "scrap",
+    nonconformanceId: held.id,
+    rowVersion: 1,
+    quantity: "1",
+    reason: "복구 불가",
+  };
+  await expect(nc(scrap)).rejects.toMatchObject({
+    status: 400,
+    message: "폐기 손실을 기록할 비용 계정을 선택하세요.",
+  });
+  const scrapped = saved.parse(await nc({ ...scrap, lossAccountId: loss }));
+  expect(await ledgerRows(scrapped.entryId)).toEqual([
+    { accountId: loss, debit: "100", credit: "0" },
+    { accountId: accounts.inventoryAccountId, debit: "0", credit: "100" },
+  ]);
+
+  const reworked = saved.parse(
+    await nc({
+      action: "rework",
+      nonconformanceId: held.id,
+      rowVersion: 2,
+      code: "RW-1",
+      quantity: "2",
+      reason: "표면 재연마",
+      components: [{ itemId: patch, warehouseId: stock, quantity: "2" }],
+    }),
+  );
+  expect(await value(product, hold)).toEqual([["2.000000", "260"]]);
+  expect(await value(patch, stock)).toEqual([["3.000000", "90"]]);
+  expect((await view()).lots.map((row) => row.code)).toContain("L1-RW-1");
+
+  await nc({
+    action: "reinspect",
+    dispositionId: reworked.id,
+    rowVersion: 1,
+    standardId: standard.id,
+    readings: [{ code: "V", value: "PASS", note: "" }],
+  });
+  expect(await value(product, finished)).toEqual([["9.000000", "960"]]);
+  expect(await value(product, hold)).toEqual([["0.000000", "0"]]);
+  const { rows } = await db.query(
+    "select sum(debit-credit)::text as balance from finance_ledger_entries where account_id=$1",
+    [accounts.inventoryAccountId],
+  );
+  expect(rows[0].balance).toBe("1050");
+
+  const period = await db.query(
+    "insert into finance_periods(month,evidence,reviewed_by,closed_by,closed_at) values($1,$2,$3,$4,now()) returning id",
+    [
+      businessDate().slice(0, 7),
+      {
+        journalCount: 0,
+        ledgerCount: 0,
+        debit: "0",
+        credit: "0",
+        accounts: [],
+      },
+      finance.actorId,
+      manager.actorId,
+    ],
+  );
+  try {
+    await expect(
+      nc({ ...create, code: "NV-CLOSED", quantity: "1" }),
+    ).rejects.toMatchObject({ status: 409, code: "PERIOD_CLOSED" });
+  } finally {
+    await db.query("delete from finance_periods where id=$1", [
+      period.rows[0].id,
+    ]);
+  }
 });

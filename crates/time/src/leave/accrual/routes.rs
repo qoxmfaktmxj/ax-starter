@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use ax_auth::context;
-use ax_kernel::{ApiProblem, Config, actor::Actor, http};
+use ax_kernel::{ApiProblem, Config};
 use ax_rules::leave_accrual::{AccrualResult, Kind};
 use axum::{
     Json,
@@ -56,18 +56,6 @@ async fn read(
         .map(Json)
 }
 
-async fn command_body(
-    pool: &PgPool,
-    config: &Config,
-    request: Request,
-) -> Result<(Actor, Value), ApiProblem> {
-    let headers = request.headers();
-    http::assert_same_origin(headers, config)?;
-    http::assert_json(headers)?;
-    let actor = context::resolve(pool, headers, config).await?;
-    Ok((actor, http::read_json_or_null(request).await?))
-}
-
 #[derive(Serialize, ToSchema)]
 struct LeaveAccrualReviewResult {
     id: Uuid,
@@ -87,7 +75,7 @@ async fn review(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<Json<Value>, ApiProblem> {
-    let (actor, body) = command_body(&pool, &config, request).await?;
+    let (actor, body) = context::command_body(&pool, &config, request).await?;
     write::review(&pool, &actor, ReviewCommand::parse(body)?)
         .await
         .map(Json)
@@ -110,7 +98,7 @@ async fn apply(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<Json<Value>, ApiProblem> {
-    let (actor, body) = command_body(&pool, &config, request).await?;
+    let (actor, body) = context::command_body(&pool, &config, request).await?;
     write::apply(&pool, &actor, ApplyCommand::parse(&body)?)
         .await
         .map(Json)

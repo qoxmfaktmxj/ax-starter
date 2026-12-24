@@ -3,7 +3,7 @@ import {
   availableShortcuts,
   canSeeSeverance,
   groupwareMenu,
-} from "../../apps/web/app/home/navigation";
+} from "../../apps/web/app/navigation";
 
 describe("권한별 업무 목적지", () => {
   it("급여 기준은 읽기 권한이 있는 조직 또는 전사 급여 담당자에게 표시한다", () => {

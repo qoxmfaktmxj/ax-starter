@@ -5,10 +5,10 @@ use ax_kernel::{
     actor::Actor,
     audit::{self, AuditEvent, AuditOutcome},
     db::{Tx, db_error},
-    time::{js_iso_string, server_time},
+    time::{server_time, timestamp},
     validate::{Fields, expect_object, parse_id},
 };
-use ax_rules::attendance::{AttendanceState, PunchKind, next_punches, state_after, unix_ms};
+use ax_rules::attendance::{AttendanceState, PunchKind, next_punches, state_after};
 use serde::Serialize;
 use serde_json::Value;
 use sqlx::PgPool;
@@ -62,7 +62,7 @@ pub(super) async fn read(
         carried_in: daily.carried_in,
         previous_id: daily.previous_id,
         date: p.date,
-        as_of: js_iso_string(unix_ms(now)).ok_or_else(ApiProblem::internal)?,
+        as_of: timestamp(now)?,
         is_today: p.is_today,
         can_punch: person.status == "ACTIVE" && p.is_today,
     })

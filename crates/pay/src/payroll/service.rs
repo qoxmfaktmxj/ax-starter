@@ -1,7 +1,7 @@
 //! 급여 대상 사원과 계산 근거. 조회, 대장과 확정에서 같은 판정을 사용한다.
 use super::{
-    access::scoped_org, calculation::whole_won_salary, dto::*, profile::instant,
-    salary_basis::PayrollSalaryBasis, withholding::source_for_date,
+    access::scoped_org, calculation::whole_won_salary, dto::*, salary_basis::PayrollSalaryBasis,
+    withholding::source_for_date,
 };
 use crate::tax_profiles::{TaxProfile, tax_profile_at};
 use ax_kernel::{
@@ -10,7 +10,7 @@ use ax_kernel::{
     audit::{self, AuditEvent, AuditOutcome},
     command,
     db::{Tx, db_error},
-    time::iso_date,
+    time::{iso_date, timestamp},
 };
 use ax_rules::{attendance::parse_date, day_work::WorkDay};
 use serde_json::json;
@@ -252,7 +252,7 @@ pub(super) fn draft_issue(
         }
     };
     if s.attendance.version != current.closing_version
-        || s.attendance.closed_at != instant(current.closed_at)?
+        || s.attendance.closed_at != timestamp(current.closed_at)?
         || salary_changed
     {
         return Ok(Some(

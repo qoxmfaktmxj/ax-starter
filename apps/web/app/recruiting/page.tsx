@@ -13,6 +13,7 @@ import {
   GridPanel,
   TextField,
 } from "@/packages/ui/workspace/Workspace";
+import { postJson, requestJson } from "@/packages/ui/request";
 import { clientUuid } from "../clientUuid";
 import { AccountStatus, UserShell } from "../UserShell";
 import { leaveWorkspace } from "../leaveWorkspace";
@@ -44,15 +45,11 @@ async function overview(
 ): Promise<RecruitmentOverview> {
   const params = new URLSearchParams({ page: String(page) });
   if (postingId) params.set("postingId", postingId);
-  const response = await fetch("/api/recruiting?" + params, {
-    cache: "no-store",
-    signal,
-  });
-  if (!response.ok)
-    throw new Error(
-      (await response.json()).message ?? "채용 정보를 조회하지 못했습니다.",
-    );
-  return response.json();
+  return requestJson<RecruitmentOverview>(
+    "/api/recruiting?" + params,
+    { signal },
+    () => leaveWorkspace("/login"),
+  );
 }
 
 export default function RecruitingPage() {
@@ -72,12 +69,7 @@ export default function RecruitingPage() {
   const [formRevision, setFormRevision] = useState(0);
   const request = useRef<{ payload: string; id: string } | null>(null);
   const returnFocus = useRef<HTMLDivElement>(null);
-  const guard = useDiscardGuard(
-    dirty,
-    saving || loading,
-    returnFocus,
-    () => void leaveWorkspace("/login"),
-  );
+  const guard = useDiscardGuard(dirty, saving || loading, returnFocus);
   const posting = data?.postings.find((item) => item.id === postingId);
   const candidate = data?.candidates.find((item) => item.id === candidateId);
   const busy = loading || saving || guard.leaving;
@@ -138,16 +130,11 @@ export default function RecruitingPage() {
     if (request.current?.payload !== payload)
       request.current = { payload, id: clientUuid() };
     try {
-      const result = await fetch("/api/recruiting", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...command, requestId: request.current.id }),
-      });
-      if (!result.ok)
-        throw new Error(
-          (await result.json()).message ?? "채용 정보를 저장하지 못했습니다.",
-        );
-      const saved = (await result.json()) as { id: string };
+      const saved = await postJson<{ id: string }>(
+        "/api/recruiting",
+        { ...command, requestId: request.current.id },
+        guard.unauthorized,
+      );
       request.current = null;
       form?.reset();
       setDirty(false);

@@ -1,20 +1,11 @@
 //! TS maintenanceCommand.parse의 필드 순서, 생략 및 오류 경로를 보존한다.
 use ax_kernel::{
     ApiProblem,
-    http::search_param,
-    validate::{Fields, expect_object, is_uuid, validation_problem},
+    validate::{Fields, expect_object, validation_problem},
 };
 use serde::Serialize;
 use serde_json::{Value, json};
 use utoipa::ToSchema;
-
-pub(super) fn selection(query: Option<&str>) -> Result<Option<String>, ApiProblem> {
-    let org = search_param(query, "orgId");
-    if org.as_deref().is_some_and(|s| !is_uuid(s)) {
-        return Err(validation_problem([(vec![], "Invalid UUID".to_owned())]));
-    }
-    Ok(org)
-}
 
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -308,19 +299,6 @@ mod tests {
                 "note",
                 "minutes"
             ]
-        );
-    }
-
-    #[test]
-    fn org_query_uses_first_value_and_root_uuid_error() {
-        assert!(selection(None).unwrap().is_none());
-        let error = selection(Some(
-            "orgId=wrong&orgId=a0000000-0000-4000-8000-000000000001",
-        ))
-        .unwrap_err();
-        assert_eq!(
-            error.issues.unwrap()[0],
-            json!({"path":[],"message":"Invalid UUID"})
         );
     }
 }

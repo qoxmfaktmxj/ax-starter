@@ -612,22 +612,7 @@ impl<'a> Fields<'a> {
             return None;
         };
         let value = js_trim(value);
-        let length = value.chars().count();
-        if length < min {
-            self.fail(
-                key,
-                format!("Too small: expected string to have >={min} characters"),
-            );
-            None
-        } else if length > max {
-            self.fail(
-                key,
-                format!("Too big: expected string to have <={max} characters"),
-            );
-            None
-        } else {
-            Some(value.to_owned())
-        }
+        self.fits(key, value, min, max).then(|| value.to_owned())
     }
 
     /// `z.string().min(min).max(max)`(trim 없음). 길이는 코드 포인트 수다. 원문을 돌려준다.
@@ -636,22 +621,24 @@ impl<'a> Fields<'a> {
             self.length_after_type(key, Length::Range(min, max));
             return None;
         };
+        self.fits(key, value, min, max).then_some(value)
+    }
+
+    /// 코드 포인트 수가 `min..=max`인지 본다. 벗어나면 Zod 문구로 실패를 남긴다.
+    fn fits(&mut self, key: &str, value: &str, min: usize, max: usize) -> bool {
         let length = value.chars().count();
         if length < min {
             self.fail(
                 key,
                 format!("Too small: expected string to have >={min} characters"),
             );
-            None
         } else if length > max {
             self.fail(
                 key,
                 format!("Too big: expected string to have <={max} characters"),
             );
-            None
-        } else {
-            Some(value)
         }
+        (min..=max).contains(&length)
     }
 
     /// `z.string().length(length)`. 길이는 코드 포인트 수다. 원문을 돌려준다.

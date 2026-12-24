@@ -1,9 +1,8 @@
 //! 급여 계산 시 적용한 과세 프로필, 공제 근거, 계정과 근태 요약을 함께 저장한다.
 use super::{
-    amounts::{calculate_amounts, won},
+    amounts::calculate_amounts,
     dto::*,
     input::{CalculatePayroll, InsuranceSelection, PayrollAmount, PayrollWithholding},
-    profile::instant,
     regime_basis::payroll_regime_basis,
     salary_basis::verify_salary_basis,
     service::{Staff, conflict},
@@ -15,7 +14,8 @@ use ax_kernel::{
     ApiProblem,
     actor::{Actor, DataScope},
     db::{Tx, db_error},
-    time::{app_today, iso_date},
+    money::won,
+    time::{app_today, iso_date, timestamp},
     version,
 };
 use ax_rules::{
@@ -319,7 +319,7 @@ pub(super) async fn calculate(
         benefits: inputs.benefits,
         attendance: PayrollAttendance {
             version: closure.version,
-            closed_at: instant(closure.closed_at)?,
+            closed_at: timestamp(closure.closed_at)?,
             planned_minutes: monthly.planned,
             worked_minutes: monthly.worked,
             night_worked_minutes: monthly.night_worked_minutes,

@@ -18,7 +18,10 @@ use serde::de::DeserializeOwned;
 use serde_json::{Map, Value};
 use serde_path_to_error::Segment;
 
-use crate::{ApiProblem, Config, validate::validation_problem};
+use crate::{
+    ApiProblem, Config,
+    validate::{is_uuid, validation_problem},
+};
 
 /// `Object.fromEntries(new URL(request.url).searchParams)`. 같은 이름이 여러 번 오면 마지막 값을 쓴다.
 pub fn search_params(query: Option<&str>) -> Map<String, Value> {
@@ -32,6 +35,16 @@ pub fn search_param(query: Option<&str>, name: &str) -> Option<String> {
     form_urlencoded::parse(query.unwrap_or_default().as_bytes())
         .find(|(key, _)| key == name)
         .map(|(_, value)| value.into_owned())
+}
+
+/// `z.uuid().nullable().parse(searchParams.get(name))`. 키가 없으면 None, UUID가 아니면 422다. 원문을 돌려준다.
+pub fn uuid_param(query: Option<&str>, name: &str) -> Result<Option<String>, ApiProblem> {
+    match search_param(query, name) {
+        Some(value) if !is_uuid(&value) => {
+            Err(validation_problem([(vec![], "Invalid UUID".to_owned())]))
+        }
+        value => Ok(value),
+    }
 }
 
 /// 요청 Origin이 `APP_ORIGIN`과 정확히 같아야 한다(TS `assertSameOrigin`).

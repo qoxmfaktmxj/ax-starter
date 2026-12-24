@@ -10,7 +10,6 @@ use ax_kernel::{
     db::{Tx, db_error},
     lock,
     time::js_iso_string,
-    validate::pg_uuid,
 };
 use ax_org::employees::scope_filter;
 use axum::http::StatusCode;
@@ -21,6 +20,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::dto::ExportRequest;
+use crate::download::path_uuid;
 
 /// 같은 actor의 진행 중, 재시도 대기 출력이 이 수 이상이면 새 요청을 거절한다.
 const ACTIVE_LIMIT: i32 = 3;
@@ -213,16 +213,8 @@ async fn insert(
     Ok(id)
 }
 
-/// 경로의 작업 id. TS는 원문을 그대로 uuid 열과 비교해 Postgres가 받지 않는 값이면 질의 오류 500이다.
-fn job_id(raw: &str) -> Result<Uuid, ApiProblem> {
-    pg_uuid(raw).ok_or_else(|| {
-        tracing::error!("invalid input syntax for type uuid");
-        ApiProblem::internal()
-    })
-}
-
 async fn job(pool: &PgPool, actor: &Actor, raw_id: &str) -> Result<JobRecord, ApiProblem> {
-    let id = job_id(raw_id)?;
+    let id = path_uuid(raw_id)?;
     sqlx::query_file_as!(JobRecord, "src/exports/sql/job.sql", id, actor.actor_id)
         .fetch_optional(pool)
         .await

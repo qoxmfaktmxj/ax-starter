@@ -3,7 +3,7 @@ use super::dto::*;
 use crate::{
     payroll::{
         access::{manager_access, require_manager, scoped_org},
-        profile::{Employee, PayrollProfileResult, audit_read, instant, scoped_employee},
+        profile::{Employee, PayrollProfileResult, audit_read, scoped_employee},
     },
     policy,
 };
@@ -12,7 +12,7 @@ use ax_kernel::{
     actor::Actor,
     command,
     db::{self, Tx, db_error},
-    time::{app_today, iso_date},
+    time::{app_today, iso_date, timestamp},
     validate::parse_id,
     version, write,
 };
@@ -120,8 +120,8 @@ fn profile_view(
         row_version: row.row_version,
         status: row.status,
         can_cancel,
-        created_at: instant(row.created_at)?,
-        cancelled_at: row.cancelled_at.map(instant).transpose()?,
+        created_at: timestamp(row.created_at)?,
+        cancelled_at: row.cancelled_at.map(timestamp).transpose()?,
         cancellation_reason: row.cancellation_reason,
     })
 }

@@ -6,7 +6,7 @@ use crate::{
     tax_invoices::{self, SalesTaxInvoiceWorkspace},
 };
 use ax_auth::context;
-use ax_kernel::{ApiProblem, Config, actor::Actor, http};
+use ax_kernel::{ApiProblem, Config};
 use axum::{
     Json,
     extract::{FromRef, RawQuery, Request, State},
@@ -30,18 +30,6 @@ where
         .routes(routes!(workspace, command))
         .routes(routes!(returns))
         .routes(routes!(tax_workspace, tax_command))
-}
-
-async fn post_body(
-    pool: &PgPool,
-    config: &Config,
-    request: Request,
-) -> Result<(Actor, Value), ApiProblem> {
-    let headers = request.headers();
-    http::assert_same_origin(headers, config)?;
-    http::assert_json(headers)?;
-    let actor = context::resolve(pool, headers, config).await?;
-    Ok((actor, http::read_json_or_null(request).await?))
 }
 
 #[derive(Serialize, ToSchema)]
@@ -79,7 +67,7 @@ async fn command(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<Json<Value>, ApiProblem> {
-    let (actor, raw) = post_body(&pool, &config, request).await?;
+    let (actor, raw) = context::command_body(&pool, &config, request).await?;
     service::apply_command(&pool, &actor, SalesCommand::parse(&raw)?)
         .await
         .map(Json)
@@ -131,7 +119,7 @@ async fn tax_command(
     State(config): State<Arc<Config>>,
     request: Request,
 ) -> Result<Json<Value>, ApiProblem> {
-    let (actor, raw) = post_body(&pool, &config, request).await?;
+    let (actor, raw) = context::command_body(&pool, &config, request).await?;
     tax_invoices::apply_command(&pool, &actor, TaxCommand::parse(&raw)?)
         .await
         .map(Json)

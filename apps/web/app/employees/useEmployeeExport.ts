@@ -25,6 +25,7 @@ export function useEmployeeExport(
     selected: boolean;
   } | null>(null);
   const exportLock = useRef(false);
+  const lastRequest = useRef({ payload: "", id: "" });
   const exportBusy =
     Boolean(exportPending) ||
     exportJob?.status === "PENDING" ||
@@ -73,17 +74,19 @@ export function useEmployeeExport(
     try {
       if (selected && selectedIds.some((id) => id.startsWith("new-")))
         throw new Error("저장된 사원만 선택 출력할 수 있습니다");
+      const body = { format, ...(selected ? { selectedIds } : { query }) };
+      const payload = JSON.stringify(body);
+      // 응답을 잃은 요청을 다시 보낼 때 같은 번호를 써야 출력 작업이 두 번 생기지 않는다.
+      if (lastRequest.current.payload !== payload)
+        lastRequest.current = { payload, id: clientUuid() };
       const { status, data } = await jsonPost<{
         jobId: string;
         status: string;
         message?: string;
-      }>("/api/exports", {
-        requestId: clientUuid(),
-        format,
-        ...(selected ? { selectedIds } : { query }),
-      });
+      }>("/api/exports", { requestId: lastRequest.current.id, ...body });
       if (status !== 202)
         throw new Error(data.message ?? "출력 요청이 거부됐습니다");
+      lastRequest.current = { payload: "", id: "" };
       setExportJob({ jobId: data.jobId, status: data.status, format });
     } catch (cause) {
       setError(

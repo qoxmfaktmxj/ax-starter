@@ -14,7 +14,7 @@ import {
   useGuardedNavigation,
 } from "../NavigationGuard";
 import { FetchState, useMutation } from "../PageShell";
-import "../benefits/benefits.css";
+import "@/packages/ui/workspace/forms.css";
 
 const url = "/api/payroll/schedules";
 const adjustments = {
